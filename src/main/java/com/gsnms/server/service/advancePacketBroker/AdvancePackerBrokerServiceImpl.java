@@ -22,6 +22,7 @@ import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.elag.*;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
@@ -113,6 +114,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Autowired
     private FlowRepository flowRepository;
 
+    @Autowired
+    private FlowRegexRepository flowRegexRepository;
 
     public static String toJsonString(Map<String, Object> map) {
         System.out.println("===map===TOJSON"+map);
@@ -1098,6 +1101,41 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+/*    @Override
+    public ResponseEntity<Object> setFlowRegexConfig(FlowRegexConfigDTO configDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapRequestUtils.getFlowRegexConfig(configDTO);
+
+            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/flow_regex/config";
+            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+            String status = response.getBody();
+
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<FlowRegexEntity> existingElagOpt = flowRegexRepository.findByDeviceId(configDTO.getDeviceId());
+                FlowRegexEntity flow;
+                if (existingElagOpt.isPresent()) {
+                    flow = existingElagOpt.get();
+                } else {
+                    flow = new FlowRegexEntity();
+                    flow.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) flow.getConfig();
+                mapFromDb = dbMapping(mapRequest, mapFromDb);
+                System.out.println("after mapping the values " + mapFromDb);
+                flow.setConfig(mapFromDb);
+                flowRegexRepository.save(flow);
+            }
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }*/
+
     @Override
     public ResponseEntity<Object> setFlowRegexConfig(FlowRegexConfigDTO configDTO) {
         ResponseEntity<String> response;
@@ -1107,6 +1145,23 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/flow_regex/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
+
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<FlowRegexEntity> existingTcpReassOpt = flowRegexRepository.findByDeviceId(configDTO.getDeviceId());
+                FlowRegexEntity flowRegex;
+                if (existingTcpReassOpt.isPresent()) {
+                    flowRegex = existingTcpReassOpt.get();
+                } else {
+                    flowRegex = new FlowRegexEntity();
+                    flowRegex.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) flowRegex.getConfig();
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                flowRegex.setConfig(mapFromDb);
+                flowRegexRepository.save(flowRegex);
+            }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1116,6 +1171,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
 
     @Override
     public ResponseEntity<Object> setGtpv2Config(Gtpv2ConfigDTO configDTO) {
@@ -1348,6 +1404,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ObjectMapper objectMapper = new ObjectMapper();
         Map<String, Object> convertedMapRequest = new HashMap<>();
 
+        System.out.println("coming");
         // Loop through the convertedMapRequest
         for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
             String key = entry.getKey();
@@ -1757,6 +1814,24 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+                    Optional<FlowRegexEntity> existingGreOpt = flowRegexRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    FlowRegexEntity flowRegex;
+                    if (existingGreOpt.isPresent()) {
+                        flowRegex = existingGreOpt.get();
+                    } else {
+                        flowRegex = new FlowRegexEntity();
+                        flowRegex.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapFromDb = (Map<String, Object>) flowRegex.getConfig();
+                    Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                    System.out.println("bedofre mapping " + mapFromDb);
+                    for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                        mapFromDb.put(entry.getKey(), entry.getValue());
+                    }
+                    System.out.println("after mapping "+mapFromDb);
+                    flowRegex.setConfig(mapFromDb);
+                    flowRegexRepository.save(flowRegex);
 //                System.out.println("PATCH request successful: " + response.getBody());
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
                 } else {
@@ -1774,6 +1849,58 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
 
     }
+
+    @Override
+    public ResponseEntity<Object> updateflowRegexStat(FlowRegexStatDTO deviceBaseDTO) {
+
+        ResponseEntity<String> response =null;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getFlowRegexStat(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/flow_regex/stat";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
+                response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<FlowRegexEntity> existingGreOpt = flowRegexRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+
+                    FlowRegexEntity flowRegex;
+                    if (existingGreOpt.isPresent()) {
+                        flowRegex = existingGreOpt.get();
+                    } else {
+                        flowRegex = new FlowRegexEntity();
+                        flowRegex.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapFromDb = (Map<String, Object>) flowRegex.getStat();
+                    Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                    System.out.println("bedofre mapping " + mapFromDb);
+                    for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                        mapFromDb.put(entry.getKey(), 0);
+                    }
+                    System.out.println("after mapping "+mapFromDb);
+                    flowRegex.setStat(mapFromDb);
+                    flowRegexRepository.save(flowRegex);
+                    return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+                } else {
+                    System.out.println("PATCH request failed with status: " + response.getStatusCode());
+                }
+            }//isUpdate
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
     @Override
     public ResponseEntity<Object> updateFlowConfig(FlowConfigDTO deviceBaseDTO) {
 

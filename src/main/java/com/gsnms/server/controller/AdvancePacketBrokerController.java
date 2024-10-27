@@ -15,6 +15,7 @@ import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
@@ -178,6 +179,13 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> updateflowRegexConfig(@RequestBody FlowRegexConfigDTO deviceBaseDTO) {
         System.out.println("Converting DTO to Map:");
         return advanceService.updateflowRegexConfig(deviceBaseDTO);
+    }
+
+
+    @PostMapping("/flowregex/updatestat") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateflowRegexStat(@RequestBody FlowRegexStatDTO deviceBaseDTO) {
+        System.out.println("Converting DTO to Map:");
+        return advanceService.updateflowRegexStat(deviceBaseDTO);
     }
 
     @PostMapping("/flow/updateconfig") //Checked
