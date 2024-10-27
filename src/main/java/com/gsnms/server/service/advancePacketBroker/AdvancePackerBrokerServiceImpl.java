@@ -36,10 +36,7 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
@@ -110,6 +107,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private Gtpv2Repository gtpv2Repository;
     @Autowired
     private TcpipStackRepository tcpipStackRepository;
+    @Autowired
+    private TcpEncapRepository tcpEncapRepository;
 
 
     public static String toJsonString(Map<String, Object> map) {
@@ -824,21 +823,31 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     @Override
-    public ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerListDTO configDTO) {
+    public ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerDTO configDTO) {
         ResponseEntity<String> response;
         try {
-            Map<String, Object> mapRequest = mapRequestUtils.getTcpEncapConfigServers(configDTO);
+            Map<String, Object> mapRequest = configDTO.toPutMap();
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/config/servers";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-//                advanceUpdateDBUtils.updateIGConfig(configDTO.getInterfaceId(), configDTO, configDTO.getDeviceId());
-                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
 
-            } else {
-                System.out.println("PATCH request failed with status: " + response.getStatusCode());
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+            String status = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<TcpEncapEntity> existingtcpencapOpt = tcpEncapRepository.findByDeviceId(configDTO.getDeviceId());
+                TcpEncapEntity tcpencap;
+                if (existingtcpencapOpt.isPresent()) {
+                    tcpencap = existingtcpencapOpt.get();
+                } else {
+                    tcpencap = new TcpEncapEntity();
+                    tcpencap.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) tcpencap.getConfig_servers();
+                mapFromDb = dbMap(mapRequest, mapFromDb);
+                tcpencap.setConfig_servers(mapFromDb);
+                tcpEncapRepository.save(tcpencap);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -849,21 +858,31 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfListDTO configDTO) {
+    public ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfDTO configDTO) {
         ResponseEntity<String> response;
         try {
-            Map<String, Object> mapRequest = mapRequestUtils.getTcpEncapConfigIntf(configDTO);
+            Map<String, Object> mapRequest = configDTO.toPutMap();
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/config/intf";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                advanceUpdateDBUtils.updateTcpConfigIntf(configDTO.getInterfaceId(), configDTO, configDTO.getDeviceId());
-                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
 
-            } else {
-                System.out.println("PUT request failed with status: " + response.getStatusCode());
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+            String status = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<TcpEncapEntity> existingtcpencapOpt = tcpEncapRepository.findByDeviceId(configDTO.getDeviceId());
+                TcpEncapEntity tcpencap;
+                if (existingtcpencapOpt.isPresent()) {
+                    tcpencap = existingtcpencapOpt.get();
+                } else {
+                    tcpencap = new TcpEncapEntity();
+                    tcpencap.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) tcpencap.getConfig_intf();
+                mapFromDb = dbMapping(mapRequest, mapFromDb);
+                tcpencap.setConfig_intf(mapFromDb);
+                tcpEncapRepository.save(tcpencap);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1282,6 +1301,64 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         return dbMap;
     }
 
+
+    private Map<String, Object> dbMap(Map<String, Object> updatedMap, Map<String, Object> dbMap) {
+        System.out.println("Map from db: " + dbMap);
+        System.out.println("Values to map: " + updatedMap);
+
+        for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
+            String key = entry.getKey();
+            Object updatedValue = entry.getValue();
+
+            if (updatedValue instanceof Map) {
+                Map<String, Object> updatedValues = (Map<String, Object>) updatedValue;
+
+                if (dbMap.containsKey(key)) {
+                    Object dbValue = dbMap.get(key);
+                    if (dbValue instanceof Map) {
+                        Map<String, Object> dbInstance = (Map<String, Object>) dbValue;
+                        for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+                            String field = updatedEntry.getKey();
+                            Object newValue = updatedEntry.getValue();
+                            if (newValue != null) {
+                                dbInstance.put(field, newValue);
+                            }
+                        }
+                    } else {
+                        System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
+                    }
+                } else {
+                    dbMap.put(key, updatedValues);
+                }
+            }
+            else if (updatedValue instanceof List) {
+                List<?> updatedList = (List<?>) updatedValue;
+                List<Map<String, Object>> mergedList = new ArrayList<>();
+
+                for (Object item : updatedList) {
+                    if (item instanceof Map) {
+                        Map<String, Object> newMap = new HashMap<>((Map<String, Object>) item);
+                        mergedList.add(newMap);
+                    } else {
+                        System.out.println("Warning: Skipping non-map item in list for key " + key);
+                    }
+                }
+
+                if (dbMap.get(key) instanceof List) {
+                    List<?> existingList = (List<?>) dbMap.get(key);
+                    if (!existingList.isEmpty() && existingList.get(0) instanceof Map) {
+                        mergedList.addAll((List<Map<String, Object>>) existingList);
+                    }
+                }
+
+                dbMap.put(key, mergedList);
+            } else {
+                System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type.");
+            }
+        }
+        return dbMap;
+    }
+
     @Override
     public ResponseEntity<BaseResponseDTO> deleteElagConfig(AdvanceDeviceBaseDTO elagDTO) {
         String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/elag/config/" + elagDTO.getId();
@@ -1313,38 +1390,85 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteTcpEncapConfigServer(AdvanceDeviceBaseDTO baseDTO) {
+
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/config/servers/" + baseDTO.getId();
+        System.out.println("url==="+url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         System.out.println("------------status" + status);
-        if (!status.equals("204")) {
+        if (!status.equals("400")) {
+            Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(baseDTO.getDeviceId());
+            ElagEntity elag;
+            if (existingElagOpt.isPresent()) {
+                elag = existingElagOpt.get();
+            } else {
+                elag = new ElagEntity();
+                elag.setDeviceId(baseDTO.getDeviceId());
+            }
+            //ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> mapFromDb = (Map<String, Object>) elag.getConfig();
+            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.remove(baseDTO.getId());
+            System.out.println("map from db : " + mapFromDb);
+            elag.setConfig(mapFromDb);
+            elagRepository.save(elag);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     @Override
-    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatServer(AdvanceDeviceBaseDTO elagDTO) {
-        String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/servers/" + elagDTO.getId();
-        advanceCommonUtils.getUserLogin(elagDTO.getDeviceId());
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatServer(AdvanceDeviceBaseDTO baseDTO) {
+        String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/servers/" + baseDTO.getId();
+        System.out.println("url==="+url);
+        advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         System.out.println("------------status" + status);
-        if (!status.equals("204")) {
+        if (!status.equals("400")) {
+            Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(baseDTO.getDeviceId());
+            ElagEntity elag;
+            if (existingElagOpt.isPresent()) {
+                elag = existingElagOpt.get();
+            } else {
+                elag = new ElagEntity();
+                elag.setDeviceId(baseDTO.getDeviceId());
+            }
+            Map<String, Object> mapFromDb = (Map<String, Object>) elag.getStat();
+            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.remove(baseDTO.getId());
+            System.out.println("map from db : " + mapFromDb);
+            elag.setStat(mapFromDb);
+            elagRepository.save(elag);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     @Override
-    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatIntf(AdvanceDeviceBaseDTO elagDTO) {
-        String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/intf/" + elagDTO.getId();
-        advanceCommonUtils.getUserLogin(elagDTO.getDeviceId());
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatIntf(AdvanceDeviceBaseDTO baseDTO) {
+        String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/intf/" + baseDTO.getId();
+        System.out.println("url==="+url);
+        advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         System.out.println("------------status" + status);
-        if (!status.equals("204")) {
+        if (!status.equals("400")) {
+            Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(baseDTO.getDeviceId());
+            ElagEntity elag;
+            if (existingElagOpt.isPresent()) {
+                elag = existingElagOpt.get();
+            } else {
+                elag = new ElagEntity();
+                elag.setDeviceId(baseDTO.getDeviceId());
+            }
+            Map<String, Object> mapFromDb = (Map<String, Object>) elag.getStat();
+            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.remove(baseDTO.getId());
+            System.out.println("map from db : " + mapFromDb);
+            elag.setStat(mapFromDb);
+            elagRepository.save(elag);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
@@ -2182,7 +2306,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
-
     }
 
     @Override
