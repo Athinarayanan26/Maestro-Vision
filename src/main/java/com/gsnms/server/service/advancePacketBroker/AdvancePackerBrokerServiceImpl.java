@@ -400,7 +400,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> setTcpReassConfig(TcpReassConfigDTO configDTO) {
         ResponseEntity<String> response;
         try {
-            Map<String, Object> mapRequest = mapRequestUtils.getTcpReassConfig(configDTO);
+            //Map<String, Object> mapRequest = mapRequestUtils.getTcpReassConfig(configDTO);
+            Map<String, Object> mapRequest = configDTO.toMap();
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/elag/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
@@ -1107,6 +1108,25 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/sip/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<SipEntity> existingsipOpt = sipRepository.findByDeviceId(configDTO.getDeviceId());
+                SipEntity sip;
+                if (existingsipOpt.isPresent()) {
+                    sip = existingsipOpt.get();
+                } else {
+                    sip = new SipEntity();
+                    sip.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) sip.getConfig();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                sip.setConfig(mapFromDb);
+                sipRepository.save(sip);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -2123,6 +2143,23 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<SipEntity> existingsipOpt = sipRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                SipEntity sip;
+                if (existingsipOpt.isPresent()) {
+                    sip = existingsipOpt.get();
+                } else {
+                    sip = new SipEntity();
+                    sip.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) sip.getConfig();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                sip.setConfig(mapFromDb);
+                sipRepository.save(sip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());
