@@ -13,7 +13,12 @@ public class IngressTcpIpStackConfigDTO {
     @JsonProperty(value = "Tcpip Stack On")
     private String tcpip_stack_on;
 
+    public IngressTcpIpStackConfigDTO() {}
+
     public IngressTcpIpStackConfigDTO(Map<String, Object> dynamicValue) {
+
+
+
         this.mac_addr = getStringFromMap(dynamicValue, "mac_addr");
         this.server_ip_list = dynamicValue.get("server_ip_list"); // Assuming it's not a String
         this.tcpip_stack_on = getStringFromMap(dynamicValue, "tcpip_stack_on");

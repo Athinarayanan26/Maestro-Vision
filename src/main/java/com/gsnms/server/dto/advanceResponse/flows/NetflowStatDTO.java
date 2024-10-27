@@ -1,11 +1,13 @@
 package com.gsnms.server.dto.advanceResponse.flows;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.json.JSONObject;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -14,6 +16,11 @@ import java.util.Map;
 
 
 public class NetflowStatDTO {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
 
     @JsonProperty(value = "Netflow Send Template Pkts")
     private Object netflow_send_tempalte_pkts;
@@ -74,7 +81,36 @@ public class NetflowStatDTO {
         this.netflow_session_delete = netflowMap.getOrDefault("netflow_session_delete", "0");
         this.netflow_data_submit_timer = netflowMap.getOrDefault("netflow_data_submit_timer", "0");
     }
-    
 
 
+    public Map<String, Object> toMap() {
+            Map<String, Object> map = new HashMap<>();
+            System.out.println("Converting DTO to Map:");
+
+
+            // New fields
+            putValue(map, "netflow_send_tempalte_pkts", this.netflow_send_tempalte_pkts);
+            putValue(map, "netflow_send_data_pkts", this.netflow_send_data_pkts);
+            putValue(map, "netflow_data_delete_timer", this.netflow_data_delete_timer);
+            putValue(map, "package_sequence", this.package_sequence);
+            putValue(map, "reserved", this.reserved);
+            putValue(map, "collected_pkt_cnt", this.collected_pkt_cnt);
+            putValue(map, "netflow_data_submit_timer_fail", this.netflow_data_submit_timer_fail);
+            putValue(map, "collected_bytes_cnt", this.collected_bytes_cnt);
+            putValue(map, "netflow_session_create", this.netflow_session_create);
+            putValue(map, "netflow_session_delete", this.netflow_session_delete);
+            putValue(map, "netflow_data_submit_timer", this.netflow_data_submit_timer);
+
+            return map;
+        }
+
+        private void putValue(Map<String, Object> map, String key, Object value) {
+            if (value != null) {
+                map.put(key, value);
+                System.out.println(key + ": " + value);
+            } else {
+                System.out.println(key + ": null (not added to map)");
+            }
+
+    }
 }

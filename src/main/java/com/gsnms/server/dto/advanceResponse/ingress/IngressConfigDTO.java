@@ -68,6 +68,7 @@ public class IngressConfigDTO {
 
 
     public Map<String, Object> toMap() {
+
         Map<String, Object> map = new HashMap<>();
         System.out.println("Converting DTO to Map:" + map);
 
@@ -100,12 +101,14 @@ public class IngressConfigDTO {
                 // Create a new dynamicAttributes map for this key-value pair
                 Map<String, Object> dynamicAttributes = new HashMap<>();
 
+            Map<String, Object> values = new HashMap<>();
+
                 // Add part2 (new key without thme prefix) and value to dynamicAttributes
                 dynamicAttributes.put(part2, value);
 
                 System.out.println("===dynamicAttributes valueeeeeeee===" + dynamicAttributes);
                 // Set dynamic attributes and retrieve the combined map
-                combMap = interfaceDTO.toIngressMap(dynamicAttributes);
+                combMap = (Map<String, Object>) interfaceDTO.toPatchMap(dynamicAttributes);
                 System.out.println("=====DYNAMIC=====" + dynamicAttributes);
                 System.out.println("combMap=========" + combMap);
 
@@ -134,6 +137,10 @@ public class IngressConfigDTO {
         System.out.println("====getActionsParams====");
         return ingressParams;
     }
+
+
+
+
 
 /*
     public Map<String, Object> toPutMap() {
@@ -188,18 +195,37 @@ public class IngressConfigDTO {
         return modifiedIngressParams;
     }*/
 
-    public Map<String, Object> toPutMap() {
+//    public Map<String, Object> toPutMap() {
+//        System.out.println("=====toputmap====");
+//        Map<String, Object> map = new HashMap<>();
+//        System.out.println("====interfsce"+interfaceId.entrySet());
+//        for (Map.Entry<String, IngressConfigListDTO> entry : interfaceId.entrySet()) {
+//            System.out.println("===insodee loop===");
+//            String key = entry.getKey();
+//            IngressConfigListDTO interfaceDTO = entry.getValue();
+//            map.put(key, interfaceDTO != null ? interfaceDTO.toMap() : null);
+//            System.out.println("mappppppppppppaeeeeeeeeee"+map);
+//        }
+//        return map;
+//    }
+
+
+   public Map<String, Object> toPutMap() {
         System.out.println("=====toputmap====");
         Map<String, Object> map = new HashMap<>();
-        System.out.println("====interfsce"+interfaceId.entrySet());
+
+        System.out.println("====interfaces: " + interfaceId.entrySet());
         for (Map.Entry<String, IngressConfigListDTO> entry : interfaceId.entrySet()) {
-            System.out.println("===insodee loop===");
             String key = entry.getKey();
             IngressConfigListDTO interfaceDTO = entry.getValue();
+
+            // Add the entry to the map, handling nulls appropriately
             map.put(key, interfaceDTO != null ? interfaceDTO.toMap() : null);
-            System.out.println("mappppppppppppaeeeeeeeeee"+map);
+            System.out.println("Current key: " + key + ", Mapped value: " + map.get(key));
         }
+
         return map;
     }
+
 
 }

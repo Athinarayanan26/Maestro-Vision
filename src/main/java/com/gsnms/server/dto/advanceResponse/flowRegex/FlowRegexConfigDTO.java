@@ -35,14 +35,21 @@ public class FlowRegexConfigDTO {
         Map<String, Object> map = new HashMap<>();
         System.out.println("Converting DTO to Map:");
 
-        map.put("flow_timeout", this.flow_timeout != null ? this.flow_timeout : 5);
+        if (this.flow_timeout != null) {
+            map.put("flow_timeout", this.flow_timeout);
+        }
+
         System.out.println("flow_timeout: " + this.flow_timeout);
 
         System.out.println("Converting DTO to Map:");
 
-        map.put("cache_max_num", this.cache_max_num != null ? this.cache_max_num : 0);
+        if (this.cache_max_num != null) {
+            map.put("cache_max_num", this.cache_max_num);
+        }
+
         System.out.println("cache_max_num: " + this.cache_max_num);
 
+        System.out.println("mapping"+map);
         return map;
     }
 

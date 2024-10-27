@@ -18,15 +18,13 @@ import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
@@ -118,6 +116,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateNflowConfig(NetflowConfigDTO deviceBaseDTO);
 
+    ResponseEntity<Object> updateNflowStat(NetflowStatDTO deviceBaseDTO);
 
     ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO);
 
@@ -165,9 +164,20 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> clearElagStat(Map<String, Object> requestData);
 
+ //   ResponseEntity<Object> setIngressGroup(IngressConfigDTO configDTO);
+
+  //  ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO);
+
     ResponseEntity<Object> setIngressGroup(IngressConfigDTO configDTO);
 
     ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO);
 
-    ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO);
+    ResponseEntity<Object> updateIngressStat(IngressStatDTO deviceBaseDTO);
+
+
+    ResponseEntity<Object> clearAllnetflowStat(AdvanceDeviceBaseDTO configListDTO);
+
+    ResponseEntity<Object> updateSflowStat(SflowStatDTO deviceBaseDTO);
 }

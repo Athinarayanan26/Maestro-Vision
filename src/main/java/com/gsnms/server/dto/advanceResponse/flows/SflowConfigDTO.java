@@ -29,10 +29,9 @@ public class SflowConfigDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
 
-    private String part1;
-    private String part2;
 
-    private Map<String, Object> nestedConfig;
+
+    //private Map<String, Object> nestedConfig;
 
 
     private Map<String, Object> sflowParams = new HashMap<>();

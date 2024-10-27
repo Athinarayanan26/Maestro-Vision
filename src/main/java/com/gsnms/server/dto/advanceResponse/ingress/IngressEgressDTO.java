@@ -9,6 +9,7 @@ public class IngressEgressDTO {
     @JsonProperty(value = "Add Vlan Id")
     private String add_vlan_id;
 
+    public IngressEgressDTO() {}
     public IngressEgressDTO(Map<String, Object> egressConfig) {
         if (egressConfig != null) {
             this.add_vlan_id = egressConfig.containsKey("add_vlan_id") ? (String) egressConfig.get("add_vlan_id") : "";
@@ -53,5 +54,15 @@ public class IngressEgressDTO {
                     System.out.println("Unknown key: " + key);
             }
         }
+    }
+
+
+    public Object toPutMap() {
+
+        Map<String, Object> map = new HashMap<>();
+        if (this.add_vlan_id != null) {
+            map.put("add_vlan_id", this.add_vlan_id);
+        }
+        return map;
     }
 }
