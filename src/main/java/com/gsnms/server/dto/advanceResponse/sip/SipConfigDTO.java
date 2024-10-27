@@ -27,15 +27,15 @@ public class SipConfigDTO {
 
     // Constructor to initialize from Map
     public SipConfigDTO(Map<String, Object> stringObjectMap) {
-        this.sip_decode_switch = stringObjectMap.getOrDefault("sip_decode_switch", "1");
-        this.sip_unidirectional_assoc_switch = stringObjectMap.getOrDefault("sip_unidirectional_assoc_switch", "1");
+        this.sip_decode_switch = stringObjectMap.getOrDefault("sip_decode_switch", 1);
+        this.sip_unidirectional_assoc_switch = stringObjectMap.getOrDefault("sip_unidirectional_assoc_switch", 1);
     }
 
     // Method to convert DTO to a Map with null handling
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("sip_decode_switch", this.sip_decode_switch != null ? this.sip_decode_switch : "1");
-        map.put("sip_unidirectional_assoc_switch", this.sip_unidirectional_assoc_switch != null ? this.sip_unidirectional_assoc_switch : "1");
+        if (this.sip_decode_switch != null) map.put("sip_decode_switch", this.sip_decode_switch);
+        if (this.sip_unidirectional_assoc_switch != null) map.put("sip_unidirectional_assoc_switch", this.sip_unidirectional_assoc_switch);
         return map;
     }
 }
