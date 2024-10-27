@@ -73,10 +73,12 @@ import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
+import org.json.JSONArray;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -104,7 +106,7 @@ public class MapPatchUtils {
     }
 
 
-    private List<Map<String, Object>> createPatchOperationsAction(Map<String, Object> dtoFields) {
+   /* private List<Map<String, Object>> createPatchOperationsAction(Map<String, Object> dtoFields) {
 
         System.out.println("======dtoFields======" + dtoFields);
         List<Map<String, Object>> patchOperations = new ArrayList<>();
@@ -131,7 +133,7 @@ public class MapPatchUtils {
             operation.put("path", "/" + key);
 
             // Handle value type: try to parse the value to an integer if applicable
-            if (value instanceof String) {
+          /*  if (value instanceof String) {
                 try {
                     // Try to parse the value as an integer
                     int intValue = Integer.parseInt((String) value);
@@ -140,8 +142,50 @@ public class MapPatchUtils {
                     // If it's not a number, add it as a string
                     operation.put("value", value);
                 }
+            } else {*/
+     /*           operation.put("value", value); // Add non-string values directly
+       //     }
+
+            // Add the operation to the patchOperations list
+            patchOperations.add(operation);
+        }
+
+        return patchOperations;
+    }*/
+
+
+
+    private List<Map<String, Object>> createPatchOperationsAction(Map<String, Object> dtoFields) {
+
+        System.out.println("======dtoFields======" + dtoFields);
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        // Iterate through the dtoFields to process each entry
+        for (Map.Entry<String, Object> entry : dtoFields.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+
+            // Split the key using "/" as a delimiter, if necessary
+            String[] splitKeys = key.split("/");
+
+            System.out.println("splitKeys: " + key);
+            System.out.println("==========value==========: " + value);
+
+            // Only consider the second part (or the main key if no split)
+            String secondPart = splitKeys.length > 1 ? splitKeys[1] : key;
+
+            // Create an operation map with the extracted second part
+            Map<String, Object> operation = new HashMap<>();
+            operation.put("op", "replace");
+
+            // The "path" is constructed with "/" followed by the full key path
+            operation.put("path", "/" + key);
+
+            // Use JSONArray for empty lists to ensure they are handled correctly in JSON
+            if (value instanceof List && ((List<?>) value).isEmpty()) {
+                operation.put("value", new JSONArray()); // Set an actual empty JSON array
             } else {
-                operation.put("value", value); // Add non-string values directly
+                operation.put("value", value); // Add other values directly
             }
 
             // Add the operation to the patchOperations list
@@ -150,6 +194,9 @@ public class MapPatchUtils {
 
         return patchOperations;
     }
+
+
+
 
     // Method for NetflowConfigDTO using the generic method
     public List<Map<String, Object>> getNetflowConfig(NetflowConfigDTO deviceBaseDTO) {
@@ -329,6 +376,7 @@ public class MapPatchUtils {
     }
 
     public List<Map<String, Object>> generatecommonPatchOperations(Map<String, Object> requestData) {
+        System.out.println("requestData"+requestData);
         List<Map<String, Object>> patchOperations = new ArrayList<>();
 
         // Remove deviceId and isUpdate from the map as they are not part of the PATCH request
@@ -347,6 +395,39 @@ public class MapPatchUtils {
         return patchOperations;
     }
 
+
+    public List<Map<String, Object>> generateCommonPatchOperations(Map<String, Object> requestData) {
+        System.out.println("requestData: " + requestData);
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        // Remove deviceId and isUpdate from the map as they are not part of the PATCH request
+        requestData.remove("deviceId");
+        requestData.remove("isUpdate");
+
+        for (Map.Entry<String, Object> entry : requestData.entrySet()) {
+            Object value = entry.getValue();
+
+            Map<String, Object> operation;
+            if (value instanceof List && ((List<?>) value).isEmpty()) {  // Check for empty list
+                operation = Map.of(
+                        "op", "replace",
+                        "path", entry.getKey(),
+                        "value", new ArrayList<>()  // Add an empty list directly
+                );
+            } else {
+                operation = Map.of(
+                        "op", "replace",
+                        "path", entry.getKey(),
+                        "value", value  // Preserve original type (Integer, String, etc.)
+                );
+            }
+            patchOperations.add(operation);
+        }
+
+        return patchOperations;
+    }
+
+
     public List<Map<String, Object>> getElagConfig(ElagConfigDTO deviceBaseDTO) {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
         System.out.println("fieldsseeeeeee"+dtoFields);
@@ -364,7 +445,8 @@ public class MapPatchUtils {
 
     public List<Map<String, Object>> getIngressConfig(IngressConfigDTO deviceBaseDTO) {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
-        return createPatchOperationsAction(dtoFields);
+      //  return createPatchOperationsAction(dtoFields);
+        return generateCommonPatchOperations(dtoFields);
     }
 
 
@@ -373,6 +455,13 @@ public class MapPatchUtils {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
         return createPatchOperationsAction(dtoFields);
         //    return generatePatchOperations(deviceBaseDTO.toMap());
+    }
+
+
+    public List<Map<String, Object>> getIngressStat(IngressStatDTO deviceBaseDTO) {
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        //  return createPatchOperationsAction(dtoFields);
+        return generateCommonPatchOperations(dtoFields);
     }
 }
 

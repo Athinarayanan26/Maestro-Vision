@@ -13,6 +13,8 @@ public class IngressIpReassConfigDTO {
     @JsonProperty(value = "Ip Reass Layers")
     private String ip_reass_layers;
 
+   // public IngressIpReassConfigDTO() {}
+
     public IngressIpReassConfigDTO(Map<String, Object> jsonObject) {
         this.ip_reass_cosourcing_drop = getStringFromMap(jsonObject, "ip_reass_cosourcing_drop");
         this.ip_reass_output_enable = getStringFromMap(jsonObject, "ip_reass_output_enable");
@@ -24,6 +26,7 @@ public class IngressIpReassConfigDTO {
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        System.out.println("ip reass sowmi"+dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
@@ -63,9 +66,9 @@ public class IngressIpReassConfigDTO {
     public Object toPutMap() {
         Map<String, Object> map = new HashMap<>();
 
-        if (this.ip_reass_cosourcing_drop != null) {
-            map.put("ip_reass_cosourcing_drop", this.ip_reass_cosourcing_drop);
-        }
+        //   if (this.ip_reass_cosourcing_drop != null) {
+        map.put("ip_reass_cosourcing_drop", this.ip_reass_cosourcing_drop);
+        // }
 
         if (this.ip_reass_output_enable != null) {
             map.put("ip_reass_output_enable", this.ip_reass_output_enable);

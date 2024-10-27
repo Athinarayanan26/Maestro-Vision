@@ -24,6 +24,7 @@ import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
@@ -461,9 +462,14 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/ingress_group/updateconfig") //Checked
+      @PostMapping("/ingress_group/updateconfig") //Checked
     public ResponseEntity<Object> updateHttpConfig(@RequestBody IngressConfigDTO deviceBaseDTO) {
         return advanceService.updateIngressConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/ingress_group/updatestat") //Checked
+    public ResponseEntity<Object> updateHttpConfig(@RequestBody IngressStatDTO deviceBaseDTO) {
+        return advanceService.updateIngressStat(deviceBaseDTO);
     }
 
 //    @PostMapping("/ingress_group/stat")

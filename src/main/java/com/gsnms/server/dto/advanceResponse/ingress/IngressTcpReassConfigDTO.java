@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.logging.log4j.CloseableThreadContext;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,6 +18,7 @@ public class IngressTcpReassConfigDTO {
     @JsonProperty(value = "Outer Enable")
     private String outer_enable;
 
+  //  public IngressTcpReassConfigDTO() {}
     public IngressTcpReassConfigDTO(Map<String, Object> dynamicValue) {
         this.inner_enable = getStringFromMap(dynamicValue, "inner_enable");
         this.outer_enable = getStringFromMap(dynamicValue, "outer_enable");
@@ -67,9 +69,8 @@ public class IngressTcpReassConfigDTO {
     }
 
     public Object toPutMap() {
+
         Map<String, Object> map = new HashMap<>();
-
-
         if (this.inner_enable != null) {
             map.put("inner_enable", this.inner_enable);
         }
@@ -77,8 +78,6 @@ public class IngressTcpReassConfigDTO {
         if (this.outer_enable != null) {
             map.put("outer_enable", this.outer_enable);
         }
-
-
         return map;
     }
 }

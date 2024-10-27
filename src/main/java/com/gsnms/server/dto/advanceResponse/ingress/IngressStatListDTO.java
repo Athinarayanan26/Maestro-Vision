@@ -1,8 +1,13 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
+
+@NoArgsConstructor
+
 
 public class IngressStatListDTO {
 
@@ -91,5 +96,139 @@ public class IngressStatListDTO {
         this.tx_error_packets = dynamicValue.getOrDefault("tx_error_packets", "");
         this.rule_not_hit_packets = dynamicValue.getOrDefault("rule_not_hit_packets", "");
         this.rx_broken_packets = dynamicValue.getOrDefault("rx_broken_packets", "");
+    }
+
+    public Object toPatchMap(Map<String, Object> dynamicAttributes) {
+
+        System.out.println("====dynamicAttributes======" + dynamicAttributes);
+        Map<String, Object> finalResult = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("valuess"+key + "," +value);
+
+            // Split the key by '/'
+            String[] parts = key.split("/");
+
+            System.out.println("parts in key"+parts.length);
+
+            if (parts.length == 1) {
+                System.out.println("inside"+key);
+                // Handle top-level attributes
+                switch (key) {
+                    case "In Packets":
+                        this.in_packets = value.toString();
+                        finalResult.put("/in_packets", value); // Add to finalResult
+                        break;
+                    case "In Octets":
+                        this.in_octets = value;
+                        finalResult.put("/in_octets", value); // Add to finalResult
+                        break;
+                    case "In Bps":
+                        this.in_bps = value.toString();
+                        finalResult.put("/in_bps", value); // Add to finalResult
+                        break;
+                    case "In Pps":
+                        this.in_pps = value.toString();
+                        finalResult.put("/in_pps", value); // Add to finalResult
+                        break;
+                    case "Out Packets":
+                        this.out_packets = value.toString();
+                        finalResult.put("/out_packets", value); // Add to finalResult
+                        break;
+                    case "Out Octets":
+                        this.out_octets = value.toString();
+                        finalResult.put("/out_octets", value); // Add to finalResult
+                        break;
+                    case "Out Pps":
+                        this.out_pps = value;
+                        finalResult.put("/out_pps", value); // Add to finalResult
+                        break;
+                    case "Out Bps":
+                        this.out_bps = value.toString();
+                        finalResult.put("/out_bps", value); // Add to finalResult
+                        break;
+                    case "Drop Packets":
+                        this.drop_packets = value.toString();
+                        finalResult.put("/drop_packets", value); // Add to finalResult
+                        break;
+                    case "Rx Miss Packets":
+                        this.rx_miss_packets = value.toString();
+                        finalResult.put("/rx_miss_packets", value); // Add to finalResult
+                        break;
+                    case "Tx Error Packets":
+                        this.tx_error_packets = value.toString();
+                        finalResult.put("/tx_error_packets", value); // Add to finalResult
+                        System.out.println("finaling ourpur"+finalResult);
+                        break;
+                    case "Rule Not Hit Packets":
+
+                        this.rule_not_hit_packets = value.toString();
+                        finalResult.put("/rule_not_hit_packets", value); // Add to finalResult
+                        break;
+                    case "Rx Broken Packets":
+                        this.rx_broken_packets = value.toString();
+                        finalResult.put("/rx_broken_packets", value); // Add to finalResult
+                        break;
+                    default:
+                        break;
+                }
+            } else if (parts.length >= 2) {
+                String configType = parts[0];
+                String remainingKey = parts[1];
+                Map<String, Object> nestedAttributes = new HashMap<>();
+                nestedAttributes.put(remainingKey, value);
+
+                String extractedKey;
+                switch (configType) {
+                    case "Deduplication Stat":
+                        if (this.deduplication_stat == null) {
+                            this.deduplication_stat = new IngressDeduplicationStatDTO(new HashMap<>());
+                        }
+                        extractedKey = this.deduplication_stat.toMap(nestedAttributes).keySet().iterator().next();
+                        finalResult.put("/deduplication_stat/" + extractedKey, value);
+                        break;
+
+                    case "Packet Type Bps":
+                        if (this.packet_type_bps == null) {
+                            this.packet_type_bps = new PacketTypeBpsDTO(new HashMap<>());
+                        }
+                        extractedKey = (String) this.packet_type_bps.toMap(nestedAttributes).keySet().iterator().next();
+                        finalResult.put("/ip_reass_config/" + extractedKey, value);
+                        break;
+
+                    case "Packet Type Octets":
+                        if (this.packet_type_octets == null) {
+                            this.packet_type_octets = new PacketTypeOctetsDTO(new HashMap<>());
+                        }
+                        extractedKey = (String) this.packet_type_octets.toMap(nestedAttributes).keySet().iterator().next();
+                        finalResult.put("/tcp_encap_config/" + extractedKey, value);
+                        break;
+
+                    case "Packet Type Packets":
+                        if (this.packet_type_packets == null) {
+                            this.packet_type_packets = new PacketTypePacketsDTO(new HashMap<>());
+                        }
+                        extractedKey = (String) this.packet_type_packets.toMap(nestedAttributes).keySet().iterator().next();
+                        finalResult.put("/tcp_reass_config/" + extractedKey, value);
+                        break;
+
+                    case "Packet Type Pps":
+                        if (this.packet_type_pps == null) {
+                            this.packet_type_pps = new PacketTypePpsDTO(new HashMap<>());
+                        }
+                        extractedKey = (String) this.packet_type_pps.toMap(nestedAttributes).keySet().iterator().next();
+                        finalResult.put("/tcpip_stack_config/" + extractedKey, value);
+                        break;
+
+                    default:
+                        break;
+                }
+            }
+        }
+
+        System.out.println("====finalResult======" + finalResult);
+        return finalResult;
     }
 }

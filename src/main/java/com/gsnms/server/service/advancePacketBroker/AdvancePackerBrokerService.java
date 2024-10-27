@@ -27,6 +27,7 @@ import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
@@ -167,9 +168,15 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> clearElagStat(Map<String, Object> requestData);
 
+ //   ResponseEntity<Object> setIngressGroup(IngressConfigDTO configDTO);
+
+  //  ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO);
+
     ResponseEntity<Object> setIngressGroup(IngressConfigDTO configDTO);
 
     ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO);
 
-    ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO);
+    ResponseEntity<Object> updateIngressStat(IngressStatDTO deviceBaseDTO);
 }

@@ -70,6 +70,8 @@ public class IngressDeduplicationDTO {
     @JsonProperty(value = "Deduplication Max Node Num")
     private String deduplication_max_node_num;
 
+    public IngressDeduplicationDTO() {}
+
     public IngressDeduplicationDTO(Map<String, Object> deDuplicationConfig) {
         if (deDuplicationConfig != null) {
             this.depth_offset = getStringFromMap(deDuplicationConfig, "depth_offset");
