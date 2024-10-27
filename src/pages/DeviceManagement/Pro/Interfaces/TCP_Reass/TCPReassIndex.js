@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import classnames from 'classnames';
-import { Col, Input, Button, Row, Nav, NavItem, NavLink, Popover, PopoverBody, FormGroup, Label } from 'reactstrap';
+import { Col, Input, Button, Row, Nav, NavItem, NavLink, Spinner } from 'reactstrap';
 import TCPReassConf from './TCPReassConfig';
 import TCPReassStats from './TCPReassStats';
 import { ToastContainer } from 'react-toastify';
@@ -10,17 +10,29 @@ const TCPReassIndex = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewTCPReassForm, setShowNewTCPReassForm] = useState(false);
     const [counterCleared, setCounterCleared] = useState(false);
+    const [isClearing, setIsClearing] = useState(false);
+    const [selectedRowsCount, setSelectedRowsCount] = useState(0);
+    const [refreshing, setRefreshing] = useState(false);
+    const tcpReassStatsRef = useRef();
+
     const handleSearch = (e) => {
         setSearchTerm(e.target.value);
     };
 
-    const handleClearCounter = () => {
-        setCounterCleared(true);
+    const handleClearCounter = async () => {
+        setIsClearing(true);
+        await tcpReassStatsRef.current.clearCounter();
+        setIsClearing(false);
+    };
+
+    const handleRefresh = () => {
+        if (tcpReassStatsRef.current) {
+            tcpReassStatsRef.current.fetchTcpReassStats();
+        }
     };
 
     return (
         <React.Fragment>
-            <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} />
             <Col xl={12}>
                 <Row className="mb-3 align-items-center">
                     <Col md={6}>
@@ -44,7 +56,6 @@ const TCPReassIndex = () => {
                         </Nav>
                     </Col>
                     <Col md={6} className="d-flex justify-content-end">
-                       
                         <Input
                             type="text"
                             placeholder="Search..."
@@ -53,13 +64,23 @@ const TCPReassIndex = () => {
                             className='me-1'
                             style={{ width: '200px' }}
                         />
-                         {activeTab === 'stats' && (
+                        {activeTab === 'stats' && (
                             <>
-                                <Button id="TCPReassRefreshSettingsBtn" color="primary" className="me-1">
-                                    <i className="ri-refresh-line"></i>
+                                <Button 
+                                    id="TCPReassRefreshSettingsBtn" 
+                                    color="primary" 
+                                    className="me-1"
+                                    onClick={handleRefresh}
+                                    disabled={refreshing}
+                                >
+                                    {refreshing ? <Spinner size="sm" /> : <i className="ri-refresh-line"></i>}
                                 </Button>
-                                <Button color="primary" onClick={handleClearCounter}>
-                                    <i className="ri-eraser-line"></i>
+                                <Button 
+                                    color="primary" 
+                                    onClick={handleClearCounter} 
+                                    disabled={isClearing || selectedRowsCount === 0}
+                                >
+                                    {isClearing ? <Spinner size="sm" /> : <i className="ri-eraser-line"></i>}
                                 </Button>
                             </>
                         )}
@@ -75,9 +96,12 @@ const TCPReassIndex = () => {
                     )}
                     {activeTab === 'stats' && (
                         <TCPReassStats
+                            ref={tcpReassStatsRef}
                             searchTerm={searchTerm}
                             counterCleared={counterCleared}
                             setCounterCleared={setCounterCleared}
+                            setIsClearing={setIsClearing}
+                            setSelectedRowsCount={setSelectedRowsCount}
                         />
                     )}
                 </div>

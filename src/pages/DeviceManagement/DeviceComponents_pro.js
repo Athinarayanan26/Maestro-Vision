@@ -44,14 +44,10 @@ import SoftwareLicense from "./Pro/SoftwareLicense";
 import Statistics from "./Pro/Sflow";
 import Netflow from "./Pro/Netflow";
 import PocketBrockerMaplist from "../DeviceManagement/Pro/PacketProker";
-
 import Interface from "../DeviceManagement/Pro/Interface";
 import Interfaces from "../DeviceManagement/Pro/Interfaces";
-
 import Flowregex from "../DeviceManagement/Pro/Flowregex"
-
-
-
+import { ToastContainer } from 'react-toastify';
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -103,7 +99,7 @@ const DeviceComponents_pro = (props) => {
   return (
     <>
       <Container fluid>
-        
+        <ToastContainer autoClose={2000} pauseOnFocusLoss={false} />
         <Row>
           <Col xxl={12}>
             <Card>
@@ -237,6 +233,7 @@ const DeviceComponents_pro = (props) => {
                             ELAG
                           </NavLink>
                         </DropdownItem>
+                        
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>

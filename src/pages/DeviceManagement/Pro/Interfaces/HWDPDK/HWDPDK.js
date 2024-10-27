@@ -86,7 +86,7 @@ const HWDPDK = () => {
             <div className="mb-4">
                 {Object.entries(data.Id).map(([id, stats]) => (
                     <div key={id}>
-                        <h4>ID: {id}</h4>
+                        <h4>Interface: {id}</h4>
                         <Table striped bordered hover>
                             <thead>
                                 <tr>

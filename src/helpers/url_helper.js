@@ -496,12 +496,13 @@ export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adva
 export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setconfig`; 
 export const GET_TCPIP_STACK_COMMON_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/common`; 
 export const GET_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
+
 export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setglobalcfg`; 
 
 
 //IP Reassembly
 export const GET_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/stat`; 
-export const CLEAR_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/clear`; 
+export const CLEAR_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/clearstat`; 
 
 // Flow Regex
 export const PRO_GET_FLOWREGEX_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/config`; 
@@ -526,7 +527,7 @@ export const UPDATE_HTTP2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/ad
 //GTPV2
 export const GET_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/config`; 
 export const GET_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/stat`; 
-export const CLEAR_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/clear`; 
+export const CLEAR_GTPV2_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/clearstat`; 
 export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/setconfig`; 
 
 //HTTP

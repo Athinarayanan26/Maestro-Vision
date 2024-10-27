@@ -5,22 +5,24 @@ import { useParams } from 'react-router-dom';
 import { GET_TCP_REASSEMBLY_STATS, CLEAR_TCP_REASSEMBLY_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 
-const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCleared, setCounterCleared }, ref) {
+const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCleared, setCounterCleared, setIsClearing, setSelectedRowsCount }, ref) {
     const [tcpReassStats, setTcpReassStats] = useState({});
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const { id: deviceIpAddress } = useParams();
     const [selectedRows, setSelectedRows] = useState([]);
     let refreshInterval = 10;
+    const [refreshing, setRefreshing] = useState(false);
+    const [manualRefreshing, setManualRefreshing] = useState(false);
 
     useEffect(() => {
-        fetchTcpReassStats();
+        fetchTcpReassStats(false);
     }, []);
 
     useEffect(() => {
         let intervalId;
         if (refreshInterval !== null) {
             intervalId = setInterval(() => {
-                fetchTcpReassStats();
+                fetchTcpReassStats(false);
             }, refreshInterval * 1000);
         }
 
@@ -31,16 +33,22 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
         };
     }, [refreshInterval]);
 
-    const fetchTcpReassStats = async () => {
+    const fetchTcpReassStats = async (isManualRefresh = false) => {
+        if (isManualRefresh) {
+            setManualRefreshing(true);
+        }
         try {
             const response = await axios.post(GET_TCP_REASSEMBLY_STATS, {
                 deviceId: deviceIpAddress
             });
-           
             setTcpReassStats(response || {});
         } catch (err) {
             setTcpReassStats({});
-            setLoading(false);
+            toast.error('Failed to refresh TCP Reassembly statistics', { toastId: 'refresh-error', pauseOnFocusLoss: false });
+        } finally {
+            if (isManualRefresh) {
+                setManualRefreshing(false);
+            }
         }
     };
 
@@ -57,8 +65,17 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
 
             const response = await axios.post(CLEAR_TCP_REASSEMBLY_STATS, payload);
             if (response?.statusCode === 200) {
-                toast.success(response.message, { toastId: 'clear-counter-success', pauseOnFocusLoss: false });
-                await fetchTcpReassStats();
+                // Check if all stats are selected
+                const allStatsSelected = Object.keys(tcpReassStats).length === selectedRows.length;
+                
+                if (allStatsSelected) {
+                    toast.success('All Stats cleared successfully', { toastId: 'clear-counter-success', pauseOnFocusLoss: false });
+                } else {
+                    // Show selected field names in toast
+                    const selectedFields = selectedRows.join(', ');
+                    toast.success(`${selectedFields} cleared successfully`, { toastId: 'clear-counter-success', pauseOnFocusLoss: false });
+                }
+                await fetchTcpReassStats(true);
                 setSelectedRows([]);
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || 'Failed to clear TCP Reassembly statistics';
@@ -66,6 +83,8 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
             }
         } catch (err) {
             toast.error('Failed to clear TCP Reassembly statistics', { toastId: 'clear-counter-error', pauseOnFocusLoss: false });
+        } finally {
+            setIsClearing(false);
         }
     };
 
@@ -77,16 +96,17 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
     }, [counterCleared, setCounterCleared]);
 
     useImperativeHandle(ref, () => ({
-        clearCounter
+        clearCounter,
+        fetchTcpReassStats: () => fetchTcpReassStats(true)
     }));
 
     const handleRowSelect = (key) => {
         setSelectedRows(prev => {
-            if (prev.includes(key)) {
-                return prev.filter(item => item !== key);
-            } else {
-                return [...prev, key];
-            }
+            const newSelectedRows = prev.includes(key)
+                ? prev.filter(item => item !== key)
+                : [...prev, key];
+            setSelectedRowsCount(newSelectedRows.length);
+            return newSelectedRows;
         });
     };
 
@@ -94,10 +114,18 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
         if (e.target.checked) {
             const allKeys = filteredStats.map(([key]) => key);
             setSelectedRows(allKeys);
+            setSelectedRowsCount(allKeys.length);
         } else {
             setSelectedRows([]);
+            setSelectedRowsCount(0);
         }
     };
+
+    useEffect(() => {
+        // Reset selected rows when search term changes
+        setSelectedRows([]);
+        setSelectedRowsCount(0);
+    }, [searchTerm]);
 
     if (loading) 
         return (
@@ -114,6 +142,11 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
     return (
         <React.Fragment>
             <div>
+                {manualRefreshing && (
+                    <div className="text-center mb-3">
+                        <Spinner color="primary" />
+                    </div>
+                )}
                 <div style={{ height: '390px', overflowY: 'auto' }}>
                     <Table bordered hover>
                         <thead>
