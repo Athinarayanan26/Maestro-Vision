@@ -61,10 +61,7 @@ import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
@@ -286,7 +283,7 @@ public class MapPatchUtils {
 
     }
 
-    public List<Map<String, Object>> getFlowStat(FlowConfigDTO deviceBaseDTO) {
+    public List<Map<String, Object>> getFlowConfig(FlowConfigDTO deviceBaseDTO) {
 
         System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
         Map<String, Object> mapRequest = new HashMap<>();
@@ -462,6 +459,15 @@ public class MapPatchUtils {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
         //  return createPatchOperationsAction(dtoFields);
         return generateCommonPatchOperations(dtoFields);
+    }
+
+    public List<Map<String, Object>> getNetflowStat(NetflowStatDTO deviceBaseDTO) {
+        return generatePatchOperations(deviceBaseDTO.toMap());
+    }
+
+    public List<Map<String, Object>> getSflowStat(SflowStatDTO deviceBaseDTO) {
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        return createPatchOperations(dtoFields);
     }
 }
 

@@ -15,10 +15,7 @@ import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
@@ -140,6 +137,16 @@ public class AdvancePacketBrokerController {
     @PostMapping("/netflow/updateconfig") //Checked             //Module netflow patch
     public ResponseEntity<Object> updateNflowConfig(@RequestBody NetflowConfigDTO deviceBaseDTO) {
         return advanceService.updateNflowConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/netflow/updatestat") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateNflowConfig(@RequestBody NetflowStatDTO deviceBaseDTO) {
+        return advanceService.updateNflowStat(deviceBaseDTO);
+    }
+
+    @PostMapping("/netflow/clearallstat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllnetflowStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllnetflowStat(configListDTO);
     }
 
     @PostMapping("/ipreass/clearstat") //Checked
@@ -799,6 +806,12 @@ public class AdvancePacketBrokerController {
     @PostMapping("/sflow/updateconfig") //Checked             //Module netflow patch
     public ResponseEntity<Object> updateSflowConfig(@RequestBody SflowConfigDTO deviceBaseDTO) {
         return advanceService.updateSflowConfig(deviceBaseDTO);
+    }
+
+
+    @PostMapping("/sflow/updatestat") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateSflowStat(@RequestBody SflowStatDTO deviceBaseDTO) {
+        return advanceService.updateSflowStat(deviceBaseDTO);
     }
 
     @PostMapping("/elag/updateconfig") //Checked             //Module netflow patch

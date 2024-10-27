@@ -22,10 +22,7 @@ import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.elag.*;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
@@ -66,6 +63,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static org.apache.naming.SelectorContext.prefix;
 import static org.springframework.data.domain.Sort.by;
 
 @Service
@@ -111,6 +109,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private Gtpv2Repository gtpv2Repository;
     @Autowired
     private TcpipStackRepository tcpipStackRepository;
+
+    @Autowired
+    private FlowRepository flowRepository;
 
 
     public static String toJsonString(Map<String, Object> map) {
@@ -1432,6 +1433,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         response = patchConnect(value, url, configListDTO.getDeviceId());
 
         if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+            Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(configListDTO.getDeviceId());
+            NetflowEntity netflow;
+
+            if (existingGreOpt.isPresent()) {
+                netflow = existingGreOpt.get();
+            } else {
+                netflow = new NetflowEntity();
+                netflow.setDeviceId(configListDTO.getDeviceId());
+            }
+
+            Map<String, Object> mapFromDb = (Map<String, Object>) netflow.getStat();
+           // Map<String, Object> mapRequest = configListDTO.toMap();
+            mapFromDb.put(String.valueOf(0), 0);
+            netflow.setConfig(mapFromDb);
+            netflowRepository.save(netflow);
 //                System.out.println("PATCH request successful: " + response.getBody());
             return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
         } else {
@@ -1441,6 +1458,59 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
 
     }
+
+
+
+    @Override
+    public ResponseEntity<Object>   clearAllnetflowStat(AdvanceDeviceBaseDTO configListDTO) {
+        ResponseEntity<String> response;
+        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/netflow/stat";
+        String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
+        response = patchConnect(value, url, configListDTO.getDeviceId());
+
+        NetflowStatDTO deviceBaseDTO = null;
+
+        System.out.println("url, value, resporse"+url+","+value+","+response);
+
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+            Optional<NetflowEntity> existingipReassOpt = netflowRepository.findByDeviceId(configListDTO.getDeviceId());
+            NetflowEntity netflow;
+            if (existingipReassOpt.isPresent()) {
+                netflow = existingipReassOpt.get();
+            } else {
+                netflow = new NetflowEntity();
+                netflow.setDeviceId(deviceBaseDTO.getDeviceId());
+            }
+
+
+            System.out.println("mapping netflow=========="+netflow.getStat());
+         //   Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+
+            Map<String, Object> mapFromDb = (Map<String, Object>) netflow.getStat();
+            System.out.println("bedofre mapping " + mapFromDb);
+            for (Map.Entry<String, Object> entry : mapFromDb.entrySet()) {
+                System.out.println("entry.get"+entry.getKey());
+                mapFromDb.put(entry.getKey(), 0);
+            }
+            System.out.println("after mapping "+mapFromDb);
+            netflow.setStat(mapFromDb);
+            netflowRepository.save(netflow);
+//                System.out.println("PATCH request successful: " + response.getBody());
+//                System.out.println("PATCH request successful: " + response.getBody());
+            return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            System.out.println("PATCH request failed with status: " + response.getStatusCode());
+        }
+
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+    }
+
+
+
+
+
 
     private ResponseEntity<String> patchConnect(String value, String url, String deviceId) {
         HttpHeaders headers = new HttpHeaders();
@@ -1457,6 +1527,66 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         return response;
     }
+
+    /*
+    @Override
+    public ResponseEntity<Object> clearAllnetflowStat(NetflowStatDTO deviceBaseDTO) {
+        System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
+        ResponseEntity<String> response = null;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getNetflowStat(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/netflow/stat";
+            System.out.println("===url==="+url);
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            /*if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+//                System.out.println("PATCH request successful: " + response.getBody());
+                    return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+                } else {
+                    System.out.println("PATCH request failed with status: " + response.getStatusCode());
+                }
+            }//isUpdate
+
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                NetflowEntity netflow;
+                if (existingGreOpt.isPresent()) {
+                    netflow = existingGreOpt.get();
+                } else {
+                    netflow = new NetflowEntity();
+                    netflow.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) netflow.getConfig();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                netflow.setConfig(mapFromDb);
+                netflowRepository.save(netflow);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }*/
+
+
+
 
     @Override
     public ResponseEntity<Object> clearOneStat(AdvanceDeviceBaseDTO configListDTO) {
@@ -1493,16 +1623,93 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             System.out.println("Generated Patch Payload: " + patchPayload);
-            if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
-                response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-
-                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            /*if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 //                System.out.println("PATCH request successful: " + response.getBody());
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
                 } else {
                     System.out.println("PATCH request failed with status: " + response.getStatusCode());
                 }
-            }//isUpdate
+            }//isUpdate*/
+
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                NetflowEntity netflow;
+                if (existingGreOpt.isPresent()) {
+                    netflow = existingGreOpt.get();
+                } else {
+                    netflow = new NetflowEntity();
+                    netflow.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) netflow.getConfig();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                netflow.setConfig(mapFromDb);
+                netflowRepository.save(netflow);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> updateNflowStat(NetflowStatDTO deviceBaseDTO) {
+        System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
+        ResponseEntity<String> response = null;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getNetflowStat(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/netflow/stat";
+            System.out.println("===url==="+url);
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            /*if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+//                System.out.println("PATCH request successful: " + response.getBody());
+                    return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+                } else {
+                    System.out.println("PATCH request failed with status: " + response.getStatusCode());
+                }
+            }//isUpdate*/
+
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                NetflowEntity netflow;
+                if (existingGreOpt.isPresent()) {
+                    netflow = existingGreOpt.get();
+                } else {
+                    netflow = new NetflowEntity();
+                    netflow.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) netflow.getStat();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                netflow.setStat(mapFromDb);
+                netflowRepository.save(netflow);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
 
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
 
@@ -1552,23 +1759,40 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         ResponseEntity<String> response = null;
         try {
-            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getFlowStat(deviceBaseDTO);
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getFlowConfig(deviceBaseDTO);
 
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/flow/config";
             ObjectMapper objectMapper = new ObjectMapper();
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             System.out.println("Generated Patch Payload: " + patchPayload);
-            if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
-                response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-//                System.out.println("PATCH request successful: " + response.getBody());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<FlowEntity> existnetflowOpt = flowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    FlowEntity flow;
+                    if (existnetflowOpt.isPresent()) {
+                        flow = existnetflowOpt.get();
+                    } else {
+                        flow = new FlowEntity();
+                        flow.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+
+                Map<String, Object> mapFromDb = (Map<String, Object>) flow.getConfig();
+
+                   // Map<String, Object> mapFromDb = (Map<String, Object>) flow.getConfig();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                    System.out.println("bedofre mapping " + mapFromDb);
+                    for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                        mapFromDb.put(entry.getKey(), entry.getValue());
+                    }
+                    System.out.println("after mapping "+mapFromDb);
+                    flow.setConfig(mapFromDb);
+                    flowRepository.save(flow);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
                 } else {
                     System.out.println("PATCH request failed with status: " + response.getStatusCode());
                 }
-            }//isUpdate
 
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
 
@@ -1654,6 +1878,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     break; // Exit after finding the first match
                 }
             }
+            System.out.println("valur url"+url);
 
             ObjectMapper objectMapper = new ObjectMapper();
 
@@ -1664,13 +1889,102 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<SflowEntity> existingElagOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    SflowEntity sflow;
+                    if (existingElagOpt.isPresent()) {
+                        sflow = existingElagOpt.get();
+                    } else {
+                        sflow = new SflowEntity();
+                        sflow.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    //ObjectMapper objectMapper = new ObjectMapper();
+                    Map<String, Object> mapFromDb = (Map<String, Object>) sflow.getConfig();
+                    System.out.println("map from db : " + mapFromDb);
+                    // Loop through the convertedMapRequest
+                    Map<String, Object> updatedValues = deviceBaseDTO.toMap();
+                    System.out.println("updates value"+updatedValues);
+
+                    mapFromDb = dbPatchMapping(prefix,updatedValues,mapFromDb);
+                    System.out.println("after mapping the values " + mapFromDb);
+                    sflow.setConfig(mapFromDb);
+                    sflowRepository.save(sflow);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity.status(response.getStatusCode()).body("Update failed");
                 }
+
             }
 
           return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> updateSflowStat(SflowStatDTO deviceBaseDTO) {
+
+        System.out.println("======SflowConfigDTO======="+deviceBaseDTO);
+
+        Map<String, Object> sflowParams = deviceBaseDTO.getSflowParams();
+
+        System.out.println("=======params=========="+ sflowParams);
+        ResponseEntity<String> response = null;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowStat(deviceBaseDTO);
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
+
+            for (String key : sflowParams.keySet()) {
+                if (key.contains("/")) {
+                    // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
+                    String prefix = key.split("/")[0]; // This gets the part before the first slash
+                    url += "/" + prefix; // Append the prefix to the URL
+                    break; // Exit after finding the first match
+                }
+            }
+            System.out.println("valur url"+url);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+
+            if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
+                response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<SflowEntity> existingElagOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    SflowEntity sflow;
+                    if (existingElagOpt.isPresent()) {
+                        sflow = existingElagOpt.get();
+                    } else {
+                        sflow = new SflowEntity();
+                        sflow.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    //ObjectMapper objectMapper = new ObjectMapper();
+                    Map<String, Object> mapFromDb = (Map<String, Object>) sflow.getStat();
+                    System.out.println("map from db : " + mapFromDb);
+                    // Loop through the convertedMapRequest
+                    Map<String, Object> updatedValues = deviceBaseDTO.toMap();
+                    System.out.println("updates value"+updatedValues);
+
+                    mapFromDb = dbPatchMapping(prefix,updatedValues,mapFromDb);
+                    System.out.println("after mapping the values " + mapFromDb);
+                    sflow.setStat(mapFromDb);
+                    sflowRepository.save(sflow);
+                    return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+                } else {
+                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
+                }
+
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
 
 
         } catch (HttpClientErrorException e) {
