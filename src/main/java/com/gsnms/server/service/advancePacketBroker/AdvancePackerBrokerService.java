@@ -32,10 +32,7 @@ import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
@@ -72,9 +69,9 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setTcpReassStat(TcpReassStatDTO configDTO);
 
-    ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerListDTO configDTO);
+    ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerDTO configDTO);
 
-    ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfListDTO configDTO);
+    ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfDTO configDTO);
 
     ResponseEntity<Object> setTcpEncapStatServers(TcpEncapStatServersListDTO configDTO);
 
