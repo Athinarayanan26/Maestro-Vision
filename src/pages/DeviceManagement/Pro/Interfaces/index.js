@@ -9,7 +9,8 @@ import GRE from './GRE/GRE';
 import HWDPDK from './HWDPDK/HWDPDK';
 import GTPV2 from './GTPV2/gtpv2Index'
 import HTTP from './HTTP/HTTPIndex'
-import IngressGroup from './IngressGroup/IngressGroup.js'
+import IngressGroup from './IngressGroup/IngressGroupIndex.js'
+import Flow from './Flow/flow.js'
 import './VerticalTabs.css';
 
 function TabPanel(props) {
@@ -49,7 +50,8 @@ function Statistics(props) {
     HWDPDK,
     GTPV2,
     HTTP,
-    IngressGroup
+    IngressGroup,
+    Flow
   ];
 
   return (
@@ -71,6 +73,7 @@ function Statistics(props) {
         <Tab label="GTPV2" />
         <Tab label="HTTP" />
         <Tab label="Ingress Group" />
+        <Tab label="Flow" />
       </Tabs>
       <Box sx={{ flexGrow: 1}}>
         {tabComponents.map((Component, index) => (

@@ -553,3 +553,30 @@ export const OVERVIEW_DATA_NMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ma
 export const DELETE_ALL_MEMBERPORTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel/members`;
 export const DELETE_PARTICULAR_PORT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces/update`;
 export const GET_OID_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/oid/list`;
+
+
+//Flow Regex
+export const GET_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/config`; 
+export const UPDATE_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/setconfig`; 
+
+
+//Ingress Group
+export const GET_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/config`; 
+export const UPDATE_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/updateconfig`; 
+  
+export const GET_INGRESS_GROUP_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/status`;
+
+export const GET_INGRESS_GROUP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/stat`; 
+export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/clearstat`; 
+
+//system slot 
+export const UPDATE_SYSTEM_SLOT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/updateslot`;
+export const GET_SYSTEM_SLOT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/slot`;
+//system Debug
+export const GET_SYSTEM_DEBUG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/debug/mem_check`;
+
+//Netflow
+export const GET_NETFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/config`;
+export const UPDATE_NETFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/updateconfig`;
+export const GET_NETFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/stat`;
+export const CLEAR_NETFLOW_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/clearstat`;

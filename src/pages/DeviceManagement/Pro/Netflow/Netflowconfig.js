@@ -1,175 +1,129 @@
-
 import React, { useState, useEffect } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
+import {  UPDATE_NETFLOW_CONFIG_DATA } from "../../../../helpers/url_helper";
 import { getNetflowConfigData } from "../../../../store/AdvancedPacketBroker/action";
+import { toast } from "react-toastify";
+import axios from "axios";
 import {
     Button,
     Card,
     CardBody,
-    CardHeader,
     Col,
-    Container,
     Row,
-    Table,
-    UncontrolledTooltip,
-  } from "reactstrap";
-
-
+    FormGroup,
+    Label,
+    Input,
+    Spinner
+} from "reactstrap";
 
 function Netflowconfig(props) {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | SFLOW Information";
-      const sysInfo = {};
-      const dispatch = useDispatch();
-      const deviceIpAddress = useParams().id;
-      const deviceosVersion = useParams().osVersion;
-
-      const sflowconfig = useSelector(
-        (state) => state.AdvancedPP_reducer.pro_getnetflowconfig
-      );
-      useEffect(() => {
-        dispatch(getNetflowConfigData(deviceIpAddress));
-      }, [dispatch]);
-
-  const capitalizeAndSplit = (str) => {
-    const words = str.split(/(?=[A-Z])/);
-    return words
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
-  };
-
-  console.log(sflowconfig)
-
-    var sflowstatsfields = ``;
-    var sflowstatsvalues = ``;
-    const sflowinterfaceinfo = (sflowconfig != undefined) ? Object.fromEntries(
-      Object.entries(sflowconfig).filter(([key]) => key === 'Interface Id')
-    ) : {}
-
-    console.log(sflowinterfaceinfo)
-    sflowinterfaceinfo['Interface Id'] != undefined ?
-        Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
+    document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | Netflow Information";
     
-            if(index == 0){
-        sflowstatsfields += `<td align="center">S.NO</td>`
-        sflowstatsfields += `<td align="center">Interface Name</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowstatsfields += `<td align="center">${keys}</td>`           
-            
-        })
-        
-        sflowstatsfields += `<td align="center">Action</td>`
-    }
-    }):<></>
-    sflowinterfaceinfo['Interface Id']  != undefined ?
-        Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
-        sflowstatsvalues += `<tr key=`+index+`><td align="center">${index+1}</td>`
-        sflowstatsvalues += `<td align="center">${item[0]}</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowstatsvalues += `<td align="center">${item[1][keys]}</td>`
-        })
-        sflowstatsvalues += `<td align="center">Edit</td></tr>`
-    }):<></>
+    const dispatch = useDispatch();
+    const { id: deviceId } = useParams();
+    const [isSaving, setIsSaving] = useState(false);
+    const [formData, setFormData] = useState({});
+    const [modifiedFields, setModifiedFields] = useState({});
 
+    const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
 
+    useEffect(() => {
+        fetchData();
+    }, [dispatch]);
 
-    const devicesystemdata = sflowconfig != undefined ? Object.fromEntries(
-      Object.entries(sflowconfig).filter(([key]) => key !== 'Interface Id')
-    ) : {}
+    useEffect(() => {
+        if (netflowConfig) {
+            const initialData = Object.fromEntries(
+                Object.entries(netflowConfig).filter(([key]) => key !== 'Interface Id')
+            );
+            setFormData(initialData);
+        }
+    }, [netflowConfig]);
 
-    let SystemInfoTableRow;
-    SystemInfoTableRow =
-      devicesystemdata 
-        ? Object.entries(devicesystemdata).map(([key, value]) => ({
-            label: capitalizeAndSplit(key).replace(/_/g, ' '),
-            value,
-          }))
-        : [];
-  
-    const columnSize = 3;
-    const groupedRows = Array?.from(
-      { length: Math.ceil(SystemInfoTableRow?.length / columnSize) },
-      (_, index) =>
-        SystemInfoTableRow?.slice(index * columnSize, (index + 1) * columnSize)
-    );
+    const fetchData = () => {
+        dispatch(getNetflowConfigData(deviceId));
+    };
 
+    const handleInputChange = (field, value) => {
+        setFormData(prev => ({
+            ...prev,
+            [field]: value
+        }));
+        setModifiedFields(prev => ({
+            ...prev,
+            [field]: value
+        }));
+    };
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        try {
+            const payload = {
+                deviceId,
+                isUpdate: true,
+                ...modifiedFields
+            };
+
+            const response = await axios.post(UPDATE_NETFLOW_CONFIG_DATA, payload);
+
+            if (response?.statusCode === 200) {
+                toast.success("Configuration updated successfully", {
+                    toastId: "update-success",
+                    pauseOnFocusLoss: false
+                });
+                fetchData();
+                setModifiedFields({});
+            } else {
+                toast.error(response?.message || "Update failed", {
+                    toastId: "update-error",
+                    pauseOnFocusLoss: false
+                });
+            }
+        } catch (error) {
+            toast.error("Failed to update configuration", {
+                toastId: "update-error",
+                pauseOnFocusLoss: false
+            });
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
     return (
         <div>
-              <Col lg={12}>
-                <Card className="">
-                  <CardHeader>
-                  <h4 className="card-title mb-0">NetFlow Information</h4>
-                <div style={{ marginLeft: "auto" }}>
-                  <button
-                    type="button"
-                    className="btn btn-success btn-icon waves-effect waves-light layout-rightside-btn"
-                    style={{
-                      width: "auto",
-                      minWidth: "50px",
-                    }}
-                    id="clearstats"
-                    // onClick={() =>
-                    //   dispatch(deleteDeviceStatsInfoAction(deviceIpAddress))
-                    // }
-                  >
-                    Edit
-                  </button>
-
-                  {/* <UncontrolledTooltip placement="bottom" target="refreshstats">
-                    Refresh Stats
-                  </UncontrolledTooltip> */}
-                  <UncontrolledTooltip placement="bottom" target="clearstats">
-                    Clear Traffic Stats
-                  </UncontrolledTooltip>
-                </div>
-                  </CardHeader>
-                  <CardBody>
-                    <Table className="align-middle table-nowrap mb-0">
-                      <>
-                        <tbody>
-                          {groupedRows.length === 0 ? (
-                            <tr>
-                              <td colSpan={columnSize * 2} className="text-center">
-                                <span>
-                                  <h4>No device Information Found</h4>
-                                </span>
-                              </td>
-                            </tr>
-                          ) : (
-                            groupedRows.map((rowGroup, index) => (
-                              <tr key={index}>
-                                {rowGroup.map((row, rowIndex) => (
-                                  <React.Fragment key={rowIndex}>
-                                    <td>
-                                      <strong>{row.label}</strong>
-                                    </td>
-                                    <td>{row.value}</td>
-                                  </React.Fragment>
-                                ))}
-                                {rowGroup.length < columnSize &&
-                                  Array.from(
-                                    { length: columnSize - rowGroup.length },
-                                    (_, emptyIndex) => (
-                                      <React.Fragment key={`empty-${emptyIndex}`}>
-                                        <td></td>
-                                        <td></td>
-                                      </React.Fragment>
-                                    )
-                                  )}
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </>
-                    </Table>
-                  </CardBody>
-                </Card>
-              </Col>
+            <Card>
+                <CardBody>
+                    <Row>
+                        {Object.entries(formData).map(([key, value]) => (
+                            <Col md={4} key={key}>
+                                <FormGroup>
+                                    <Label for={key}>{key}</Label>
+                                    <Input
+                                        id={key}
+                                        type="text"
+                                        value={value || ""}
+                                        onChange={(e) => handleInputChange(key, e.target.value)}
+                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                    />
+                                </FormGroup>
+                            </Col>
+                        ))}
+                    </Row>
+                    <Row className="mt-3">
+                        <Col>
+                            <Button 
+                                color="primary"
+                                onClick={handleSave}
+                                disabled={isSaving || Object.keys(modifiedFields).length === 0}
+                            >
+                                {isSaving ? <Spinner size="sm" /> : "Save Changes"}
+                            </Button>
+                        </Col>
+                    </Row>
+                </CardBody>
+            </Card>
         </div>
     );
 }

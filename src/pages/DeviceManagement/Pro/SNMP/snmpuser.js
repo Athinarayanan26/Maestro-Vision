@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import SimpleBar from "simplebar-react";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import axios from "axios";
 import {
   Card,
@@ -17,7 +16,6 @@ import {
 
 const SNMPUsers = () => {
   document.title = "PM-NMS | SNMP Users";
-  const dispatch = useDispatch();
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
@@ -343,7 +341,6 @@ const SNMPUsers = () => {
         </CardBody>
       </Card>
 
-      <ToastContainer />
     </>
   );
 };
