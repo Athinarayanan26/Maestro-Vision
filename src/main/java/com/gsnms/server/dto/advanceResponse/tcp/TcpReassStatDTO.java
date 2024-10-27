@@ -107,26 +107,27 @@ public class TcpReassStatDTO {
     // Method to convert DTO to a Map with null handling
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("in_order_packet", this.in_order_packet != null ? this.in_order_packet : 0);
-        map.put("out_of_order_packet", this.out_of_order_packet != null ? this.out_of_order_packet : 0);
-        map.put("overlap_packet", this.overlap_packet != null ? this.overlap_packet : 0);
-        map.put("retransmit_packet", this.retransmit_packet != null ? this.retransmit_packet : 0);
-        map.put("session_create_num", this.session_create_num != null ? this.session_create_num : 0);
-        map.put("session_demand_close_num", this.session_demand_close_num != null ? this.session_demand_close_num : 0);
-        map.put("session_max_online_num", this.session_max_online_num != null ? this.session_max_online_num : 0);
-        map.put("session_online_num", this.session_online_num != null ? this.session_online_num : 0);
-        map.put("session_release_num", this.session_release_num != null ? this.session_release_num : 0);
-        map.put("session_timer_delete", this.session_timer_delete != null ? this.session_timer_delete : 0);
-        map.put("session_timer_submit", this.session_timer_submit != null ? this.session_timer_submit : 0);
-        map.put("session_timer_submit_fail", this.session_timer_submit_fail != null ? this.session_timer_submit_fail : 0);
-        map.put("stream_online_num", this.stream_online_num != null ? this.stream_online_num : 0);
-        map.put("stream_create_num", this.stream_create_num != null ? this.stream_create_num : 0);
-        map.put("stream_release_num", this.stream_release_num != null ? this.stream_release_num : 0);
-        map.put("stream_timer_delete", this.stream_timer_delete != null ? this.stream_timer_delete : 0);
-        map.put("stream_timer_submit", this.stream_timer_submit != null ? this.stream_timer_submit : 0);
-        map.put("stream_timer_submit_fail", this.stream_timer_submit_fail != null ? this.stream_timer_submit_fail : 0);
-        map.put("tcp_cache_pkts", this.tcp_cache_pkts != null ? this.tcp_cache_pkts : 0);
-        map.put("release_cache_num", this.release_cache_num != null ? this.release_cache_num : 0);
+
+        if (this.in_order_packet != null) map.put("in_order_packet", this.in_order_packet);
+        if (this.out_of_order_packet != null) map.put("out_of_order_packet", this.out_of_order_packet);
+        if (this.overlap_packet != null) map.put("overlap_packet", this.overlap_packet);
+        if (this.retransmit_packet != null) map.put("retransmit_packet", this.retransmit_packet);
+        if (this.session_create_num != null) map.put("session_create_num", this.session_create_num);
+        if (this.session_demand_close_num != null) map.put("session_demand_close_num", this.session_demand_close_num);
+        if (this.session_max_online_num != null) map.put("session_max_online_num", this.session_max_online_num);
+        if (this.session_online_num != null) map.put("session_online_num", this.session_online_num);
+        if (this.session_release_num != null) map.put("session_release_num", this.session_release_num);
+        if (this.session_timer_delete != null) map.put("session_timer_delete", this.session_timer_delete);
+        if (this.session_timer_submit != null) map.put("session_timer_submit", this.session_timer_submit);
+        if (this.session_timer_submit_fail != null) map.put("session_timer_submit_fail", this.session_timer_submit_fail);
+        if (this.stream_online_num != null) map.put("stream_online_num", this.stream_online_num);
+        if (this.stream_create_num != null) map.put("stream_create_num", this.stream_create_num);
+        if (this.stream_release_num != null) map.put("stream_release_num", this.stream_release_num);
+        if (this.stream_timer_delete != null) map.put("stream_timer_delete", this.stream_timer_delete);
+        if (this.stream_timer_submit != null) map.put("stream_timer_submit", this.stream_timer_submit);
+        if (this.stream_timer_submit_fail != null) map.put("stream_timer_submit_fail", this.stream_timer_submit_fail);
+        if (this.tcp_cache_pkts != null) map.put("tcp_cache_pkts", this.tcp_cache_pkts);
+        if (this.release_cache_num != null) map.put("release_cache_num", this.release_cache_num);
         return map;
     }
 

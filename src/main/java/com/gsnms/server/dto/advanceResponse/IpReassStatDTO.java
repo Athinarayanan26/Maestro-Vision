@@ -74,19 +74,19 @@ public class IpReassStatDTO {
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
 
-        map.put("ip_reass_fail", this.ip_reass_fail != null ? this.ip_reass_fail : 0);
-        map.put("ip_reass_fail_too_large", this.ip_reass_fail_too_large != null ? this.ip_reass_fail_too_large : 0);
-        map.put("ip_reass_fail_too_many", this.ip_reass_fail_too_many != null ? this.ip_reass_fail_too_many : 0);
-        map.put("ip_reass_peak_size", this.ip_reass_peak_size != null ? this.ip_reass_peak_size : 0);
-        map.put("ip_reass_pkt_fail", this.ip_reass_pkt_fail != null ? this.ip_reass_pkt_fail : 0);
-        map.put("ip_reass_pkt_success", this.ip_reass_pkt_success != null ? this.ip_reass_pkt_success : 0);
-        map.put("ip_reass_pkts_inner", this.ip_reass_pkts_inner != null ? this.ip_reass_pkts_inner : 0);
-        map.put("ip_reass_pkts_outer", this.ip_reass_pkts_outer != null ? this.ip_reass_pkts_outer : 0);
-        map.put("ip_reass_success", this.ip_reass_success != null ? this.ip_reass_success : 0);
-        map.put("ip_reass_timer_submit", this.ip_reass_timer_submit != null ? this.ip_reass_timer_submit : 0);
-        map.put("ip_reass_timer_delete", this.ip_reass_timer_delete != null ? this.ip_reass_timer_delete : 0);
-        map.put("ip_reass_timer_timeout", this.ip_reass_timer_timeout != null ? this.ip_reass_timer_timeout : 0);
-
+        if (this.ip_reass_fail != null) map.put("ip_reass_fail", this.ip_reass_fail);
+        if (this.ip_reass_fail_too_large != null) map.put("ip_reass_fail_too_large", this.ip_reass_fail_too_large);
+        if (this.ip_reass_fail_too_many != null) map.put("ip_reass_fail_too_many", this.ip_reass_fail_too_many);
+        if (this.ip_reass_peak_size != null) map.put("ip_reass_peak_size", this.ip_reass_peak_size);
+        if (this.ip_reass_pkt_fail != null) map.put("ip_reass_pkt_fail", this.ip_reass_pkt_fail);
+        if (this.ip_reass_pkt_success != null) map.put("ip_reass_pkt_success", this.ip_reass_pkt_success);
+        if (this.ip_reass_pkts_inner != null) map.put("ip_reass_pkts_inner", this.ip_reass_pkts_inner);
+        if (this.ip_reass_pkts_outer != null) map.put("ip_reass_pkts_outer", this.ip_reass_pkts_outer);
+        if (this.ip_reass_success != null) map.put("ip_reass_success", this.ip_reass_success);
+        if (this.ip_reass_timer_submit != null) map.put("ip_reass_timer_submit", this.ip_reass_timer_submit);
+        if (this.ip_reass_timer_delete != null) map.put("ip_reass_timer_delete", this.ip_reass_timer_delete);
+        if (this.ip_reass_timer_timeout != null) map.put("ip_reass_timer_timeout", this.ip_reass_timer_timeout);
         return map;
     }
+
 }

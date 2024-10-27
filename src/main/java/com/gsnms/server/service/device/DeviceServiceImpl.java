@@ -765,6 +765,8 @@ public class DeviceServiceImpl implements DeviceService {
     private List<RuleResponseDTO> getRuleDTOs(String deviceId, String mapEntityMapId, String paginationMapId) {
         List<RuleResponseDTO> ruleDTOList = new ArrayList<>();
         List<RuleEntity> ruleEntities;
+        Set<String> uniqueRuleIds = new HashSet<>();
+
 
         if (paginationMapId != null) {
             ruleEntities = ruleRepository.findByDeviceIdAndMapId(deviceId, paginationMapId);
@@ -773,6 +775,13 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         for (RuleEntity ruleEntity : ruleEntities) {
+
+            String ruleId = String.valueOf(ruleEntity.getRuleId());
+
+            // Skip if this rule ID has already been added
+            if (uniqueRuleIds.contains(ruleId)) {
+                continue;
+            }
             RuleResponseDTO ruleDTO = new RuleResponseDTO();
             ruleDTO.setRuleId(String.valueOf(ruleEntity.getRuleId()));
             ruleDTO.setAction(ruleEntity.getAction());
@@ -794,6 +803,7 @@ public class DeviceServiceImpl implements DeviceService {
             ruleDTO.setDst_l4port(ruleEntity.getDst_l4port());
 
             ruleDTOList.add(ruleDTO);
+            uniqueRuleIds.add(ruleId);  // Mark this rule ID as added
         }
 
         return ruleDTOList;

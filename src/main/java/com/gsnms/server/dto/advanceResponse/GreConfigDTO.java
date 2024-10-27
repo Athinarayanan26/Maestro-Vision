@@ -31,7 +31,7 @@ public class GreConfigDTO {
     // Method to convert DTO to a Map with null handling
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("gre_ppp_eth_enable", this.gre_ppp_eth_enable != null ? this.gre_ppp_eth_enable : "0");
+        if (this.gre_ppp_eth_enable != null ) map.put("gre_ppp_eth_enable", this.gre_ppp_eth_enable);
         return map;
     }
 }

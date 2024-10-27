@@ -1,5 +1,3 @@
-
-
 package com.gsnms.server.dto.advanceResponse.elag;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;

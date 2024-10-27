@@ -42,16 +42,6 @@ public class SnmpTrapListDTO {
         this.port = stringObjectMap.getOrDefault("port","");
 
         Object value = stringObjectMap.getOrDefault("port", "");
-//        if (value instanceof Number) {
-//            int syncTime = ((Number) value).intValue();
-//            if (syncTime >= 0 && syncTime <= 65535) {
-//                this.port = syncTime;
-//            } else {
-//                this.port = 0; // Default value if out of range
-//            }
-//        } else {
-//            this.port = 0; // Default value if not a number
-//        }
 
         this.version = stringObjectMap.containsKey("version") ? advanceCommonUtils.convertToString(stringObjectMap.get("version")) : "";
 

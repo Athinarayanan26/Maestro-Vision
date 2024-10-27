@@ -30,7 +30,7 @@ public class Gtpv2ConfigDTO {
     // Method to convert DTO to a Map with null handling
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("gtpv2_enable", this.gtpv2_enable != null ? this.gtpv2_enable : "1");
+        if (this.gtpv2_enable != null)map.put("gtpv2_enable", this.gtpv2_enable);
         return map;
     }
 }
