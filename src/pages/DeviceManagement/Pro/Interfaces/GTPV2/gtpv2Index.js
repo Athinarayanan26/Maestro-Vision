@@ -119,7 +119,12 @@ const GTPV2Combined = () => {
             const response = await axios.post(CLEAR_GTPV2_STATS, payload);
 
             if (response?.statusCode === 200) {
-                toast.success('Selected stats cleared successfully', {
+                const selectedFieldNames = Object.keys(selectedStats).filter(key => selectedStats[key]);
+                const successMessage = selectAll ? 
+                    'All stats cleared successfully' : 
+                    `Stats cleared for: ${selectedFieldNames.join(', ')}`;
+                    
+                toast.success(successMessage, {
                     toastId: 'clear-success',
                     pauseOnFocusLoss: false
                 });

@@ -68,9 +68,11 @@ const IPReass = () => {
 
             const response = await axios.post(CLEAR_IP_REASSEMBLY_STATS, payload);
             if (response?.statusCode === 200) {
-                selectedRows.forEach(field => {
-                    toast.success(`${field} stats cleared successfully`, { toastId: `clear-stats-${field}`, pauseOnFocusLoss: false });
-                });
+                if (selectedRows.length === Object.keys(data).length) {
+                    toast.success('All stats cleared successfully', { toastId: 'clear-all-success', pauseOnFocusLoss: false });
+                } else {
+                    toast.success(`Stats cleared for: ${selectedRows.join(', ')}`, { toastId: 'clear-selected-success', pauseOnFocusLoss: false });
+                }
                 await fetchData();
                 setSelectedRows([]);
             } else {

@@ -10,25 +10,26 @@ import { toast, ToastContainer } from 'react-toastify';
 const TCPIP_Config = ({ searchTerm }) => {
     const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [editingIds, setEditingIds] = useState([]); // Changed to array for multiple selection
+    const [editingIds, setEditingIds] = useState([]); 
     const [editedValues, setEditedValues] = useState({});
     const [saveLoading, setSaveLoading] = useState({});
+    const [updatingInterfaces, setUpdatingInterfaces] = useState([]);
     const deviceId = useParams().id;
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await axios.post(GET_TCPIP_STACK_CONFIG, {
-                    deviceId: deviceId
-                })
-                setServiceData(response?.tcpip)
-                setLoading(false)
-            } catch (error) {
-                setLoading(false)
-            }
+    const fetchData = async () => {
+        try {
+            const response = await axios.post(GET_TCPIP_STACK_CONFIG, {
+                deviceId: deviceId
+            })
+            setServiceData(response?.tcpip)
+            setLoading(false)
+        } catch (error) {
+            setLoading(false)
         }
+    }
 
+    useEffect(() => {
         fetchData()
     }, [deviceId])
 
@@ -82,80 +83,71 @@ const TCPIP_Config = ({ searchTerm }) => {
 
     const handleSaveAll = async () => {
         setSaveLoading(prev => ({ ...prev, all: true }));
+        setUpdatingInterfaces(editingIds);
         try {
-            const updatePromises = editingIds.map(async (id) => {
-                const updateData = {
-                    "isUpdate": true,
-                    "deviceId": deviceId,
-                    "interfaceId": id,
-                    "Mac Address": editedValues[id]?.["Mac Addr"] || serviceData[id]["Mac Addr"],
-                    "Promiscuous": editedValues[id]?.["Promiscuous"] || serviceData[id]["Promiscuous"],
-                    "Server Ip List": Array.isArray(editedValues[id]?.["Server Ip List"]) ? editedValues[id]["Server Ip List"] :
-                        (editedValues[id]?.["Server Ip List"] ? JSON.parse(editedValues[id]["Server Ip List"]) : []) ||
-                        (Array.isArray(serviceData[id]["Server Ip List"]) ? serviceData[id]["Server Ip List"] :
-                            (serviceData[id]["Server Ip List"] ? JSON.parse(serviceData[id]["Server Ip List"]) : [])),
-                    "Tcp Ulp Listen Port": editedValues[id]?.["Tcp Ulp Listen Port"] || serviceData[id]["Tcp Ulp Listen Port"],
-                    "Tcp Ulp Name": editedValues[id]?.["Tcp Ulp Name"] || serviceData[id]["Tcp Ulp Name"],
-                    "Tcpip Stack On": editedValues[id]?.["Tcpip Stack On"] || serviceData[id]["Tcpip Stack On"]
-                };
-                return axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
+            const modifiedTcpip = {};
+            editingIds.forEach(id => {
+                const modifiedFields = {};
+                Object.keys(editedValues[id] || {}).forEach(key => {
+                    if (editedValues[id][key] !== serviceData[id][key]) {
+                        modifiedFields[key] = editedValues[id][key];
+                    }
+                });
+                if (Object.keys(modifiedFields).length > 0) {
+                    modifiedTcpip[id] = modifiedFields;
+                }
             });
 
-            const responses = await Promise.all(updatePromises);
-            const allSuccessful = responses.every(response => response?.statusCode === 200);
-
-            if (allSuccessful) {
-                setServiceData(prevData => {
-                    const newData = { ...prevData };
-                    editingIds.forEach(id => {
-                        newData[id] = { ...newData[id], ...editedValues[id] };
-                    });
-                    return newData;
-                });
-                toast.success('All changes saved successfully!', { toastId: 'save-all-success' });
-                setEditingIds([]);
-                setEditedValues({});
-            } else {
-                const errorMessages = responses
-                    .filter(response => response?.statusCode !== 200)
-                    .map(response => JSON.parse(response?.message)?.errval)
-                    .join(', ');
-                toast.error(errorMessages || "Failed to save some changes", { toastId: 'save-error' });
-            }
-        } catch (error) {
-            console.error('Error saving changes:', error);
-            toast.error('Error saving changes. Please try again.', { toastId: 'save-error' });
-        } finally {
-            setSaveLoading(prev => ({ ...prev, all: false }));
-        }
-    };
-
-    const handleSaveRow = async (id) => {
-        setSaveLoading(prev => ({ ...prev, [id]: true }));
-        try {
             const updateData = {
-                "isUpdate": true,
-                "deviceId": deviceId,
-                "interfaceId": id,
-                "Mac Address": editedValues[id]?.["Mac Addr"] || serviceData[id]["Mac Addr"],
-                "Promiscuous": editedValues[id]?.["Promiscuous"] || serviceData[id]["Promiscuous"],
-                "Server Ip List": Array.isArray(editedValues[id]?.["Server Ip List"]) ? editedValues[id]["Server Ip List"] :
-                    (editedValues[id]?.["Server Ip List"] ? JSON.parse(editedValues[id]["Server Ip List"]) : []) ||
-                    (Array.isArray(serviceData[id]["Server Ip List"]) ? serviceData[id]["Server Ip List"] :
-                        (serviceData[id]["Server Ip List"] ? JSON.parse(serviceData[id]["Server Ip List"]) : [])),
-                "Tcp Ulp Listen Port": editedValues[id]?.["Tcp Ulp Listen Port"] || serviceData[id]["Tcp Ulp Listen Port"],
-                "Tcp Ulp Name": editedValues[id]?.["Tcp Ulp Name"] || serviceData[id]["Tcp Ulp Name"],
-                "Tcpip Stack On": editedValues[id]?.["Tcpip Stack On"] || serviceData[id]["Tcpip Stack On"]
+                deviceId: deviceId,
+                isUpdate: true,
+                tcpip: modifiedTcpip
             };
 
             const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
 
             if (response?.statusCode === 200) {
-                setServiceData(prevData => ({
-                    ...prevData,
-                    [id]: { ...prevData[id], ...editedValues[id] }
-                }));
-                toast.success('Changes saved successfully!', { toastId: `save-success-${id}` });
+                await fetchData();
+                toast.success('All changes saved successfully!', { toastId: 'save-all-success', pauseOnFocusLoss: false });
+                setEditingIds([]);
+                setEditedValues({});
+            } else {
+                const errorMessage = JSON.parse(response?.message)?.errval || "Failed to save changes";
+                toast.error(errorMessage, { toastId: 'save-error', pauseOnFocusLoss: false });
+            }
+        } catch (error) {
+            console.error('Error saving changes:', error);
+            toast.error('Error saving changes. Please try again.', { toastId: 'save-error', pauseOnFocusLoss: false });
+        } finally {
+            setSaveLoading(prev => ({ ...prev, all: false }));
+            setUpdatingInterfaces([]);
+        }
+    };
+
+    const handleSaveRow = async (id) => {
+        setSaveLoading(prev => ({ ...prev, [id]: true }));
+        setUpdatingInterfaces(prev => [...prev, id]);
+        try {
+            const modifiedFields = {};
+            Object.keys(editedValues[id] || {}).forEach(key => {
+                if (editedValues[id][key] !== serviceData[id][key]) {
+                    modifiedFields[key] = editedValues[id][key];
+                }
+            });
+
+            const updateData = {
+                deviceId: deviceId,
+                isUpdate: true,
+                tcpip: {
+                    [id]: modifiedFields
+                }
+            };
+
+            const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
+
+            if (response?.statusCode === 200) {
+                await fetchData();
+                toast.success('Changes saved successfully!', { toastId: `save-success-${id}`, pauseOnFocusLoss: false });
                 setEditingIds(prev => prev.filter(editId => editId !== id));
                 setEditedValues(prev => {
                     const newValues = { ...prev };
@@ -164,13 +156,14 @@ const TCPIP_Config = ({ searchTerm }) => {
                 });
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || "Failed to save changes";
-                toast.error(errorMessage, { toastId: `save-error-${id}` });
+                toast.error(errorMessage, { toastId: `save-error-${id}`, pauseOnFocusLoss: false });
             }
         } catch (error) {
             console.error('Error saving changes:', error);
-            toast.error('Error saving changes. Please try again.', { toastId: `save-error-${id}` });
+            toast.error('Error saving changes. Please try again.', { toastId: `save-error-${id}`, pauseOnFocusLoss: false });
         } finally {
             setSaveLoading(prev => ({ ...prev, [id]: false }));
+            setUpdatingInterfaces(prev => prev.filter(interfaceId => interfaceId !== id));
         }
     };
 
@@ -189,6 +182,8 @@ const TCPIP_Config = ({ searchTerm }) => {
     };
 
     const renderEditableCell = (id, key, value) => {
+        const isInterfaceUpdating = updatingInterfaces.includes(id);
+
         if (editingIds.includes(id)) {
             if (key === 'Server Ip List') {
                 let ipList = [];
@@ -209,6 +204,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                         }}
                         placeholder="Enter IP addresses..."
                         isClearable
+                        isDisabled={isInterfaceUpdating}
                     />
                 );
             } else if (key === 'Promiscuous' || key === 'Tcpip Stack On') {
@@ -222,6 +218,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                             options={options}
                             value={options.find(option => option.value === editedValues[id]?.[key])}
                             onChange={(selectedOption) => handleInputChange(id, key, selectedOption.value)}
+                            isDisabled={isInterfaceUpdating}
                         />
                     </div>
                 );
@@ -231,6 +228,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                         type="text"
                         value={editedValues[id]?.[key] || ''}
                         onChange={(e) => handleInputChange(id, key, e.target.value)}
+                        disabled={isInterfaceUpdating}
                     />
                 );
             } else if (key === 'Tcp Ulp Listen Port') {
@@ -243,6 +241,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                             onChange={(e) => handleInputChange(id, key, e.target.value !== '' ? parseInt(e.target.value) : '')}
                             min="0"
                             max="65535"
+                            disabled={isInterfaceUpdating}
                         />
                     </div>
                 );
@@ -252,6 +251,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                         type="text"
                         value={editedValues[id]?.[key] || ''}
                         onChange={(e) => handleInputChange(id, key, e.target.value)}
+                        disabled={isInterfaceUpdating}
                     />
                 );
             }
@@ -395,6 +395,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                                                 color="primary"
                                                 size="sm"
                                                 onClick={() => handleEdit(interfaceName)}
+                                                disabled={updatingInterfaces.includes(interfaceName)}
                                             >
                                                 <i className="ri-edit-line" style={{ color: '#fff' }}></i>
                                             </Button>
