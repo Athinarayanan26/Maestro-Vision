@@ -25,7 +25,7 @@ const TCP_ENCPindex = () => {
 
     return (
         <React.Fragment>
-            <Row className="align-items-center">
+            <Row className="align-items-center mt-2">
 
                 <Col md={9}>
                     <Nav pills className="nav-custom-outline nav-primary">

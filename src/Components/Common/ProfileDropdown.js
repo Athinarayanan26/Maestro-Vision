@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownToggle,
 } from "reactstrap";
+import AccountIcon from "../../assets/images/account.png"
 
 const ProfileDropdown = () => {
   const user = useSelector((state) => state.Profile.user);
@@ -38,12 +39,15 @@ const ProfileDropdown = () => {
       <Dropdown
         isOpen={isProfileDropdown}
         toggle={toggleProfileDropdown}
-        className="ms-sm-3 header-item topbar-user"
+        className="ms-sm-3 "
+      
       >
         <DropdownToggle tag="button" type="button" className="btn border-0">
-          <span className="d-flex align-items-center">
-            {displayName}
-            &nbsp;
+        <span className="d-flex align-items-center">
+            {/* {username != undefined ? capitalize(username.split("@")[0]) : ""} */}
+            <img src={AccountIcon} width={18} height={18}  /> 
+            {/* &nbsp;
+            <i className="mdi mdi-chevron-down text-muted fs-16 align-middle me-1"></i> */}
           </span>
         </DropdownToggle>
         <DropdownMenu className="dropdown-menu-end">

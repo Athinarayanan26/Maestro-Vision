@@ -165,23 +165,17 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                   </Link>
                 </li> */}
                 
-                {deviceId && (
+                {/* {deviceId && (
                 <div className="d-flex align-items-center ms-3">
-                   {/* <span className="bg-white text-success fs-6 fw-medium px-2 py-1 rounded-2 d-flex align-items-center border">
-                     {deviceId}
-                   </span> */}
+                   
                   <span className="badge bg-soft-info text-info px-3 py-2 rounded-3 fs-12 fw-medium d-flex align-items-center gap-2">
                   <i className="ri-server-line"></i>
                   {deviceId}
-                  {/* {vendorType && (
-                    <span style={{background:'#ff8b00' ,color:'#7f5f01'}} className="badge  px-2 py-1 rounded-3 fs-10">
-                      {vendorType.toUpperCase()}
-                    </span>
-                  )} */}
+                
                 </span>
            
                 </div>
-              )}
+              )} */}
                       {/* <li className="nav-item">
                         <Link className="nav-link menu-link" to="/events">
                           <i className="ri-calendar-event-fill"></i>
@@ -249,7 +243,10 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
               <NotificationDropdown />
 
               {/* ProfileDropdown */}
+              <div style={{marginLeft:'-10px'}}>
               <ProfileDropdown />
+              </div>
+             
             </div>
           </div>
         </div>

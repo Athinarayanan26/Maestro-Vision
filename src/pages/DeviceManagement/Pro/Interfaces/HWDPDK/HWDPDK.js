@@ -115,7 +115,7 @@ const HWDPDK = () => {
 
     return (
         <div>
-            <InputGroup className="mb-3">
+            <InputGroup className="mb-3 mt-2">
                 <Form.Control
                     type="text"
                     placeholder="Search by key..."

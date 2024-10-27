@@ -6048,7 +6048,7 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
   return (
     <React.Fragment>
       <ToastContainer />
-      <div>
+      <div style={{marginTop:"20px"}}>
         <>
           <Row className="mb-3 pb-1">
             <Col xs={12}>
@@ -6175,26 +6175,7 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
               </div>
             </>
           )}
-          {interfaceStatus && interfaceStatus.length !== 0 && (
-            <div className="mb-5">
-              <h1 style={{ paddingLeft: "15px", marginTop: "-80px" }}>
-                <span
-                  style={{
-                    position: "absolute",
-                    marginTop: "35px",
-                    fontSize: "14px",
-                    fontWeight: "bold",
-                    color: "#777777",
-                  }}
-                >
-                  Interfaces in the device. click on interface to add/modify{" "}
-                  <br></br>configurations such as admin-state, MTU,
-                  speed,etc....
-                </span>
-                <b>Interface</b>
-              </h1>
-            </div>
-          )}
+        
           <div className="mb-12">
             <>
               {!NoInterface && (

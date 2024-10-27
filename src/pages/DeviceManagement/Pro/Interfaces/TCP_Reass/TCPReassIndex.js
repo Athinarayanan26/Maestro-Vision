@@ -34,7 +34,7 @@ const TCPReassIndex = () => {
     return (
         <React.Fragment>
             <Col xl={12}>
-                <Row className="mb-3 align-items-center">
+                <Row className="mb-3 mt-2 align-items-center">
                     <Col md={6}>
                         <Nav pills className="nav-custom-outline nav-primary">
                             <NavItem>

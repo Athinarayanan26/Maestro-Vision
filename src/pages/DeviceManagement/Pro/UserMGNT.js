@@ -338,12 +338,12 @@ const UserMGNT = (props) => {
   const Role = userUpdateData?.values?.roles?.replace("ROLE_", "");
   return (
     <React.Fragment>
-      <Row className="mb-3 pb-1">
+      <Row  className="mb-3 mt-2 pb-1">
         <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Users ({uniquUser?.length}){" "}
+                {/* Total Users ({uniquUser?.length}){" "} */}
                 <Badge color="warning" id="reachabledevice">
                   <span>Admin</span> {" : "} {admins?.length}
                 </Badge>

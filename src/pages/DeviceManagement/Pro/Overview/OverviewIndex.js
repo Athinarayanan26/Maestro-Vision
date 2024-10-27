@@ -41,7 +41,7 @@ const OverviewIndex = (props) => {
                                 style={{ padding: '4px 2px' }}
                             >
                                 Configuration
-                            </NavLink>
+                            </NavLink> 
                         </NavItem> */}
                         <NavItem style={{ padding: '1px',  borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink

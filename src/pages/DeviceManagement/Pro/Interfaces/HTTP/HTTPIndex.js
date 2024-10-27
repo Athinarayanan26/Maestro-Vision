@@ -5,7 +5,7 @@ import HTTPStats from './HTTPStats';
 const HTTPIndex = () => {
     return (
         <Container fluid>
-            <Row className="mb-4">
+            <Row className="mb-4 mt-2">
                 <Col>
                     <HTTPConfig />
                 </Col>

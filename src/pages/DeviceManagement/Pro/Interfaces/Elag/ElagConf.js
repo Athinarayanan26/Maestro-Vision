@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Input, FormFeedback, Spinner } from 'reactstrap';
+import { Card, CardBody, Table, Input, FormFeedback, Spinner,Popover,PopoverBody } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
@@ -22,6 +22,31 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const [deletingIds, setDeletingIds] = useState([]);
   const [updatingIds, setUpdatingIds] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
+  const [hoveredRow, setHoveredRow] = useState(null);
+
+  const [filters, setFilters] = useState({
+    elagId: '',
+    adminStatus: '',
+    interfaces: '',
+    loadBalanceWeight: '',
+    loadBalanceMode: ''
+  });
+  const [openPopover, setOpenPopover] = useState('');
+
+  // Add this function to handle filter changes
+  const handleFilterChange = (field, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  // Add this function to toggle popover
+  const togglePopover = (field) => {
+    setOpenPopover(openPopover === field ? '' : field);
+  };
+
+
 
   const initialFormData = {
     elagId: '',
@@ -42,6 +67,17 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       resetForm();
     }
   }, [showNewElagForm]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (openPopover && !event.target.closest('.popover') && !event.target.closest('.btn')) {
+        setOpenPopover('');
+      }
+    };
+  
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openPopover]);
 
   const fetchElagInfo = async () => {
     try {
@@ -301,11 +337,17 @@ console.log('elagInfo',elagInfo);
     }
   };
 
-  const filteredElagInfo = Object.entries(elagInfo).filter(([elagId, info]) =>
-    Object.values(info).some(value =>
-      value && value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    ) || elagId.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredElagInfo = Object.entries(elagInfo).filter(([elagId, info]) => {
+    const matchesElagId = elagId.toLowerCase().includes(filters.elagId.toLowerCase());
+    const matchesAdminStatus = info["Admin Status"]?.toLowerCase().includes(filters.adminStatus.toLowerCase());
+    const matchesInterfaces = Array.isArray(info.Interfaces) && 
+      info.Interfaces.join(', ').toLowerCase().includes(filters.interfaces.toLowerCase());
+    const matchesWeight = info["Load Balance Weight"]?.toString().toLowerCase().includes(filters.loadBalanceWeight.toLowerCase());
+    const matchesMode = info["Load Balance Mode"]?.toLowerCase().includes(filters.loadBalanceMode.toLowerCase());
+
+    return matchesElagId && matchesAdminStatus && matchesInterfaces && matchesWeight && matchesMode;
+  });
+
 
   const sortedElagInfo = [...filteredElagInfo].sort((a, b) => {
     const aValue = sortColumn === 'elagId' ? parseInt(a[0]) : a[1][sortColumn];
@@ -333,18 +375,150 @@ console.log('elagInfo',elagInfo);
         <Table bordered striped className="mb-0">
           <thead>
             <tr>
-              <th>
-                <Input 
-                  type="checkbox" 
-                  checked={selectAll} 
-                  onChange={handleSelectAll} 
-                />
+            <th style={{ width: '40px', minWidth: '40px' }}>
+      {selectedRows.length > 0 && (
+        <Input 
+          type="checkbox" 
+          checked={selectAll}
+          onChange={handleSelectAll}
+        />
+      )}
+    </th>
+              <th style={{ cursor: 'pointer' }}>
+                <div className="d-flex align-items-center">
+                  <span onClick={() => handleSort('elagId')}>
+                    ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
+                  </span>
+                  <button 
+                    className="ms-2 btn btn-sm" 
+                    id="elagIdFilter" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePopover('elagId');
+                    }}
+                  >
+                    <i className="ri-filter-line"></i>
+                  </button>
+                </div>
+                <Popover
+                  isOpen={openPopover === 'elagId'}
+                  target="elagIdFilter"
+                  toggle={() => togglePopover('elagId')}
+                  trigger="legacy"
+                >
+                  <PopoverBody>
+                    <Input
+                      type="text"
+                      placeholder="Filter ELAG ID"
+                      value={filters.elagId}
+                      onChange={(e) => handleFilterChange('elagId', e.target.value)}
+                    />
+                  </PopoverBody>
+                </Popover>
               </th>
-              <th onClick={() => handleSort('elagId')} style={{ cursor: 'pointer' }}>ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('admin_status')} style={{ cursor: 'pointer' }}>Admin Status {sortColumn === 'admin_status' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('interfaces')} style={{ cursor: 'pointer' }}>Interfaces {sortColumn === 'interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('load_balance_weight')} style={{ cursor: 'pointer' }}>Load Balance Weight {sortColumn === 'load_balance_weight' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('load_balance_mode')} style={{ cursor: 'pointer' }}>Load Balance Mode {sortColumn === 'load_balance_mode' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
+              <th style={{ cursor: 'pointer' }}>
+      <div className="d-flex align-items-center mb-1">
+        <span onClick={() => handleSort('Admin Status')}>
+          Admin Status {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}
+        </span>
+      </div>
+    </th>
+              <th style={{ cursor: 'pointer' }}>
+                <div className="d-flex align-items-center">
+                  <span onClick={() => handleSort('Interfaces')}>
+                    Interfaces {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}
+                  </span>
+                  <button 
+                    className="ms-2 btn btn-sm" 
+                    id="interfacesFilter" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePopover('interfaces');
+                    }}
+                  >
+                    <i className="ri-filter-line"></i>
+                  </button>
+                </div>
+                <Popover
+                  isOpen={openPopover === 'interfaces'}
+                  target="interfacesFilter"
+                  toggle={() => togglePopover('interfaces')}
+                  trigger="legacy"
+                >
+                  <PopoverBody>
+                    <Input
+                      type="text"
+                      placeholder="Filter Interfaces"
+                      value={filters.interfaces}
+                      onChange={(e) => handleFilterChange('interfaces', e.target.value)}
+                    />
+                  </PopoverBody>
+                </Popover>
+              </th>
+              <th style={{ cursor: 'pointer' }}>
+                <div className="d-flex align-items-center">
+                  <span onClick={() => handleSort('Load Balance Weight')}>
+                    Load Balance Weight {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}
+                  </span>
+                  <button 
+                    className="ms-2 btn btn-sm" 
+                    id="weightFilter" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePopover('loadBalanceWeight');
+                    }}
+                  >
+                    <i className="ri-filter-line"></i>
+                  </button>
+                </div>
+                <Popover
+                  isOpen={openPopover === 'loadBalanceWeight'}
+                  target="weightFilter"
+                  toggle={() => togglePopover('loadBalanceWeight')}
+                  trigger="legacy"
+                >
+                  <PopoverBody>
+                    <Input
+                      type="text"
+                      placeholder="Filter Weight"
+                      value={filters.loadBalanceWeight}
+                      onChange={(e) => handleFilterChange('loadBalanceWeight', e.target.value)}
+                    />
+                  </PopoverBody>
+                </Popover>
+              </th>
+              <th style={{ cursor: 'pointer' }}>
+                <div className="d-flex align-items-center">
+                  <span onClick={() => handleSort('Load Balance Mode')}>
+                    Load Balance Mode {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}
+                  </span>
+                  <button 
+                    className="ms-2 btn btn-sm" 
+                    id="modeFilter" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePopover('loadBalanceMode');
+                    }}
+                  >
+                    <i className="ri-filter-line"></i>
+                  </button>
+                </div>
+                <Popover
+                  isOpen={openPopover === 'loadBalanceMode'}
+                  target="modeFilter"
+                  toggle={() => togglePopover('loadBalanceMode')}
+                  trigger="legacy"
+                >
+                  <PopoverBody>
+                    <Input
+                      type="text"
+                      placeholder="Filter Mode"
+                      value={filters.loadBalanceMode}
+                      onChange={(e) => handleFilterChange('loadBalanceMode', e.target.value)}
+                    />
+                  </PopoverBody>
+                </Popover>
+              </th>
               <th>
                 {selectedRows.length > 0 && (
                   <button color="primary" onClick={handleBulkEdit} className="mt-3" style={{ border: 'none'  }}>
@@ -443,10 +617,23 @@ console.log('elagInfo',elagInfo);
               </tr>
             )}
             {sortedElagInfo.map(([elagId, info]) => (
-              <tr key={elagId}>
-                <td className="align-middle">
-                  <Input type="checkbox" checked={selectedRows.includes(elagId)} onChange={() => handleRowSelect(elagId)} />
-                </td>
+              <tr key={elagId}
+              onMouseEnter={() => setHoveredRow(elagId)}
+              onMouseLeave={() => setHoveredRow(null)}
+              style={{ 
+                backgroundColor: hoveredRow === elagId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
+              }}
+              >
+               <td style={{ width: '40px', minWidth: '40px', position: 'relative' }} className="align-middle">
+        {/* Show checkbox only on hover OR if any row is selected */}
+        {(hoveredRow === elagId || selectedRows.length > 0) && (
+          <Input 
+            type="checkbox" 
+            checked={selectedRows.includes(elagId)}
+            onChange={() => handleRowSelect(elagId)}
+          />
+        )}
+      </td>
                 <td className="align-middle">{elagId}</td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (

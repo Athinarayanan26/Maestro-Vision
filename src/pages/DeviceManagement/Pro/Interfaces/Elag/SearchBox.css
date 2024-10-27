@@ -1,0 +1,98 @@
+.search-form {
+    position: relative;
+    transition: all 1s;
+    width: 50px;
+    height: 50px;
+    background: #f0f0f0;  /* Light grey background */
+    box-sizing: border-box;
+    border-radius: 58px;
+    border: 4px solid #e0e0e0;  /* Slightly darker grey border */
+    padding: 5px;
+    margin: 0;
+  }
+  
+  .search-form input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 42.5px;
+    line-height: 30px;
+    outline: 0;
+    border: 0;
+    font-size: 1em;
+    border-radius: 20px;
+    padding: 0 20px;
+    background: #f0f0f0;  /* Match the form background */
+    color: #333;  /* Dark grey text */
+  }
+  
+  .search-form .fa {
+    box-sizing: border-box;
+    padding: 10px;
+    width: 42.5px;
+    height: 42.5px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-radius: 58px;
+    color: #666;  /* Medium grey icon color */
+    text-align: center;
+    font-size: 1.2em;
+    transition: all 1s;
+  }
+  
+  .search-form:focus-within,
+  .search-form:hover,
+  .search-form:valid {
+    width: 200px;
+    cursor: pointer;
+    background: #e8e8e8;  /* Slightly darker grey on focus/hover */
+    border-color: #d0d0d0;  /* Darker grey border on focus/hover */
+  }
+  
+  .search-form:hover input,
+  .search-form:focus-within input,
+  .search-form:valid input {
+    width: 100%;
+    background: #e8e8e8;  /* Match the hover background */
+  }
+  
+  .search-form:hover .fa,
+  .search-form:focus-within .fa,
+  .search-form:valid .fa {
+    background: #666;  /* Medium grey background */
+    color: #fff;  /* White icon on hover/focus */
+  }
+  
+  .search-form button {
+    display: none;
+    position: absolute;
+    top: 70px;
+    left: 0;
+    font-size: 14px;
+    color: #666;  /* Medium grey text */
+    padding: 4px;
+    background: #f0f0f0;  /* Light grey background */
+    outline: 0;
+    border: 1px solid #d0d0d0;  /* Darker grey border */
+    border-radius: 4px;
+    text-align: center;
+    width: 100%;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  
+  .search-form button:hover {
+    background: #e0e0e0;  /* Slightly darker on hover */
+    color: #333;  /* Darker text on hover */
+  }
+  
+  .search-form:valid button {
+    display: block;
+  }
+  
+  /* Add styles for placeholder text */
+  .search-form input::placeholder {
+    color: #888;  /* Medium grey placeholder text */
+  }

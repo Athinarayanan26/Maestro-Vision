@@ -1,6 +1,10 @@
 import React, { useState, useEffect,useRef } from "react";
 import {
     Button,
+    Dropdown,
+    DropdownItem,
+    DropdownMenu,
+    DropdownToggle,
     Modal,
     ModalBody,
     ModalFooter,
@@ -27,6 +31,7 @@ import { InputGroup, Form } from "react-bootstrap";
 const SettingModel = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const dropdownRef = useRef(null);
     const [modal_list, setmodal_list] = useState(false);
     const [deviceSettingModal, setDeviceSettingModal] = useState(false);
     const [pollingData, setPollingData] = useState([]);
@@ -107,6 +112,31 @@ const SettingModel = () => {
         }
     };
 
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (dropdownRef.current && 
+                !dropdownRef.current.contains(event.target) && 
+                !settingButtonRef.current.contains(event.target)) {
+                setShowMenu(false);
+            }
+        }
+    
+        // Handle tab change
+        function handleTabChange() {
+            setShowMenu(false);
+        }
+    
+        // Add event listeners
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('visibilitychange', handleTabChange);
+    
+        // Cleanup
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('visibilitychange', handleTabChange);
+        };
+    }, []);
+
     return (
         <React.Fragment>
             <>
@@ -127,65 +157,31 @@ const SettingModel = () => {
                     </UncontrolledTooltip>
 
                      {showMenu && (
-                <div
-                    ref={menuRef}
-                    style={{
-                        display: 'flex',
-                        // flexDirection: 'column',
-                        position: "fixed",
-                        top: `${menuPosition.top}px`,
-                        left: `${menuPosition.left}px`,
-                        transform: 'translateX(-50%)',
-                        backgroundColor: "#f3f3f9",
-                        boxShadow: "0px 8px 16px 0px rgba(0, 0, 0, 0.2)",
-                        zIndex: 1000,
-                        borderRadius: "4px",
-                        padding: "2px 0",
-                        minWidth: "100px",
-                        marginTop: "10px"
-                    }}
-                >
-                    <div
-                        style={{
-                            position: "absolute",
-                            top: "-10px",
-                            left: "50%",
-                            transform: "translateX(-50%)",
-                            width: 0,
-                            height: 0,
-                            borderLeft: "10px solid transparent",
-                            borderRight: "10px solid transparent",
-                            borderBottom: "10px solid #f3f3f9",
-                        }}
-                    />
-                        
-                        <div
-                            style={{
-                                padding: "6px 12px",
-                                cursor: "pointer",
-                                fontSize: '14px',
-                                color: "#6d7080",
-                                fontSize:'10px',
-                                textAlign: "center", // Center-align text
-                            }}
-                            onClick={() => handleOptionClick("device")}
-                        >
-                            Device
-                        </div>
-                        <div
-                            style={{
-                                padding: "6px 12px",
-                                cursor: "pointer",
-                                fontSize: '14px',
-                                color: "#6d7080",
-                                fontSize:'10px',
-                                textAlign: "center", // Center-align text
-                            }}
-                            onClick={() => handleOptionClick("users")}
-                        >
-                            Users
-                        </div>
-                    </div>
+        <div ref={dropdownRef}>
+            <Dropdown
+         
+            isOpen={showMenu}
+            toggle={() => setShowMenu(!showMenu)}
+            className="ms-sm-3"
+            style={{
+                position: "absolute",
+                top:'45px',
+                right:'370px',
+                zIndex: 1000,
+            }}
+        >
+            <DropdownMenu className="dropdown-menu-end">
+                <DropdownItem onClick={() => handleOptionClick("device")}>
+                    <i className="mdi mdi-devices text-muted fs-16 align-middle me-1"></i>
+                    <span className="align-middle">Device</span>
+                </DropdownItem>
+                <DropdownItem onClick={() => handleOptionClick("users")}>
+                    <i className="mdi mdi-account-group text-muted fs-16 align-middle me-1"></i>
+                    <span className="align-middle">Users</span>
+                </DropdownItem>
+            </DropdownMenu>
+        </Dropdown>
+        </div>
                 )}
                 </div>
             </>

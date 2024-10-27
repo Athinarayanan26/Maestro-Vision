@@ -15,7 +15,7 @@ const TCPIPIndex = () => {
     return (
         <React.Fragment>
             
-                <Row className="align-items-center mb-2">
+                <Row className="align-items-center mb-2 mt-2">
 
                     <Col md={9}>
                         <Nav pills className="nav-custom-outline nav-primary">
