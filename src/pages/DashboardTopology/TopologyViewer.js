@@ -415,7 +415,6 @@ const edgeTypes = useMemo(() => ({
         edgeTypes={{ ...edgeTypes, selfConnecting: selfConnectingEdge }}
         onNodeMouseEnter={handleNodeMouseEnter}
         onNodeMouseLeave={handleNodeMouseLeave}
-        onNodeDoubleClick={handleNodeDoubleClick}
         fitView
       >
 

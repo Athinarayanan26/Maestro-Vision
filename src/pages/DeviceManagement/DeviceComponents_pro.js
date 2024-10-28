@@ -23,7 +23,7 @@ import Peripherals from "./Pro/Peripherals/Peripherals";
 import OpticalMonitoring from "./Pro/opticalMonitoring";
 import { useParams } from "react-router-dom";
 import DeviceSetting from "./DeviceSetting";
-
+import GRE from './Pro/Interfaces/GRE/GRE';
 import { isEmpty } from "lodash";
 import { useSelector, useDispatch } from "react-redux";
 import { getUserData } from "../../store/user/action";
@@ -89,15 +89,8 @@ const DeviceComponents_pro = (props) => {
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
-  const handleDeviceSettingModal = () => {
-    setDeviceSettingModal(true);
-  };
 
-  const toggleDropdown = () => {
-    setDropdownOpen(!dropdownOpen);
-  };
-
-  const { user, success, error } = useSelector((state) => ({
+  const { user } = useSelector((state) => ({
     user: state.Profile.user,
   }));
 
@@ -129,49 +122,71 @@ const DeviceComponents_pro = (props) => {
     currentDevice && currentDevice.osVersion === "goldstone";
   return (
     <>
-      {/* <Container fluid> */}
-        {/* <Row className="d-flex justify-content-between">
-          <Col className="fs-3 d-flex align-items-center gap-2">
-            <span>
-              {" "}
-              <b>Device ID :</b> {deviceId}
-            </span>
-            <span
-              className="text-primary"
-              onClick={() => history("/devices")}
-              id="backButton"
-            >
-              {" "}
-              <i class="ri-arrow-left-circle-line fs-1"></i>
-            </span>
-            <UncontrolledTooltip placement="bottom" target="backButton">
-              Back to Devices{" "}
-            </UncontrolledTooltip>
-          </Col>
+    <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
+      <Container fluid>
+        <div
+          className="position-relative"
+          style={{
+            marginBottom: "-1px",
+            zIndex: 1
+          }}
+        >
+          <div
+            className="position-relative"
+            style={{
+              marginBottom: "-1px",
+              zIndex: 1,
+              display: "inline-block",
+              padding: "0.5em 1em",
+              border: "1px solid #e9ebec",
+              borderBottom: "none",
+              borderRadius: "0.8em 1rem 0 0",
+              // Curved effect using mask
+              borderRight: "0.8em solid transparent",
+              WebkitMask: `
+            radial-gradient(0.8em at 0.8em 0, transparent 98%, black 101%)
+            calc(-0.8em) 100%/100% 0.8em repeat-x,
+            linear-gradient(black, black) padding-box
+        `,
+              mask: `
+            radial-gradient(0.8em at 0.8em 0, transparent 98%, black 101%)
+            calc(-0.8em) 100%/100% 0.8em repeat-x,
+            linear-gradient(black, black) padding-box
+        `,
+              // Remove left curve for left tab
+              borderLeft: "none",
+              marginLeft: '-11.4px',
 
-          {isAdmin && (
-            <Col className="d-flex justify-content-end">
-              <div
-                className="col-auto"
-                onClick={() => handleDeviceSettingModal()}
-              >
-                <i
-                  class="ri-settings-3-line fs-3 bg-warning rounded p-2"
-                  id="deviceSetting"
-                ></i>
-                <UncontrolledTooltip placement="bottom" target="deviceSetting">
-                  Device Setting
-                </UncontrolledTooltip>
-              </div>
-            </Col>
-          )}
-          <hr />
-        </Row> */}
+
+              backgroundColor: "#fff"
+            }}
+          >
+            <div
+              className="d-inline-flex align-items-center"
+            >
+              <span
+                id="statusDot"
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  backgroundColor: "#0ab39c",
+                  display: "inline-block",
+                  marginRight: "10px"
+                }}
+              />
+              <span className="fw-medium">{deviceId}</span>
+            </div>
+          </div>
+        </div>
         <Row>
-          <Col xxl={12} style={{background:'white'}}>
+
+          <Col xxl={12} style={{ padding: "0px", paddingRight: '0px' }}>
+
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
-           
-                <Nav className="nav nav-pills arrow-navtabs nav-success bg-light"
+            <Card>
+              <CardBody>
+                <Nav className="nav nav-pills arrow-navtabs nav-success bg-light mb-3"
                 >
                   {/* Overview tab */}
                   <NavItem>
@@ -357,170 +372,191 @@ const DeviceComponents_pro = (props) => {
                   ) : (
                     ""
                   )}
-                  <NavItem>
+
+
+
+                  {/* <NavItem>
                     <NavLink
-                      style={{ cursor: "pointer" ,borderRadius:'initial'}}
-                      className={classnames({
-                        active: arrowNavTab === "3",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("3");
+                       style={{ 
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "snmp" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
                       }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("snmp")}
                     >
-                      Interface
+                      SNMP
                     </NavLink>
                   </NavItem>
-                  {!hidePacketBrokerAndXConnect && (
-                    <>
-                      {/* {!hideXConnect && (
-                        <NavItem>
-                          <NavLink
-                            style={{ cursor: "pointer" }}
-                            className={classnames({
-                              active: arrowNavTab === "4",
-                            })}
-                            onClick={() => {
-                              arrowNavToggle("4");
-                            }}
-                          >
-                            XConnect
-                          </NavLink>
-                        </NavItem>
-                      )} */}
 
-                      {!hidePacketBroker && (
-                        <NavItem>
-                          <NavLink
-                            style={{ cursor: "pointer" ,borderRadius:'initial'}}
-                            className={classnames({
-                              active: arrowNavTab === "5",
-                            })}
-                            onClick={() => {
-                              arrowNavToggle("5");
-                            }}
-                          >
-                            PacketBroker
-                          </NavLink>
-                        </NavItem>
-                      )}
-                    </>
-                  )}
-                  {/* <NavItem>
-                    <select
-                      className="btn  custom-toggle"
-                      style={{
-                        backgroundColor: "#f3f6f9",
-                        color: "#333",
-                        outline: "none",
-                        border: "none",
-                      }}
-                    >
-                      <option onClick={() => {
-                        arrowNavToggle("14");
-                      }}>Alarm Configuration</option>
-                      <option onClick={() => arrowNavToggle("13")}>Alarms</option>
-                      <option onClick={() => arrowNavToggle("12")}>Logs</option>
-
-                    </select>
-                  </NavItem> */}
-
-                  {/* <NavItem>
+               
+                 <NavItem>
                     <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "8",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("8");
+                       style={{ 
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "troubleshoot" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
                       }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("troubleshoot")}
                     >
-                      Settings
+                      Troubleshoot
+                    </NavLink>
+                  </NavItem>
+
+
+        
+                 <NavItem>
+                    <NavLink
+                       style={{ 
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "flowregex" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("flowregex")}
+                    >
+                      Flow Regex
+                    </NavLink>
+                  </NavItem>
+               
+                    <NavItem>
+                    <NavLink
+                       style={{ 
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "config" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("config")}
+                    >
+                      Config
                     </NavLink>
                   </NavItem> */}
-                  {/* {deviceName === "ocnos" && (
-                    <>
-                      <NavItem>
-                      <NavLink
-                        style={{ cursor: "pointer" }}
-                        className={classnames({
-                          active: arrowNavTab === "8",
-                        })}
-                        onClick={() => {
-                          arrowNavToggle("8");
-                        } }
-                      >
-                        IF
-                      </NavLink>
-                    </NavItem> 
-                      <NavItem>
-                        <NavLink
-                          style={{ cursor: "pointer" }}
-                          className={classnames({
-                            active: arrowNavTab === "8",
-                          })}
-                          onClick={() => {
-                            arrowNavToggle("8");
-                          }}
-                        >
-                          OSPF
-                        </NavLink>
-                      </NavItem>
-                      <NavItem>
-                        <NavLink
-                          style={{ cursor: "pointer" }}
-                          className={classnames({
-                            active: arrowNavTab === "9",
-                          })}
-                          onClick={() => {
-                            arrowNavToggle("9");
-                          }}
-                        >
-                          ISIS
-                        </NavLink>
-                      </NavItem>
-                      <NavItem>
-                        <NavLink
-                          style={{ cursor: "pointer" }}
-                          className={classnames({
-                            active: arrowNavTab === "10",
-                          })}
-                          onClick={() => {
-                            arrowNavToggle("10");
-                          }}
-                        >
-                          LDP
-                        </NavLink>
-                      </NavItem>
-                      <NavItem>
-                        <NavLink
-                          style={{ cursor: "pointer" }}
-                          className={classnames({
-                            active: arrowNavTab === "11",
-                          })}
-                          onClick={() => {
-                            arrowNavToggle("11");
-                          }}
-                        >
-                          L2VPN
-                        </NavLink>
-                      </NavItem>
-                    </>
-                  )} */}
-                  {/* <NavItem>
-                    <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown}>
-                      <DropdownToggle >
-                        Troubleshoot <IoIosArrowDropdown />
-                      </DropdownToggle>
-                      <DropdownMenu>
-                        <DropdownItem>
+                </Nav>
+
+                <TabContent activeTab={arrowNavTab} className="text-muted">
+                  {/* System content */}
+                  <TabPane tabId="system">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
                           <NavLink
-                            style={{ cursor: "pointer" }}
-                            className={classnames({
-                              active: arrowNavTab === "12",
-                            })}
-                            onClick={() => {
-                              arrowNavToggle("12");
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "overview" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
                             }}
+                            onClick={() => setSystemSubTab("overview")}
+                          >
+                            Information
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "peripherals" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("peripherals")}
+                          >
+                            Peripherals
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "license" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("license")}
+                          >
+                            License
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "syslog" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("syslog")}
+                          >
+                            System Logs
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "snmp" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("snmp")}
+                          >
+                            SNMP
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "sysdebug" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("sysdebug")}
+                          >
+                            System Debug
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "logs" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("logs")}
                           >
                             Logs
                           </NavLink>
@@ -667,7 +703,7 @@ const DeviceComponents_pro = (props) => {
                       {networkSubTab === "ingressgroup" && <IngressGroupIndex />}
                       {networkSubTab === "gtp" && <GTPV2Index />}
                       {networkSubTab === "sip" && <SIP />}
-                      {/* {networkSubTab === "gre" && <Gre />} */}
+                      {networkSubTab === "gre" && <GRE/>}
                     </div>
                   </TabPane>
 
@@ -1115,9 +1151,11 @@ const DeviceComponents_pro = (props) => {
                     {arrowNavTab == 'config' ? <Interfaces /> : ""}
                   </TabPane>
                 </TabContent>
+              </CardBody>
+            </Card>
           </Col>
         </Row>
-      {/* </Container> */}
+      </Container>
       <Modal
         isOpen={deviceSettingModal}
         toggle={() => setDeviceSettingModal(!deviceSettingModal)}
