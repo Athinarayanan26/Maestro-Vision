@@ -1,61 +1,154 @@
-import React, { useState } from 'react';
-import {  Nav, NavItem, NavLink, TabContent, TabPane, Input, Row, Col } from 'reactstrap';
-import classnames from 'classnames';
-import TCPIP_Common from './TCPIP_Common';
+import React, { useState, useRef } from 'react';
+import { Col, Button, UncontrolledTooltip, Spinner, TabContent, TabPane } from 'reactstrap';
+import { ToastContainer, toast } from 'react-toastify';
 import TCPIP_Config from './TCPIP_Config';
 import TCPIP_Global from './TCPIP_Global';
+import TCPIP_Common from './TCPIP_Common';
 
 const TCPIPIndex = () => {
-    const [activeTab, setActiveTab] = useState('global');
-    const [searchTerm, setSearchTerm] = useState('');
-    const toggle = (tab) => {
-        if (activeTab !== tab) setActiveTab(tab);
+    const [activeTab, setActiveTab] = useState('config');
+    const [refreshing, setRefreshing] = useState(false);
+    const tcpipConfigRef = useRef();
+    const tcpipGlobalRef = useRef();
+    const tcpipCommonRef = useRef();
+
+    const handleRefresh = async () => {
+        setRefreshing(true);
+        try {
+            if (activeTab === 'config' && tcpipConfigRef.current) {
+                await tcpipConfigRef.current.fetchData();
+            } else if (activeTab === 'globalCommon') {
+                if (tcpipGlobalRef.current) await tcpipGlobalRef.current.fetchData();
+                if (tcpipCommonRef.current) await tcpipCommonRef.current.fetchData();
+            }
+        } catch (error) {
+            console.error(`Error refreshing ${activeTab} data:`, error);
+            toast.error(`Failed to refresh ${activeTab} data`, { 
+                toastId: "refresh-error-toast", 
+                pauseOnFocusLoss: false 
+            });
+        } finally {
+            setRefreshing(false);
+        }
     };
 
     return (
         <React.Fragment>
-            
-                <Row className="align-items-center mb-2 mt-2">
+            <ToastContainer pauseOnFocusLoss={false} />
+            <Col style={{marginTop:"10px"}} xl={12}>
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent:'flex-end',
+                    gap: '4px',
+                    padding: '4px 8px',
+                    background: '#fff',
+                    right:'0',
+                    borderRadius: '6px',
+                    height: '40px'
+                }}>
+                    {/* Config Button */}
+                    <Button
+                        id="configTab"
+                        onClick={() => setActiveTab('config')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'config' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'config' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'config' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'config' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-settings-3-line" style={{ fontSize: '14px' }}></i>
+                        <span>Config</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="configTab">
+                        Config
+                    </UncontrolledTooltip>
 
-                    <Col md={9}>
-                        <Nav pills className="nav-custom-outline nav-primary">
-                            <NavItem>
-                                <NavLink
-                                    className={classnames({ active: activeTab === 'global' })}
-                                    onClick={() => { toggle('global'); }}
-                                >
-                                    Common & Global
+                    {/* Global & Common Button */}
+                    <Button
+                        id="globalCommonTab"
+                        onClick={() => setActiveTab('globalCommon')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'globalCommon' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'globalCommon' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'globalCommon' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'globalCommon' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-global-line" style={{ fontSize: '14px' }}></i>
+                        <span>Global & Common</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="globalCommonTab">
+                        Global & Common Settings
+                    </UncontrolledTooltip>
 
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink
-                                    className={classnames({ active: activeTab === 'config' })}
-                                    onClick={() => { toggle('config'); }}
-                                >
-                                    Configuration
+                    {/* Divider */}
+                    <div style={{
+                        width: '1px',
+                        height: '20px',
+                        background: '#e0e0e0',
+                        margin: '0 4px'
+                    }}></div>
 
-                                </NavLink>
-                            </NavItem>
-                        </Nav>
-                    </Col>
-                    <Col md={3}>
-                        <Input
-                            placeholder="Search..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </Col>
-                </Row>
-            <TabContent activeTab={activeTab}>
-                <TabPane tabId="global">
-                    <TCPIP_Global searchTerm={searchTerm} />
-                    <TCPIP_Common searchTerm={searchTerm} />
-                </TabPane>
-                <TabPane tabId="config">
-                    <TCPIP_Config searchTerm={searchTerm} />
-                </TabPane>
-            </TabContent>
+                    {/* Refresh Button */}
+                    <Button 
+                        id="refreshButton"
+                        onClick={handleRefresh}
+                        disabled={refreshing}
+                        style={{
+                            width: '28px',
+                            height: '28px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '4px',
+                            background: '#e6f3ff',
+                            border: '1px solid #0d6efd',
+                            color: '#0d6efd'
+                        }}
+                    >
+                        {refreshing ? (
+                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        ) : (
+                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                        )}
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="refreshButton">
+                        Refresh {activeTab === 'config' ? 'Config' : 'Global & Common'}
+                    </UncontrolledTooltip>
+                </div>
+
+                {/* Content Components */}
+                <div style={{ marginTop: '12px' }}>
+                    <TabContent activeTab={activeTab}>
+                        <TabPane tabId="globalCommon">
+                            <TCPIP_Global ref={tcpipGlobalRef} />
+                            <TCPIP_Common ref={tcpipCommonRef} />
+                        </TabPane>
+                        <TabPane tabId="config">
+                            <TCPIP_Config ref={tcpipConfigRef} />
+                        </TabPane>
+                    </TabContent>
+                </div>
+            </Col>
         </React.Fragment>
     );
 };

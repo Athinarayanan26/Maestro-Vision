@@ -1,420 +1,424 @@
-import React, { useEffect, useState } from 'react'
-import axios from 'axios'
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Table, Input, Spinner, Popover, PopoverBody, UncontrolledTooltip } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_CONFIG, UPDATE_TCPIP_STACK_CONFIG } from '../../../../../helpers/url_helper';
-import { Table, Button, Input, Spinner } from 'reactstrap';
-import Select from 'react-select';
+import { toast } from 'react-toastify';
 import CreatableSelect from 'react-select/creatable';
-import { toast, ToastContainer } from 'react-toastify';
+import Select from 'react-select';
 
 const TCPIP_Config = ({ searchTerm }) => {
     const [serviceData, setServiceData] = useState(null);
+    const [originalData, setOriginalData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [editingIds, setEditingIds] = useState([]); 
+    const [selectedRows, setSelectedRows] = useState([]);
     const [editedValues, setEditedValues] = useState({});
-    const [saveLoading, setSaveLoading] = useState({});
-    const [updatingInterfaces, setUpdatingInterfaces] = useState([]);
-    const deviceId = useParams().id;
+    const [hoveredRow, setHoveredRow] = useState(null);
+    const [selectAll, setSelectAll] = useState(false);
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
+    const [openPopover, setOpenPopover] = useState('');
+    const [filters, setFilters] = useState({});
+    const [isSaving, setIsSaving] = useState(false);
+    const deviceId = useParams().id;
+
+    useEffect(() => {
+        fetchData();
+    }, [deviceId]);
 
     const fetchData = async () => {
         try {
+            setLoading(true);
             const response = await axios.post(GET_TCPIP_STACK_CONFIG, {
                 deviceId: deviceId
-            })
-            setServiceData(response?.tcpip)
-            setLoading(false)
+            });
+            setServiceData(response?.tcpip || {});
+            setOriginalData(response?.tcpip || {});
+            initializeFilters(response?.tcpip || {});
         } catch (error) {
-            setLoading(false)
+            console.error('Error fetching data:', error);
+            toast.error('Failed to fetch TCPIP configuration');
+        } finally {
+            setLoading(false);
         }
-    }
-
-    useEffect(() => {
-        fetchData()
-    }, [deviceId])
-
-    if (loading) return (
-        <div className='d-flex justify-content-center align-items-center' style={{ height: '100vh' }}>
-            <Spinner color="primary" />
-        </div>
-    );
-
-    if (!serviceData) return (
-        <div className="text-center p-4">
-            <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-            <p className="text-muted">No data available</p>
-        </div>
-    );
-
-    const renderCell = (value) => {
-        if (value === null || value === undefined) {
-            return <span>N/A</span>;
-        }
-        if (Array.isArray(value)) {
-            return (
-                <ul>
-                    {value.map((item, index) => (
-                        <li key={index}>{item}</li>
-                    ))}
-                </ul>
-            );
-        }
-        return <span>{value.toString()}</span>;
     };
 
-    const handleEdit = (id) => {
-        if (editingIds.includes(id)) {
-            setEditingIds(editingIds.filter(editId => editId !== id));
-            const newEditedValues = { ...editedValues };
-            delete newEditedValues[id];
-            setEditedValues(newEditedValues);
+    const initializeFilters = (data) => {
+        if (!data || Object.keys(data).length === 0) return;
+        const firstInterface = Object.values(data)[0];
+        const filterFields = Object.keys(firstInterface);
+        const newFilters = {};
+        filterFields.forEach(field => {
+            newFilters[field] = '';
+        });
+        setFilters(newFilters);
+    };
+
+    const handleRowSelect = (interfaceId) => {
+        setSelectedRows(prev => {
+            if (prev.includes(interfaceId)) {
+                return prev.filter(id => id !== interfaceId);
+            }
+            return [...prev, interfaceId];
+        });
+    };
+
+    const handleSelectAll = (e) => {
+        setSelectAll(e.target.checked);
+        if (e.target.checked) {
+            setSelectedRows(Object.keys(serviceData));
         } else {
-            setEditingIds([...editingIds, id]);
-            setEditedValues(prev => ({ ...prev, [id]: serviceData[id] }));
+            setSelectedRows([]);
         }
     };
 
-    const handleInputChange = (id, key, value) => {
+    const handleInputChange = (interfaceId, field, value) => {
         setEditedValues(prev => ({
             ...prev,
-            [id]: { ...(prev[id] || {}), [key]: value }
+            [interfaceId]: {
+                ...(prev[interfaceId] || {}),
+                [field]: value
+            }
         }));
     };
 
     const handleSaveAll = async () => {
-        setSaveLoading(prev => ({ ...prev, all: true }));
-        setUpdatingInterfaces(editingIds);
+        if (selectedRows.length === 0) return;
+
+        setIsSaving(true);
         try {
-            const modifiedTcpip = {};
-            editingIds.forEach(id => {
-                const modifiedFields = {};
-                Object.keys(editedValues[id] || {}).forEach(key => {
-                    if (editedValues[id][key] !== serviceData[id][key]) {
-                        modifiedFields[key] = editedValues[id][key];
-                    }
-                });
-                if (Object.keys(modifiedFields).length > 0) {
-                    modifiedTcpip[id] = modifiedFields;
-                }
+            const updatedData = {};
+            selectedRows.forEach(interfaceId => {
+                updatedData[interfaceId] = {
+                    ...serviceData[interfaceId],
+                    ...editedValues[interfaceId]
+                };
             });
 
-            const updateData = {
+            const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, {
                 deviceId: deviceId,
                 isUpdate: true,
-                tcpip: modifiedTcpip
-            };
-
-            const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
+                tcpip: updatedData
+            });
 
             if (response?.statusCode === 200) {
+                toast.success('Changes saved successfully');
                 await fetchData();
-                toast.success('All changes saved successfully!', { toastId: 'save-all-success', pauseOnFocusLoss: false });
-                setEditingIds([]);
+                setSelectedRows([]);
                 setEditedValues({});
             } else {
-                const errorMessage = JSON.parse(response?.message)?.errval || "Failed to save changes";
-                toast.error(errorMessage, { toastId: 'save-error', pauseOnFocusLoss: false });
+                throw new Error(response?.message || 'Failed to save changes');
             }
         } catch (error) {
             console.error('Error saving changes:', error);
-            toast.error('Error saving changes. Please try again.', { toastId: 'save-error', pauseOnFocusLoss: false });
+            toast.error(error.message || 'Failed to save changes');
         } finally {
-            setSaveLoading(prev => ({ ...prev, all: false }));
-            setUpdatingInterfaces([]);
+            setIsSaving(false);
         }
     };
 
-    const handleSaveRow = async (id) => {
-        setSaveLoading(prev => ({ ...prev, [id]: true }));
-        setUpdatingInterfaces(prev => [...prev, id]);
-        try {
-            const modifiedFields = {};
-            Object.keys(editedValues[id] || {}).forEach(key => {
-                if (editedValues[id][key] !== serviceData[id][key]) {
-                    modifiedFields[key] = editedValues[id][key];
-                }
-            });
-
-            const updateData = {
-                deviceId: deviceId,
-                isUpdate: true,
-                tcpip: {
-                    [id]: modifiedFields
-                }
-            };
-
-            const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
-
-            if (response?.statusCode === 200) {
-                await fetchData();
-                toast.success('Changes saved successfully!', { toastId: `save-success-${id}`, pauseOnFocusLoss: false });
-                setEditingIds(prev => prev.filter(editId => editId !== id));
-                setEditedValues(prev => {
-                    const newValues = { ...prev };
-                    delete newValues[id];
-                    return newValues;
-                });
-            } else {
-                const errorMessage = JSON.parse(response?.message)?.errval || "Failed to save changes";
-                toast.error(errorMessage, { toastId: `save-error-${id}`, pauseOnFocusLoss: false });
-            }
-        } catch (error) {
-            console.error('Error saving changes:', error);
-            toast.error('Error saving changes. Please try again.', { toastId: `save-error-${id}`, pauseOnFocusLoss: false });
-        } finally {
-            setSaveLoading(prev => ({ ...prev, [id]: false }));
-            setUpdatingInterfaces(prev => prev.filter(interfaceId => interfaceId !== id));
-        }
+    const handleSort = (key) => {
+        setSortConfig(prev => ({
+            key,
+            direction: prev.key === key && prev.direction === 'ascending' ? 'descending' : 'ascending'
+        }));
     };
 
-    const handleCancel = (id = null) => {
-        if (id) {
-            setEditingIds(prev => prev.filter(editId => editId !== id));
-            setEditedValues(prev => {
-                const newValues = { ...prev };
-                delete newValues[id];
-                return newValues;
-            });
-        } else {
-            setEditingIds([]);
-            setEditedValues({});
-        }
+    const handleFilterChange = (field, value) => {
+        setFilters(prev => ({
+            ...prev,
+            [field]: value
+        }));
     };
 
-    const renderEditableCell = (id, key, value) => {
-        const isInterfaceUpdating = updatingInterfaces.includes(id);
+    const togglePopover = (field) => {
+        setOpenPopover(openPopover === field ? '' : field);
+    };
 
-        if (editingIds.includes(id)) {
-            if (key === 'Server Ip List') {
-                let ipList = [];
-                try {
-                    ipList = Array.isArray(value) ? value : (value ? JSON.parse(value.replace(/'/g, '"')) : []);
-                } catch (error) {
-                    console.error('Error parsing Server Ip List:', error);
-                    ipList = value ? value.replace(/^\[|\]$/g, '').split(',').map(ip => ip.trim()) : [];
-                }
-                const options = ipList.map(ip => ({ value: ip, label: ip }));
+    const renderInputField = (interfaceId, field, value) => {
+        const isSelected = selectedRows.includes(interfaceId);
+        const currentValue = editedValues[interfaceId]?.[field] ?? value;
+
+        if (!isSelected) {
+            return renderDisplayValue(field, value);
+        }
+
+        let ipList;
+        let options;
+
+        switch (field) {
+            case 'Server Ip List':
+                ipList = Array.isArray(currentValue) ? currentValue : 
+                    (currentValue ? JSON.parse(currentValue.replace(/'/g, '"')) : []);
                 return (
                     <CreatableSelect
                         isMulti
-                        value={editedValues[id]?.[key] ? editedValues[id][key].map(ip => ({ value: ip, label: ip })) : options}
+                        value={ipList.map(ip => ({ value: ip, label: ip }))}
                         onChange={(selectedOptions) => {
                             const newIpList = selectedOptions ? selectedOptions.map(option => option.value) : [];
-                            handleInputChange(id, key, newIpList);
+                            handleInputChange(interfaceId, field, newIpList);
                         }}
                         placeholder="Enter IP addresses..."
                         isClearable
-                        isDisabled={isInterfaceUpdating}
+                        isDisabled={isSaving}
                     />
                 );
-            } else if (key === 'Promiscuous' || key === 'Tcpip Stack On') {
-                const options = [
+
+            case 'Promiscuous':
+            case 'Tcpip Stack On':
+                options = [
                     { value: true, label: 'True' },
                     { value: false, label: 'False' }
                 ];
                 return (
-                    <div style={{ width: '120px' }}>
-                        <Select
-                            options={options}
-                            value={options.find(option => option.value === editedValues[id]?.[key])}
-                            onChange={(selectedOption) => handleInputChange(id, key, selectedOption.value)}
-                            isDisabled={isInterfaceUpdating}
-                        />
-                    </div>
+                    <Select
+                        options={options}
+                        value={{ value: currentValue, label: currentValue.toString() }}
+                        onChange={(option) => handleInputChange(interfaceId, field, option.value)}
+                        isDisabled={isSaving}
+                    />
                 );
-            } else if (key === 'Mac Addr') {
+
+            case 'Tcp Ulp Listen Port':
+                return (
+                    <Input
+                        type="number"
+                        value={currentValue}
+                        onChange={(e) => handleInputChange(interfaceId, field, parseInt(e.target.value))}
+                        onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
+                        min="0"
+                        max="65535"
+                        disabled={isSaving}
+                    />
+                );
+
+            default:
                 return (
                     <Input
                         type="text"
-                        value={editedValues[id]?.[key] || ''}
-                        onChange={(e) => handleInputChange(id, key, e.target.value)}
-                        disabled={isInterfaceUpdating}
+                        value={currentValue}
+                        onChange={(e) => handleInputChange(interfaceId, field, e.target.value)}
+                        disabled={isSaving}
                     />
                 );
-            } else if (key === 'Tcp Ulp Listen Port') {
-                return (
-                    <div style={{ width: '120px' }}>
-                        <Input
-                            type="number"
-                            value={editedValues[id]?.[key] !== undefined ? editedValues[id][key] : ''}
-                            onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                            onChange={(e) => handleInputChange(id, key, e.target.value !== '' ? parseInt(e.target.value) : '')}
-                            min="0"
-                            max="65535"
-                            disabled={isInterfaceUpdating}
-                        />
-                    </div>
-                );
-            } else {
-                return (
-                    <Input
-                        type="text"
-                        value={editedValues[id]?.[key] || ''}
-                        onChange={(e) => handleInputChange(id, key, e.target.value)}
-                        disabled={isInterfaceUpdating}
-                    />
-                );
-            }
         }
-        if (key === 'Server Ip List') {
-            if (!value || value === '[]' || value === '' || value === '""') {
-                return <span>N/A</span>;
-            }
+    };
+
+    const renderDisplayValue = (field, value) => {
+        if (value === null || value === undefined) {
+            return <span>N/A</span>;
+        }
+
+        if (field === 'Server Ip List') {
             try {
                 const ipList = Array.isArray(value) ? value : JSON.parse(value.replace(/'/g, '"'));
-                if (Array.isArray(ipList) && ipList.length > 0) {
-                    return (
-                        <ul className="list-unstyled mb-0">
-                            {ipList.map((ip, index) => (
-                                <li key={index}>{ip}</li>
-                            ))}
-                        </ul>
-                    );
-                }
-                return <span>N/A</span>;
+                return (
+                    <ul className="list-unstyled mb-0">
+                        {ipList.map((ip, index) => (
+                            <li key={index}>{ip}</li>
+                        ))}
+                    </ul>
+                );
             } catch (error) {
-                const ipArray = value.replace(/^\[|\]$/g, '').split(',').map(ip => ip.trim()).filter(ip => ip);
-                if (ipArray.length > 0) {
-                    return (
-                        <ul className="list-unstyled mb-0">
-                            {ipArray.map((ip, index) => (
-                                <li key={index}>{ip}</li>
-                            ))}
-                        </ul>
-                    );
-                }
-                return <span>N/A</span>;
+                return <span>{value.toString()}</span>;
             }
         }
-        return renderCell(value);
+
+        return <span>{value.toString()}</span>;
     };
 
-    const requestSort = (key) => {
-        let direction = 'ascending';
-        if (sortConfig.key === key && sortConfig.direction === 'ascending') {
-            direction = 'descending';
-        }
-        setSortConfig({ key, direction });
-    };
+    const getFilteredAndSortedData = () => {
+        let filteredData = Object.entries(serviceData || {}).filter(([interfaceId, data]) => {
+            return Object.entries(filters).every(([field, filterValue]) => {
+                if (!filterValue) return true;
+                const value = data[field];
+                return value && value.toString().toLowerCase().includes(filterValue.toLowerCase());
+            });
+        });
 
-    const renderTable = (data) => {
-        if (!data || typeof data !== 'object') return null;
-
-        const interfaces = Object.keys(data);
-        if (interfaces.length === 0) return null;
-
-        const columns = Object.keys(data[interfaces[0]]);
-
-        let filteredInterfaces = interfaces.filter(interfaceName =>
-            interfaceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            Object.values(data[interfaceName]).some(value =>
-                value && value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-            )
-        );
-
-        if (sortConfig.key !== null) {
-            filteredInterfaces.sort((a, b) => {
-                if (sortConfig.key === 'Interface') {
-                    return sortConfig.direction === 'ascending'
-                        ? a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
-                        : b.localeCompare(a, undefined, { numeric: true, sensitivity: 'base' });
-                } else {
-                    const aValue = data[a][sortConfig.key];
-                    const bValue = data[b][sortConfig.key];
-                    if (typeof aValue === 'number' && typeof bValue === 'number') {
-                        return sortConfig.direction === 'ascending' ? aValue - bValue : bValue - aValue;
-                    } else {
-                        return sortConfig.direction === 'ascending'
-                            ? String(aValue).localeCompare(String(bValue), undefined, { numeric: true, sensitivity: 'base' })
-                            : String(bValue).localeCompare(String(aValue), undefined, { numeric: true, sensitivity: 'base' });
-                    }
-                }
+        if (sortConfig.key) {
+            filteredData.sort(([aId, aData], [bId, bData]) => {
+                const aValue = sortConfig.key === 'interfaceId' ? aId : aData[sortConfig.key];
+                const bValue = sortConfig.key === 'interfaceId' ? bId : bData[sortConfig.key];
+                
+                if (aValue < bValue) return sortConfig.direction === 'ascending' ? -1 : 1;
+                if (aValue > bValue) return sortConfig.direction === 'ascending' ? 1 : -1;
+                return 0;
             });
         }
 
-        return (
-            <div>
-                <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                    <Table bordered hover responsive>
-                        <thead>
-                            <tr>
-                                <th
-                                    onClick={() => requestSort('Interface')}
-                                    style={{ position: 'sticky', top: 0, left: 0, zIndex: 3, backgroundColor: 'white', cursor: 'pointer' }}
-                                >
-                                    Interface
-                                    {sortConfig.key === 'Interface' && (
-                                        <span>{sortConfig.direction === 'ascending' ? ' ▲' : ' ▼'}</span>
-                                    )}
-                                </th>
-                                {columns.map(column => (
-                                    <th
-                                        key={column}
-                                        onClick={() => requestSort(column)}
-                                        style={{ position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'white', cursor: 'pointer' }}
-                                    >
-                                        {column}
-                                        {sortConfig.key === column && (
-                                            <span>{sortConfig.direction === 'ascending' ? ' ▲' : ' ▼'}</span>
-                                        )}
-                                    </th>
-                                ))}
-                                <th style={{ position: 'sticky', top: 0, right: 0, zIndex: 3, backgroundColor: 'white' }}>
-                                    {editingIds.length >= 2 && (
-                                        <div className="mb-3 d-flex justify-content-end">
-                                            <Button color="primary" onClick={handleSaveAll} className="me-2" disabled={saveLoading.all}>
-                                                {saveLoading.all ? <Spinner size="sm" /> : <i className="ri-save-line"></i>}
-                                            </Button>
-                                            <Button color="secondary" onClick={() => handleCancel()} disabled={saveLoading.all}>
-                                                <i className="ri-close-line"></i>
-                                            </Button>
-                                        </div>
-                                    )}
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {filteredInterfaces.map((interfaceName) => (
-                                <tr key={interfaceName}>
-                                    <td style={{ position: 'sticky', left: 0, zIndex: 1, backgroundColor: 'white' }}>{interfaceName}</td>
-                                    {columns.map(column => (
-                                        <td key={column}>{renderEditableCell(interfaceName, column, data[interfaceName][column])}</td>
-                                    ))}
-                                    <td style={{ position: 'sticky', right: 0, zIndex: 1, backgroundColor: 'white' }}>
-                                        {editingIds.includes(interfaceName) ? (
-                                            <div className="d-flex">
-                                                <Button color="primary" size="sm" onClick={() => handleSaveRow(interfaceName)} className="me-2" disabled={saveLoading[interfaceName]}>
-                                                    {saveLoading[interfaceName] ? <Spinner size="sm" /> : <i className="ri-save-line"></i>}
-                                                </Button>
-                                                <Button color="secondary" size="sm" onClick={() => handleCancel(interfaceName)} disabled={saveLoading[interfaceName]}>
-                                                    <i className="ri-close-line"></i>
-                                                </Button>
-                                            </div>
-                                        ) : (
-                                            <Button
-                                                color="primary"
-                                                size="sm"
-                                                onClick={() => handleEdit(interfaceName)}
-                                                disabled={updatingInterfaces.includes(interfaceName)}
-                                            >
-                                                <i className="ri-edit-line" style={{ color: '#fff' }}></i>
-                                            </Button>
-                                        )}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </Table>
-                </div>
-            </div>
-        );
+        return filteredData;
     };
 
-    return (
-        <div>
-            {renderTable(serviceData)}
-        </div>
-    )
-}
+    if (loading) {
+        return (
+            <div className="d-flex justify-content-center p-4">
+                <Spinner color="primary" />
+            </div>
+        );
+    }
 
-export default TCPIP_Config
+    if (!serviceData || Object.keys(serviceData).length === 0) {
+        return (
+            <div className="text-center p-4">
+                <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
+                <p className="text-muted">No data available</p>
+            </div>
+        );
+    }
+    return (
+        <div className="table-responsive">
+            <Table bordered striped className="mb-0">
+                <thead>
+                    <tr>
+                        <th style={{ width: '40px', minWidth: '40px' }}>
+                            {selectedRows.length > 0 && (
+                                <Input
+                                    type="checkbox"
+                                    checked={selectAll}
+                                    onChange={handleSelectAll}
+                                />
+                            )}
+                        </th>
+                        <th>
+                            <div className="d-flex align-items-center">
+                                <span onClick={() => handleSort('interfaceId')} style={{ cursor: 'pointer' }}>
+                                    Interface {sortConfig.key === 'interfaceId' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                                </span>
+                                <button
+                                    className="ms-2 btn btn-sm"
+                                    id="interfaceFilter"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        togglePopover('interfaceId');
+                                    }}
+                                >
+                                    <i className="ri-filter-line"></i>
+                                </button>
+                                {openPopover === 'interfaceId' && (
+                                    <div className="position-absolute"
+                                        style={{
+                                            top: '100%',
+                                            right: 0,
+                                            zIndex: 1000,
+                                            backgroundColor: 'white',
+                                            border: '1px solid #dee2e6',
+                                            borderRadius: '4px',
+                                            padding: '0.5rem',
+                                            boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                            minWidth: '200px'
+                                        }}
+                                    >
+                                        <Input
+                                            type="text"
+                                            placeholder="Filter Interface"
+                                            value={filters.interfaceId || ''}
+                                            onChange={(e) => handleFilterChange('interfaceId', e.target.value)}
+                                            onClick={(e) => e.stopPropagation()}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        </th>
+                        {Object.keys(filters).map(field => {
+                            if (field === 'interfaceId') return null;
+                            
+                            const filterId = `filter_${field.toLowerCase().replace(/\s+/g, '_')}`;
+                            
+                            return (
+                                <th key={field}>
+                                    <div className="d-flex align-items-center">
+                                        <span onClick={() => handleSort(field)} style={{ cursor: 'pointer' }}>
+                                            {field} {sortConfig.key === field && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                                        </span>
+                                        <div className="position-relative d-inline-block">
+                                            <button
+                                                className="ms-2 btn btn-sm"
+                                                id={filterId}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    togglePopover(field);
+                                                }}
+                                            >
+                                                <i className="ri-filter-line"></i>
+                                            </button>
+                                            {openPopover === field && (
+                                                <div 
+                                                    className="position-absolute"
+                                                    style={{
+                                                        top: '100%',
+                                                        right: 0,
+                                                        zIndex: 1000,
+                                                        backgroundColor: 'white',
+                                                        border: '1px solid #dee2e6',
+                                                        borderRadius: '4px',
+                                                        padding: '0.5rem',
+                                                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                                        minWidth: '200px'
+                                                    }}
+                                                >
+                                                    <Input
+                                                        type="text"
+                                                        placeholder={`Filter ${field}`}
+                                                        value={filters[field] || ''}
+                                                        onChange={(e) => handleFilterChange(field, e.target.value)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </th>
+                            );
+                        })}
+                        <th>
+                            {selectedRows.length > 0 && (
+                                <button 
+                                    onClick={handleSaveAll} 
+                                    disabled={isSaving}
+                                    style={{ border: 'none' }}
+                                >
+                                    {isSaving ? (
+                                        <Spinner size="sm" />
+                                    ) : (
+                                        <i className="ri-save-line" style={{ color: 'green' }}></i>
+                                    )}
+                                </button>
+                            )}
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {getFilteredAndSortedData().map(([interfaceId, data]) => (
+                        <tr
+                            key={interfaceId}
+                            onMouseEnter={() => setHoveredRow(interfaceId)}
+                            onMouseLeave={() => setHoveredRow(null)}
+                            style={{
+                                backgroundColor: hoveredRow === interfaceId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
+                            }}
+                        >
+                            <td style={{ width: '40px', minWidth: '40px' }} className="align-middle">
+                                {(hoveredRow === interfaceId || selectedRows.length > 0) && (
+                                    <Input
+                                        type="checkbox"
+                                        checked={selectedRows.includes(interfaceId)}
+                                        onChange={() => handleRowSelect(interfaceId)}
+                                    />
+                                )}
+                            </td>
+                            <td className="align-middle">{interfaceId}</td>
+                            {Object.entries(data).map(([field, value]) => (
+                                <td key={field} className="align-middle">
+                                    {renderInputField(interfaceId, field, value)}
+                                </td>
+                            ))}
+                            <td className="align-middle"></td>
+                        </tr>
+                    ))}
+                </tbody>
+            </Table>
+        </div>
+    );
+};
+
+export default TCPIP_Config;

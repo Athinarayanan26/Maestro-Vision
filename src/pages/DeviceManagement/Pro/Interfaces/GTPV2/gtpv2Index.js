@@ -1,6 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table, Form, Button, Row, Col, Placeholder } from 'react-bootstrap';
+import { 
+    Table, 
+    Button, 
+    Row, 
+    Col, 
+    Spinner,
+    Input,
+    UncontrolledPopover,
+    PopoverBody,
+    UncontrolledTooltip,
+    Switch
+} from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_GTPV2_CONFIG_DATA, UPDATE_GTPV2_CONFIG_DATA, GET_GTPV2_STATS_DATA, CLEAR_GTPV2_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
@@ -10,20 +21,25 @@ const GTPV2Combined = () => {
     const deviceId = useParams().id;
     const [gtpv2Config, setGtpv2Config] = useState({});
     const [gtpv2Stats, setGtpv2Stats] = useState({});
-    const [isEditing, setIsEditing] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [isClearing, setIsClearing] = useState(false);
     const [selectedStats, setSelectedStats] = useState({});
     const [selectAll, setSelectAll] = useState(false);
+    const [hoveredRow, setHoveredRow] = useState(null);
+    const [activeFilter, setActiveFilter] = useState(null);
+    const [columnFilters, setColumnFilters] = useState({
+        name: '',
+        value: ''
+    });
+    const [refreshing, setRefreshing] = useState(false);
+    const [isValueChanged, setIsValueChanged] = useState(false);
 
     useEffect(() => {
         fetchGtpv2Config();
         fetchGtpv2Stats();
 
-        // Set up interval for fetching stats every 10 seconds
         const interval = setInterval(fetchGtpv2Stats, 10000);
-
         return () => clearInterval(interval);
     }, []);
 
@@ -32,32 +48,34 @@ const GTPV2Combined = () => {
             setIsLoading(true);
             const response = await axios.post(GET_GTPV2_CONFIG_DATA, { deviceId });
             setGtpv2Config(response);
-            setIsLoading(false);
         } catch (error) {
             console.error('Error fetching GTPV2 config:', error);
+            toast.error('Failed to fetch configuration');
+        } finally {
             setIsLoading(false);
         }
     };
 
     const fetchGtpv2Stats = async () => {
+        setRefreshing(true);
         try {
             const response = await axios.post(GET_GTPV2_STATS_DATA, { deviceId });
             setGtpv2Stats(response);
         } catch (error) {
             console.error('Error fetching GTPV2 stats:', error);
             setGtpv2Stats({});
+            toast.error('Failed to fetch statistics');
+        } finally {
+            setRefreshing(false);
         }
     };
 
     const handleInputChange = (value) => {
         setGtpv2Config(prevConfig => ({
             ...prevConfig,
-            "GTPV2 Enable": value
+            "GTPV2 Enable": parseInt(value)
         }));
-    };
-
-    const handleEdit = () => {
-        setIsEditing(true);
+        setIsValueChanged(true);
     };
 
     const handleSave = async () => {
@@ -66,23 +84,16 @@ const GTPV2Combined = () => {
             const value = gtpv2Config["GTPV2 Enable"] || 0;
             const response = await axios.post(UPDATE_GTPV2_CONFIG_DATA, {
                 deviceId,
-                "isUpdate" : true,
+                "isUpdate": true,
                 "GTPV2 Enable": value
             });
 
             if (response?.statusCode === 200) {
-                if (gtpv2Config["GTPV2 Enable"] === undefined || gtpv2Config["GTPV2 Enable"] === '') {
-                    toast.success(`GTPV2 Enable updated with default value: 0`, {
-                        toastId: 'update-success',
-                        pauseOnFocusLoss: false
-                    });
-                } else {
-                    toast.success('Update successful', {
-                        toastId: 'update-success',
-                        pauseOnFocusLoss: false
-                    });
-                }
-                setIsEditing(false);
+                toast.success('Update successful', {
+                    toastId: 'update-success',
+                    pauseOnFocusLoss: false
+                });
+                setIsValueChanged(false);
                 await fetchGtpv2Config();
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || 'Failed to update configuration';
@@ -93,18 +104,35 @@ const GTPV2Combined = () => {
             }
         } catch (error) {
             console.error('Error saving GTPV2 config:', error);
-            toast.error('Failed to update configuration', {
-                toastId: 'update-error',
-                pauseOnFocusLoss: false
-            });
+            toast.error('Failed to update configuration');
         } finally {
             setIsSaving(false);
         }
     };
 
     const handleCancel = () => {
-        setIsEditing(false);
+        fetchGtpv2Config();
+        setIsValueChanged(false);
     };
+
+    const handleFilterChange = (columnName, value) => {
+        setColumnFilters(prev => ({
+            ...prev,
+            [columnName]: value
+        }));
+    };
+
+    const renderFilterPopover = (columnName) => (
+        <PopoverBody>
+            <Input
+                type="text"
+                placeholder={`Filter ${columnName}...`}
+                value={columnFilters[columnName] || ''}
+                onChange={(e) => handleFilterChange(columnName, e.target.value)}
+                autoFocus
+            />
+        </PopoverBody>
+    );
 
     const handleClearStats = async () => {
         try {
@@ -112,17 +140,16 @@ const GTPV2Combined = () => {
             const statsToClear = Object.keys(selectedStats).filter(key => selectedStats[key]);
             const payload = {
                 deviceId,
-                "isUpdate" : true,
+                "isUpdate": true,
                 ...statsToClear.reduce((acc, stat) => ({...acc, [stat]: 0}), {})
             };
             
             const response = await axios.post(CLEAR_GTPV2_STATS, payload);
 
             if (response?.statusCode === 200) {
-                const selectedFieldNames = Object.keys(selectedStats).filter(key => selectedStats[key]);
                 const successMessage = selectAll ? 
                     'All stats cleared successfully' : 
-                    `Stats cleared for: ${selectedFieldNames.join(', ')}`;
+                    `Selected stats cleared successfully`;
                     
                 toast.success(successMessage, {
                     toastId: 'clear-success',
@@ -132,27 +159,22 @@ const GTPV2Combined = () => {
                 setSelectedStats({});
                 setSelectAll(false);
             } else {
-                toast.error('Failed to clear stats', {
-                    toastId: 'clear-error',
-                    pauseOnFocusLoss: false
-                });
+                toast.error('Failed to clear stats');
             }
         } catch (error) {
             console.error('Error clearing GTPV2 stats:', error);
-            toast.error('Failed to clear stats', {
-                toastId: 'clear-error',
-                pauseOnFocusLoss: false
-            });
+            toast.error('Failed to clear stats');
         } finally {
             setIsClearing(false);
         }
     };
 
-    const handleSelectStat = (statName) => {
+    const handleSelectStat = (key) => {
         setSelectedStats(prev => ({
             ...prev,
-            [statName]: !prev[statName]
+            [key]: !prev[key]
         }));
+        setSelectAll(false);
     };
 
     const handleSelectAll = () => {
@@ -167,124 +189,280 @@ const GTPV2Combined = () => {
 
     const hasSelectedStats = Object.values(selectedStats).some(value => value);
 
-    const sortedStats = Object.entries(gtpv2Stats).sort((a, b) => a[0].localeCompare(b[0]));
+    const filteredStats = Object.entries(gtpv2Stats)
+        .filter(([key, value]) => {
+            const nameMatch = columnFilters.name ? 
+                key.toLowerCase().includes(columnFilters.name.toLowerCase()) : 
+                true;
+            const valueMatch = columnFilters.value ? 
+                value.toString().toLowerCase().includes(columnFilters.value.toLowerCase()) : 
+                true;
+            return nameMatch && valueMatch;
+        })
+        .sort((a, b) => a[0].localeCompare(b[0]));
 
-    if (isLoading) {
         return (
-            <div className='d-flex flex-column'>
-                <Placeholder animation="glow">
-                    <Placeholder style={{ width: '100%' }} />
-                </Placeholder>
+            <React.Fragment>
+                {/* Action Buttons Row */}
+                <Row className='mt-2'>
+                    <Col xs={12} className="text-end">
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            gap: '4px',
+                            padding: '4px 8px',
+                            background: '#fff',
+                            borderRadius: '6px',
+                            height: '40px'
+                        }}>
+                            {/* Refresh Button */}
+                            <Button 
+                                id="refreshButton"
+                                onClick={fetchGtpv2Stats}
+                                disabled={refreshing}
+                                style={{
+                                    width: '28px',
+                                    height: '28px',
+                                    padding: 0,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    borderRadius: '4px',
+                                    background: '#e6f3ff',
+                                    border: '1px solid #0d6efd',
+                                    color: '#0d6efd'
+                                }}
+                            >
+                                {refreshing ? (
+                                    <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                                ) : (
+                                    <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                                )}
+                            </Button>
+                            <UncontrolledTooltip placement="bottom" target="refreshButton">
+                                Refresh Stats
+                            </UncontrolledTooltip>
+    
+                            {/* Clear Stats Button */}
+                            <Button 
+                                id="clearStatsBtn"
+                                onClick={handleClearStats}
+                                disabled={!hasSelectedStats || isClearing}
+                                style={{
+                                    width: '28px',
+                                    height: '28px',
+                                    padding: 0,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    borderRadius: '4px',
+                                    background: '#fff7e6',
+                                    border: '1px solid #f59e0b',
+                                    color: '#f59e0b',
+                                    opacity: isClearing ? 0.6 : 1
+                                }}
+                            >
+                                {isClearing ? (
+                                    <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                                ) : (
+                                    <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                                )}
+                            </Button>
+                            <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
+                                Clear Selected Stats
+                            </UncontrolledTooltip>
+                        </div>
+                    </Col>
+                </Row>
+    
+                {/* GTPV2 Enable Row */}
+             
+{/* GTPV2 Enable Row */}
+<Row className="mt-3">
+    <Col xs={12}>
+        <div style={{
+            padding: '8px 16px',
+            background: '#fff',
+            borderRadius: '6px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between'
+        }}>
+        <div className="d-flex align-items-center gap-3">
+        <span style={{ fontSize: '14px', color: '#333' }}>GTPV2 Enable</span>
+        <div className="d-flex align-items-center">
+            <div className="form-check form-switch d-flex align-items-center" style={{ margin: 0 }}>
+                <Input
+                    type="switch"
+                    className="form-check-input"
+                    checked={gtpv2Config["GTPV2 Enable"] === 1}
+                    onChange={(e) => handleInputChange(e.target.checked ? 1 : 0)}
+                    disabled={isLoading || isSaving}
+                    style={{ 
+                        width: '40px', 
+                        height: '20px',
+                        cursor: isLoading ? 'not-allowed' : 'pointer',
+                        marginBottom: 0,
+                        marginTop: 0
+                    }}
+                />
+              
             </div>
-        );
-    }
+        </div>
+</div>
+{isValueChanged && (
+    <div className="d-flex gap-2">
+        <Button 
+            id="saveBtn"
+            onClick={async () => {
+                await handleSave();
+                setIsValueChanged(false);
+            }}
+            disabled={isSaving || isLoading}
+            style={{
+                width: '28px',
+                height: '28px',
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '4px',
+                background: '#e6fff0',
+                border: '1px solid #10b981',
+                color: '#10b981'
+            }}
+        >
+            {isSaving ? (
+                <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+            ) : (
+                <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+            )}
+        </Button>
+        <UncontrolledTooltip placement="bottom" target="saveBtn">
+            Save Changes
+        </UncontrolledTooltip>
 
-    return (
-        <React.Fragment>
-            <Row className="mb-3">
-                <Col xs={12} md={2}>
-                    <Button 
-                        onClick={handleClearStats} 
-                        disabled={!hasSelectedStats || isClearing || isLoading}
-                    >
-                        {isClearing ? 'Clearing...' : 'Clear Stats'}
-                    </Button>
-                </Col>
-                
-                <Col xs={12} md={2}>
-                    <Button 
-                        onClick={fetchGtpv2Stats}
-                        disabled={isLoading}
-                    >
-                        Refresh
-                    </Button>
-                </Col>
-                <Col xs={12} md={8}>
-                    <Table bordered hover>
-                        <tbody>
-                            <tr>
-                                <td>GTPV2 Enable (Range: 0-1)</td>
-                                <td>
-                                    {isEditing ? (
-                                        <Form.Control
-                                            type="number"
-                                            value={gtpv2Config["GTPV2 Enable"]}
-                                            onChange={(e) => handleInputChange(e.target.value)}
-                                            min={0}
-                                            max={1}
-                                            placeholder="Default: 0"
-                                            onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                            disabled={isLoading}
-                                        />
-                                    ) : (
-                                        gtpv2Config["GTPV2 Enable"]
-                                    )}
-                                </td>
-                                <td>
-                                    {isEditing ? (
-                                        <>
-                                            <Button 
-                                                onClick={handleSave} 
-                                                disabled={isSaving || isLoading}
-                                                variant="success"
-                                                size="sm"
-                                                className="me-2"
-                                            >
-                                                {isSaving ? 'Saving...' : 'Save'}
-                                            </Button>
-                                            <Button 
-                                                onClick={handleCancel} 
-                                                disabled={isSaving || isLoading}
-                                                variant="secondary"
-                                                size="sm"
-                                            >
-                                                Cancel
-                                            </Button>
-                                        </>
-                                    ) : (
-                                        <Button 
-                                            onClick={handleEdit} 
-                                            variant="primary" 
-                                            size="sm"
-                                            disabled={isLoading}
-                                        >
-                                            Edit
-                                        </Button>
-                                    )}
-                                </td>
-                            </tr>
-                        </tbody>
-                    </Table>
-                </Col>
-            </Row>
-            <Row>
-                <Col xs={12}>
-                    <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                        <Table bordered hover responsive>
+        <Button 
+            id="cancelBtn"
+            onClick={() => {
+                handleCancel();
+                setIsValueChanged(false);
+            }}
+            disabled={isSaving || isLoading}
+            style={{
+                width: '28px',
+                height: '28px',
+                padding: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '4px',
+                background: '#ffe6e6',
+                border: '1px solid #ef4444',
+                color: '#ef4444'
+            }}
+        >
+            <i className="ri-close-line" style={{ fontSize: '14px' }}></i>
+        </Button>
+        <UncontrolledTooltip placement="bottom" target="cancelBtn">
+            Cancel Changes
+        </UncontrolledTooltip>
+    </div>
+)}
+        </div>
+    </Col>
+</Row>
+    
+                {/* Stats Table Row */}
+                <Row className="mt-3">
+                    <Col xs={12}>
+                        <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                        <Table bordered hover>
                             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white' }}>
                                 <tr>
-                                    <th style={{width: '50px'}}>
-                                        <Form.Check
-                                            type="checkbox"
-                                            checked={selectAll}
-                                            onChange={handleSelectAll}
-                                            disabled={isLoading}
-                                        />
+                                    <th style={{width: '50px'}} className="text-center">
+                                        {hasSelectedStats && (
+                                            <Input
+                                                type="checkbox"
+                                                checked={selectAll}
+                                                onChange={handleSelectAll}
+                                                disabled={isLoading}
+                                            />
+                                        )}
                                     </th>
-                                    <th>Statistic Name</th>
-                                    <th>Value</th>
+                                    <th>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                                            <span>Statistic Name</span>
+                                            <button
+                                                id="filter-name"
+                                                style={{
+                                                    background: 'transparent',
+                                                    border: 'none',
+                                                    padding: '2px',
+                                                    cursor: 'pointer',
+                                                    color: columnFilters.name ? '#0d6efd' : '#666'
+                                                }}
+                                                onClick={() => setActiveFilter(prev => prev === 'name' ? null : 'name')}
+                                            >
+                                                <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                                            </button>
+                                            <UncontrolledPopover
+                                                placement="right"
+                                                target="filter-name"
+                                                isOpen={activeFilter === 'name'}
+                                                toggle={() => setActiveFilter(prev => prev === 'name' ? null : 'name')}
+                                                trigger="legacy"
+                                            >
+                                                {renderFilterPopover('name')}
+                                            </UncontrolledPopover>
+                                        </div>
+                                    </th>
+                                    <th>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                                            <span>Value</span>
+                                            <button
+                                                id="filter-value"
+                                                style={{
+                                                    background: 'transparent',
+                                                    border: 'none',
+                                                    padding: '2px',
+                                                    cursor: 'pointer',
+                                                    color: columnFilters.value ? '#0d6efd' : '#666'
+                                                }}
+                                                onClick={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
+                                            >
+                                                <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                                            </button>
+                                            <UncontrolledPopover
+                                                placement="right"
+                                                target="filter-value"
+                                                isOpen={activeFilter === 'value'}
+                                                toggle={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
+                                                trigger="legacy"
+                                            >
+                                                {renderFilterPopover('value')}
+                                            </UncontrolledPopover>
+                                        </div>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {sortedStats.map(([key, value], index) => (
-                                    <tr key={index}>
-                                        <td>
-                                            <Form.Check
-                                                type="checkbox"
-                                                checked={selectedStats[key] || false}
-                                                onChange={() => handleSelectStat(key)}
-                                                disabled={isLoading}
-                                            />
+                                {filteredStats.map(([key, value], index) => (
+                                    <tr 
+                                        key={index}
+                                        onMouseEnter={() => setHoveredRow(key)}
+                                        onMouseLeave={() => setHoveredRow(null)}
+                                    >
+                                        <td className="text-center">
+                                            {(hoveredRow === key || hasSelectedStats) && (
+                                                <Input
+                                                    type="checkbox"
+                                                    checked={selectedStats[key] || false}
+                                                    onChange={() => handleSelectStat(key)}
+                                                    disabled={isLoading}
+                                                />
+                                            )}
                                         </td>
                                         <td>{key}</td>
                                         <td>{value}</td>

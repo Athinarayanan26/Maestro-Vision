@@ -697,29 +697,26 @@ console.log('elagInfo',elagInfo);
                     elagInfo[elagId]["Load Balance Mode"] || ''
                   )}
                 </td>
-                <td className="align-middle ">
-                  <div className="d-flex">
-                    {editingIds.includes(elagId) && !selectedRows.includes(elagId) ? (
-                      <>
-                        <button color="success" size="sm" onClick={() => handleSubmit(elagId)} className="me-2" disabled={updatingIds.includes(elagId)} style={{ border: 'none', borderRadius: '10%' }}>
-                          {updatingIds.includes(elagId) ? <Spinner size="sm" /> : <i className="ri-save-line" style={{ color: 'green' }}></i>}
-                        </button>
-                        <button color="danger" size="sm" onClick={() => handleCancel(elagId)} disabled={updatingIds.includes(elagId)} style={{ border: 'none' }}>
-                          <i className="ri-close-line" style={{ color: 'red' }}></i>
-                        </button>
-                      </>
-                    ) : !selectedRows.includes(elagId) ? (
-                      <>
-                        <button color="primary" size="sm" onClick={() => handleEdit(elagId)} className="me-2" style={{ border: 'none' }}>
-                          {updatingIds.includes(elagId) ? <Spinner size="sm" /> : <i className="ri-edit-line" style={{ color: 'blue' }}></i>}
-                        </button>
-                        <button color="danger" size="sm" onClick={() => handleDelete(elagId)} disabled={deletingIds.includes(elagId)} style={{ border: 'none' }}>
-                          {deletingIds.includes(elagId) ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={{ color: 'red' }}></i>}
-                        </button>
-                      </>
-                    ) : null}
-                  </div>
-                </td>
+                <td className="align-middle">
+      <div className="d-flex">
+        {selectedRows.includes(elagId) ? (
+          // Show only delete button when row is selected
+          <button 
+            color="danger" 
+            size="sm" 
+            onClick={() => handleDelete(elagId)} 
+            disabled={deletingIds.includes(elagId)} 
+            style={{ border: 'none' }}
+          >
+            {deletingIds.includes(elagId) ? (
+              <Spinner size="sm" /> 
+            ) : (
+              <i className="ri-delete-bin-line" style={{ color: 'red' }}></i>
+            )}
+          </button>
+        ) : null}
+      </div>
+    </td>
               </tr>
             ))}
           </tbody>

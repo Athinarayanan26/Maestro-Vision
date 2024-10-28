@@ -1,18 +1,48 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table, Spinner, Input, Button, Row, Col } from 'reactstrap';
+import { 
+    Table, 
+    Spinner, 
+    Input, 
+    Button, 
+    Row, 
+    Col, 
+    UncontrolledPopover, 
+    PopoverBody, 
+    UncontrolledTooltip
+} from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_IP_REASSEMBLY_STATS, CLEAR_IP_REASSEMBLY_STATS } from '../../../../../helpers/url_helper';
-import { toast  } from 'react-toastify';
+import { toast } from 'react-toastify';
 
 const IPReass = () => {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('');
     const [selectedRows, setSelectedRows] = useState([]);
     const [clearingStats, setClearingStats] = useState(false);
+    const [hoveredRow, setHoveredRow] = useState(null);
+    const [activeFilter, setActiveFilter] = useState(null);
+    const [refreshing, setRefreshing] = useState(false);
+
+    const [columnFilters, setColumnFilters] = useState({
+        field: '',
+        value: ''
+    });
+    
     const deviceId = useParams().id;
+
+    const styles = {
+        filterButton: {
+            background: 'transparent',
+            border: 'none',
+            padding: '2px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+        }
+    };
 
     const fetchData = async () => {
         setLoading(true);
@@ -25,6 +55,8 @@ const IPReass = () => {
         } catch (err) {
             setError(err);
             setLoading(false);
+        } finally {
+            setRefreshing(false);
         }
     };
 
@@ -32,8 +64,11 @@ const IPReass = () => {
         fetchData();
     }, [deviceId]);
 
-    const handleSearch = (e) => {
-        setSearchTerm(e.target.value);
+    const handleFilterChange = (columnName, value) => {
+        setColumnFilters(prev => ({
+            ...prev,
+            [columnName]: value
+        }));
     };
 
     const handleRowSelect = (key) => {
@@ -48,7 +83,7 @@ const IPReass = () => {
 
     const handleSelectAll = (e) => {
         if (e.target.checked) {
-            const allKeys = Object.keys(data || {});
+            const allKeys = filteredData.map(([key]) => key);
             setSelectedRows(allKeys);
         } else {
             setSelectedRows([]);
@@ -86,6 +121,18 @@ const IPReass = () => {
         }
     };
 
+    const renderFilterPopover = (columnName) => (
+        <PopoverBody>
+            <Input
+                type="text"
+                placeholder={`Filter ${columnName}...`}
+                value={columnFilters[columnName] || ''}
+                onChange={(e) => handleFilterChange(columnName, e.target.value)}
+                autoFocus
+            />
+        </PopoverBody>
+    );
+
     if (loading) {
         return <div className="text-center"><Spinner color="primary" /></div>;
     }
@@ -98,38 +145,91 @@ const IPReass = () => {
         return <div>No data available</div>;
     }
 
-    const filteredData = Object.entries(data).filter(([key, value]) =>
-        key.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredData = Object.entries(data)
+        .filter(([key, value]) => {
+            const fieldMatch = columnFilters.field ? 
+                key.toLowerCase().includes(columnFilters.field.toLowerCase()) : 
+                true;
+
+            const valueMatch = columnFilters.value ? 
+                value.toString().toLowerCase().includes(columnFilters.value.toLowerCase()) : 
+                true;
+
+            return fieldMatch && valueMatch;
+        });
 
     return (
         <div>
-            <Row className="mb-3">
-                <Col md={6}>
-                    <Input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchTerm}
-                        onChange={handleSearch}
-                    />
-                </Col>
-                <Col md={6} className="text-end">
-                    <Button color="primary" className="me-2" onClick={fetchData}>
-                        <i className="ri-refresh-line"></i>
-                    </Button>
+            <Row className="mb-3 mt-2">
+                <Col className="text-end">
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    gap: '4px',
+                    padding: '4px 8px',
+                    background: '#fff',
+                    borderRadius: '6px',
+                    height: '40px'
+                }}>
+                    {/* Refresh Button */}
                     <Button 
-                        color="danger" 
-                        onClick={clearStats} 
-                        disabled={selectedRows.length === 0 || clearingStats}
+                        id="refreshButton"
+                        onClick={fetchData}
+                        disabled={refreshing}
+                        style={{
+                            width: '28px',
+                            height: '28px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '4px',
+                            background: '#e6f3ff',
+                            border: '1px solid #0d6efd',
+                            color: '#0d6efd'
+                        }}
                     >
-                        {clearingStats ? (
-                            <Spinner size="sm" />
+                        {refreshing ? (
+                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
                         ) : (
-                            <i className="ri-eraser-line"></i>
+                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
                         )}
                     </Button>
-                </Col>
+                    <UncontrolledTooltip placement="bottom" target="refreshButton">
+                        Refresh Stats
+                    </UncontrolledTooltip>
+
+                    {/* Clear Stats Button */}
+                    <Button 
+                        id="clearStatsBtn"
+                        onClick={clearStats}
+                        disabled={selectedRows.length === 0 || clearingStats}
+                        style={{
+                            width: '28px',
+                            height: '28px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '4px',
+                            background: '#fff7e6',
+                            border: '1px solid #f59e0b',
+                            color: '#f59e0b',
+                            opacity: clearingStats ? 0.6 : 1
+                        }}
+                    >
+                        {clearingStats ? (
+                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        ) : (
+                            <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                        )}
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
+                        Clear Selected Stats
+                    </UncontrolledTooltip>
+                </div>
+            </Col>
             </Row>
 
             <div style={{ height: '390px', overflowY: 'auto' }}>
@@ -137,25 +237,80 @@ const IPReass = () => {
                     <thead>
                         <tr>
                             <th style={{width: '50px'}} className="text-center">
-                                <Input
-                                    type="checkbox"
-                                    onChange={handleSelectAll}
-                                    checked={selectedRows.length === Object.keys(data).length}
-                                />
+                                {selectedRows.length > 0 && (
+                                    <Input
+                                        type="checkbox"
+                                        onChange={handleSelectAll}
+                                        checked={selectedRows.length === filteredData.length && filteredData.length > 0}
+                                        indeterminate={selectedRows.length > 0 && selectedRows.length < filteredData.length}
+                                    />
+                                )}
                             </th>
-                            <th>Field</th>
-                            <th>Value</th>
+                            <th>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                                    <span>Field</span>
+                                    <button
+                                        id="filter-field"
+                                        style={{
+                                            ...styles.filterButton,
+                                            color: columnFilters.field ? '#0d6efd' : '#666'
+                                        }}
+                                        onClick={() => setActiveFilter(prev => prev === 'field' ? null : 'field')}
+                                    >
+                                        <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                                    </button>
+                                    <UncontrolledPopover
+                                        placement="right"
+                                        target="filter-field"
+                                        isOpen={activeFilter === 'field'}
+                                        toggle={() => setActiveFilter(prev => prev === 'field' ? null : 'field')}
+                                        trigger="legacy"
+                                    >
+                                        {renderFilterPopover('field')}
+                                    </UncontrolledPopover>
+                                </div>
+                            </th>
+                            <th>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                                    <span>Value</span>
+                                    <button
+                                        id="filter-value"
+                                        style={{
+                                            ...styles.filterButton,
+                                            color: columnFilters.value ? '#0d6efd' : '#666'
+                                        }}
+                                        onClick={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
+                                    >
+                                        <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                                    </button>
+                                    <UncontrolledPopover
+                                        placement="right"
+                                        target="filter-value"
+                                        isOpen={activeFilter === 'value'}
+                                        toggle={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
+                                        trigger="legacy"
+                                    >
+                                        {renderFilterPopover('value')}
+                                    </UncontrolledPopover>
+                                </div>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
                         {filteredData.map(([key, value]) => (
-                            <tr key={key}>
+                            <tr 
+                                key={key}
+                                onMouseEnter={() => setHoveredRow(key)}
+                                onMouseLeave={() => setHoveredRow(null)}
+                            >
                                 <td className="text-center">
-                                    <Input
-                                        type="checkbox"
-                                        checked={selectedRows.includes(key)}
-                                        onChange={() => handleRowSelect(key)}
-                                    />
+                                    {(hoveredRow === key || selectedRows.length > 0) && (
+                                        <Input
+                                            type="checkbox"
+                                            checked={selectedRows.includes(key)}
+                                            onChange={() => handleRowSelect(key)}
+                                        />
+                                    )}
                                 </td>
                                 <td>{key}</td>
                                 <td>{value}</td>

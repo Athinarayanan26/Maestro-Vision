@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect,useRef } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Input, Table, Spinner, Button, FormFeedback } from 'reactstrap';
+import { Card, CardBody, Input, Table, Spinner, Button, FormFeedback,Popover,PopoverBody,UncontrolledTooltip } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCP_REASSEMBLY_CONFIG, DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
@@ -12,6 +12,42 @@ const TCPReassConf = ({ searchTerm }) => {
   const { id: deviceIpAddress } = useParams();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+
+  const [filters, setFilters] = useState({
+    field: '',
+    value: ''
+  });
+  const [openPopover, setOpenPopover] = useState('');
+  
+  // Add refs for filter buttons
+  const fieldFilterRef = useRef(null);
+  const valueFilterRef = useRef(null);
+
+  // Add filter handling functions
+  const handleFilterChange = (field, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const togglePopover = (field) => {
+    setOpenPopover(openPopover === field ? '' : field);
+  };
+
+  // Add click outside handler
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (openPopover && 
+          !event.target.closest('.popover') && 
+          !event.target.closest('button')) {
+        setOpenPopover('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openPopover]);
 
   const validationRules = {
     max_pkt_num: { label: "Max Pkt Num (0-100)", defaultValue: "50", min: 0, max: 100 },
@@ -309,75 +345,210 @@ const TCPReassConf = ({ searchTerm }) => {
   };
 
   const filteredEntries = Object.entries(tcpReassInfo)
-    .filter(([key, value]) =>
+  .filter(([key, value]) => {
+    // Check if matches field filter
+    const fieldMatch = filters.field ? 
+      (validationRules[key]?.label || key).toLowerCase().includes(filters.field.toLowerCase()) : 
+      true;
+
+    // Check if matches value filter
+    const valueMatch = filters.value ? 
+      value.toString().toLowerCase().includes(filters.value.toLowerCase()) : 
+      true;
+
+    // Check if matches search term
+    const searchMatch = searchTerm ? 
       key.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    )
-    .sort((a, b) => {
-      const order = [
-        'bidirect_reass_enable',
-        'find_in_adjust_cache_enable',
-        'first_cache_num',
-        'max_pkt_num',
-        'tcp_session_timeout',
-        'tcp_stream_timeout'
-      ];
-      return order.indexOf(a[0]) - order.indexOf(b[0]);
-    });
+      value.toString().toLowerCase().includes(searchTerm.toLowerCase()) : 
+      true;
+
+    return fieldMatch && valueMatch && searchMatch;
+  })
+  .sort((a, b) => {
+    const order = [
+      'bidirect_reass_enable',
+      'find_in_adjust_cache_enable',
+      'first_cache_num',
+      'max_pkt_num',
+      'tcp_session_timeout',
+      'tcp_stream_timeout'
+    ];
+    return order.indexOf(a[0]) - order.indexOf(b[0]);
+  });
 
   const hasEditingFields = Object.keys(editingFields).length > 0;
 
+  const cardStyle = {
+    boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
+    borderRadius: '8px',
+    border: 'none'
+  };
+
+  const inputStyle = {
+    width: '120px',
+    height: '35px',
+    borderRadius: '6px',
+    fontSize: '0.9rem',
+    backgroundColor: '#f8f9fa',
+    border: '1px solid #dee2e6',
+    transition: 'border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out'
+  };
+
+  const labelStyle = {
+    fontSize: '0.9rem',
+    color: '#495057',
+    fontWeight: '500',
+    marginBottom: '8px'
+  };
+
+  const searchInputStyle = {
+    maxWidth: '300px',
+    marginBottom: '20px',
+    borderRadius: '6px',
+    backgroundColor: '#f8f9fa',
+    border: '1px solid #dee2e6'
+  };
+
+  const buttonStyle = {
+    borderRadius: '6px',
+    padding: '6px 16px',
+    fontWeight: '500',
+    boxShadow: '0 2px 4px rgba(0,0,0,0.05)' 
+  };
+
+  const renderField = (key) => {
+    const toggleFields = ['bidirect_reass_enable', 'find_in_adjust_cache_enable'];
+    
+    if (toggleFields.includes(key)) {
+      return (
+        <div className="form-check form-switch">
+          <Input
+            type="switch"
+            className="form-check-input"
+            checked={editingFields[key] !== undefined ? 
+              editingFields[key] === "1" : 
+              tcpReassInfo[key] === "1"}
+            onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+            disabled={isSaving}
+            style={{ 
+              width: '40px', 
+              height: '20px',
+              cursor: 'pointer'
+            }}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <Input
+        type="number"
+        value={editingFields[key] ?? tcpReassInfo[key]}
+        onChange={(e) => handleInputChange(key, e.target.value)}
+        disabled={isSaving}
+        placeholder={`default: ${validationRules[key]?.defaultValue}`}
+        min={validationRules[key]?.min}
+        max={validationRules[key]?.max}
+        invalid={validationErrors[key]}
+        onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
+        style={inputStyle}
+      />
+    );
+  };
+
   return (
-    <React.Fragment>
-      <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-        <Table bordered>
-          <thead>
-            <tr>
-              <th style={{ textAlign: 'center', position: 'sticky', top: 0, backgroundColor: '#fff', zIndex: 1 }}>Field</th>
-              <th style={{ textAlign: 'center', position: 'sticky', top: 0, backgroundColor: '#fff', zIndex: 1 }}>Value</th>
-              <th style={{ textAlign: 'center', position: 'sticky', top: 0, backgroundColor: '#fff', zIndex: 1 }}>
-                {hasEditingFields && (
-                    <div>
-                    <Button color="success" size="sm" onClick={handleSubmitAll} className="me-2" disabled={isSaving}>
-                      {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line"></i>}
-                      </Button>
-                      <Button color="danger" size="sm" onClick={handleCancelAll} disabled={isSaving}>
-                        <i className="ri-close-line"></i>
-                      </Button>
-                    </div>
-                )}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+    <div className="p-3">
+     
+        <div className="mb-4">
+    
+          
+          <div className="row g-4">
             {filteredEntries.map(([key, value]) => (
-              <tr key={key}>
-                <td style={{ textAlign: 'center' }}>{validationRules[key]?.label || key}</td>
-                <td style={{ width: '40%', textAlign: 'center' }} >
-                  {key === 'bidirect_reass_enable' && renderBidirectReassInput()}
-                  {key === 'find_in_adjust_cache_enable' && renderFindInAdjustCacheInput()}
-                  {key === 'first_cache_num' && renderFirstCacheNumInput()}
-                  {key === 'max_pkt_num' && renderMaxPktNumInput()}
-                  {key === 'tcp_session_timeout' && renderTcpSessionTimeoutInput()}
-                  {key === 'tcp_stream_timeout' && renderTcpStreamTimeoutInput()}
-                </td>
-                <td style={{ textAlign: 'center' }}>
-                  {key in editingFields ? (
-                    <Button size="sm" color="danger" onClick={() => handleCancel(key)} style={{ border: 'none' }} disabled={isSaving}>
-                      <i className="ri-close-line"></i>
-                    </Button>
-                  ) : (
-                    <Button size="sm" color="info" onClick={() => handleEdit(key)} style={{ border: 'none' }} disabled={isSaving}>
-                      <i className="ri-edit-line"></i>
-                    </Button>
-                  )}
-                </td>
-              </tr>
+              <div key={key} className="col-md-4">
+                <div className="d-flex flex-column">
+                  <label className="form-label" style={labelStyle}>
+                    {validationRules[key]?.label || key}
+                  </label>
+                  <div className="d-flex align-items-center gap-2">
+                    {renderField(key)}
+                    {validationErrors[key] && (
+                      <small className="text-danger" style={{ fontSize: '0.75rem' }}>
+                        ({validationRules[key]?.min}-{validationRules[key]?.max})
+                      </small>
+                    )}
+                  </div>
+                </div>
+              </div>
             ))}
-          </tbody>
-        </Table>
-      </div>
-    </React.Fragment>
+          </div>
+        </div>
+
+        <div className="d-flex justify-content-end gap-2 mt-4">
+        {hasEditingFields && (
+  <>
+    <Button 
+      id="saveChangesBtn"
+      onClick={handleSubmitAll} 
+      disabled={isSaving}
+      style={{
+        height: '28px',
+        padding: '0 10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '6px',
+        borderRadius: '4px',
+        background: '#e6fff0',
+        border: '1px solid #10b981',
+        color: '#10b981',
+        marginRight: '0px',
+        fontSize: '13px',
+        fontWeight: '500'
+      }}
+    >
+      {isSaving ? (
+        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+      ) : (
+        <>
+          <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+          <span>Save</span>
+        </>
+      )}
+    </Button>
+    <UncontrolledTooltip placement="bottom" target="saveChangesBtn">
+      Save Changes
+    </UncontrolledTooltip>
+
+    <Button 
+      id="cancelChangesBtn"
+      onClick={handleCancelAll} 
+      disabled={isSaving}
+      style={{
+        height: '28px',
+        padding: '0 10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '6px',
+        borderRadius: '4px',
+        background: '#ffe6e6',
+        border: '1px solid #ef4444',
+        color: '#ef4444',
+        fontSize: '13px',
+        fontWeight: '500'
+      }}
+    >
+      <i className="ri-close-line" style={{ fontSize: '14px' }}></i>
+      <span>Cancel</span>
+    </Button>
+    <UncontrolledTooltip placement="bottom" target="cancelChangesBtn">
+      Cancel Changes
+    </UncontrolledTooltip>
+  </>
+)}
+        </div>
+
+    </div>
   );
 };
 

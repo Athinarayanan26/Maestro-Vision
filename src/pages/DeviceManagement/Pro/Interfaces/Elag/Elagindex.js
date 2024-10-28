@@ -5,7 +5,7 @@ import ElagConf from './ElagConf';
 import ElagStats from './ElagStats';
 
 const ElagIndex = () => {
-    const [activeTab, setActiveTab] = useState('stats');
+    const [activeTab, setActiveTab] = useState('config');
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewElagForm, setShowNewElagForm] = useState(false);
     const [clearingSelected, setClearingSelected] = useState(false);

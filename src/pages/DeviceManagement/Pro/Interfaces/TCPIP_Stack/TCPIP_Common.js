@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import axios from 'axios'
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_COMMON_CONFIG } from '../../../../../helpers/url_helper';
-import { Placeholder, Table } from 'reactstrap';
+import { Placeholder, Spinner } from 'reactstrap';
 
 const TCPIP_Common = ({ searchTerm }) => {
     const [serviceData, setServiceData] = useState(null);
@@ -15,44 +15,18 @@ const TCPIP_Common = ({ searchTerm }) => {
             try {
                 const response = await axios.post(GET_TCPIP_STACK_COMMON_CONFIG, {
                     deviceId: deviceId
-                })
-                setServiceData(response)
-                setLoading(false)
+                });
+                setServiceData(response);
+                setLoading(false);
             } catch (error) {
-                console.error('Error fetching data:', error)
-                setError(error)
-                setLoading(false)
+                console.error('Error fetching data:', error);
+                setError(error);
+                setLoading(false);
             }
-        }
+        };
 
-        fetchData()
-    }, [deviceId])
-
-    if (loading) return (
-        <div className='d-flex flex-column'>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
-        </div>
-    );
-    if (!serviceData) return (
-        <div className="text-center p-4">
-            <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-            <p className="text-muted">No data available</p>
-        </div>
-    );
+        fetchData();
+    }, [deviceId]);
 
     const highlightText = (text) => {
         if (!searchTerm) return text;
@@ -63,56 +37,70 @@ const TCPIP_Common = ({ searchTerm }) => {
         );
     };
 
-    const renderCell = (value) => {
-        if (value === null || value === undefined) {
-            return <span>N/A</span>;
-        }
-        if (Array.isArray(value)) {
-            return <span>{highlightText(value.join(', '))}</span>;
-        }
-        return <span>{highlightText(value.toString())}</span>;
-    };
+    if (loading) return (
+        <div className="d-flex justify-content-center p-4">
+            <Spinner color="primary" />
+        </div>
+    );
 
-    const renderEditableCell = (id, key, value) => {
-        return renderCell(value);
-    };
+    if (!serviceData) return (
+        <div className="text-center p-4">
+            <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
+            <p className="text-muted">No data available</p>
+        </div>
+    );
 
-    const renderTable = (data) => {
-        if (!data || typeof data !== 'object') return null;
-
-        const keys = Object.keys(data);
-        if (keys.length === 0) return null;
-
-        const filteredKeys = keys.filter(key => 
-            key.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (data[key] && data[key].toString().toLowerCase().includes(searchTerm.toLowerCase()))
-        );
-
-        return (
-            <Table bordered>
-                <thead>
-                    <tr>
-                        <th>Common Configuration</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {filteredKeys.map(key => (
-                        <tr key={key}>
-                            <td>{key}</td>
-                            <td>{renderEditableCell(key, 'value', data[key])}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </Table>
-        );
-    };
+    const filteredData = Object.entries(serviceData).filter(([key, value]) => 
+        !searchTerm || 
+        key.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        value.toString().toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
     return (
-        <div>
-            {renderTable(serviceData)}
+        <div className="p-3">
+            <div style={{
+                padding: '16px',
+                background: '#fff',
+                borderRadius: '6px',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+            }}>
+                   <h6 className="mb-3" style={{ 
+                    fontSize: '15px', 
+                    color: '#333',
+                    fontWeight: '600' 
+                }}>
+                    Common Configuration
+                </h6>
+                <div className="row g-3">
+                    {filteredData.map(([key, value]) => (
+                        <div key={key} className="col-md-6">
+                            <div className="d-flex align-items-center" style={{
+                                padding: '8px 16px',
+                                borderRadius: '6px',
+                            }}>
+                                <span style={{ 
+                                    fontSize: '14px', 
+                                    color: '#333',
+                                    fontWeight: '500',
+                                    minWidth: '200px'
+                                }}>
+                                    {highlightText(key)}
+                                </span>
+                                <span style={{ 
+                                    fontSize: '14px',
+                                    color: '#666'
+                                }}>
+                                    {value === null || value === undefined ? 'N/A' : 
+                                     Array.isArray(value) ? highlightText(value.join(', ')) : 
+                                     highlightText(value.toString())}
+                                </span>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
         </div>
-    )
-}
+    );
+};
 
-export default TCPIP_Common
+export default TCPIP_Common;

@@ -307,7 +307,7 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                         <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
                     </Button>
                     <UncontrolledPopover
-                        placement="bottom"
+                        placement="right"
                         target="filter-elagId"
                         isOpen={activeFilter === 'elagId'}
                         toggle={() => setActiveFilter(prev => prev === 'elagId' ? null : 'elagId')}

@@ -59,6 +59,7 @@ import Sfrestmen from "./Pro/Overview/Sfrestmen";
 import TCP_ENCPindex from "./Pro/Interfaces/TCPENCAP/TCP_ENCPindex";
 import HWDPDK from "./Pro/Interfaces/HWDPDK/HWDPDK";
 import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
+import PacketBroker from "../DeviceManagement/Pro/PacketProker";
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -801,6 +802,21 @@ const DeviceComponents_pro = (props) => {
                             Sfreshment
                           </NavLink>
                         </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "packetBroker" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("packetBroker")}
+                          >
+                            Packet Broker
+                          </NavLink>
+                        </NavItem>
                         {/* <NavItem>
                           <NavLink
                              style={{
@@ -838,6 +854,7 @@ const DeviceComponents_pro = (props) => {
                       {trafficSubTab === "flowregex" && <Flowregex />}
                       {trafficSubTab === "sfreshment" && <Sfrestmen />}
                       {trafficSubTab === "flow" && <Flow />}
+                      {trafficSubTab === "packetBroker" && <PacketBroker />}
                       {/* {trafficSubTab == "acl" && <A />} */}
                     </div>
                   </TabPane>

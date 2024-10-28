@@ -1,6 +1,6 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle,useRef } from 'react';
 import axios from 'axios';
-import { Table, Spinner, Input } from 'reactstrap';
+import { Table, Spinner, Input, PopoverBody, Popover } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCP_REASSEMBLY_STATS, CLEAR_TCP_REASSEMBLY_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
@@ -13,6 +13,41 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
     let refreshInterval = 10;
     const [refreshing, setRefreshing] = useState(false);
     const [manualRefreshing, setManualRefreshing] = useState(false);
+    const [hoveredRow, setHoveredRow] = useState(null);
+    const [filters, setFilters] = useState({
+        field: '',
+        value: ''
+      });
+      const [openPopover, setOpenPopover] = useState('');
+      const fieldFilterRef = useRef(null);
+      const valueFilterRef = useRef(null);
+      
+      // Add these handler functions after your existing functions
+      const handleFilterChange = (field, value) => {
+        setFilters(prev => ({
+          ...prev,
+          [field]: value
+        }));
+      };
+      
+      const togglePopover = (field) => {
+        setOpenPopover(openPopover === field ? '' : field);
+      };
+      
+      // Add click outside handler
+      useEffect(() => {
+        const handleClickOutside = (event) => {
+          if (openPopover && 
+              !event.target.closest('.popover') && 
+              !event.target.closest('button')) {
+            setOpenPopover('');
+          }
+        };
+      
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+      }, [openPopover]);
+      
 
     useEffect(() => {
         fetchTcpReassStats(false);
@@ -134,12 +169,30 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
         </div>
       );
 
-    const filteredStats = Object.entries(tcpReassStats).filter(([key, value]) =>
-        key.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-    ).sort((a, b) => a[0].localeCompare(b[0]));
+      const filteredStats = Object.entries(tcpReassStats)
+      .filter(([key, value]) => {
+        // Check if matches field filter
+        const fieldMatch = filters.field ? 
+          key.toLowerCase().includes(filters.field.toLowerCase()) : 
+          true;
+    
+        // Check if matches value filter
+        const valueMatch = filters.value ? 
+          value.toString().toLowerCase().includes(filters.value.toLowerCase()) : 
+          true;
+    
+        // Check if matches search term
+        const searchMatch = searchTerm ? 
+          key.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          value.toString().toLowerCase().includes(searchTerm.toLowerCase()) : 
+          true;
+    
+        return fieldMatch && valueMatch && searchMatch;
+      })
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    
 
-    return (
+      return (
         <React.Fragment>
             <div>
                 {manualRefreshing && (
@@ -147,31 +200,103 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
                         <Spinner color="primary" />
                     </div>
                 )}
+              
                 <div style={{ height: '390px', overflowY: 'auto' }}>
                     <Table bordered hover>
                         <thead>
                             <tr>
                                 <th style={{width: '50px'}} className="text-center">
-                                    <Input 
-                                        type="checkbox"
-                                        onChange={handleSelectAll}
-                                        checked={selectedRows.length === filteredStats.length && filteredStats.length > 0}
-                                        indeterminate={selectedRows.length > 0 && selectedRows.length < filteredStats.length}
-                                    />
+                                    {selectedRows.length > 0 && (
+                                        <Input 
+                                            type="checkbox"
+                                            onChange={handleSelectAll}
+                                            checked={selectedRows.length === filteredStats.length && filteredStats.length > 0}
+                                            indeterminate={selectedRows.length > 0 && selectedRows.length < filteredStats.length}
+                                        />
+                                    )}
                                 </th>
-                                <th></th>
-                                <th></th>
+                                <th>
+                                <div className="d-flex align-items-center justify-content-center">
+                                    Field
+                                    <button
+                                        ref={fieldFilterRef}
+                                        className="btn  btn-sm p-0 ms-2"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            togglePopover('field');
+                                        }}
+                                    >
+                                        <i className="ri-filter-line"></i>
+                                    </button>
+                                    <Popover
+                                        isOpen={openPopover === 'field'}
+                                        target={fieldFilterRef}
+                                        toggle={() => togglePopover('field')}
+                                        trigger="legacy"
+                                        placement="right"
+                                    >
+                                        <PopoverBody>
+                                            <Input
+                                                type="text"
+                                                placeholder="Filter fields..."
+                                                value={filters.field}
+                                                onChange={(e) => handleFilterChange('field', e.target.value)}
+                                                autoFocus
+                                            />
+                                        </PopoverBody>
+                                    </Popover>
+                                </div>
+                            </th>
+                            <th>
+                                <div className="d-flex align-items-center justify-content-center">
+                                    Value
+                                    <button
+                                        ref={valueFilterRef}
+                                        className="btn  btn-sm p-0 ms-2"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            togglePopover('value');
+                                        }}
+                                    >
+                                        <i className="ri-filter-line"></i>
+                                    </button>
+                                    <Popover
+                                        isOpen={openPopover === 'value'}
+                                        target={valueFilterRef}
+                                        toggle={() => togglePopover('value')}
+                                        trigger="legacy"
+                                        placement="right"
+                                    >
+                                        <PopoverBody>
+                                            <Input
+                                                type="text"
+                                                placeholder="Filter values..."
+                                                value={filters.value}
+                                                onChange={(e) => handleFilterChange('value', e.target.value)}
+                                                autoFocus
+                                            />
+                                        </PopoverBody>
+                                    </Popover>
+                                </div>
+                            </th>
                             </tr>
                         </thead>
                         <tbody>
                             {filteredStats.map(([key, value], index) => (
-                                <tr key={key}>
-                                    <td className="text-center">
-                                        <Input 
-                                            type="checkbox"
-                                            checked={selectedRows.includes(key)}
-                                            onChange={() => handleRowSelect(key)}
-                                        />
+                                <tr 
+                                    key={key}
+                                    onMouseEnter={() => setHoveredRow(key)}
+                                    onMouseLeave={() => setHoveredRow(null)}
+                                >
+                                    <td className="text-center" style={{ width: '40px', minWidth: '40px' }}>
+                                        {/* Show checkbox only on hover OR if any row is selected */}
+                                        {(hoveredRow === key || selectedRows.length > 0) && (
+                                            <Input 
+                                                type="checkbox"
+                                                checked={selectedRows.includes(key)}
+                                                onChange={() => handleRowSelect(key)}
+                                            />
+                                        )}
                                     </td>
                                     <td>{key}</td>
                                     <td>{value}</td>
