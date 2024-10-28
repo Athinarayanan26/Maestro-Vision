@@ -89,6 +89,7 @@ import {
   PRO_GET_SIP_STATS_FAIL,
   
   // Get ACL config
+  PRO_GET_ACL_CONFIG_INIT,
   PRO_GET_ACL_CONFIG_DATA,
   PRO_GET_ACL_CONFIG_SUCCESS,
   PRO_GET_ACL_CONFIG_FAIL,
@@ -334,7 +335,14 @@ import {
   });
 
 
-  //ACL
+  //====================================================
+  //**********************  ACL **********************//
+  //====================================================
+
+  export const getAclConfigInit = () => ({
+    type: PRO_GET_ACL_CONFIG_INIT
+  });
+  
   export const getAclConfigSuccess = (data) => ({
     type: PRO_GET_ACL_CONFIG_SUCCESS,
     payload: data,

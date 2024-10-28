@@ -62,6 +62,7 @@ import {
   getFlowregexStatSuccess,
   getFlowregexStatFail,
   // ACL
+  getAclConfigInit,
   getAclConfigSuccess,
   getAclConfigFail,
 } from "./action";
@@ -80,7 +81,7 @@ import {
     pro_get_flowregex_config,   
     pro_get_flowregex_stat,
     pro_get_interface_phy,
-    GET_ACL_DATA,
+    PRO_GET_ACL_DATA,
 } from "../../helpers/backend_helper";
 // Device list
 function* fetchDeviceList() {
@@ -254,10 +255,17 @@ export function* watchProFlowregexStat() {
 // ACL
 function* onProGetAclConfig({ payload: data }) {
   try {
-    const response = yield call( GET_ACL_DATA,{ deviceId: data });
+    yield put(getAclConfigInit());
+    const response = yield call( PRO_GET_ACL_DATA,{ deviceId: data });
     yield put(getAclConfigSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(getAclConfigFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error,{autoClose: 1000});
+    }
   }
 }
 export function* watchProAclConfig() {

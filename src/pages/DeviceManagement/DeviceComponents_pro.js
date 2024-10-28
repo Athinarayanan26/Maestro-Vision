@@ -92,21 +92,6 @@ const DeviceComponents_pro = (props) => {
     setDropdownOpen(!dropdownOpen);
   };
 
-  // const fetchDevices = async () => {
-  //   try {
-  //     console.log(PROTOCOL,DOMAIN,PORT_8081)
-  //     const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,{method: 'POST',headers: { 'Content-Type': 'application/json' }});
-  //     if (!response.ok) {
-  //       throw new Error("Failed to fetch device data");
-  //     }
-  //     const items = await response.json();
-  //     setDevices(items);
-  //   } catch (error) {
-  //     console.error("Error fetching device data:", error);
-  //     // Handle the error state or display an error message to the user
-  //   }
-  // };
-
   const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,
@@ -149,8 +134,8 @@ const DeviceComponents_pro = (props) => {
     currentDevice && currentDevice.osVersion === "ocnos";
   return (
     <>
-      <Container fluid>
-        <Row className="d-flex justify-content-between">
+      {/* <Container fluid> */}
+        {/* <Row className="d-flex justify-content-between">
           <Col className="fs-3 d-flex align-items-center gap-2">
             <span>
               {" "}
@@ -186,13 +171,12 @@ const DeviceComponents_pro = (props) => {
             </Col>
           )}
           <hr />
-        </Row>
+        </Row> */}
         <Row>
-          <Col xxl={12}>
+          <Col xxl={12} style={{background:'white'}}>
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
-            <Card>
-              <CardBody>
-                <Nav className="nav nav-pills arrow-navtabs nav-success bg-light mb-3"
+           
+                <Nav className="nav nav-pills arrow-navtabs nav-success bg-light"
                 >
                   <NavItem>
                     <UncontrolledDropdown pills className="nav nav-pills arrow-navtabs nav-success bg-light">
@@ -343,7 +327,7 @@ const DeviceComponents_pro = (props) => {
                   )}
                   <NavItem>
                     <NavLink
-                      style={{ cursor: "pointer" }}
+                      style={{ cursor: "pointer" ,borderRadius:'initial'}}
                       className={classnames({
                         active: arrowNavTab === "3",
                       })}
@@ -375,7 +359,7 @@ const DeviceComponents_pro = (props) => {
                       {!hidePacketBroker && (
                         <NavItem>
                           <NavLink
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: "pointer" ,borderRadius:'initial'}}
                             className={classnames({
                               active: arrowNavTab === "5",
                             })}
@@ -833,11 +817,9 @@ const DeviceComponents_pro = (props) => {
                     {arrowNavTab == 54 ? <Interfaces /> : ""}
                   </TabPane>
                 </TabContent>
-              </CardBody>
-            </Card>
           </Col>
         </Row>
-      </Container>
+      {/* </Container> */}
       <Modal
         isOpen={deviceSettingModal}
         toggle={() => setDeviceSettingModal(!deviceSettingModal)}

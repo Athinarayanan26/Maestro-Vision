@@ -1,83 +1,234 @@
-import React from 'react';
-import ReactFlow, { MiniMap, Controls, Background } from 'react-flow-renderer';
+import React, { useCallback } from 'react';
+import {
+  ReactFlow,
+  addEdge,
+  ConnectionLineType,
+  Panel,
+  useNodesState,
+  useEdgesState,
+} from '@xyflow/react';
+import dagre from '@dagrejs/dagre';
 
-const nodeData = [
-    {
-        id: 'node1',
-        data: {
-            image: 'https://w7.pngwing.com/pngs/252/1006/png-transparent-computer-mouse-optical-mouse-computer-icons-gateway-business-computer-mouse-blue-computer-network-electronics.png',
-            label: '10.200.10.234'
-        },
-        position: { x: 0, y: 0 },
-        type: 'default'
-    },
-    {
-        id: 'node2',
-        data: {
-            image: 'https://w7.pngwing.com/pngs/252/1006/png-transparent-computer-mouse-optical-mouse-computer-icons-gateway-business-computer-mouse-blue-computer-network-electronics.png',
-            label: '10.200.10.251'
-        },
-        position: { x: 200, y: 0 },
-        type: 'default'
-    },
-    {
-        id: 'node3',
-        data: {
-            image: 'https://w7.pngwing.com/pngs/252/1006/png-transparent-computer-mouse-optical-mouse-computer-icons-gateway-business-computer-mouse-blue-computer-network-electronics.png',
-            label: '10.200.10.195'
-        },
-        position: { x: 400, y: 0 },
-        type: 'default'
-    },
-    {
-        id: 'node4',
-        data: {
-            image: 'https://w7.pngwing.com/pngs/252/1006/png-transparent-computer-mouse-optical-mouse-computer-icons-gateway-business-computer-mouse-blue-computer-network-electronics.png',
-            label: '10.200.10.253'
-        },
-        position: { x: 0, y: 150 },
-        type: 'default'
-    },
-];
+import '@xyflow/react/dist/style.css';
 
-const edgeData = [
+const dagreGraph = new dagre.graphlib.Graph().setDefaultEdgeLabel(() => ({}));
+const position = { x: 0, y: 0 };
+const edgeType = 'smoothstep';
+export const initialNodes = [
     {
-        id: 'edge1',
-        source: 'node2',
-        target: 'node4',
-        label: 'Connection 1',
+        "id": "nodes/10.200.10.160",
+        "data": {
+            "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+            "title": null,
+            "label": "10.200.10.160"
+        },
+        "type": "imageNode",
+		position
     },
     {
-        id: 'edge2',
-        source: 'node2',
-        target: 'node3',
-        label: 'Connection 2',
+        "id": "nodes/10.200.10.234",
+        "data": {
+            "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+            "title": null,
+            "label": "10.200.10.234"
+        },
+        "type": "imageNode",
+		position
     },
-];
+    {
+        "id": "nodes/10.200.10.253",
+        "data": {
+            "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+            "title": "Device : 10.200.10.253\nOS : 10.200.10.253\nVendor: Micas\nMAC Address: 74:90:1F:00:31:D4\nModel: x86_64-micas_m2-w6510-48v8c-r0",
+            "label": "10.200.10.253"
+        },
+        "type": "imageNode",        
+		position
+    },
+    {
+        "id": "nodes/10.200.10.251",
+        "data": {
+            "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+            "title": "Device : 10.200.10.251\nOS : 10.200.10.251\nVendor: Edgecore\nMAC Address: 3C:2C:99:67:58:C8\nModel: x86_64-accton_as7712_32x-r0",
+            "label": "10.200.10.251"
+        },
+        "type": "imageNode",
+		position
+    },
+    {
+        "id": "nodes/10.200.10.195",
+        "data": {
+            "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+            "title": "Device : 10.200.10.195\nOS : 10.200.10.195\nVendor: Micas\nMAC Address: 74:90:1F:00:31:D4\nModel: x86_64-micas_m2-w6510-48v8c-r0",
+            "label": "10.200.10.195"
+        },
+        "type": "imageNode",        
+		position
+    }
+]
+  
+  export const initialEdges = [
+    {
+      "id": "1415440",
+      "source": "nodes/10.200.10.195",
+      "target": "nodes/1",
+      "title": "Ethernet49 | Ethernet88",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1478676",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/10.200.10.253",
+      "title": "10.200.10.253 | 10.200.10.253",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494837",
+      "source": "nodes/10.200.10.253",
+      "target": "nodes/10.200.10.253",
+      "title": "Ethernet30 | Ethernet30",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494838",
+      "source": "nodes/10.200.10.253",
+      "target": "nodes/1",
+      "title": "Ethernet49 | Ethernet88",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494839",
+      "source": "nodes/10.200.10.253",
+      "target": "nodes/10.200.10.253",
+      "title": "Ethernet77 | Ethernet73",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1415387",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/10.200.10.234",
+      "title": "eth0 | eth0",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1415386",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/1",
+      "title": "eth0 | eth0",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494922",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/10.200.10.253",
+      "title": "Ethernet88 | Ethernet49",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1453402",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/1",
+      "title": "Ethernet0 | Ethernet25",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1453403",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/1",
+      "title": "Ethernet8 | Ethernet33",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    }
+  ]
+  
+const nodeWidth = 172;
+const nodeHeight = 36;
 
-const nodeTypes = {
-    imageNode: ({ data }) => (
-        <div style={{ textAlign: 'center', border: '1px solid #777', borderRadius: '5px', padding: '5px' }}>
-            <img src={data.image} alt={data.label} style={{ width: 50, height: 50 }} />
-            <div>{data.label}</div>
-        </div>
-    ),
+const getLayoutedElements = (nodes, edges, direction = 'TB') => {
+  const isHorizontal = direction === 'LR';
+  dagreGraph.setGraph({ rankdir: direction });
+
+  nodes.forEach((node) => {
+    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+  });
+
+  edges.forEach((edge) => {
+    dagreGraph.setEdge(edge.source, edge.target);
+  });
+
+  dagre.layout(dagreGraph);
+
+  const newNodes = nodes.map((node) => {
+    const nodeWithPosition = dagreGraph.node(node.id);
+    return {
+      ...node,
+      targetPosition: isHorizontal ? 'left' : 'top',
+      sourcePosition: isHorizontal ? 'right' : 'bottom',
+      position: {
+        x: nodeWithPosition.x - nodeWidth / 2,
+        y: nodeWithPosition.y - nodeHeight / 2,
+      },
+    };
+  });
+
+  return { nodes: newNodes, edges };
 };
 
+// Initial layout of nodes and edges
+const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
+  initialNodes,
+  initialEdges,
+);
+
+
+
+
 const Flow = () => {
-    return (
-        <ReactFlow
-            nodes={nodeData}
-            edges={edgeData}
-            nodeTypes={nodeTypes}
-            fitView
-            style={{ width: '100%', height: '100vh' }}
-        >
-            <MiniMap />
-            <Controls />
-            <Background />
-        </ReactFlow>
-    );
+  const [nodes, setNodes, onNodesChange] = useNodesState(layoutedNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(layoutedEdges);
+
+  const onConnect = useCallback(
+    (params) =>
+      setEdges((eds) =>
+        addEdge(
+          { ...params, type: ConnectionLineType.SmoothStep, animated: true },
+          eds,
+        ),
+      ),
+    [],
+  );
+
+  const onLayout = useCallback(
+    (direction) => {
+      const { nodes: layoutedNodes, edges: layoutedEdges } =
+        getLayoutedElements(nodes, edges, direction);
+      setNodes([...layoutedNodes]);
+      setEdges([...layoutedEdges]);
+    },
+    [nodes, edges],
+  );
+
+  return (
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      connectionLineType={ConnectionLineType.SmoothStep}
+      fitView
+    >
+    </ReactFlow>
+  );
 };
 
 export default Flow;

@@ -46,6 +46,7 @@ import {
   PRO_GET_FLOWREGEX_STAT_FAIL,
 
   // Get ACL config
+  PRO_GET_ACL_CONFIG_INIT,
   PRO_GET_ACL_CONFIG_SUCCESS,
   PRO_GET_ACL_CONFIG_FAIL,
 
@@ -251,20 +252,32 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+
+    // ACL configuration 
+
+    case PRO_GET_ACL_CONFIG_INIT:
+      return {
+        ...state,
+        pro_aclLoading: true,
+      };
+
     case PRO_GET_ACL_CONFIG_SUCCESS:
       return {
         ...state,
+        pro_aclLoading: false,
         pro_getacldata: action.payload,
       };
     case PRO_GET_ACL_CONFIG_FAIL:
       return {
         ...state,
+        pro_aclLoading: false,
         error: action.payload,
       };
     default:
       return {
         ...state,
-        pro_interfaceLoading:undefined,
+        pro_interfaceLoading: undefined,
+        pro_aclLoading:undefined,
       }
   }
 };

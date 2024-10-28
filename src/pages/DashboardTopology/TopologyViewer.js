@@ -99,8 +99,39 @@ const TopologyViewer = () => {
     dispatch(getEdgesData());
   }, [dispatch]);
 
-  // const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
-  // const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
+   const nodedata123 = useSelector((state) => state.TopologyViewerData?.getNodesData);
+   const edgedata123 = useSelector((state) => state.TopologyViewerData?.getEdgesData);
+
+   const transformData = (nodes) => {
+    const triangleHeight = 100; // Height between each row
+    const triangleWidth = 80;    // Width between nodes
+
+    return nodes.map((node, index) => {
+        const row = Math.floor((Math.sqrt(1 + 8 * index) - 1) / 2);
+        const indexInRow = index - (row * (row + 1)) / 2;
+
+        return {
+            id: node.id,
+            data: {
+                image: node.image,
+                title: node.title,
+                label: node.label,
+            },
+            type: "imageNode",
+            position: {
+                x: indexInRow * triangleWidth - (row * triangleWidth) / 2,
+                y: row * triangleHeight,
+            },
+            measured: {
+                width: 80,
+                height: 50
+            }
+        };
+    });
+};
+
+console.log(transformData(nodedata123))
+//console.log(edgedata123)
 
   const nodedata = useMemo(() => [
     {
@@ -273,7 +304,8 @@ const TopologyViewer = () => {
   }, [edgedata]);
 
 
-
+// console.log(nodes)
+// console.log(edges)
 
 
 
@@ -372,7 +404,7 @@ const edgeTypes = useMemo(() => ({
   return (
     <div style={{ height: '90vh', position: 'relative' }}>
       <ReactFlow
-        nodes={nodes}
+        nodes={transformData(nodedata123)}
         edges={edges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}

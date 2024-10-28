@@ -4,6 +4,7 @@
   "homepage": ".",
   "private": true,
   "dependencies": {
+    "@dagrejs/dagre": "^1.1.4",
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.11.16",
     "@mui/material": "^5.11.16",
@@ -15,6 +16,7 @@
     "bootstrap": "5.2.3",
     "chart.js": "^4.3.0",
     "dagre": "^0.8.5",
+    "dagre-layout": "^0.8.8",
     "flow": "^0.2.3",
     "formik": "^2.2.9",
     "gridjs": "^6.0.6",

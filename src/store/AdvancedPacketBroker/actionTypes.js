@@ -92,6 +92,7 @@ export const PRO_GET_SIP_CONFIG_DATA = "PRO_GET_SIP_CONFIG_DATA";
 
 // ******************** ACL *****************************************
 // Get ACL config
+export const PRO_GET_ACL_CONFIG_INIT = "PRO_GET_ACL_CONFIG_INIT";
 export const PRO_GET_ACL_CONFIG_SUCCESS = "PRO_GET_ACL_CONFIG_SUCCESS";
 export const PRO_GET_ACL_CONFIG_FAIL = "PRO_GET_ACL_CONFIG_FAIL";
 export const PRO_GET_ACL_CONFIG_DATA = "PRO_GET_ACL_CONFIG_DATA";

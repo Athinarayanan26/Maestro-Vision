@@ -31,7 +31,7 @@ const DashboardTopology = () => {
       <div className="page-content mb-1 pb-1">
         <Container fluid>
           <Row>
-            <Col lg={12}>
+            {/* <Col lg={12}>
               <Card className="border border-3 rounded-3">
                 <CardHeader className="border-0 ">
                   <div className="d-flex justify-content-between">
@@ -53,10 +53,10 @@ const DashboardTopology = () => {
                   <TopologyViewer />
                 </CardBody>
               </Card>
-            </Col>
+            </Col> */}
 
             <Col lg={12}>
-              <Card className="border border-3 rounded-3">
+              <Card className="border border-3 rounded-3" style={{height:"800px"}}>
                 <CardHeader className="border-0 ">
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
@@ -74,34 +74,11 @@ const DashboardTopology = () => {
                   Topology with device connection details
                 </UncontrolledTooltip>
                 <CardBody>
-                  <Flow />
+                  <Flow  style={{  width: '100vw',height: '100vh'}}/>
                 </CardBody>
               </Card>
             </Col>
             
-            <Col lg={12}>
-              <Card className="border border-3 rounded-3">
-                <CardHeader className="border-0 ">
-                  <div className="d-flex justify-content-between">
-                    <span className="card-title mb-0">
-                      Topology Viewer
-                      <i className="ri-information-line" id="topologyViewer"></i>
-                    </span>
-                  </div>
-                </CardHeader>
-
-                <UncontrolledTooltip
-                  innerClassName="tooltip-style"
-                  placement="bottom"
-                  target="topologyViewer"
-                >
-                  Topology with device connection details
-                </UncontrolledTooltip>
-                <CardBody>
-                  <Tree />
-                </CardBody>
-              </Card>
-            </Col>
           </Row>
         </Container>
       </div>

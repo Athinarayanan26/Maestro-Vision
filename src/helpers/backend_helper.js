@@ -1015,10 +1015,6 @@ export const GET_HTTP_STATS_DATA = (data) => {
   return api.create(url.GET_HTTP_STATS_DATA, data);
 };
 
-//ACL
-export const GET_ACL_DATA = (data) => {
-  return api.create(url.GET_ACL_DATA, data);
-};
 
 export const deleteAllMemberPorts = (mapid) =>
   api.delete(url.DELETE_ALL_MEMBERPORTS_DATA, { data: mapid });
@@ -1027,4 +1023,13 @@ export const deleteParticularPort = (portid) => api.create(url.DELETE_PARTICULAR
 //Getting Data for Overview page in Configuration Page and Third Pane
 export const getOverviewData = (deviceId) => {
   return api.create(url.OVERVIEW_DATA_NMS, deviceId) 
+};
+
+
+//====================================================
+//==================== ACL ===========================
+//====================================================
+
+export const PRO_GET_ACL_DATA = (data) => {
+  return api.create(url.PRO_GET_ACL_URL, data);
 };

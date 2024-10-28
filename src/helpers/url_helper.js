@@ -532,7 +532,7 @@ export const GET_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advanc
 export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`; 
 
 //ACL 
-export const GET_ACL_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
+export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 
 
 //MAP RULE SEARCH

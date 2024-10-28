@@ -24,12 +24,12 @@ const DeviceManagement = () => {
   const deviceosVersion = useParams().osVersion;
   return (
     <React.Fragment>
-      <div className="page-content">
+      {/* <div className="page-content"> */}
         {/* <Container fluid> */}
         {deviceosVersion == 'sonic' ?  <DeviceComponents />: <DeviceComponents_pro/>}
         
         {/* </Container> */}
-      </div>
+      {/* </div> */}
     </React.Fragment>
   );
 };
