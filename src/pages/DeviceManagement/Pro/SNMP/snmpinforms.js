@@ -3,7 +3,7 @@ import Loader from "../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import SimpleBar from "simplebar-react";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import axios from "axios";
 import {
   Card,
@@ -363,7 +363,6 @@ const SNMPInforms = () => {
         </CardBody>
       </Card>
 
-      <ToastContainer />
     </>
   );
 };

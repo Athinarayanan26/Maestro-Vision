@@ -1,281 +1,199 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getSflowStatData } from "../../../../store/AdvancedPacketBroker/action";
+import axios from "axios";
+import { toast } from "react-toastify";
 import {
-    Button,
-    Card,
-    CardBody,
-    CardHeader,
-    Col,
-    Container,
-    Row,
-    Table,
-    UncontrolledTooltip,
-  } from "reactstrap";
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Col,
+  Input,
+  Table,
+  UncontrolledTooltip,
+  Spinner
+} from "reactstrap";
+import { PRO_GET_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
 
+const Sflow = () => {
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
 
+  const dispatch = useDispatch();
+  const { id: deviceId } = useParams();
+  const [selectedFields, setSelectedFields] = useState([]);
+  const [isClearing, setIsClearing] = useState(false);
 
-function Sflow(props) {
+  const sflowStat = useSelector(state => state.AdvancedPP_reducer.pro_getsflowstat);
+  const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getsflowstatLoading);
 
-    document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | SFLOW Information";
-      const sysInfo = {};
-      const dispatch = useDispatch();
-      const deviceIpAddress = useParams().id;
-      const deviceosVersion = useParams().osVersion;
+  useEffect(() => {
+    dispatch(getSflowStatData(deviceId));
+  }, [dispatch]);
 
-      const sflowStat = useSelector(
-        (state) => state.AdvancedPP_reducer.pro_getsflowstat
-      );
-      useEffect(() => {
-        dispatch(getSflowStatData(deviceIpAddress));
-      }, [dispatch]);
+  const handleCheckboxChange = (interfaceName, fieldName) => {
+    const key = `${interfaceName}/${fieldName}`;
+    setSelectedFields(prev => {
+      if (prev.includes(key)) {
+        return prev.filter(f => f !== key);
+      }
+      return [...prev, key];
+    });
+  };
 
-    const sflowstats = {
-        "C1": {
-            "package_sequence": 3572,
-            "package_sequence_counter": 3572,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 3572,
-            "sflow_flow_sample_send": 0
-        },
-        "C2": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X1": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X10": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X11": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X12": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X2": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X3": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X4": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X5": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X6": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X7": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X8": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        },
-        "X9": {
-            "package_sequence": 0,
-            "package_sequence_counter": 0,
-            "package_sequence_flow": 0,
-            "sflow_append_queue_failed": 0,
-            "sflow_buffer_create": 0,
-            "sflow_buffer_delete": 0,
-            "sflow_counters_sample_send": 0,
-            "sflow_flow_sample_send": 0
-        }
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      const allFields = [];
+      Object.entries(sflowStat?.['Interface Id'] || {}).forEach(([interfaceName, fields]) => {
+        Object.keys(fields).forEach(fieldName => {
+          allFields.push(`${interfaceName}/${fieldName}`);
+        });
+      });
+      setSelectedFields(allFields);
+    } else {
+      setSelectedFields([]);
     }
-    const sflowinterfaceinfo = (sflowStat != undefined) ? Object.fromEntries(
-        Object.entries(sflowStat).filter(([key]) => key === 'Interface Id')
-      ) : {}
+  };
 
-    var sflowstatsfields = ``;
-    var sflowstatsvalues = ``;
-    sflowinterfaceinfo['Interface Id'] != undefined ?
-        Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
-    
-            if(index == 0){
-        sflowstatsfields += `<td align="center">S.NO</td>`
-        sflowstatsfields += `<td align="center">Interface Name</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowstatsfields += `<td align="center">${keys}</td>`           
-            
-        })
-        
-        sflowstatsfields += `<td align="center">Action</td>`
+  const handleClearStats = async () => {
+    if (selectedFields.length === 0) return;
+
+    setIsClearing(true);
+    try {
+      const payload = {
+        deviceId,
+        isUpdate: "true",
+        ...selectedFields.reduce((acc, field) => ({
+          ...acc,
+          [field]: 0
+        }), {})
+      };
+
+      const response = await axios.post(PRO_GET_SFLOW_STAT_URL, payload);
+
+      if (response?.statusCode === 200) {
+        toast.success("Stats cleared successfully", {
+          toastId: "clear-success",
+          pauseOnFocusLoss: false
+        });
+        dispatch(getSflowStatData(deviceId));
+        setSelectedFields([]);
+      } else {
+        toast.error(response?.message || "Failed to clear stats", {
+          toastId: "clear-error",
+          pauseOnFocusLoss: false
+        });
+      }
+    } catch (error) {
+      toast.error("Failed to clear stats", {
+        toastId: "clear-error",
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setIsClearing(false);
     }
-    }):<></>
+  };
 
-    Object.entries(sflowstats).length >= 0 ?
-        Object.entries(sflowstats).map((item,index)=>{
-        sflowstatsvalues += `<tr key=`+index+`><td align="center">${index}</td>`
-        sflowstatsvalues += `<td align="center">${item[0]}</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowstatsvalues += `<td align="center">${item[1][keys]}</td>`
-        })
-        sflowstatsvalues += `<td align="center">Edit</td></tr>`
-    }):<></>
+  if (isLoading || !sflowStat) return <Loader />;
 
+  const interfaces = sflowStat?.['Interface Id'] || {};
+  const firstInterface = Object.values(interfaces)[0] || {};
+  const fields = Object.keys(firstInterface);
 
-
-
-
-    var sflowconfigfields = ``;
-    var sflowconfigvalues = ``;
-    sflowinterfaceinfo['Interface Id'] != undefined ?
-        Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
-    
-            if(index == 0){
-        sflowconfigfields += `<td align="center" class="textwrap">S.NO</td>`
-        sflowconfigfields += `<td align="center" class="textwrap">Interface Name</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowconfigfields += `<td align="center" class="textwrap">${keys}</td>`         
-            
-        })
-    }
-    }):<></>
-
-    sflowinterfaceinfo['Interface Id'] != undefined ?
-        Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
-        sflowconfigvalues += `<tr key=`+index+`><td align="center">${index}</td>`
-        sflowconfigvalues += `<td align="center">${item[0]}</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowconfigvalues += `<td align="center">${item[1][keys]}</td>`
-        })
-        sflowconfigvalues += `</tr>`
-    }):<></>
-
-
-
-    return (
-        <div>
-              <Col lg={12}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">SFlow Stats</h4>
-              </CardHeader>
-              <CardBody>
-                <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr dangerouslySetInnerHTML={{ __html: sflowconfigfields }} className="bgdarkgray">
-
-                      </tr>
-                    </thead>
-
-                    {sflowinterfaceinfo.length <= 0 ? (
-                      <>
-                        <div className="col-12 text-center">
-                          <div className="col-12 text-center">
-                            <Loader />
+  return (
+    <div>
+      <Col lg={12}>
+        <Card>
+          <CardHeader className="d-flex justify-content-between align-items-center">
+            <h4 className="card-title mb-0">SFlow Stats</h4>
+            <div>
+              <Button
+                color="danger"
+                size="sm"
+                onClick={handleClearStats}
+                disabled={isClearing || selectedFields.length === 0}
+                id="clearStatsBtn"
+              >
+                {isClearing ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
+              </Button>
+              <UncontrolledTooltip target="clearStatsBtn">
+                Clear Selected Stats
+              </UncontrolledTooltip>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <div className="table-responsive">
+              <Table className="table-striped table-nowrap align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "center" }}>
+                      <Input
+                        type="checkbox"
+                        onChange={handleSelectAll}
+                        checked={selectedFields.length === Object.keys(interfaces).length * fields.length}
+                      />
+                    </th>
+                    <th style={{ textAlign: "center" }}>Interface</th>
+                    <th style={{ textAlign: "center" }}>Field</th>
+                    <th style={{ textAlign: "center" }}>Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(interfaces).map(([interfaceName, interfaceData]) => (
+                    Object.entries(interfaceData).map(([fieldName, value], fieldIndex) => (
+                      <tr key={`${interfaceName}-${fieldName}`}>
+                        {fieldIndex === 0 && (
+                          <td rowSpan={Object.keys(interfaceData).length} style={{ textAlign: "center", verticalAlign: "middle" }}>
+                            <Input
+                              type="checkbox"
+                              checked={Object.keys(interfaceData).every(field => 
+                                selectedFields.includes(`${interfaceName}/${field}`)
+                              )}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedFields(prev => [
+                                    ...prev,
+                                    ...Object.keys(interfaceData).map(field => `${interfaceName}/${field}`)
+                                  ]);
+                                } else {
+                                  setSelectedFields(prev => 
+                                    prev.filter(field => !field.startsWith(`${interfaceName}/`))
+                                  );
+                                }
+                              }}
+                            />
+                          </td>
+                        )}
+                        {fieldIndex === 0 && (
+                          <td rowSpan={Object.keys(interfaceData).length} style={{ textAlign: "center", verticalAlign: "middle" }}>
+                            {interfaceName}
+                          </td>
+                        )}
+                        <td style={{ textAlign: "center" }}>
+                          <div className="d-flex align-items-center justify-content-center">
+                            <Input
+                              type="checkbox"
+                              checked={selectedFields.includes(`${interfaceName}/${fieldName}`)}
+                              onChange={() => handleCheckboxChange(interfaceName, fieldName)}
+                              className="me-2"
+                            />
+                            {fieldName}
                           </div>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <tbody  dangerouslySetInnerHTML={{ __html: sflowconfigvalues }}>
-                        </tbody>
-                      </>
-                    )}
-                  </Table>
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
-        </div>
-    );
-}
+                        </td>
+                        <td style={{ textAlign: "center" }}>{value}</td>
+                      </tr>
+                    ))
+                  ))}
+                </tbody>
+              </Table>
+            </div>
+          </CardBody>
+        </Card>
+      </Col>
+    </div>
+  );
+};
 
 export default Sflow;

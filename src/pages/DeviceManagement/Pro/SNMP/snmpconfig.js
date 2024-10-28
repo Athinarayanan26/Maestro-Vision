@@ -3,7 +3,7 @@ import { getSNMPConfByDeviceID } from "../../../../store/SNMP/action";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import axios from "axios";
 import {
   Card,
@@ -164,8 +164,6 @@ const SNMPConfiguration = (props) => {
           </div>
         </CardBody>
       </Card>
-
-      <ToastContainer />
     </>
   );
 };

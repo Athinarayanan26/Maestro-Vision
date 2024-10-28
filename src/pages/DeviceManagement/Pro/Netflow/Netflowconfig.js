@@ -1,131 +1,160 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import {  UPDATE_NETFLOW_CONFIG_DATA } from "../../../../helpers/url_helper";
+import { UPDATE_NETFLOW_CONFIG_DATA } from "../../../../helpers/url_helper";
 import { getNetflowConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { toast } from "react-toastify";
 import axios from "axios";
 import {
-    Button,
-    Card,
-    CardBody,
-    Col,
-    Row,
-    FormGroup,
-    Label,
-    Input,
-    Spinner
+  Col,
+  Row,
+  FormGroup,
+  Label,
+  Input,
 } from "reactstrap";
 
-function Netflowconfig(props) {
-    document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | Netflow Information";
+const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref) {
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | Netflow Information";
+
+  const dispatch = useDispatch();
+  const { id: deviceId } = useParams();
+  const [isSaving, setIsSaving] = useState(false);
+  const [formData, setFormData] = useState({});
+  const [modifiedFields, setModifiedFields] = useState({});
+
+  const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
+
+  useEffect(() => {
+    fetchData();
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (netflowConfig) {
+      const initialData = {
+        Version: netflowConfig.Version ?? "",
+        "Netflow Enable": netflowConfig["Netflow Enable"] ?? "",
+        "Netflow Packet Enable": netflowConfig["Netflow Packet Enable"] ?? "",
+        "Ingress Interface": netflowConfig["Ingress Interface"] ?? "",
+        Mode: netflowConfig.Mode ?? "",
+        "Netflow Data Timeout": netflowConfig["Netflow Data Timeout"] ?? "",
+        "Netflow Delay Timeout": netflowConfig["Netflow Delay Timeout"] ?? "",
+        "Netflow Template Timeout": netflowConfig["Netflow Template Timeout"] ?? "",
+        "Netflow Sample Mode": netflowConfig["Netflow Sample Mode"] ?? "",
+        "Netflow Sample Rate Interval": netflowConfig["Netflow Sample Rate Interval"] ?? "",
+        "Repot Data Cnt": netflowConfig["Repot Data Cnt"] ?? "",
+        "Repot Data Minutes": netflowConfig["Repot Data Minutes"] ?? "",
+        "Source Ip": Array.isArray(netflowConfig["Source Ip"]) ? netflowConfig["Source Ip"].join(",") : "",
+        "Source Mac": Array.isArray(netflowConfig["Source Mac"]) ? netflowConfig["Source Mac"].join(",") : "",
+        "Source Port": netflowConfig["Source Port"] ?? "",
+        "Destination Ip List": Array.isArray(netflowConfig["Destination Ip List"]) ? netflowConfig["Destination Ip List"].join(",") : "",
+        "Destination Mac List": Array.isArray(netflowConfig["Destination Mac List"]) ? netflowConfig["Destination Mac List"].join(",") : "",
+        "Destination Port": netflowConfig["Destination Port"] ?? ""
+      };
+      setFormData(initialData);
+    }
+  }, [netflowConfig]);
+
+  const fetchData = () => {
+    dispatch(getNetflowConfigData(deviceId));
+  };
+
+  const handleInputChange = (field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: value
+    }));
+
+    // Process value based on field type
+    let processedValue = value;
     
-    const dispatch = useDispatch();
-    const { id: deviceId } = useParams();
-    const [isSaving, setIsSaving] = useState(false);
-    const [formData, setFormData] = useState({});
-    const [modifiedFields, setModifiedFields] = useState({});
+    // Handle array fields
+    if (["Source Ip", "Source Mac", "Destination Ip List", "Destination Mac List"].includes(field)) {
+      processedValue = value ? value.split(",").map(item => item.trim()) : [];
+    }
+    // Handle integer fields
+    else if (["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", 
+              "Netflow Data Timeout", "Netflow Delay Timeout", "Netflow Template Timeout",
+              "Netflow Sample Rate Interval", "Repot Data Cnt", "Repot Data Minutes",
+              "Source Port", "Destination Port"].includes(field)) {
+      processedValue = value ? parseInt(value) : 0;
+    }
 
-    const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
+    setModifiedFields(prev => ({
+      ...prev,
+      [field]: processedValue
+    }));
+  };
 
-    useEffect(() => {
-        fetchData();
-    }, [dispatch]);
+  useImperativeHandle(ref, () => ({
+    handleSave: async () => {
+      setIsSaving(true);
+      try {
+        const payload = {
+          deviceId,
+          isUpdate: true,
+          ...modifiedFields
+        };
 
-    useEffect(() => {
-        if (netflowConfig) {
-            const initialData = Object.fromEntries(
-                Object.entries(netflowConfig).filter(([key]) => key !== 'Interface Id')
-            );
-            setFormData(initialData);
+        const response = await axios.post(UPDATE_NETFLOW_CONFIG_DATA, payload);
+
+        if (response?.statusCode === 200) {
+          toast.success("Configuration saved successfully", {
+            toastId: "save-success",
+            pauseOnFocusLoss: false
+          });
+          fetchData();
+          setModifiedFields({});
+        } else {
+          toast.error(response?.message || "Failed to save configuration", {
+            toastId: "save-error",
+            pauseOnFocusLoss: false
+          });
         }
-    }, [netflowConfig]);
+      } catch (error) {
+        toast.error("Failed to save configuration", {
+          toastId: "save-error",
+          pauseOnFocusLoss: false
+        });
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    fetchData: () => {
+      dispatch(getNetflowConfigData(deviceId));
+    }
+  }));
 
-    const fetchData = () => {
-        dispatch(getNetflowConfigData(deviceId));
-    };
+  useEffect(() => {
+    onConfigChange(Object.keys(modifiedFields).length > 0);
+  }, [modifiedFields, onConfigChange]);
 
-    const handleInputChange = (field, value) => {
-        setFormData(prev => ({
-            ...prev,
-            [field]: value
-        }));
-        setModifiedFields(prev => ({
-            ...prev,
-            [field]: value
-        }));
-    };
+  if (!netflowConfig) return <Loader />;
 
-    const handleSave = async () => {
-        setIsSaving(true);
-        try {
-            const payload = {
-                deviceId,
-                isUpdate: true,
-                ...modifiedFields
-            };
-
-            const response = await axios.post(UPDATE_NETFLOW_CONFIG_DATA, payload);
-
-            if (response?.statusCode === 200) {
-                toast.success("Configuration updated successfully", {
-                    toastId: "update-success",
-                    pauseOnFocusLoss: false
-                });
-                fetchData();
-                setModifiedFields({});
-            } else {
-                toast.error(response?.message || "Update failed", {
-                    toastId: "update-error",
-                    pauseOnFocusLoss: false
-                });
-            }
-        } catch (error) {
-            toast.error("Failed to update configuration", {
-                toastId: "update-error",
-                pauseOnFocusLoss: false
-            });
-        } finally {
-            setIsSaving(false);
-        }
-    };
-
-    return (
-        <div>
-            <Card>
-                <CardBody>
-                    <Row>
-                        {Object.entries(formData).map(([key, value]) => (
-                            <Col md={4} key={key}>
-                                <FormGroup>
-                                    <Label for={key}>{key}</Label>
-                                    <Input
-                                        id={key}
-                                        type="text"
-                                        value={value || ""}
-                                        onChange={(e) => handleInputChange(key, e.target.value)}
-                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                    />
-                                </FormGroup>
-                            </Col>
-                        ))}
-                    </Row>
-                    <Row className="mt-3">
-                        <Col>
-                            <Button 
-                                color="primary"
-                                onClick={handleSave}
-                                disabled={isSaving || Object.keys(modifiedFields).length === 0}
-                            >
-                                {isSaving ? <Spinner size="sm" /> : "Save Changes"}
-                            </Button>
-                        </Col>
-                    </Row>
-                </CardBody>
-            </Card>
-        </div>
-    );
-}
+  return (
+    <div>
+      <Row>
+        {Object.entries(formData).map(([key, value]) => (
+          <Col md={4} key={key}>
+            <FormGroup>
+              <Label for={key}>{key}</Label>
+              <Input
+                id={key}
+                type={["Version", "Mode", "Netflow Enable", "Netflow Packet Enable", 
+                       "Netflow Data Timeout", "Netflow Delay Timeout", 
+                       "Netflow Template Timeout", "Netflow Sample Rate Interval",
+                       "Repot Data Cnt", "Repot Data Minutes", 
+                       "Source Port", "Destination Port"].includes(key) ? "number" : "text"}
+                value={value}
+                onChange={(e) => handleInputChange(key, e.target.value)}
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+              />
+            </FormGroup>
+          </Col>
+        ))}
+      </Row>
+    </div>
+  );
+});
 
 export default Netflowconfig;

@@ -3,7 +3,7 @@ import classnames from 'classnames';
 import { Col, Input, Button, Row, Nav, NavItem, NavLink, Spinner,UncontrolledTooltip } from 'reactstrap';
 import TCPReassConf from './TCPReassConfig';
 import TCPReassStats from './TCPReassStats';
-import { ToastContainer,toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 
 const TCPReassIndex = () => {
     const [activeTab, setActiveTab] = useState('config');
@@ -71,7 +71,6 @@ const TCPReassIndex = () => {
 
     return (
         <React.Fragment>
-            <ToastContainer pauseOnFocusLoss={false} />
             <Col style={{marginTop:"10px"}} xl={12}>
                 <div style={{
                     display: 'flex',

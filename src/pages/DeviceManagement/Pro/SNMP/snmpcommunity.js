@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
 import { IoReloadCircleOutline } from "react-icons/io5";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import {
   Card,
   CardBody,
@@ -403,7 +403,6 @@ const SNMPCommunity = (props) => {
           </div>
         </CardBody>
       </Card>
-      <ToastContainer />
       <Modal
         isOpen={modal_list}
         toggle={() => {

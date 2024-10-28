@@ -5,15 +5,18 @@ import {
     Table,
     Button,
     Input,
-    Spinner
+    Spinner,
+    UncontrolledTooltip
 } from "reactstrap";
 import { GET_FLOW_CONFIG_DATA, UPDATE_FLOW_CONFIG_DATA } from "../../../../../helpers/url_helper";
 import Loader from "../../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
+
 const Flow = () => {
     const deviceId = useParams().id;
     const [flowConfig, setFlowConfig] = useState({});
-    const [editingFields, setEditingFields] = useState({});
+    const [editedValues, setEditedValues] = useState({});
+    const [modifiedFields, setModifiedFields] = useState({});
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
 
@@ -22,10 +25,21 @@ const Flow = () => {
             const response = await axios.post(GET_FLOW_CONFIG_DATA, {
                 deviceId: deviceId
             });
-            setFlowConfig(response);
+            
+            const formattedConfig = {
+                "Only Outer Stat Enable": response["Only Outer Stat Enable"],
+                "Tcp Flow Enable": response["Tcp Flow Enable"].toString()
+            };
+            
+            setFlowConfig(formattedConfig);
+            setEditedValues(formattedConfig);
 
         } catch (error) {
             console.error("Error fetching flow config:", error);
+            toast.error("Failed to fetch configuration", {
+                toastId: "fetch-error",
+                pauseOnFocusLoss: false
+            });
         } finally {
             setIsLoading(false);
         }
@@ -35,52 +49,58 @@ const Flow = () => {
         fetchFlowConfig();
     }, [deviceId]);
 
-    const handleEdit = (key) => {
-        setEditingFields(prev => ({
-            ...prev,
-            [key]: flowConfig[key]
-        }));
-    };
-
     const handleInputChange = (key, value) => {
-        setEditingFields(prev => ({
+        setEditedValues(prev => ({
             ...prev,
-            [key]: value === '' ? 0 : parseInt(value)
+            [key]: value
         }));
-    };
 
-    const handleCancel = (key) => {
-        setEditingFields(prev => {
-            const newFields = { ...prev };
-            delete newFields[key];
-            return newFields;
-        });
-    };
-
-    const handleCancelAll = () => {
-        setEditingFields({});
+        // Only track fields that have been modified
+        if (value !== flowConfig[key]) {
+            setModifiedFields(prev => ({
+                ...prev,
+                [key]: value
+            }));
+        } else {
+            setModifiedFields(prev => {
+                const newModified = { ...prev };
+                delete newModified[key];
+                return newModified;
+            });
+        }
     };
 
     const handleSubmitAll = async () => {
         try {
             setIsSaving(true);
+
+            // Convert string values back to appropriate types before sending
+            const convertedFields = {};
+            for (const [key, value] of Object.entries(modifiedFields)) {
+                if (key === "Only Outer Stat Enable") {
+                    convertedFields[key] = parseInt(value);
+                } else if (key === "Tcp Flow Enable") {
+                    convertedFields[key] = parseInt(value);
+                }
+            }
+
             const payload = {
                 deviceId: deviceId,
                 isUpdate: true,
-                ...Object.fromEntries(Object.entries(editingFields).map(([key, value]) => [key, value || 0]))
+                ...convertedFields
             };
 
             const response = await axios.post(UPDATE_FLOW_CONFIG_DATA, payload);
 
             if (response?.statusCode === 200) {
-                toast.success("All fields updated successfully with default values where empty", {
+                toast.success("Configuration updated successfully", {
                     toastId: "update-all-success",
                     pauseOnFocusLoss: false
                 });
                 await fetchFlowConfig();
-                setEditingFields({});
+                setModifiedFields({});
             } else {
-                const errorMessage = JSON.parse(response?.message)?.errval || 'Update failed';
+                const errorMessage = response?.message || 'Update failed';
                 toast.error(errorMessage, {
                     toastId: "update-all-error",
                     pauseOnFocusLoss: false
@@ -101,51 +121,43 @@ const Flow = () => {
         return <Loader />;
     }
 
-    const hasEditingFields = Object.keys(editingFields).length > 0;
+    const hasChanges = Object.keys(modifiedFields).length > 0;
 
     return (
         <React.Fragment>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
-                {hasEditingFields && (
-                    <div>
-                        <Button color="success" size="sm" onClick={handleSubmitAll} className="me-2" disabled={isSaving}>
-                            {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
-                        </Button>
-                        <Button color="danger" size="sm" onClick={handleCancelAll} disabled={isSaving}>
-                            <i className="ri-close-line" />
-                        </Button>
-                    </div>
-                )}
+                <Button 
+                    color="success" 
+                    size="sm" 
+                    onClick={handleSubmitAll} 
+                    disabled={isSaving || !hasChanges}
+                    id="saveAllBtn"
+                >
+                    {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                </Button>
+                <UncontrolledTooltip target="saveAllBtn">
+                    Save Changes
+                </UncontrolledTooltip>
             </div>
-            <Table bordered>
+            <Table bordered hover>
+                <thead>
+                    <tr>
+                        <th style={{ textAlign: "center" }}>Parameter</th>
+                        <th style={{ textAlign: "center" }}>Value</th>
+                    </tr>
+                </thead>
                 <tbody>
-                    {Object.entries(flowConfig).sort((a, b) => a[0].localeCompare(b[0])).map(([key, value], index) => (
+                    {Object.entries(flowConfig).sort((a, b) => a[0].localeCompare(b[0])).map(([key], index) => (
                         <tr key={key}>
-                            <td style={{ textAlign: "center" }}>{`${key} (${index + 1} - ${value || 0})`}</td>
+                            <td style={{ textAlign: "center" }}>{key}</td>
                             <td style={{ textAlign: "center" }}>
-                                {key in editingFields ? (
-                                    <Input
-                                        type="number"
-                                        value={editingFields[key]}
-                                        onChange={(e) => handleInputChange(key, e.target.value)}
-                                        disabled={isSaving}
-                                        placeholder="Default: 0"
-                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                    />
-                                ) : (
-                                    value
-                                )}
-                            </td>
-                            <td style={{ textAlign: "center" }}>
-                                {key in editingFields ? (
-                                    <Button color="danger" size="sm" onClick={() => handleCancel(key)} disabled={isSaving}>
-                                        <i className="ri-close-line" />
-                                    </Button>
-                                ) : (
-                                    <Button color="info" size="sm" onClick={() => handleEdit(key)} disabled={isSaving}>
-                                        <i className="ri-edit-line" />
-                                    </Button>
-                                )}
+                                <Input
+                                    type="text"
+                                    value={editedValues[key] || ''}
+                                    onChange={(e) => handleInputChange(key, e.target.value)}
+                                    disabled={isSaving}
+                                    onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
+                                />
                             </td>
                         </tr>
                     ))}

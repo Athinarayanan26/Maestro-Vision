@@ -846,19 +846,21 @@ const UserMGNT = (props) => {
                 className="form-control"
                 data-trigger
                 name="role"
-                // value={userUpdateData.values.roles}
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
-                disabled={editUserData?.username === currentUser?.username}
+                disabled={editUserData && currentUser && editUserData.username === currentUser.username}
               >
                 <option
                   value="ROLE_ADMIN"
-                  selected={selectedOp == "ROLE_ADMIN"}
+                  selected={selectedOp === "ROLE_ADMIN"}
                 >
                   Admin
                 </option>
-                <option value="ROLE_USER" selected={selectedOp == "ROLE_USER"}>
+                <option 
+                  value="ROLE_USER" 
+                  selected={selectedOp === "ROLE_USER"}
+                >
                   User
                 </option>
               </select>
