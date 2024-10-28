@@ -46,7 +46,7 @@ const Interface = (props) => {
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [searchValue, setSearchValue] = useState("");
 
-
+ 
   // redux data
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer?.interfaceData
@@ -323,10 +323,10 @@ const Interface = (props) => {
             }}
           >
             <div className="d-flex flex-column align-items-center justify-content-between" 
-                 style={{ width: '10px', height: '40px' }}>
+                 style={{ width: '20px', height: '40px' }}>
               {isFirstRow && (
                 <div className="text-center">
-                  <p className="mb-1" style={{ fontSize: '7px' }}>
+                  <p className="mb-1" style={{ fontSize: '8px' }}>
                     <strong>{interfaces?.name}</strong>
                   </p>
                 </div>
@@ -350,7 +350,7 @@ const Interface = (props) => {
               </div>
               {!isFirstRow && (
                 <div className="text-center">
-                  <p className="mb-0 mt-1" style={{ fontSize: '7px' }}>
+                  <p className="mb-0 mt-1" style={{ fontSize: '8px' }}>
                     <strong>{interfaces?.name}</strong>
                   </p>
                 </div>
@@ -403,7 +403,7 @@ const Interface = (props) => {
               <div className="d-flex flex-column align-items-center justify-content-between" 
                    style={{ width: '10px', height: '40px' }}>
                 <div className="text-center">
-                  <p className="mb-1" style={{ fontSize: '7px' }}>
+                  <p className="mb-1" style={{ fontSize: '8px' }}>
                     <strong>{interfaces?.name}</strong>
                   </p>
                 </div>
@@ -459,7 +459,7 @@ const Interface = (props) => {
                 />
               </div>
               <div className="text-center">
-                <p className="mb-0 mt-1" style={{ fontSize: '7px' }}>
+                <p className="mb-0 mt-1" style={{ fontSize: '8px' }}>
                   <strong>{portchannel?.name}</strong>
                 </p>
               </div>

@@ -7,7 +7,7 @@ import { FaEdit, FaEye } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
 
 import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import { CardTitle, Modal, CardText, Button, Card, CardBody, CardHeader } from "reactstrap";
 
 

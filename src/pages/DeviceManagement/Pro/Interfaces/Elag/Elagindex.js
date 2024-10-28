@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Col, Input, Button, Row, Nav, NavItem, NavLink, UncontrolledTooltip, Spinner } from 'reactstrap';
-import { ToastContainer, toast } from 'react-toastify';
+import {  toast } from 'react-toastify';
 import ElagConf from './ElagConf';
 import ElagStats from './ElagStats';
 
@@ -84,7 +84,6 @@ const ElagIndex = () => {
 
     return (
         <React.Fragment>
-            <ToastContainer pauseOnFocusLoss={false} />
             <Col style={{marginTop:"10px"}} xl={12}>
                 <div style={{
                     display: 'flex',

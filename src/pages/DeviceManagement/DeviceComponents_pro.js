@@ -18,7 +18,6 @@ import {
 } from "reactstrap";
 import { ToastContainer } from "react-toastify";
 import classnames from "classnames";
-import Overview from "./Pro/Overview/OverviewIndex";
 import Peripherals from "./Pro/Peripherals/Peripherals";
 import OpticalMonitoring from "./Pro/opticalMonitoring";
 import { useParams } from "react-router-dom";

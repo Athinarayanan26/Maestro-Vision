@@ -15,6 +15,7 @@ import {
   PRO_GET_NETFLOW_CONFIG_SUCCESS,
   PRO_GET_NETFLOW_CONFIG_FAIL,
   // Get NETFOW STAT
+  PRO_GET_NETFLOW_STAT_DATA,
   PRO_GET_NETFLOW_STAT_SUCCESS,
   PRO_GET_NETFLOW_STAT_FAIL,
 
@@ -67,6 +68,7 @@ const INIT_STATE = {
   pro_getflowregexstat: [],
   pro_getinterfacephy: [],
   pro_getinterfacephyLoading: false,
+  pro_getnetflowstatLoading: false,
   pro_getacldata: [],
   error: {}
 };
@@ -138,15 +140,22 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       };
 
     // netflow stat
+    case PRO_GET_NETFLOW_STAT_DATA:
+      return {
+        ...state,
+        pro_getnetflowstatLoading: true,
+      };
     case PRO_GET_NETFLOW_STAT_SUCCESS:
       return {
         ...state,
+        pro_getnetflowstatLoading: false,
         pro_getnetflowstat: action.payload,
       };
 
     case PRO_GET_NETFLOW_STAT_FAIL:
       return {
         ...state,
+        pro_getnetflowstatLoading: false,
         error: action.payload,
       };
     // interface config

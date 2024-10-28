@@ -1,177 +1,144 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useImperativeHandle } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getNetflowStatData } from "../../../../store/AdvancedPacketBroker/action";
+import axios from "axios";
+import { toast } from "react-toastify";
 import {
-    Button,
-    Card,
-    CardBody,
-    CardHeader,
-    Col,
-    Container,
-    Row,
-    Table,
-    UncontrolledTooltip,
-  } from "reactstrap";
+  Col,
+  Table,
+  Input,
+} from "reactstrap";
+import { CLEAR_ALL_NETFLOW_STATS, CLEAR_NETFLOW_STAT } from "../../../../helpers/url_helper";
+import { forwardRef } from "react";
 
+// Convert to named function component
+const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref) {
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | NetFlow Information";
 
+  const dispatch = useDispatch();
+  const { id: deviceId } = useParams();
+  const [selectedFields, setSelectedFields] = useState([]);
+  const [isClearing, setIsClearing] = useState(false);
 
-function Netflowstats(props) {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | SFLOW Information";
-      const sysInfo = {};
-      const dispatch = useDispatch();
-      const deviceIpAddress = useParams().id;
-      const deviceosVersion = useParams().osVersion;
+  const netflowStats = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstat);
+  const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstatLoading);
 
-      const sflowconfig = useSelector(
-        (state) => state.AdvancedPP_reducer.pro_getnetflowstat
-      );
-      useEffect(() => {
-        dispatch(getNetflowStatData(deviceIpAddress));
-      }, [dispatch]);
+  useEffect(() => {
+    dispatch(getNetflowStatData(deviceId));
+  }, [dispatch]);
 
-  const capitalizeAndSplit = (str) => {
-    const words = str.split(/(?=[A-Z])/);
-    return words
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
+  const handleCheckboxChange = (field) => {
+    setSelectedFields(prev => {
+      if (prev.includes(field)) {
+        return prev.filter(f => f !== field);
+      }
+      return [...prev, field];
+    });
   };
 
-  console.log(sflowconfig)
-
-    var sflowstatsfields = ``;
-    var sflowstatsvalues = ``;
-    const sflowinterfaceinfo = (sflowconfig != undefined) ? Object.fromEntries(
-      Object.entries(sflowconfig).filter(([key]) => key === 'Interface Id')
-    ) : {}
-
-    console.log(sflowinterfaceinfo)
-    sflowinterfaceinfo['Interface Id'] != undefined ?
-        Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
-    
-            if(index == 0){
-        sflowstatsfields += `<td align="center">S.NO</td>`
-        sflowstatsfields += `<td align="center">Interface Name</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowstatsfields += `<td align="center">${keys}</td>`           
-            
-        })
-        
-        sflowstatsfields += `<td align="center">Action</td>`
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedFields(Object.keys(netflowStats || {}));
+    } else {
+      setSelectedFields([]);
     }
-    }):<></>
-    sflowinterfaceinfo['Interface Id']  != undefined ?
-        Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
-        sflowstatsvalues += `<tr key=`+index+`><td align="center">${index+1}</td>`
-        sflowstatsvalues += `<td align="center">${item[0]}</td>`
-        Object.keys(item[1]).map((keys,indexval)=>{
-            sflowstatsvalues += `<td align="center">${item[1][keys]}</td>`
-        })
-        sflowstatsvalues += `<td align="center">Edit</td></tr>`
-    }):<></>
+  };
 
+  useEffect(() => {
+    // Notify parent about selections
+    onSelectionChange(selectedFields.length > 0);
+  }, [selectedFields, onSelectionChange]);
 
+  useImperativeHandle(ref, () => ({
+    handleClearStats: async () => {
+      setIsClearing(true);
+      try {
+        const isAllSelected = selectedFields.length === Object.keys(netflowStats).length;
+        
+        let response;
+        if (isAllSelected) {
+          response = await axios.post(CLEAR_ALL_NETFLOW_STATS, {
+            deviceId,
+          });
+        } else {
+          response = await axios.post(CLEAR_NETFLOW_STAT, {
+            deviceId,
+            isUpdate: true,
+            ...selectedFields.reduce((acc, field) => ({
+              ...acc,
+              [field]: 0
+            }), {})
+          });
+        }
 
-    const devicesystemdata = sflowconfig != undefined ? Object.fromEntries(
-      Object.entries(sflowconfig).filter(([key]) => key !== 'Interface Id')
-    ) : {}
+        if (response?.statusCode === 200) {
+          toast.success(`Stats cleared successfully for ${isAllSelected ? 'all fields' : selectedFields.join(', ')}`, {
+            toastId: "clear-success",
+            pauseOnFocusLoss: false
+          });
+          dispatch(getNetflowStatData(deviceId));
+          setSelectedFields([]);
+        } else {
+          toast.error(`Failed to clear stats for ${isAllSelected ? 'all fields' : selectedFields.join(', ')}: ${response?.message || ''}`, {
+            toastId: "clear-error",
+            pauseOnFocusLoss: false
+          });
+        }
+      } catch (error) {
+        toast.error(`Failed to clear stats for ${selectedFields.join(', ')}`, {
+          toastId: "clear-error",
+          pauseOnFocusLoss: false
+        });
+      } finally {
+        setIsClearing(false);
+      }
+    },
+    // Add fetchData to ref
+    fetchData: () => {
+      dispatch(getNetflowStatData(deviceId));
+    }
+  }));
 
-    let SystemInfoTableRow;
-    SystemInfoTableRow =
-      devicesystemdata 
-        ? Object.entries(devicesystemdata).map(([key, value]) => ({
-            label: capitalizeAndSplit(key).replace(/_/g, ' '),
-            value,
-          }))
-        : [];
-  
-    const columnSize = 3;
-    const groupedRows = Array?.from(
-      { length: Math.ceil(SystemInfoTableRow?.length / columnSize) },
-      (_, index) =>
-        SystemInfoTableRow?.slice(index * columnSize, (index + 1) * columnSize)
-    );
+  if (isLoading || !netflowStats) return <Loader />;
 
+  return (
+    <div>
+      <Col lg={12}>
+        <Table className="align-middle table-nowrap mb-0" hover>
+          <thead>
+            <tr>
+              <th>
+                <Input
+                  type="checkbox"
+                  onChange={handleSelectAll}
+                  checked={selectedFields.length === Object.keys(netflowStats).length}
+                />
+              </th>
+              <th>Metric</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(netflowStats).map(([key, value], index) => (
+              <tr key={index}>
+                <td>
+                  <Input
+                    type="checkbox"
+                    checked={selectedFields.includes(key)}
+                    onChange={() => handleCheckboxChange(key)}
+                  />
+                </td>
+                <td>{key}</td>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </Col>
+    </div>
+  );
+});
 
-    return (
-        <div>
-              <Col lg={12}>
-                <Card className="">
-                  <CardHeader>
-                  <h4 className="card-title mb-0">NetFlow Information</h4>
-                <div style={{ marginLeft: "auto" }}>
-                  <button
-                    type="button"
-                    className="btn btn-success btn-icon waves-effect waves-light layout-rightside-btn"
-                    style={{
-                      width: "auto",
-                      minWidth: "50px",
-                    }}
-                    id="clearstats"
-                    // onClick={() =>
-                    //   dispatch(deleteDeviceStatsInfoAction(deviceIpAddress))
-                    // }
-                  >
-                    Edit
-                  </button>
-
-                  {/* <UncontrolledTooltip placement="bottom" target="refreshstats">
-                    Refresh Stats
-                  </UncontrolledTooltip> */}
-                  <UncontrolledTooltip placement="bottom" target="clearstats">
-                    Clear Traffic Stats
-                  </UncontrolledTooltip>
-                </div>
-                  </CardHeader>
-                  <CardBody>
-                    <Table className="align-middle table-nowrap mb-0">
-                      <>
-                        <tbody>
-                          {groupedRows.length === 0 ? (
-                            <tr>
-                              <td colSpan={columnSize * 2} className="text-center">
-                                <span>
-                                  <h4>No device Information Found</h4>
-                                </span>
-                              </td>
-                            </tr>
-                          ) : (
-                            groupedRows.map((rowGroup, index) => (
-                              <tr key={index}>
-                                {rowGroup.map((row, rowIndex) => (
-                                  <React.Fragment key={rowIndex}>
-                                    <td>
-                                      <strong>{row.label}</strong>
-                                    </td>
-                                    <td>{row.value}</td>
-                                  </React.Fragment>
-                                ))}
-                                {rowGroup.length < columnSize &&
-                                  Array.from(
-                                    { length: columnSize - rowGroup.length },
-                                    (_, emptyIndex) => (
-                                      <React.Fragment key={`empty-${emptyIndex}`}>
-                                        <td></td>
-                                        <td></td>
-                                      </React.Fragment>
-                                    )
-                                  )}
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </>
-                    </Table>
-                  </CardBody>
-                </Card>
-              </Col>
-        </div>
-    );
-}
-
-export default Netflowstats;
+export default NetflowStats;

@@ -555,9 +555,9 @@ export const DELETE_PARTICULAR_PORT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/devi
 export const GET_OID_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/oid/list`;
 
 
-//Flow Regex
+//Flow
 export const GET_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/config`; 
-export const UPDATE_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/setconfig`; 
+export const UPDATE_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/updateconfig`; 
 
 
 //Ingress Group
@@ -579,4 +579,12 @@ export const GET_SYSTEM_DEBUG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advan
 export const GET_NETFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/config`;
 export const UPDATE_NETFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/updateconfig`;
 export const GET_NETFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/stat`;
-export const CLEAR_NETFLOW_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/clearstat`;
+export const CLEAR_ALL_NETFLOW_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/clearallstat`;
+export const CLEAR_NETFLOW_STAT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/updatestat`;
+
+
+//sflow
+export const GET_SFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/config`;
+export const UPDATE_SFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/updateconfig`;
+export const GET_SFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/stat`;
+export const UPDATE_SFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/updatestat`;

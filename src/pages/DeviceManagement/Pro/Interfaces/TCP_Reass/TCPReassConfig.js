@@ -70,12 +70,12 @@ const TCPReassConf = ({ searchTerm }) => {
       });
       
       const mappedData = {
-        max_pkt_num: response["Max Pkt Num"] || validationRules.max_pkt_num.defaultValue,
-        tcp_session_timeout: response["Tcp Session Timeout"] || validationRules.tcp_session_timeout.defaultValue,
-        tcp_stream_timeout: response["Tcp Stream Timeout"] || validationRules.tcp_stream_timeout.defaultValue,
-        bidirect_reass_enable: response["Bidirect Reass Enable"] || validationRules.bidirect_reass_enable.defaultValue,
-        find_in_adjust_cache_enable: response["Find In Adjust Cache Enable"] || validationRules.find_in_adjust_cache_enable.defaultValue,
-        first_cache_num: response["First Cache Num"] || validationRules.first_cache_num.defaultValue
+        max_pkt_num: parseInt(response["Max Pkt Num"] || validationRules.max_pkt_num.defaultValue),
+        tcp_session_timeout: parseInt(response["Tcp Session Timeout"] || validationRules.tcp_session_timeout.defaultValue),
+        tcp_stream_timeout: parseInt(response["Tcp Stream Timeout"] || validationRules.tcp_stream_timeout.defaultValue),
+        bidirect_reass_enable: parseInt(response["Bidirect Reass Enable"] || validationRules.bidirect_reass_enable.defaultValue),
+        find_in_adjust_cache_enable: parseInt(response["Find In Adjust Cache Enable"] || validationRules.find_in_adjust_cache_enable.defaultValue),
+        first_cache_num: parseInt(response["First Cache Num"] || validationRules.first_cache_num.defaultValue)
       };
 
       setTcpReassInfo(mappedData);
@@ -92,16 +92,17 @@ const TCPReassConf = ({ searchTerm }) => {
     if (!rule) return true;
 
     if (rule.min !== undefined && rule.max !== undefined) {
-      const numValue = Number(value);
+      const numValue = parseInt(value);
       return !isNaN(numValue) && numValue >= rule.min && numValue <= rule.max;
     }
     return true;
   };
 
   const handleInputChange = (key, value) => {
+    const parsedValue = parseInt(value);
     setEditingFields(prevState => ({
       ...prevState,
-      [key]: value
+      [key]: isNaN(parsedValue) ? value : parsedValue
     }));
 
     setValidationErrors(prevState => ({
@@ -122,7 +123,7 @@ const TCPReassConf = ({ searchTerm }) => {
       // Only process fields that are being edited
       const finalFields = {};
       Object.keys(editingFields).forEach(key => {
-        finalFields[key] = editingFields[key] || validationRules[key].defaultValue;
+        finalFields[key] = parseInt(editingFields[key] || validationRules[key].defaultValue);
       });
 
       const mappedFields = {};
@@ -143,7 +144,7 @@ const TCPReassConf = ({ searchTerm }) => {
       if (response?.statusCode === 200) {
         // Show toast only for updated fields
         Object.entries(finalFields).forEach(([key, value]) => {
-          if (value === validationRules[key].defaultValue && !editingFields[key]) {
+          if (value === parseInt(validationRules[key].defaultValue) && !editingFields[key]) {
             toast.success(`${validationRules[key].label} updated with default value: ${value}`, 
               { toastId: `update-${key}`, pauseOnFocusLoss: false });
           }
@@ -426,8 +427,8 @@ const TCPReassConf = ({ searchTerm }) => {
             type="switch"
             className="form-check-input"
             checked={editingFields[key] !== undefined ? 
-              editingFields[key] === "1" : 
-              tcpReassInfo[key] === "1"}
+              parseInt(editingFields[key]) === 1 : 
+              parseInt(tcpReassInfo[key]) === 1}
             onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
             disabled={isSaving}
             style={{ 

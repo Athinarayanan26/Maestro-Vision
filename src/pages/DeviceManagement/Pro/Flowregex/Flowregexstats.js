@@ -24,7 +24,7 @@ function Flowregexstats() {
     document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "PM-NMS"
-      : "PM-NMS" + " | FLOWREGEX Information";
+      : "PM-NMS" + " | FLOWREGEX Statistics";
       const sysInfo = {};
       const dispatch = useDispatch();
       const deviceIpAddress = useParams().id;

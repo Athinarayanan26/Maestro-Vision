@@ -5,7 +5,7 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { FaEdit, FaEraser, FaTrashAlt } from "react-icons/fa";
 import { UncontrolledTooltip } from "reactstrap";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import "./table.css"
 
 import { getAclConfigData } from "../../../../store/AdvancedPacketBroker/action";

@@ -4,7 +4,7 @@ import { FloatingLabel } from 'react-bootstrap';
 import { Table, Form, Placeholder, Spinner, Input, Button, UncontrolledTooltip } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_SIP_CONFIG_DATA, UPDATE_SIP_CONFIG_DATA } from '../../../../../helpers/url_helper';
-import { ToastContainer, toast } from 'react-toastify';
+import {  toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 const SIP = () => {
@@ -281,7 +281,6 @@ const SIP = () => {
                     </UncontrolledTooltip>
                 </div>
             )}
-            <ToastContainer />
         </div>
     );
 };

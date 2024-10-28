@@ -8,8 +8,7 @@ import {
   Spinner,
   Input,
   Button,
-  FormGroup,
-  Label
+  UncontrolledTooltip
 } from "reactstrap";
 import { GET_INGRESS_GROUP_STATS_DATA, CLEAR_INGRESS_GROUP_STATS } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
@@ -18,8 +17,7 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(false);
   const [statsData, setStatsData] = useState({});
-  const [selectedInterfaces, setSelectedInterfaces] = useState([]);
-  const [selectAll, setSelectAll] = useState(false);
+  const [selectedFields, setSelectedFields] = useState([]);
   const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
@@ -27,64 +25,82 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
   }, []);
 
   useEffect(() => {
-    onSelectionChange(selectedInterfaces);
-  }, [selectedInterfaces, onSelectionChange]);
+    onSelectionChange(selectedFields);
+  }, [selectedFields, onSelectionChange]);
 
   const fetchStats = async () => {
     setLoading(true);
     try {
-        setLoading(false);
       const response = await axios.post(GET_INGRESS_GROUP_STATS_DATA, {
         deviceId: deviceId
       });
-      
-        setStatsData(response.Id);       
+      setStatsData(response.Id);
     } catch (error) {
-      
+      console.error("Error fetching stats:", error);
+    } finally {
       setLoading(false);
     }
   };
 
   const handleSelectAll = (e) => {
-    setSelectAll(e.target.checked);
     if (e.target.checked) {
-      setSelectedInterfaces(Object.keys(statsData));
+      const allFields = [];
+      Object.entries(statsData).forEach(([interfaceName, fields]) => {
+        Object.keys(fields).forEach(fieldName => {
+          if (fieldName !== "Deduplication Stat" && 
+              fieldName !== "Packet Type Bps" && 
+              fieldName !== "Packet Type Octets" && 
+              fieldName !== "Packet Type Packets" && 
+              fieldName !== "Packet Type Pps") {
+            allFields.push(`${interfaceName}/${fieldName}`);
+          }
+        });
+      });
+      setSelectedFields(allFields);
     } else {
-      setSelectedInterfaces([]);
+      setSelectedFields([]);
     }
   };
 
-  const handleSelectInterface = (interfaceId) => {
-    const newSelected = selectedInterfaces.includes(interfaceId)
-      ? selectedInterfaces.filter(id => id !== interfaceId)
-      : [...selectedInterfaces, interfaceId];
-    
-    setSelectedInterfaces(newSelected);
-    setSelectAll(newSelected.length === Object.keys(statsData).length);
+  const handleCheckboxChange = (interfaceName, fieldName) => {
+    const key = `${interfaceName}/${fieldName}`;
+    setSelectedFields(prev => {
+      if (prev.includes(key)) {
+        return prev.filter(f => f !== key);
+      }
+      return [...prev, key];
+    });
   };
 
   const clearStats = async () => {
+    if (selectedFields.length === 0) return;
+
+    setClearing(true);
     try {
-      setClearing(true);
       const response = await axios.post(CLEAR_INGRESS_GROUP_STATS, {
         deviceId: deviceId,
-        interfaces: selectedInterfaces
+        ...selectedFields.reduce((acc, field) => ({
+          ...acc,
+          [field]: 0
+        }), {})
       });
+
       if (response?.statusCode === 200) {
         toast.success("Stats cleared successfully", {
-          toastId: "clear-stats-success",
+          toastId: "clear-success",
           pauseOnFocusLoss: false
         });
         fetchStats();
+        setSelectedFields([]);
       } else {
         toast.error(response?.message || "Failed to clear stats", {
-          toastId: "clear-stats-error",
+          toastId: "clear-error",
           pauseOnFocusLoss: false
         });
       }
     } catch (error) {
       toast.error("Failed to clear stats", {
-        toastId: "clear-stats-error",
+        toastId: "clear-error",
         pauseOnFocusLoss: false
       });
     } finally {
@@ -117,45 +133,74 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
     );
   };
 
+  const interfaces = Object.keys(statsData);
+  const fields = getColumnHeaders();
+
   return (
+    <div>
+      <div className="d-flex justify-content-end mb-3">
+        <Input
+          type="checkbox"
+          onChange={handleSelectAll}
+          checked={selectedFields.length === interfaces.length * fields.length}
+          className="me-2"
+        />
+        <label>Select All</label>
+      </div>
 
-        <div className="table-responsive">
-          <Table className="table-striped table-bordered mb-0" hover>
-            <thead>
-              <tr>
-                <th style={{width: '50px'}}>
-                  <Input
-                    type="checkbox"
-                    checked={selectAll}
-                    onChange={handleSelectAll}
-                  />
-                </th>
-                <th style={{width: '150px'}}>Interface</th>
-                {getColumnHeaders().map((header, index) => (
-                  <th key={index} style={{minWidth: '120px'}}>{header}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(statsData).sort().map(([interfaceId, stats], rowIndex) => (
-                <tr key={interfaceId}>
-                  <td>
-                    <Input
-                      type="checkbox"
-                      checked={selectedInterfaces.includes(interfaceId)}
-                      onChange={() => handleSelectInterface(interfaceId)}
-                    />
-                  </td>
-                  <td>{interfaceId}</td>
-                  {getColumnHeaders().map((header, colIndex) => (
-                    <td key={`${rowIndex}-${colIndex}`}>{stats[header] || 0}</td>
+      {interfaces.map((interfaceName) => (
+        <Card key={interfaceName} className="mb-4">
+          <CardBody>
+            <h5 className="mb-3">Interface: {interfaceName}</h5>
+            <div className="table-responsive">
+              <Table className="table-striped table-nowrap align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th style={{ textAlign: "center", width: "10%" }}>
+                      <Input
+                        type="checkbox"
+                        checked={fields.every(field => 
+                          selectedFields.includes(`${interfaceName}/${field}`)
+                        )}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedFields(prev => [
+                              ...prev,
+                              ...fields.map(field => `${interfaceName}/${field}`)
+                            ]);
+                          } else {
+                            setSelectedFields(prev => 
+                              prev.filter(field => !field.startsWith(`${interfaceName}/`))
+                            );
+                          }
+                        }}
+                      />
+                    </th>
+                    <th style={{ textAlign: "center", width: "45%" }}>Field</th>
+                    <th style={{ textAlign: "center", width: "45%" }}>Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fields.map((fieldName) => (
+                    <tr key={`${interfaceName}-${fieldName}`}>
+                      <td style={{ textAlign: "center" }}>
+                        <Input
+                          type="checkbox"
+                          checked={selectedFields.includes(`${interfaceName}/${fieldName}`)}
+                          onChange={() => handleCheckboxChange(interfaceName, fieldName)}
+                        />
+                      </td>
+                      <td style={{ textAlign: "center" }}>{fieldName}</td>
+                      <td style={{ textAlign: "center" }}>{statsData[interfaceName][fieldName]}</td>
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
-
+                </tbody>
+              </Table>
+            </div>
+          </CardBody>
+        </Card>
+      ))}
+    </div>
   );
 });
 
