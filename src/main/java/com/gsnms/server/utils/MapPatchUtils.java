@@ -394,7 +394,7 @@ public class MapPatchUtils {
     }
 
 
-    public List<Map<String, Object>> generateCommonPatchOperations(Map<String, Object> requestData) {
+ /*   public List<Map<String, Object>> generateCommonPatchOperations(Map<String, Object> requestData) {
         System.out.println("requestData: " + requestData);
         List<Map<String, Object>> patchOperations = new ArrayList<>();
 
@@ -412,7 +412,16 @@ public class MapPatchUtils {
                         "path", entry.getKey(),
                         "value", new ArrayList<>()  // Add an empty list directly
                 );
-            } else {
+
+            }
+            else if(value==null){
+                operation = Map.of(
+                        "op", "replace",
+                        "path", entry.getKey(),
+                        "value", value  // Preserve original type (Integer, String, etc.)
+                );
+            }
+            else {
                 operation = Map.of(
                         "op", "replace",
                         "path", entry.getKey(),
@@ -422,6 +431,37 @@ public class MapPatchUtils {
             patchOperations.add(operation);
         }
 
+        return patchOperations;
+    }*/
+
+    public List<Map<String, Object>> generateCommonPatchOperations(Map<String, Object> requestData) {
+        System.out.println("requestData: " + requestData);
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        // Remove deviceId and isUpdate from the map as they are not part of the PATCH request
+        requestData.remove("deviceId");
+        requestData.remove("isUpdate");
+
+        for (Map.Entry<String, Object> entry : requestData.entrySet()) {
+            String path = entry.getKey();
+            Object value = entry.getValue();
+
+            // Create the operation map, including "value": null if value is null
+            Map<String, Object> operation = new HashMap<>();
+            operation.put("op", "replace");
+            operation.put("path", path);
+
+            // Explicitly set "value": null for null values
+            if (value == null) {
+                operation.put("value", null);
+            } else {
+                operation.put("value", value);
+            }
+
+            patchOperations.add(operation);
+        }
+
+        System.out.println("Generated Patch Payload: " + patchOperations);
         return patchOperations;
     }
 

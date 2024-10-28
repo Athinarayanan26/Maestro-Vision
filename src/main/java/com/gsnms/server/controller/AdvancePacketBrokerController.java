@@ -476,6 +476,7 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
     }
 
+
       @PostMapping("/ingress_group/updateconfig") //Checked
     public ResponseEntity<Object> updateHttpConfig(@RequestBody IngressConfigDTO deviceBaseDTO) {
         return advanceService.updateIngressConfig(deviceBaseDTO);
