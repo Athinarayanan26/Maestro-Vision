@@ -5987,34 +5987,6 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
 
 }));
 
-console.log(interfaceStatus)
-
-  // const speedRanges = {
-  //   "Less than 1 kbps - 1 Mbps": 0,
-  //   "1 Mbps - 1 Gbps": 0,
-  //   "1 Gbps - 1 Tbps": 0,
-  //   "Others": 0,
-  // };
-
-  // interfaceDataSet.interfaceList.forEach((interfaces) => {
-  //   const speed = interfaces.speed;
-  //   if (speed) {
-  //     const numericSpeed = parseFloat(speed); // Extract the numeric value from the speed
-  //     const lowerCaseSpeed = speed?.toLowerCase(); // Convert to lowercase for case-insensitive comparison
-  //     if (numericSpeed < 1) {
-  //       speedRanges["Less than 1 kbps - 1 Mbps"]++;
-  //     } else if (numericSpeed >= 1 && numericSpeed < 1000) {
-  //       speedRanges["1 Mbps - 1 Gbps"]++;
-  //     } else if (numericSpeed >= 1000 && numericSpeed < 1000000) {
-  //       speedRanges["1 Gbps - 1 Tbps"]++;
-  //     } else {
-  //       speedRanges["Others"]++;
-  //     }
-  //   } else {
-  //     speedRanges["Others"]++;
-  //   }
-  // });
-
 
   const speeds2 = Object.values(interfacephy["Interface Id"]).map(interfacephy => interfacephy["Port Info"]["Speed"] != "Unknown" ? (interfacephy["Port Info"]["Speed"]/1000)+"G" : "Unknown");
   const linkstatus = Object.values(interfacephy["Interface Id"]).map(interfacephy =>  interfacephy["Port Info"]["link_status"]) ;
@@ -6031,33 +6003,13 @@ console.log(interfaceStatus)
   const speeds = interfaceDataSet?.interfaceList?.map((interfaces) =>
     interfaces?.speed?.toLowerCase()
   );
-  const speedCounts = speeds?.reduce((acc, speed) => {
-    acc[speed] = (acc[speed] || 0) + 1;
-    return acc;
-  }, {});
 
-  const toggleRightColumn = () => {
-    setRightColumn(!rightColumn);
-  };
 
-  const chosenDeviceInfo = (event, deviceInfo) => {
-    setInterfaceData([]);
-    setShowDeviceSelection(false);
-    setDeviceInfo(deviceInfo);
-    dispatch(getInterfacesConfigData(deviceIpAddress));
-  };
 
   useEffect(() => {
     dispatch(getInterfacesConfigData(deviceIpAddress));
   }, [deviceIpAddress, showModal]);
 
-  // useEffect(() => {
-  //   setInterfaceData(interfaceDataSet?.interfaceList);
-  //   setInterfaceDataSearch(interfaceDataSet?.interfaceList);
-  //   setPiuInterfaceData(interfaceDataSet?.piuList);
-  //   setportChannelData(interfaceDataSet?.portChannelDTOList);
-  //   setPortchannelDataSearch(interfaceDataSet?.portChannelDTOList);
-  // }, [interfaceDataSet, showModal]);
 
   const [interfaceNodes, ups, downs] = [
     interfaceDataSet?.interfaceList?.length + interfaceDataSet?.piuList?.length,
@@ -6096,55 +6048,16 @@ console.log(interfaceStatus)
   return (
     <React.Fragment>
       <ToastContainer />
-      <div>
-        {/* {showDeviceSelection ? (
-          <Container fluid>
-            <Row>
-              <Col className="col-xxl-12 order-xxl-0 order-first">
-                <Row>
-                  <Devices
-                    showDeviceSelection={showDeviceSelection}
-                    setShowDeviceSelection={setShowDeviceSelection}
-                    filterDevice={filterDevice}
-                    chosenDeviceInfo={chosenDeviceInfo}
-                  />
-                </Row>
-              </Col>
-            </Row>
-          </Container>
-        ) : (
-          ""
-        )} */}
-
-        {/* {!showDeviceSelection ? ( */}
+      <div style={{marginTop:"20px"}}>
         <>
           <Row className="mb-3 pb-1">
             <Col xs={12}>
               <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                 <div className="flex-grow-1">
-                  {/* <p className="text mb-0 fs-16">
-                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
-                <i className="ri-arrow-down-line fs-20 text-danger"></i>
-              </p> */}
                 </div>
                 <div className="mt-3 mt-lg-0">
                   <form action="#">
                     <Row className="g-3 mb-0 align-items-center">
-                      {/* <div className="col-sm-auto">
-                    <div className="input-group">
-                      <Flatpickr
-                        className="form-control border-0 dash-filter-picker shadow"
-                        options={{
-                          mode: "range",
-                          dateFormat: "d M, Y",
-                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
-                        }}
-                      />
-                      <div className="input-group-text bg-primary border-primary text-white">
-                        <i className="ri-calendar-2-line"></i>
-                      </div>
-                    </div>
-                  </div> */}
                       <div className="col-auto"></div>
                       <div className="col-auto">
                         <Col className="col-sm">
@@ -6262,26 +6175,7 @@ console.log(interfaceStatus)
               </div>
             </>
           )}
-          {interfaceStatus && interfaceStatus.length !== 0 && (
-            <div className="mb-5">
-              <h1 style={{ paddingLeft: "15px", marginTop: "-80px" }}>
-                <span
-                  style={{
-                    position: "absolute",
-                    marginTop: "35px",
-                    fontSize: "14px",
-                    fontWeight: "bold",
-                    color: "#777777",
-                  }}
-                >
-                  Interfaces in the device. click on interface to add/modify{" "}
-                  <br></br>configurations such as admin-state, MTU,
-                  speed,etc....
-                </span>
-                <b>Interface</b>
-              </h1>
-            </div>
-          )}
+        
           <div className="mb-12">
             <>
               {!NoInterface && (

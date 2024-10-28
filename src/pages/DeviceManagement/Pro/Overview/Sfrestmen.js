@@ -27,7 +27,7 @@ const Sfrestmen = () => {
 
     return (
         <Container fluid>
-            <Row>
+            <Row className='mt-2'>
                 <Col>
                     <Card>
                         <CardHeader>Sfrestmen Information</CardHeader>

@@ -1,5 +1,5 @@
-import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
-import { Input, Button, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner } from "reactstrap";
+import React, { useState,  useCallback, useMemo, useEffect } from "react";
+import { Input, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner } from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
@@ -105,7 +105,7 @@ const MapSearch = () => {
                     pauseOnFocusLoss: false
                 });
                 dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-                fetchData(currentPage); // Fetch data again after deletion
+                fetchData(currentPage);
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || response?.message;
                 toast.error(`Deleting map ${data?.mapId} failed: ${errorMessage}`, {
@@ -212,7 +212,7 @@ const MapSearch = () => {
         const searchValueLower = searchValue?.toLowerCase();
 
         const filterResults = (device) => {
-            if (!searchKeyLower || !searchValueLower) {
+            if (!searchKeyLower) {
                 return true;
             }
 
@@ -260,7 +260,7 @@ const MapSearch = () => {
             }
             if (value === null || value === undefined) return false;
 
-            return (key?.toLowerCase() === searchKeyLower && value?.toString()?.toLowerCase().includes(searchValueLower));
+            return (key?.toLowerCase() === searchKeyLower && value?.toString()?.toLowerCase() === searchValueLower);
         };
 
         if (overviewDataLoading) {
@@ -324,7 +324,7 @@ const MapSearch = () => {
                                                             !searchValueLower ||
                                                             Object.entries(rule).some(([key, value]) =>
                                                             (key?.toLowerCase() === searchKeyLower &&
-                                                                value?.toString()?.toLowerCase().includes(searchValueLower))
+                                                                value?.toString()?.toLowerCase() === searchValueLower)
                                                             ) ||
                                                             (searchKeyLower === 'all' &&
                                                                 Object.entries(rule).some(([key, value]) =>
@@ -332,8 +332,8 @@ const MapSearch = () => {
                                                                 )
                                                             ) ||
                                                             (searchKeyLower === 'rule' &&
-                                                                ((rule.ruleId && rule.ruleId.toLowerCase().includes(searchValueLower)) ||
-                                                                    (rule.ruleid && rule.ruleid.toLowerCase().includes(searchValueLower)))
+                                                                ((rule.ruleId && rule.ruleId.toLowerCase() === searchValueLower) ||
+                                                                    (rule.ruleid && rule.ruleid.toLowerCase() === searchValueLower))
                                                             )
                                                         ).map((rule, ruleIndex) => (
                                                             <div key={`rule-${rule?.ruleId}-${ruleIndex}`} className=" pt-1">
@@ -342,7 +342,8 @@ const MapSearch = () => {
                                                                         <span className="fs-14">{highlightText('Rule:', searchKey)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, searchValue) : rule.ruleId}</strong></span>
                                                                     </div>
                                                                     <div className="col-10">
-                                                                        {searchKey || searchValue ? (
+                                                                        {
+                                                                        // searchKey ? (
                                                                             Object?.entries(rule)?.map(([key, value]) =>
                                                                                 key !== 'ruleId' && value !== null && value !== undefined && (
                                                                                     <span key={key} className="me-2 d-inline-block">
@@ -350,14 +351,15 @@ const MapSearch = () => {
                                                                                     </span>
                                                                                 )
                                                                             )
-                                                                        ) : (
-                                                                            <>
-                                                                                <span className="me-2 d-inline-block">Counters : <strong> {rule.counters} </strong></span>
-                                                                                <span className="me-2 d-inline-block">Match All : <strong> {rule.matchAll} </strong></span>
-                                                                                <span className="me-2 d-inline-block">Stats : <strong> {rule.stats} </strong></span>
-                                                                                <span className="me-2 d-inline-block">Action : <strong> {rule.action} </strong></span>
-                                                                            </>
-                                                                        )}
+                                                                        // ) : (
+                                                                        //     <>
+                                                                        //         <span className="me-2 d-inline-block">Counters : <strong> {rule.counters} </strong></span>
+                                                                        //         <span className="me-2 d-inline-block">Match All : <strong> {rule.matchAll} </strong></span>
+                                                                        //         <span className="me-2 d-inline-block">Stats : <strong> {rule.stats} </strong></span>
+                                                                        //         <span className="me-2 d-inline-block">Action : <strong> {rule.action} </strong></span>
+                                                                        //     </>
+                                                                        // ) 
+                                                                        }
                                                                     </div>
                                                                     <div className="col-1">
                                                                         {isAdmin ? (
@@ -383,6 +385,7 @@ const MapSearch = () => {
                                                                             </button>)}
                                                                     </div>
                                                                 </div>
+                                                                <hr style={{margin:'0px'}}/>
                                                             </div>
                                                         ))}
                                                     </SimpleBar>
@@ -450,7 +453,12 @@ const MapSearch = () => {
                         type="text"
                         placeholder="filter:value (or) all:value (or) :value"
                         value={modalSearch}
-                        onChange={(e) => setModalSearch(e.target.value)}
+                        onChange={(e) => {
+                            setModalSearch(e.target.value);
+                            if (e.target.value.endsWith(':')) {
+                                fetchData(1);
+                            }
+                        }}
                         onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                     />
                 </ModalHeader>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table, Form, Placeholder, FloatingLabel } from 'react-bootstrap';
+import { Form, Placeholder, FloatingLabel, Spinner, Table } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { GET_SIP_CONFIG_DATA, UPDATE_SIP_CONFIG_DATA } from '../../../../../helpers/url_helper';
 import { ToastContainer, toast } from 'react-toastify';
@@ -9,8 +9,9 @@ import 'react-toastify/dist/ReactToastify.css';
 const SIP = () => {
     const deviceId = useParams().id;
     const [sipConfig, setSipConfig] = useState({});
-    const [editingKey, setEditingKey] = useState(null);
+    const [editedConfig, setEditedConfig] = useState({});
     const [isLoading, setIsLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
     const [inputError, setInputError] = useState({});
 
     useEffect(() => {
@@ -24,122 +25,101 @@ const SIP = () => {
                 deviceId: deviceId
             });
             setSipConfig(response);
+            setEditedConfig({});
             setIsLoading(false);
         } catch (error) {
             console.error('Error fetching SIP config:', error);
-            toast.error('Error fetching SIP configuration');
             setIsLoading(false);
         }
     };
 
     const handleInputChange = (key, value) => {
-        const parsedValue = parseFloat(value);
+        const parsedValue = typeof sipConfig[key] === 'number' ? parseFloat(value) : value;
+        
         if (typeof sipConfig[key] === 'number' && (parsedValue < 0 || parsedValue > 1)) {
-            setInputError(prevError => ({
-                ...prevError,
+            setInputError(prev => ({
+                ...prev,
                 [key]: 'Value must be between 0 - 1'
             }));
         } else {
-            setInputError(prevError => ({
-                ...prevError,
+            setInputError(prev => ({
+                ...prev,
                 [key]: ''
             }));
         }
-        setSipConfig(prevConfig => ({
-            ...prevConfig,
-            [key]: typeof sipConfig[key] === 'number' ? parsedValue : value
+
+        setEditedConfig(prev => ({
+            ...prev,
+            [key]: parsedValue
         }));
     };
 
-    const handleEdit = (key) => {
-        setEditingKey(key);
-    };
-
-    const handleSave = async (key) => {
-        if (inputError[key]) return;
+    const handleSave = async () => {
+        if (Object.keys(inputError).some(key => !!inputError[key])) return;
+        
+        setIsSaving(true);
         try {
-            const updatedData = { ...sipConfig };
-            const oldValue = updatedData[key];
-            updatedData[key] = sipConfig[key];
-
-            await axios.post(UPDATE_SIP_CONFIG_DATA, {
+            const response = await axios.post(UPDATE_SIP_CONFIG_DATA, {
                 isUpdate: true,
                 deviceId: deviceId,
-                "Sip Decode Switch": updatedData["Sip Decode Switch"],
-                "Sip Unidirectional Assoc Switch": updatedData["Sip Unidirectional Assoc Switch"],
+                ...editedConfig
             });
-            setEditingKey(null);
-            toast.success(`${key} modified from ${oldValue} to ${sipConfig[key]} - Success`);
-            
-            await fetchSipConfig();
+
+            if (response?.statusCode === 200) {
+                toast.success("Changes saved successfully", { toastId: 'save-success', pauseOnFocusLoss: false });
+                await fetchSipConfig();
+            } else {
+                const errorMessage = JSON.parse(response?.message)?.errval || "Failed to save changes";
+                toast.error(errorMessage, { toastId: 'save-error', pauseOnFocusLoss: false });
+            }
         } catch (error) {
             console.error('Error saving SIP config:', error);
-            toast.error(`Error saving configuration for ${key} - Failed`);
+            toast.error("Failed to save changes", { toastId: 'save-error', pauseOnFocusLoss: false });
+        } finally {
+            setIsSaving(false);
         }
     };
 
-    const handleCancel = (key) => {
-        setEditingKey(null);
-        fetchSipConfig();
-    };
-
     const renderInputField = (key, value) => {
+        const isEdited = key in editedConfig;
+        const displayValue = isEdited ? editedConfig[key] : value;
+
         if (typeof value === 'number') {
             return (
-                <FloatingLabel controlId={`floatingInput-${key}`} label="Range: 0-1">
-                    <Form.Control
-                        type="number"
-                        value={value}
-                        onChange={(e) => handleInputChange(key, e.target.value)}
-                        min={0}
-                        max={1}
-                        step="0.1"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        isInvalid={!!inputError[key]}
-                    />
-                    <Form.Control.Feedback type="invalid">
-                        {inputError[key]}
-                    </Form.Control.Feedback>
-                </FloatingLabel>
+                <Form.Check
+                    type="switch"
+                    checked={displayValue === 1}
+                    onChange={(e) => handleInputChange(key, e.target.checked ? 1 : 0)}
+                    disabled={isSaving}
+                />
             );
         } else if (typeof value === 'boolean') {
             return (
                 <Form.Check
                     type="switch"
-                    checked={value}
+                    checked={displayValue}
                     onChange={(e) => handleInputChange(key, e.target.checked)}
-                />
-            );
-        } else {
-            return (
-                <Form.Control
-                    type="text"
-                    value={value}
-                    onChange={(e) => handleInputChange(key, e.target.value)}
+                    disabled={isSaving}
                 />
             );
         }
+        return (
+            <Form.Control
+                type="text"
+                value={displayValue}
+                onChange={(e) => handleInputChange(key, e.target.value)}
+                disabled={isSaving}
+            />
+        );
     };
 
     if (isLoading) {
         return (
             <div className='d-flex flex-column'>
-            <Placeholder animation="glow">
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-            </Placeholder>
-        </div>
+                <Placeholder animation="glow">
+                    <Placeholder style={{ width: '100%' }} />
+                </Placeholder>
+            </div>
         );
     }
 
@@ -152,29 +132,49 @@ const SIP = () => {
         );
     }
 
+    // Split config entries into chunks of 3 for 2 rows, 3 columns layout
+    const configEntries = Object.entries(sipConfig);
+    const firstRow = configEntries.slice(0, 3);
+    const secondRow = configEntries.slice(3, 6);
+
     return (
         <div>
-            <ToastContainer/>
-            <Table bordered hover>
+            <div className="d-flex justify-content-end mb-3">
+                <button 
+                    className="btn btn-success"
+                    onClick={handleSave}
+                    disabled={isSaving || Object.keys(editedConfig).length === 0 || Object.keys(inputError).some(key => !!inputError[key])}
+                >
+                    {isSaving ? <Spinner size="sm" /> : 'Save Changes'}
+                </button>
+            </div>
+
+            <Table bordered hover responsive>
                 <tbody>
-                    {Object.entries(sipConfig).map(([key, value]) => (
-                        <tr key={key}>
-                            <td>{key}</td>
-                            <td>
-                                {editingKey === key ? renderInputField(key, value) : value.toString()}
+                    <tr>
+                        {firstRow.map(([key, value]) => (
+                            <td key={key} style={{width: '33.33%'}}>
+                                <div className="d-flex justify-content-between align-items-center">
+                                    <strong>{key}:</strong>
+                                    <div className="ms-2" style={{minWidth: '120px'}}>
+                                        {renderInputField(key, value)}
+                                    </div>
+                                </div>
                             </td>
-                            <td>
-                                {editingKey === key ? (
-                                    <>
-                                        <button onClick={() => handleSave(key)} style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer' }} disabled={!!inputError[key]}><i className="ri-save-line text-success"></i></button>{' '}
-                                        <button onClick={() => handleCancel(key)} style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer' }}><i className="ri-close-line text-danger"></i></button>
-                                    </>
-                                ) : (
-                                    <button onClick={() => handleEdit(key)} style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer' }}><i className="ri-edit-line text-primary"></i></button>
-                                )}
+                        ))}
+                    </tr>
+                    <tr>
+                        {secondRow.map(([key, value]) => (
+                            <td key={key} style={{width: '33.33%'}}>
+                                <div className="d-flex justify-content-between align-items-center">
+                                    <strong>{key}:</strong>
+                                    <div className="ms-2" style={{minWidth: '120px'}}>
+                                        {renderInputField(key, value)}
+                                    </div>
+                                </div>
                             </td>
-                        </tr>
-                    ))}
+                        ))}
+                    </tr>
                 </tbody>
             </Table>
         </div>

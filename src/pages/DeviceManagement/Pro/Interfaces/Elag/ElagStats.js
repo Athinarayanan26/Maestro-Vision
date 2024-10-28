@@ -1,35 +1,125 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle, useRef } from 'react';
 import axios from 'axios';
-import { Table, Card, CardBody, Placeholder} from 'reactstrap';
+import { Table, Input, Button, UncontrolledPopover, PopoverBody, Spinner } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_ELAG_STATS, CLEAR_ELAG_STATS } from '../../../../../helpers/url_helper';
-const ElagStats = forwardRef(function ElagStats({ searchTerm, counterCleared, setCounterCleared }, ref) {
+import { toast } from 'react-toastify';
+
+// Add CSS
+const styles = {
+    filterPopover: {
+        minWidth: '200px'
+    },
+    filterButton: {
+        transition: 'color 0.2s ease'
+    },
+    filterButtonHover: {
+        color: '#0d6efd !important'
+    },
+    checkboxCell: {
+        width: '40px',
+        textAlign: 'center',
+        opacity: 0,
+        transition: 'opacity 0.2s ease'
+    },
+    tableRow: {
+        transition: 'background-color 0.2s ease',
+        '&:hover': {
+            backgroundColor: 'rgba(0, 0, 0, 0.02)'
+        }
+    }
+};
+
+// Add this CSS to your stylesheet
+const cssStyles = `
+    .checkbox-cell {
+        width: 40px;
+        text-align: center;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    tr:hover .checkbox-cell {
+        opacity: 1 !important;
+    }
+
+    .table-row:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+
+    .table-row {
+        transition: background-color 0.2s ease;
+    }
+`;
+
+const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
     const [elagStats, setElagStats] = useState({});
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [sortColumn, setSortColumn] = useState('');
     const [sortDirection, setSortDirection] = useState('asc');
+    const [selectedElags, setSelectedElags] = useState([]);
+    const [columnFilters, setColumnFilters] = useState({});
+    const [activeFilter, setActiveFilter] = useState(null);
     const deviceIpAddress = useParams().id;
-    const deviceOsVersion = useParams().osVersion;
+    const popoverRef = useRef(null);
 
+    const columns = ['In Packets', 'In Bytes', 'In Bps', 'In Pps'];
+
+    // Add style tag to document head
     useEffect(() => {
-        fetchElagStats();
+        const styleTag = document.createElement('style');
+        styleTag.innerHTML = cssStyles;
+        document.head.appendChild(styleTag);
+        return () => {
+            document.head.removeChild(styleTag);
+        };
     }, []);
 
-    const fetchElagStats = async () => {
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (activeFilter && 
+                !event.target.closest('.filter-popover') && 
+                !event.target.closest('.filter-button')) {
+                setActiveFilter(null);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [activeFilter]);
+
+    const fetchElagStats = async (isIntervalFetch = false) => {
         try {
+            if (!isIntervalFetch) {
+                setLoading(true);
+            }
             const response = await axios.post(GET_ELAG_STATS, {
                 deviceId: deviceIpAddress
             });
-            const { Id } = response;
-            console.log('elagStats', Id);
-            setElagStats(Id);
-            setLoading(false);
+            setElagStats(response.Id);
+            if (!isIntervalFetch) {
+                setLoading(false);
+            }
         } catch (err) {
-            setError('Failed to fetch ELAG statistics');
-            setLoading(false);
+            if (!isIntervalFetch) {
+                setLoading(false);
+            }
         }
     };
+
+    const handleRefresh = async () => {
+        await fetchElagStats();
+    };
+
+    useEffect(() => {
+        fetchElagStats();
+        const interval = setInterval(() => {
+            fetchElagStats(true);
+        }, 10000);
+        return () => clearInterval(interval);
+    }, []);
 
     const handleSort = (column) => {
         if (column === sortColumn) {
@@ -40,117 +130,315 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm, counterCleared, se
         }
     };
 
-    const clearCounter = async () => {
+    const handleColumnFilterChange = (column, value) => {
+        setColumnFilters(prev => ({
+            ...prev,
+            [column]: value
+        }));
+    };
+
+    const clearColumnFilter = (column) => {
+        setColumnFilters(prev => {
+            const newFilters = { ...prev };
+            delete newFilters[column];
+            return newFilters;
+        });
+        setActiveFilter(null);
+    };
+
+    const getFilteredStats = () => {
+        return Object.entries(elagStats).filter(([elagId, stats]) => {
+            // Global search term filter
+            const matchesSearchTerm = elagId.toLowerCase().includes(searchTerm.toLowerCase());
+            
+            // Column-specific filters
+            const matchesColumnFilters = Object.entries(columnFilters).every(([column, filterValue]) => {
+                if (!filterValue) return true;
+                
+                if (column === 'elagId') {
+                    return elagId.toLowerCase().includes(filterValue.toLowerCase());
+                }
+                
+                return stats[column]?.toString().toLowerCase().includes(filterValue.toLowerCase());
+            });
+
+            return matchesSearchTerm && matchesColumnFilters;
+        });
+    };
+
+    const clearSelectedElagStats = async () => {
+        if (selectedElags.length === 0) {
+            toast.warning('Please select at least one ELAG to clear', {
+                toastId: 'warning-no-selection',
+                pauseOnFocusLoss: false
+            });
+            return;
+        }
+
         try {
-            const { message } = await axios.post(CLEAR_ELAG_STATS, { deviceIpAddress });
-            alert(message);
-            fetchElagStats();
+            const requestBody = {
+                deviceId: deviceIpAddress,
+                isUpdate: true
+            };
+
+            selectedElags.forEach(elagId => {
+                requestBody[`${elagId}/In Packets`] = 0;
+                requestBody[`${elagId}/In Bytes`] = 0;
+                requestBody[`${elagId}/In Bps`] = 0;
+                requestBody[`${elagId}/In Pps`] = 0;
+            });
+
+            const response = await axios.post(CLEAR_ELAG_STATS, requestBody);
+            if (response?.statusCode === 200) {
+                toast.success('Selected ELAG statistics cleared successfully', { 
+                    toastId: 'clear-selected-elags-success',
+                    pauseOnFocusLoss: false 
+                });
+                setSelectedElags([]);
+                fetchElagStats();
+            } else {
+                const errorMessage = JSON.parse(response?.message)?.errval || 'Failed to clear selected ELAG statistics';
+                toast.error(errorMessage, { 
+                    toastId: 'clear-selected-elags-error',
+                    pauseOnFocusLoss: false 
+                });
+            }
         } catch (err) {
-            setError('Failed to clear ELAG statistics');
+            toast.error('Failed to clear selected ELAG statistics', {
+                toastId: 'clear-selected-elags-error',
+                pauseOnFocusLoss: false
+            });
         }
     };
 
-    useEffect(() => {
-        if (counterCleared) {
-            clearCounter();
-            setCounterCleared(false);
-        }
-    }, [counterCleared, setCounterCleared]);
-
     useImperativeHandle(ref, () => ({
-        clearCounter
+        clearSelectedElagStats,
+        handleRefresh
     }));
 
-    if (loading) 
-        return (
-        <Card>
-          <CardBody>
-            <Table responsive>
-              <thead>
-                <tr>
-                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...Array(3)].map((_, index) => (
-                  <tr key={index}>
-                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </CardBody>
-        </Card>
-      );
+    const handleCheckboxChange = (elagId) => {
+        setSelectedElags(prev => {
+            if (prev.includes(elagId)) {
+                return prev.filter(id => id !== elagId);
+            } else {
+                return [...prev, elagId];
+            }
+        });
+    };
 
-    if (error) return <div>{error}</div>;
+    const handleSelectAll = (e) => {
+        const filteredStats = getFilteredStats();
+        if (e.target.checked) {
+            setSelectedElags(filteredStats.map(([elagId]) => elagId));
+        } else {
+            setSelectedElags([]);
+        }
+    };
 
-    const columns = ['In Packets', 'In Bytes', 'In Bps', 'In Pps'];
-
-    const filteredStats = Object.entries(elagStats).filter(([elagId, stats]) =>
-        elagId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        Object.values(stats).some(value => 
-            value.toString().toLowerCase().includes(searchTerm.toLowerCase())
-        )
+    const renderFilterPopover = (column) => (
+        <PopoverBody className="filter-popover" style={styles.filterPopover}>
+            <div style={{ padding: '0px' }}>
+                <Input
+                    type="text"
+                    placeholder={`Filter ${column}...`}
+                    value={columnFilters[column] || ''}
+                    onChange={(e) => handleColumnFilterChange(column, e.target.value)}
+                    style={{
+                        fontSize: '13px',
+                        padding: '4px 8px',
+                        marginBottom: '8px'
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                />
+                {columnFilters[column] && (
+                    <Button
+                        color="link"
+                        size="sm"
+                        className="p-0"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            clearColumnFilter(column);
+                        }}
+                        style={{ fontSize: '12px' }}
+                    >
+                        Clear filter
+                    </Button>
+                )}
+            </div>
+        </PopoverBody>
     );
 
-    const sortedStats = filteredStats.sort((a, b) => {
-        if (sortColumn === 'elagId') {
-            return sortDirection === 'asc' ? a[0].localeCompare(b[0]) : b[0].localeCompare(a[0]);
-        }
-        const aValue = a[1][sortColumn];
-        const bValue = b[1][sortColumn];
-        if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
-        if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
-        return 0;
-    });
+    const renderTableHeader = () => (
+        <tr>
+            <th style={{
+                textAlign: 'center', 
+                width: '40px',
+                opacity: selectedElags.length > 0 ? 1 : 0,
+                transition: 'opacity 0.2s ease'
+            }}>
+                <Input 
+                    type="checkbox" 
+                    onChange={handleSelectAll}
+                    checked={selectedElags.length === getFilteredStats().length && getFilteredStats().length > 0}
+                />
+            </th>
+            <th style={{ 
+                position: 'sticky', 
+                left: 0, 
+                background: 'white', 
+                zIndex: 1,
+                textAlign: 'center'
+            }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                    <span style={{ cursor: 'pointer' }} onClick={() => handleSort('elagId')}>
+                        ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    </span>
+                    <Button
+                        id="filter-elagId"
+                        className="filter-button"
+                        style={{
+                            ...styles.filterButton,
+                            background: 'transparent',
+                            border: 'none',
+                            padding: '2px',
+                            color: columnFilters.elagId ? '#0d6efd' : '#666'
+                        }}
+                    >
+                        <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                    </Button>
+                    <UncontrolledPopover
+                        placement="bottom"
+                        target="filter-elagId"
+                        isOpen={activeFilter === 'elagId'}
+                        toggle={() => setActiveFilter(prev => prev === 'elagId' ? null : 'elagId')}
+                        trigger="legacy"
+                    >
+                        {renderFilterPopover('elagId')}
+                    </UncontrolledPopover>
+                </div>
+            </th>
+            {columns.map(column => (
+            <th key={column} style={{textAlign: 'center'}}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                    <span style={{ cursor: 'pointer' }} onClick={() => handleSort(column)}>
+                        {column} {sortColumn === column && (sortDirection === 'asc' ? '▲' : '▼')}
+                    </span>
+                </div>
+            </th>
+        ))}
+        </tr>
+    );
 
-    return (
-        <Card>
-            <CardBody>
-                <Table responsive striped>
+    if (loading) {
+        return (
+            <div>
+                <Table bordered striped>
                     <thead>
-                        <tr>
-                            <th 
-                                onClick={() => handleSort('elagId')} 
-                                style={{ 
-                                    position: 'sticky', 
-                                    left: 0, 
-                                    background: 'white', 
-                                    zIndex: 1,
-                                    cursor: 'pointer'
-                                }}
-                            >
-                                ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
-                            </th>
-                            {columns.map(column => (
-                                <th key={column} onClick={() => handleSort(column)} style={{cursor: 'pointer'}}>
-                                    {column} {sortColumn === column && (sortDirection === 'asc' ? '▲' : '▼')}
-                                </th>
-                            ))}
-                        </tr>
+                        {renderTableHeader()}
                     </thead>
                     <tbody>
-                        {sortedStats.map(([elagId, stats]) => (
-                            <tr key={elagId}>
-                                <td style={{ position: 'sticky', left: 0, background: 'white', zIndex: 1 }}>{elagId}</td>
+                        {[...Array(20)].map((_, item) => (
+                            <tr key={item} className="table-row">
+                                <td className="checkbox-cell" style={{
+                                    ...styles.checkboxCell,
+                                    opacity: 0
+                                }}>
+                                    <Input type="checkbox" disabled />
+                                </td>
+                                <td style={{ position: 'sticky', left: 0, background: 'white', zIndex: 1, textAlign: 'center' }}>
+                                    <div className="placeholder-glow">
+                                        <span className="placeholder col-6"></span>
+                                    </div>
+                                </td>
                                 {columns.map(column => (
-                                    <td key={column}>{stats[column]}</td>
+                                    <td key={column} style={{textAlign: 'center'}}>
+                                        <div className="placeholder-glow">
+                                            <span className="placeholder col-6"></span>
+                                        </div>
+                                    </td>
                                 ))}
                             </tr>
                         ))}
                     </tbody>
                 </Table>
-            </CardBody>
-        </Card>
+            </div>
+        );
+    }
+
+    const sortedStats = getFilteredStats().sort((a, b) => {
+        if (sortColumn === 'elagId') {
+            const aId = parseInt(a[0].replace('ELAG', ''));
+            const bId = parseInt(b[0].replace('ELAG', ''));
+            return sortDirection === 'asc' ? aId - bId : bId - aId;
+        }
+        const aValue = parseFloat(a[1][sortColumn]);
+        const bValue = parseFloat(b[1][sortColumn]);
+        if (isNaN(aValue) && isNaN(bValue)) return 0;
+        if (isNaN(aValue)) return sortDirection === 'asc' ? 1 : -1;
+        if (isNaN(bValue)) return sortDirection === 'asc' ? -1 : 1;
+        return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
+    });
+
+    return (
+        <div>
+            <Table bordered striped>
+                <thead>
+                    {renderTableHeader()}
+                </thead>
+                <tbody>
+                    {sortedStats.map(([elagId, stats]) => (
+                        <tr 
+                            key={elagId}
+                            className="table-row"
+                            onMouseEnter={(e) => {
+                                if (selectedElags.length === 0) {
+                                    const checkbox = e.currentTarget.querySelector('.checkbox-cell');
+                                    if (checkbox) {
+                                        checkbox.style.opacity = '1';
+                                    }
+                                }
+                            }}
+                            onMouseLeave={(e) => {
+                                if (selectedElags.length === 0) {
+                                    const checkbox = e.currentTarget.querySelector('.checkbox-cell');
+                                    if (checkbox) {
+                                        checkbox.style.opacity = '0';
+                                    }
+                                }
+                            }}
+                        >
+                            <td 
+                                className="checkbox-cell"
+                                style={{
+                                    ...styles.checkboxCell,
+                                    opacity: selectedElags.length > 0 ? 1 : 0
+                                }}
+                            >
+                                <Input 
+                                    type="checkbox"
+                                    checked={selectedElags.includes(elagId)}
+                                    onChange={() => handleCheckboxChange(elagId)}
+                                />
+                            </td>
+                            <td style={{ 
+                                position: 'sticky', 
+                                left: 0, 
+                                background: 'white', 
+                                zIndex: 1, 
+                                textAlign: 'center' 
+                            }}>
+                                {elagId}
+                            </td>
+                            {columns.map(column => (
+                                <td key={column} style={{textAlign: 'center'}}>
+                                    {stats[column]}
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </Table>
+        </div>
     );
 });
 

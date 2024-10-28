@@ -134,14 +134,15 @@ const TCP_ENCAP_PanelStats = ({ searchTerm }) => {
         <div>
             <div className="mb-3 d-flex justify-content-between align-items-center">
                 <Button color="danger" onClick={clearStats}>Clear Stats</Button>
-                <ButtonGroup>
+                {/* <ButtonGroup>
                     <Button color="primary" onClick={() => setChartType('table')} active={chartType === 'table'}>Table</Button>
                     <Button color="primary" onClick={() => setChartType('pie')} active={chartType === 'pie'}>Pie Chart</Button>
                     <Button color="primary" onClick={() => setChartType('line')} active={chartType === 'line'}>Line Chart</Button>
                     <Button color="primary" onClick={() => setChartType('bar')} active={chartType === 'bar'}>Bar Chart</Button>
-                </ButtonGroup>
+                </ButtonGroup> */}
             </div>
-            {chartType === 'table' ? renderTable() : renderChart()}
+           {/* {chartType === 'table' ? renderTable() : renderChart()} */}
+            { renderTable()}
         </div>
     )
 }

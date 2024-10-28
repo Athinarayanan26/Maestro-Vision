@@ -8,8 +8,8 @@ import TCP_ENCAP_PanelConf from './TCP_ENCAP_Panel/TCPENCAPPanelConf';
 import TCP_ENCAP_PanelStats from './TCP_ENCAP_Panel/TCPENCAPPanelStats';
 const TCP_ENCPindex = () => {
     const [activeTab, setActiveTab] = useState('common');
-    const [activeServiceTab, setActiveServiceTab] = useState('serviceconfig');
-    const [activePanelTab, setActivePanelTab] = useState('panelconf');
+    const [activeServiceTab, setActiveServiceTab] = useState('servicestatistics');
+    const [activePanelTab, setActivePanelTab] = useState('panelstats');
     const [searchTerm, setSearchTerm] = useState('');
     const toggle = (tab) => {
         if (activeTab !== tab) setActiveTab(tab);
@@ -24,90 +24,94 @@ const TCP_ENCPindex = () => {
     };
 
     return (
-        <Card>
-            <CardHeader>
-                <Row className="align-items-center">
-                    <Col md={3}>
-                        <Input
-                            placeholder="Search..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </Col>
-                    <Col md={9}>
-                        <Nav pills className="nav-custom-outline nav-primary">
-                            <NavItem 
+        <React.Fragment>
+            <Row className="align-items-center mt-2">
+
+                <Col md={9}>
+                    <Nav pills className="nav-custom-outline nav-primary">
+                        <NavItem
+                        >
+                            <NavLink
+                                className={classnames({ active: activeTab === 'common' })}
+                                onClick={() => { toggle('common'); }}
                             >
-                                <NavLink
-                                    className={classnames({ active: activeTab === 'common' })}
-                                    onClick={() => { toggle('common'); }}
-                                >
-                                    Common
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink
-                                    className={classnames({ active: activeTab === 'service' })}
-                                    onClick={() => { toggle('service'); }}
-                                >
-                                    Service
-                                    {activeTab === 'service' && (
-                                        <span className="ml-2 gap-1">
-                                            <Button
-                                                color='primary'
-                                                size="sm"
-                                                onClick={() => { toggleService('serviceconfig'); }}
-                                                className={activeServiceTab === 'serviceconfig' ? 'bg-gradient' : 'btn-soft-primary'}
-                                                style={{ cursor: 'pointer', marginRight: '10px' }}
-                                            >
-                                                Configuration
-                                            </Button>
-                                            <Button
-                                                color='primary'
-                                                size="sm"
-                                                onClick={() => { toggleService('servicestatistics'); }}
-                                                className={activeServiceTab === 'servicestatistics' ? 'bg-gradient' : 'btn-soft-primary'}
-                                            >
-                                                Statistics
-                                            </Button>
-                                        </span>
-                                    )}
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink
-                                    className={classnames({ active: activeTab === 'panel' })}
-                                    onClick={() => { toggle('panel'); }}
-                                >
-                                    Panel
-                                    {activeTab === 'panel' && (
-                                        <span className="ml-2">
-                                            <Button
-                                                color='primary'
-                                                onClick={() => { togglePanel('panelconf'); }}
-                                                size="sm"
-                                                    className={activePanelTab === 'panelconf' ? 'bg-gradient' : 'btn-soft-primary'}
-                                                style={{ cursor: 'pointer', marginRight: '10px' }}
-                                            >
-                                                Configuration
-                                            </Button>
-                                            <Button
-                                                color='primary'
-                                                onClick={() => { togglePanel('panelstats'); }}
-                                                size="sm"
-                                                className={activePanelTab === 'panelstats' ? 'bg-gradient' : 'btn-soft-primary'}
-                                                style={{ cursor: 'pointer' }}
-                                            >
-                                                Statistics
-                                            </Button>
-                                        </span>
-                                    )}
-                                </NavLink>
-                            </NavItem>
-                        </Nav>
-                    </Col>
-                </Row>
-            </CardHeader>
+                                Common
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === 'service' })}
+                                onClick={() => { toggle('service'); }}
+                            >
+                                Service
+                                {activeTab === 'service' && (
+                                    <span className="ml-2 gap-1">
+                                        <Button
+                                            color='primary'
+                                            size="sm"
+                                            onClick={() => { toggleService('servicestatistics'); }}
+                                            className={activeServiceTab === 'servicestatistics' ? 'bg-gradient' : 'btn-soft-primary'}
+                                        >
+                                            Statistics
+                                        </Button>&nbsp;
+
+                                        <Button
+                                            color='primary'
+                                            size="sm"
+                                            onClick={() => { toggleService('serviceconfig'); }}
+                                            className={activeServiceTab === 'serviceconfig' ? 'bg-gradient' : 'btn-soft-primary'}
+                                            style={{ cursor: 'pointer', marginRight: '10px' }}
+                                        >
+                                            Configuration
+                                        </Button>
+
+                                    </span>
+                                )}
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === 'panel' })}
+                                onClick={() => { toggle('panel'); }}
+                            >
+                                Panel
+                                {activeTab === 'panel' && (
+                                    <span className="ml-2">
+
+                                        <Button
+                                            color='primary'
+                                            onClick={() => { togglePanel('panelstats'); }}
+                                            size="sm"
+                                            className={activePanelTab === 'panelstats' ? 'bg-gradient' : 'btn-soft-primary'}
+                                            style={{ cursor: 'pointer' }}
+                                        >
+                                            Statistics
+                                        </Button>&nbsp;
+
+                                        <Button
+                                            color='primary'
+                                            onClick={() => { togglePanel('panelconf'); }}
+                                            size="sm"
+                                            className={activePanelTab === 'panelconf' ? 'bg-gradient' : 'btn-soft-primary'}
+                                            style={{ cursor: 'pointer', marginRight: '10px' }}
+                                        >
+                                            Configuration
+                                        </Button>
+                                    </span>
+                                )}
+                            </NavLink>
+                        </NavItem>
+                    </Nav>
+                </Col>
+                <Col md={3}>
+                    <Input
+                        placeholder="Search..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </Col>
+            </Row>
+
             <CardBody>
                 <TabContent activeTab={activeTab}>
                     <TabPane tabId="common">
@@ -135,7 +139,7 @@ const TCP_ENCPindex = () => {
                     </TabPane>
                 </TabContent>
             </CardBody>
-        </Card>
+        </React.Fragment>
     );
 };
 

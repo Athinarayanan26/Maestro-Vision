@@ -1,8 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Tabs, Tab, Box, Typography } from '@mui/material';
-import InterfaceConfigs from './InterfaceConfigs';
-import InterfaceStats from './InterfaceStats';
-import ElagIndex from './Elag/Elagindex';
 import TCPReassIndex from './TCP_Reass/TCPReassIndex';
 import TCP_ENCPindex from './TCPENCAP/TCP_ENCPindex';
 import TCPIPIndex from './TCPIP_Stack/TCPIPIndex';
@@ -12,6 +9,8 @@ import GRE from './GRE/GRE';
 import HWDPDK from './HWDPDK/HWDPDK';
 import GTPV2 from './GTPV2/gtpv2Index'
 import HTTP from './HTTP/HTTPIndex'
+import IngressGroup from './IngressGroup/IngressGroupIndex.js'
+import Flow from './Flow/flow.js'
 import './VerticalTabs.css';
 
 function TabPanel(props) {
@@ -42,9 +41,6 @@ function Statistics(props) {
   };
 
   const tabComponents = [
-    // InterfaceConfigs,
-    // InterfaceStats,
-    ElagIndex,
     TCPReassIndex,
     TCP_ENCPindex,
     TCPIPIndex,
@@ -53,7 +49,9 @@ function Statistics(props) {
     GRE,
     HWDPDK,
     GTPV2,
-    HTTP
+    HTTP,
+    IngressGroup,
+    Flow
   ];
 
   return (
@@ -65,9 +63,6 @@ function Statistics(props) {
         variant="scrollable"
         scrollButtons="auto"
       >
-        {/* <Tab label="Configuration" />
-        <Tab label="Statistics" /> */}
-        <Tab label="ELAG" />
         <Tab label="TCP Reassembly" />
         <Tab label="TCP Encapsulation" />
         <Tab label="TCP/IP Stack" />
@@ -77,8 +72,10 @@ function Statistics(props) {
         <Tab label="HW DPDK" />
         <Tab label="GTPV2" />
         <Tab label="HTTP" />
+        <Tab label="Ingress Group" />
+        <Tab label="Flow" />
       </Tabs>
-      <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
+      <Box sx={{ flexGrow: 1}}>
         {tabComponents.map((Component, index) => (
           <TabPanel key={index} value={value} index={index}>
             <Component />

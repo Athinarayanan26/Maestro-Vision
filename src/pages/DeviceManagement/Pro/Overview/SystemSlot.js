@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Container, Row, Col, Button, Input } from 'reactstrap';
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
+import { GET_SYSTEM_SLOT_DATA , UPDATE_SYSTEM_SLOT_DATA } from "../../../../helpers/url_helper";
 
 const SystemSlot = () => {
     const [slotData, setSlotData] = useState(null);
@@ -11,7 +12,7 @@ const SystemSlot = () => {
     const deviceIpAddress = useParams().id;
 
     useEffect(() => {
-        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/slot`, {
+        axios.post(GET_SYSTEM_SLOT_DATA, {
             deviceId: deviceIpAddress
         })
             .then(response => {
@@ -25,7 +26,7 @@ const SystemSlot = () => {
     }, [deviceIpAddress]);
 
     const handleSave = () => {
-        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/slot/update`, {
+        axios.post(UPDATE_SYSTEM_SLOT_DATA, {
             deviceId: deviceIpAddress,
             slotId: editedSlotId
         })
@@ -44,7 +45,7 @@ const SystemSlot = () => {
     }
 
     return (
-        <div className="card bg-light border-2 p-2">
+        <div className="card  border-2 p-2">
             <div className="row mb-2">
                 <div className="col-4">
                     <span>Control Board IP:</span>

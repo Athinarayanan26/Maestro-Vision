@@ -15,13 +15,8 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-  UncontrolledTooltip,
-  DropdownMenu,
-  DropdownItem,
-  DropdownToggle,
-  UncontrolledDropdown,
 } from "reactstrap";
-import { useNavigate } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 import classnames from "classnames";
 import Overview from "./Pro/Overview/OverviewIndex";
 import Peripherals from "./Pro/Peripherals/Peripherals";
@@ -35,11 +30,8 @@ import { getUserData } from "../../store/user/action";
 import SyslogyLogs_logs from "./Pro/syslog_logs";
 import SyslogyLogs_alarms from "./Pro/syslogs_alarms";
 import AlarmsCongifTab from "./Pro/Alarmsconfig/Alarm_Form_Table";
-
-
-import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
+import ElagIndex from "./Pro/Interfaces/Elag/Elagindex";
 import SNMPCommunity from "./Pro/SNMP/snmpindex";
-import DeviceUserManagement from "./Pro/DeviceUSRMGMT";
 import UserMGNT from "./Pro/UserMGNT";
 import SNMPTrap from "./Pro/snmptrap";
 import Upgrade from "./Pro/Upgrade";
@@ -49,27 +41,40 @@ import SoftwareLicense from "./Pro/SoftwareLicense";
 import Statistics from "./Pro/Sflow";
 import Netflow from "./Pro/Netflow";
 import PocketBrockerMaplist from "../DeviceManagement/Pro/PacketProker";
-
 import Interface from "../DeviceManagement/Pro/Interface";
 import Interfaces from "../DeviceManagement/Pro/Interfaces";
-
 import Flowregex from "../DeviceManagement/Pro/Flowregex"
+import Flow from "./Pro/Interfaces/Flow/flow";
+import IngressGroupIndex from "./Pro/Interfaces/IngressGroup/IngressGroupIndex";
 
-
-
+import { useNavigate } from "react-router-dom";
+import SystemInformation from "./Pro/Overview/SystemInformation";
+import License_slot_mode from "./Pro/Overview/license_slot_mode";
+import TCPIPIndex from "./Pro/Interfaces/TCPIP_Stack/TCPIPIndex";
+import IPReass from "./Pro/Interfaces/IPReassembly/IPReass";
+import SIP from "./Pro/Interfaces/SIP/SIP";
+import GTPV2Index from "./Pro/Interfaces/GTPV2/gtpv2Index";
+import TCPReassIndex from "./Pro/Interfaces/TCP_Reass/TCPReassIndex";
+import Sfrestmen from "./Pro/Overview/Sfrestmen";
+import TCP_ENCPindex from "./Pro/Interfaces/TCPENCAP/TCP_ENCPindex";
+import HWDPDK from "./Pro/Interfaces/HWDPDK/HWDPDK";
+import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
   const history = useNavigate();
-  const [arrowNavTab, setarrowNavTab] = useState("1");
+  const [arrowNavTab, setarrowNavTab] = useState("overview");
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
-  const [deviceList, setDeviceList] = useState([]);
   const [devices, setDevices] = useState([]);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [userId, setUserId] = useState("");
-  const [userName, setUserName] = useState("");
-  const [role, setRole] = useState("");
+  const [systemSubTab, setSystemSubTab] = useState("overview");
+  const [networkSubTab, setNetworkSubTab] = useState("interface");
+  const [trafficSubTab, setTrafficSubTab] = useState("netflow");
+  const [securitySubTab, setSecuritySubTab] = useState("ssltls");
+  const [diagnosticsSubTab, setDiagnosticsSubTab] = useState("sfpcap");
+  const [applicationSubTab, setApplicationSubTab] = useState("dns");
+  const [managementSubTab, setManagementSubTab] = useState("users");
+  const [troubleshootSubTab, setTroubleshootSubTab] = useState("logs");
 
   useEffect(() => {
     // fetchDevices();
@@ -94,8 +99,6 @@ const DeviceComponents_pro = (props) => {
 
   const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
   }));
 
   useEffect(() => {
@@ -107,9 +110,6 @@ const DeviceComponents_pro = (props) => {
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
       }
-      setUserId(obj.id);
-      setUserName(obj.username);
-      setRole(obj.roles);
     }
   }, [user]);
 
@@ -117,21 +117,16 @@ const DeviceComponents_pro = (props) => {
     usersDataList: state.Users.usersDataList,
   }));
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata.id;
   const sessionUsername = sessionstoragedata.username;
 
   const currentUser = usersDataList.find(
     (user) => user.username === sessionUsername
   );
 
-  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
   const hidePacketBroker =
     currentDevice && currentDevice.osVersion === "goldstone";
-  const hideXConnect = currentDevice && currentDevice.osVersion === "sonic";
-  const hidePacketBrokerAndXConnect =
-    currentDevice && currentDevice.osVersion === "ocnos";
   return (
     <>
       {/* <Container fluid> */}
@@ -178,135 +173,172 @@ const DeviceComponents_pro = (props) => {
            
                 <Nav className="nav nav-pills arrow-navtabs nav-success bg-light"
                 >
+                  {/* Overview tab */}
                   <NavItem>
-                    <UncontrolledDropdown pills className="nav nav-pills arrow-navtabs nav-success bg-light">
-                      <DropdownToggle
-                        caret
-                        className="btn  custom-toggle"
-                        style={{
-                          backgroundColor: "#f3f6f9",
-                          color: "#333",
-                          outline: "none",
-                          border: "none",
-                        }}
-                      >
-                        System
-                      </DropdownToggle>
-                      <DropdownMenu
-                        style={{
-                          backgroundColor: "#ffffff",
-                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
-                          padding: "0px 0",
-                          width: "80%",
-                        }}
-                      >
-                        <DropdownItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "1"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                             
-                            }}
-                            onClick={() => {
-                              arrowNavToggle("1");
-                            }}
-                          >
-                            Overview
-                          </NavLink>
-                        </DropdownItem>
-                        <DropdownItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "6"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                             
-                            }}
-                            onClick={() => {
-                              arrowNavToggle("6");
-                            }}
-                          >
-                            Peripherals
-                          </NavLink>
-                        </DropdownItem>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "overview" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("overview")}
+                    >
+                      Overview
+                    </NavLink>
                   </NavItem>
+
+                  {/* System tab */}
                   <NavItem>
-                    <UncontrolledDropdown pills className="nav nav-pills arrow-navtabs nav-success bg-light">
-                      <DropdownToggle
-                        caret
-                        className="btn  custom-toggle"
-                        style={{
-                          backgroundColor: "#f3f6f9",
-                          color: "#333",
-                          outline: "none",
-                          border: "none",
-                        }}
-                      >
-                        Management
-                      </DropdownToggle>
-                      <DropdownMenu
-                        style={{
-                          backgroundColor: "#ffffff",
-                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
-                          padding: "0px 0",
-                          width: "90%",
-                        }}
-                      >
-                        <DropdownItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "17"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                             
-                            }}
-                            onClick={() => {
-                              arrowNavToggle("17");
-                            }}
-                          >
-                            Users
-                          </NavLink>
-                        </DropdownItem>
-                        <DropdownItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "18"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                              
-                            }}
-                            onClick={() => {
-                              arrowNavToggle("18");
-                            }}
-                          >
-                            Settings
-                          </NavLink>
-                        </DropdownItem>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "system" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("system")}
+                    >
+                      System
+                    </NavLink>
+                  </NavItem>
+                  {/* Network tab */}
+                  <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "network" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("network")}
+                    >
+                      Network
+                    </NavLink>
+                  </NavItem>
+                  {/* Traffic tab */}
+                  <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "traffic" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("traffic")}
+                    >
+                      Traffic
+                    </NavLink>
+                  </NavItem>
+
+                  {/* Security tab */}
+                  <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "security" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("security")}
+                    >
+                      Security
+                    </NavLink>
+                  </NavItem>
+
+                  {/* Diagnostics tab */}
+                  <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "diagnostics" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("diagnostics")}
+                    >
+                      Diagnostics
+                    </NavLink>
+                  </NavItem>
+
+                  {/* Application tab */}
+                  <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "application" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("application")}
+                    >
+                      Application
+                    </NavLink>
+                  </NavItem>
+
+                  {/* Monitoring tab */}
+                  <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "monitoring" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("monitoring")}
+                    >
+                      Monitoring
+                    </NavLink>
+                  </NavItem>
+                  {/* Management tab */}
+                  <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "management" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("management")}
+                    >
+                      Management
+                    </NavLink>
                   </NavItem>
                   {deviceName.includes(["goldstone"]) ? (
                     <NavItem>
@@ -492,265 +524,531 @@ const DeviceComponents_pro = (props) => {
                           >
                             Logs
                           </NavLink>
-                        </DropdownItem>
-                        <DropdownItem>
-                          <NavLink
-                            style={{ cursor: "pointer" }}
-                            className={classnames({
-                              active: arrowNavTab === "13",
-                            })}
-                            onClick={() => {
-                              arrowNavToggle("13");
-                            }}
-                          >
-                            Alarms
-                          </NavLink>
-                        </DropdownItem>
-                      </DropdownMenu>
-                    </Dropdown>
-                  </NavItem> */}
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "19",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("19");
-                      }}
-                    >
-                      SNMP
-                    </NavLink>
-                  </NavItem>
-                  {/* <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "16",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("16");
-                      }}
-                    >
-                      SNMP Trap
-                    </NavLink>
-                  </NavItem> */}
+                        </NavItem>
+                      </Nav>
+                    </div>
 
-                  {/* <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "20",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("20");
-                      }}
-                    >
-                      Route
-                    </NavLink>
-                  </NavItem> */}
-
-                  {/* <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "21",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("21");
-                      }}
-                    >
-                      Add IP
-                    </NavLink>
-                  </NavItem> */}
-                  <NavItem>
-                    <UncontrolledDropdown direction="down">
-                      <DropdownToggle
-                        caret
-                        className="btn  custom-toggle"
-                        style={{
-                          backgroundColor: "#f3f6f9",
-                          color: "#333",
-                          outline: "none",
-                          border: "none",
-                        }}
-                      >
-                        Troubleshoot
-                      </DropdownToggle>
-                      <DropdownMenu
-                        style={{
-                          backgroundColor: "#ffffff",
-                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
-                          padding: "0px 0",
-                          width: "90%",
-                        }}
-                      >
-                        {/* <DropdownItem>
+                    {/* System sub-tab content */}
+                    {systemSubTab === "overview" && <SystemInformation />}
+                    {systemSubTab === "peripherals" && <Peripherals deviceId={deviceId} />}
+                    {systemSubTab === "license" && <License_slot_mode />}
+                    {systemSubTab === "syslog" && <SyslogyLogs_logs />}
+                    {systemSubTab === "snmp" && <SNMPCommunity />}
+                  </TabPane>
+                  {/* Network content */}
+                  <TabPane tabId="network">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
                               color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "14"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                              fontWeight:
-                                arrowNavTab === "14" ? "bold" : "normal",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "interface" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
                             }}
-                            onClick={() => {
-                              arrowNavToggle("14");
-                            }}
+                            onClick={() => setNetworkSubTab("interface")}
                           >
-                            Alarms Config
+                            Interface
                           </NavLink>
-                        </DropdownItem> */}
-                        {process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? (
-                          <>
-                            <DropdownItem>
-                              <NavLink
-                                style={{
-                                  cursor: "pointer",
-                                  color: "#333",
-                                  display: "block",
-                                  padding: "8px 20px",
-                                  backgroundColor:
-                                    arrowNavTab === "12"
-                                      ? "#0AB39C"
-                                      : "transparent",
-                                  fontWeight:
-                                    arrowNavTab === "12" ? "bold" : "normal",
-                                }}
-                                onClick={() => {
-                                  arrowNavToggle("12");
-                                }}
-                              >
-                                Logs
-                              </NavLink>
-                            </DropdownItem>
-                          </>
-                        ) : (
-                          <></>
-                        )}
-
-                        {/* <DropdownItem divider /> */}
-                        <DropdownItem>
+                        </NavItem>
+                        <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
                               color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "13"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                              fontWeight:
-                                arrowNavTab === "13" ? "bold" : "normal",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "elag" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
                             }}
-                            onClick={() => {
-                              arrowNavToggle("13");
+                            onClick={() => setNetworkSubTab("elag")}
+                          >
+                            ELAG
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "tcpipstack" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
                             }}
+                            onClick={() => setNetworkSubTab("tcpipstack")}
+                          >
+                            TCP/IP Stack
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "ipreassembly" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setNetworkSubTab("ipreassembly")}
+                          >
+                            IP Reassembly
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "ingressgroup" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setNetworkSubTab("ingressgroup")}
+                          >
+                            Ingress Group
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "gtp" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setNetworkSubTab("gtp")}
+                          >
+                            GTP
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "sip" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setNetworkSubTab("sip")}
+                          >
+                            SIP
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "gre" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out",
+                            }}
+                            onClick={() => setNetworkSubTab("gre")}
+                          >
+                            GRE
+                          </NavLink>
+                        </NavItem>
+                      </Nav>
+                      {networkSubTab === "interface" && <Interface deviceId={deviceId} />}
+                      {networkSubTab === "elag" && <ElagIndex />}
+                      {networkSubTab === "tcpipstack" && <TCPIPIndex />}
+                      {networkSubTab === "ipreassembly" && <IPReass />}
+                      {networkSubTab === "ingressgroup" && <IngressGroupIndex />}
+                      {networkSubTab === "gtp" && <GTPV2Index />}
+                      {networkSubTab === "sip" && <SIP />}
+                      {/* {networkSubTab === "gre" && <Gre />} */}
+                    </div>
+                  </TabPane>
+
+                  {/* Traffic content */}
+                  <TabPane tabId="traffic">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "netflow" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("netflow")}
+                          >
+                            NetFlow
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "sflow" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("sflow")}
+                          >
+                            SFlow
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "flow" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("flow")}
+                          >
+                            Flow
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "tcpreass" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("tcpreass")}
+                          >
+                            TCP Reassembly
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "flowregex" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("flowregex")}
+                          >
+                            Flow Regex
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "sfreshment" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("sfreshment")}
+                          >
+                            Sfreshment
+                          </NavLink>
+                        </NavItem>
+                        {/* <NavItem>
+                          <NavLink
+                             style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "acl" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("acl")}
+                          >
+                            ACL
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                             style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "ruletoact" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("ruletoact")}
+                          >
+                            Rule to Act
+                          </NavLink>
+                        </NavItem> */}
+                      </Nav>
+                      {trafficSubTab === "netflow" && <Netflow />}
+                      {trafficSubTab === "sflow" && <Statistics />}
+                      {trafficSubTab === "tcpreass" && <TCPReassIndex />}
+                      {trafficSubTab === "flowregex" && <Flowregex />}
+                      {trafficSubTab === "sfreshment" && <Sfrestmen />}
+                      {trafficSubTab === "flow" && <Flow />}
+                      {/* {trafficSubTab == "acl" && <A />} */}
+                    </div>
+                  </TabPane>
+
+                  {/* Security content */}
+                  <TabPane tabId="security">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: securitySubTab === "ssltls" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSecuritySubTab("ssltls")}
+                          >
+                            SSL/TLS
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: securitySubTab === "tcpencap" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSecuritySubTab("tcpencap")}
+                          >
+                            TCP Encapsulation
+                          </NavLink>
+                        </NavItem>
+
+                      </Nav>
+                      {/* {securitySubTab === "ssltls" && <UserMGNT/>} */}
+                      {securitySubTab === "tcpencap" && <TCP_ENCPindex />}
+
+                    </div>
+                  </TabPane>
+
+                  {/* Management content */}
+                  <TabPane tabId="management">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: managementSubTab === "users" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setManagementSubTab("users")}
+                          >
+                            Users
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: managementSubTab === "settings" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setManagementSubTab("settings")}
+                          >
+                            Settings
+                          </NavLink>
+                        </NavItem>
+
+                      </Nav>
+                      {managementSubTab === "users" && <UserMGNT />}
+                      {managementSubTab === "settings" && <Upgrade />}
+
+                    </div>
+                  </TabPane>
+
+                  {/* Troubleshoot content */}
+                  <TabPane tabId="troubleshoot">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: troubleshootSubTab === "logs" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTroubleshootSubTab("logs")}
+                          >
+                            Logs
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: troubleshootSubTab === "alarms" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTroubleshootSubTab("alarms")}
                           >
                             Alarms
                           </NavLink>
-                        </DropdownItem>
-                      </DropdownMenu>
-                    </UncontrolledDropdown>
-                  </NavItem>
-                  {/* <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "22",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("22");
-                      }}
-                    >
-                    License
-                    </NavLink> 
-                    </NavItem>*/}
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "51",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("51");
-                      }}
-                    >
-                      SFlow
-                    </NavLink>
-                  </NavItem>
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "52",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("52");
-                      }}
-                    >
-                      NetFlow
-                    </NavLink>
-                  </NavItem>
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "53",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("53");
-                      }}
-                    >
-                      Flow Regex
-                    </NavLink>
-                  </NavItem>
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "54",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("54");
-                      }}
-                    >
-                      Config
-                    </NavLink>
-                  </NavItem>
-                </Nav>
+                        </NavItem>
 
-                <TabContent activeTab={arrowNavTab} className="text-muted">
-                  <TabPane tabId="1" id="arrow-overview">
-                    {arrowNavTab == 1 ? <Overview /> : ""}
+                      </Nav>
+                      {troubleshootSubTab === "logs" && <SyslogyLogs_logs />}
+                      {troubleshootSubTab === "alarms" && <SyslogyLogs_alarms />}
+
+                    </div>
                   </TabPane>
-                  <TabPane tabId="6" id="arrow-overview">
-                    {arrowNavTab == 6 ? (
-                      <Peripherals deviceId={deviceId} />
-                    ) : (
-                      ""
-                    )}
+
+                  {/* Diagnostics content */}
+                  <TabPane tabId="diagnostics">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: diagnosticsSubTab === "sfpcap" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setDiagnosticsSubTab("sfpcap")}
+                          >
+                            Sfpcap
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: diagnosticsSubTab === "vpp" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setDiagnosticsSubTab("vpp")}
+                          >
+                            VPP
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: diagnosticsSubTab === "hwdpsk" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setDiagnosticsSubTab("hwdpsk")}
+                          >
+                            HW-DPDK
+                          </NavLink>
+                        </NavItem>
+                      </Nav>
+                      {/* {diagnosticsSubTab === "sfpcap" && <Diagnostics />}
+                        {diagnosticsSubTab === "VPP" && <SNMPCommunity />} */}
+                      {diagnosticsSubTab === "hwdpsk" && <HWDPDK />}
+                    </div>
                   </TabPane>
+
+                  {/* Application content */}
+                  <TabPane tabId="application">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: applicationSubTab === "dns" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setApplicationSubTab("dns")}
+                          >
+                            DNS
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: applicationSubTab === "docker" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setApplicationSubTab("docker")}
+                          >
+                            Docker
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: applicationSubTab === "http" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setApplicationSubTab("http")}
+                          >
+                            HTTP
+                          </NavLink>
+                        </NavItem>
+                      </Nav>
+                      {/* {diagnosticsSubTab === "sfpcap" && <Diagnostics />}
+                        {diagnosticsSubTab === "VPP" && <SNMPCommunity />} */}
+                      {applicationSubTab === "http" && <HTTPIndex />}
+                    </div>
+                  </TabPane>
+
                   <TabPane tabId="2" id="arrow-overview">
                     {arrowNavTab == 2 ? <OpticalMonitoring /> : ""}
                   </TabPane>
-                  <TabPane tabId="3" id="arrow-profile">
-                    {/* <DeviceInterface /> */}
-                    {arrowNavTab == 3 ? <Interface deviceId={deviceId} /> : ""}
-                  </TabPane>
+
                   <TabPane tabId="4" id="arrow-contact">
-                    {/* <DeviceXconnect /> */}
-                    {/* {hideXConnect ? null : arrowNavTab == 4 ? (
-                      <XConnectSetup deviceId={deviceId} />
-                    ) : (
-                      ""
-                    )} */}
                   </TabPane>
                   <TabPane tabId="5" id="arrow-contact">
                     {/* <DevicePacketBroker /> */}
@@ -762,8 +1060,8 @@ const DeviceComponents_pro = (props) => {
                     )}
                   </TabPane>
 
-                  <TabPane tabId="11" id="arrow-contact">
-                    {/* {arrowNavTab == 11 ? <OcnosL2Vpn /> : ""} */}
+                  <TabPane tabId="ELAG" id="arrow-contact">
+                    {arrowNavTab == "ELAG" ? <ElagIndex /> : ""}
                   </TabPane>
                   <TabPane tabId="8" id="arrow-contact">
                     {/* {arrowNavTab == 8 ? <OcnosOspf /> : ""} */}
@@ -783,8 +1081,8 @@ const DeviceComponents_pro = (props) => {
                   <TabPane tabId="14" id="arrow-contact">
                     {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
                   </TabPane>
-                  <TabPane tabId="19" id="arrow-contact">
-                    {arrowNavTab == 19 ? <SNMPCommunity /> : ""}
+                  <TabPane tabId="snmp" id="arrow-contact">
+                    {arrowNavTab == 'snmp' ? <SNMPCommunity /> : ""}
                   </TabPane>
                   <TabPane tabId="16" id="arrow-contact">
                     {arrowNavTab == 16 ? <SNMPTrap /> : ""}
@@ -810,11 +1108,11 @@ const DeviceComponents_pro = (props) => {
                   <TabPane tabId="52" id="arrow-contact">
                     {arrowNavTab == 52 ? <Netflow /> : ""}
                   </TabPane>
-                  <TabPane tabId="53" id="arrow-contact">
-                    {arrowNavTab == 53 ? <Flowregex /> : ""}
+                  <TabPane tabId="flowregex" id="arrow-contact">
+                    {arrowNavTab == 'flowregex' ? <Flowregex /> : ""}
                   </TabPane>
-                  <TabPane tabId="54" id="arrow-contact">
-                    {arrowNavTab == 54 ? <Interfaces /> : ""}
+                  <TabPane tabId="config" id="arrow-contact">
+                    {arrowNavTab == 'config' ? <Interfaces /> : ""}
                   </TabPane>
                 </TabContent>
           </Col>

@@ -6,7 +6,6 @@ import { Row, Container, Col, Pagination } from "react-bootstrap";
 import {
   deletealldevicesalarmsevents,
   postalarmeventdata,
-  deleteparticulardevicesalarmsevents,
 } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
@@ -14,8 +13,7 @@ import { FcDeleteDatabase } from "react-icons/fc";
 import { TfiReload } from "react-icons/tfi";
 import axios from "axios";
 import { isEmpty } from "lodash";
-import { UncontrolledTooltip, Tooltip } from "reactstrap";
-import * as moment from "moment";
+import { UncontrolledTooltip } from "reactstrap";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import {
   DOMAIN,

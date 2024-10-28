@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactFlow, { MiniMap, Controls, Background } from 'react-flow-renderer';
+import { ReactFlow  , MiniMap , Controls , Background} from '@xyflow/react';
 
 // Define the nodes in a tree structure
 const nodeData = [

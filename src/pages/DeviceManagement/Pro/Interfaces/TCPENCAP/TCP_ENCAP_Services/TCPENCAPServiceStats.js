@@ -2,14 +2,15 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_SERVICE_STATS, CLEAR_TCP_ENCAP_SERVICE_STATS } from '../../../../../../helpers/url_helper';
-import { Placeholder, Table, Button, Collapse, ButtonGroup } from 'reactstrap';
+import { Table, Button, ButtonGroup, Spinner } from 'reactstrap';
+import { toast } from 'react-toastify';
 
 const TCP_ENCAP_ServiceStats = ({ searchTerm }) => {
     const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [expandedRows, setExpandedRows] = useState({});
     const [chartType, setChartType] = useState('table');
+    const [clearingStats, setClearingStats] = useState(false);
     const deviceId = useParams().id;
 
     useEffect(() => {
@@ -31,33 +32,29 @@ const TCP_ENCAP_ServiceStats = ({ searchTerm }) => {
     };
 
     const clearStats = async () => {
+        setClearingStats(true);
         try {
-            await axios.post(CLEAR_TCP_ENCAP_SERVICE_STATS, {
+            const response = await axios.post(CLEAR_TCP_ENCAP_SERVICE_STATS, {
                 deviceId: deviceId
             });
-            fetchData(); // Refresh data after clearing
+            if (response?.statusCode === 200) {
+                toast.success('Stats cleared successfully', { toastId: 'clear-stats-success', pauseOnFocusLoss: false });
+                fetchData();
+            } else {
+                const errorMessage = JSON.parse(response?.message)?.errval || 'Failed to clear stats';
+                toast.error(errorMessage, { toastId: 'clear-stats-error', pauseOnFocusLoss: false });
+            }
         } catch (error) {
             console.error('Error clearing stats:', error);
+            toast.error('Failed to clear stats', { toastId: 'clear-stats-error', pauseOnFocusLoss: false });
+        } finally {
+            setClearingStats(false);
         }
     };
 
     if (loading) return (
-        <div className='d-flex flex-column'>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
+        <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+            <Spinner color="primary" />
         </div>
     );
     if (!serviceData) return (
@@ -76,13 +73,6 @@ const TCP_ENCAP_ServiceStats = ({ searchTerm }) => {
         );
     };
 
-    const toggleRow = (id) => {
-        setExpandedRows(prevState => ({
-            ...prevState,
-            [id]: !prevState[id]
-        }));
-    };
-
     const renderCell = (value) => {
         if (value === null || value === undefined) {
             return <span>N/A</span>;
@@ -90,92 +80,78 @@ const TCP_ENCAP_ServiceStats = ({ searchTerm }) => {
         return <span>{highlightText(value.toString())}</span>;
     };
 
-    const renderTable = () => {
-        if (!serviceData || !serviceData.Id) return null;
+    const renderNestedTable = (data, level = 0) => {
+        if (!data || typeof data !== 'object') return renderCell(data);
+
+        const headers = Object.keys(data);
+        if (headers.length === 0) return null;
+
+        // Check if the object has nested structure
+        const hasNestedObjects = headers.some(key => typeof data[key] === 'object' && data[key] !== null);
+
+        if (!hasNestedObjects) {
+            // Render simple key-value pairs
+            return (
+                <tr>
+                    {headers.map((key, index) => (
+                        <td key={index}>{renderCell(data[key])}</td>
+                    ))}
+                </tr>
+            );
+        }
 
         return (
-            <Table bordered>
-                <thead>
+            <Table bordered style={{ marginLeft: `${level * 20}px` }}>
+                <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 1 }}>
                     <tr>
-                        <th>ID</th>
-                        <th>Pkt Drop</th>
-                        <th>Pkt Trans</th>
-                        <th>Pkt Trans Bytes</th>
-                        <th>Pre Status</th>
-                        <th>Total Stream Cnt</th>
-                        <th>Working Stream Cnt</th>
-                        <th>Streams</th>
+                        {headers.map((header, index) => (
+                            <th key={index}>{header}</th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
-                    {Object.entries(serviceData.Id).map(([id, data]) => (
-                        <React.Fragment key={id}>
-                            <tr>
-                                <td>{renderCell(id)}</td>
-                                <td>{renderCell(data["Pkt Drop"])}</td>
-                                <td>{renderCell(data["Pkt Trans"])}</td>
-                                <td>{renderCell(data["Pkt Trans Bytes"])}</td>
-                                <td>{renderCell(data["Pre Status"])}</td>
-                                <td>{renderCell(data["Total Stream Cnt"])}</td>
-                                <td>{renderCell(data["Working Stream Cnt"])}</td>
-                                <td>
-                                    <Button color="primary" onClick={() => toggleRow(id)} style={{ marginBottom: '1rem' }}>
-                                        {expandedRows[id] ? 'Hide' : 'Show'} Streams
-                                    </Button>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td colSpan="8">
-                                    <Collapse isOpen={expandedRows[id]}>
-                                        <Table bordered>
-                                            <thead>
-                                                <tr>
-                                                    <th>Stream ID</th>
-                                                    {Object.keys(data.Streams.Id).length > 0 && 
-                                                        Object.keys(Object.values(data.Streams.Id)[0]).map(key => (
-                                                            <th key={key}>{key}</th>
-                                                        ))
-                                                    }
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {Object.entries(data.Streams.Id).map(([streamId, streamData]) => (
-                                                    <tr key={streamId}>
-                                                        <td>{renderCell(streamId)}</td>
-                                                        {Object.values(streamData).map((value, index) => (
-                                                            <td key={index}>{renderCell(value)}</td>
-                                                        ))}
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </Table>
-                                    </Collapse>
-                                </td>
-                            </tr>
-                        </React.Fragment>
-                    ))}
+                    {headers.map((key, rowIndex) => {
+                        const value = data[key];
+                        if (typeof value === 'object' && value !== null) {
+                            return (
+                                <tr key={rowIndex}>
+                                    <td colSpan={headers.length}>
+                                        <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
+                                            {renderNestedTable(value, level + 1)}
+                                        </div>
+                                    </td>
+                                </tr>
+                            );
+                        }
+                        return null;
+                    })}
                 </tbody>
             </Table>
         );
     };
 
+    const renderTable = () => {
+        if (!serviceData || !serviceData.Id) return null;
+
+        return (
+            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                {renderNestedTable(serviceData)}
+            </div>
+        );
+    };
+
     const renderChart = () => {
-        // Implement chart rendering logic here based on chartType
         return <div>Chart: {chartType}</div>;
     };
 
     return (
         <div>
             <div className="mb-3 d-flex justify-content-between align-items-center">
-                <Button color="danger" onClick={clearStats}>Clear Stats</Button>
-                <ButtonGroup>
-                    <Button color="primary" onClick={() => setChartType('table')} active={chartType === 'table'}>Table</Button>
-                    <Button color="primary" onClick={() => setChartType('pie')} active={chartType === 'pie'}>Pie Chart</Button>
-                    <Button color="primary" onClick={() => setChartType('bar')} active={chartType === 'bar'}>Bar Chart</Button>
-                    <Button color="primary" onClick={() => setChartType('line')} active={chartType === 'line'}>Line Chart</Button>
-                </ButtonGroup>
+                <Button color="danger" onClick={clearStats} disabled={clearingStats}>
+                    {clearingStats ? <Spinner size="sm" /> : 'Clear Stats'}
+                </Button>
             </div>
-            {chartType === 'table' ? renderTable() : renderChart()}
+            {renderTable()}
         </div>
     )
 }

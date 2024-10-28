@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_COMMON } from '../../../../../../helpers/url_helper';
-import { Placeholder } from 'reactstrap';
+import { Spinner, Table } from 'reactstrap';
 
 const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
     const [commonData, setCommonData] = useState(null);
@@ -29,24 +29,11 @@ const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
     }, [deviceId])
 
     if (loading) return (
-        <div className='d-flex flex-column'>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-            </Placeholder>
+        <div className='d-flex justify-content-center align-items-center' style={{ height: '200px' }}>
+            <Spinner color="primary" />
         </div>
     );
+    
     if (!commonData) return (
         <div className="text-center p-4">
             <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
@@ -54,30 +41,19 @@ const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
         </div>
     );
 
-    const highlightText = (text) => {
-        if (!searchTerm) return text;
-        const parts = text.toString().split(new RegExp(`(${searchTerm})`, 'gi'));
-        return parts.map((part, index) => 
-            part.toLowerCase() === searchTerm.toLowerCase() ? 
-            <span key={index} style={{ backgroundColor: 'yellow' }}>{part}</span> : part
-        );
-    };
-
     return (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '20px' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-                <div>Feature On:</div>
-                <div><strong>{highlightText(commonData["Feature On"] ? 'Yes' : 'No')}</strong></div>
-                <div>MAC Stream Count:</div>
-                <div><strong>{highlightText(commonData["Mac Stream Cnt"] || 'N/A')}</strong></div>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
-                <div>Server Count:</div>
-                <div><strong>{highlightText(commonData["Server Cnt"] || 'N/A')}</strong></div>
-                <div>Server Group Count:</div>
-                <div><strong>{highlightText(commonData["Server Grp Cnt"] || 'N/A')}</strong></div>
-            </div>
-        </div>
+        <Table bordered>
+            <tbody>
+                <tr>
+                    <td>Feature On: <span style={{float: 'right'}}>{commonData["Feature On"] ? 'Yes' : 'No'}</span></td>
+                    <td>Server Count: <span style={{float: 'right'}}>{commonData["Server Cnt"] || 'N/A'}</span></td>
+                </tr>
+                <tr>
+                    <td>MAC Stream Count: <span style={{float: 'right'}}>{commonData["Mac Stream Cnt"] || 'N/A'}</span></td>
+                    <td>Server Group Count: <span style={{float: 'right'}}>{commonData["Server Grp Cnt"] || 'N/A'}</span></td>
+                </tr>
+            </tbody>
+        </Table>
     )
 }
 

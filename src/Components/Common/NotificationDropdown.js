@@ -76,7 +76,7 @@ const NotificationDropdown = () => {
         >
           <i className="bx bx-bell fs-22"></i>
           <span className="position-absolute cartitem-badge topbar-badge fs-10 translate-middle badge rounded-pill bg-info">
-            {totalAlarmSize}
+            {totalAlarmSize || 0}
             <span className="visually-hidden">unread Alarms</span>
           </span>
         </DropdownToggle>

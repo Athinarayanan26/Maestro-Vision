@@ -9,7 +9,6 @@ import {
 } from "reactstrap";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import moment from 'moment';
 //SimpleBar
 import SimpleBar from "simplebar-react";
 import { getAlarmsData } from "../../store/TopologyLogs/action";

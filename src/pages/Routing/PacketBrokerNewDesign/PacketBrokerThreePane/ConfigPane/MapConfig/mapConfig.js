@@ -229,7 +229,7 @@ const Mapconfig = () => {
                         pauseOnFocusLoss: false
                     });
                     setEditMap(createMapformData);
-                    fetchData(); // Fetch data after successful creation
+                    fetchData();
                     setSelectedFromOptions([]);
                     setSelectedToOptions([]);
                 } else {

@@ -18,10 +18,6 @@ import {
   PORT_8081,
   PORT_8082,
 } from "../../helpers/url_helper";
-import * as moment from "moment";
-//import "moment-timezone";
-import AlarmsConfigTab from "./Alarmsconfig/Alarm_Form_Table";
-import SyslogyLogs_logs from "../DeviceManagement/";
 const SyslogyLogs_alarms = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"

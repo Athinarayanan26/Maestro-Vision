@@ -11,7 +11,7 @@ import {
 
 const DeviceManagement = () => {
   document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS" 
       ? "PM-NMS"
       : "PM-NMS" + " | Device Management";
 

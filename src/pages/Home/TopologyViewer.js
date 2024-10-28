@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactFlow, { MiniMap, Controls, Background } from 'react-flow-renderer';
+import { ReactFlow  , MiniMap , Controls , Background} from '@xyflow/react';
 import ImageNode from './ImageNode';
 //import Router from "../../assets/images/users/Router_icon.PNG";
 import logoDark from "../../assets/images/logo-sm-ECI-Networks.png";

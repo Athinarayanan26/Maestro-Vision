@@ -15,6 +15,8 @@ import
 import dagre from 'dagre';
 import ImageNode from './ImageNode';
 import Router from '../../assets/images/Router_icon.png'
+import { useNavigate } from "react-router-dom";
+
 
 const dagreGraph = new dagre.graphlib.Graph();
 dagreGraph.setDefaultEdgeLabel(() => ({}));
@@ -55,7 +57,7 @@ const getLayoutedElements = (nodes, edges, direction = 'TB') => {
   const maxY = Math.max(...layoutedNodes.map(n => n.position.y));
   unconnectedNodes.forEach((node, index) => {
     node.position = {
-      x: index * (nodeWidth + 50),
+      x: index * (nodeWidth + 50), 
       y: maxY + 100
     };
   });
@@ -90,6 +92,7 @@ const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => 
 
 const TopologyViewer = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [popup, setPopup] = useState({ visible: false, content: '', position: { x: 0, y: 0 } });
@@ -161,11 +164,11 @@ console.log(transformData(nodedata123))
       }
     },
     {
-      "id": "nodes/10.200.10.251",
+      "id": "nodes/10.200.10.153",
       "data": {
         "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
-        "label": "10.200.10.251",
-        "title": "Device : 10.200.10.251\nOS : 10.200.10.251\nVendor: Edgecore\nMAC Address: 3C:2C:99:67:58:C8\nModel: x86_64-accton_as7712_32x-r0"
+        "label": "10.200.10.153",
+        "title": "Device : 10.200.10.153\nOS : 10.200.10.153\nVendor: Edgecore\nMAC Address: 3C:2C:99:67:58:C8\nModel: x86_64-accton_as7712_32x-r0"
       },
       "type": "imageNode",
       "position": {
@@ -199,7 +202,7 @@ console.log(transformData(nodedata123))
     },
     {
       "id": "1478676",
-      "source": "nodes/10.200.10.251",
+      "source": "nodes/10.200.10.153",
       "target": "nodes/10.200.10.253",
       "title": "10.200.10.253 | 10.200.10.253",
       "arrowHeadType": "arrowclosed",
@@ -231,7 +234,7 @@ console.log(transformData(nodedata123))
     },
     {
       "id": "1415387",
-      "source": "nodes/10.200.10.251",
+      "source": "nodes/10.200.10.153",
       "target": "nodes/10.200.10.234",
       "title": "eth0 | eth0",
       "arrowHeadType": "arrowclosed",
@@ -239,7 +242,7 @@ console.log(transformData(nodedata123))
     },
     {
       "id": "1415386",
-      "source": "nodes/10.200.10.251",
+      "source": "nodes/10.200.10.153",
       "target": "nodes/1",
       "title": "eth0 | eth0",
       "arrowHeadType": "arrowclosed",
@@ -247,7 +250,7 @@ console.log(transformData(nodedata123))
     },
     {
       "id": "1494922",
-      "source": "nodes/10.200.10.251",
+      "source": "nodes/10.200.10.153",
       "target": "nodes/10.200.10.253",
       "title": "Ethernet88 | Ethernet49",
       "arrowHeadType": "arrowclosed",
@@ -255,7 +258,7 @@ console.log(transformData(nodedata123))
     },
     {
       "id": "1453402",
-      "source": "nodes/10.200.10.251",
+      "source": "nodes/10.200.10.153",
       "target": "nodes/1",
       "title": "Ethernet0 | Ethernet25",
       "arrowHeadType": "arrowclosed",
@@ -263,7 +266,7 @@ console.log(transformData(nodedata123))
     },
     {
       "id": "1453403",
-      "source": "nodes/10.200.10.251",
+      "source": "nodes/10.200.10.153",
       "target": "nodes/1",
       "title": "Ethernet8 | Ethernet33",
       "arrowHeadType": "arrowclosed",
@@ -412,6 +415,7 @@ const edgeTypes = useMemo(() => ({
         edgeTypes={{ ...edgeTypes, selfConnecting: selfConnectingEdge }}
         onNodeMouseEnter={handleNodeMouseEnter}
         onNodeMouseLeave={handleNodeMouseLeave}
+        onNodeDoubleClick={handleNodeDoubleClick}
         fitView
       >
 

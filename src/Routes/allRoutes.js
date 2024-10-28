@@ -20,7 +20,7 @@ import Login from "../pages/Authentication/Login";
 import ForgetPasswordPage from "../pages/Authentication/ForgetPassword";
 import Logout from "../pages/Authentication/Logout";
 import Register from "../pages/Authentication/Register";
-
+import ElagIndex from "../pages/DeviceManagement/Pro/Interfaces/Elag/Elagindex";
 // User Profile
 import UserProfile from "../pages/Authentication/user-profile";
 import TopologyLogs from "../pages/DashboardTopology/TopologyLogs";
@@ -40,6 +40,7 @@ const authProtectedRoutes = [
   { path: "/layer/xconnect", component: <XConnect /> },
   { path: "/events", component: <TopologyLogs /> },
   { path: "/device/:id/:osVersion", component: <DeviceManagement /> },
+  { path: "/device/:id/:osVersion/network/elag", component: <ElagIndex /> },
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
   { path: "/All_alarms", component: <SyslogyLogs_alarms_notification /> },

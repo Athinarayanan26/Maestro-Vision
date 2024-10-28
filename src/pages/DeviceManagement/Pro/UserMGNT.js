@@ -51,15 +51,10 @@ import { updatecliuser } from "../../../helpers/backend_helper";
 const UserMGNT = (props) => {
   document.title = "PM-NMS | User Management";
   const dispatch = useDispatch();
-  const [userId, setUserId] = useState("");
-  const [userName, setUserName] = useState("");
-  const [role, setRole] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const deviceIpAddress = useParams().id;
-  const { user, success, error } = useSelector((state) => ({
+  const { user} = useSelector((state) => ({
     user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
   }));
 
   useEffect(() => {
@@ -71,9 +66,6 @@ const UserMGNT = (props) => {
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
       }
-      setUserId(obj.id);
-      setUserName(obj.username);
-      setRole(obj.roles);
     }
   }, [user]);
   const [usersDataListSearch, setUsersDataListSearch] = useState([]);
@@ -331,19 +323,19 @@ const UserMGNT = (props) => {
   const sessionUsername = sessionstoragedata?.username;
 
   const currentUser = usersDataList.find(
-    (user) => user.username === sessionUsername
+    (user) => user?.username === sessionUsername
   );
 
-  const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
+  const isAdmin = currentUser && currentUser.roles?.includes("ROLE_ADMIN");
   const Role = userUpdateData?.values?.roles?.replace("ROLE_", "");
   return (
     <React.Fragment>
-      <Row className="mb-3 pb-1">
+      <Row  className="mb-3 mt-2 pb-1">
         <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Users ({uniquUser?.length}){" "}
+                {/* Total Users ({uniquUser?.length}){" "} */}
                 <Badge color="warning" id="reachabledevice">
                   <span>Admin</span> {" : "} {admins?.length}
                 </Badge>
@@ -858,7 +850,7 @@ const UserMGNT = (props) => {
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
-                disabled={editUserData?.username === currentUser.username}
+                disabled={editUserData?.username === currentUser?.username}
               >
                 <option
                   value="ROLE_ADMIN"

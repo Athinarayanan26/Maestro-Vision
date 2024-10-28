@@ -90,6 +90,7 @@ const InventoryManagementList = (props) => {
   useEffect(() => {
     dispatch(getUserData());
   }, []);
+  
 
   useEffect(() => {
     if (tableRef.current) {
@@ -179,7 +180,7 @@ const InventoryManagementList = (props) => {
           licenseKey: event.target.elements["License Key"].value,
         };
         setShowBtn(false)
-      } else {
+      } else { 
         setShowBtn(true)
         toast.error("Enter valid IP Address")
         return;
@@ -1327,7 +1328,7 @@ const InventoryManagementList = (props) => {
       <Modal isOpen={modalINS} toggle={toggle}>
         <ModalBody>
           <h2>Devices</h2>
-          <b>1.</b> Network Devices running disaggregated <b>Packet Broker</b>.
+          <b>1.</b> Network Devices running <b>Packet Maestro</b>.
           <br></br>
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.
@@ -1357,3 +1358,5 @@ const InventoryManagementList = (props) => {
 };
 
 export default InventoryManagementList;
+
+

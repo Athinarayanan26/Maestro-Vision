@@ -86,7 +86,7 @@ const HWDPDK = () => {
             <div className="mb-4">
                 {Object.entries(data.Id).map(([id, stats]) => (
                     <div key={id}>
-                        <h4>ID: {id}</h4>
+                        <h4>Interface: {id}</h4>
                         <Table striped bordered hover>
                             <thead>
                                 <tr>
@@ -115,7 +115,7 @@ const HWDPDK = () => {
 
     return (
         <div>
-            <InputGroup className="mb-3">
+            <InputGroup className="mb-3 mt-2">
                 <Form.Control
                     type="text"
                     placeholder="Search by key..."

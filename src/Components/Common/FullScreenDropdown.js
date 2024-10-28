@@ -49,7 +49,7 @@ const FullScreenDropdown = () => {
   };
 
   return (
-    <React.Fragment>
+    <React.Fragment> 
       <div className="ms-1 header-item d-none d-sm-flex">
         <button
           onClick={toggleFullscreen}
