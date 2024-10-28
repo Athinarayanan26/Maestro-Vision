@@ -100,11 +100,13 @@ const HorizontalBarChart = () => {
         <Col md={3} className="d-flex justify-content-center align-items-center">
           {status === "select" ? (
             <span className="radio-label w-100 text-center">
+                              <p style={{ fontSize: '14px', margin: 0 }}>
                 Map {EditMap?.mapId}: Top {isNaN(statnumber) ? "" : statnumber} Active Flows ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})
+              </p>
                 </span>
           ) : (
             <span className="radio-label w-100 text-center">
-              <p style={{ fontSize: '14px', margin: "0 auto" }}>Stats of Specified Rules ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})</p>
+               <p style={{ fontSize: '14px', margin: 0 }}>Stats of Specified Rules ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})</p>
               </span>
           )}
         </Col>

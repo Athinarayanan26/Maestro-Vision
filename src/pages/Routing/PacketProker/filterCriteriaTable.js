@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
+import { FaEdit, FaEraser, FaTrashAlt } from "react-icons/fa";
 import {
   deleteRuleData,
   getOneRuleData,
@@ -385,7 +386,7 @@ const FilterCriteriaTable = (props) => {
                             data-bs-toggle="modal"
                             data-bs-target="#showModal"
                           >
-                            Edit
+                            <FaEdit />
                           </button>
                         </div>
                       )}
@@ -401,7 +402,7 @@ const FilterCriteriaTable = (props) => {
                             className="btn btn-sm btn-warning clear-item-btn"
                             onClick={() => handleClearCounters(row[0])}
                           >
-                            clr stats
+                           <FaEraser />
                           </button>
                           <UncontrolledTooltip
                             placement="bottom"
@@ -424,7 +425,7 @@ const FilterCriteriaTable = (props) => {
                             data-bs-toggle="modal"
                             data-bs-target="#deleteRecordModal"
                           >
-                            Del
+                            <FaTrashAlt />
                           </button>
                         </div>
                       )}

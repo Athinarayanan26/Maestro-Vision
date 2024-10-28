@@ -5944,7 +5944,6 @@ const interfaceDataSet_dummy = {
       return acc;
     
 }, { activeCount: 0, inactiveCount: 0 });
-console.log(interfaceDataAdvance)
 const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  interfaceDataAdvance : [{}]).map(([name, details]) => ({
   name,
   alias:details["Alias"],

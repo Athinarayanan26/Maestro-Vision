@@ -134,7 +134,7 @@ const TopologyViewer = () => {
 };
 
 console.log(transformData(nodedata123))
-//console.log(edgedata123)
+console.log(edgedata123)
 
   const nodedata = useMemo(() => [
     {
@@ -408,7 +408,7 @@ const edgeTypes = useMemo(() => ({
     <div style={{ height: '90vh', position: 'relative' }}>
       <ReactFlow
         nodes={transformData(nodedata123)}
-        edges={edges}
+        edges={edges} // edges
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}

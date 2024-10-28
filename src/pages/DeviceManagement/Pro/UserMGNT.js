@@ -163,7 +163,6 @@ const UserMGNT = (props) => {
 
     uniquUser =  uniqueByName(cligetuserData,it=>it.username)
   }
-  console.log(uniquUser)
   useEffect(() => {
     setUsersDataListSearch(cligetuserData);
     setUserDataList(cligetuserData);

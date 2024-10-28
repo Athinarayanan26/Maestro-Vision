@@ -31,7 +31,7 @@ const DashboardTopology = () => {
       <div className="page-content mb-1 pb-1">
         <Container fluid>
           <Row>
-            {/* <Col lg={12}>
+            <Col lg={12}>
               <Card className="border border-3 rounded-3">
                 <CardHeader className="border-0 ">
                   <div className="d-flex justify-content-between">
@@ -53,8 +53,8 @@ const DashboardTopology = () => {
                   <TopologyViewer />
                 </CardBody>
               </Card>
-            </Col> */}
-
+            </Col>
+{/* 
             <Col lg={12}>
               <Card className="border border-3 rounded-3" style={{height:"800px"}}>
                 <CardHeader className="border-0 ">
@@ -78,7 +78,7 @@ const DashboardTopology = () => {
                 </CardBody>
               </Card>
             </Col>
-            
+             */}
           </Row>
         </Container>
       </div>

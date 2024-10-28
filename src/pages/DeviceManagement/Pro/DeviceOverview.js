@@ -39,7 +39,6 @@ const DeviceOverview = (props) => {
       const devicesystemdata = useSelector(
         (state) => state.DevicesListData.devicesystemdata
       );
-      console.log(devicesystemdata)
       const getlicensedata = useSelector(
         (state) => state.DevicesListData.getlicenselistdata
       );

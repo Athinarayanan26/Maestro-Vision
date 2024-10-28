@@ -728,8 +728,7 @@ const saveConfig = () => {
     body:JSON.stringify({})
   };
   fetch("http://"+deviceIpAddress+":9898/saveconfig", options)
-  .then(response =>{      
-    console.log(response)
+  .then(response =>{   
     return response
   })
   .then(data =>{

@@ -107,7 +107,7 @@ const AdvancedPacketBroker = () => {
 
                 <div className='gap-1 panelcontroller' style={{ display: 'flex', flexDirection: 'row' }}>
                     {Admin && (
-                        <div style={{ width: '10vw', userSelect: 'none' }}>
+                        <div style={{ width: '12vw', userSelect: 'none' }}>
                             <div className=' interfacelistpanel'>
                                 <InterfaceList />
                             </div>

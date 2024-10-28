@@ -175,9 +175,9 @@ const InventoryManagementList = (props) => {
       if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)) {
         formData = {
           ipAddress: event.target.elements["ip-address-field"].value,
-          username: event.target.elements["username"].value,
-          password: event.target.elements["password"].value,
-          licenseKey: event.target.elements["License Key"].value,
+          // username: event.target.elements["username"].value,
+          // password: event.target.elements["password"].value,
+          // licenseKey: event.target.elements["License Key"].value,
         };
         setShowBtn(false)
       } else { 
@@ -275,12 +275,10 @@ const InventoryManagementList = (props) => {
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
         requestBodyPro
       );
-      console.log(responseocteontx)
       advancedevicelist.push(responseocteontx.deviceListResponseDTO)
       Object.values(responseocteontx.deviceListResponseDTO).map((values, index) => {
         setDeviceList(deviceList => [...deviceList, values])
       })
-      console.log(deviceList)
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
@@ -328,7 +326,7 @@ const InventoryManagementList = (props) => {
 
   useEffect(() => {
     fetchDevices();
-    fetchDevices_pro();
+    //fetchDevices_pro();
     fetchUnknownDevices();
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
@@ -347,7 +345,7 @@ const InventoryManagementList = (props) => {
       setDeviceList([]);
 
       await fetchDevices();
-      await fetchDevices_pro();
+      //await fetchDevices_pro();
       setIsLoading(false);
       setUnknownDeviceList([]);
       await fetchUnknownDevices();
@@ -369,7 +367,7 @@ const InventoryManagementList = (props) => {
     // Use local variables to manage async tasks
     const fetchAndReset = async () => {
       await fetchDevices();
-      await fetchDevices_pro();
+      //await fetchDevices_pro();
       await fetchUnknownDevices();
     };
 
@@ -533,7 +531,7 @@ const InventoryManagementList = (props) => {
 
   const handleKnownSearchClick = () => {
     fetchDevices();
-    fetchDevices_pro();
+    //fetchDevices_pro();
   };
 
   const handleEnterKey = (e) => {
@@ -665,8 +663,6 @@ const InventoryManagementList = (props) => {
     }
   };
 
-
-  console.log(deviceList)
 
   const removeDuplicates = (devices) => {
     const uniqueDevices = devices.reduce((acc, device) => {
@@ -1161,7 +1157,7 @@ const InventoryManagementList = (props) => {
                 required
               >
                 <option value="SONIC">SONIC</option>
-                <option value="OCTEONTX">OCTEONTX</option>
+                {/* <option value="OCTEONTX">OCTEONTX</option> */}
               </select>
             </div>
             {deviceType === "M" && (
@@ -1204,7 +1200,7 @@ const InventoryManagementList = (props) => {
                 </div>
               </>
             )}
-            <FormGroup>
+            {/* <FormGroup>
               <Label htmlFor="username">Username</Label>
               <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
                 <AiTwotoneStar />
@@ -1223,35 +1219,8 @@ const InventoryManagementList = (props) => {
                 <AiTwotoneStar />
               </span>
               <Input id="password" placeholder="password" type="password" required />
-            </FormGroup>
-            <Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
-              <Form.Label style={{ display: "flex", alignItems: "center" }}>
-                License Key
-                {/* {isLicenseKeyChanged && (
-                  <button onClick={handleVerify} style={{ backgroundColor: 'Green', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '5px', cursor: 'pointer', marginLeft: 'auto' }}>Verify</button>
-                )} */}
-              </Form.Label>
-
-              <Form.Control
-                type="text"
-                name="License Key"
-                placeholder="License Key"
-              // value={licenseKey}
-              // onChange={handleVerifyChange}
-              // className={LicenseKeyStatus === 200 ? 200 : ""}
-              />
-              {/* {LicenseKeyStatus === 200 && (
-                <div className="text-success" >
-                  <h5>✓ Verification successful</h5>
-                </div>
-              )}
-
-              {LicenseKeyStatus === 400 && (
-                <div className="text-danger">
-                  ✗ Verification failed
-                </div>
-              )} */}
-            </Form.Group>
+            </FormGroup> */}
+           
           </ModalBody>
           <ModalFooter>
             <div className="hstack gap-2 justify-content-end">

@@ -154,7 +154,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         const licensedInterfaces = interfaceData?.filter(iface => iface.isLicensed) || [];
         const unlicensedInterfaces = interfaceData?.filter(iface => !iface.isLicensed) || [];
         const portChannels = portChannelData || [];
-        let interfaces = [...licensedInterfaces, ...portChannels, ...unlicensedInterfaces].filter(iface =>
+        let interfaces = [...licensedInterfaces, ...portChannels].filter(iface =>   // , ...unlicensedInterfaces
             iface?.name?.toLowerCase().includes(searchTerm.toLowerCase())
         );
         if (removeInterfaceDuplicates) {

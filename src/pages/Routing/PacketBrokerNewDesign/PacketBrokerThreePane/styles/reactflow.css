@@ -306,8 +306,8 @@ svg.react-flow__connectionline {
     background: none;
 }
 .react-flow__node-existingFilter .react-flow__handle-left {
-    right: -7%;
-    top: 40%;
+    left: -19%;
+    top: 24%;
     position: absolute;
     width: 20px;
     height: 50%;
@@ -317,8 +317,8 @@ svg.react-flow__connectionline {
 }
 
 .react-flow__node-existingFilter .react-flow__handle-right {
-    right: -7%;
-    top: 40%;
+    right: -15%;
+    top: 24%;
     position: absolute;
     width: 20px;
     height: 50%;
