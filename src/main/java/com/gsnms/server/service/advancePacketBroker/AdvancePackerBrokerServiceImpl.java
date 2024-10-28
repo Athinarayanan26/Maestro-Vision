@@ -109,6 +109,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private TcpipStackRepository tcpipStackRepository;
     @Autowired
     private TcpEncapRepository tcpEncapRepository;
+    @Autowired
+    private IngressRepository ingressRepository;
 
     @Autowired
     private FlowRepository flowRepository;
@@ -492,6 +494,24 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
             String status = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+                IngressEntity ingress;
+
+                if (existingIngressOpt.isPresent()) {
+                    ingress = existingIngressOpt.get();
+                } else {
+                    ingress = new IngressEntity();
+                    ingress.setDeviceId(actionsConfigDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getConfig();
+                mapFromDb = dbMapping(mapRequest, mapFromDb);
+                System.out.println("after mapping the values " + mapFromDb);
+                System.out.println("map resquest " + mapRequest);
+                ingress.setConfig(mapFromDb);
+                ingressRepository.save(ingress);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -511,14 +531,42 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         System.out.println("=======params==========" + sflowParams);
         ResponseEntity<String> response = null;
+        String prefix = null;
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getIngressConfig(deviceBaseDTO);
+            System.out.println("map request value : " + mapPatchRequest);
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+            System.out.println("map request : " + mapRequest);
+            Map<String, Object> rootMap = new HashMap<>();
+
+            for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                // Remove the leading slash and split the key by "/"
+                String[] keys = entry.getKey().replaceFirst("/", "").split("/");
+
+                Map<String, Object> currentMap = rootMap;
+
+                // Iterate through keys, creating nested maps as needed
+                for (int i = 0; i < keys.length - 1; i++) {
+                    String key = keys[i];
+
+                    // Navigate or create a nested map
+                    if (!currentMap.containsKey(key) || !(currentMap.get(key) instanceof Map)) {
+                        currentMap.put(key, new HashMap<String, Object>());
+                    }
+
+                    currentMap = (Map<String, Object>) currentMap.get(key);
+                }
+
+                // Set the value at the final key in the nested structure
+                currentMap.put(keys[keys.length - 1], entry.getValue());
+            }
+            System.out.println("converted map " + rootMap);
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
 
             for (String key : sflowParams.keySet()) {
                 if (key.contains("/")) {
                     // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
-                    String prefix = key.split("/")[0]; // This gets the part before the first slash
+                    prefix = key.split("/")[0]; // This gets the part before the first slash
                     url += "/" + prefix; // Append the prefix to the URL
                     break; // Exit after finding the first match
                 }
@@ -534,6 +582,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    IngressEntity ingress;
+
+                    if (existingIngressOpt.isPresent()) {
+                        ingress = existingIngressOpt.get();
+                    } else {
+                        ingress = new IngressEntity();
+                        ingress.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getConfig();
+                    System.out.println("map from db : " + mapFromDb);
+
+                    mapFromDb = dbPatchMapping(prefix,rootMap,mapFromDb);
+                    System.out.println("after mapping the values " + mapFromDb);
+                    ingress.setConfig(mapFromDb);
+                    ingressRepository.save(ingress);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity.status(response.getStatusCode()).body("Update failed");
@@ -562,14 +626,42 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         System.out.println("=======params==========" + sflowParams);
         ResponseEntity<String> response = null;
+        String prefix = null;
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getIngressStat(deviceBaseDTO);
-            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
+            System.out.println("map request value : " + mapPatchRequest);
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+            System.out.println("map request : " + mapRequest);
+            Map<String, Object> rootMap = new HashMap<>();
+
+            for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                // Remove the leading slash and split the key by "/"
+                String[] keys = entry.getKey().replaceFirst("/", "").split("/");
+
+                Map<String, Object> currentMap = rootMap;
+
+                // Iterate through keys, creating nested maps as needed
+                for (int i = 0; i < keys.length - 1; i++) {
+                    String key = keys[i];
+
+                    // Navigate or create a nested map
+                    if (!currentMap.containsKey(key) || !(currentMap.get(key) instanceof Map)) {
+                        currentMap.put(key, new HashMap<String, Object>());
+                    }
+
+                    currentMap = (Map<String, Object>) currentMap.get(key);
+                }
+
+                // Set the value at the final key in the nested structure
+                currentMap.put(keys[keys.length - 1], entry.getValue());
+            }
+            System.out.println("converted map " + rootMap);
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/ingress_group/stat";
 
             for (String key : sflowParams.keySet()) {
                 if (key.contains("/")) {
                     // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
-                    String prefix = key.split("/")[0]; // This gets the part before the first slash
+                    prefix = key.split("/")[0]; // This gets the part before the first slash
                     url += "/" + prefix; // Append the prefix to the URL
                     break; // Exit after finding the first match
                 }
@@ -585,6 +677,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    IngressEntity ingress;
+
+                    if (existingIngressOpt.isPresent()) {
+                        ingress = existingIngressOpt.get();
+                    } else {
+                        ingress = new IngressEntity();
+                        ingress.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getStat();
+                    System.out.println("map from db : " + mapFromDb);
+
+                    mapFromDb = dbPatchMapping(prefix,rootMap,mapFromDb);
+                    System.out.println("after mapping the values " + mapFromDb);
+                    ingress.setStat(mapFromDb);
+                    ingressRepository.save(ingress);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity.status(response.getStatusCode()).body("Update failed");
@@ -1423,7 +1531,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ObjectMapper objectMapper = new ObjectMapper();
         Map<String, Object> convertedMapRequest = new HashMap<>();
 
-        System.out.println("coming");
         // Loop through the convertedMapRequest
         for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
             String key = entry.getKey();
@@ -1438,9 +1545,24 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     String field = updatedEntry.getKey();
                     Object newValue = updatedEntry.getValue();
 
-                    // Update only if the new value is not null
-                    if (newValue != null) {
-                        dbInstance.put(field, newValue);
+                    if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
+                        Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
+                        Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
+
+                        // Recursively update the nested map
+                        for (Map.Entry<String, Object> nestedEntry : nestedUpdateMap.entrySet()) {
+                            String nestedField = nestedEntry.getKey();
+                            Object nestedValue = nestedEntry.getValue();
+
+                            if (nestedValue != null) {
+                                nestedDbMap.put(nestedField, nestedValue);
+                            }
+                        }
+                    } else {
+                        // Update non-map fields or overwrite if not null
+                        if (newValue != null) {
+                            dbInstance.put(field, newValue);
+                        }
                     }
                 }
 
@@ -1450,6 +1572,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 dbMap.put(key, updatedValues);
             }
         }
+        System.out.println("after mapping map from db : " + dbMap);
         return dbMap;
     }
 
@@ -2646,25 +2769,40 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
-    private Map<String, Object> dbPatchMapping (String key, Map<String, Object> updatedValue, Map<String, Object> dbMap) {
+    private Map<String, Object> dbPatchMapping (String key, Map<String, Object> updatedValues, Map<String, Object> dbMap) {
         if (dbMap.containsKey(key)) {
             Map<String, Object> dbInstance = (Map<String, Object>) dbMap.get(key);
 
             // Update each field in the dbInstance with values from the updatedValues
-            for (Map.Entry<String, Object> updatedEntry : updatedValue.entrySet()) {
+            for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
                 String field = updatedEntry.getKey();
                 Object newValue = updatedEntry.getValue();
 
-                // Update only if the new value is not null
-                if (newValue != null) {
-                    dbInstance.put(field, newValue);
+                if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
+                    Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
+                    Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
+
+                    // Recursively update the nested map
+                    for (Map.Entry<String, Object> nestedEntry : nestedUpdateMap.entrySet()) {
+                        String nestedField = nestedEntry.getKey();
+                        Object nestedValue = nestedEntry.getValue();
+
+                        if (nestedValue != null) {
+                            nestedDbMap.put(nestedField, nestedValue);
+                        }
+                    }
+                } else {
+                    // Update non-map fields or overwrite if not null
+                    if (newValue != null) {
+                        dbInstance.put(field, newValue);
+                    }
                 }
             }
 
             // Put the updated instance back into mapFromDb (optional, as mapFromDb is reference)
             dbMap.put(key, dbInstance);
         } else {
-            dbMap.put(key, updatedValue);
+            dbMap.put(key, updatedValues);
         }
         return dbMap;
     }
