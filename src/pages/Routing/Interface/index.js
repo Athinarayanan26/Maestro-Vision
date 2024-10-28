@@ -1,3 +1,5 @@
+
+
 import React, { useEffect, useState } from "react";
 import {
   Card,
@@ -331,15 +333,15 @@ const Interface = (props) => {
               )}
               <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
               <img
-                 src={
-                   interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
-                     ? PortUP
-                     : interfaces?.adminStatus === false && interfaces?.operationStatus === "down"
-                     ? PortRED
-                     : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
-                     ? PortRED
-                     : PortDOWN
-                 }
+                src={
+                  interfaces?.adminStatus === false
+                    ? PortDOWN
+                    : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
+                    ? PortRED
+                    : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
+                    ? PortUP
+                    : PortDOWN  // default fallback
+                }
                  width={35}
                  height={35}
                  alt={`Port ${interfaces?.operationStatus}`}
@@ -407,15 +409,15 @@ const Interface = (props) => {
                 </div>
                 <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
                   <img
-                     src={
-                      interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
-                        ? PortUP
-                        : interfaces?.adminStatus === false && interfaces?.operationStatus === "down"
-                        ? PortRED
-                        : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
-                        ? PortRED
-                        : PortDOWN
-                    }                    
+                   src={
+                    interfaces?.adminStatus === false
+                      ? PortDOWN
+                      : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
+                      ? PortRED
+                      : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
+                      ? PortUP
+                      : PortDOWN  // default fallback
+                  }                 
                     width={35}
                     height={35}
                     alt={`Port ${interfaces?.operationStatus}`}
