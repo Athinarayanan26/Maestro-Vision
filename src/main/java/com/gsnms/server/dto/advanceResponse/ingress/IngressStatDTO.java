@@ -250,6 +250,5 @@ public class IngressStatDTO {
         ingressParams.put(key, value);
         System.out.println("=ingressParams====" + ingressParams);
     }
-
 }
 
