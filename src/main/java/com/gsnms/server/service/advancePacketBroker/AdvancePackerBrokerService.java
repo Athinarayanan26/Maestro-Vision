@@ -29,6 +29,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -183,4 +184,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> updateSflowStat(SflowStatDTO deviceBaseDTO);
 
     ResponseEntity<Object> updateflowRegexStat(FlowRegexStatDTO deviceBaseDTO);
+
+    ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO);
 }

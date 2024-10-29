@@ -66,8 +66,6 @@ public class SflowConfigDTO {
     @JsonProperty(value = "Destination MAC")
     private String dmac;
 
-    @JsonProperty(value = "Sflow Counters Enable")
-    private Object sflow_counters_enable;
 
     public SflowConfigDTO(Map<String, Object> sflowMap) { // constructor to initialize from a Map
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();

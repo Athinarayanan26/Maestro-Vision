@@ -308,7 +308,9 @@ public class MapRequestUtils {
     public Map<String, Object> getDnsConfig(DnsConfigAgeDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
 //        mapRequest.put("domain_name", configDTO.getDomain_name());
-        mapRequest.put("aging_time", configDTO.getAging_time());
+        if (configDTO.getAging_time() != null ) {
+            mapRequest.put("aging_time", configDTO.getAging_time());
+        }
         return mapRequest;
     }
 
@@ -325,10 +327,7 @@ public class MapRequestUtils {
         mapRequest.put("passthrough_intf", configDTO.getPassthrough_intf());
         mapRequest.put("server_on", configDTO.getServer_on());
         mapRequest.put("listen_port", configDTO.getListen_port());
-
-        Map<String, Object> resultMap = new HashMap<>();
-        resultMap.put(configDTO.getInterfaceId(), mapRequest);
-        return resultMap;
+        return mapRequest;
     }
 
 //    public Map<String, Object> getFlowRegexConfig(FlowRegexConfigDTO configDTO) {

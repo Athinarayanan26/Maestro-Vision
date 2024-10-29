@@ -25,6 +25,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -83,6 +84,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/mode") //Checked
     public ResponseEntity<Object> getSystemMode(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemMode(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/setsysmode") //POST SYSTEM SYSMODE
+    public ResponseEntity<Object> addSystemSysmode(@RequestBody SystemModeDTO configDTO) {
+        return advanceService.addSystemSysmode(configDTO);
     }
 
     @PostMapping("/system/slot") //Checked
@@ -228,6 +234,9 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getTcpReassStat(baseDTO.getDeviceId());
     }
 
+
+    /* tcp encap*/
+
     @PostMapping("/tcpencap/configserver") //Checked            //Module TCP encap
     public ResponseEntity<Object> getTcpEncapConfigServers(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapConfigServers(baseDTO.getDeviceId());
@@ -248,10 +257,16 @@ public class AdvancePacketBrokerController {
         return advanceService.setTcpEncapConfigIntf(configDTO);
     }
 
+    @PostMapping("/tcpencap/setconfigserver") //tcp encap
+    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerDTO configDTO) {
+        return advanceService.setTcpEncapConfigServers(configDTO);
+    }
+
     @PostMapping("/tcpencap/statserver") //Checked          //Module TCP encap
     public ResponseEntity<Object> getTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapStatServer(baseDTO.getDeviceId());
     }
+
     @DeleteMapping("/tcpencap/statserver") //TcpEncap Module Delete
     public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteTcpEncapStatServer(baseDTO);
@@ -271,6 +286,8 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getTcpEncapCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapCommon(baseDTO.getDeviceId());
     }
+
+    /* flow */
 
     @PostMapping("/flow/config") //Checked
     public ResponseEntity<Object> getFlowConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -445,6 +462,9 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId());
     }
 
+
+
+
     @DeleteMapping("/acl/config") //TcpEncap Module Delete
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteAclConfig(baseDTO);
@@ -542,12 +562,6 @@ public class AdvancePacketBrokerController {
     @PostMapping("/gre/setconfig") //Checked
     public ResponseEntity<Object> setGreConfig(@RequestBody GreConfigDTO configDTO) {
         return advanceService.setGreConfig(configDTO);
-    }
-
-
-    @PostMapping("/tcpencap/setconfigserver") //tcp encap
-    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerDTO configDTO) {
-        return advanceService.setTcpEncapConfigServers(configDTO);
     }
 
 

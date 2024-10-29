@@ -255,6 +255,41 @@ public class MapPatchUtils {
     }
 
 
+    private List<Map<String, Object>> createPatchOperation(Map<String, Object> dtoFields) {
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        // Iterate through the dtoFields to process each entry
+        for (Map.Entry<String, Object> entry : dtoFields.entrySet()) {
+            String key = entry.getKey(); // e.g., "Sflow Sampled Ethernet Enable"
+            Object value = entry.getValue();
+
+            // Split the key using "/" as a delimiter, if necessary
+            String[] splitKeys = key.split("/");
+
+            // Only consider the second part (or the main key if no split)
+            String secondPart = splitKeys.length > 1 ? splitKeys[1] : key;
+
+            // Create an operation map with the extracted second part
+            Map<String, Object> operation = new HashMap<>();
+            operation.put("op", "replace");
+
+
+
+            // The "path" is constructed with "/" followed by the second part
+            operation.put("path", "/" + secondPart);
+
+
+            // Set the original value
+            operation.put("value", value);
+
+            // Add the operation to the patchOperations list
+            patchOperations.add(operation);
+        }
+
+        return patchOperations;
+    }
+
+
     public List<Map<String, Object>> getSflowConfig(SflowConfigDTO deviceBaseDTO) {
         // Convert DTO to Map
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
@@ -485,14 +520,15 @@ public class MapPatchUtils {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
       //  return createPatchOperationsAction(dtoFields);
         return generateCommonPatchOperations(dtoFields);
+     //   return createPatchOperations(dtoFields);
     }
 
 
     public List<Map<String, Object>> getActionConfig(ActionsConfigDTO deviceBaseDTO) {
         // Convert DTO to Map
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
-        return createPatchOperationsAction(dtoFields);
-        //    return generatePatchOperations(deviceBaseDTO.toMap());
+       // return createPatchOperationsAction(dtoFields);
+            return generatePatchOperations(deviceBaseDTO.toMap());
     }
 
 

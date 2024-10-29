@@ -8,7 +8,7 @@ import java.util.Map;
 
 public class IngressTcpEncapConfigDTO {
     @JsonProperty(value = "Listen Port")
-    private String listen_port;
+    private Integer listen_port;
     @JsonProperty(value = "Passthrough Intf")
     private String passthrough_intf;
     @JsonProperty(value = "Passthrough Server Id")
@@ -21,7 +21,7 @@ public class IngressTcpEncapConfigDTO {
 
   //  @JsonCreator
     public IngressTcpEncapConfigDTO(Map<String, Object> dynamicValue) {
-        this.listen_port = String.valueOf(getStringFromMap(dynamicValue, "listen_port"));
+        this.listen_port = Integer.valueOf(String.valueOf(getStringFromMap(dynamicValue, "listen_port")));
         this.passthrough_intf = getStringFromMap(dynamicValue, "passthrough_intf");
         this.passthrough_server_id = getStringFromMap(dynamicValue, "passthrough_server_id");
         this.server_on = getStringFromMap(dynamicValue, "server_on");
@@ -67,7 +67,7 @@ public class IngressTcpEncapConfigDTO {
             // Update the DTO's properties based on the keys
             switch (key) {
                 case "Listen Port":
-                    this.listen_port = String.valueOf(Integer.valueOf(String.valueOf(value)));
+                    this.listen_port = Integer.valueOf(String.valueOf(Integer.valueOf(String.valueOf(value))));
                     break;
                 case "Passthrough Intf":
                     this.passthrough_intf = String.valueOf(value);
