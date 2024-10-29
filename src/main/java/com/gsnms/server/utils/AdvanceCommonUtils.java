@@ -150,7 +150,7 @@ public class AdvanceCommonUtils {
          //  requestEntity =  example.login("admin", "passok");
             if (advanceDeviceDTO.getStartIp() != null && advanceDeviceDTO.getEndIp() != null) {
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + advanceDeviceDTO.getStartIp() + " - " + advanceDeviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + advanceDeviceDTO.getStartIp() + " - " + advanceDeviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200"," ");
             }
 
             List<String> inputDeviceIps = getIpAddressList(advanceDeviceDTO.getIpAddress(), advanceDeviceDTO.getStartIp(), advanceDeviceDTO.getEndIp());

@@ -111,7 +111,7 @@ public class UserServiceImpl implements UserService {
 
             // capture Alarm
 
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200", String.valueOf(usersEntities));
         } else {
             return ResponseEntity.ok(new BaseResponseDTO("User not found", 400));
         }
@@ -166,7 +166,7 @@ public class UserServiceImpl implements UserService {
             userRepository.save(usersEntity);
 
             // Capturing alarms
-            commonService.captureAlarm(createUserRequestDTO.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200");
+            commonService.captureAlarm(createUserRequestDTO.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200", " ");
 
             return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
         } catch (Exception e) {
@@ -195,7 +195,7 @@ public class UserServiceImpl implements UserService {
             userRepository.delete(usersEntityOptional.get());
 
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200", " ");
 
             return ResponseEntity.ok(new MessageResponse("User Deleted successfully!"));
         } catch (Exception e) {
