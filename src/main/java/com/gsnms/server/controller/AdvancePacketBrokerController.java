@@ -445,6 +445,9 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId());
     }
 
+
+
+
     @DeleteMapping("/acl/config") //TcpEncap Module Delete
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteAclConfig(baseDTO);

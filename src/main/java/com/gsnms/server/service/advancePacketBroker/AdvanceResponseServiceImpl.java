@@ -1054,7 +1054,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 //        }
 //    }
 
-    @Override
+   /* @Override
     public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
         try {
             AclEntity entity = aclRepository.findByDeviceId(deviceId).orElse(null);
@@ -1065,13 +1065,13 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
 
-            if (mapDataObj == null || !mapDataObj.containsKey("group_1")) {
+            if (mapDataObj == null || !mapDataObj.containsKey("group_8")) {
                 return ResponseEntity.status(404).body("Group 'group_3' not found in config for device ID: " + deviceId);
             }
 
             Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get("group_3");
 
-            if (groupIdData == null || !groupIdData.containsKey("3")) {
+            if (groupIdData == null || !groupIdData.containsKey("8")) {
                 return ResponseEntity.status(404).body("Group ID '3' not found in 'group_3' for device ID: " + deviceId);
             }
 
@@ -1082,6 +1082,44 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LOGGER.error("Error converting ACL get by group ID to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
+    }*/
+
+
+    @Override
+    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
+        try {
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).orElse(null);
+
+            if (entity == null || entity.getConfig() == null) {
+                return ResponseEntity.status(404).body("Config not found for device ID: " + deviceId);
+            }
+
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            LOGGER.info("Retrieved config for device ID {}: {}", deviceId, mapDataObj);
+
+            // Check for the group key dynamically based on available groups in config
+            String targetGroupKey = "group_8"; // Set to the group key you want to retrieve
+            if (!mapDataObj.containsKey(targetGroupKey)) {
+                return ResponseEntity.status(404).body("Group '" + targetGroupKey + "' not found in config for device ID: " + deviceId);
+            }
+
+            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get(targetGroupKey);
+
+            // Check for the specific rule ID within the selected group
+            String targetRuleId = "8"; // Set to the rule ID you want to retrieve
+            if (groupIdData == null || !groupIdData.containsKey(targetRuleId)) {
+                return ResponseEntity.status(404).body("Rule ID '" + targetRuleId + "' not found in '" + targetGroupKey + "' for device ID: " + deviceId);
+            }
+
+            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData.get(targetRuleId);
+            return ResponseEntity.ok(groupIdByRule);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting ACL get by group ID to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
     }
+
+
 
 }
