@@ -13,7 +13,7 @@ public class IngressIpReassConfigDTO {
     @JsonProperty(value = "Ip Reass Layers")
     private String ip_reass_layers;
 
-   // public IngressIpReassConfigDTO() {}
+   public IngressIpReassConfigDTO() {}
 
     public IngressIpReassConfigDTO(Map<String, Object> jsonObject) {
         this.ip_reass_cosourcing_drop = getStringFromMap(jsonObject, "ip_reass_cosourcing_drop");

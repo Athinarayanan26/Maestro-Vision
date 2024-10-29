@@ -18,7 +18,7 @@ public class IngressTcpReassConfigDTO {
     @JsonProperty(value = "Outer Enable")
     private String outer_enable;
 
-  //  public IngressTcpReassConfigDTO() {}
+    //public IngressTcpReassConfigDTO() {}
     public IngressTcpReassConfigDTO(Map<String, Object> dynamicValue) {
         this.inner_enable = getStringFromMap(dynamicValue, "inner_enable");
         this.outer_enable = getStringFromMap(dynamicValue, "outer_enable");

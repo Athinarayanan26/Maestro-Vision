@@ -15,11 +15,6 @@ import java.util.Map;
 @NoArgsConstructor
 
 public class IngressConfigListDTO {
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private String deviceId;
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private Boolean isUpdate;
-
 
     @JsonProperty(value = "Alias")
     private String alias;
@@ -772,12 +767,6 @@ public class IngressConfigListDTO {
 
         return map;
     }
-
-
-
-
-
-
 }
 
 

@@ -522,7 +522,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getHttpConfig(String deviceId) {
         try {
-            HttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
+            AdvanceHttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
             HttpConfigDTO systemDTO = new HttpConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
@@ -535,7 +535,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getHttpStat(String deviceId) {
         try {
-            HttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
+            AdvanceHttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
             HttpStatDTO systemDTO = new HttpStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
