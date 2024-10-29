@@ -61,10 +61,8 @@ import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
+import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
@@ -286,7 +284,7 @@ public class MapPatchUtils {
 
     }
 
-    public List<Map<String, Object>> getFlowStat(FlowConfigDTO deviceBaseDTO) {
+    public List<Map<String, Object>> getFlowConfig(FlowConfigDTO deviceBaseDTO) {
 
         System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
         Map<String, Object> mapRequest = new HashMap<>();
@@ -396,7 +394,7 @@ public class MapPatchUtils {
     }
 
 
-    public List<Map<String, Object>> generateCommonPatchOperations(Map<String, Object> requestData) {
+ /*   public List<Map<String, Object>> generateCommonPatchOperations(Map<String, Object> requestData) {
         System.out.println("requestData: " + requestData);
         List<Map<String, Object>> patchOperations = new ArrayList<>();
 
@@ -414,7 +412,16 @@ public class MapPatchUtils {
                         "path", entry.getKey(),
                         "value", new ArrayList<>()  // Add an empty list directly
                 );
-            } else {
+
+            }
+            else if(value==null){
+                operation = Map.of(
+                        "op", "replace",
+                        "path", entry.getKey(),
+                        "value", value  // Preserve original type (Integer, String, etc.)
+                );
+            }
+            else {
                 operation = Map.of(
                         "op", "replace",
                         "path", entry.getKey(),
@@ -424,6 +431,37 @@ public class MapPatchUtils {
             patchOperations.add(operation);
         }
 
+        return patchOperations;
+    }*/
+
+    public List<Map<String, Object>> generateCommonPatchOperations(Map<String, Object> requestData) {
+        System.out.println("requestData: " + requestData);
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        // Remove deviceId and isUpdate from the map as they are not part of the PATCH request
+        requestData.remove("deviceId");
+        requestData.remove("isUpdate");
+
+        for (Map.Entry<String, Object> entry : requestData.entrySet()) {
+            String path = entry.getKey();
+            Object value = entry.getValue();
+
+            // Create the operation map, including "value": null if value is null
+            Map<String, Object> operation = new HashMap<>();
+            operation.put("op", "replace");
+            operation.put("path", path);
+
+            // Explicitly set "value": null for null values
+            if (value == null) {
+                operation.put("value", null);
+            } else {
+                operation.put("value", value);
+            }
+
+            patchOperations.add(operation);
+        }
+
+        System.out.println("Generated Patch Payload: " + patchOperations);
         return patchOperations;
     }
 
@@ -463,6 +501,36 @@ public class MapPatchUtils {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
         //  return createPatchOperationsAction(dtoFields);
         return generateCommonPatchOperations(dtoFields);
+    }
+
+    public List<Map<String, Object>> getNetflowStat(NetflowStatDTO deviceBaseDTO) {
+        return generatePatchOperations(deviceBaseDTO.toMap());
+    }
+
+    public List<Map<String, Object>> getSflowStat(SflowStatDTO deviceBaseDTO) {
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        return createPatchOperations(dtoFields);
+    }
+
+    public List<Map<String, Object>> getFlowRegexStat(FlowRegexStatDTO deviceBaseDTO) {
+
+        System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
+        Map<String, Object> mapRequest = new HashMap<>();
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        Map<String, Object> dtoFields = deviceBaseDTO.toMap();
+
+        for (Map.Entry<String, Object> entry : dtoFields.entrySet()) {
+            Map<String, Object> operation = new HashMap<>();
+            operation.put("op", "replace");
+            operation.put("path", "/" + entry.getKey());
+            operation.put("value", 0);
+            patchOperations.add(operation);
+        }
+
+//        mapRequest.put(patchOperations);
+
+        return patchOperations;
     }
 }
 

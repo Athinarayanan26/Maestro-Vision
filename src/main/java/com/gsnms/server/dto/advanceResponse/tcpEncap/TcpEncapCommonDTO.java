@@ -24,5 +24,4 @@ public class TcpEncapCommonDTO {
         this.server_cnt = mapServerObj.getOrDefault("server_cnt", "4");
         this.server_grp_cnt = mapServerObj.getOrDefault("server_grp_cnt", "4");
     }
-
     }

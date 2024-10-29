@@ -1040,19 +1040,48 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     }
 
 
+//    @Override
+//    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
+//        try {
+//            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+//            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+//            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get("group_3");
+//            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData.get("3");
+//            return ResponseEntity.ok(groupIdByRule);
+//        } catch (Exception e) {
+//            LOGGER.error("Error converting acl get by group ID to JSON", e);
+//            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+//        }
+//    }
+
     @Override
     public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
         try {
-            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).orElse(null);
+
+            if (entity == null || entity.getConfig() == null) {
+                return ResponseEntity.status(404).body("Config not found for device ID: " + deviceId);
+            }
+
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+
+            if (mapDataObj == null || !mapDataObj.containsKey("group_1")) {
+                return ResponseEntity.status(404).body("Group 'group_3' not found in config for device ID: " + deviceId);
+            }
+
             Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get("group_3");
+
+            if (groupIdData == null || !groupIdData.containsKey("3")) {
+                return ResponseEntity.status(404).body("Group ID '3' not found in 'group_3' for device ID: " + deviceId);
+            }
+
             Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData.get("3");
-//            AclConfigDTO systemDTO = new AclConfigDTO(mapDataObj);  NEED to process this if you want to use this
-//            return ResponseEntity.ok(groupIdData);
             return ResponseEntity.ok(groupIdByRule);
+
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting ACL get by group ID to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
+
 }

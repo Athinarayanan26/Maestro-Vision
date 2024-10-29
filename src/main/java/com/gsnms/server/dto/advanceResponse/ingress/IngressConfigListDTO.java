@@ -235,12 +235,14 @@ public class IngressConfigListDTO {
                 }
             }
 
+            System.out.println("parts.len"+parts.length);
             if (parts.length >= 2) {
                 String configType = parts[0];
                 String remainingKey = parts[1];
                 Map<String, Object> remainingAttributes = new HashMap<>();
                 remainingAttributes.put(remainingKey, value);
 
+                System.out.println("configType"+configType);
                 Map<String, Object> nestedMap = new HashMap<>();
                 switch (configType) {
                     case "Ingress Config":
@@ -252,6 +254,7 @@ public class IngressConfigListDTO {
                         nestedMap = ip_reass_config.toMap(remainingAttributes);
                         break;
                     case "Tcp Encap Config":
+                        System.out.println("Tcp Encap Configgggggg");
                         this.tcp_encap_config = new IngressTcpEncapConfigDTO(new HashMap<>());
                         nestedMap = tcp_encap_config.toMap(remainingAttributes);
                         break;
@@ -498,6 +501,7 @@ public class IngressConfigListDTO {
 
             // Split the key by '/'
             String[] parts = key.split("/");
+            System.out.println("partts valuee"+parts.length);
 
             if (parts.length == 1) {
                 // Handle top-level attributes
@@ -571,6 +575,7 @@ public class IngressConfigListDTO {
                 }
             } else if (parts.length >= 2) {
                 String configType = parts[0];
+                System.out.println("configTyoe"+configType);
                 String remainingKey = parts[1];
                 Map<String, Object> nestedAttributes = new HashMap<>();
                 nestedAttributes.put(remainingKey, value);
@@ -594,11 +599,15 @@ public class IngressConfigListDTO {
                         break;
 
                     case "Tcp Encap Config":
+                        System.out.println("tcp envap");
                         if (this.tcp_encap_config == null) {
                             this.tcp_encap_config = new IngressTcpEncapConfigDTO(new HashMap<>());
                         }
+
                         extractedKey = this.tcp_encap_config.toMap(nestedAttributes).keySet().iterator().next();
+                        System.out.println("extravter"+extractedKey);
                         finalResult.put("/tcp_encap_config/" + extractedKey, value);
+                        System.out.println("finalResult"+finalResult);
                         break;
 
                     case "Tcp Reass Config":

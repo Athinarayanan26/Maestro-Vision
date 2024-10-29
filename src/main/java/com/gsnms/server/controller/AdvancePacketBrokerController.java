@@ -15,10 +15,8 @@ import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
+import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
@@ -30,10 +28,7 @@ import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
@@ -142,6 +137,16 @@ public class AdvancePacketBrokerController {
         return advanceService.updateNflowConfig(deviceBaseDTO);
     }
 
+    @PostMapping("/netflow/updatestat") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateNflowConfig(@RequestBody NetflowStatDTO deviceBaseDTO) {
+        return advanceService.updateNflowStat(deviceBaseDTO);
+    }
+
+    @PostMapping("/netflow/clearallstat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllnetflowStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllnetflowStat(configListDTO);
+    }
+
     @PostMapping("/ipreass/clearstat") //Checked
     public ResponseEntity<Object> updateIpReassStat(@RequestBody IpReassStatDTO deviceBaseDTO) {
         return advanceService.updateIpReassStat(deviceBaseDTO);
@@ -171,6 +176,13 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> updateflowRegexConfig(@RequestBody FlowRegexConfigDTO deviceBaseDTO) {
         System.out.println("Converting DTO to Map:");
         return advanceService.updateflowRegexConfig(deviceBaseDTO);
+    }
+
+
+    @PostMapping("/flowregex/updatestat") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateflowRegexStat(@RequestBody FlowRegexStatDTO deviceBaseDTO) {
+        System.out.println("Converting DTO to Map:");
+        return advanceService.updateflowRegexStat(deviceBaseDTO);
     }
 
     @PostMapping("/flow/updateconfig") //Checked
@@ -230,8 +242,9 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getTcpEncapConfigIntf(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapConfigIntf(baseDTO.getDeviceId());
     }
-    @PostMapping("/tcpencap/setconfigintf") //inprogress        //Module TCP encap PUT
-    public ResponseEntity<Object> setTcpEncapConfigIntf(@RequestBody TcpEncapConfigIntfListDTO configDTO) {
+
+    @PostMapping("/tcpencap/setconfigintf")       //Module TCP encap PUT
+    public ResponseEntity<Object> setTcpEncapConfigIntf(@RequestBody TcpEncapConfigIntfDTO configDTO) {
         return advanceService.setTcpEncapConfigIntf(configDTO);
     }
 
@@ -315,7 +328,7 @@ public class AdvancePacketBrokerController {
     }
 
     @PostMapping("/flowregex/config") //Checked
-    public ResponseEntity<Object> getFlowRegexConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        public ResponseEntity<Object> getFlowRegexConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getFlowRegexConfig(baseDTO.getDeviceId());
     }
 
@@ -463,6 +476,7 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
     }
 
+
       @PostMapping("/ingress_group/updateconfig") //Checked
     public ResponseEntity<Object> updateHttpConfig(@RequestBody IngressConfigDTO deviceBaseDTO) {
         return advanceService.updateIngressConfig(deviceBaseDTO);
@@ -531,19 +545,10 @@ public class AdvancePacketBrokerController {
     }
 
 
-
-
-//    @PostMapping("/tcpreass/setconfig")
-//    public ResponseEntity<Object> setTcpReassConfig(@RequestBody TcpReassConfigDTO configDTO) {
-//        return advanceService.setTcpReassConfig(configDTO);
-//    }
-
-    @PostMapping("/tcpencap/setconfigserver") //inprogress
-    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerListDTO configDTO) {
+    @PostMapping("/tcpencap/setconfigserver") //tcp encap
+    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerDTO configDTO) {
         return advanceService.setTcpEncapConfigServers(configDTO);
     }
-
-
 
 
     //UN CHECKED GET CODES.............................................
@@ -705,27 +710,6 @@ public class AdvancePacketBrokerController {
         return advanceService.setInterfaceIngressConfig(interfaceDTO);
     }
 
-    @PostMapping("/tcpreass/setconfig")
-    public ResponseEntity<Object> setTcpReassConfig(@RequestBody TcpReassConfigDTO configDTO) {
-        return advanceService.setTcpReassConfig(configDTO);
-    }
-
-
-    @PostMapping("/tcpreass/setstat")
-    public ResponseEntity<Object> setTcpReassStat(@RequestBody TcpReassStatDTO configDTO) {
-        return advanceService.setTcpReassStat(configDTO);
-    }
-
-//    @PostMapping("/tcpencap/setconfigserver")
-//    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerListDTO configDTO) {
-//        return advanceService.setTcpEncapConfigServers(configDTO);
-//    }
-
-//    @PostMapping("/tcpencap/setconfigintf")
-//    public ResponseEntity<Object> setTcpEncapConfigIntf(@RequestBody TcpEncapConfigIntfListDTO configDTO) {
-//        return advanceService.setTcpEncapConfigIntf(configDTO);
-//    }
-
     public ResponseEntity<Object> getSystemDebug(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemDebug(baseDTO.getDeviceId());
     }
@@ -799,6 +783,12 @@ public class AdvancePacketBrokerController {
     @PostMapping("/sflow/updateconfig") //Checked             //Module netflow patch
     public ResponseEntity<Object> updateSflowConfig(@RequestBody SflowConfigDTO deviceBaseDTO) {
         return advanceService.updateSflowConfig(deviceBaseDTO);
+    }
+
+
+    @PostMapping("/sflow/updatestat") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateSflowStat(@RequestBody SflowStatDTO deviceBaseDTO) {
+        return advanceService.updateSflowStat(deviceBaseDTO);
     }
 
     @PostMapping("/elag/updateconfig") //Checked             //Module netflow patch
