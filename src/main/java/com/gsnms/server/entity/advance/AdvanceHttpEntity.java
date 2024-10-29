@@ -11,7 +11,7 @@ import org.springframework.data.annotation.Id;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class HttpEntity {
+public class AdvanceHttpEntity {
     @Id
     private String id;
 

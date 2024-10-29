@@ -447,14 +447,15 @@ public class MapPatchUtils {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
       //  return createPatchOperationsAction(dtoFields);
         return generateCommonPatchOperations(dtoFields);
+     //   return createPatchOperations(dtoFields);
     }
 
 
     public List<Map<String, Object>> getActionConfig(ActionsConfigDTO deviceBaseDTO) {
         // Convert DTO to Map
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
-        return createPatchOperationsAction(dtoFields);
-        //    return generatePatchOperations(deviceBaseDTO.toMap());
+       // return createPatchOperationsAction(dtoFields);
+            return generatePatchOperations(deviceBaseDTO.toMap());
     }
 
 

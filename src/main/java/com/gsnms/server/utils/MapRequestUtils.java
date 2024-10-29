@@ -308,7 +308,9 @@ public class MapRequestUtils {
     public Map<String, Object> getDnsConfig(DnsConfigAgeDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
 //        mapRequest.put("domain_name", configDTO.getDomain_name());
-        mapRequest.put("aging_time", configDTO.getAging_time());
+        if (configDTO.getAging_time() != null ) {
+            mapRequest.put("aging_time", configDTO.getAging_time());
+        }
         return mapRequest;
     }
 
