@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.advanceResponse.acl.*;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -474,4 +475,12 @@ public class MapPostUtils {
         return lowerCaseMap;
     }
 
+    public Map<String, Object> getSystemSysmodeData(SystemModeDTO baseDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        Object systemMode = baseDTO.getSystem_mode();
+//        if (systemMode != null) {
+//            mapRequest.put("system_mode", systemMode);
+//        }
+        return mapRequest;
+    }
 }

@@ -33,6 +33,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.*;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
@@ -492,7 +493,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }*/
 
 
-    @Override
+  /*  @Override
     public ResponseEntity<Object> setIngressGroup(IngressConfigDTO actionsConfigDTO) {
         ResponseEntity<String> response;
         try {
@@ -529,7 +530,64 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.err.println("Unexpected Error: " + e.getMessage());
             throw e;
         }
+    }*/
+
+
+    @Override
+    public ResponseEntity<Object> setIngressGroup(IngressConfigDTO actionsConfigDTO) {
+        ResponseEntity<String> response;
+        try {
+            // Convert actionsConfigDTO to a map
+            Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
+            System.out.println("toPutMap return value: " + mapRequest);
+
+            // Construct the URL for the device API
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
+            response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
+            String status = response.getBody();
+
+            // Check response status to proceed with database update
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+                IngressEntity ingress;
+
+                // Retrieve existing entity or create a new one if not found
+                if (existingIngressOpt.isPresent()) {
+                    ingress = existingIngressOpt.get();
+                } else {
+                    ingress = new IngressEntity();
+                    ingress.setDeviceId(actionsConfigDTO.getDeviceId());
+                }
+
+                // Ensure mapFromDb is initialized, avoiding null
+                Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getConfig();
+                if (mapFromDb == null) {
+                    mapFromDb = new HashMap<>();
+                }
+
+                // Merge or update mapFromDb with mapRequest values
+                mapFromDb = dbMapping(mapRequest, mapFromDb);
+                System.out.println("after mapping the values: " + mapFromDb);
+                System.out.println("map request: " + mapRequest);
+
+                // Save the updated config to the database
+                ingress.setConfig(mapFromDb);
+                ingressRepository.save(ingress);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            }
+
+            // Return the response status message if no database update occurs
+            return ResponseEntity.ok(status);
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
     }
+
 
     @Override
     public ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO) {
@@ -1554,6 +1612,25 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+
+    @Override
+    public ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapPostUtils.getSystemSysmodeData(configDTO);
+            String url = "https://"+ configDTO.getDeviceId() + ":2020/rest/v1/system/sysmode";
+            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected Error: " + e.getMessage());
+        }
+    }
+
     private Map<String, Object> dbMapping ( Map<String, Object> updatedMap,Map<String, Object> dbMap ){
         System.out.println("map from db : " + dbMap);
         System.out.println("vslues to map : " + updatedMap);
@@ -2351,7 +2428,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 //    }
 
 
-  /*  @Override
+    @Override
     public ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO) {
 
         System.out.println("======SflowConfigDTO=======" + deviceBaseDTO);
@@ -2363,7 +2440,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowConfig(deviceBaseDTO);
-            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
+           // String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
+            String url=null;
 
             for (String key : sflowParams.keySet()) {
                 if (key.contains("/")) {
@@ -2372,6 +2450,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     break;
                 }
             }
+//            if prefix != null){
+//                String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
+//            }
             System.out.println("Constructed URL: " + url);
 
             ObjectMapper objectMapper = new ObjectMapper();
@@ -2417,9 +2498,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw new RuntimeException("Error processing JSON payload", e);
         }
     }
-*/
 
 
+
+
+/*
     @Override
     public ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO) {
 
@@ -2495,7 +2578,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (JsonProcessingException e) {
             throw new RuntimeException("Error processing JSON payload", e);
         }
-    }
+    }*/
 
 
 
@@ -3390,6 +3473,23 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<SystemEntity> existingGreOpt = systemRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                SystemEntity system;
+                if (existingGreOpt.isPresent()) {
+                    system = existingGreOpt.get();
+                } else {
+                    system = new SystemEntity();
+                    system.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) system.getSlot();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                system.setSlot(mapFromDb);
+                systemRepository.save(system);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());

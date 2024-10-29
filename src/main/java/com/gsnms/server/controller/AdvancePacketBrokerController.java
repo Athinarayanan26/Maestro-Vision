@@ -25,6 +25,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -83,6 +84,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/mode") //Checked
     public ResponseEntity<Object> getSystemMode(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemMode(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/setsysmode") //POST SYSTEM SYSMODE
+    public ResponseEntity<Object> addSystemSysmode(@RequestBody SystemModeDTO configDTO) {
+        return advanceService.addSystemSysmode(configDTO);
     }
 
     @PostMapping("/system/slot") //Checked
