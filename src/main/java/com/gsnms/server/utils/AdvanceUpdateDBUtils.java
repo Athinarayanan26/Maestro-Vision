@@ -102,11 +102,12 @@ public class AdvanceUpdateDBUtils {
             interfaceConfig.setDeviceId(null);
             interfaceConfig.setIsUpdate(null);
             interfaceConfig.setInterfaceId(null);
-        } else if (config instanceof TcpEncapConfigIntfListDTO) {
-            TcpEncapConfigIntfListDTO tcpConfig = (TcpEncapConfigIntfListDTO) config;
-            tcpConfig.setDeviceId(null);
-            tcpConfig.setIsUpdate(null);
-            tcpConfig.setInterfaceId(null);
         }
+//        else if (config instanceof TcpEncapConfigIntfListDTO) {
+//            TcpEncapConfigIntfListDTO tcpConfig = (TcpEncapConfigIntfListDTO) config;
+//            tcpConfig.setDeviceId(null);
+//            tcpConfig.setIsUpdate(null);
+//            tcpConfig.setInterfaceId(null);
+//        }
     }
 }
