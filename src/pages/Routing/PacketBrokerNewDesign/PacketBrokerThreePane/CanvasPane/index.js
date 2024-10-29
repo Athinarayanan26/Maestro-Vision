@@ -715,7 +715,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   }
 
   const handleEvent = (event) => {
-    //console.log(`Event: ${event.type}`)
+
     setEvents(event.type);
   };
 

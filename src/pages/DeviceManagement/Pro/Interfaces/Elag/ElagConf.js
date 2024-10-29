@@ -114,7 +114,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
         deviceId: deviceIpAddress,
         isUpdate: true,
       };
-console.log('elagInfo',elagInfo);
+
       const elagData = {
         "Interfaces": elagInfo[elagId]['Interfaces'],
         "Admin Status": elagInfo[elagId]['Admin Status'],

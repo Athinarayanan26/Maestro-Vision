@@ -176,10 +176,6 @@ const TopologyViewer = () => {
   }, [edgedata]);
 
 
-  // console.log(nodes)
-  // console.log(edges)
-
-
 
   const selfConnectingEdge = useCallback(
     ({ source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {} }) => {

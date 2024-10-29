@@ -18,7 +18,7 @@ const SystemSlot = () => {
             .then(response => {
                 setSlotData(response);
                 setEditedSlotId(response["Slot Id"]);
-                console.log('slotData', response);
+          
             })
             .catch(error => {
                 console.error("Error fetching slot data:", error);
@@ -33,7 +33,7 @@ const SystemSlot = () => {
             .then(response => {
                 setSlotData(prevData => ({ ...prevData, "Slot Id": editedSlotId }));
                 setIsEditing(false);
-                console.log('Updated slotData', response);
+             
             })
             .catch(error => {
                 console.error("Error updating slot data:", error);

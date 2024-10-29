@@ -14,7 +14,7 @@ const SystemMode = () => {
         })
             .then(response => {
                 setModeData(response);
-                console.log('modeData', response);
+               
             })
             .catch(error => {
                 console.error("Error fetching mode data:", error);

@@ -46,8 +46,7 @@ const Interface = (props) => {
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [searchValue, setSearchValue] = useState("");
 
- 
-  console.log(deviceIpAddress)
+
 
   // redux data
   const interfaceDataSet = useSelector(

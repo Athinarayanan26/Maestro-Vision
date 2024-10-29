@@ -38,7 +38,6 @@ const ACLGroupForm = ({ groupid }) => {
     };
 
 
-    console.log(pro_getacldata)
     // Sample data
     const data = [
         {

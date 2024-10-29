@@ -119,11 +119,11 @@ function ExistingFilter({ data, isConnectable }) {
   }, [nodeId, allNodes, allEdges, dispatch, deviceId]);
 
   useEffect(() => {
-    console.log(events)
+
     if(events === 'click'){
       setEvents('');
       if (incomerNode !== ExistingFromNode || outgoerNode !== ExistingToNode) {
-        console.log("coming inside ...3")
+    
         handleUpdateFilter();
       }
     }
