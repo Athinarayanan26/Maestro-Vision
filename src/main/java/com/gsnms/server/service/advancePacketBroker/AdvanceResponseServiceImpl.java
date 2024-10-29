@@ -800,8 +800,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
+
     @Override
     public ResponseEntity<Object> getTcpEncapStatServer(String deviceId) {
+        System.out.println("----enter=====");
         try {
             TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat_servers();
@@ -816,15 +818,33 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getTcpEncapStatIntf(String deviceId) {
         try {
-            TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId).get();
+            TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId)
+                    .orElseThrow(() -> new RuntimeException("Device ID not found"));
+
+            System.out.println("Entity for TCP: " + entity);
+
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat_intf();
-            TcpEncapStatIntfDTO systemDTO = new TcpEncapStatIntfDTO(mapDataObj);
+
+            if (mapDataObj == null) {
+                throw new NullPointerException("Stat_intf field is null for deviceId: " + deviceId);
+            }
+
+            // Log each key-value type in mapDataObj for debugging
+            mapDataObj.forEach((key, value) -> {
+                System.out.println("Key: " + key + ", Value Type: " + (value != null ? value.getClass().getName() : "null"));
+            });
+
+            TcpEncapStatServersDTO systemDTO = new TcpEncapStatServersDTO(mapDataObj);
+            System.out.println("DTO System: " + systemDTO);
+
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpEncapStatIntf data to JSON for deviceId: " + deviceId, e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
+
+
 
     @Override
     public ResponseEntity<Object> getTcpEncapCommon(String deviceId) {

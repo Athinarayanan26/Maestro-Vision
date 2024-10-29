@@ -2762,7 +2762,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 //        }
 //    }
 
-
     @Override
     public ResponseEntity<Object> updateElagConfig(ElagConfigDTO deviceBaseDTO) {
 

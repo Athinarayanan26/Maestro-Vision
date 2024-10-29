@@ -234,6 +234,9 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getTcpReassStat(baseDTO.getDeviceId());
     }
 
+
+    /* tcp encap*/
+
     @PostMapping("/tcpencap/configserver") //Checked            //Module TCP encap
     public ResponseEntity<Object> getTcpEncapConfigServers(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapConfigServers(baseDTO.getDeviceId());
@@ -254,10 +257,16 @@ public class AdvancePacketBrokerController {
         return advanceService.setTcpEncapConfigIntf(configDTO);
     }
 
+    @PostMapping("/tcpencap/setconfigserver") //tcp encap
+    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerDTO configDTO) {
+        return advanceService.setTcpEncapConfigServers(configDTO);
+    }
+
     @PostMapping("/tcpencap/statserver") //Checked          //Module TCP encap
     public ResponseEntity<Object> getTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapStatServer(baseDTO.getDeviceId());
     }
+
     @DeleteMapping("/tcpencap/statserver") //TcpEncap Module Delete
     public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteTcpEncapStatServer(baseDTO);
@@ -277,6 +286,8 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getTcpEncapCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapCommon(baseDTO.getDeviceId());
     }
+
+    /* flow */
 
     @PostMapping("/flow/config") //Checked
     public ResponseEntity<Object> getFlowConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -551,12 +562,6 @@ public class AdvancePacketBrokerController {
     @PostMapping("/gre/setconfig") //Checked
     public ResponseEntity<Object> setGreConfig(@RequestBody GreConfigDTO configDTO) {
         return advanceService.setGreConfig(configDTO);
-    }
-
-
-    @PostMapping("/tcpencap/setconfigserver") //tcp encap
-    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerDTO configDTO) {
-        return advanceService.setTcpEncapConfigServers(configDTO);
     }
 
 

@@ -33,6 +33,5 @@ public class TcpEncapStatIntfListDTO {
         this.pkt_received = mapIntfObj.getOrDefault("pkt_received", "");
         this.pkt_received_bytes = mapIntfObj.getOrDefault("pkt_received_bytes", "");
         this.server_stream_cnt = mapIntfObj.getOrDefault("server_stream_cnt", "");
-
     }
 }
