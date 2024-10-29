@@ -179,7 +179,7 @@ const SyslogyLogs_alarms_notification = (props) => {
   const endPage = Math.min(currentPage + pagesAroundCurrent, totalPages);
   return (
     <>
-      <Container fluid style={{ marginTop: "60px" }}>
+      <Container fluid className="mt-5">
         <Row>
           <Col lg={12} className="mt-4">
             <div className="d-flex justify-content-between align-items-center w-100">
@@ -219,43 +219,29 @@ const SyslogyLogs_alarms_notification = (props) => {
                 )}
               </div>
               <div className="d-flex gap-2">
-                <div className="d-flex">
-                  <button
-                    id="refresh-alarms"
-                    className="btn btn-sm btn-success open-item-btn"
-                    style={{
-                      width: "auto",
-                      minWidth: "100px",
-                      marginRight: "10px",
-                    }}
-                    onClick={fetchAlarmEventData}
-                  >
-                    <TfiReload
-                      style={{
-                        color: "white",
-                        width: 20,
-                        height: 20,
-                      }}
-                    />
-                  </button>
-                  <UncontrolledTooltip
-                    placement="bottom"
-                    target="refresh-alarms"
-                  >
-                    Refreash Alarms Data of All Devices
-                  </UncontrolledTooltip>
-                </div>
-                <>
+                  <div className="d-flex">
+                    <button
+                      id="refresh-alarms"
+                      className="btn btn-sm btn-success "
+                      
+                      onClick={fetchAlarmEventData}
+                    >
+                      <TfiReload
+                      />
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="refresh-alarms"
+                    >
+                      Refresh Alarms Data of This Devices 
+                    </UncontrolledTooltip>
+                  </div>
                   {isAdmin && (
                     <div className="d-flex">
                       <button
-                        id="delete-alarm"
+                        id="delete-alarms"
                         className="btn btn-sm btn-danger open-item-btn"
-                        style={{
-                          width: "auto",
-                          minWidth: "100px",
-                          marginRight: "10px",
-                        }}
+                        
                         onClick={() => {
                           DeleteAllDeviceAllAlarmEvents();
                         }}
@@ -270,14 +256,14 @@ const SyslogyLogs_alarms_notification = (props) => {
                       </button>
                       <UncontrolledTooltip
                         placement="bottom"
-                        target="delete-alarm"
+                        target="delete-alarms"
                       >
                         Delete Alarms Data of All Devices
                       </UncontrolledTooltip>
                     </div>
                   )}
-                </>
-              </div>
+                </div>
+             
             </div>
             <div className="d-flex align-items-lg-center flex-lg-row flex-column">
               <div className="d-flex justify-content-sm-end"></div>

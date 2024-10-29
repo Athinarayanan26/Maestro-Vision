@@ -147,7 +147,7 @@ const DeviceComponents = (props) => {
       <Container fluid>
       
         <Row>
-          <Col xxl={12}>
+          <Col xxl={12} className="mt-3">
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
             <Card>
               <CardBody>

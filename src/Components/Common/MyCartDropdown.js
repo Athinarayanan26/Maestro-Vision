@@ -94,6 +94,11 @@ const MyCartDropdown = () => {
               <Col>
                 <h6 className="m-0 fs-16 fw-semibold"> Latest Events</h6>
               </Col>
+              <div className="col-auto" style={{cursor:"pointer"}}  onClick={()=>setIsCartDropdown(!isCartDropdown)}>
+                <span className="badge  badge-soft-info fs-13" >
+                  <span className="cartitem-badge">close</span>
+                </span>
+              </div>
               <div className="col-auto">
                 <span className="badge badge-soft-warning fs-13">
                   <span className="cartitem-badge"> {AlarmsLogData?.length} </span> LOGS

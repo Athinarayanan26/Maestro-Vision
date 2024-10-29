@@ -1,5 +1,5 @@
 import React, { useState,  useCallback, useMemo, useEffect } from "react";
-import { Input, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner } from "reactstrap";
+import { Input, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner,Col, Row } from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
@@ -289,11 +289,11 @@ const MapSearch = () => {
                                             <div className="col border ">
                                                 <div className="d-flex flex-wrap align-items-center bg-light justify-content-between">
                                                     <div className="d-flex flex-wrap align-items-center">
-                                                        <span >{highlightText('Map:', searchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, searchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
-                                                        <span >{highlightText('Device:', searchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, searchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
+                                                        <span>{highlightText('Map:', searchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, searchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
+                                                        <span>{highlightText('Device:', searchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, searchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
                                                         <span>{highlightText('From:', searchKey)} <strong>{shouldHighlight('from', device.from) ? highlightText(device.from, searchValue) : device.from}</strong></span>&nbsp;&nbsp;
                                                         <span>{highlightText('To:', searchKey)} <strong>{shouldHighlight('to', device.to) ? highlightText(device.to, searchValue) : device.to}</strong></span>&nbsp;&nbsp;
-                                                        <span>{highlightText('Push VLAN:', searchKey)} <strong>{shouldHighlight('pushVlan', device.pushVlan) ? highlightText(device.pushVlan, searchValue) : (device.pushVlan)}</strong></span>&nbsp;&nbsp;
+                                                        {/* <span>{highlightText('Push VLAN:', searchKey)} <strong>{shouldHighlight('pushVlan', device.pushVlan) ? highlightText(device.pushVlan, searchValue) : (device.pushVlan)}</strong></span>&nbsp;&nbsp; */}
                                                         <span>{highlightText('Description:', searchKey)} <strong>{shouldHighlight('description', device.description) ? highlightText(device.description, searchValue) : (device.description)}</strong></span>&nbsp;&nbsp;
                                                     </div>
                                                     {isAdmin ? (

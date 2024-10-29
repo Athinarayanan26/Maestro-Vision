@@ -702,3 +702,12 @@ input:-webkit-autofill:active {
   visibility: visible;
   opacity: 1;
 }
+.board_refresh_drag_drop{
+  float: right;
+  position: relative;
+  right: 37px;
+  z-index: 9;
+  top: 17px;
+  cursor: pointer;
+  font-size: large;
+}

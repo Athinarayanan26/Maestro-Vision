@@ -89,7 +89,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
         <div className="layout-width">
           <div className="navbar-header">
             <div className="d-flex">
-              <div style={{paddingTop:'5px'}}  className="navbar-brand-box horizontal-logo">
+              <div className="navbar-brand-box horizontal-logo">
                 <Link to="/" className="logo logo-dark">
                   <span className="logo-sm">
                     <img src={logoSm} alt="" height="22" />
