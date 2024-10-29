@@ -308,7 +308,9 @@ public class MapRequestUtils {
     public Map<String, Object> getDnsConfig(DnsConfigAgeDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
 //        mapRequest.put("domain_name", configDTO.getDomain_name());
-        mapRequest.put("aging_time", configDTO.getAging_time());
+        if (configDTO.getAging_time() != null ) {
+            mapRequest.put("aging_time", configDTO.getAging_time());
+        }
         return mapRequest;
     }
 
@@ -328,12 +330,32 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
+//    public Map<String, Object> getFlowRegexConfig(FlowRegexConfigDTO configDTO) {
+//        Map<String, Object> mapRequest = new HashMap<>();
+//
+//        System.out.println("map reuq"+mapRequest+","+configDTO);
+//
+//        mapRequest.put("flow_timeout", configDTO.getFlow_timeout());
+//        mapRequest.put("cache_max_num", configDTO.getCache_max_num());
+//        return mapRequest;
+//    }
+
+
     public Map<String, Object> getFlowRegexConfig(FlowRegexConfigDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
-        mapRequest.put("flow_timeout", configDTO.getFlow_timeout());
-        mapRequest.put("cache_max_num", configDTO.getCache_max_num());
+
+        // Only put non-null values in the map
+        if (configDTO.getFlow_timeout() != null) {
+            mapRequest.put("flow_timeout", configDTO.getFlow_timeout());
+        }
+        if (configDTO.getCache_max_num() != null) {
+            mapRequest.put("cache_max_num", configDTO.getCache_max_num());
+        }
+
+        System.out.println("map request: " + mapRequest + ", FlowRegexConfigDTO: " + configDTO);
         return mapRequest;
     }
+
 
     public Map<String, Object> getGtpv2Config(Gtpv2ConfigDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();

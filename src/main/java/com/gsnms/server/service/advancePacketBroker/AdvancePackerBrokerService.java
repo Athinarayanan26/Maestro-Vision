@@ -18,6 +18,7 @@ import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
@@ -180,4 +181,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> clearAllnetflowStat(AdvanceDeviceBaseDTO configListDTO);
 
     ResponseEntity<Object> updateSflowStat(SflowStatDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateflowRegexStat(FlowRegexStatDTO deviceBaseDTO);
 }

@@ -1,10 +1,10 @@
 package com.gsnms.server.repository.advance;
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.gsnms.server.entity.advance.HttpEntity;
+import com.gsnms.server.entity.advance.AdvanceHttpEntity;
 
 import java.util.Optional;
 
-public interface HttpRepository extends ArangoRepository<HttpEntity,String> {
-    Optional<HttpEntity> findByDeviceId(String deviceId);
+public interface HttpRepository extends ArangoRepository<AdvanceHttpEntity,String> {
+    Optional<AdvanceHttpEntity> findByDeviceId(String deviceId);
 }

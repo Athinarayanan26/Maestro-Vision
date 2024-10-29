@@ -39,9 +39,9 @@ public class HttpConfigDTO {
     // Method to convert DTO fields to a map with null handling
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("decode_http2_enable", this.decode_http2_enable != null ? this.decode_http2_enable : "0");
-        map.put("decode_http_enable", this.decode_http_enable != null ? this.decode_http_enable : "1");
-        map.put("http_body_slice_bytes", this.http_body_slice_bytes != null ? this.http_body_slice_bytes : "10240");
+        if (this.decode_http2_enable != null) map.put("decode_http2_enable", this.decode_http2_enable );
+        if (this.decode_http_enable != null) map.put("decode_http_enable", this.decode_http_enable );
+        if (this.http_body_slice_bytes != null) map.put("http_body_slice_bytes", this.http_body_slice_bytes );
         return map;
     }
 }
