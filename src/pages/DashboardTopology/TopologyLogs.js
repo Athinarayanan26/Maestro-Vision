@@ -70,7 +70,6 @@ const TopologyLogs = (props) => {
     setPopupVisible(false);
     setSelectedDetails('');
   };
-
   return (
     <>
         <Container fluid>

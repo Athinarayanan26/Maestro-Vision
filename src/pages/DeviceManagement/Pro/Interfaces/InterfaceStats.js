@@ -51,8 +51,7 @@ const TrafficStats = (props) => {
 
   }
   recursive(trafficData,'trafficData')
-  console.log(JSON.stringify(outputObj));
-  // alert(JSON.stringify(outputObj));
+
   const interfaceStatisticsInfo = [];
   const xconnectStatisticsInfo = [];
 

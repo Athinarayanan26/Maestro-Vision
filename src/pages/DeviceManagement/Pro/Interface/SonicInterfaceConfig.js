@@ -47,10 +47,7 @@ function SonicInterfaceConfig(props) {
     isUpdate: true,
   });
   const [deduplicationconfig,setDeduplicationconfig]= useState(true);
-  console.log(interfaceRequestBody)
-  // const [lagIDRequestBody, setlagIDRequestBody] = useState({
 
-  // });
 
 
   const [checkboxValue, setCheckboxValue] = useState(0);
@@ -182,7 +179,7 @@ function SonicInterfaceConfig(props) {
 
   const handleSubmit = async () => {
     const originalInterfaceBody = props.goldstonemodalProps;
-    console.log(originalInterfaceBody)
+  
     
     dispatch(setInterfacesConfigData({
         "isUpdate": true,

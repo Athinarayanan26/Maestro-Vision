@@ -477,7 +477,9 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
         allNodes = result?.nodes;
         allEdges = result?.edges;
         if (index === 0) {
-          setEditMap(map);
+          if(EditMap == null){
+            setEditMap(map);
+          }
         }
       });
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
@@ -618,73 +620,73 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     }));
   }, [setNodes]);
 
-  const handleTransform = useCallback(() => {
-    setViewport({ x: 40, y: 60, zoom: 0.7 }, { duration: 600 });
-  }, [setViewport]);
+  // const handleTransform = useCallback(() => {
+  //   setViewport({ x: 40, y: 60, zoom: 0.7 }, { duration: 600 });
+  // }, [setViewport]);
 
-  const handleFitView = useCallback(() => {
-    setViewport({ x: 10, y: 60, zoom: 0.7 }, { duration: 800 });
-    onFitViewComplete();
-  }, [useReactFlow, onFitViewComplete]);
+  // const handleFitView = useCallback(() => {
+  //   setViewport({ x: 10, y: 60, zoom: 0.7 }, { duration: 800 });
+  //   onFitViewComplete();
+  // }, [useReactFlow, onFitViewComplete]);
 
-  const handleIncreaseWidth = useCallback(() => {
-    setNodeWidth((prevWidth) => Math.min(prevWidth + 20, 500));
-    setNodes((nds) => nds.map((node) => ({
-      ...node,
-      style: { ...node.style, width: nodeWidth + 20 },
-    })));
-    onIncreaseWidthComplete();
-  }, [setNodeWidth, setNodes, nodeWidth, onIncreaseWidthComplete]);
+  // const handleIncreaseWidth = useCallback(() => {
+  //   setNodeWidth((prevWidth) => Math.min(prevWidth + 20, 500));
+  //   setNodes((nds) => nds.map((node) => ({
+  //     ...node,
+  //     style: { ...node.style, width: nodeWidth + 20 },
+  //   })));
+  //   onIncreaseWidthComplete();
+  // }, [setNodeWidth, setNodes, nodeWidth, onIncreaseWidthComplete]);
 
-  const handleDecreaseWidth = useCallback(() => {
-    setNodeWidth((prevWidth) => Math.max(prevWidth - 20, 200));
-    setNodes((nds) => nds.map((node) => ({
-      ...node,
-      style: { ...node.style, width: nodeWidth - 20 },
-    })));
-    onDecreaseWidthComplete();
-  }, [setNodeWidth, setNodes, nodeWidth, onDecreaseWidthComplete]);
+  // const handleDecreaseWidth = useCallback(() => {
+  //   setNodeWidth((prevWidth) => Math.max(prevWidth - 20, 200));
+  //   setNodes((nds) => nds.map((node) => ({
+  //     ...node,
+  //     style: { ...node.style, width: nodeWidth - 20 },
+  //   })));
+  //   onDecreaseWidthComplete();
+  // }, [setNodeWidth, setNodes, nodeWidth, onDecreaseWidthComplete]);
 
-  useEffect(() => {
-    if (shouldFitView) {
-      handleFitView();
-    }
-  }, [shouldFitView, handleFitView]);
+  // useEffect(() => {
+  //   if (shouldFitView) {
+  //     handleFitView();
+  //   }
+  // }, [shouldFitView, handleFitView]);
 
-  useEffect(() => {
-    if (shouldIncreaseWidth) {
-      handleIncreaseWidth();
-    }
-  }, [shouldIncreaseWidth, handleIncreaseWidth]);
+  // useEffect(() => {
+  //   if (shouldIncreaseWidth) {
+  //     handleIncreaseWidth();
+  //   }
+  // }, [shouldIncreaseWidth, handleIncreaseWidth]);
 
-  useEffect(() => {
-    if (shouldDecreaseWidth) {
-      handleDecreaseWidth();
-    }
-  }, [shouldDecreaseWidth, handleDecreaseWidth]);
+  // useEffect(() => {
+  //   if (shouldDecreaseWidth) {
+  //     handleDecreaseWidth();
+  //   }
+  // }, [shouldDecreaseWidth, handleDecreaseWidth]);
 
-  useEffect(() => {
-    const handleResize = () => {
-      const screenWidth = window.innerWidth;
-      if (screenWidth < 1220) {
-        setNodeWidth(300);
-        handleFitView();
-      } else if (screenWidth > 1220) {
-        setNodeWidth(420);
-        handleFitView();
-      }
-    };
+  // useEffect(() => {
+  //   const handleResize = () => {
+  //     const screenWidth = window.innerWidth;
+  //     if (screenWidth < 1220) {
+  //       setNodeWidth(300);
+  //       handleFitView();
+  //     } else if (screenWidth > 1220) {
+  //       setNodeWidth(420);
+  //       handleFitView();
+  //     }
+  //   };
 
-    window.addEventListener('resize', handleResize);
+  //   window.addEventListener('resize', handleResize);
 
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [handleFitView, setNodeWidth]);
+  //   return () => {
+  //     window.removeEventListener('resize', handleResize);
+  //   };
+  // }, [handleFitView, setNodeWidth]);
 
-  useEffect(() => {
-    fitView({ padding: 0.2, includeHiddenNodes: false });
-  }, [nodeWidth, fitView]);
+  // useEffect(() => {
+  //   fitView({ padding: 0.2, includeHiddenNodes: false });
+  // }, [nodeWidth, fitView]);
 
   useEffect(() => {
     if (refreshDND && deviceId) {
@@ -713,7 +715,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   }
 
   const handleEvent = (event) => {
-    //console.log(`Event: ${event.type}`)
+
     setEvents(event.type);
   };
 

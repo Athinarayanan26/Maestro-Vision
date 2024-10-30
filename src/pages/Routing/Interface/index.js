@@ -46,7 +46,8 @@ const Interface = (props) => {
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [searchValue, setSearchValue] = useState("");
 
- 
+
+
   // redux data
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer?.interfaceData

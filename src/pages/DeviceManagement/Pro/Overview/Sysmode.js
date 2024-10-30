@@ -14,7 +14,7 @@ const Sysmode = () => {
         })
             .then(response => {
                 setSlotData(response);
-                console.log('slotData', response);
+               
             })
             .catch(error => {
                 console.error("Error fetching slot data:", error);

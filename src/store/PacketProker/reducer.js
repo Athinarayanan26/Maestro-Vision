@@ -220,7 +220,7 @@ const INIT_STATE = {
   deleteAllMemberPorts: [],
   mapList: [],
   overviewData: [],
-  overviewDataLoading: false,
+  //overviewDataLoading: false,
   // packetprokerLoading:false,
   // packetprokerLoading:false,
 };

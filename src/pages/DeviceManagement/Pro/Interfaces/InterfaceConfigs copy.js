@@ -52,7 +52,7 @@ function InterfaceConfigs(props) {
       Object.entries(sflowconfig).filter(([key]) => key === 'Interface Id')
     ) : {}
 
-    console.log(sflowinterfaceinfo)
+  
     sflowinterfaceinfo['Interface Id'] != undefined ?
         Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
     
@@ -83,16 +83,16 @@ function InterfaceConfigs(props) {
         Object.keys(item[1]).map((keys,indexval)=>{
             //interfaceconfigvalues += `<td align="center">${item[1][keys]}</td>`
             if(isObject(item[1][keys])){
-              console.log("yes")
+          
               interfaceconfigvalues += `<td align="center" class="textwrap"><table><tr>`  
               Object.keys(item[1][keys]).map((keysin,indexvalin)=>{
-                console.log(keysin)
+            
                 interfaceconfigvalues += `<td align="center" style="width:300px;font-size:initial;font-weight:initial">${item[1][keys][keysin]}</td>`  
               })
               interfaceconfigvalues += `</tr></table></td>`  
              
             }else{
-              console.log("no")     
+                
               interfaceconfigvalues += `<td align="center">${item[1][keys]}</td>`     
             } 
         })

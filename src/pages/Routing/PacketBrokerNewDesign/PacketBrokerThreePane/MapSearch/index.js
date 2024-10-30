@@ -1,11 +1,12 @@
-import React, { useState,  useCallback, useMemo, useEffect } from "react";
-import { Input, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner } from "reactstrap";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
+import { Input, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner, Col, Row } from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { getMapByDeviceIDData, deleteRuleData } from "../../../../../store/actions";
 import { getOverviewData } from "../../../../../store/actions";
+import Loadersm from "../../../../../Components/Common/Loadersm"
 import axios from "axios";
 import SimpleBar from "simplebar-react";
 import { GET_RULE_DATA_BY_ID, DELETE_MAP } from "../../../../../helpers/url_helper";
@@ -20,12 +21,21 @@ const MapSearch = () => {
     const [openItems, setOpenItems] = useState({});
     const [highlightColor, setHighlightColor] = useState("#FFFF00");
     const overviewData = useSelector((state) => state.PacketProker_reducer?.overviewData || []);
-    const overviewDataLoading = useSelector((state) => state.PacketProker_reducer?.overviewDataLoading);
+    //const overviewDataLoading = useSelector((state) => state.PacketProker_reducer?.overviewDataLoading);
     const delRule_redSuccess = useSelector((state) => state.PacketProker_reducer?.delRule_redSuccess);
-    const ruleLoading = useSelector((state) => state.PacketProker_reducer?.ruleLoading);
+    //const ruleLoading = useSelector((state) => state.PacketProker_reducer?.ruleLoading);
     const [deletingRuleId, setDeletingRuleId] = useState(null);
     const [deletingMapId, setDeletingMapId] = useState(null);
     const setRule_redLoading = useSelector(state => state.PacketProker_reducer.setRule_redLoading);
+
+
+
+    const { overviewDataLoading, ruleLoading, mapLoading } = useSelector((state) => ({
+        overviewDataLoading: state?.PacketProker_reducer?.overviewDataLoading,
+        ruleLoading: state?.PacketProker_reducer?.ruleLoading,
+        mapLoading: state?.PacketProker_reducer?.mapLoading
+    }));
+
 
     const fetchData = useCallback(async (page) => {
         try {
@@ -80,6 +90,19 @@ const MapSearch = () => {
         setConfTab('MapConf');
         setConfigModal(true);
     }, [dispatch, setEditMap, setDeviceId, setConfTab, setConfigModal]);
+
+    useEffect(() => {
+        if(!mapLoading){
+            fetchData(1)
+           // dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+        }
+    }, [!mapLoading]);
+    useEffect(() => {
+        if(!ruleLoading){
+            fetchData(1)
+            //dispatch(getMapByDeviceIDData({ deviceId: deviceId}));
+        }
+    }, [!ruleLoading]);
 
     const handleDeleteFilter = useCallback(async (data) => {
         setDeletingMapId(data?.mapId);
@@ -206,6 +229,8 @@ const MapSearch = () => {
         setglobalSearchModal(true);
     }, [fetchData, setglobalSearchModal]);
 
+
+
     const renderSearchResults = useMemo(() => {
         const [searchKey, searchValue] = modalSearch.split(':').map(item => item.trim());
         const searchKeyLower = searchKey?.toLowerCase();
@@ -274,7 +299,7 @@ const MapSearch = () => {
 
         return (
             <div className="d-flex flex-column justify-content-between" style={{ height: '70vh' }}>
-                <div className="col-12" style={{maxHeight:'65vh', overflowY: 'auto' }}>
+                <div className="col-12" style={{ maxHeight: '65vh', overflowY: 'auto' }}>
                     <div>
                         <ListGroup >
                             {filteredResults?.length === 0 ? (
@@ -284,115 +309,122 @@ const MapSearch = () => {
                                 </ListGroupItem>
                             ) : (
                                 <>
-                                    {filteredResults?.map((device, deviceIndex) => (
-                                        <ListGroupItem key={`device-${device.deviceId}-${deviceIndex}`} style={{ padding: '2px' }}>
-                                            <div className="col border ">
-                                                <div className="d-flex flex-wrap align-items-center bg-light justify-content-between">
-                                                    <div className="d-flex flex-wrap align-items-center">
-                                                        <span >{highlightText('Map:', searchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, searchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
-                                                        <span >{highlightText('Device:', searchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, searchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
-                                                        <span>{highlightText('From:', searchKey)} <strong>{shouldHighlight('from', device.from) ? highlightText(device.from, searchValue) : device.from}</strong></span>&nbsp;&nbsp;
-                                                        <span>{highlightText('To:', searchKey)} <strong>{shouldHighlight('to', device.to) ? highlightText(device.to, searchValue) : device.to}</strong></span>&nbsp;&nbsp;
-                                                        <span>{highlightText('Push VLAN:', searchKey)} <strong>{shouldHighlight('pushVlan', device.pushVlan) ? highlightText(device.pushVlan, searchValue) : (device.pushVlan)}</strong></span>&nbsp;&nbsp;
-                                                        <span>{highlightText('Description:', searchKey)} <strong>{shouldHighlight('description', device.description) ? highlightText(device.description, searchValue) : (device.description)}</strong></span>&nbsp;&nbsp;
-                                                    </div>
-                                                    {isAdmin ? (
-                                                        <div>
-                                                            <button style={{ border: 'none', background: 'light' }} size="sm" disabled={setRule_redLoading}>
-                                                                {setRule_redLoading ? (
-                                                                    <Spinner size="sm" color="primary" />
-                                                                ) : (
-                                                                    <i className="ri-edit-box-line" onClick={() => handleMapEdit(device)}></i>
-                                                                )}
-                                                            </button>
-                                                            <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleDeleteFilter(device)} disabled={deletingMapId === device?.mapId}>
-                                                                {deletingMapId === device?.mapId ? (
-                                                                    <Spinner size="sm" color="primary" />
-                                                                ) : (
-                                                                    <i className="ri-delete-bin-6-line" />
-                                                                )}
-                                                            </button>
+
+                                    {(!mapLoading || !ruleLoading) ? <>
+                                        {filteredResults?.map((device, deviceIndex) => (
+                                            <ListGroupItem key={`device-${device.deviceId}-${deviceIndex}`} style={{ padding: '2px' }}>
+                                                <div className="col border ">
+                                                    <div className="d-flex flex-wrap align-items-center bg-light justify-content-between">
+                                                        <div className="d-flex flex-wrap align-items-center">
+                                                            <span>{highlightText('Map:', searchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, searchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
+                                                            <span>{highlightText('Device:', searchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, searchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
+                                                            <span>{highlightText('From:', searchKey)} <strong>{shouldHighlight('from', device.from) ? highlightText(device.from, searchValue) : device.from}</strong></span>&nbsp;&nbsp;
+                                                            <span>{highlightText('To:', searchKey)} <strong>{shouldHighlight('to', device.to) ? highlightText(device.to, searchValue) : device.to}</strong></span>&nbsp;&nbsp;
+                                                            {/* <span>{highlightText('Push VLAN:', searchKey)} <strong>{shouldHighlight('pushVlan', device.pushVlan) ? highlightText(device.pushVlan, searchValue) : (device.pushVlan)}</strong></span>&nbsp;&nbsp; */}
+                                                            <span>{highlightText('Description:', searchKey)} <strong>{shouldHighlight('description', device.description) ? highlightText(device.description, searchValue) : (device.description)}</strong></span>&nbsp;&nbsp;
                                                         </div>
-                                                    ) : (
-                                                        <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleMapEdit(device)}><i className="ri-eye-fill" /></button>
-                                                    )}
-                                                </div>
-                                                <div className="col-12 p-1 " >
-                                                    <SimpleBar style={{ maxHeight: '200px', overflowY: 'auto' }} >
-                                                        {device?.ruleList && device?.ruleList?.filter(rule =>
-                                                            !searchKeyLower ||
-                                                            !searchValueLower ||
-                                                            Object.entries(rule).some(([key, value]) =>
-                                                            (key?.toLowerCase() === searchKeyLower &&
-                                                                value?.toString()?.toLowerCase() === searchValueLower)
-                                                            ) ||
-                                                            (searchKeyLower === 'all' &&
+                                                        {isAdmin ? (
+                                                            <div>
+                                                                <button style={{ border: 'none', background: 'light' }} size="sm" disabled={setRule_redLoading}>
+                                                                    {setRule_redLoading ? (
+                                                                        <Spinner size="sm" color="primary" />
+                                                                    ) : (
+                                                                        <i className="ri-edit-box-line" onClick={() => handleMapEdit(device)}></i>
+                                                                    )}
+                                                                </button>
+                                                                <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleDeleteFilter(device)} disabled={deletingMapId === device?.mapId}>
+                                                                    {deletingMapId === device?.mapId ? (
+                                                                        <Spinner size="sm" color="primary" />
+                                                                    ) : (
+                                                                        <i className="ri-delete-bin-6-line" />
+                                                                    )}
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleMapEdit(device)}><i className="ri-eye-fill" /></button>
+                                                        )}
+                                                    </div>
+                                                    <div className="col-12 p-1 " >
+                                                        <SimpleBar style={{ maxHeight: '200px', overflowY: 'auto' }} >
+                                                            {device?.ruleList && device?.ruleList?.filter(rule =>
+                                                                !searchKeyLower ||
+                                                                !searchValueLower ||
                                                                 Object.entries(rule).some(([key, value]) =>
-                                                                    value?.toString()?.toLowerCase().includes(searchValueLower)
+                                                                (key?.toLowerCase() === searchKeyLower &&
+                                                                    value?.toString()?.toLowerCase() === searchValueLower)
+                                                                ) ||
+                                                                (searchKeyLower === 'all' &&
+                                                                    Object.entries(rule).some(([key, value]) =>
+                                                                        value?.toString()?.toLowerCase().includes(searchValueLower)
+                                                                    )
+                                                                ) ||
+                                                                (searchKeyLower === 'rule' &&
+                                                                    ((rule.ruleId && rule.ruleId.toLowerCase() === searchValueLower) ||
+                                                                        (rule.ruleid && rule.ruleid.toLowerCase() === searchValueLower))
                                                                 )
-                                                            ) ||
-                                                            (searchKeyLower === 'rule' &&
-                                                                ((rule.ruleId && rule.ruleId.toLowerCase() === searchValueLower) ||
-                                                                    (rule.ruleid && rule.ruleid.toLowerCase() === searchValueLower))
-                                                            )
-                                                        ).map((rule, ruleIndex) => (
-                                                            <div key={`rule-${rule?.ruleId}-${ruleIndex}`} className=" pt-1">
-                                                                <div className="row">
-                                                                    <div className="col-1">
-                                                                        <span className="fs-14">{highlightText('Rule:', searchKey)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, searchValue) : rule.ruleId}</strong></span>
-                                                                    </div>
-                                                                    <div className="col-10">
-                                                                        {
-                                                                        // searchKey ? (
-                                                                            Object?.entries(rule)?.map(([key, value]) =>
-                                                                                key !== 'ruleId' && value !== null && value !== undefined && (
-                                                                                    <span key={key} className="me-2 d-inline-block">
-                                                                                        {highlightText(key, searchKey)} : <strong> {shouldHighlight(key, value) ? highlightText(value.toString(), searchValue) : (value.toString())} </strong>
-                                                                                    </span>
+                                                            ).map((rule, ruleIndex) => (
+                                                                <div key={`rule-${rule?.ruleId}-${ruleIndex}`} className=" pt-1">
+                                                                    <div className="row">
+                                                                        <div className="col-1">
+                                                                            <span className="fs-14">{highlightText('Rule:', searchKey)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, searchValue) : rule.ruleId}</strong></span>
+                                                                        </div>
+                                                                        <div className="col-10">
+                                                                            {
+                                                                                // searchKey ? (
+                                                                                Object?.entries(rule)?.map(([key, value]) =>
+                                                                                    key !== 'ruleId' && value !== null && value !== undefined && (
+                                                                                        <span key={key} className="me-2 d-inline-block">
+                                                                                            {highlightText(key, searchKey)} : <strong> {shouldHighlight(key, value) ? highlightText(value.toString(), searchValue) : (value.toString())} </strong>
+                                                                                        </span>
+                                                                                    )
                                                                                 )
-                                                                            )
-                                                                        // ) : (
-                                                                        //     <>
-                                                                        //         <span className="me-2 d-inline-block">Counters : <strong> {rule.counters} </strong></span>
-                                                                        //         <span className="me-2 d-inline-block">Match All : <strong> {rule.matchAll} </strong></span>
-                                                                        //         <span className="me-2 d-inline-block">Stats : <strong> {rule.stats} </strong></span>
-                                                                        //         <span className="me-2 d-inline-block">Action : <strong> {rule.action} </strong></span>
-                                                                        //     </>
-                                                                        // ) 
-                                                                        }
-                                                                    </div>
-                                                                    <div className="col-1">
-                                                                        {isAdmin ? (
-                                                                            <>
-                                                                                <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({device , rule})} disabled={setRule_redLoading}>
-                                                                                    {setRule_redLoading ? (
+                                                                                // ) : (
+                                                                                //     <>
+                                                                                //         <span className="me-2 d-inline-block">Counters : <strong> {rule.counters} </strong></span>
+                                                                                //         <span className="me-2 d-inline-block">Match All : <strong> {rule.matchAll} </strong></span>
+                                                                                //         <span className="me-2 d-inline-block">Stats : <strong> {rule.stats} </strong></span>
+                                                                                //         <span className="me-2 d-inline-block">Action : <strong> {rule.action} </strong></span>
+                                                                                //     </>
+                                                                                // ) 
+                                                                            }
+                                                                        </div>
+                                                                        <div className="col-1">
+                                                                            {isAdmin ? (
+                                                                                <>
+                                                                                    <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ device, rule })} disabled={setRule_redLoading}>
+                                                                                        {setRule_redLoading ? (
+                                                                                            <Spinner size="sm" color="primary" />
+                                                                                        ) : (
+                                                                                            <i className="ri-edit-2-line"></i>
+                                                                                        )}
+                                                                                    </button>
+                                                                                    {ruleLoading && deletingRuleId === (rule?.ruleId || rule?.ruleid) ? (
                                                                                         <Spinner size="sm" color="primary" />
                                                                                     ) : (
-                                                                                        <i className="ri-edit-2-line"></i>
+                                                                                        <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleDeleteRule({ device, rule })}>
+                                                                                            <i className="ri-delete-bin-6-line" />
+                                                                                        </button>
                                                                                     )}
-                                                                                </button>
-                                                                                {ruleLoading && deletingRuleId === (rule?.ruleId || rule?.ruleid) ? (
-                                                                                    <Spinner size="sm" color="primary" />
-                                                                                ) : (
-                                                                                    <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleDeleteRule({device , rule})}>
-                                                                                        <i className="ri-delete-bin-6-line" />
-                                                                                    </button>
-                                                                                )}
-                                                                            </>
-                                                                        ) : (
-                                                                            <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({device , rule})}>
-                                                                                <i className="ri-eye-fill"></i>
-                                                                            </button>)}
+                                                                                </>
+                                                                            ) : (
+                                                                                <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ device, rule })}>
+                                                                                    <i className="ri-eye-fill"></i>
+                                                                                </button>)}
+                                                                        </div>
                                                                     </div>
+                                                                    <hr style={{ margin: '0px' }} />
                                                                 </div>
-                                                                <hr style={{margin:'0px'}}/>
-                                                            </div>
-                                                        ))}
-                                                    </SimpleBar>
+                                                            ))}
+                                                        </SimpleBar>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </ListGroupItem>
-                                    ))}
+                                            </ListGroupItem>
+                                        ))}
+                                    </> : <>
+                                        <Loadersm />
+                                    </>}
+
+
                                 </>
                             )}
                         </ListGroup>
@@ -419,8 +451,8 @@ const MapSearch = () => {
                     placeholder="Search Device ID, Map ID, or Rule ID..."
                     id="search-allDevice__maps"
                     style={{
-                        borderRadius:'25px',
-                        height:'32px',
+                        borderRadius: '25px',
+                        height: '32px',
                     }}
                     value={search}
                     onChange={(e) => {
@@ -431,11 +463,11 @@ const MapSearch = () => {
                 />
 
                 <button color="primary" onClick={handleSearch} id="searchTooltip" style={{
-                    borderRadius:'25px',
-                    height:'32px',
-                    width:'40px',
-                    border:'none',
-                    background:'light',
+                    borderRadius: '25px',
+                    height: '32px',
+                    width: '40px',
+                    border: 'none',
+                    background: 'light',
                 }}>
                     <i className="ri-search-line"></i>
                 </button>

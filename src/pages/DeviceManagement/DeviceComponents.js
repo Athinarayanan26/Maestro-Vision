@@ -87,20 +87,7 @@ const DeviceComponents = (props) => {
     setDropdownOpen(!dropdownOpen);
   };
 
-  // const fetchDevices = async () => {
-  //   try {
-  //     console.log(PROTOCOL,DOMAIN,PORT_8081)
-  //     const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,{method: 'POST',headers: { 'Content-Type': 'application/json' }});
-  //     if (!response.ok) {
-  //       throw new Error("Failed to fetch device data");
-  //     }
-  //     const items = await response.json();
-  //     setDevices(items);
-  //   } catch (error) {
-  //     console.error("Error fetching device data:", error);
-  //     // Handle the error state or display an error message to the user
-  //   }
-  // };
+
 
   const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
@@ -147,7 +134,7 @@ const DeviceComponents = (props) => {
       <Container fluid>
       
         <Row>
-          <Col xxl={12}>
+          <Col xxl={12} className="mt-3">
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
             <Card>
               <CardBody>

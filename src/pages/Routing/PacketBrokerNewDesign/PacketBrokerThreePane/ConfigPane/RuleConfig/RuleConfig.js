@@ -294,7 +294,7 @@ function RuleConfig() {
       setErrors(newErrors);
       return;
     }
-    console.log('newErrors',newErrors);
+
     setErrors({});
     const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
 

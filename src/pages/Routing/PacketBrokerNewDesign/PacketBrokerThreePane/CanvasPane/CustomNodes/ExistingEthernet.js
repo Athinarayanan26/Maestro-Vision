@@ -20,12 +20,10 @@ export function ExistingEthernet({ data, isConnectable, targetPosition = Positio
   const connectedToTarget = useMemo(() => edges.some(edge => edge.target === nodeId), [edges, nodeId]);
   const handleEditClick = () => {
     if (isAdmin) {
-      console.log("matchingInterface", matchingInterface);
+
       if (Object.keys(matchingInterface).length > 0) {
         dispatch(getInterfaceData(deviceId));
         setShowModal(true);
-      } else {
-        console.log("matchingInterface is empty");
       }
     }
   }

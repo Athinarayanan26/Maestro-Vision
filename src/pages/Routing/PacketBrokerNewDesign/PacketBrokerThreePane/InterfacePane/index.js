@@ -10,7 +10,7 @@ import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
 const InterfaceList = React.memo(function InterfaceList() {
-    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes,  removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
+    const { EditMap, setEditMap,selectedDevice, setSelectedDevice, setDeviceId, allNodes,  removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -27,7 +27,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         portChannelData: state.Interface_reducer.interfaceData?.portChannelDTOList,
         InterfaceDataLoading: state.Interface_reducer.InterfaceDataLoading,
     }), shallowEqual);
-
+    const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
     const { pro_getinterfacephy, pro_getinterfacephyLoading } = useSelector((state) => ({
         pro_getinterfacephyLoading: state.AdvancedPP_reducer.pro_getinterfacephyLoading,
         pro_getinterfacephy: state.AdvancedPP_reducer.pro_getinterfacephy["Interface Id"],
@@ -131,7 +131,8 @@ const InterfaceList = React.memo(function InterfaceList() {
         }));
     }, []);
 
-    const handleDeviceSelect = useCallback((deviceId, osVersion) => {
+    // Event on device select from leftside pannel
+    const handleDefaultDeviceSelect = useCallback((deviceId, osVersion) => {
         setSelectedDevice(deviceId);
         setDeviceId(deviceId);
         setSelectedDeviceOSVersion(osVersion);
@@ -144,6 +145,38 @@ const InterfaceList = React.memo(function InterfaceList() {
         }
     }, [dispatch, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
 
+    if(selectedDevice == null){
+        const firstDevice = deviceList.length != 0 ? deviceList[0] : [];
+       
+        handleDefaultDeviceSelect(firstDevice.deviceId,firstDevice.osVersion)
+        setEditMap(null);
+    }
+
+
+    const handleDeviceSelect = useCallback((deviceId, osVersion) => {
+        setSelectedDevice(deviceId);
+        setDeviceId(deviceId);
+        setSelectedDeviceOSVersion(osVersion);
+        
+        if (deviceId) {
+            if (osVersion === 'OCTEONTX') {
+                dispatch(getInterfacesPhyData(deviceId));
+            } else {
+                dispatch(getInterfaceData(deviceId));
+            }
+        }
+        // if(EditMap == null){
+        //     if(mapList.length > 0) {            
+        //         mapList.forEach((map, index) => {                
+        //             if (index === 0) {
+        //                 setEditMap(map);
+        //             }
+        //           });
+        //     }
+        // }
+
+    }, [dispatch, EditMap, setEditMap,setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
+
     const filteredInterfaces = useMemo(() => {
         if (selectedDevice && deviceList.find(device => device.deviceId === selectedDevice)?.osVersion === 'OCTEONTX') {
             return Object.keys(pro_getinterfacephy || {})
@@ -154,7 +187,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         const licensedInterfaces = interfaceData?.filter(iface => iface.isLicensed) || [];
         const unlicensedInterfaces = interfaceData?.filter(iface => !iface.isLicensed) || [];
         const portChannels = portChannelData || [];
-        let interfaces = [...licensedInterfaces, ...portChannels, ...unlicensedInterfaces].filter(iface =>
+        let interfaces = [...licensedInterfaces, ...portChannels].filter(iface =>   // , ...unlicensedInterfaces
             iface?.name?.toLowerCase().includes(searchTerm.toLowerCase())
         );
         if (removeInterfaceDuplicates) {

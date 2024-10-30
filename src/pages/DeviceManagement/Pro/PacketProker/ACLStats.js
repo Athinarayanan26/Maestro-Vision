@@ -11,7 +11,6 @@ const ACLStats = () => {
   }));
 
 
-  console.log(pro_aclLoading)
 
 
   return (
