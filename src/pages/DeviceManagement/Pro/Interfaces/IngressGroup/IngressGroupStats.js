@@ -2,13 +2,11 @@ import React, { useState, useEffect, forwardRef, useImperativeHandle } from "rea
 import axios from "axios";
 import { toast } from "react-toastify";
 import {
-  Card,
-  CardBody,
   Table,
   Spinner,
   Input,
-  Button,
-  UncontrolledTooltip
+  Row,
+  Col
 } from "reactstrap";
 import { GET_INGRESS_GROUP_STATS_DATA, CLEAR_INGRESS_GROUP_STATS } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
@@ -21,15 +19,24 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
   const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
-    fetchStats();
+    // Initial fetch
+    fetchStats(true);
+
+    // Set up polling every 10 seconds
+    const interval = setInterval(() => {
+      fetchStats(false);
+    }, 10000);
+
+    // Cleanup interval on unmount
+    return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     onSelectionChange(selectedFields);
   }, [selectedFields, onSelectionChange]);
 
-  const fetchStats = async () => {
-    setLoading(true);
+  const fetchStats = async (showLoader) => {
+    if (showLoader) setLoading(true);
     try {
       const response = await axios.post(GET_INGRESS_GROUP_STATS_DATA, {
         deviceId: deviceId
@@ -38,7 +45,7 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
     } catch (error) {
       console.error("Error fetching stats:", error);
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
   };
 
@@ -47,11 +54,11 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
       const allFields = [];
       Object.entries(statsData).forEach(([interfaceName, fields]) => {
         Object.keys(fields).forEach(fieldName => {
-          if (fieldName !== "Deduplication Stat" && 
-              fieldName !== "Packet Type Bps" && 
-              fieldName !== "Packet Type Octets" && 
-              fieldName !== "Packet Type Packets" && 
-              fieldName !== "Packet Type Pps") {
+          if (fieldName !== "Deduplication Stat" &&
+            fieldName !== "Packet Type Bps" &&
+            fieldName !== "Packet Type Octets" &&
+            fieldName !== "Packet Type Packets" &&
+            fieldName !== "Packet Type Pps") {
             allFields.push(`${interfaceName}/${fieldName}`);
           }
         });
@@ -88,20 +95,23 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
       if (response?.statusCode === 200) {
         toast.success("Stats cleared successfully", {
           toastId: "clear-success",
-          pauseOnFocusLoss: false
+          pauseOnFocusLoss: false,
+          autoClose: 3000
         });
-        fetchStats();
+        fetchStats(true);
         setSelectedFields([]);
       } else {
         toast.error(response?.message || "Failed to clear stats", {
           toastId: "clear-error",
-          pauseOnFocusLoss: false
+          pauseOnFocusLoss: false,
+          autoClose: 3000
         });
       }
     } catch (error) {
       toast.error("Failed to clear stats", {
         toastId: "clear-error",
-        pauseOnFocusLoss: false
+        pauseOnFocusLoss: false,
+        autoClose: 3000
       });
     } finally {
       setClearing(false);
@@ -124,16 +134,23 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
   const getColumnHeaders = () => {
     if (!statsData || Object.keys(statsData).length === 0) return [];
     const firstInterface = Object.values(statsData)[0];
-    return Object.keys(firstInterface).filter(key => 
-      key !== "Deduplication Stat" && 
-      key !== "Packet Type Bps" && 
-      key !== "Packet Type Octets" && 
-      key !== "Packet Type Packets" && 
-      key !== "Packet Type Pps"
-    );
+    return Object.keys(firstInterface)
+      .filter(key =>
+        key !== "Deduplication Stat" &&
+        key !== "Packet Type Bps" &&
+        key !== "Packet Type Octets" &&
+        key !== "Packet Type Packets" &&
+        key !== "Packet Type Pps"
+      )
+      .sort((a, b) => a.localeCompare(b));
   };
 
-  const interfaces = Object.keys(statsData);
+  // Sort interfaces naturally (e.g. Interface1, Interface2, Interface10 in correct order)
+  const interfaces = Object.keys(statsData).sort((a, b) => {
+    const numA = parseInt(a.match(/\d+/)?.[0] || 0);
+    const numB = parseInt(b.match(/\d+/)?.[0] || 0);
+    return numA - numB;
+  });
   const fields = getColumnHeaders();
 
   return (
@@ -148,18 +165,17 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
         <label>Select All</label>
       </div>
 
-      {interfaces.map((interfaceName) => (
-        <Card key={interfaceName} className="mb-4">
-          <CardBody>
-            <h5 className="mb-3">Interface: {interfaceName}</h5>
+      <Row>
+        {interfaces.map((interfaceName, idx) => (
+          <Col md={3} key={interfaceName} className="mb-4">
             <div className="table-responsive">
-              <Table className="table-striped table-nowrap align-middle mb-0">
+              <Table bordered hover>
                 <thead>
-                  <tr>
+                  <tr style={{ textAlign: "center" }}>
                     <th style={{ textAlign: "center", width: "10%" }}>
                       <Input
                         type="checkbox"
-                        checked={fields.every(field => 
+                        checked={fields.every(field =>
                           selectedFields.includes(`${interfaceName}/${field}`)
                         )}
                         onChange={(e) => {
@@ -169,15 +185,14 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
                               ...fields.map(field => `${interfaceName}/${field}`)
                             ]);
                           } else {
-                            setSelectedFields(prev => 
+                            setSelectedFields(prev =>
                               prev.filter(field => !field.startsWith(`${interfaceName}/`))
                             );
                           }
                         }}
                       />
                     </th>
-                    <th style={{ textAlign: "center", width: "45%" }}>Field</th>
-                    <th style={{ textAlign: "center", width: "45%" }}>Value</th>
+                    <th colSpan={2}>{interfaceName}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -190,16 +205,16 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
                           onChange={() => handleCheckboxChange(interfaceName, fieldName)}
                         />
                       </td>
-                      <td style={{ textAlign: "center" }}>{fieldName}</td>
-                      <td style={{ textAlign: "center" }}>{statsData[interfaceName][fieldName]}</td>
+                      <td style={{ textAlign: "center", width: "40%" }}>{fieldName}</td>
+                      <td style={{ textAlign: "center", width: "50%" }}>{statsData[interfaceName][fieldName]}</td>
                     </tr>
                   ))}
                 </tbody>
               </Table>
             </div>
-          </CardBody>
-        </Card>
-      ))}
+          </Col>
+        ))}
+      </Row>
     </div>
   );
 });

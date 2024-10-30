@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import Loadersm from "../../Components/Common/Loadersm";
 import {
   getDeviceStatsInfoAction,

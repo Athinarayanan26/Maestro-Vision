@@ -1,4 +1,4 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
+import React, { useState, useEffect } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
@@ -7,16 +7,14 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import {
   Button,
-  Card,
-  CardBody,
-  CardHeader,
   Col,
   Input,
   Table,
   UncontrolledTooltip,
-  Spinner
+  Spinner,
+  Row
 } from "reactstrap";
-import { PRO_GET_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
+import { PRO_UPDATE_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
 
 const Sflow = () => {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
@@ -71,7 +69,7 @@ const Sflow = () => {
         }), {})
       };
 
-      const response = await axios.post(PRO_GET_SFLOW_STAT_URL, payload);
+      const response = await axios.post(PRO_UPDATE_SFLOW_STAT_URL, payload);
 
       if (response?.statusCode === 200) {
         toast.success("Stats cleared successfully", {
@@ -99,99 +97,95 @@ const Sflow = () => {
   if (isLoading || !sflowStat) return <Loader />;
 
   const interfaces = sflowStat?.['Interface Id'] || {};
-  const firstInterface = Object.values(interfaces)[0] || {};
-  const fields = Object.keys(firstInterface);
+  const interfaceEntries = Object.entries(interfaces);
+  const fields = Object.keys(Object.values(interfaces)[0] || {});
+
+  // Group interfaces into pairs
+  const interfacePairs = [];
+  for (let i = 0; i < interfaceEntries.length; i += 3) {
+    interfacePairs.push(interfaceEntries.slice(i, i + 3));
+  }
 
   return (
     <div>
-      <Col lg={12}>
-        <Card>
-          <CardHeader className="d-flex justify-content-between align-items-center">
-            <h4 className="card-title mb-0">SFlow Stats</h4>
-            <div>
-              <Button
-                color="danger"
-                size="sm"
-                onClick={handleClearStats}
-                disabled={isClearing || selectedFields.length === 0}
-                id="clearStatsBtn"
-              >
-                {isClearing ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
-              </Button>
-              <UncontrolledTooltip target="clearStatsBtn">
-                Clear Selected Stats
-              </UncontrolledTooltip>
-            </div>
-          </CardHeader>
-          <CardBody>
-            <div className="table-responsive">
-              <Table className="table-striped table-nowrap align-middle mb-0">
+      <div className="d-flex justify-content-end mb-3">
+        <Button
+          color="danger"
+          size="sm"
+          onClick={handleClearStats}
+          disabled={isClearing || selectedFields.length === 0}
+          id="clearStatsBtn"
+          className="me-2"
+        >
+          {isClearing ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
+        </Button>
+        <UncontrolledTooltip target="clearStatsBtn">
+          Clear Selected Stats
+        </UncontrolledTooltip>
+        <div className="d-flex align-items-center">
+          <Input
+            type="checkbox"
+            onChange={handleSelectAll}
+            checked={selectedFields.length === Object.keys(interfaces).length * fields.length}
+            id="selectAllCheckbox"
+            className="me-2"
+          />
+          <label htmlFor="selectAllCheckbox" className="mb-0">Select All</label>
+        </div>
+      </div>
+
+      {interfacePairs.map((pair, pairIndex) => (
+        <Row key={pairIndex} className="mb-4">
+          {pair.map(([interfaceName, interfaceData]) => (
+            <Col md={4} key={interfaceName}>
+              <Table bordered hover>
                 <thead>
                   <tr>
-                    <th style={{ textAlign: "center" }}>
+                  <th style={{width: "50px"}}>
                       <Input
                         type="checkbox"
-                        onChange={handleSelectAll}
-                        checked={selectedFields.length === Object.keys(interfaces).length * fields.length}
+                        checked={Object.keys(interfaceData).every(field =>
+                          selectedFields.includes(`${interfaceName}/${field}`)
+                        )}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedFields(prev => [
+                              ...prev,
+                              ...Object.keys(interfaceData).map(field => `${interfaceName}/${field}`)
+                            ]);
+                          } else {
+                            setSelectedFields(prev =>
+                              prev.filter(field => !field.startsWith(`${interfaceName}/`))
+                            );
+                          }
+                        }}
                       />
                     </th>
-                    <th style={{ textAlign: "center" }}>Interface</th>
-                    <th style={{ textAlign: "center" }}>Field</th>
-                    <th style={{ textAlign: "center" }}>Value</th>
+                    <th colSpan="3" className="text-center">{interfaceName}</th>
+                   
                   </tr>
+                 
                 </thead>
                 <tbody>
-                  {Object.entries(interfaces).map(([interfaceName, interfaceData]) => (
-                    Object.entries(interfaceData).map(([fieldName, value], fieldIndex) => (
-                      <tr key={`${interfaceName}-${fieldName}`}>
-                        {fieldIndex === 0 && (
-                          <td rowSpan={Object.keys(interfaceData).length} style={{ textAlign: "center", verticalAlign: "middle" }}>
-                            <Input
-                              type="checkbox"
-                              checked={Object.keys(interfaceData).every(field => 
-                                selectedFields.includes(`${interfaceName}/${field}`)
-                              )}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setSelectedFields(prev => [
-                                    ...prev,
-                                    ...Object.keys(interfaceData).map(field => `${interfaceName}/${field}`)
-                                  ]);
-                                } else {
-                                  setSelectedFields(prev => 
-                                    prev.filter(field => !field.startsWith(`${interfaceName}/`))
-                                  );
-                                }
-                              }}
-                            />
-                          </td>
-                        )}
-                        {fieldIndex === 0 && (
-                          <td rowSpan={Object.keys(interfaceData).length} style={{ textAlign: "center", verticalAlign: "middle" }}>
-                            {interfaceName}
-                          </td>
-                        )}
-                        <td style={{ textAlign: "center" }}>
-                          <div className="d-flex align-items-center justify-content-center">
-                            <Input
-                              type="checkbox"
-                              checked={selectedFields.includes(`${interfaceName}/${fieldName}`)}
-                              onChange={() => handleCheckboxChange(interfaceName, fieldName)}
-                              className="me-2"
-                            />
-                            {fieldName}
-                          </div>
-                        </td>
-                        <td style={{ textAlign: "center" }}>{value}</td>
-                      </tr>
-                    ))
+                  {Object.entries(interfaceData).map(([fieldName, value]) => (
+                    <tr key={`${interfaceName}-${fieldName}`}>
+                      <td>
+                        <Input
+                          type="checkbox"
+                          checked={selectedFields.includes(`${interfaceName}/${fieldName}`)}
+                          onChange={() => handleCheckboxChange(interfaceName, fieldName)}
+                        />
+                      </td>
+                      <td>{fieldName}</td>
+                      <td>{value}</td>
+                    </tr>
                   ))}
                 </tbody>
               </Table>
-            </div>
-          </CardBody>
-        </Card>
-      </Col>
+            </Col>
+          ))}
+        </Row>
+      ))}
     </div>
   );
 };

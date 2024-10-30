@@ -26,19 +26,10 @@ const Sfrestmen = () => {
     }
 
     return (
-        <Container fluid>
             <Row className='mt-2'>
                 <Col>
-                    <Card>
-                        <CardHeader>Sfrestmen Information</CardHeader>
                         <div className="table-responsive">
                             <Table bordered>
-                                <thead>
-                                    <tr>
-                                        <th>Property</th>
-                                        <th>Value</th>
-                                    </tr>
-                                </thead>
                                 <tbody>
                                     {Object.entries(sfrestmenData).map(([key, value]) => (
                                         <tr key={key}>
@@ -51,10 +42,8 @@ const Sfrestmen = () => {
                                 </tbody>
                             </Table>
                         </div>
-                    </Card>
                 </Col>
             </Row>
-        </Container>
     );
 };
 

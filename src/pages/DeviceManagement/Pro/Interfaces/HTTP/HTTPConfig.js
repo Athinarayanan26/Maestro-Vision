@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table, Form, Button, Toast, ToastContainer } from 'react-bootstrap';
+import { Table, Form, Button } from 'react-bootstrap';
 import Loader from '../../../../../Components/Common/Loader';
 import { GET_HTTP_CONFIG_DATA } from '../../../../../helpers/url_helper';
 import { useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
+
 const HTTPConfig = () => {
     const deviceId = useParams().id;
     const [httpConfig, setHttpConfig] = useState({
@@ -12,9 +14,7 @@ const HTTPConfig = () => {
         "Http Body Slice Bytes": 10240
     });
     const [isLoading, setIsLoading] = useState(true);
-    const [isEditing, setIsEditing] = useState(false);
-    const [showToast, setShowToast] = useState(false);
-    const [toastMessage, setToastMessage] = useState('');
+    const [modifiedFields, setModifiedFields] = useState({});
 
     useEffect(() => {
         fetchHttpConfig();
@@ -27,10 +27,13 @@ const HTTPConfig = () => {
                 deviceId: deviceId
             });
             setHttpConfig(response);
+            setModifiedFields({});
         } catch (error) {
             console.error('Error fetching HTTP config:', error);
-            setToastMessage('Error fetching HTTP config');
-            setShowToast(true);
+            toast.error("Error fetching HTTP config", {
+                toastId: "fetch-error",
+                pauseOnFocusLoss: false
+            });
         }
         setIsLoading(false);
     };
@@ -40,33 +43,41 @@ const HTTPConfig = () => {
             ...prevConfig,
             [key]: value
         }));
-    };
-
-    const handleEdit = () => {
-        setIsEditing(true);
+        setModifiedFields(prev => ({
+            ...prev,
+            [key]: value
+        }));
     };
 
     const handleSave = async () => {
+        if (Object.keys(modifiedFields).length === 0) return;
+
         try {
-            await axios.post(GET_HTTP_CONFIG_DATA, {
+            const response = await axios.post(GET_HTTP_CONFIG_DATA, {
                 deviceId: deviceId,
                 isUpdate: true,
-                ...httpConfig
+                ...modifiedFields
             });
-            setIsEditing(false);
-            setToastMessage('HTTP configuration updated successfully');
-            setShowToast(true);
-            await fetchHttpConfig();
+
+            if (response?.statusCode === 200) {
+                toast.success("HTTP configuration updated successfully", {
+                    toastId: "update-success",
+                    pauseOnFocusLoss: false
+                });
+                await fetchHttpConfig();
+            } else {
+                toast.error(response?.message || "Update failed", {
+                    toastId: "update-error",
+                    pauseOnFocusLoss: false
+                });
+            }
         } catch (error) {
             console.error('Error saving HTTP config:', error);
-            setToastMessage('Error saving HTTP config');
-            setShowToast(true);
+            toast.error("Error saving HTTP config", {
+                toastId: "save-error",
+                pauseOnFocusLoss: false
+            });
         }
-    };
-
-    const handleCancel = () => {
-        setIsEditing(false);
-        fetchHttpConfig();
     };
 
     if (isLoading) {
@@ -75,48 +86,35 @@ const HTTPConfig = () => {
 
     return (
         <div>
-            <Table bordered hover>
+            <div className="text-end mb-3">
+                <Button 
+                    color="primary"
+                    onClick={handleSave}
+                    id="saveBtn"
+                    disabled={Object.keys(modifiedFields).length === 0}
+                >
+                    <i className="ri-save-line" />
+                </Button>
+            </div>
 
+            <Table bordered hover>
                 <tbody>
-                    {Object.entries(httpConfig).map(([key, value]) => (
+                    {Object.entries(httpConfig).sort().map(([key, value]) => (
                         <tr key={key}>
                             <td>{key}</td>
                             <td>
-                                {isEditing ? (
-                                    <Form.Control
-                                        type="number"
-                                        value={value}
-                                        onChange={(e) => handleInputChange(key, parseInt(e.target.value))}
-                                        min={0}
-                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                    />
-                                ) : (
-                                    value
-                                )}
-                            </td>
-                            <td>
-                                {isEditing ? (
-                                    <>
-                                        <Button variant="link" onClick={handleSave}><i className="ri-save-line"></i></Button>
-                                        <Button variant="link" onClick={handleCancel}><i className="ri-close-line"></i></Button>
-                                    </>
-                                ) : (
-                                    <Button variant="link" onClick={handleEdit}><i className="ri-edit-line"></i></Button>
-                                )}
+                                <Form.Control
+                                    type="number"
+                                    value={value}
+                                    onChange={(e) => handleInputChange(key, parseInt(e.target.value))}
+                                    min={0}
+                                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                />
                             </td>
                         </tr>
                     ))}
                 </tbody>
             </Table>
-
-            <ToastContainer position="top-end">
-                <Toast show={showToast} onClose={() => setShowToast(false)} delay={3000} autohide>
-                    <Toast.Header>
-                        <strong className="me-auto">Notification</strong>
-                    </Toast.Header>
-                    <Toast.Body>{toastMessage}</Toast.Body>
-                </Toast>
-            </ToastContainer>
         </div>
     );
 };

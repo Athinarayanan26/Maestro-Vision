@@ -10,7 +10,6 @@ import {
 import { useSelector, useDispatch } from "react-redux";
 import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { Modals } from "../../../Layer/XConnect/Modal";
-import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 // import "../XConnect/App.css";
 import PortUP from "../../../../assets/images/device/port-green.png";
@@ -6047,7 +6046,6 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
 
   return (
     <React.Fragment>
-      <ToastContainer />
       <div style={{marginTop:"20px"}}>
         <>
           <Row className="mb-3 pb-1">

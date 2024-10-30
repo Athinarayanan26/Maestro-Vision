@@ -2,8 +2,7 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import SystemMode from "./Systemmode";
 import SystemSlot from "./SystemSlot";
-import Systemlicense from "./Systemlicense";
-
+import License from "../Interfaces/License/license";
 const SectionHeader = ({ title, style }) => (
     <div style={{ display: 'flex', alignItems: 'center', ...style, paddingLeft: "10px", paddingRight: "10px" }}>
         <h5 style={{ marginRight: '10px' }}>{title}</h5>
@@ -16,10 +15,8 @@ const License_slot_mode = () => {
         "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
             ? "PM-NMS"
             : "PM-NMS" + " | Overview";
-    const sysInfo = {};
-    const deviceIpAddress = useParams().id;
     return (
-        <div className="p-2">
+        <div>
             <div className="row mt-1">
                 <div className="col-md-6">
                     <SectionHeader title="System Mode" style={{ marginBottom: '20px' }} />
@@ -28,6 +25,10 @@ const License_slot_mode = () => {
                 <div className="col-md-6">
                     <SectionHeader title="System Slot" style={{ marginBottom: '20px' }} />
                     <SystemSlot />
+                </div>
+                <div className="col-md-12"> 
+                    <SectionHeader title="System License" style={{ marginBottom: '20px' }} />
+                    <License />
                 </div>
             </div>
         </div>

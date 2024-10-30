@@ -81,14 +81,17 @@ function Sflow(props) {
       [`${interfaceName}/${key}`]: value
     }));
   };
+
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      const convertedFields = {};
+      const commonFields = {};
+      const interfaceFields = {};
+
+      // Separate common and interface fields
       for (const [key, value] of Object.entries(modifiedFields)) {
         if (key.includes('/')) {
           // Handle interface fields
-          const [interfaceName, fieldName] = key.split('/');
           if ([
             'Sflow Counters Enable',
             'Sflow Counters Expanded Enable', 
@@ -105,11 +108,11 @@ function Sflow(props) {
             'Sflow Sampled IPv6 Enable',
             'Sflow Sampled Raw Packet Enable',
             'Sflow Sampled Record Bytes'
-          ].includes(fieldName)) {
-            convertedFields[key] = parseInt(value);
+          ].includes(key.split('/')[1])) {
+            interfaceFields[key] = parseInt(value);
           }
         } else {
-          // Handle non-interface fields
+          // Handle common fields
           if ([
             'Destination Port',
             'Sflow Counters Enable',
@@ -118,36 +121,72 @@ function Sflow(props) {
             'Src Port',
             'Version'
           ].includes(key)) {
-            convertedFields[key] = parseInt(value);
+            commonFields[key] = parseInt(value);
           }
         }
       }
 
-      const payload = {
-        deviceId: deviceIpAddress,
-        isUpdate: "true",
-        ...convertedFields
-      };
+      // Send requests based on modified fields
+      if (Object.keys(commonFields).length > 0 && Object.keys(interfaceFields).length > 0) {
+        // Send separate requests if both types are modified
+        const commonResponse = await axios.post(UPDATE_SFLOW_CONFIG_DATA, {
+          deviceId: deviceIpAddress,
+          isUpdate: "true",
+          ...commonFields
+        });
 
-      const response = await axios.post(UPDATE_SFLOW_CONFIG_DATA, payload);
-      
-      if(response?.statusCode === 200) {
-        toast.success("Configuration updated successfully", {
-          toastId: "update-success",
-          pauseOnFocusLoss: false
+        const interfaceResponse = await axios.post(UPDATE_SFLOW_CONFIG_DATA, {
+          deviceId: deviceIpAddress,
+          isUpdate: "true",
+          ...interfaceFields
         });
-        dispatch(getSflowConfigData(deviceIpAddress));
-        setModifiedFields({});
+
+        if (commonResponse?.statusCode === 200 && interfaceResponse?.statusCode === 200) {
+          toast.success("Configuration updated successfully", {
+            toastId: "update-success",
+            pauseOnFocusLoss: false,
+            autoClose: 3000
+          });
+        } else {
+          toast.error("Update failed", {
+            toastId: "update-error",
+            pauseOnFocusLoss: false,
+            autoClose: 3000
+          });
+        }
       } else {
-        toast.error(response?.message || "Update failed", {
-          toastId: "update-error",
-          pauseOnFocusLoss: false
-        });
+        // Send single request if only one type is modified
+        const payload = {
+          deviceId: deviceIpAddress,
+          isUpdate: "true",
+          ...commonFields,
+          ...interfaceFields
+        };
+
+        const response = await axios.post(UPDATE_SFLOW_CONFIG_DATA, payload);
+        
+        if(response?.statusCode === 200) {
+          toast.success("Configuration updated successfully", {
+            toastId: "update-success",
+            pauseOnFocusLoss: false,
+            autoClose: 3000
+          });
+        } else {
+          toast.error(response?.message || "Update failed", {
+            toastId: "update-error",
+            pauseOnFocusLoss: false,
+            autoClose: 3000
+          });
+        }
       }
+
+      dispatch(getSflowConfigData(deviceIpAddress));
+      setModifiedFields({});
     } catch(err) {
       toast.error("Failed to update configuration", {
         toastId: "update-error",
-        pauseOnFocusLoss: false
+        pauseOnFocusLoss: false,
+        autoClose: 3000
       });
     }
     setLoading(false);

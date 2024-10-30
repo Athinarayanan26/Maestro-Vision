@@ -27,7 +27,7 @@ const Flow = () => {
             });
             
             const formattedConfig = {
-                "Only Outer Stat Enable": response["Only Outer Stat Enable"],
+                "Only Outer Stat Enable": response["Only Outer Stat Enable"].toString(),
                 "Tcp Flow Enable": response["Tcp Flow Enable"].toString()
             };
             
@@ -140,12 +140,6 @@ const Flow = () => {
                 </UncontrolledTooltip>
             </div>
             <Table bordered hover>
-                <thead>
-                    <tr>
-                        <th style={{ textAlign: "center" }}>Parameter</th>
-                        <th style={{ textAlign: "center" }}>Value</th>
-                    </tr>
-                </thead>
                 <tbody>
                     {Object.entries(flowConfig).sort((a, b) => a[0].localeCompare(b[0])).map(([key], index) => (
                         <tr key={key}>

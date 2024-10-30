@@ -59,6 +59,7 @@ import TCP_ENCPindex from "./Pro/Interfaces/TCPENCAP/TCP_ENCPindex";
 import HWDPDK from "./Pro/Interfaces/HWDPDK/HWDPDK";
 import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 import PacketBroker from "../DeviceManagement/Pro/PacketProker";
+import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -570,6 +571,7 @@ const DeviceComponents_pro = (props) => {
                     {systemSubTab === "license" && <License_slot_mode />}
                     {systemSubTab === "syslog" && <SyslogyLogs_logs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
+                    {systemSubTab === "sysdebug" && <SysDebug />}
                   </TabPane>
                   {/* Network content */}
                   <TabPane tabId="network">

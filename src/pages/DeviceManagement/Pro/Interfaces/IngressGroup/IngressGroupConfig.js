@@ -132,16 +132,16 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         return (
             <div className="mt-3">
                 <h6 className="fw-bold">{title}</h6>
-                <Row>
+                <Row className="align-items-end">
                     {Object.entries(data).map(([key, value], idx) => (
                         <Col md={2} key={key}>
                             <FormGroup>
-                                <Label for={`${title}-${key}`}>{key}</Label>
+                                <Label for={`${title}-${key}`} className="text-wrap mb-2">{key}</Label>
                                 <Input
                                     id={`${title}-${key}`}
                                     type="text"
-                                    value={Array.isArray(value) ? value.join(", ") : String(value)}
-                                    readOnly
+                                    value={editedData[activeTab]?.[title]?.[key] ?? (Array.isArray(value) ? value.join(", ") : String(value))}
+                                    onChange={(e) => handleInputChange(activeTab, title, {[key]: e.target.value})}
                                     onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                                 />
                             </FormGroup>
@@ -155,18 +155,18 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     const renderConfigSection1 = (title, data) => {
         if (!data) return null;
         return (
-            <div className="mt-3">
+            <div>
                 <h6 className="fw-bold">{title}</h6>
-                <Row>
+                <Row className="align-items-end">
                     {Object.entries(data).map(([key, value], idx) => (
                         <Col key={key}>
                             <FormGroup>
-                                <Label for={`${title}-${key}`}>{key}</Label>
+                                <Label for={`${title}-${key}`} className="text-wrap mb-2">{key}</Label>
                                 <Input
                                     id={`${title}-${key}`}
                                     type="text"
-                                    value={Array.isArray(value) ? value.join(", ") : String(value)}
-                                    readOnly
+                                    value={editedData[activeTab]?.[title]?.[key] ?? (Array.isArray(value) ? value.join(", ") : String(value))}
+                                    onChange={(e) => handleInputChange(activeTab, title, {[key]: e.target.value})}
                                     onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                                 />
                             </FormGroup>
@@ -183,114 +183,189 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 <CardBody>
                     <Row>
                         <Col md={12}>
-                            <Row>
+                            <Row className="align-items-end">
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="alias">Alias</Label>
+                                        <Label for="alias" className="text-wrap mb-2">Alias</Label>
                                         <Input 
                                             id="alias" 
                                             type="text" 
-                                            value={editedData[interfaceId]?.Alias || config.Alias || ""}
+                                            value={editedData[interfaceId]?.Alias ?? config.Alias ?? ""}
                                             onChange={(e) => handleInputChange(interfaceId, "Alias", e.target.value)}
                                         />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="adminStatus">Admin Status</Label>
-                                        <Input id="adminStatus" type="text" value={config["Admin Status"] || ""} />
+                                        <Label for="adminStatus" className="text-wrap mb-2">Admin Status</Label>
+                                        <Input 
+                                            id="adminStatus" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Admin Status"] ?? config["Admin Status"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Admin Status", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="deduplicationEnable">Deduplication Enable</Label>
-                                        <Input id="deduplicationEnable" type="text" value={config["Deduplication Enable"] || ""} />
+                                        <Label for="deduplicationEnable" className="text-wrap mb-2">Deduplication Enable</Label>
+                                        <Input 
+                                            id="deduplicationEnable" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Deduplication Enable"] ?? config["Deduplication Enable"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Deduplication Enable", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="ignoreL5Node">Ignore L5 Node</Label>
-                                        <Input id="ignoreL5Node" type="text" value={config["Ignore L5 Node"] || ""} />
+                                        <Label for="ignoreL5Node" className="text-wrap mb-2">Ignore L5 Node</Label>
+                                        <Input 
+                                            id="ignoreL5Node" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Ignore L5 Node"] ?? config["Ignore L5 Node"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Ignore L5 Node", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="interfaceType">Interface Type</Label>
-                                        <Input id="interfaceType" type="text" value={config["Interface Type"] || ""} />
+                                        <Label for="interfaceType" className="text-wrap mb-2">Interface Type</Label>
+                                        <Input 
+                                            id="interfaceType" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Interface Type"] ?? config["Interface Type"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Interface Type", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="vidTrafIdentification">Vid Traf Identification Enable</Label>
-                                        <Input id="vidTrafIdentification" type="text" value={config["Vid Traf Identification Enable"] || ""} />
+                                        <Label for="vidTrafIdentification" className="text-wrap mb-2">Vid Traf Identification Enable</Label>
+                                        <Input 
+                                            id="vidTrafIdentification" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Vid Traf Identification Enable"] ?? config["Vid Traf Identification Enable"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Vid Traf Identification Enable", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="portList">Port List</Label>
-                                        <Input id="portList" type="text" value={config["Port List"]?.length > 0 ? config["Port List"].join(", ") : ""} />
+                                        <Label for="portList" className="text-wrap mb-2">Port List</Label>
+                                        <Input 
+                                            id="portList" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Port List"] ?? (config["Port List"]?.length > 0 ? config["Port List"].join(", ") : "")}
+                                            onChange={(e) => handleInputChange(interfaceId, "Port List", e.target.value.split(", "))}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="macAddress">MAC Address</Label>
-                                        <Input id="macAddress" type="text" value={config["Mac"] || ""} />
+                                        <Label for="macAddress" className="text-wrap mb-2">MAC Address</Label>
+                                        <Input 
+                                            id="macAddress" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Mac"] ?? config["Mac"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Mac", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="ipv4Address">IPv4 Address</Label>
-                                        <Input id="ipv4Address" type="text" value={config["Ipv4 Addr"] || ""} />
+                                        <Label for="ipv4Address" className="text-wrap mb-2">IPv4 Address</Label>
+                                        <Input 
+                                            id="ipv4Address" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Ipv4 Addr"] ?? config["Ipv4 Addr"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Ipv4 Addr", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="ipv6Address">IPv6 Address</Label>
-                                        <Input id="ipv6Address" type="text" value={config["Ipv6 Addr"] || ""} />
+                                        <Label for="ipv6Address" className="text-wrap mb-2">IPv6 Address</Label>
+                                        <Input 
+                                            id="ipv6Address" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Ipv6 Addr"] ?? config["Ipv6 Addr"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Ipv6 Addr", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="ipv4Gateway">IPv4 Gateway</Label>
-                                        <Input id="ipv4Gateway" type="text" value={config["Ipv4 Gateway"] || ""} />
+                                        <Label for="ipv4Gateway" className="text-wrap mb-2">IPv4 Gateway</Label>
+                                        <Input 
+                                            id="ipv4Gateway" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Ipv4 Gateway"] ?? config["Ipv4 Gateway"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Ipv4 Gateway", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="ipv6Gateway">IPv6 Gateway</Label>
-                                        <Input id="ipv6Gateway" type="text" value={config["Ipv6 Gateway"] || ""} />
+                                        <Label for="ipv6Gateway" className="text-wrap mb-2">IPv6 Gateway</Label>
+                                        <Input 
+                                            id="ipv6Gateway" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Ipv6 Gateway"] ?? config["Ipv6 Gateway"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Ipv6 Gateway", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="ipAddressMask">IP Address Mask</Label>
-                                        <Input id="ipAddressMask" type="text" value={config["Ipaddr Mask"] || ""} />
-                                    </FormGroup>
-                                </Col>
-                                <Col md={2}>
-                                    <FormGroup className="p-0"  >
-                                        <Label for="arpSendFlag">ARP Send Flag</Label>
-                                        <Input id="arpSendFlag" type="text" value={config["Arp Send Flag"] || ""} />
-                                    </FormGroup>
-                                </Col>
-                                <Col md={2} >
-                                    <FormGroup className="p-0">
-                                        <Label for="neighborDiscoverFlag">Neighbor Discover Flag</Label>
-                                        <Input id="neighborDiscoverFlag" type="text" value={config["Neighbor Discover Flag"] || ""} />
+                                        <Label for="ipAddressMask" className="text-wrap mb-2">IP Address Mask</Label>
+                                        <Input 
+                                            id="ipAddressMask" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Ipaddr Mask"] ?? config["Ipaddr Mask"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Ipaddr Mask", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                                 <Col md={2}>
                                     <FormGroup className="p-0">
-                                        <Label for="portId">Port ID</Label>
-                                        <Input id="portId" type="text" value={config["Port Id"] || ""} />
+                                        <Label for="arpSendFlag" className="text-wrap mb-2">ARP Send Flag</Label>
+                                        <Input 
+                                            id="arpSendFlag" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Arp Send Flag"] ?? config["Arp Send Flag"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Arp Send Flag", e.target.value)}
+                                        />
+                                    </FormGroup>
+                                </Col>
+                                <Col md={2}>
+                                    <FormGroup className="p-0">
+                                        <Label for="neighborDiscoverFlag" className="text-wrap mb-2">Neighbor Discover Flag</Label>
+                                        <Input 
+                                            id="neighborDiscoverFlag" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Neighbor Discover Flag"] ?? config["Neighbor Discover Flag"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Neighbor Discover Flag", e.target.value)}
+                                        />
+                                    </FormGroup>
+                                </Col>
+                                <Col md={2}>
+                                    <FormGroup className="p-0">
+                                        <Label for="portId" className="text-wrap mb-2">Port ID</Label>
+                                        <Input 
+                                            id="portId" 
+                                            type="text" 
+                                            value={editedData[interfaceId]?.["Port Id"] ?? config["Port Id"] ?? ""}
+                                            onChange={(e) => handleInputChange(interfaceId, "Port Id", e.target.value)}
+                                        />
                                     </FormGroup>
                                 </Col>
                             </Row>
-
-                            {renderConfigSection("Ingress Configuration", config["Ingress Config"])}
+                            <hr className="p-1 m-0" />
+                            {renderConfigSection1("Ingress Configuration", config["Ingress Config"])}
                            
                             
-                           
+                            <hr className="p-1 m-0" />
                             <Row>
                                 <Col md={6}>
                                 {renderConfigSection1("TCP/IP Stack Configuration", config["Tcpip Stack Config"])}
@@ -299,13 +374,14 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                                     {renderConfigSection1("IP Reassembly Configuration", config["IP Reass Config"])}
                                 </Col>
                             </Row>
+                            <hr className="p-1 m-0" />
                             <Row>
                                 <Col md={4}>                        
                                         <h6 className="fw-bold">TCP Encapsulation Configuration</h6>
-                                        <Row>
+                                        <Row className="align-items-end">
                                             <Col>
                                                 <FormGroup>
-                                                    <Label for="listenPort">Listen Port</Label>
+                                                    <Label for="listenPort" className="text-wrap mb-2">Listen Port</Label>
                                                     <Input
                                                         id="listenPort"
                                                         type="number"
@@ -326,8 +402,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                                 </Col>
                                
                             </Row>
-
-                            {renderConfigSection("Deduplication Configuration", config["Deduplication Config"])}
+                            <hr className="p-1 m-0" />
+                            {renderConfigSection1("Deduplication Configuration", config["Deduplication Config"])}
                         </Col>
                     </Row>
                 </CardBody>

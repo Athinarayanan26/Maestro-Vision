@@ -5,7 +5,9 @@ import {
   Card,
   CardBody,
   Table,
-  Spinner
+  Spinner,
+  Row,
+  Col
 } from "reactstrap";
 import { GET_INGRESS_GROUP_STATUS } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
@@ -44,35 +46,58 @@ const IngressGroupStatus = () => {
     );
   }
 
+  // Sort data alphabetically by interface ID
+  const sortedEntries = Object.entries(statusData).sort((a, b) => {
+    // Extract numeric part from interface ID for natural sorting
+    const numA = parseInt(a[0].match(/\d+/)?.[0] || 0);
+    const numB = parseInt(b[0].match(/\d+/)?.[0] || 0);
+    return numA - numB;
+  });
+  
+  const midpoint = Math.ceil(sortedEntries.length / 2);
+  const firstHalf = sortedEntries.slice(0, midpoint);
+  const secondHalf = sortedEntries.slice(midpoint);
+
+  const renderTable = (data, index) => (
+    <div className="table-responsive">
+      <Table className="table-striped table-bordered mb-0" hover>
+        <thead>
+          <tr>
+            <th style={{ width: "15%" }}>Interface</th>
+            <th style={{ width: "15%" }}>Admin Status</th>
+            <th style={{ width: "15%" }}>Service Link Status</th>
+            <th style={{ width: "15%" }}>Speed</th>
+            <th style={{ width: "15%" }}>Link Status</th>
+            <th style={{ width: "10%" }}>MTU</th>
+            <th style={{ width: "15%" }}>Duplex</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.map(([interfaceId, status], rowIndex) => (
+            <tr key={interfaceId}>
+              <td>{interfaceId}</td>
+              <td>{status["Admin Status"] || "N/A"}</td>
+              <td>{status["Service Link Status"] || "N/A"}</td>
+              <td>{status["Speed"] || "N/A"}</td>
+              <td>{status["Link Status"] || "N/A"}</td>
+              <td>{status["MTU"] || "N/A"}</td>
+              <td>{status["Duplex"] || "N/A"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  );
+
   return (
-        <div className="table-responsive">
-          <Table className="table-striped table-bordered mb-0" hover>
-            <thead>
-              <tr>
-                <th>Interface</th>
-                <th>Admin Status</th>
-                <th>Service Link Status</th>
-                <th>Speed</th>
-                <th>Link Status</th>
-                <th>MTU</th>
-                <th>Duplex</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(statusData).sort().map(([interfaceId, status], rowIndex) => (
-                <tr key={interfaceId}>
-                  <td>{interfaceId}</td>
-                  <td>{status["Admin Status"] || "N/A"}</td>
-                  <td>{status["Service Link Status"] || "N/A"}</td>
-                  <td>{status["Speed"] || "N/A"}</td>
-                  <td>{status["Link Status"] || "N/A"}</td>
-                  <td>{status["MTU"] || "N/A"}</td>
-                  <td>{status["Duplex"] || "N/A"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </div>
+    <Row>
+      <Col md={6}>
+        {renderTable(firstHalf, 0)}
+      </Col>
+      <Col md={6}>
+        {renderTable(secondHalf, 1)} 
+      </Col>
+    </Row>
   );
 };
 
