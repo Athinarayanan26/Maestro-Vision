@@ -195,7 +195,6 @@ const RouteEMS = (props) => {
           </Col>
         </Row>
 
-        <ToastContainer />
         <Modal
           isOpen={modal_list_route}
           toggle={() => {

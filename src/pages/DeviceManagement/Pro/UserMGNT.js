@@ -25,7 +25,7 @@ import { Link } from "react-router-dom";
 
 import { useParams } from "react-router-dom";
 import List from "list.js";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 //redux
@@ -746,7 +746,6 @@ const UserMGNT = (props) => {
           </ModalFooter>
         </form>
       </Modal>
-      <ToastContainer />
       {/* Edit Modal */}
       <Modal
         isOpen={modal_edit}

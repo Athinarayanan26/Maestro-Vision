@@ -447,6 +447,7 @@ export const PRO_GET_DEVICE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const PRO_GET_SYSTEM_INFO_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/info`;
 export const PRO_GET_SFLOW_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/config`;
 export const PRO_GET_SFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/stat`;
+export const PRO_UPDATE_SFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/updatestat`;
 export const PRO_GET_NETFLOW_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/config`;
 export const PRO_GET_NETFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/stat`;
 export const PRO_GET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
@@ -532,6 +533,7 @@ export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/ad
 
 //HTTP
 export const GET_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/config`; 
+
 export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`; 
 
 //ACL 
@@ -562,7 +564,7 @@ export const UPDATE_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 
 //Ingress Group
 export const GET_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/config`; 
-export const UPDATE_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/updateconfig`; 
+export const UPDATE_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/setingress_group/config`; 
   
 export const GET_INGRESS_GROUP_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/status`;
 
@@ -572,8 +574,6 @@ export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/a
 //system slot 
 export const UPDATE_SYSTEM_SLOT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/updateslot`;
 export const GET_SYSTEM_SLOT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/slot`;
-//system Debug
-export const GET_SYSTEM_DEBUG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/debug/mem_check`;
 
 //Netflow
 export const GET_NETFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/config`;
@@ -588,3 +588,14 @@ export const GET_SFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advan
 export const UPDATE_SFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/updateconfig`;
 export const GET_SFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/stat`;
 export const UPDATE_SFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/updatestat`;
+
+
+//Flowregex
+export const UPDATE_FLOWREGEX_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/updateconfig`; 
+
+
+//sys debug
+export const GET_SYSTEM_DEBUG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/debug/mem_check`;
+
+//license
+export const GET_LICENSE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/license`;

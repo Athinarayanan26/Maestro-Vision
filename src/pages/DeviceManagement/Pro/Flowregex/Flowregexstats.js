@@ -1,105 +1,152 @@
 import React, { useState, useEffect } from "react";
-import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import FlowregexConfig from "./FlowregexConfig"
-import './VerticalTabs.css';
+import { toast } from "react-toastify";
 import {
     Table,
-    Card,
-    CardBody,
-    CardHeader,
     Col,
-    Modal,
-    ModalBody,
-    ModalFooter,
-    ModalHeader,
     Row,
-    UncontrolledTooltip,
-  } from "reactstrap";
-
+    Input,
+    Button,
+    Spinner
+} from "reactstrap";
 import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/action";
+import { UPDATE_FLOWREGEX_CONFIG_DATA } from "../../../../helpers/url_helper";
 
 function Flowregexstats() {
-    document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | FLOWREGEX Statistics";
-      const sysInfo = {};
-      const dispatch = useDispatch();
-      const deviceIpAddress = useParams().id;
-      const deviceosVersion = useParams().osVersion;
-      const flowregexstatdata = useSelector(
+    document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | FLOWREGEX Statistics";
+
+    const [selectedRows, setSelectedRows] = useState({});
+    const [isSaving, setIsSaving] = useState(false);
+    const dispatch = useDispatch();
+    const deviceIpAddress = useParams().id;
+    const flowregexstatdata = useSelector(
         (state) => state.AdvancedPP_reducer.pro_getflowregexstat
-      );
-      useEffect(() => {
+    );
+
+    useEffect(() => {
         dispatch(getFlowregexStatData(deviceIpAddress));
-      }, [dispatch]);
+    }, [dispatch]);
 
-      const capitalizeAndSplit = (str) => {
-        const words = str.split(/(?=[A-Z])/);
-        return words
-          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(" ");
-      };
-
-      let SystemInfoTableRow = [];
-
-      if (flowregexstatdata) {
-        SystemInfoTableRow = Object.entries(flowregexstatdata).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null && value !== undefined ? value.toString() : '',
+    const handleCheckboxChange = (id) => {
+        setSelectedRows(prev => ({
+            ...prev,
+            [id]: !prev[id]
         }));
-      }
-    
-      const columnSize = 2;
-      const groupedRows = Array.from(
-        { length: Math.ceil(SystemInfoTableRow.length / columnSize) },
-        (_, index) =>
-          SystemInfoTableRow.slice(index * columnSize, (index + 1) * columnSize)
-      );
-  return (
-    <>
-      <div className="card border-2 p-2">
-        <Table className="align-middle mb-0">
-          <tbody>
-            {groupedRows.length === 0 ? (
-              <tr>
-                <td colSpan={columnSize * 2} className="text-center">
-                  <span>
-                    <h4>No device Information Found</h4>
-                  </span>
-                </td>
-              </tr>
-            ) : (
-              groupedRows.map((rowGroup, index) => (
-                <tr key={index}>
-                  {rowGroup.map((row, rowIndex) => (
-                    <React.Fragment key={rowIndex}>
-                      <td>
-                        <strong>{row.label}</strong>
-                      </td>
-                      <td>{row.value}</td>
-                    </React.Fragment>
-                  ))}
-                  {rowGroup.length < columnSize &&
-                    Array.from(
-                      { length: columnSize - rowGroup.length },
-                      (_, emptyIndex) => (
-                        <React.Fragment key={`empty-${emptyIndex}`}>
-                          <td></td>
-                          <td></td>
-                        </React.Fragment>
-                      )
-                    )}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </Table>
-      </div>
-    </>
-  );
+    };
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        const selectedFields = {};
+        Object.keys(selectedRows).forEach(key => {
+            if (selectedRows[key]) {
+                selectedFields[key] = flowregexstatdata[key];
+            }
+        });
+
+        try {
+            const payload = {
+                deviceId: deviceIpAddress,
+                isUpdate: true,
+                ...selectedFields
+            };
+
+            const response = await fetch(UPDATE_FLOWREGEX_CONFIG_DATA, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (data.statusCode === 200) {
+                toast.success("Successfully updated selected fields", {
+                    toastId: "update-flowregex-success",
+                    pauseOnFocusLoss: false
+                });
+                dispatch(getFlowregexStatData(deviceIpAddress));
+                setSelectedRows({});
+            } else {
+                toast.error(data.message, {
+                    toastId: "update-flowregex-error",
+                    pauseOnFocusLoss: false
+                });
+            }
+        } catch (error) {
+            toast.error("Something went wrong", {
+                toastId: "update-flowregex-error",
+                pauseOnFocusLoss: false
+            });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    // Split data into two equal parts
+    const allFields = Object.keys(flowregexstatdata || {});
+    const midPoint = Math.ceil(allFields.length / 2);
+    const firstHalf = allFields.slice(0, midPoint);
+    const secondHalf = allFields.slice(midPoint);
+
+    return (
+        <>
+            <div className="card border-2 p-2">
+                <Row>
+                    <Col md={6}>
+                        <Table className="align-middle mb-4" hover bordered striped>
+                            <tbody>
+                                {firstHalf.map((field, index) => (
+                                    <tr key={index}>
+                                        <td style={{width: '50px'}}>
+                                            <Input
+                                                type="checkbox"
+                                                checked={selectedRows[field] || false}
+                                                onChange={() => handleCheckboxChange(field)}
+                                            />
+                                        </td>
+                                        <td>{field}</td>
+                                        <td>{flowregexstatdata?.[field] || 0}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </Table>
+                    </Col>
+                    <Col md={6}>
+                        <Table className="align-middle mb-4" hover bordered striped>
+                            <tbody>
+                                {secondHalf.map((field, index) => (
+                                    <tr key={index}>
+                                        <td style={{width: '50px'}}>
+                                            <Input
+                                                type="checkbox"
+                                                checked={selectedRows[field] || false}
+                                                onChange={() => handleCheckboxChange(field)}
+                                            />
+                                        </td>
+                                        <td>{field}</td>
+                                        <td>{flowregexstatdata?.[field] || 0}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </Table>
+                    </Col>
+                </Row>
+                <Row>
+                    <Col className="text-end">
+                        <Button
+                            color="success"
+                            onClick={handleSave}
+                            disabled={isSaving || Object.keys(selectedRows).length === 0 || !Object.values(selectedRows).some(Boolean)}
+                        >
+                            {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                        </Button>
+                    </Col>
+                </Row>
+            </div>
+        </>
+    );
 }
 
 export default Flowregexstats;

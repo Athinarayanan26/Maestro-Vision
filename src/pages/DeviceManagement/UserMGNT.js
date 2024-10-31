@@ -704,7 +704,6 @@ const UserMGNT = (props) => {
           </ModalFooter>
         </form>
       </Modal>
-      <ToastContainer  pauseOnFocusLoss={false}/>
       {/* Edit Modal */}
       <Modal
         isOpen={modal_edit}

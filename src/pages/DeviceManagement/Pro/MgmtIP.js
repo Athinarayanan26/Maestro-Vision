@@ -191,7 +191,6 @@ const MgmtIP = (props) => {
           </Col>
         </Row>
 
-        <ToastContainer />
         <Modal
           isOpen={modal_list_mgmt}
           toggle={() => {

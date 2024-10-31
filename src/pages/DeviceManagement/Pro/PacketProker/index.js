@@ -5,7 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import classnames from 'classnames';
 import ACLConfiguration from "./ACLConfiguration";
 import ACLStats from "./ACLStats";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import { Container, Row, Col, Nav, NavItem, NavLink, TabContent, TabPane, CardTitle, CardText, Button, Card } from "reactstrap";
 
 const PacketBroker = () => {
