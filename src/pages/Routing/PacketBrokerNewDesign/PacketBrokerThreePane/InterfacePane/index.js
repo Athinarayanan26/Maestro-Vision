@@ -326,7 +326,6 @@ const InterfaceList = React.memo(function InterfaceList() {
                             )}
                         </SimpleBar>
                     </div>
-
                     <div className="hstack d-flex pe-1 ps-1">
                         <span >{currentPage}/{totalPages}</span>&nbsp;
                         <Button className="me-1 " size="sm" style={{ width: '12px', height: '16px', padding: '0px' }} onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>◀</Button>

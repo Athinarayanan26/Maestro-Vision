@@ -26,38 +26,38 @@ const AdvancedPacketBroker = () => {
     const user = useSelector(state => state.Profile.user);
     const usersDataList = useSelector(state => state.Users.usersDataList);
 
-    // const handleResize = useCallback(() => {
-    //     const width = Math.max(window.innerWidth, MIN_WIDTH);
-    //     const height = Math.max(window.innerHeight, MIN_HEIGHT);
-    //     document.body.style.minWidth = `${MIN_WIDTH}px`;
-    //     document.body.style.minHeight = `${MIN_HEIGHT}px`;
-    //     setIsSmallScreen(width < MIN_WIDTH || height < MIN_HEIGHT);
-    // }, []);
+    const handleResize = useCallback(() => {
+        const width = Math.max(window.innerWidth, MIN_WIDTH);
+        const height = Math.max(window.innerHeight, MIN_HEIGHT);
+        document.body.style.minWidth = `${MIN_WIDTH}px`;
+        document.body.style.minHeight = `${MIN_HEIGHT}px`;
+        setIsSmallScreen(width < MIN_WIDTH || height < MIN_HEIGHT);
+    }, []);
 
-    // useEffect(() => {
-    //     handleResize();
-    //     window.addEventListener('resize', handleResize);
-    //     return () => {
-    //         window.removeEventListener('resize', handleResize);
-    //     };
-    // }, [handleResize]);
+    useEffect(() => {
+        handleResize();
+        window.addEventListener('resize', handleResize);
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [handleResize]);
 
-    // useEffect(() => {
-    //     const observerCallback = (entries) => {
-    //         window.requestAnimationFrame(() => {
-    //             if (!Array.isArray(entries) || !entries.length) {
-    //                 return;
-    //             }
-    //             handleResize();
-    //         });
-    //     };
-    //     const resizeObserver = new ResizeObserver(observerCallback);
-    //     resizeObserver.observe(document.body);
+    useEffect(() => {
+        const observerCallback = (entries) => {
+            window.requestAnimationFrame(() => {
+                if (!Array.isArray(entries) || !entries.length) {
+                    return;
+                }
+                handleResize();
+            });
+        };
+        const resizeObserver = new ResizeObserver(observerCallback);
+        resizeObserver.observe(document.body);
 
-    //     return () => {
-    //         resizeObserver.disconnect();
-    //     };
-    // }, [handleResize]);
+        return () => {
+            resizeObserver.disconnect();
+        };
+    }, [handleResize]);
 
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
@@ -96,13 +96,12 @@ const AdvancedPacketBroker = () => {
                         <MapSearch />
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{ width: '25vw' }}>
-                        {/* <Button outline color="primary" className="btn-icon" onClick={triggerFitView}>
+                        <Button outline color="primary" className="btn-icon" onClick={triggerFitView}>
                            <MdFitScreen/>
                         </Button>
                         <Button outline color="primary" className="btn-icon" onClick={RefreshDND}>
                             <i className="ri-refresh-line"></i>
                         </Button>
-                         */}
                     </div>
                 </div>
 
@@ -117,9 +116,9 @@ const AdvancedPacketBroker = () => {
                     <div style={{ flex: 1, userSelect: 'none' }}>
                         <div style={{ display: 'flex', flexDirection: 'row' }}>
                             <div style={{ flex: 1 }}>
-                                <div onClick={RefreshDND} className='board_refresh_drag_drop'>
+                                {/* <div onClick={RefreshDND} className='board_refresh_drag_drop'>
                                     <i className="ri-refresh-line"></i>
-                                </div>
+                                </div> */}
                                 <CanvasIndex
                                     shouldFitView={shouldFitView}
                                     onFitViewComplete={() => setShouldFitView(false)}
