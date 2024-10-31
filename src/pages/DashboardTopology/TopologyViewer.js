@@ -145,7 +145,7 @@ const TopologyViewer = () => {
 
   const memoizedNodes = useMemo(() => {
     if (!nodedata) return [];
-    return nodedata.map((node) => ({
+    return nodedata?.map((node) => ({
       id: node.id,
       data: {
         image: Router,
