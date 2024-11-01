@@ -1265,7 +1265,7 @@ $nav-tabs-link-active-bg: var(--#{$prefix}nav-tabs-link-active-bg);
 $nav-tabs-link-active-border-color: var(--#{$prefix}gray-300)
   var(--#{$prefix}gray-300) $nav-tabs-link-active-bg;
 
-$nav-pills-border-radius: $border-radius;
+$nav-pills-border-radius: '0px';//$border-radius;
 $nav-pills-link-active-color: $component-active-color;
 $nav-pills-link-active-bg: $component-active-bg;
 // scss-docs-end nav-variables

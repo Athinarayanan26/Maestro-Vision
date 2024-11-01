@@ -158,7 +158,7 @@ const TopologyViewer = () => {
 
   const memoizedEdges = useMemo(() => {
     if (!edgedata) return [];
-    return edgedata.map(edge => ({
+    return edgedata?.map(edge => ({
       id: edge.id,
       source: edge.source,
       target: edge.target,
