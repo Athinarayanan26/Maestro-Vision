@@ -95,14 +95,14 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
             // Capturing alarms
             if (configureMapRequestDTO.getIsUpdate() != null && configureMapRequestDTO.getIsUpdate())
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_UPDATE_DESC, AppUtils.MAP_UPDATE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_UPDATE_DESC, AppUtils.MAP_UPDATE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200",toJsonString(mapRequest));
             else
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_DESC, AppUtils.MAP_CONFIG_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_DESC, AppUtils.MAP_CONFIG_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200",toJsonString(mapRequest));
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
 
         // Capturing alarms
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_FAIL_DESC, AppUtils.MAP_CONFIG_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400");
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_FAIL_DESC, AppUtils.MAP_CONFIG_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400",toJsonString(mapRequest));
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -131,12 +131,12 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId());
             ruleRepository.deleteAll(ruleEntityList);
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_DESC, AppUtils.MAP_DELETE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_DESC, AppUtils.MAP_DELETE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200", String.valueOf(mapEntity)+" "+String.valueOf(ruleEntityList));
             return ResponseEntity.ok(new BaseResponseDTO("Map is deleted successfully", 200));
         }
 
         // Capturing alarms
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_FAIL_DESC, AppUtils.MAP_DELETE_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400");
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_FAIL_DESC, AppUtils.MAP_DELETE_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400",String.valueOf("Failed to delete map id"+configureMapRequestDTO.getMapId()));
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -207,13 +207,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
             // Capturing alarms
             if (ruleRequestDTO.getIsUpdate() != null && ruleRequestDTO.getIsUpdate())
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_UPDATE_DESC, AppUtils.RULE_UPDATE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_UPDATE_DESC, AppUtils.RULE_UPDATE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200",String.valueOf(ruleEntity));
             else
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_DESC, AppUtils.RULE_CONFIG_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_DESC, AppUtils.RULE_CONFIG_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200",String.valueOf(ruleEntity));
             return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
         }
         // Capturing alarms
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_FAIL_DESC, AppUtils.RULE_CONFIG_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400");
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_FAIL_DESC, AppUtils.RULE_CONFIG_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400",String.valueOf(entity));
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -226,11 +226,11 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId()));
             ruleRepository.delete(ruleEntity);
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_DESC, AppUtils.RULE_DELETE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_DESC, AppUtils.RULE_DELETE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200",String.valueOf(ruleEntity));
             return ResponseEntity.ok(new BaseResponseDTO("Rule is deleted successfully", 200));
         }
         // Capturing alarms
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_FAIL_DESC, AppUtils.RULE_DELETE_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400");
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_FAIL_DESC, AppUtils.RULE_DELETE_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400",String.valueOf(ruleRequestDTO.getRuleId()));
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 

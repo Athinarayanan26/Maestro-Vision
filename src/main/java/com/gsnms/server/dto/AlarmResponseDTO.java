@@ -19,11 +19,13 @@ public class AlarmResponseDTO {
 
     private String description;
 
+    private String details;
     public AlarmResponseDTO(EventEntity eventEntity) {
         this.deviceId = eventEntity.getDeviceId();
         this.alarmType = eventEntity.getAlarmType();
         this.createdDate = eventEntity.getCreatedDate().toString();
         this.description = eventEntity.getDescription();
+        this.details = eventEntity.getDetails();
     }
     public AlarmResponseDTO(AdvanceEventEntity eventEntity) {
         this.deviceId = eventEntity.getDeviceId();

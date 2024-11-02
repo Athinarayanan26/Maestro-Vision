@@ -97,7 +97,7 @@ public class AuthController {
         userRepository.save(user);
 
         // Capturing alarms
-        commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200");
+        commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200", " ");
 
         return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
     }
@@ -139,7 +139,7 @@ public class AuthController {
         userRepository.save(user);
 
         // Capturing alarms
-        commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200");
+        commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200", " ");
 
         return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
     }
@@ -185,7 +185,7 @@ public class AuthController {
                 }
 
                 // Capturing alarms
-                commonService.captureAlarm(requestDTO.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
+                commonService.captureAlarm(requestDTO.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200", " ");
 
                 Optional<UsersEntity> usersEntity = userRepository.findByUsername(requestDTO.getUsername());
                 if (usersEntity.isPresent()) {
@@ -228,7 +228,7 @@ public class AuthController {
         RefreshTokenEntity refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
 
         // Capturing alarms
-        commonService.captureAlarm(username, AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
+        commonService.captureAlarm(username, AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200", " ");
 
         return ResponseEntity.ok(new JwtResponse(jwt, refreshToken.getToken(), userDetails.getId(),
                 userDetails.getUsername(), userDetails.getEmail(), roles));
