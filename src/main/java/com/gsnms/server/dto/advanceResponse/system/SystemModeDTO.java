@@ -40,12 +40,12 @@ public class SystemModeDTO {
     }
 
 
-    // Manually defined getter for system_mode
+ /*   // Manually defined getter for system_mode
     public Object getSystemMode() {
         return system_mode;
     }
 
     public void setSystemMode(Object system_mode) {
         this.system_mode = system_mode;
-    }
+    }*/
 }

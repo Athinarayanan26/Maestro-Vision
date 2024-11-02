@@ -571,6 +571,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSystemCfgSts(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/system/clearallconfig") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllConfig(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllConfig(configListDTO);
+    }
+
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return advanceService.getAlarms();
