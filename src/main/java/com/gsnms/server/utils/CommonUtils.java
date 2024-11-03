@@ -212,7 +212,7 @@ public class CommonUtils {
         try {
             if (deviceDTO.getStartIp() != null && deviceDTO.getEndIp() != null) {
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + deviceDTO.getStartIp() + " - " + deviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + deviceDTO.getStartIp() + " - " + deviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200"," ");
             }
 
             List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());

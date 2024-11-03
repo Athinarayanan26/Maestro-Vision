@@ -29,6 +29,7 @@ import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpTrapsDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpUsmUserDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -87,6 +88,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/mode") //Checked
     public ResponseEntity<Object> getSystemMode(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemMode(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/setsysmode") //POST SYSTEM SYSMODE
+    public ResponseEntity<Object> addSystemSysmode(@RequestBody SystemModeDTO configDTO) {
+        return advanceService.addSystemSysmode(configDTO);
     }
 
     @PostMapping("/system/slot") //Checked
@@ -567,6 +573,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/config/status")
     public ResponseEntity<Object> getSystemCfgSts(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemCfgSts(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/clearallconfig") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllConfig(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllConfig(configListDTO);
     }
 
     @GetMapping("/alarms")

@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.system;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -7,7 +8,15 @@ import lombok.NoArgsConstructor;
 import java.util.Map;
 
 
+@Data
+//@AllArgsConstructor
+@NoArgsConstructor
+
 public class SystemModeDTO {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
     @JsonProperty(value = "System Mode")
     private Object system_mode;
 
@@ -30,4 +39,13 @@ public class SystemModeDTO {
         return "license".equals(mode) || "single".equals(mode) || "cluster".equals(mode);
     }
 
+
+ /*   // Manually defined getter for system_mode
+    public Object getSystemMode() {
+        return system_mode;
+    }
+
+    public void setSystemMode(Object system_mode) {
+        this.system_mode = system_mode;
+    }*/
 }

@@ -16,7 +16,7 @@ public class CommonServiceImpl implements CommonService {
 
     @Async
     @Override
-    public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status) {
+    public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status, String details) {
         EventEntity eventEntity = new EventEntity();
         eventEntity.setAlarmType(alarmType);
         eventEntity.setDescription(username.split("@")[0] + (deviceId != null ? " " +  deviceId : "") + alarmDesc);
@@ -24,12 +24,13 @@ public class CommonServiceImpl implements CommonService {
         eventEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId.split(" ")[0] : null);
         eventEntity.setResult(result);
         eventEntity.setStatus(status);
+        eventEntity.setDetails(details);
         alarmRepository.save(eventEntity);
     }
 
     @Async
     @Override
-    public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status, String state) {
+    public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status, String state,String details) {
         EventEntity eventEntity = new EventEntity();
         eventEntity.setAlarmType(alarmType);
         eventEntity.setDescription(username.split("@")[0] + (deviceId != null ? " " +  deviceId : "") + alarmDesc + " State: " + state);
@@ -37,6 +38,7 @@ public class CommonServiceImpl implements CommonService {
         eventEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId : null);
         eventEntity.setResult(result);
         eventEntity.setStatus(status);
+        eventEntity.setDetails(details);
         alarmRepository.save(eventEntity);
     }
 }

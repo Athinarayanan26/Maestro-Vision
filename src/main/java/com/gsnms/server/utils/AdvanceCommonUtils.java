@@ -150,7 +150,7 @@ public class AdvanceCommonUtils {
          //  requestEntity =  example.login("admin", "passok");
             if (advanceDeviceDTO.getStartIp() != null && advanceDeviceDTO.getEndIp() != null) {
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + advanceDeviceDTO.getStartIp() + " - " + advanceDeviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + advanceDeviceDTO.getStartIp() + " - " + advanceDeviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200"," ");
             }
 
             List<String> inputDeviceIps = getIpAddressList(advanceDeviceDTO.getIpAddress(), advanceDeviceDTO.getStartIp(), advanceDeviceDTO.getEndIp());
@@ -215,8 +215,22 @@ public class AdvanceCommonUtils {
 
     public String getUserLogin(String device) {
         try {
-            serverApplication.disableSSLVerification();
+            ServerApplication.disableSSLVerification();
             return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok",null, String.class);
+            //return "Success Login";
+        } catch (Exception e) {
+            LOGGER.error("Error while getting Login into device: " + device, e);
+
+        }
+
+        return device;
+    }
+
+
+    public String getUserLogout(String device) {
+        try {
+            ServerApplication.disableSSLVerification();
+            return restTemplate.postForObject("https://" + device + ":2020/rest/v1/logout?username=admin&password=passok",null, String.class);
             //return "Success Login";
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + device, e);

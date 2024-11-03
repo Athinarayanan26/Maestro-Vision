@@ -18,7 +18,7 @@ public class IngressIngressConfigDTO {
     @JsonProperty(value = "Decode Vxlan Port")
     private Object decode_vxlan_port;  //these two not in the doc will check
 
-    @JsonProperty(value = "Default Action Id")
+    @JsonProperty(value = "Default Action ID")
     private Object default_action_id;
 
     @JsonProperty(value = "Tuple Mode")

@@ -33,6 +33,7 @@ import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpTrapsDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpUsmUserDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -211,4 +212,8 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<BaseResponseDTO> deleteSnmpUser(AdvanceDeviceBaseDTO baseDTO);
 
     ResponseEntity<BaseResponseDTO> deleteSnmpUserOne(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO);
+
+    ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO);
 }

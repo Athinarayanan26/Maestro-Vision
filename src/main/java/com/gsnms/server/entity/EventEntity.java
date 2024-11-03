@@ -32,4 +32,6 @@ public class EventEntity {
     private String status;
 
     private String result;
+
+    private String details;
 }
