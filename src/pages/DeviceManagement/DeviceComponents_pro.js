@@ -124,7 +124,7 @@ const DeviceComponents_pro = (props) => {
   return (
     <>
     <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
-      <Container fluid>
+      <Container fluid style={{marginTop:'55px'}}>
         <div
           className="position-relative"
           style={{
