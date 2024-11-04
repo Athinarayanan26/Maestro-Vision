@@ -133,7 +133,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref)
 
   return (
     <div>
-      <Row>
+      <Row className="p-3">
         {Object.entries(formData).map(([key, value]) => (
           <Col md={4} key={key}>
             <FormGroup>

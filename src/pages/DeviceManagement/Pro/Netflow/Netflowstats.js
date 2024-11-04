@@ -13,7 +13,6 @@ import {
 import { CLEAR_ALL_NETFLOW_STATS, CLEAR_NETFLOW_STAT } from "../../../../helpers/url_helper";
 import { forwardRef } from "react";
 
-// Convert to named function component
 const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref) {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | NetFlow Information";
 
@@ -21,6 +20,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
   const { id: deviceId } = useParams();
   const [selectedFields, setSelectedFields] = useState([]);
   const [isClearing, setIsClearing] = useState(false);
+  const [hoveredRow, setHoveredRow] = useState(null);
 
   const netflowStats = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstat);
   const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstatLoading);
@@ -47,7 +47,6 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
   };
 
   useEffect(() => {
-    // Notify parent about selections
     onSelectionChange(selectedFields.length > 0);
   }, [selectedFields, onSelectionChange]);
 
@@ -95,7 +94,6 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
         setIsClearing(false);
       }
     },
-    // Add fetchData to ref
     fetchData: () => {
       dispatch(getNetflowStatData(deviceId));
     }
@@ -114,6 +112,9 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
                   type="checkbox"
                   onChange={handleSelectAll}
                   checked={selectedFields.length === Object.keys(netflowStats).length}
+                  style={{ 
+                    visibility: selectedFields.length > 0 ? 'visible' : 'hidden' 
+                  }}
                 />
               </th>
               <th>Metric</th>
@@ -122,12 +123,19 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
           </thead>
           <tbody>
             {Object.entries(netflowStats).map(([key, value], index) => (
-              <tr key={index}>
+              <tr 
+                key={index}
+                onMouseEnter={() => setHoveredRow(index)}
+                onMouseLeave={() => setHoveredRow(null)}
+              >
                 <td>
                   <Input
                     type="checkbox"
                     checked={selectedFields.includes(key)}
                     onChange={() => handleCheckboxChange(key)}
+                    style={{ 
+                      visibility: (hoveredRow === index || selectedFields.length > 0) ? 'visible' : 'hidden' 
+                    }}
                   />
                 </td>
                 <td>{key}</td>
