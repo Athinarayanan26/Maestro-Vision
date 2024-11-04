@@ -384,6 +384,8 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getAllLicense(baseDTO.getDeviceId());
     }
 
+
+
     @PostMapping("/actions/config") //Checked
     public ResponseEntity<Object> getActionConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getActionConfig(baseDTO.getDeviceId());
