@@ -1778,21 +1778,21 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         HttpStatus status = response.getStatusCode();
         System.out.println("------------status" + status);
         if (!status.equals("400")) {
-            Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(baseDTO.getDeviceId());
-            ElagEntity elag;
-            if (existingElagOpt.isPresent()) {
-                elag = existingElagOpt.get();
+            Optional<TcpEncapEntity> existingTcpEncapOpt = tcpEncapRepository.findByDeviceId(baseDTO.getDeviceId());
+            TcpEncapEntity tcpEncap;
+            if (existingTcpEncapOpt.isPresent()) {
+                tcpEncap = existingTcpEncapOpt.get();
             } else {
-                elag = new ElagEntity();
-                elag.setDeviceId(baseDTO.getDeviceId());
+                tcpEncap = new TcpEncapEntity();
+                tcpEncap.setDeviceId(baseDTO.getDeviceId());
             }
             //ObjectMapper objectMapper = new ObjectMapper();
-            Map<String, Object> mapFromDb = (Map<String, Object>) elag.getConfig();
+            Map<String, Object> mapFromDb = (Map<String, Object>) tcpEncap.getConfig_servers();
             System.out.println("map from db : " + mapFromDb);
             mapFromDb.remove(baseDTO.getId());
             System.out.println("map from db : " + mapFromDb);
-            elag.setConfig(mapFromDb);
-            elagRepository.save(elag);
+            tcpEncap.setConfig_servers(mapFromDb);
+            tcpEncapRepository.save(tcpEncap);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
@@ -1807,20 +1807,21 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         HttpStatus status = response.getStatusCode();
         System.out.println("------------status" + status);
         if (!status.equals("400")) {
-            Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(baseDTO.getDeviceId());
-            ElagEntity elag;
-            if (existingElagOpt.isPresent()) {
-                elag = existingElagOpt.get();
+            Optional<TcpEncapEntity> existingTcpEncapOpt = tcpEncapRepository.findByDeviceId(baseDTO.getDeviceId());
+            TcpEncapEntity tcpEncap;
+            if (existingTcpEncapOpt.isPresent()) {
+                tcpEncap = existingTcpEncapOpt.get();
             } else {
-                elag = new ElagEntity();
-                elag.setDeviceId(baseDTO.getDeviceId());
+                tcpEncap = new TcpEncapEntity();
+                tcpEncap.setDeviceId(baseDTO.getDeviceId());
             }
-            Map<String, Object> mapFromDb = (Map<String, Object>) elag.getStat();
+            //ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> mapFromDb = (Map<String, Object>) tcpEncap.getStat_servers();
             System.out.println("map from db : " + mapFromDb);
             mapFromDb.remove(baseDTO.getId());
             System.out.println("map from db : " + mapFromDb);
-            elag.setStat(mapFromDb);
-            elagRepository.save(elag);
+            tcpEncap.setStat_servers(mapFromDb);
+            tcpEncapRepository.save(tcpEncap);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
@@ -1835,20 +1836,21 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         HttpStatus status = response.getStatusCode();
         System.out.println("------------status" + status);
         if (!status.equals("400")) {
-            Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(baseDTO.getDeviceId());
-            ElagEntity elag;
-            if (existingElagOpt.isPresent()) {
-                elag = existingElagOpt.get();
+            Optional<TcpEncapEntity> existingTcpEncapOpt = tcpEncapRepository.findByDeviceId(baseDTO.getDeviceId());
+            TcpEncapEntity tcpEncap;
+            if (existingTcpEncapOpt.isPresent()) {
+                tcpEncap = existingTcpEncapOpt.get();
             } else {
-                elag = new ElagEntity();
-                elag.setDeviceId(baseDTO.getDeviceId());
+                tcpEncap = new TcpEncapEntity();
+                tcpEncap.setDeviceId(baseDTO.getDeviceId());
             }
-            Map<String, Object> mapFromDb = (Map<String, Object>) elag.getStat();
+            //ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> mapFromDb = (Map<String, Object>) tcpEncap.getStat_intf();
             System.out.println("map from db : " + mapFromDb);
             mapFromDb.remove(baseDTO.getId());
             System.out.println("map from db : " + mapFromDb);
-            elag.setStat(mapFromDb);
-            elagRepository.save(elag);
+            tcpEncap.setStat_intf(mapFromDb);
+            tcpEncapRepository.save(tcpEncap);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
