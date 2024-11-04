@@ -38,7 +38,7 @@ const getLayoutedElements = (nodes, edges, direction = 'TB') => {
 
   dagre.layout(dagreGraph);
 
-  const layoutedNodes = nodes.map((node) => {
+  const layoutedNodes = nodes?.map((node) => {
     const nodeWithPosition = dagreGraph.node(node.id);
     return {
       ...node,
@@ -104,12 +104,27 @@ const TopologyViewer = () => {
 
   const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
   const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
+console.log(nodedata)
+  function checkValue(value) {
+    if (Array.isArray(value)) {
+        console.log("It's an array.");
+    } else if (value !== null && typeof value === 'object') {
+        console.log("It's an object.");
+    } else {
+        console.log("It's neither an object nor an array.");
+    }
+}
+
+checkValue(edgedata)
+
+console.log(typeof edgedata)
+console.log( edgedata)
 
   const transformData = (nodes) => {
     const triangleHeight = 100; // Height between each row
     const triangleWidth = 80;    // Width between nodes
 
-    return nodes.map((node, index) => {
+    return nodes?.map((node, index) => {
       const row = Math.floor((Math.sqrt(1 + 8 * index) - 1) / 2);
       const indexInRow = index - (row * (row + 1)) / 2;
 
@@ -132,8 +147,10 @@ const TopologyViewer = () => {
       };
     });
   };
-
-  const convertedConnections = edgedata?.map(connection => ({
+function isString(value) {
+  return typeof value === 'string';
+}
+  const convertedConnections =((!isString(edgedata)) ? edgedata : []).map(connection => ({
     id: connection.id,
     source: connection.from,
     target: connection.to,
@@ -145,7 +162,7 @@ const TopologyViewer = () => {
 
   const memoizedNodes = useMemo(() => {
     if (!nodedata) return [];
-    return nodedata?.map((node) => ({
+    return (!isString(nodedata)) ? nodedata : [].map((node) => ({
       id: node.id,
       data: {
         image: Router,
@@ -158,7 +175,7 @@ const TopologyViewer = () => {
 
   const memoizedEdges = useMemo(() => {
     if (!edgedata) return [];
-    return edgedata?.map(edge => ({
+    return ((!isString(edgedata)) ? edgedata : []).map(edge => ({
       id: edge.id,
       source: edge.source,
       target: edge.target,
