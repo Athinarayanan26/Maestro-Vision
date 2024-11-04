@@ -328,7 +328,7 @@ const InventoryManagementList = (props) => {
 
   useEffect(() => {
     fetchDevices();
-    //fetchDevices_pro();
+    fetchDevices_pro();
     fetchUnknownDevices();
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
@@ -347,7 +347,7 @@ const InventoryManagementList = (props) => {
       setDeviceList([]);
 
       await fetchDevices();
-      //await fetchDevices_pro();
+      await fetchDevices_pro();
       setIsLoading(false);
       setUnknownDeviceList([]);
       await fetchUnknownDevices();
@@ -369,7 +369,7 @@ const InventoryManagementList = (props) => {
     // Use local variables to manage async tasks
     const fetchAndReset = async () => {
       await fetchDevices();
-      //await fetchDevices_pro();
+      await fetchDevices_pro();
       await fetchUnknownDevices();
     };
 
@@ -533,7 +533,7 @@ const InventoryManagementList = (props) => {
 
   const handleKnownSearchClick = () => {
     fetchDevices();
-    //fetchDevices_pro();
+    fetchDevices_pro();
   };
 
   const handleEnterKey = (e) => {
