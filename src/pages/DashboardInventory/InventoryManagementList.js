@@ -81,6 +81,8 @@ const InventoryManagementList = (props) => {
   const [totalKnownDownCount, setTotalKnownDownCount] = useState(0);
   const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
   const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
+  const [devicName,setDeviceName]=useState('SONIC');
+  console.log(devicName)
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
@@ -1154,10 +1156,11 @@ const InventoryManagementList = (props) => {
                 data-trigger
                 name="device-os-field"
                 id="device-os-field"
+                onChange={()=>setDeviceName(document.getElementById('device-os-field').value)}
                 required
               >
                 <option value="SONIC">SONIC</option>
-                {/* <option value="OCTEONTX">OCTEONTX</option> */}
+                <option value="OCTEONTX">OCTEONTX</option>
               </select>
             </div>
             {deviceType === "M" && (
@@ -1200,7 +1203,11 @@ const InventoryManagementList = (props) => {
                 </div>
               </>
             )}
-            {/* <FormGroup>
+
+
+            {(devicName ==='OCTEONTX') ? <>
+            
+              <FormGroup>
               <Label htmlFor="username">Username</Label>
               <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
                 <AiTwotoneStar />
@@ -1219,7 +1226,12 @@ const InventoryManagementList = (props) => {
                 <AiTwotoneStar />
               </span>
               <Input id="password" placeholder="password" type="password" required />
-            </FormGroup> */}
+            </FormGroup> 
+            </>: <>
+            
+            </>}
+
+
            
           </ModalBody>
           <ModalFooter>
