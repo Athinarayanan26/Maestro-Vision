@@ -175,12 +175,23 @@ const InventoryManagementList = (props) => {
 
     if (event.target.elements["device-type-field"].value === "S") {
       if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)) {
-        formData = {
-          ipAddress: event.target.elements["ip-address-field"].value,
-          // username: event.target.elements["username"].value,
-          // password: event.target.elements["password"].value,
-          // licenseKey: event.target.elements["License Key"].value,
-        };
+        
+        if(devicName === "OCTEONTX"){
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            username: event.target.elements["username"].value,
+            password: event.target.elements["password"].value,
+            osVersionName : "OCTEONTX",
+          };
+        }else{
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            // username: event.target.elements["username"].value,
+            // password: event.target.elements["password"].value,
+            // licenseKey: event.target.elements["License Key"].value,
+          };
+        }
+
         setShowBtn(false)
       } else { 
         setShowBtn(true)
@@ -190,13 +201,29 @@ const InventoryManagementList = (props) => {
 
     } else if (event.target.elements["device-type-field"].value === "M") {
       if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["start-ip-field"].value) && /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["end-ip-field"].value)) {
-        formData = {
-          startIp: event.target.elements["start-ip-field"].value,
-          endIp: event.target.elements["end-ip-field"].value,
-          username: event.target.elements["username"].value,
-          password: event.target.elements["password"].value,
-          licenseKey: event.target.elements["License Key"].value,
-        };
+        // formData = {
+        //   startIp: event.target.elements["start-ip-field"].value,
+        //   endIp: event.target.elements["end-ip-field"].value,
+        //   username: event.target.elements["username"].value,
+        //   password: event.target.elements["password"].value,
+        //   licenseKey: event.target.elements["License Key"].value,
+        // };
+
+        if(devicName === "OCTEONTX"){
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            username: event.target.elements["username"].value,
+            password: event.target.elements["password"].value,
+            osVersionName : "OCTEONTX",
+          };
+        }else{
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            // username: event.target.elements["username"].value,
+            // password: event.target.elements["password"].value,
+            // licenseKey: event.target.elements["License Key"].value,
+          };
+        }
         setShowBtn(false)
       } else {
         setShowBtn(true)
