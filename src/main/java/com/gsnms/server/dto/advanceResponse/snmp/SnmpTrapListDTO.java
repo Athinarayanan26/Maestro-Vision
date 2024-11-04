@@ -2,9 +2,16 @@ package com.gsnms.server.dto.advanceResponse.snmp;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class SnmpTrapListDTO {
     @JsonProperty(value = "Address")
     private String address;
@@ -42,6 +49,16 @@ public class SnmpTrapListDTO {
         this.port = stringObjectMap.getOrDefault("port","");
 
         Object value = stringObjectMap.getOrDefault("port", "");
+//        if (value instanceof Number) {
+//            int syncTime = ((Number) value).intValue();
+//            if (syncTime >= 0 && syncTime <= 65535) {
+//                this.port = syncTime;
+//            } else {
+//                this.port = 0; // Default value if out of range
+//            }
+//        } else {
+//            this.port = 0; // Default value if not a number
+//        }
 
         this.version = stringObjectMap.containsKey("version") ? advanceCommonUtils.convertToString(stringObjectMap.get("version")) : "";
 
@@ -99,5 +116,51 @@ public class SnmpTrapListDTO {
 
     private boolean isValidVersion(String version) {
         return "v1".equals(version) || "V1".equals(version) || "v2c".equals(version);
+    }
+
+    public Object toMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.address != null) {
+            map.put("address", this.address);
+        }
+
+        if (this.community != null) {
+            map.put("community", this.community);
+        }
+
+        if (this.engined != null) {
+            map.put("engined", this.engined);
+        }
+
+        if (this.port != null) {
+            map.put("port", this.port);
+        }
+
+        if (this.version != null) {
+            map.put("version", this.version);
+        }
+
+        if (this.userName != null) {
+            map.put("userName", this.userName);
+        }
+
+        if (this.authMode != null) {
+            map.put("authMode", this.authMode);
+        }
+
+        if (this.password != null) {
+            map.put("password", this.password);
+        }
+
+        if (this.privAuthMode != null) {
+            map.put("privAuthMode", this.privAuthMode);
+        }
+
+        if (this.privPassword != null) {
+            map.put("privPassword", this.privPassword);
+        }
+
+        return map;
+
     }
 }

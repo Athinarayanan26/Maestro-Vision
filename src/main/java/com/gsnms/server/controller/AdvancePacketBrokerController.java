@@ -25,6 +25,10 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpTrapsDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpUsmUserDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
@@ -817,5 +821,64 @@ public class AdvancePacketBrokerController {
         return advanceService.updateElagConfig(deviceBaseDTO);
     }
 
+    @PostMapping("/snmp/trapsconfignew")//snmp post traps
+    public ResponseEntity<Object> addSnmpTraps(@RequestBody SnmpTrapsDTO baseDTO) {
+        return advanceService.addSnmpTraps(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/Onetraps")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpTrapsOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpTrapsOne(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/traps")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpTraps(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpTraps(baseDTO);
+    }
+
+    @PostMapping("/snmp/informsconfignew")//snmp post traps
+    public ResponseEntity<Object> addSnmpInforms(@RequestBody SnmpInformDTO baseDTO) {
+        return advanceService.addSnmpInforms(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/Oneinforms")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpInformsOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpInformsOne(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/informs")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpInforms(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpInforms(baseDTO);
+    }
+
+    @PostMapping("/snmp/communityconfignew")//snmp post traps
+    public ResponseEntity<Object> addSnmpCommunity(@RequestBody SnmpCommunityDTO baseDTO) {
+        return advanceService.addSnmpCommunity(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/Onecommunity")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpCommunityOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpCommunityOne(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/community")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpCommunity(baseDTO);
+    }
+
+    @PostMapping("/snmp/usmuserconfignew")//snmp post traps
+    public ResponseEntity<Object> addSnmpUser(@RequestBody SnmpUsmUserDTO baseDTO) {
+        return advanceService.addSnmpUser(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/Oneusmuser")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpUserOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpUserOne(baseDTO);
+    }
+
+    @DeleteMapping("/snmp/usmser")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpUser(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteSnmpUser(baseDTO);
+    }
 
 }
