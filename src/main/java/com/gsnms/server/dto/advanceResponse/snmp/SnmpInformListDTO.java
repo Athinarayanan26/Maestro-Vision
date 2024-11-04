@@ -5,11 +5,17 @@ import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@JsonInclude(JsonInclude.Include.NON_NULL) // Exclude null fields from the output
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+
 public class SnmpInformListDTO {
     @JsonProperty("Address")
     private String address;
@@ -59,4 +65,39 @@ public class SnmpInformListDTO {
         }
     }
 
+    public Object toMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.address != null) {
+            map.put("address", this.address);
+        }
+
+        if (this.community != null) {
+            map.put("community", this.community);
+        }
+
+        if (this.port != null) {
+            map.put("port", this.port);
+        }
+
+        if (this.version != null) {
+            map.put("version", this.version);
+        }
+
+        if (this.user_name != null) {
+            map.put("user_name", this.user_name);
+        }
+
+        if (this.priv_auth_mode != null) {
+            map.put("priv_auth_mode", this.priv_auth_mode);
+        }
+
+        if (this.priv_password != null) {
+            map.put("priv_password", this.priv_password);
+        }
+
+        return map;
+
+    }
+
 }
+

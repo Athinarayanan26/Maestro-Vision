@@ -29,6 +29,10 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpTrapsDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpUsmUserDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
@@ -185,5 +189,31 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateflowRegexStat(FlowRegexStatDTO deviceBaseDTO);
 
+    ResponseEntity<Object> addSnmpTraps(SnmpTrapsDTO deviceId);
+
+    ResponseEntity<Object> addSnmpInforms(SnmpInformDTO deviceId);
+
+    ResponseEntity<Object> addSnmpCommunity(SnmpCommunityDTO deviceId);
+
+    ResponseEntity<Object> addSnmpUser(SnmpUsmUserDTO deviceId);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpTraps(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpTrapsOne(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpInforms(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpInformsOne(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpCommunityOne(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpUser(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteSnmpUserOne(AdvanceDeviceBaseDTO baseDTO);
+
     ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO);
+
+    ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO);
 }

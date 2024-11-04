@@ -478,9 +478,9 @@ public class MapPostUtils {
     public Map<String, Object> getSystemSysmodeData(SystemModeDTO baseDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         Object systemMode = baseDTO.getSystem_mode();
-//        if (systemMode != null) {
-//            mapRequest.put("system_mode", systemMode);
-//        }
+        if (systemMode != null) {
+            mapRequest.put("system_mode", systemMode);
+        }
         return mapRequest;
     }
 }

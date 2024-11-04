@@ -1,80 +1,55 @@
 package com.gsnms.server.dto.advanceResponse.snmp;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
+@Data
+@AllArgsConstructor
 
+//@JsonInclude(JsonInclude.Include.NON_NULL) // Exclude null fields from the output
 public class SnmpCommunityDTO {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+    private Map<String, SnmpCommunityListDTO> community;
 
-    @JsonProperty(value = "Community Mode")
-    private String community_mode;
+    public SnmpCommunityDTO() {
+        // Default constructor needed for deserialization
+    }
 
-    @JsonProperty(value = "Community Name")
-    private String community_name;
-
-    @JsonProperty(value = "IP Source")
-    private String ip_source;
-
-    @JsonProperty(value = "View Name")
-    private String view_name;
-
-    public SnmpCommunityDTO(Map<String, Object> stringObjectMap) {
-        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.community_mode = stringObjectMap.containsKey("community_mode") ?advanceCommonUtils.convertToString(stringObjectMap.get("community_mode")) : "";
-
-        if (community_mode instanceof String) {
-            String direction = (String) community_mode;
-            if (isValidCommunity(direction)) {
-                this.community_mode = direction;
-            } else {
-                this.community_mode = ""; // or any other default value
-            }
-        } else {
-            this.community_mode = ""; // Default value if not a string or invalid
+    public SnmpCommunityDTO(Map<String, Object> informsMap) {
+        for (Map.Entry<String, Object> entry : informsMap.entrySet()) {
+            this.community.put(entry.getKey(), new SnmpCommunityListDTO((Map<String, Object>) entry.getValue()));
         }
+    }
 
-        this.community_name = stringObjectMap.containsKey("community_name") ?advanceCommonUtils.convertToString(stringObjectMap.get("community_name")) : "";
+    @JsonAnyGetter
+    public Map<String, SnmpCommunityListDTO> getCommunity() {
+        return community;
+    }
 
-        this.ip_source = stringObjectMap.containsKey("ip_source") ?advanceCommonUtils.convertToString(stringObjectMap.get("ip_source")) : "";
+    @JsonAnySetter
+    public void setCommunity(Map<String, SnmpCommunityListDTO> community) {
+        this.community = community;
+    }
 
-        if (ip_source instanceof String) {
-            String direction = (String) ip_source;
-            if (isValidIp(direction)) {
-                this.ip_source = direction;
-            } else {
-                this.ip_source = ""; // or any other default value
-            }
-        } else {
-            this.ip_source = ""; // Default value if not a string or invalid
+    public Map<String, Object> toPutMap() {
+
+        Map<String, Object> map = new HashMap<>();
+        for (Map.Entry<String, SnmpCommunityListDTO> entry : community.entrySet()) {
+            String key = entry.getKey();
+            SnmpCommunityListDTO interfaceDTO = entry.getValue();
+            map.put(key, interfaceDTO != null ? interfaceDTO.toMap() : null);
         }
-
-        this.view_name = stringObjectMap.containsKey("view_name") ?advanceCommonUtils.convertToString(stringObjectMap.get("view_name")) : "";
-
-        if (view_name instanceof String) {
-            String direction = (String) view_name;
-            if (isValidView(direction)) {
-                this.view_name = direction;
-            } else {
-                this.view_name = ""; // or any other default value
-            }
-        } else {
-            this.view_name = ""; // Default value if not a string or invalid
-        }
-
+        return map;
     }
-
-    private boolean isValidView(String direction) {
-        return "specified_all".equals(direction) || "specified_sys".equals(direction) || "specified_stat".equals(direction);
-    }
-
-    private boolean isValidIp(String direction) {
-        return "default".equals(direction) || "Ipv4".equals(direction) || "address".equals(direction) ;
-    }
-
-    private boolean isValidCommunity(String direction) {
-        return "rwcommunity".equals(direction) || "rocommunity".equals(direction) ;
-
-    }
-
 }
+
+
