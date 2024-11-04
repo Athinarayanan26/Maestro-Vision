@@ -5,7 +5,7 @@ import TCPReassConf from './TCPReassConfig';
 import TCPReassStats from './TCPReassStats';
 import { toast } from 'react-toastify';
 
-const TCPReassIndex = () => {
+const TCPReassIndex = () => { 
     const [activeTab, setActiveTab] = useState('config');
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewTCPReassForm, setShowNewTCPReassForm] = useState(false);
@@ -16,7 +16,8 @@ const TCPReassIndex = () => {
     const tcpReassStatsRef = useRef();
     const tcpReassConfigRef = useRef();
     const [refreshingConfig, setRefreshingConfig] = useState(false);
-    
+    const [isSaving, setIsSaving] = useState(false);
+
     // Add new handlers
     const handleRefreshConfig = async () => {
         if (tcpReassConfigRef.current) {
@@ -66,6 +67,23 @@ const TCPReassIndex = () => {
     const handleRefresh = () => {
         if (tcpReassStatsRef.current) {
             tcpReassStatsRef.current.fetchTcpReassStats();
+        }
+    };
+
+    const handleSaveConfig = async () => {
+        if (tcpReassConfigRef.current) {
+            setIsSaving(true);
+            try {
+                await tcpReassConfigRef.current.handleSubmitAll();
+            } catch (error) {
+                console.error("Error saving TCP Reassembly config:", error);
+                toast.error("Failed to save config", { 
+                    toastId: "save-config-error-toast", 
+                    pauseOnFocusLoss: false 
+                });
+            } finally {
+                setIsSaving(false);
+            }
         }
     };
 
@@ -169,6 +187,36 @@ const TCPReassIndex = () => {
         <UncontrolledTooltip placement="bottom" target="refreshButton">
             Refresh {activeTab === 'stats' ? 'Stats' : 'Config'}
         </UncontrolledTooltip>
+           {activeTab === 'config' && (
+            <>
+        <Button 
+                id="saveConfigBtn"
+                onClick={handleSaveConfig}
+                disabled={isSaving}
+                style={{
+                    width: '28px',
+                    height: '28px',
+                    padding: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '4px',
+                    background: '#e6fff0',
+                    border: '1px solid #10b981',
+                    color: '#10b981'
+                }}
+            >
+                {isSaving ? (
+                    <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                ) : (
+                    <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                )}
+            </Button>
+            <UncontrolledTooltip placement="bottom" target="saveConfigBtn">
+                Save Changes
+            </UncontrolledTooltip>
+            </>
+           )}
 
         {/* Clear Counter Button - Only show for Stats tab */}
         {activeTab === 'stats' && (
@@ -207,6 +255,7 @@ const TCPReassIndex = () => {
                 <div style={{ marginTop: '12px' }}>
                     {activeTab === 'config' && (
                         <TCPReassConf
+                        ref={tcpReassConfigRef}
                             searchTerm={searchTerm}
                             showNewTCPReassForm={showNewTCPReassForm}
                             setShowNewTCPReassForm={setShowNewTCPReassForm}

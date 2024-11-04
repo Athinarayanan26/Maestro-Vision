@@ -18,17 +18,10 @@ const Statistics = () => {
             setRefreshingConfig(true);
             try {
                 await sflowConfigRef.current.handleRefresh();
-                // toast.success("Configuration refreshed successfully", {
-                //     toastId: "refresh-config-success",
-                //     pauseOnFocusLoss: false,
-                //     autoClose: 3000
-                // });
+               
             } catch (error) {
                 console.error("Error refreshing Sflow config:", error);
-                toast.error("Failed to refresh Sflow config", { 
-                    toastId: "refresh-config-error-toast", 
-                    pauseOnFocusLoss: false 
-                });
+            
             } finally {
                 setRefreshingConfig(false);
             }
@@ -40,17 +33,10 @@ const Statistics = () => {
             setRefreshing(true);
             try {
                 await sflowStatsRef.current.handleRefresh();
-                // toast.success("Statistics refreshed successfully", {
-                //     toastId: "refresh-stats-success",
-                //     pauseOnFocusLoss: false,
-                //     autoClose: 3000
-                // });
+           
             } catch (error) {
                 console.error("Error refreshing Sflow stats:", error);
-                toast.error("Failed to refresh Sflow stats", { 
-                    toastId: "refresh-error-toast", 
-                    pauseOnFocusLoss: false 
-                });
+               
             } finally {
                 setRefreshing(false);
             }

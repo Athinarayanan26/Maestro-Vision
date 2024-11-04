@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Table, Input, Spinner, Popover, PopoverBody, UncontrolledTooltip } from 'reactstrap';
+import { Table, Input, Spinner, Popover, PopoverBody } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_CONFIG, UPDATE_TCPIP_STACK_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import CreatableSelect from 'react-select/creatable';
 import Select from 'react-select';
+import NoDataFound from '../../NoData';
 
-const TCPIP_Config = ({ searchTerm }) => {
+const TCPIP_Config = React.forwardRef((props, ref) => {
     const [serviceData, setServiceData] = useState(null);
     const [originalData, setOriginalData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -19,11 +20,26 @@ const TCPIP_Config = ({ searchTerm }) => {
     const [openPopover, setOpenPopover] = useState('');
     const [filters, setFilters] = useState({});
     const [isSaving, setIsSaving] = useState(false);
+    const filterRefs = useRef({});
     const deviceId = useParams().id;
 
     useEffect(() => {
         fetchData();
     }, [deviceId]);
+
+    // Add click outside handler
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (openPopover && 
+                !event.target.closest('.popover') && 
+                !event.target.closest('button')) {
+                setOpenPopover('');
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [openPopover]);
 
     const fetchData = async () => {
         try {
@@ -46,11 +62,22 @@ const TCPIP_Config = ({ searchTerm }) => {
         if (!data || Object.keys(data).length === 0) return;
         const firstInterface = Object.values(data)[0];
         const filterFields = Object.keys(firstInterface);
-        const newFilters = {};
-        filterFields.forEach(field => {
-            newFilters[field] = '';
-        });
+        const newFilters = {
+            interfaceId: '',
+            ...filterFields.reduce((acc, field) => ({ ...acc, [field]: '' }), {})
+        };
         setFilters(newFilters);
+    };
+
+    const handleFilterChange = (field, value) => {
+        setFilters(prev => ({
+            ...prev,
+            [field]: value
+        }));
+    };
+
+    const togglePopover = (field) => {
+        setOpenPopover(openPopover === field ? '' : field);
     };
 
     const handleRowSelect = (interfaceId) => {
@@ -123,16 +150,12 @@ const TCPIP_Config = ({ searchTerm }) => {
         }));
     };
 
-    const handleFilterChange = (field, value) => {
-        setFilters(prev => ({
-            ...prev,
-            [field]: value
-        }));
-    };
 
-    const togglePopover = (field) => {
-        setOpenPopover(openPopover === field ? '' : field);
-    };
+
+    React.useImperativeHandle(ref, () => ({
+        handleSaveAll,
+        fetchData
+    }));
 
     const renderInputField = (interfaceId, field, value) => {
         const isSelected = selectedRows.includes(interfaceId);
@@ -228,8 +251,14 @@ const TCPIP_Config = ({ searchTerm }) => {
 
     const getFilteredAndSortedData = () => {
         let filteredData = Object.entries(serviceData || {}).filter(([interfaceId, data]) => {
+            // Check interface ID filter
+            if (filters.interfaceId && !interfaceId.toLowerCase().includes(filters.interfaceId.toLowerCase())) {
+                return false;
+            }
+
+            // Check all other filters
             return Object.entries(filters).every(([field, filterValue]) => {
-                if (!filterValue) return true;
+                if (field === 'interfaceId' || !filterValue) return true;
                 const value = data[field];
                 return value && value.toString().toLowerCase().includes(filterValue.toLowerCase());
             });
@@ -249,6 +278,7 @@ const TCPIP_Config = ({ searchTerm }) => {
         return filteredData;
     };
 
+
     if (loading) {
         return (
             <div className="d-flex justify-content-center p-4">
@@ -258,35 +288,44 @@ const TCPIP_Config = ({ searchTerm }) => {
     }
 
     if (!serviceData || Object.keys(serviceData).length === 0) {
-        return (
-            <div className="text-center p-4">
-                <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-                <p className="text-muted">No data available</p>
-            </div>
-        );
+        return <NoDataFound />;
     }
+
+    
+   
+
+
     return (
         <div className="table-responsive">
             <Table bordered striped className="mb-0">
                 <thead>
-                    <tr>
+                    <tr
+                        onMouseEnter={() => setHoveredRow('header')}
+                        onMouseLeave={() => setHoveredRow(null)}
+                        style={{
+                            backgroundColor: hoveredRow === 'header' ? 'rgba(0, 0, 0, 0.02)' : 'transparent',
+                            transition: 'background-color 0.2s ease'
+                        }}
+                    >
                         <th style={{ width: '40px', minWidth: '40px' }}>
-                            {selectedRows.length > 0 && (
-                                <Input
-                                    type="checkbox"
-                                    checked={selectAll}
-                                    onChange={handleSelectAll}
-                                />
-                            )}
+                            <Input
+                                type="checkbox"
+                                checked={selectAll}
+                                onChange={handleSelectAll}
+                                style={{
+                                    opacity: hoveredRow === 'header' || selectedRows.length > 0 ? 1 : 0,
+                                    transition: 'opacity 0.2s ease'
+                                }}
+                            />
                         </th>
                         <th>
-                            <div className="d-flex align-items-center">
+                            <div className="d-flex align-items-center justify-content-center">
                                 <span onClick={() => handleSort('interfaceId')} style={{ cursor: 'pointer' }}>
                                     Interface {sortConfig.key === 'interfaceId' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
                                 </span>
                                 <button
-                                    className="ms-2 btn btn-sm"
-                                    id="interfaceFilter"
+                                    ref={el => filterRefs.current['interfaceId'] = el}
+                                    className="btn btn-sm p-0 ms-2"
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         togglePopover('interfaceId');
@@ -294,46 +333,36 @@ const TCPIP_Config = ({ searchTerm }) => {
                                 >
                                     <i className="ri-filter-line"></i>
                                 </button>
-                                {openPopover === 'interfaceId' && (
-                                    <div className="position-absolute"
-                                        style={{
-                                            top: '100%',
-                                            right: 0,
-                                            zIndex: 1000,
-                                            backgroundColor: 'white',
-                                            border: '1px solid #dee2e6',
-                                            borderRadius: '4px',
-                                            padding: '0.5rem',
-                                            boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                                            minWidth: '200px'
-                                        }}
-                                    >
+                                <Popover
+                                    isOpen={openPopover === 'interfaceId'}
+                                    target={() => filterRefs.current['interfaceId']}
+                                    toggle={() => togglePopover('interfaceId')}
+                                    trigger="legacy"
+                                    placement="right"
+                                >
+                                    <PopoverBody>
                                         <Input
                                             type="text"
-                                            placeholder="Filter Interface"
+                                            placeholder="Filter Interface..."
                                             value={filters.interfaceId || ''}
                                             onChange={(e) => handleFilterChange('interfaceId', e.target.value)}
-                                            onClick={(e) => e.stopPropagation()}
+                                            autoFocus
                                         />
-                                    </div>
-                                )}
+                                    </PopoverBody>
+                                </Popover>
                             </div>
                         </th>
-                        {Object.keys(filters).map(field => {
-                            if (field === 'interfaceId') return null;
-                            
-                            const filterId = `filter_${field.toLowerCase().replace(/\s+/g, '_')}`;
-                            
-                            return (
-                                <th key={field}>
-                                    <div className="d-flex align-items-center">
-                                        <span onClick={() => handleSort(field)} style={{ cursor: 'pointer' }}>
-                                            {field} {sortConfig.key === field && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
-                                        </span>
-                                        <div className="position-relative d-inline-block">
+                        {Object.entries(serviceData[Object.keys(serviceData)[0]] || {}).map(([field]) => (
+                            <th key={field}>
+                                <div className="d-flex align-items-center justify-content-center">
+                                    <span onClick={() => handleSort(field)} style={{ cursor: 'pointer' }}>
+                                        {field} {sortConfig.key === field && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                                    </span>
+                                    {!['Promiscuous', 'Tcpip Stack On'].includes(field) && (
+                                        <>
                                             <button
-                                                className="ms-2 btn btn-sm"
-                                                id={filterId}
+                                                ref={el => filterRefs.current[field] = el}
+                                                className="btn btn-sm p-0 ms-2"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     togglePopover(field);
@@ -341,50 +370,28 @@ const TCPIP_Config = ({ searchTerm }) => {
                                             >
                                                 <i className="ri-filter-line"></i>
                                             </button>
-                                            {openPopover === field && (
-                                                <div 
-                                                    className="position-absolute"
-                                                    style={{
-                                                        top: '100%',
-                                                        right: 0,
-                                                        zIndex: 1000,
-                                                        backgroundColor: 'white',
-                                                        border: '1px solid #dee2e6',
-                                                        borderRadius: '4px',
-                                                        padding: '0.5rem',
-                                                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                                                        minWidth: '200px'
-                                                    }}
-                                                >
+                                            <Popover
+                                                isOpen={openPopover === field}
+                                                target={() => filterRefs.current[field]}
+                                                toggle={() => togglePopover(field)}
+                                                trigger="legacy"
+                                                placement="right"
+                                            >
+                                                <PopoverBody>
                                                     <Input
                                                         type="text"
-                                                        placeholder={`Filter ${field}`}
+                                                        placeholder={`Filter ${field}...`}
                                                         value={filters[field] || ''}
                                                         onChange={(e) => handleFilterChange(field, e.target.value)}
-                                                        onClick={(e) => e.stopPropagation()}
+                                                        autoFocus
                                                     />
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </th>
-                            );
-                        })}
-                        <th>
-                            {selectedRows.length > 0 && (
-                                <button 
-                                    onClick={handleSaveAll} 
-                                    disabled={isSaving}
-                                    style={{ border: 'none' }}
-                                >
-                                    {isSaving ? (
-                                        <Spinner size="sm" />
-                                    ) : (
-                                        <i className="ri-save-line" style={{ color: 'green' }}></i>
+                                                </PopoverBody>
+                                            </Popover>
+                                        </>
                                     )}
-                                </button>
-                            )}
-                        </th>
+                                </div>
+                            </th>
+                        ))}
                     </tr>
                 </thead>
                 <tbody>
@@ -419,6 +426,8 @@ const TCPIP_Config = ({ searchTerm }) => {
             </Table>
         </div>
     );
-};
+});
+
+TCPIP_Config.displayName = 'TCPIP_Config';
 
 export default TCPIP_Config;

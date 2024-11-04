@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useImperativeHandle } from "react";
+import React, { useState, useEffect, useImperativeHandle, forwardRef } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
@@ -9,9 +9,11 @@ import {
   Col,
   Table,
   Input,
+  UncontrolledPopover,
+  PopoverBody,
 } from "reactstrap";
 import { CLEAR_ALL_NETFLOW_STATS, CLEAR_NETFLOW_STAT } from "../../../../helpers/url_helper";
-import { forwardRef } from "react";
+import NoDataFound from "../NoData";
 
 const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref) {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | NetFlow Information";
@@ -21,13 +23,20 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
   const [selectedFields, setSelectedFields] = useState([]);
   const [isClearing, setIsClearing] = useState(false);
   const [hoveredRow, setHoveredRow] = useState(null);
+  const [isHeaderHovered, setIsHeaderHovered] = useState(false);
+  const [activeFilter, setActiveFilter] = useState(false);
+  const [metricFilter, setMetricFilter] = useState('');
 
   const netflowStats = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstat);
   const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstatLoading);
 
   useEffect(() => {
     dispatch(getNetflowStatData(deviceId));
-  }, [dispatch]);
+  }, [dispatch, deviceId]);
+
+  useEffect(() => {
+    onSelectionChange(selectedFields.length > 0);
+  }, [selectedFields, onSelectionChange]);
 
   const handleCheckboxChange = (field) => {
     setSelectedFields(prev => {
@@ -46,9 +55,23 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
     }
   };
 
-  useEffect(() => {
-    onSelectionChange(selectedFields.length > 0);
-  }, [selectedFields, onSelectionChange]);
+  const renderFilterPopover = () => (
+    <PopoverBody>
+      <Input
+        type="text"
+        placeholder="Filter metrics..."
+        value={metricFilter}
+        onChange={(e) => setMetricFilter(e.target.value)}
+        autoFocus
+      />
+    </PopoverBody>
+  );
+
+  const getFilteredData = () => {
+    return Object.entries(netflowStats || {}).filter(([key]) => 
+      key.toLowerCase().includes(metricFilter.toLowerCase())
+    );
+  };
 
   useImperativeHandle(ref, () => ({
     handleClearStats: async () => {
@@ -101,50 +124,94 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
 
   if (isLoading || !netflowStats) return <Loader />;
 
+  if (!netflowStats || Object.keys(netflowStats).length === 0) {
+    return <NoDataFound />;
+}
+
   return (
     <div>
-      <Col lg={12}>
-        <Table className="align-middle table-nowrap mb-0" hover>
-          <thead>
-            <tr>
-              <th>
+      <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+        <Table bordered hover>
+          <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 1 }}>
+            <tr
+              onMouseEnter={() => setIsHeaderHovered(true)}
+              onMouseLeave={() => setIsHeaderHovered(false)}
+            >
+              <th style={{ width: '50px' }} className="text-center">
                 <Input
                   type="checkbox"
                   onChange={handleSelectAll}
-                  checked={selectedFields.length === Object.keys(netflowStats).length}
+                  checked={selectedFields.length === Object.keys(netflowStats || {}).length}
                   style={{ 
-                    visibility: selectedFields.length > 0 ? 'visible' : 'hidden' 
+                    opacity: isHeaderHovered || selectedFields.length > 0 ? 1 : 0,
+                    transition: 'opacity 0.2s ease'
                   }}
                 />
               </th>
-              <th>Metric</th>
-              <th>Value</th>
+              <th>
+                <div style={{ 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  gap: '4px'
+                }}>
+                  <span>Metric</span>
+                  <button
+                    id="filter-metric"
+                    style={{
+                      background: 'transparent',
+                      border: 'none',
+                      padding: '2px',
+                      cursor: 'pointer',
+                      color: metricFilter ? '#0d6efd' : '#666'
+                    }}
+                    onClick={() => setActiveFilter(!activeFilter)}
+                  >
+                    <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                  </button>
+                  <UncontrolledPopover
+                    placement="right"
+                    target="filter-metric"
+                    isOpen={activeFilter}
+                    toggle={() => setActiveFilter(!activeFilter)}
+                    trigger="legacy"
+                  >
+                    {renderFilterPopover()}
+                  </UncontrolledPopover>
+                </div>
+              </th>
+              <th style={{ textAlign: 'center' }}>Value</th>
             </tr>
           </thead>
           <tbody>
-            {Object.entries(netflowStats).map(([key, value], index) => (
+            {getFilteredData().map(([key, value], index) => (
               <tr 
                 key={index}
                 onMouseEnter={() => setHoveredRow(index)}
                 onMouseLeave={() => setHoveredRow(null)}
+                style={{
+                  backgroundColor: hoveredRow === index ? 'rgba(0, 0, 0, 0.02)' : 'transparent',
+                  transition: 'background-color 0.2s ease'
+                }}
               >
-                <td>
+                <td className="text-center">
                   <Input
                     type="checkbox"
                     checked={selectedFields.includes(key)}
                     onChange={() => handleCheckboxChange(key)}
                     style={{ 
-                      visibility: (hoveredRow === index || selectedFields.length > 0) ? 'visible' : 'hidden' 
+                      opacity: (hoveredRow === index || selectedFields.length > 0) ? 1 : 0,
+                      transition: 'opacity 0.2s ease'
                     }}
                   />
                 </td>
                 <td>{key}</td>
-                <td>{value}</td>
+                <td style={{ textAlign: 'center' }}>{value}</td>
               </tr>
             ))}
           </tbody>
         </Table>
-      </Col>
+      </div>
     </div>
   );
 });

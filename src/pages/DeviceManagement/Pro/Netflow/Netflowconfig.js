@@ -13,6 +13,7 @@ import {
   Label,
   Input,
 } from "reactstrap";
+import NoDataFound from "../NoData";
 
 const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref) {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | Netflow Information";
@@ -131,6 +132,10 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref)
 
   if (!netflowConfig) return <Loader />;
 
+  if (netflowConfig && Object.keys(netflowConfig).length === 0) {
+    return <NoDataFound />;
+  }
+
   return (
     <div>
       <Row className="p-3">
@@ -158,3 +163,4 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref)
 });
 
 export default Netflowconfig;
+ 

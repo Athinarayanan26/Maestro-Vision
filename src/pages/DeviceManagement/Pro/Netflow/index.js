@@ -64,16 +64,10 @@ const Netflow = () => {
             } else if (activeTab === 'stats' && statsRef.current) {
                 await statsRef.current.fetchData();
             }
-            toast.success("Data reloaded successfully", {
-                toastId: "reload-success-toast",
-                pauseOnFocusLoss: false
-            });
+       
         } catch (error) {
             console.error("Error reloading data:", error);
-            toast.error("Failed to reload data", {
-                toastId: "reload-error-toast",
-                pauseOnFocusLoss: false
-            });
+        
         } finally {
             setIsReloading(false);
         }
