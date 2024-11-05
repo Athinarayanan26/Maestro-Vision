@@ -4,17 +4,26 @@ import { toast } from 'react-toastify';
 import FlowregexConfig from './FlowregexConfig';
 import FlowregexStats from './Flowregexstats';
 import { UPDATE_FLOWREGEX_CONFIG_DATA } from "../../../../helpers/url_helper";
+import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/action";
+import { getFlowregexConfigData } from "../../../../store/AdvancedPacketBroker/action";
+import { useDispatch } from "react-redux";
+import { useParams } from "react-router-dom";
+
 
 const Flowregex = () => {
+    const dispatch = useDispatch();
+    const deviceIpAddress = useParams().id;
     const [activeTab, setActiveTab] = useState('config');
     const [isReloading, setIsReloading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [configSaveData, setConfigSaveData] = useState({});
     const [statsSaveData, setStatsSaveData] = useState({});
 
+    
+
     const handleSave = async () => {
         setIsSaving(true);
-        try {
+        try { 
             const payload = {
                 deviceId: activeTab === 'config' ? configSaveData.deviceId : statsSaveData.deviceId,
                 isUpdate: true,
@@ -26,7 +35,7 @@ const Flowregex = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload) 
             });
 
             const data = await response.json();
@@ -55,16 +64,17 @@ const Flowregex = () => {
     const handleRefresh = async () => {
         setIsReloading(true);
         try {
-            // Add your refresh logic here
-            // toast.success("Data refreshed successfully", {
-            //     toastId: "refresh-success",
-            //     pauseOnFocusLoss: false
-            // });
+            // Trigger the appropriate Redux action based on active tab
+            if (activeTab === 'config') {
+                await dispatch(getFlowregexConfigData(deviceIpAddress));
+            } else {
+                await dispatch(getFlowregexStatData(deviceIpAddress));
+            }
+            
+          
         } catch (error) {
-            // toast.error("Failed to refresh data", {
-            //     toastId: "refresh-error",
-            //     pauseOnFocusLoss: false
-            // });
+          console.log(error);
+          
         } finally {
             setIsReloading(false);
         }

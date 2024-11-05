@@ -6,6 +6,7 @@ import { useParams } from 'react-router-dom';
 import { GET_SIP_CONFIG_DATA, UPDATE_SIP_CONFIG_DATA } from '../../../../../helpers/url_helper';
 import {  toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import NoDataFound from '../../NoData';
 
 const SIP = () => {
     const deviceId = useParams().id;
@@ -16,6 +17,8 @@ const SIP = () => {
     const [isSaving, setIsSaving] = useState(false);
     const [inputError, setInputError] = useState({});
     const [hasChanges, setHasChanges] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
 
     useEffect(() => {
         fetchSipConfig();
@@ -34,6 +37,17 @@ const SIP = () => {
         } catch (error) {
             console.error('Error fetching SIP config:', error);
             setIsLoading(false);
+        }
+    };
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true);
+        try {
+            await fetchSipConfig();
+        } catch (error) {
+            console.error('Error refreshing SIP config:', error);
+        } finally {
+            setIsRefreshing(false);
         }
     };
 
@@ -147,22 +161,8 @@ const SIP = () => {
 
     if (isLoading) {
         return (
-            <div className='d-flex flex-column'>
-                <Placeholder animation="glow">
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                </Placeholder>
-                <Placeholder animation="glow">
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                </Placeholder>
-                <Placeholder animation="glow">
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                    <Placeholder style={{ width: '33%' }} />&nbsp;
-                </Placeholder>
+            <div className="d-flex justify-content-center p-4">
+                <Spinner color="primary" />
             </div>
         );
     }
@@ -170,14 +170,87 @@ const SIP = () => {
     if (Object.keys(sipConfig).length === 0) {
         return (
             <div className="text-center p-4">
-                <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-                <p className="text-muted">No data available</p>
+             <NoDataFound/>
             </div>
         );
     }
 
     return (
-        <div className="p-4">
+        <div className="p-2">
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '4px',
+                padding: '4px 8px',
+                background: '#fff',
+                borderRadius: '6px',
+                height: '40px',
+                marginBottom: '16px'
+            }}>
+                     {/* Refresh Button */}
+                     <Button
+                    id="refreshBtn"
+                    onClick={handleRefresh}
+                    disabled={isRefreshing}
+                    style={{
+                        width: '28px',
+                        height: '28px',
+                        padding: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '4px',
+                        background: '#e6f3ff',
+                        border: '1px solid #0d6efd',
+                        color: '#0d6efd'
+                    }}
+                >
+                    {isRefreshing ? (
+                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                        <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                    )}
+                </Button>
+                <UncontrolledTooltip placement="bottom" target="refreshBtn">
+                    Refresh Configuration
+                </UncontrolledTooltip>
+                {/* Save Button */}
+             
+                    <>
+                        <Button
+                            id="saveAllBtn"
+                            onClick={handleSaveAll}
+                            disabled={isSaving || Object.keys(inputError).some(key => !!inputError[key])}
+                            style={{
+                                width: '28px',
+                                height: '28px',
+                                padding: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                borderRadius: '4px',
+                                background: '#e6fff0',
+                                border: '1px solid #10b981',
+                                color: '#10b981'
+                            }}
+                        >
+                            {isSaving ? (
+                                <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                            ) : (
+                                <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                            )}
+                        </Button>
+                        <UncontrolledTooltip placement="bottom" target="saveAllBtn">
+                            Save Changes
+                        </UncontrolledTooltip>
+                    </>
+          
+
+        
+
+           
+            </div>
             <div className="row g-3 mb-4">
                 {Object.entries(sipConfig).map(([key, value]) => (
                     <div key={key} className="col-md-6">
@@ -220,67 +293,7 @@ const SIP = () => {
                 ))}
             </div>
 
-            {hasChanges && (
-                <div className="d-flex justify-content-end gap-2 mt-4">
-                    <Button
-                        id="saveAllBtn"
-                        onClick={handleSaveAll}
-                        disabled={isSaving || Object.keys(inputError).some(key => !!inputError[key])}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: '#e6fff0',
-                            border: '1px solid #10b981',
-                            color: '#10b981',
-                            fontSize: '13px',
-                            fontWeight: '500'
-                        }}
-                    >
-                        {isSaving ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                        ) : (
-                            <>
-                                <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
-                                <span>Save </span>
-                            </>
-                        )}
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="saveAllBtn">
-                        Save All Changes
-                    </UncontrolledTooltip>
-
-                    <Button
-                        id="cancelAllBtn"
-                        onClick={handleCancelAll}
-                        disabled={isSaving}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: '#ffe6e6',
-                            border: '1px solid #ef4444',
-                            color: '#ef4444',
-                            fontSize: '13px',
-                            fontWeight: '500'
-                        }}
-                    >
-                        <i className="ri-close-line" style={{ fontSize: '14px' }}></i>
-                        <span>Cancel </span>
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="cancelAllBtn">
-                        Cancel All Changes
-                    </UncontrolledTooltip>
-                </div>
-            )}
+       
         </div>
     );
 };

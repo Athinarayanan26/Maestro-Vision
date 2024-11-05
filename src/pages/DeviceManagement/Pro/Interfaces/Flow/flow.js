@@ -11,6 +11,7 @@ import {
 import { GET_FLOW_CONFIG_DATA, UPDATE_FLOW_CONFIG_DATA } from "../../../../../helpers/url_helper";
 import Loader from "../../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
+import NoDataFound from "../../NoData";
 
 const Flow = () => {
     const deviceId = useParams().id;
@@ -111,6 +112,10 @@ const Flow = () => {
 
     if (isLoading) {
         return <Loader />;
+    }
+
+    if (!flowConfig || Object.keys(flowConfig).length === 0) {
+        return <NoDataFound />;
     }
 
     const hasChanges = Object.keys(modifiedFields).length > 0;

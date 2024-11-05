@@ -4,14 +4,16 @@ import { Input, Button, Spinner, UncontrolledTooltip } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_GRE_CONFIG_DATA, UPDATE_GRE_CONFIG_DATA } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
+import NoDataFound from '../../NoData';
 
 const GRE = () => {
     const deviceId = useParams().id;
-    const [greConfig, setGreConfig] = useState({});
+    const [greConfig, setGreConfig] = useState({}); 
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
     const [originalConfig, setOriginalConfig] = useState({});
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     useEffect(() => {
         fetchGreConfig();
@@ -30,6 +32,17 @@ const GRE = () => {
         } catch (error) {
             console.error('Error fetching GRE config:', error);
             setIsLoading(false);
+        }
+    };
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true);
+        try {
+            await fetchGreConfig();
+        } catch (error) {
+            console.error('Error refreshing GRE config:', error);
+        } finally {
+            setIsRefreshing(false);
         }
     };
 
@@ -79,8 +92,90 @@ const GRE = () => {
         );
     }
 
+    if (!greConfig || Object.keys(greConfig).length === 0) {
+        return  (
+            <div className="text-center p-4">
+             <NoDataFound/>
+            </div>
+        );
+    }
+
     return (
-        <div className="p-4">
+        <div className="p-2">
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '4px',
+                padding: '4px 8px',
+                background: '#fff',
+                borderRadius: '6px',
+                height: '40px',
+                marginBottom: '16px'
+            }}>
+                    {/* Refresh Button */}
+                    <Button
+                    id="refreshBtn"
+                    onClick={handleRefresh}
+                    disabled={isRefreshing}
+                    style={{
+                        width: '28px',
+                        height: '28px',
+                        padding: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '4px',
+                        background: '#e6f3ff',
+                        border: '1px solid #0d6efd',
+                        color: '#0d6efd'
+                    }}
+                >
+                    {isRefreshing ? (
+                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                        <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                    )}
+                </Button>
+                <UncontrolledTooltip placement="bottom" target="refreshBtn">
+                    Refresh Configuration
+                </UncontrolledTooltip>
+                {/* Save Button */}
+             
+                    <>
+                        <Button
+                            id="saveAllBtn"
+                            onClick={handleSaveAll}
+                            disabled={isSaving}
+                            style={{
+                                width: '28px',
+                                height: '28px',
+                                padding: 0,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                borderRadius: '4px',
+                                background: '#e6fff0',
+                                border: '1px solid #10b981',
+                                color: '#10b981'
+                            }}
+                        >
+                            {isSaving ? (
+                                <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                            ) : (
+                                <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                            )}
+                        </Button>
+                        <UncontrolledTooltip placement="bottom" target="saveAllBtn">
+                            Save Changes
+                        </UncontrolledTooltip>
+                    </>
+        
+
+               
+
+            
+            </div>
             <div className="row g-3 mb-4">
                 {Object.entries(greConfig).map(([key, value]) => (
                     <div key={key} className="col-md-6">
@@ -124,67 +219,7 @@ const GRE = () => {
                 ))}
             </div>
 
-            {hasChanges && (
-                <div className="d-flex justify-content-end gap-2 mt-4">
-                    <Button 
-                        id="saveAllBtn"
-                        onClick={handleSaveAll}
-                        disabled={isSaving}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: '#e6fff0',
-                            border: '1px solid #10b981',
-                            color: '#10b981',
-                            fontSize: '13px',
-                            fontWeight: '500'
-                        }}
-                    >
-                        {isSaving ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                        ) : (
-                            <>
-                                <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
-                                <span>Save </span>
-                            </>
-                        )}
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="saveAllBtn">
-                        Save All Changes
-                    </UncontrolledTooltip>
-
-                    <Button 
-                        id="cancelAllBtn"
-                        onClick={handleCancelAll}
-                        disabled={isSaving}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: '#ffe6e6',
-                            border: '1px solid #ef4444',
-                            color: '#ef4444',
-                            fontSize: '13px',
-                            fontWeight: '500'
-                        }}
-                    >
-                        <i className="ri-close-line" style={{ fontSize: '14px' }}></i>
-                        <span>Cancel </span>
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="cancelAllBtn">
-                        Cancel All Changes
-                    </UncontrolledTooltip>
-                </div>
-            )}
+        
         </div>
     );
 };

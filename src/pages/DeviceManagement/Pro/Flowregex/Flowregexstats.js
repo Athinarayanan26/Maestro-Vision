@@ -3,8 +3,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { Table, Input } from "reactstrap";
 import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/action";
+import NoDataFound from "../NoData";
 
-function Flowregexstats({ onSaveData }) {
+function Flowregexstats({ onSaveData }) { 
     document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | FLOWREGEX Statistics";
 
     const [selectedRows, setSelectedRows] = useState({});
@@ -45,10 +46,16 @@ function Flowregexstats({ onSaveData }) {
         });
     };
 
+    if(flowregexstatdata && Object.keys(flowregexstatdata).length === 0) {
+        return (
+           <NoDataFound/>
+        );
+    }
+
     return (
         <div className="card border-2 p-2">
             <Table hover bordered striped>
-                <thead>
+                <thead> 
                     <tr onMouseEnter={() => setHoveredRow('header')} onMouseLeave={() => setHoveredRow(null)}>
                         <th style={{ width: '50px', padding: '8px' }}>
                             <Input

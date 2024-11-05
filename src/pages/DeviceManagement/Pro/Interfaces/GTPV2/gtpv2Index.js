@@ -16,6 +16,7 @@ import { useParams } from 'react-router-dom';
 import { GET_GTPV2_CONFIG_DATA, UPDATE_GTPV2_CONFIG_DATA, GET_GTPV2_STATS_DATA, CLEAR_GTPV2_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import NoDataFound from '../../NoData';
 
 const GTPV2Combined = () => {
     const deviceId = useParams().id;
@@ -23,11 +24,13 @@ const GTPV2Combined = () => {
     const [gtpv2Stats, setGtpv2Stats] = useState({});
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
-    const [isClearing, setIsClearing] = useState(false);
+    const [isClearing, setIsClearing] = useState(false); 
     const [selectedStats, setSelectedStats] = useState({});
     const [selectAll, setSelectAll] = useState(false);
     const [hoveredRow, setHoveredRow] = useState(null);
     const [activeFilter, setActiveFilter] = useState(null);
+    const [isHeaderHovered, setIsHeaderHovered] = useState(false);
+
     const [columnFilters, setColumnFilters] = useState({
         name: '',
         value: ''
@@ -201,6 +204,10 @@ const GTPV2Combined = () => {
         })
         .sort((a, b) => a[0].localeCompare(b[0]));
 
+        if(Object.keys(gtpv2Stats).length === 0){
+            return <NoDataFound />
+        }
+
         return (
             <React.Fragment>
                 {/* Action Buttons Row */}
@@ -312,7 +319,7 @@ const GTPV2Combined = () => {
         </div>
 </div>
 {isValueChanged && (
-    <div className="d-flex gap-2">
+    <div style={{marginRight:'-8px'}} className="d-flex gap-1">
         <Button 
             id="saveBtn"
             onClick={async () => {
@@ -380,17 +387,22 @@ const GTPV2Combined = () => {
                         <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
                         <Table bordered hover>
                             <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white' }}>
-                                <tr>
-                                    <th style={{width: '50px'}} className="text-center">
-                                        {hasSelectedStats && (
-                                            <Input
-                                                type="checkbox"
-                                                checked={selectAll}
-                                                onChange={handleSelectAll}
-                                                disabled={isLoading}
-                                            />
-                                        )}
-                                    </th>
+                            <tr
+        onMouseEnter={() => setIsHeaderHovered(true)}
+        onMouseLeave={() => setIsHeaderHovered(false)}
+    >
+        <th style={{width: '50px'}} className="text-center">
+            <Input
+                type="checkbox"
+                checked={selectAll}
+                onChange={handleSelectAll}
+                disabled={isLoading}
+                style={{
+                    opacity: isHeaderHovered || hasSelectedStats ? 1 : 0,
+                    transition: 'opacity 0.2s ease'
+                }}
+            />
+        </th>
                                     <th>
                                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                                             <span>Statistic Name</span>
@@ -430,7 +442,7 @@ const GTPV2Combined = () => {
                                                     cursor: 'pointer',
                                                     color: columnFilters.value ? '#0d6efd' : '#666'
                                                 }}
-                                                onClick={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
+                                                onClick={() => setActiveFilter(prev => prev === 'value' ? null : 'value')} 
                                             >
                                                 <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
                                             </button>

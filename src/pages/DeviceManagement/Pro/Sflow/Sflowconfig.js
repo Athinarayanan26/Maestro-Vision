@@ -12,7 +12,9 @@ import {
   Input,
   Label,
   Row,
+  Spinner,
 } from "reactstrap";
+import NoDataFound from "../NoData";
 
 const Sflowconfig = forwardRef((props, ref) => {
   document.title = "" + process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
@@ -23,6 +25,7 @@ const Sflowconfig = forwardRef((props, ref) => {
   const [formData, setFormData] = useState({});
   const [interfaceData, setInterfaceData] = useState([]);
   const [modifiedFields, setModifiedFields] = useState({});
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const sflowconfig = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getsflowconfig
@@ -159,6 +162,14 @@ const Sflowconfig = forwardRef((props, ref) => {
       await dispatch(getSflowConfigData(deviceIpAddress));
     }
   }));
+
+  if (!sflowconfig) {
+    return <div className="text-center p-4"><Spinner color="primary" /></div>;
+  }
+
+  if (Object.keys(sflowconfig).length === 0) {
+    return <NoDataFound />;
+  }
 
   return (
     <div>

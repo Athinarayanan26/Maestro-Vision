@@ -4,6 +4,7 @@ import { Table, Spinner, Input, PopoverBody, Popover } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCP_REASSEMBLY_STATS, CLEAR_TCP_REASSEMBLY_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
+import NoDataFound from '../../NoData';
 
 const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCleared, setCounterCleared, setIsClearing, setSelectedRowsCount }, ref) {
     const [tcpReassStats, setTcpReassStats] = useState({});
@@ -14,6 +15,7 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
     const [refreshing, setRefreshing] = useState(false);
     const [manualRefreshing, setManualRefreshing] = useState(false);
     const [hoveredRow, setHoveredRow] = useState(null);
+    const [isHeaderHovered, setIsHeaderHovered] = useState(false);
     const [filters, setFilters] = useState({
         field: '',
         value: ''
@@ -192,6 +194,12 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
       .sort((a, b) => a[0].localeCompare(b[0]));
     
 
+      if(tcpReassStats && Object.keys(tcpReassStats).length === 0) {
+        return (
+           <NoDataFound/>
+        );
+    }
+
       return (
         <React.Fragment>
             <div>
@@ -204,16 +212,19 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
                 <div style={{ height: '390px', overflowY: 'auto' }}>
                     <Table bordered hover>
                         <thead>
-                            <tr>
+                            <tr
+                               onMouseEnter={() => setIsHeaderHovered(true)}
+                               onMouseLeave={() => setIsHeaderHovered(false)}
+                            >
                                 <th style={{width: '50px'}} className="text-center">
-                                    {selectedRows.length > 0 && (
-                                        <Input 
-                                            type="checkbox"
-                                            onChange={handleSelectAll}
-                                            checked={selectedRows.length === filteredStats.length && filteredStats.length > 0}
-                                            indeterminate={selectedRows.length > 0 && selectedRows.length < filteredStats.length}
-                                        />
-                                    )}
+                                {(isHeaderHovered || selectedRows.length > 0) && (
+                <Input 
+                    type="checkbox"
+                    onChange={handleSelectAll}
+                    checked={selectedRows.length === filteredStats.length && filteredStats.length > 0}
+                    indeterminate={selectedRows.length > 0 && selectedRows.length < filteredStats.length}
+                />
+            )}
                                 </th>
                                 <th>
                                 <div className="d-flex align-items-center justify-content-center">

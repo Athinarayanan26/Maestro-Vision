@@ -13,6 +13,7 @@ import {
 } from "reactstrap";
 import { PRO_UPDATE_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
 import Loader from "../../../../Components/Common/Loader";
+import NoDataFound from "../NoData";
 
 const Sflowstats = forwardRef((props, ref) => {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
@@ -84,8 +85,8 @@ const Sflowstats = forwardRef((props, ref) => {
     }
   }));
 
-  if (isLoading || !sflowStat) return <Loader />;
 
+ 
   const interfaces = sflowStat?.['Interface Id'] || {};
   const interfaceEntries = Object.entries(interfaces);
   
@@ -99,6 +100,12 @@ const Sflowstats = forwardRef((props, ref) => {
   const hasSelectedRows = (interfaceName) => {
     return selectedFields.some(field => field.startsWith(`${interfaceName}/`));
   };
+
+  if (isLoading || !sflowStat) return <Loader />;
+
+  if (!sflowStat || !sflowStat['Interface Id'] || interfaceEntries.length === 0) {
+  return <NoDataFound />;
+}
 
   return (
     <div className="sflow-stats-container">

@@ -14,7 +14,7 @@ const ElagIndex = () => {
     const elagConfigRef = useRef();
     const elagStatsRef = useRef();
 
-    const handleRefreshConfig = async () => {
+    const handleRefreshConfig = async () => { 
         if (elagConfigRef.current) {
             setRefreshingConfig(true);
             try {
@@ -118,7 +118,7 @@ const ElagIndex = () => {
                         <i className="ri-settings-3-line" style={{ fontSize: '14px' }}></i>
                         <span>Config</span>
                     </Button>
-                    <UncontrolledTooltip placement="bottom" target="configTab">
+                    <UncontrolledTooltip placement="bottom" target="configTab" >
                        Config
                     </UncontrolledTooltip>
     

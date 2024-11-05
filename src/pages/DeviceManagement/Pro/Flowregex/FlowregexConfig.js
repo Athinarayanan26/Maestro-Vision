@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getFlowregexConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { Input, Row, Col } from "reactstrap";
+import NoDataFound from "../NoData";
 
 function FlowregexConfig({ onSaveData }) {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | FLOWREGEX Information";
@@ -22,7 +23,7 @@ function FlowregexConfig({ onSaveData }) {
     (state) => state.AdvancedPP_reducer.pro_getflowregexconfig
   );
 
-  useEffect(() => {
+  useEffect(() => { 
     dispatch(getFlowregexConfigData(deviceIpAddress));
   }, [dispatch, deviceIpAddress]);
 
@@ -63,9 +64,15 @@ function FlowregexConfig({ onSaveData }) {
     });
   };
 
+  if(flowregexconfigdata && Object.keys(flowregexconfigdata).length === 0) {
+    return (  
+      <NoDataFound/>
+    )
+  }
+
   return (
     <div className="p-4">
-      {flowregexconfigdata ? (
+
         <Row className="align-items-center">
           <Col className="d-flex align-items-center gap-2">
             <label className="form-label mb-0">Flow Timeout (1-60):</label>
@@ -93,9 +100,7 @@ function FlowregexConfig({ onSaveData }) {
             </div>
           </Col>
         </Row>
-      ) : (
-        <h2>No Flowregex configuration found.</h2>
-      )}
+
     </div>
   );
 }
