@@ -1915,6 +1915,41 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
+
+    @Override
+    public ResponseEntity<Object> clearAllStatFlowRegex(AdvanceDeviceBaseDTO configListDTO) {
+        ResponseEntity<String> response;
+        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/flow_regex/stat";
+        String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
+        response = patchConnect(value, url, configListDTO.getDeviceId());
+
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+            Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(configListDTO.getDeviceId());
+            NetflowEntity netflow;
+
+            if (existingGreOpt.isPresent()) {
+                netflow = existingGreOpt.get();
+            } else {
+                netflow = new NetflowEntity();
+                netflow.setDeviceId(configListDTO.getDeviceId());
+            }
+
+            Map<String, Object> mapFromDb = (Map<String, Object>) netflow.getStat();
+            // Map<String, Object> mapRequest = configListDTO.toMap();
+            mapFromDb.put(String.valueOf(0), 0);
+            netflow.setStat(mapFromDb);
+            netflowRepository.save(netflow);
+//                System.out.println("PATCH request successful: " + response.getBody());
+            return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            System.out.println("PATCH request failed with status: " + response.getStatusCode());
+        }
+
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+    }
+
     @Override
     public ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO) {
         ResponseEntity<String> response;

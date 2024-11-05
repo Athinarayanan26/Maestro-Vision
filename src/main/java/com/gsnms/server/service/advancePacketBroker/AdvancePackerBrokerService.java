@@ -216,4 +216,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO);
 
     ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO);
+
+    ResponseEntity<Object> clearAllStatFlowRegex(AdvanceDeviceBaseDTO configListDTO);
 }

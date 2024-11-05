@@ -195,6 +195,12 @@ public class AdvancePacketBrokerController {
         return advanceService.updateflowRegexStat(deviceBaseDTO);
     }
 
+    @PostMapping("/flowregex/clearallstat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllStatFlowRegex(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllStatFlowRegex(configListDTO);
+    }
+
+
     @PostMapping("/flow/updateconfig") //Checked
     public ResponseEntity<Object> updateFlowConfig(@RequestBody FlowConfigDTO deviceBaseDTO) {
         return advanceService.updateFlowConfig(deviceBaseDTO);
