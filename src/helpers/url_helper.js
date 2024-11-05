@@ -538,6 +538,7 @@ export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance
 
 //ACL 
 export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
+export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
 
 
 //MAP RULE SEARCH
