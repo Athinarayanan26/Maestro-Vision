@@ -10,6 +10,8 @@ import {
   UncontrolledTooltip,
   Placeholder,
 } from "reactstrap";
+import Loadersm from "../../../Components/Common/Loadersm";
+
 import { useSelector, useDispatch } from "react-redux";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { Modals } from "../../Layer/XConnect/Modal";
@@ -45,7 +47,8 @@ const Interface = (props) => {
   const [deviceID, setDeviceID] = useState(deviceIpAddress);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [searchValue, setSearchValue] = useState("");
-
+  const [selectedInterface, setSelectedInterface] = useState(null);
+  const [chartData, setChartData] = useState(null);
 
 
   // redux data
@@ -55,6 +58,3158 @@ const Interface = (props) => {
   const InterfaceDataLoading = useSelector(
     (state) => state.Interface_reducer?.InterfaceDataLoading
   );
+
+
+//   const interfaceDataSet = {
+//     "interfaceList": [
+//       {
+//         "name": "Ethernet0",
+//         "operationStatus": "down",
+//         "adminStatus": true,
+//         "lanes": "49,50,51,52",
+//         "alias": "hundredGigE1",
+//         "speed": "40G",
+//         "inOctets": "0",
+//         "inUnicastPkts": "0",
+//         "inBroadcastPkts": "0",
+//         "inMulticastPkts": "0",
+//         "inDiscards": "0",
+//         "inErrors": "0",
+//         "inUnknownProtos": "0",
+//         "outOctets": "0",
+//         "outUnicastPkts": "0",
+//         "outBroadcastPkts": "0",
+//         "outMulticastPkts": "0",
+//         "outDiscards": "0",
+//         "outErrors": "0",
+//         "mtu": "9100",
+//         "interfaceType": null,
+//         "autoNegotiate": null,
+//         "fec": null,
+//         "description": "",
+//         "lagValue": null,
+//         "sourcePortLabel": null,
+//         "breakoutMode": "1x100G",
+//         "supportedSpeeds": [
+//             "40G",
+//             "100G"
+//         ],
+//         "isLicensed": true
+//     },
+//     {
+//         "name": "Ethernet4",
+//         "operationStatus": "down",
+//         "adminStatus": true,
+//         "lanes": "53,54,55,56",
+//         "alias": "hundredGigE2",
+//         "speed": "100G",
+//         "inOctets": "0",
+//         "inUnicastPkts": "0",
+//         "inBroadcastPkts": "0",
+//         "inMulticastPkts": "0",
+//         "inDiscards": "0",
+//         "inErrors": "0",
+//         "inUnknownProtos": "0",
+//         "outOctets": "0",
+//         "outUnicastPkts": "0",
+//         "outBroadcastPkts": "0",
+//         "outMulticastPkts": "0",
+//         "outDiscards": "0",
+//         "outErrors": "0",
+//         "mtu": "9100",
+//         "interfaceType": null,
+//         "autoNegotiate": null,
+//         "fec": null,
+//         "description": "",
+//         "lagValue": null,
+//         "sourcePortLabel": null,
+//         "breakoutMode": "1x100G",
+//         "supportedSpeeds": [
+//             "40G",
+//             "100G"
+//         ],
+//         "isLicensed": true
+//     },
+//     {
+//         "name": "Ethernet8",
+//         "operationStatus": "up",
+//         "adminStatus": true,
+//         "lanes": "57,58,59,60",
+//         "alias": "hundredGigE3",
+//         "speed": "100G",
+//         "inOctets": "108552",
+//         "inUnicastPkts": "0",
+//         "inBroadcastPkts": "0",
+//         "inMulticastPkts": "430",
+//         "inDiscards": "2",
+//         "inErrors": "0",
+//         "inUnknownProtos": "0",
+//         "outOctets": "113688",
+//         "outUnicastPkts": "0",
+//         "outBroadcastPkts": "0",
+//         "outMulticastPkts": "430",
+//         "outDiscards": "0",
+//         "outErrors": "0",
+//         "mtu": "9101",
+//         "interfaceType": null,
+//         "autoNegotiate": null,
+//         "fec": null,
+//         "description": "",
+//         "lagValue": null,
+//         "sourcePortLabel": null,
+//         "breakoutMode": "1x100G",
+//         "supportedSpeeds": [
+//             "40G",
+//             "100G"
+//         ],
+//         "isLicensed": true
+//     },
+//     {
+//         "name": "Ethernet12",
+//         "operationStatus": "down",
+//         "adminStatus": true,
+//         "lanes": "61,62,63,64",
+//         "alias": "hundredGigE4",
+//         "speed": "100G",
+//         "inOctets": "0",
+//         "inUnicastPkts": "0",
+//         "inBroadcastPkts": "0",
+//         "inMulticastPkts": "0",
+//         "inDiscards": "0",
+//         "inErrors": "0",
+//         "inUnknownProtos": "0",
+//         "outOctets": "0",
+//         "outUnicastPkts": "0",
+//         "outBroadcastPkts": "0",
+//         "outMulticastPkts": "0",
+//         "outDiscards": "0",
+//         "outErrors": "0",
+//         "mtu": "9100",
+//         "interfaceType": null,
+//         "autoNegotiate": null,
+//         "fec": null,
+//         "description": "",
+//         "lagValue": null,
+//         "sourcePortLabel": null,
+//         "breakoutMode": "1x100G",
+//         "supportedSpeeds": [
+//             "40G",
+//             "100G"
+//         ],
+//         "isLicensed": true
+//     },
+//     {
+//         "name": "Ethernet16",
+//         "operationStatus": "down",
+//         "adminStatus": true,
+//         "lanes": "65,66,67,68",
+//         "alias": "hundredGigE5",
+//         "speed": "100G",
+//         "inOctets": "0",
+//         "inUnicastPkts": "0",
+//         "inBroadcastPkts": "0",
+//         "inMulticastPkts": "0",
+//         "inDiscards": "0",
+//         "inErrors": "0",
+//         "inUnknownProtos": "0",
+//         "outOctets": "0",
+//         "outUnicastPkts": "0",
+//         "outBroadcastPkts": "0",
+//         "outMulticastPkts": "0",
+//         "outDiscards": "0",
+//         "outErrors": "0",
+//         "mtu": "9100",
+//         "interfaceType": null,
+//         "autoNegotiate": null,
+//         "fec": null,
+//         "description": "",
+//         "lagValue": null,
+//         "sourcePortLabel": null,
+//         "breakoutMode": "1x100G",
+//         "supportedSpeeds": [
+//             "40G",
+//             "100G"
+//         ],
+//         "isLicensed": true
+//     },
+//     {
+//       "name": "Ethernet0",
+//       "operationStatus": "down",
+//       "adminStatus": true,
+//       "lanes": "49,50,51,52",
+//       "alias": "hundredGigE1",
+//       "speed": "40G",
+//       "inOctets": "0",
+//       "inUnicastPkts": "0",
+//       "inBroadcastPkts": "0",
+//       "inMulticastPkts": "0",
+//       "inDiscards": "0",
+//       "inErrors": "0",
+//       "inUnknownProtos": "0",
+//       "outOctets": "0",
+//       "outUnicastPkts": "0",
+//       "outBroadcastPkts": "0",
+//       "outMulticastPkts": "0",
+//       "outDiscards": "0",
+//       "outErrors": "0",
+//       "mtu": "9100",
+//       "interfaceType": null,
+//       "autoNegotiate": null,
+//       "fec": null,
+//       "description": "",
+//       "lagValue": null,
+//       "sourcePortLabel": null,
+//       "breakoutMode": "1x100G",
+//       "supportedSpeeds": [
+//           "40G",
+//           "100G"
+//       ],
+//       "isLicensed": true
+//   },
+//   {
+//       "name": "Ethernet4",
+//       "operationStatus": "down",
+//       "adminStatus": true,
+//       "lanes": "53,54,55,56",
+//       "alias": "hundredGigE2",
+//       "speed": "100G",
+//       "inOctets": "0",
+//       "inUnicastPkts": "0",
+//       "inBroadcastPkts": "0",
+//       "inMulticastPkts": "0",
+//       "inDiscards": "0",
+//       "inErrors": "0",
+//       "inUnknownProtos": "0",
+//       "outOctets": "0",
+//       "outUnicastPkts": "0",
+//       "outBroadcastPkts": "0",
+//       "outMulticastPkts": "0",
+//       "outDiscards": "0",
+//       "outErrors": "0",
+//       "mtu": "9100",
+//       "interfaceType": null,
+//       "autoNegotiate": null,
+//       "fec": null,
+//       "description": "",
+//       "lagValue": null,
+//       "sourcePortLabel": null,
+//       "breakoutMode": "1x100G",
+//       "supportedSpeeds": [
+//           "40G",
+//           "100G"
+//       ],
+//       "isLicensed": true
+//   },
+//   {
+//       "name": "Ethernet8",
+//       "operationStatus": "up",
+//       "adminStatus": true,
+//       "lanes": "57,58,59,60",
+//       "alias": "hundredGigE3",
+//       "speed": "100G",
+//       "inOctets": "108552",
+//       "inUnicastPkts": "0",
+//       "inBroadcastPkts": "0",
+//       "inMulticastPkts": "430",
+//       "inDiscards": "2",
+//       "inErrors": "0",
+//       "inUnknownProtos": "0",
+//       "outOctets": "113688",
+//       "outUnicastPkts": "0",
+//       "outBroadcastPkts": "0",
+//       "outMulticastPkts": "430",
+//       "outDiscards": "0",
+//       "outErrors": "0",
+//       "mtu": "9101",
+//       "interfaceType": null,
+//       "autoNegotiate": null,
+//       "fec": null,
+//       "description": "",
+//       "lagValue": null,
+//       "sourcePortLabel": null,
+//       "breakoutMode": "1x100G",
+//       "supportedSpeeds": [
+//           "40G",
+//           "100G"
+//       ],
+//       "isLicensed": true
+//   },
+//   {
+//       "name": "Ethernet12",
+//       "operationStatus": "down",
+//       "adminStatus": true,
+//       "lanes": "61,62,63,64",
+//       "alias": "hundredGigE4",
+//       "speed": "100G",
+//       "inOctets": "0",
+//       "inUnicastPkts": "0",
+//       "inBroadcastPkts": "0",
+//       "inMulticastPkts": "0",
+//       "inDiscards": "0",
+//       "inErrors": "0",
+//       "inUnknownProtos": "0",
+//       "outOctets": "0",
+//       "outUnicastPkts": "0",
+//       "outBroadcastPkts": "0",
+//       "outMulticastPkts": "0",
+//       "outDiscards": "0",
+//       "outErrors": "0",
+//       "mtu": "9100",
+//       "interfaceType": null,
+//       "autoNegotiate": null,
+//       "fec": null,
+//       "description": "",
+//       "lagValue": null,
+//       "sourcePortLabel": null,
+//       "breakoutMode": "1x100G",
+//       "supportedSpeeds": [
+//           "40G",
+//           "100G"
+//       ],
+//       "isLicensed": true
+//   },
+//   {
+//       "name": "Ethernet16",
+//       "operationStatus": "down",
+//       "adminStatus": true,
+//       "lanes": "65,66,67,68",
+//       "alias": "hundredGigE5",
+//       "speed": "100G",
+//       "inOctets": "0",
+//       "inUnicastPkts": "0",
+//       "inBroadcastPkts": "0",
+//       "inMulticastPkts": "0",
+//       "inDiscards": "0",
+//       "inErrors": "0",
+//       "inUnknownProtos": "0",
+//       "outOctets": "0",
+//       "outUnicastPkts": "0",
+//       "outBroadcastPkts": "0",
+//       "outMulticastPkts": "0",
+//       "outDiscards": "0",
+//       "outErrors": "0",
+//       "mtu": "9100",
+//       "interfaceType": null,
+//       "autoNegotiate": null,
+//       "fec": null,
+//       "description": "",
+//       "lagValue": null,
+//       "sourcePortLabel": null,
+//       "breakoutMode": "1x100G",
+//       "supportedSpeeds": [
+//           "40G",
+//           "100G"
+//       ],
+//       "isLicensed": true
+//   },
+//   {
+//     "name": "Ethernet0",
+//     "operationStatus": "down",
+//     "adminStatus": true,
+//     "lanes": "49,50,51,52",
+//     "alias": "hundredGigE1",
+//     "speed": "40G",
+//     "inOctets": "0",
+//     "inUnicastPkts": "0",
+//     "inBroadcastPkts": "0",
+//     "inMulticastPkts": "0",
+//     "inDiscards": "0",
+//     "inErrors": "0",
+//     "inUnknownProtos": "0",
+//     "outOctets": "0",
+//     "outUnicastPkts": "0",
+//     "outBroadcastPkts": "0",
+//     "outMulticastPkts": "0",
+//     "outDiscards": "0",
+//     "outErrors": "0",
+//     "mtu": "9100",
+//     "interfaceType": null,
+//     "autoNegotiate": null,
+//     "fec": null,
+//     "description": "",
+//     "lagValue": null,
+//     "sourcePortLabel": null,
+//     "breakoutMode": "1x100G",
+//     "supportedSpeeds": [
+//         "40G",
+//         "100G"
+//     ],
+//     "isLicensed": true
+// },
+// {
+//     "name": "Ethernet4",
+//     "operationStatus": "down",
+//     "adminStatus": true,
+//     "lanes": "53,54,55,56",
+//     "alias": "hundredGigE2",
+//     "speed": "100G",
+//     "inOctets": "0",
+//     "inUnicastPkts": "0",
+//     "inBroadcastPkts": "0",
+//     "inMulticastPkts": "0",
+//     "inDiscards": "0",
+//     "inErrors": "0",
+//     "inUnknownProtos": "0",
+//     "outOctets": "0",
+//     "outUnicastPkts": "0",
+//     "outBroadcastPkts": "0",
+//     "outMulticastPkts": "0",
+//     "outDiscards": "0",
+//     "outErrors": "0",
+//     "mtu": "9100",
+//     "interfaceType": null,
+//     "autoNegotiate": null,
+//     "fec": null,
+//     "description": "",
+//     "lagValue": null,
+//     "sourcePortLabel": null,
+//     "breakoutMode": "1x100G",
+//     "supportedSpeeds": [
+//         "40G",
+//         "100G"
+//     ],
+//     "isLicensed": true
+// },
+// {
+//     "name": "Ethernet8",
+//     "operationStatus": "up",
+//     "adminStatus": true,
+//     "lanes": "57,58,59,60",
+//     "alias": "hundredGigE3",
+//     "speed": "100G",
+//     "inOctets": "108552",
+//     "inUnicastPkts": "0",
+//     "inBroadcastPkts": "0",
+//     "inMulticastPkts": "430",
+//     "inDiscards": "2",
+//     "inErrors": "0",
+//     "inUnknownProtos": "0",
+//     "outOctets": "113688",
+//     "outUnicastPkts": "0",
+//     "outBroadcastPkts": "0",
+//     "outMulticastPkts": "430",
+//     "outDiscards": "0",
+//     "outErrors": "0",
+//     "mtu": "9101",
+//     "interfaceType": null,
+//     "autoNegotiate": null,
+//     "fec": null,
+//     "description": "",
+//     "lagValue": null,
+//     "sourcePortLabel": null,
+//     "breakoutMode": "1x100G",
+//     "supportedSpeeds": [
+//         "40G",
+//         "100G"
+//     ],
+//     "isLicensed": true
+// },
+// {
+//     "name": "Ethernet12",
+//     "operationStatus": "down",
+//     "adminStatus": true,
+//     "lanes": "61,62,63,64",
+//     "alias": "hundredGigE4",
+//     "speed": "100G",
+//     "inOctets": "0",
+//     "inUnicastPkts": "0",
+//     "inBroadcastPkts": "0",
+//     "inMulticastPkts": "0",
+//     "inDiscards": "0",
+//     "inErrors": "0",
+//     "inUnknownProtos": "0",
+//     "outOctets": "0",
+//     "outUnicastPkts": "0",
+//     "outBroadcastPkts": "0",
+//     "outMulticastPkts": "0",
+//     "outDiscards": "0",
+//     "outErrors": "0",
+//     "mtu": "9100",
+//     "interfaceType": null,
+//     "autoNegotiate": null,
+//     "fec": null,
+//     "description": "",
+//     "lagValue": null,
+//     "sourcePortLabel": null,
+//     "breakoutMode": "1x100G",
+//     "supportedSpeeds": [
+//         "40G",
+//         "100G"
+//     ],
+//     "isLicensed": true
+// },
+// {
+//     "name": "Ethernet16",
+//     "operationStatus": "down",
+//     "adminStatus": true,
+//     "lanes": "65,66,67,68",
+//     "alias": "hundredGigE5",
+//     "speed": "100G",
+//     "inOctets": "0",
+//     "inUnicastPkts": "0",
+//     "inBroadcastPkts": "0",
+//     "inMulticastPkts": "0",
+//     "inDiscards": "0",
+//     "inErrors": "0",
+//     "inUnknownProtos": "0",
+//     "outOctets": "0",
+//     "outUnicastPkts": "0",
+//     "outBroadcastPkts": "0",
+//     "outMulticastPkts": "0",
+//     "outDiscards": "0",
+//     "outErrors": "0",
+//     "mtu": "9100",
+//     "interfaceType": null,
+//     "autoNegotiate": null,
+//     "fec": null,
+//     "description": "",
+//     "lagValue": null,
+//     "sourcePortLabel": null,
+//     "breakoutMode": "1x100G",
+//     "supportedSpeeds": [
+//         "40G",
+//         "100G"
+//     ],
+//     "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet0",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "49,50,51,52",
+//   "alias": "hundredGigE1",
+//   "speed": "40G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet4",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "53,54,55,56",
+//   "alias": "hundredGigE2",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet8",
+//   "operationStatus": "up",
+//   "adminStatus": true,
+//   "lanes": "57,58,59,60",
+//   "alias": "hundredGigE3",
+//   "speed": "100G",
+//   "inOctets": "108552",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "430",
+//   "inDiscards": "2",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "113688",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "430",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9101",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet12",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "61,62,63,64",
+//   "alias": "hundredGigE4",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+// {
+//   "name": "Ethernet16",
+//   "operationStatus": "down",
+//   "adminStatus": true,
+//   "lanes": "65,66,67,68",
+//   "alias": "hundredGigE5",
+//   "speed": "100G",
+//   "inOctets": "0",
+//   "inUnicastPkts": "0",
+//   "inBroadcastPkts": "0",
+//   "inMulticastPkts": "0",
+//   "inDiscards": "0",
+//   "inErrors": "0",
+//   "inUnknownProtos": "0",
+//   "outOctets": "0",
+//   "outUnicastPkts": "0",
+//   "outBroadcastPkts": "0",
+//   "outMulticastPkts": "0",
+//   "outDiscards": "0",
+//   "outErrors": "0",
+//   "mtu": "9100",
+//   "interfaceType": null,
+//   "autoNegotiate": null,
+//   "fec": null,
+//   "description": "",
+//   "lagValue": null,
+//   "sourcePortLabel": null,
+//   "breakoutMode": "1x100G",
+//   "supportedSpeeds": [
+//       "40G",
+//       "100G"
+//   ],
+//   "isLicensed": true
+// },
+//         {
+//             "name": "Ethernet0",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "49,50,51,52",
+//             "alias": "hundredGigE1",
+//             "speed": "40G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet4",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "53,54,55,56",
+//             "alias": "hundredGigE2",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet8",
+//             "operationStatus": "up",
+//             "adminStatus": true,
+//             "lanes": "57,58,59,60",
+//             "alias": "hundredGigE3",
+//             "speed": "100G",
+//             "inOctets": "108552",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "430",
+//             "inDiscards": "2",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "113688",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "430",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9101",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet12",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "61,62,63,64",
+//             "alias": "hundredGigE4",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet16",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "65,66,67,68",
+//             "alias": "hundredGigE5",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet20",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "69,70,71,72",
+//             "alias": "hundredGigE6",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet24",
+//             "operationStatus": "up",
+//             "adminStatus": true,
+//             "lanes": "73,74,75,76",
+//             "alias": "hundredGigE7",
+//             "speed": "40G",
+//             "inOctets": "108712",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "428",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "113848",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "428",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet28",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "77,78,79,80",
+//             "alias": "hundredGigE8",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet32",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "33,34,35,36",
+//             "alias": "hundredGigE9",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet36",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "37,38,39,40",
+//             "alias": "hundredGigE10",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet40",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "41,42,43,44",
+//             "alias": "hundredGigE11",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet44",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "45,46,47,48",
+//             "alias": "hundredGigE12",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet48",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "81,82,83,84",
+//             "alias": "hundredGigE13",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet52",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "85,86,87,88",
+//             "alias": "hundredGigE14",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet56",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "89,90,91,92",
+//             "alias": "hundredGigE15",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet60",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "93,94,95,96",
+//             "alias": "hundredGigE16",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet64",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "97,98,99,100",
+//             "alias": "hundredGigE17",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet68",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "101,102,103,104",
+//             "alias": "hundredGigE18",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet72",
+//             "operationStatus": "up",
+//             "adminStatus": true,
+//             "lanes": "105,106,107,108",
+//             "alias": "hundredGigE19",
+//             "speed": "100G",
+//             "inOctets": "25163",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "103",
+//             "inDiscards": "16",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "24895",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "101",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet76",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "109,110,111,112",
+//             "alias": "hundredGigE20",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet80",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "17,18,19,20",
+//             "alias": "hundredGigE21",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": false
+//         },
+//         {
+//             "name": "Ethernet84",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "21,22,23,24",
+//             "alias": "hundredGigE22",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet88",
+//             "operationStatus": "up",
+//             "adminStatus": true,
+//             "lanes": "25,26,27,28",
+//             "alias": "hundredGigE23",
+//             "speed": "100G",
+//             "inOctets": "108712",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "428",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "114276",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "428",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet92",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "29,30,31,32",
+//             "alias": "hundredGigE24",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": false
+//         },
+//         {
+//             "name": "Ethernet96",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "113,114,115,116",
+//             "alias": "hundredGigE25",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "null",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet100",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "117,118,119,120",
+//             "alias": "hundredGigE26",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet104",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "121,122,123,124",
+//             "alias": "hundredGigE27",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet108",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "125,126,127,128",
+//             "alias": "hundredGigE28",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet112",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "1,2,3,4",
+//             "alias": "hundredGigE29",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet116",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "5,6,7,8",
+//             "alias": "hundredGigE30",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet120",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "9,10,11,12",
+//             "alias": "hundredGigE31",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         },
+//         {
+//             "name": "Ethernet124",
+//             "operationStatus": "down",
+//             "adminStatus": true,
+//             "lanes": "13,14,15,16",
+//             "alias": "hundredGigE32",
+//             "speed": "100G",
+//             "inOctets": "0",
+//             "inUnicastPkts": "0",
+//             "inBroadcastPkts": "0",
+//             "inMulticastPkts": "0",
+//             "inDiscards": "0",
+//             "inErrors": "0",
+//             "inUnknownProtos": "0",
+//             "outOctets": "0",
+//             "outUnicastPkts": "0",
+//             "outBroadcastPkts": "0",
+//             "outMulticastPkts": "0",
+//             "outDiscards": "0",
+//             "outErrors": "0",
+//             "mtu": "9100",
+//             "interfaceType": null,
+//             "autoNegotiate": null,
+//             "fec": null,
+//             "description": "",
+//             "lagValue": null,
+//             "sourcePortLabel": null,
+//             "breakoutMode": "1x100G",
+//             "supportedSpeeds": [
+//                 "40G",
+//                 "100G"
+//             ],
+//             "isLicensed": true
+//         }
+//     ],
+//     "piuList": null,
+//     "portChannelDTOList": [
+//         {
+//             "name": "PortChannel2",
+//             "adminStatus": "up",
+//             "memberPorts": [],
+//             "speed": "0"
+//         }
+//     ]
+// }
+
+
+
+  
+
+
+useEffect(() => {
+  dispatch(getInterfaceData(deviceIpAddress));
+}, [deviceIpAddress, showModal]);
 
 
 
@@ -140,6 +3295,15 @@ const Interface = (props) => {
 
   // Ensure speedCounts is defined and has values
   const hasSpeedCounts = speedCounts && Object.keys(speedCounts).length > 0;
+
+// Helper function to split array into chunks
+const chunk = (array, size) => {
+  const chunked = [];
+  for (let i = 0; i < array.length; i += size) {
+    chunked.push(array.slice(i, i + size));
+  }
+  return chunked;
+};
 
   return (
     <React.Fragment>
@@ -272,205 +3436,118 @@ const Interface = (props) => {
           )}
          
          
-          {interfaceData && (
-  <div style={{ display: 'flex', gap: '20px', marginBottom: '30px' }}>
-    {/* Main section - 15 columns for first 30 ports */}
-    <div 
-      style={{
-        paddingRight: '25px', 
-        paddingLeft: '25px',
-        display: 'grid',
-        gap: '12px',
-        gridTemplateColumns: 'repeat(15, 1fr)',
-      }}
-    >
-      {[
-        ...interfaceData
-          .filter(interfaces => interfaces?.name?.startsWith("Ethernet"))
-          .slice(0, 30),
-      ].map((interfaces, index) => {
-        let gridColumnStart;
-        
-        if (index < 5) gridColumnStart = index + 1;
-        else if (index >= 5 && index < 10) gridColumnStart = index + 2;
-        else if (index >= 10 && index < 15) gridColumnStart = index + 3;
-        else if (index >= 15 && index < 20) gridColumnStart = (index - 15) + 1;
-        else if (index >= 20 && index < 25) gridColumnStart = (index - 15) + 2;
-        else if (index >= 25 && index < 30) gridColumnStart = (index - 15) + 3;
+         {InterfaceDataLoading ? <Loadersm /> :
+            <div className="d-flex flex-wrap gap-2 mb-3"  style={{
+              paddingRight: '25px',
+              paddingLeft: '25px',
+              display: 'grid',
+              gap: '12px',
+              gridTemplateColumns: 'repeat(15, 1fr)',
+            }}>
+              {InterfaceDataLoading ? (
+                [...Array(8)].map((_, index) => (
+                  <Placeholder key={index} animation="glow" className="m-2">
+                    <Placeholder style={{ width: '70px', height: '70px' }} />
+                  </Placeholder>
+                ))
+              ) : (
+                (interfaceData || []).map((interfaces,index) => {
+                  return (<>
 
-        const isFirstRow = index < 15;
-
-        return (
-          <div
-            key={interfaces.name}
-            onClick={() => {
-              if (interfaces?.isLicensed == true) {
-                dispatch(getInterfaceData(deviceIpAddress));
-                setGoldstoneModalProps(interfaces);
-                setModalProps({ section: deviceVersion });
-                setDeviceID(deviceIpAddress);
-                setShowModal(true);
-              } else {
-                toast.warning("License Required.", {
-                  autoClose: 1000
-                });
-              }
-            }}
-            style={{
-              gridColumn: `${gridColumnStart} / span 1`,
-              margin: '10px',
-              opacity: interfaces?.isLicensed ? 1 : 0.2,
-              cursor: 'pointer'
-            }}
-          >
-            <div className="d-flex flex-column align-items-center justify-content-between" 
-                 style={{ width: '20px', height: '40px' }}>
-              {isFirstRow && (
-                <div className="text-center">
-                  <p className="mb-1" style={{ fontSize: '8px' }}>
-                    <strong>{interfaces?.name}</strong>
-                  </p>
-                </div>
+                    <div
+                      key={`${interfaces?.name}-${interfaces?.operationStatus}`}
+                      onClick={() => {
+                        if (interfaces?.isLicensed == true) {
+                          //dispatch(getInterfaceData(deviceIpAddress));
+                          setGoldstoneModalProps(interfaces);
+                          setModalProps({ section: deviceVersion });
+                          setDeviceID(deviceIpAddress);
+                          setShowModal(true);
+                          setDeviceID(deviceIpAddress)
+                        } else {
+                          toast.warning("License Required.", {
+                            autoClose: 1000 // Display for 3 seconds
+                          });
+                        }
+                      }}
+                       className="emptydiv"
+                    >
+                      <div style={{cursor:'pointer'}}>
+                        <img
+                          src={
+                            interfaces?.adminStatus === false
+                              ? PortDOWN
+                              : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
+                                ? PortRED
+                                : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
+                                  ? PortUP
+                                  : PortDOWN  // default fallback
+                          }
+                          width={40}
+                          height={40}
+                          alt={`Port ${interfaces?.operationStatus}`}
+                        />
+                        <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                          <p className="mb-0">{(interfaces?.name)?.replace("Ethernet", "E")}&nbsp;<span style={{fontSize:'8px',color:`${interfaces?.speed === "25G" ? "green": "orange"}`}}>{interfaces?.speed}</span>
+                          </p>
+                        </div>
+                      </div>
+                      
+                     
+                    </div>
+                  </>
+                  );
+                })
               )}
-              <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
-              <img
-                src={
-                  interfaces?.adminStatus === false
-                    ? PortDOWN
-                    : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
-                    ? PortRED
-                    : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
-                    ? PortUP
-                    : PortDOWN  // default fallback
-                }
-                 width={35}
-                 height={35}
-                 alt={`Port ${interfaces?.operationStatus}`}
-                 style={isFirstRow ? { transform: 'rotate(180deg)' } : {}}
-               />
-              </div>
-              {!isFirstRow && (
-                <div className="text-center">
-                  <p className="mb-0 mt-1" style={{ fontSize: '8px' }}>
-                    <strong>{interfaces?.name}</strong>
-                  </p>
-                </div>
-              )}
-            </div>
+              <div>
+            {InterfaceDataLoading ? (
+              [...Array(4)].map((_, index) => (
+                <Placeholder key={index} animation="glow" className="m-2">
+                  <Placeholder style={{ width: '70px', height: '70px' }} />
+                </Placeholder>
+              ))
+            ) : (
+              (portChannelData || []).map((portchannel) => {
+                return (
+                  <div
+                    key={portchannel}
+                    onClick={() => {
+                      // dispatch(
+                      //   getInterfaceConfigDatas({
+                      //     deviceId: deviceIpAddress,
+                      //     : portchannel?.name,
+                      //   })
+                      // );
+                      setGoldstoneModalProps(portchannel);
+                      setModalProps({ portchannel, section: "portchannel" });
+                      setDeviceID(deviceIpAddress);
+                      setShowModal(true);
+                      setDeviceID(deviceIpAddress);
+                    }}
+                  >
+                    <div style={{cursor:'pointer'}}>
+                      <img
+                        src={
+                          portchannel?.adminStatus?.toLowerCase() === "up"
+                            ? PortUP
+                            : PortDOWN
+                        }
+                        width={40}
+                        height={40}
+                      />
+                      <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                          <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}
+                          </p>
+                        </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
-        );
-      })}
-    </div>
-
-    {/* Right section - 2 columns for last 2 Ethernet ports and port channels */}
-    <div 
-      style={{ 
-        paddingRight: '10px',
-        paddingLeft: '25px',
-        display: 'grid',
-        gap: '10px',
-        gridTemplateColumns: '1fr 30px 1fr', // Changed to add gap between columns
-      }}
-    >
-      {/* Last 2 Ethernet ports */}
-      {interfaceData
-        .filter(interfaces => interfaces?.name?.startsWith("Ethernet"))
-        .slice(30, 32)
-        .map((interfaces, index) => {
-          const gridColumnStart = index === 0 ? 1 : 3; 
-          return (
-            <div
-              key={interfaces.name}
-              onClick={() => {
-                if (interfaces?.isLicensed == true) {
-                  dispatch(getInterfaceData(deviceIpAddress));
-                  setGoldstoneModalProps(interfaces);
-                  setModalProps({ section: deviceVersion });
-                  setDeviceID(deviceIpAddress);
-                  setShowModal(true);
-                } else {
-                  toast.warning("License Required.", {
-                    autoClose: 1000
-                  });
-                }
-              }}
-              style={{
-                gridColumn: `${gridColumnStart} / span 1`,
-                margin: '10px',
-                opacity: interfaces?.isLicensed ? 1 : 0.2,
-                cursor: 'pointer'
-              }}
-            >
-              <div className="d-flex flex-column align-items-center justify-content-between" 
-                   style={{ width: '10px', height: '40px' }}>
-                <div className="text-center">
-                  <p className="mb-1" style={{ fontSize: '8px' }}>
-                    <strong>{interfaces?.name}</strong>
-                  </p>
-                </div>
-                <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
-                  <img
-                   src={
-                    interfaces?.adminStatus === false
-                      ? PortDOWN
-                      : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
-                      ? PortRED
-                      : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
-                      ? PortUP
-                      : PortDOWN  // default fallback
-                  }                 
-                    width={35}
-                    height={35}
-                    alt={`Port ${interfaces?.operationStatus}`}
-                    style={{ transform: 'rotate(180deg)' }}
-                  />
-                </div>
-              </div>
             </div>
-          );
-        })}
+          }
 
-      {/* Port Channels */}
-      {(portChannelData || []).map((portchannel, index) => {
-       const gridColumnStart = index === 0 ? 1 : 3; 
-        return (
-          <div
-            key={portchannel.name}
-            onClick={() => {
-              setGoldstoneModalProps(portchannel);
-              setModalProps({ portchannel, section: "portchannel" });
-              setDeviceID(deviceIpAddress);
-              setShowModal(true);
-            }}
-            style={{
-              gridColumn: `${gridColumnStart} / span 1`,
-              margin: '10px',
-              gridRow: '2',
-              cursor: 'pointer'
-            }}
-          >
-            <div className="d-flex flex-column align-items-center justify-content-between" 
-                 style={{ width: '10px', height: '40px' }}>
-              <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
-                <img
-                  src={portchannel?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN}
-                  width={35}
-                  height={35}
-                  alt={`Port ${portchannel?.adminStatus}`}
-                />
-              </div>
-              <div className="text-center">
-                <p className="mb-0 mt-1" style={{ fontSize: '8px' }}>
-                  <strong>{portchannel?.name}</strong>
-                </p>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  </div>
-)}
  <div className="mb-12">
             <>
               {!NoInterface && (
@@ -566,9 +3643,7 @@ const Interface = (props) => {
      
       </div>
       <div>
-        <>
    
-        </>
 
         <>
       
@@ -581,7 +3656,7 @@ const Interface = (props) => {
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
           />
-        </>
+        </> 
       </div>
     </React.Fragment>
   );
