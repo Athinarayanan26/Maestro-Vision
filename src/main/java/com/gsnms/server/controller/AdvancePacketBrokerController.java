@@ -25,6 +25,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
@@ -401,6 +402,15 @@ public class AdvancePacketBrokerController {
     }
 
 
+    @PostMapping("/license_raw_txt") //Checked
+    public ResponseEntity<Object> getAllLicenseRawTxt(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAllLicenseRawTxt(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/license/addconfig") //Checked
+    public ResponseEntity<Object> setLicenseConfig(@RequestBody LicenseAllDTO licenseConfigDTO) {
+        return advanceService.setLicenseConfig(licenseConfigDTO);
+    }
 
     @PostMapping("/actions/config") //Checked
     public ResponseEntity<Object> getActionConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {

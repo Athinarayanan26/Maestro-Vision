@@ -31,6 +31,7 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
+import com.gsnms.server.dto.advanceResponse.license.LicenseRawTextDTO;
 import com.gsnms.server.dto.advanceResponse.memcheck.MemCheckDTO;
 import com.gsnms.server.dto.advanceResponse.rule2action.Rule2ActionConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
@@ -1059,6 +1060,23 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
+
+    @Override
+    public ResponseEntity<Object> getAllLicenseRawTxt(String deviceId) {
+        try {
+//            String methodName = "getList";
+//            LicenseEntity entity = new LicenseEntity();
+//            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO();
+//            getFunction(entity,deviceId,methodName,systemDTO );
+            LicenseEntity entity = licenseRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getList();
+            LicenseRawTextDTO systemDTO = new LicenseRawTextDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
 
 //    @Override
 //    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {

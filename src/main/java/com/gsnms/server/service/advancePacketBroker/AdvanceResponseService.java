@@ -132,4 +132,6 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getAclConfigByGroupId(String deviceId);
 
     ResponseEntity<Object> getAclConfigRuleMap(String deviceId);
+
+    ResponseEntity<Object> getAllLicenseRawTxt(String deviceId);
 }

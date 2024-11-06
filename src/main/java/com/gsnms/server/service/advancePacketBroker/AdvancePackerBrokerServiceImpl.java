@@ -34,6 +34,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.*;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
@@ -2072,7 +2073,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("toPutMap return value: " + mapRequest);
 
             // Construct the URL for the device API
-            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/interface/config";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
             String status = response.getBody();
 
@@ -2117,6 +2118,27 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
+    @Override
+    public ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseAllDTODTO) {
+        ResponseEntity<String> response;
+        try {
+            //Map<String, Object> mapRequest = mapRequestUtils.getConfig(licenseAllDTODTO);
+            Map<String, Object> mapRequest = licenseAllDTODTO.toMap();
+
+            String url = "https://" + licenseAllDTODTO.getDeviceId() + ":2020/rest/v1/license";
+            response = getDeviceConnect(mapRequest, licenseAllDTODTO.getIsUpdate(), url, licenseAllDTODTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
 
     @Override
     public ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO) {
