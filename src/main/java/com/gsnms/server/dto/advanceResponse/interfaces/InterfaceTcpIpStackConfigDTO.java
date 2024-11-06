@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.json.JSONArray;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -34,5 +35,25 @@ public class InterfaceTcpIpStackConfigDTO {
     private String getStringFromMap(Map<String, Object> map, String key) {
         Object value = map.get(key);
         return value != null ? value.toString() : "";
+    }
+
+    public Object toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+
+
+        if (this.mac_addr != null) {
+            map.put("mac_addr", this.mac_addr);
+        }
+
+        if (this.server_ip_list != null) {
+            map.put("server_ip_list", this.server_ip_list);
+        }
+
+        if (this.tcpip_stack_on != null) {
+            map.put("tcpip_stack_on", this.tcpip_stack_on);
+        }
+
+
+        return map;
     }
 }

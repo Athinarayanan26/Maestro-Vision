@@ -23,6 +23,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
@@ -113,6 +114,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/interface/setconfig") //Checked       //INTERFACE MODULE PUT
     public ResponseEntity<Object> setInterfaceConfig(@RequestBody SetInterfaceConfigListDTO interfaceConfigListDTO) {
         return advanceService.setInterfaceConfig(interfaceConfigListDTO);
+    }
+
+    @PostMapping("/interface/setConfig") //Checked       //INTERFACE MODULE PUT
+    public ResponseEntity<Object> setInterfaceConfigMode(@RequestBody InterfaceConfigDTO interfaceConfigListDTO) {
+        return advanceService.setInterfaceConfigMode(interfaceConfigListDTO);
     }
 
     @PostMapping("/interface/stat") //Checked

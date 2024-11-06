@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -26,8 +27,8 @@ public class InterfaceConfigListDTO {
     @JsonProperty(value = "Alias")
     private String alias;
 
-//    @JsonProperty(value = "Admin Status")
-//    private Object admin_status;
+    @JsonProperty(value = "Admin Status")
+    private Object admin_status;
 
     @JsonProperty(value = "Deduplication Enable")
     private String deduplication_enable;
@@ -121,6 +122,7 @@ public class InterfaceConfigListDTO {
         }
 
         this.port_list = dynamicValue.get("port_list");
+        this.admin_status = dynamicValue.get("admin_status");
         this.vid_traf_identification_enable = getStringFromMap(dynamicValue, "vid_traf_identification_enable");
 
         Map<String, Object> ingressObj = (Map<String, Object>) dynamicValue.get("ingress_config");
@@ -167,5 +169,117 @@ public class InterfaceConfigListDTO {
     private String getStringFromMap(Map<String, Object> map, String key) {
         Object value = map.get(key);
         return value != null ? value.toString() : "";
+    }
+
+
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        System.out.println("tomap=====");
+//        if (ingress_config != null) map.put("erspan_encapsulation", ingress_config.toMap());
+//        if (ip_reass_config != null) map.put("add_cpu_vlan", ip_reass_config.toMap());
+//        if (tcp_encap_config != null) map.put("add_vlan", tcp_encap_config.toMap());
+//        if (tcp_reass_config != null) map.put("add_mac_tag", tcp_reass_config.toMap());
+//        if (tcpip_stack_config != null) map.put("add_tenant_tag", tcpip_stack_config.toMap());
+//        if (deduplication_config != null) map.put("edit_mac", deduplication_config.toMap());
+//        if (egress_config != null) map.put("designated_strip", egress_config.toMap());
+
+
+//        map.put("alias", this.alias);
+//        map.put("admin_status", this.admin_status);
+//        map.put("deduplication_enable", this.deduplication_enable);
+//        map.put("ignore_l5_node", this.ignore_l5_node);
+//        map.put("interface_type", this.interface_type);
+//        map.put("vid_traf_identification_enable", this.vid_traf_identification_enable);
+
+
+        if (this.alias != null) {
+            map.put("alias", this.alias);
+        }
+
+        if (this.admin_status != null) {
+            map.put("admin_status", this.admin_status);
+        }
+
+
+
+        if (this.deduplication_enable != null) {
+            map.put("deduplication_enable", this.deduplication_enable);
+        }
+
+        if (this.ignore_l5_node != null) {
+            map.put("ignore_l5_node", this.ignore_l5_node);
+        }
+
+        if (this.interface_type != null) {
+            map.put("interface_type", this.interface_type);
+        }
+
+        if (this.port_list != null) {
+            map.put("port_list", this.port_list);
+        }
+
+        if (this.mac != null) {
+            map.put("mac", this.mac);
+        }
+
+        if (this.ipv4_addr != null) {
+            map.put("ipv4_addr", this.ipv4_addr);
+        }
+
+        if (this.ipv6_addr != null) {
+            map.put("ipv6_addr", this.ipv6_addr);
+        }
+
+        if (this.ipv4_gateway != null) {
+            map.put("ipv4_gateway", this.ipv4_gateway);
+        }
+
+        if (this.ipv6_gateway != null) {
+            map.put("ipv6_gateway", this.ipv6_gateway);
+        }
+
+        if (this.ipaddr_mask != null) {
+            map.put("ipaddr_mask", this.ipaddr_mask);
+        }
+
+        if (this.arp_send_flag != null) {
+            map.put("arp_send_flag", this.arp_send_flag);
+        }
+
+        if (this.neighbor_discover_flag != null) {
+            map.put("neighbor_discover_flag", this.neighbor_discover_flag);
+        }
+
+        //  map.put("neighbor_discover_flag", this.neighbor_discover_flag != null ? this.neighbor_discover_flag : "0");
+
+        if (this.port_id != null) {
+            map.put("port_id", this.port_id);
+        }
+
+        if (this.vid_traf_identification_enable != null) {
+            map.put("vid_traf_identification_enable", this.vid_traf_identification_enable);
+        }
+
+
+        //    map.put("vid_traf_identification_enable", this.vid_traf_identification_enable != null ? this.vid_traf_identification_enable : "0");
+
+        if (ingress_config != null) map.put("ingress_config", ingress_config.toPutMap());
+
+        if (ip_reass_config != null) map.put("ip_reass_config", ip_reass_config.toPutMap());
+
+        if (tcp_encap_config != null) map.put("tcp_encap_config", tcp_encap_config.toPutMap());
+
+        if (tcp_reass_config != null) map.put("tcp_reass_config", tcp_reass_config.toPutMap());
+
+        if (tcpip_stack_config != null) map.put("tcpip_stack_config", tcpip_stack_config.toPutMap());
+
+        if (deduplication_config != null) map.put("deduplication_config", deduplication_config.toPutMap());
+
+        if (egress_config != null) map.put("egress_config", egress_config.toPutMap());
+
+
+
+        return map;
     }
 }
