@@ -2,6 +2,7 @@ package com.gsnms.server;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -104,6 +105,7 @@ public class ServerApplication {
 
 		SimpleModule module = new SimpleModule();
 		objectMapper.registerModule(module);
+		objectMapper.registerModule(new JavaTimeModule());
 
 		return objectMapper;
 	}
