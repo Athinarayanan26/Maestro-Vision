@@ -224,4 +224,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> setInterfaceConfigMode(InterfaceConfigDTO interfaceConfigListDTO);
 
     ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseConfigDTO);
+
+    ResponseEntity<Object> clearAllStatHttp(AdvanceDeviceBaseDTO configListDTO);
 }

@@ -2004,64 +2004,51 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
-    /*
-
     @Override
-    public ResponseEntity<Object> setInterfaceConfigMode(InterfaceConfigDTO actionsConfigDTO) {
+    public ResponseEntity<Object> clearAllStatHttp(AdvanceDeviceBaseDTO configListDTO) {
         ResponseEntity<String> response;
-        try {
-            // Convert actionsConfigDTO to a map
-            Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            System.out.println("toPutMap return value: " + mapRequest);
+        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/http/stat";
+        String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
+        response = patchConnect(value, url, configListDTO.getDeviceId());
 
-            // Construct the URL for the device API
-            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
-            response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
-            String status = response.getBody();
+        HttpStatDTO deviceBaseDTO = null;
 
-            // Check response status to proceed with database update
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
-                IngressEntity ingress;
+        System.out.println("url, value, resporse" + url + "," + value + "," + response);
 
-                // Retrieve existing entity or create a new one if not found
-                if (existingIngressOpt.isPresent()) {
-                    ingress = existingIngressOpt.get();
-                } else {
-                    ingress = new IngressEntity();
-                    ingress.setDeviceId(actionsConfigDTO.getDeviceId());
-                }
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 
-                // Ensure mapFromDb is initialized, avoiding null
-                Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getConfig();
-                if (mapFromDb == null) {
-                    mapFromDb = new HashMap<>();
-                }
-
-                // Merge or update mapFromDb with mapRequest values
-                mapFromDb = dbMapping(mapRequest, mapFromDb);
-                System.out.println("after mapping the values: " + mapFromDb);
-                System.out.println("map request: " + mapRequest);
-
-                // Save the updated config to the database
-                ingress.setConfig(mapFromDb);
-                ingressRepository.save(ingress);
-                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            Optional<AdvanceHttpEntity> existingipReassOpt = httpRepository.findByDeviceId(configListDTO.getDeviceId());
+            AdvanceHttpEntity http;
+            if (existingipReassOpt.isPresent()) {
+                http = existingipReassOpt.get();
+            } else {
+                http = new AdvanceHttpEntity();
+                http.setDeviceId(deviceBaseDTO.getDeviceId());
             }
 
-            // Return the response status message if no database update occurs
-            return ResponseEntity.ok(status);
 
-        } catch (HttpClientErrorException e) {
-            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
-            throw e;
-        } catch (Exception e) {
-            System.err.println("Unexpected Error: " + e.getMessage());
-            throw e;
+            System.out.println("mapping netflow==========" + http.getStat());
+            //   Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+
+            Map<String, Object> mapFromDb = (Map<String, Object>) http.getStat();
+            System.out.println("bedofre mapping " + mapFromDb);
+            for (Map.Entry<String, Object> entry : mapFromDb.entrySet()) {
+                System.out.println("entry.get" + entry.getKey());
+                mapFromDb.put(entry.getKey(), 0);
+            }
+            System.out.println("after mapping " + mapFromDb);
+            http.setStat(mapFromDb);
+            httpRepository.save(http);
+//                System.out.println("PATCH request successful: " + response.getBody());
+//                System.out.println("PATCH request successful: " + response.getBody());
+            return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            System.out.println("PATCH request failed with status: " + response.getStatusCode());
         }
-    }*/
 
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
 
+    }
 
 
     @Override

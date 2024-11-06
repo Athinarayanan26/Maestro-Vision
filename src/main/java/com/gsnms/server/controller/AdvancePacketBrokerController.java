@@ -792,6 +792,11 @@ public class AdvancePacketBrokerController {
         return advanceService.clearHttpStat(deviceBaseDTO);
     }
 
+    @PostMapping("/http/clearAllStat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllStatHttp(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllStatHttp(configListDTO);
+    }
+
     @PostMapping("/gtpv2/updateconfig") //Checked             //Module http patch
     public ResponseEntity<Object> updateGtpv2Config(@RequestBody Gtpv2ConfigDTO deviceBaseDTO) {
         return advanceService.updateGtpv2Config(deviceBaseDTO);
