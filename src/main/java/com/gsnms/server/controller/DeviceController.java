@@ -66,6 +66,11 @@ public class DeviceController {
         return deviceService.getSystemProcessInfo(deviceIfRequestDTO);
     }
 
+    @PostMapping("/interface/historicaldata")
+    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return deviceService.getInterfaceStatisticsWithFilter(deviceIfRequestDTO);
+    }
+
     @PostMapping("/interface/statistics")
     public ResponseEntity<StatisticsDTO> getInterfaceStatistics(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
