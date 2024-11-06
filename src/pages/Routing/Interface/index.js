@@ -10,6 +10,8 @@ import {
   UncontrolledTooltip,
   Placeholder,
 } from "reactstrap";
+import Loadersm from "../../../Components/Common/Loadersm";
+
 import { useSelector, useDispatch } from "react-redux";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { Modals } from "../../Layer/XConnect/Modal";
@@ -45,7 +47,8 @@ const Interface = (props) => {
   const [deviceID, setDeviceID] = useState(deviceIpAddress);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [searchValue, setSearchValue] = useState("");
-
+  const [selectedInterface, setSelectedInterface] = useState(null);
+  const [chartData, setChartData] = useState(null);
 
 
   // redux data
@@ -55,6 +58,17 @@ const Interface = (props) => {
   const InterfaceDataLoading = useSelector(
     (state) => state.Interface_reducer?.InterfaceDataLoading
   );
+
+
+
+
+
+  
+
+
+useEffect(() => {
+  dispatch(getInterfaceData(deviceIpAddress));
+}, [deviceIpAddress, showModal]);
 
 
 
@@ -140,6 +154,15 @@ const Interface = (props) => {
 
   // Ensure speedCounts is defined and has values
   const hasSpeedCounts = speedCounts && Object.keys(speedCounts).length > 0;
+
+// Helper function to split array into chunks
+const chunk = (array, size) => {
+  const chunked = [];
+  for (let i = 0; i < array.length; i += size) {
+    chunked.push(array.slice(i, i + size));
+  }
+  return chunked;
+};
 
   return (
     <React.Fragment>
@@ -272,205 +295,119 @@ const Interface = (props) => {
           )}
          
          
-          {interfaceData && (
-  <div style={{ display: 'flex', gap: '20px', marginBottom: '30px' }}>
-    {/* Main section - 15 columns for first 30 ports */}
-    <div 
-      style={{
-        paddingRight: '25px', 
-        paddingLeft: '25px',
-        display: 'grid',
-        gap: '12px',
-        gridTemplateColumns: 'repeat(15, 1fr)',
-      }}
-    >
-      {[
-        ...interfaceData
-          .filter(interfaces => interfaces?.name?.startsWith("Ethernet"))
-          .slice(0, 30),
-      ].map((interfaces, index) => {
-        let gridColumnStart;
-        
-        if (index < 5) gridColumnStart = index + 1;
-        else if (index >= 5 && index < 10) gridColumnStart = index + 2;
-        else if (index >= 10 && index < 15) gridColumnStart = index + 3;
-        else if (index >= 15 && index < 20) gridColumnStart = (index - 15) + 1;
-        else if (index >= 20 && index < 25) gridColumnStart = (index - 15) + 2;
-        else if (index >= 25 && index < 30) gridColumnStart = (index - 15) + 3;
+         {InterfaceDataLoading ? <Loadersm /> :
+            <div className="d-flex flex-wrap gap-2 mb-3"  style={{
+              paddingRight: '25px',
+              paddingLeft: '25px',
+              display: 'grid',
+              gap: '12px',
+              gridTemplateColumns: 'repeat(15, 1fr)',
+            }}>
+              {InterfaceDataLoading ? (
+                [...Array(8)].map((_, index) => (
+                  <Placeholder key={index} animation="glow" className="m-2">
+                    <Placeholder style={{ width: '70px', height: '70px' }} />
+                  </Placeholder>
+                ))
+              ) : (
+                (interfaceData || []).map((interfaces,index) => {
+                  return (<>
 
-        const isFirstRow = index < 15;
-
-        return (
-          <div
-            key={interfaces.name}
-            onClick={() => {
-              if (interfaces?.isLicensed == true) {
-                dispatch(getInterfaceData(deviceIpAddress));
-                setGoldstoneModalProps(interfaces);
-                setModalProps({ section: deviceVersion });
-                setDeviceID(deviceIpAddress);
-                setShowModal(true);
-              } else {
-                toast.warning("License Required.", {
-                  autoClose: 1000
-                });
-              }
-            }}
-            style={{
-              gridColumn: `${gridColumnStart} / span 1`,
-              margin: '10px',
-              opacity: interfaces?.isLicensed ? 1 : 0.2,
-              cursor: 'pointer'
-            }}
-          >
-            <div className="d-flex flex-column align-items-center justify-content-between" 
-                 style={{ width: '20px', height: '40px' }}>
-              {isFirstRow && (
-                <div className="text-center">
-                  <p className="mb-1" style={{ fontSize: '8px' }}>
-                    <strong>{interfaces?.name}</strong>
-                  </p>
-                </div>
+                    <div
+                      key={`${interfaces?.name}-${interfaces?.operationStatus}`}
+                      onClick={() => {
+                        if (interfaces?.isLicensed == true) {
+                          //dispatch(getInterfaceData(deviceIpAddress));
+                          setGoldstoneModalProps(interfaces);
+                          setModalProps({ section: deviceVersion });
+                          setDeviceID(deviceIpAddress);
+                          setShowModal(true);
+                          setDeviceID(deviceIpAddress)
+                        } else {
+                          toast.warning("License Required.", {
+                            autoClose: 1000 // Display for 3 seconds
+                          });
+                        }
+                      }}
+                       className="emptydiv"
+                    >
+                      <div style={{ cursor: 'pointer' }}>
+                        <img
+                          src={
+                            interfaces?.adminStatus === false
+                              ? PortDOWN
+                              : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
+                                ? PortRED
+                                : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
+                                  ? PortUP
+                                  : PortDOWN  // default fallback
+                          }
+                          width={55}
+                          height={55}
+                          alt={`Port ${interfaces?.operationStatus}`}
+                        />
+                        <div className="text-center" style={{ color: 'initial', fontSize: '10px' }}>
+                          <p className="mb-0">{interfaces?.name}&nbsp;<span style={{ fontSize: '10px',display:'block', color: `${interfaces?.speed === "25G" ? "green" : "blue"}` }}>{interfaces?.speed}</span>
+                          </p>
+                        </div>
+                      </div>
+                      
+                     
+                    </div>
+                  </>
+                  );
+                })
               )}
-              <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
-              <img
-                src={
-                  interfaces?.adminStatus === false
-                    ? PortDOWN
-                    : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
-                    ? PortRED
-                    : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
-                    ? PortUP
-                    : PortDOWN  // default fallback
-                }
-                 width={35}
-                 height={35}
-                 alt={`Port ${interfaces?.operationStatus}`}
-                 style={isFirstRow ? { transform: 'rotate(180deg)' } : {}}
-               />
-              </div>
-              {!isFirstRow && (
-                <div className="text-center">
-                  <p className="mb-0 mt-1" style={{ fontSize: '8px' }}>
-                    <strong>{interfaces?.name}</strong>
-                  </p>
-                </div>
-              )}
-            </div>
+              <div>
+            {InterfaceDataLoading ? (
+              [...Array(4)].map((_, index) => (
+                <Placeholder key={index} animation="glow" className="m-2">
+                  <Placeholder style={{ width: '70px', height: '70px' }} />
+                </Placeholder>
+              ))
+            ) : (
+              (portChannelData || []).map((portchannel) => {
+                return (
+                  <div
+                    key={portchannel}
+                    onClick={() => {
+                      // dispatch(
+                      //   getInterfaceConfigDatas({
+                      //     deviceId: deviceIpAddress,
+                      //     : portchannel?.name,
+                      //   })
+                      // );
+                      setGoldstoneModalProps(portchannel);
+                      setModalProps({ portchannel, section: "portchannel" });
+                      setDeviceID(deviceIpAddress);
+                      setShowModal(true);
+                      setDeviceID(deviceIpAddress);
+                    }}
+                  >
+                    <div style={{cursor:'pointer'}}>
+                      <img
+                        src={
+                          portchannel?.adminStatus?.toLowerCase() === "up"
+                            ? PortUP
+                            : PortDOWN
+                        }
+                      
+                        width={55}
+                        height={55}
+                      />
+                      <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                          <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}
+                          </p>
+                        </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
-        );
-      })}
-    </div>
-
-    {/* Right section - 2 columns for last 2 Ethernet ports and port channels */}
-    <div 
-      style={{ 
-        paddingRight: '10px',
-        paddingLeft: '25px',
-        display: 'grid',
-        gap: '10px',
-        gridTemplateColumns: '1fr 30px 1fr', // Changed to add gap between columns
-      }}
-    >
-      {/* Last 2 Ethernet ports */}
-      {interfaceData
-        .filter(interfaces => interfaces?.name?.startsWith("Ethernet"))
-        .slice(30, 32)
-        .map((interfaces, index) => {
-          const gridColumnStart = index === 0 ? 1 : 3; 
-          return (
-            <div
-              key={interfaces.name}
-              onClick={() => {
-                if (interfaces?.isLicensed == true) {
-                  dispatch(getInterfaceData(deviceIpAddress));
-                  setGoldstoneModalProps(interfaces);
-                  setModalProps({ section: deviceVersion });
-                  setDeviceID(deviceIpAddress);
-                  setShowModal(true);
-                } else {
-                  toast.warning("License Required.", {
-                    autoClose: 1000
-                  });
-                }
-              }}
-              style={{
-                gridColumn: `${gridColumnStart} / span 1`,
-                margin: '10px',
-                opacity: interfaces?.isLicensed ? 1 : 0.2,
-                cursor: 'pointer'
-              }}
-            >
-              <div className="d-flex flex-column align-items-center justify-content-between" 
-                   style={{ width: '10px', height: '40px' }}>
-                <div className="text-center">
-                  <p className="mb-1" style={{ fontSize: '8px' }}>
-                    <strong>{interfaces?.name}</strong>
-                  </p>
-                </div>
-                <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
-                  <img
-                   src={
-                    interfaces?.adminStatus === false
-                      ? PortDOWN
-                      : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
-                      ? PortRED
-                      : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
-                      ? PortUP
-                      : PortDOWN  // default fallback
-                  }                 
-                    width={35}
-                    height={35}
-                    alt={`Port ${interfaces?.operationStatus}`}
-                    style={{ transform: 'rotate(180deg)' }}
-                  />
-                </div>
-              </div>
             </div>
-          );
-        })}
+          }
 
-      {/* Port Channels */}
-      {(portChannelData || []).map((portchannel, index) => {
-       const gridColumnStart = index === 0 ? 1 : 3; 
-        return (
-          <div
-            key={portchannel.name}
-            onClick={() => {
-              setGoldstoneModalProps(portchannel);
-              setModalProps({ portchannel, section: "portchannel" });
-              setDeviceID(deviceIpAddress);
-              setShowModal(true);
-            }}
-            style={{
-              gridColumn: `${gridColumnStart} / span 1`,
-              margin: '10px',
-              gridRow: '2',
-              cursor: 'pointer'
-            }}
-          >
-            <div className="d-flex flex-column align-items-center justify-content-between" 
-                 style={{ width: '10px', height: '40px' }}>
-              <div className="d-flex align-items-center justify-content-center" style={{ flex: 0 }}>
-                <img
-                  src={portchannel?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN}
-                  width={35}
-                  height={35}
-                  alt={`Port ${portchannel?.adminStatus}`}
-                />
-              </div>
-              <div className="text-center">
-                <p className="mb-0 mt-1" style={{ fontSize: '8px' }}>
-                  <strong>{portchannel?.name}</strong>
-                </p>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  </div>
-)}
  <div className="mb-12">
             <>
               {!NoInterface && (
@@ -566,9 +503,7 @@ const Interface = (props) => {
      
       </div>
       <div>
-        <>
    
-        </>
 
         <>
       
@@ -581,7 +516,7 @@ const Interface = (props) => {
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
           />
-        </>
+        </> 
       </div>
     </React.Fragment>
   );
