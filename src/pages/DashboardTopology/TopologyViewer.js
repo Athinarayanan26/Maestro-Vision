@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo ,useRef} from "react";
 import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
 import {
   ReactFlow,
-  MiniMap,
   Controls,
   Background,
   useNodesState,
@@ -12,64 +11,51 @@ import {
   getBezierPath,
   MarkerType
 } from '@xyflow/react';
-import dagre from 'dagre';
 import ImageNode from './ImageNode';
-import Router from '../../assets/images/Router_icon.png'
 import { useNavigate } from "react-router-dom";
 
-
-const dagreGraph = new dagre.graphlib.Graph();
-dagreGraph.setDefaultEdgeLabel(() => ({}));
-
-const nodeWidth = 172;
-const nodeHeight = 170;
-
-const getLayoutedElements = (nodes, edges, direction = 'TB') => {
-  const isHorizontal = direction === 'LR';
-  dagreGraph.setGraph({ rankdir: direction });
-
-  nodes.forEach((node) => {
-    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
-  });
-
-  edges.forEach((edge) => {
-    dagreGraph.setEdge(edge.source, edge.target);
-  });
-
-  dagre.layout(dagreGraph);
-
-  const layoutedNodes = nodes?.map((node) => {
-    const nodeWithPosition = dagreGraph.node(node.id);
-    return {
-      ...node,
-      position: {
-        x: nodeWithPosition.x - nodeWidth / 2,
-        y: nodeWithPosition.y - nodeHeight / 2,
-      },
-    };
-  });
-
-  // Find unconnected nodes
-  const connectedNodeIds = new Set(edges.flatMap(e => [e.source, e.target]));
-  const unconnectedNodes = layoutedNodes.filter(node => !connectedNodeIds.has(node.id));
-
-  // Position unconnected nodes at the bottom
-  const maxY = Math.max(...layoutedNodes.map(n => n.position.y));
-  unconnectedNodes.forEach((node, index) => {
-    node.position = {
-      x: index * (nodeWidth + 50),
-      y: maxY + 100
-    };
-  });
-
-  return { nodes: layoutedNodes, edges };
+// Constants
+const LAYOUT_CONFIG = {
+  VERTICAL_SPACING: 200,
+  HORIZONTAL_SPACING: 200,
+  GROUP_SPACING: 400,
+  NODE_WIDTH: 172,
+  NODE_HEIGHT: 170
 };
 
-const nodeTypes = {
-  imageNode: ImageNode,
+const STYLES = {
+  nodePopup: {
+    maxWidth: '400px',
+    minWidth: '100px',
+    padding: '20px',
+    background: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.15)',
+    zIndex: 10,
+    fontFamily: 'Arial, sans-serif',
+  },
+  edgePopup: {
+    padding: '8px 12px',
+    background: 'white',
+    border: 'none',
+    borderRadius: '4px',
+    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
+    zIndex: 10,
+    fontFamily: 'Arial, sans-serif',
+  },
+  preText: {
+    margin: 0,
+    whiteSpace: 'pre-wrap',
+    wordWrap: 'break-word',
+    fontSize: '13px',
+    lineHeight: 1.6,
+    color: '#666',
+    padding: '5px 0',
+  }
 };
 
-
+// Edge wrapper component
 const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => {
   const [edgePath] = getBezierPath({
     sourceX,
@@ -88,7 +74,90 @@ const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => 
   );
 };
 
+const calculateLayout = (nodedata, edgedata) => {
+  if (!nodedata?.length || !edgedata?.length) return { nodes: [], edges: [] };
 
+  // Build relationship maps
+  const relationshipMaps = edgedata.reduce((acc, edge) => {
+    const { to, from } = edge;
+    if (!acc.childrenMap[to]) acc.childrenMap[to] = new Set();
+    acc.childrenMap[to].add(from);
+    acc.parentMap[from] = to;
+    acc.incomingConnections[to] = (acc.incomingConnections[to] || 0) + 1;
+    return acc;
+  }, { childrenMap: {}, parentMap: {}, incomingConnections: {} });
+
+  // Find root node
+  const rootNodeId = Object.entries(relationshipMaps.incomingConnections)
+    .reduce((max, [nodeId, count]) => 
+      count > (relationshipMaps.incomingConnections[max] || 0) ? nodeId : max
+    , Object.keys(relationshipMaps.incomingConnections)[0]);
+
+  // Calculate positions
+  const nodePositions = {};
+  const level1Nodes = Array.from(relationshipMaps.childrenMap[rootNodeId] || []);
+  const level1Width = (level1Nodes.length - 1) * LAYOUT_CONFIG.HORIZONTAL_SPACING;
+
+  // Position level 1 nodes
+  level1Nodes.forEach((nodeId, index) => {
+    nodePositions[nodeId] = {
+      x: -level1Width/2 + (index * LAYOUT_CONFIG.HORIZONTAL_SPACING),
+      y: LAYOUT_CONFIG.VERTICAL_SPACING
+    };
+  });
+
+  // Position level 2 nodes
+  level1Nodes.forEach((parentId, parentIndex) => {
+    const children = Array.from(relationshipMaps.childrenMap[parentId] || []);
+    const childrenWidth = (children.length - 1) * LAYOUT_CONFIG.HORIZONTAL_SPACING;
+    
+    children.forEach((childId, childIndex) => {
+      nodePositions[childId] = {
+        x: nodePositions[parentId].x - childrenWidth/2 + (childIndex * LAYOUT_CONFIG.HORIZONTAL_SPACING),
+        y: LAYOUT_CONFIG.VERTICAL_SPACING * 2
+      };
+    });
+
+    // Add group spacing for subsequent groups
+    if (parentIndex > 0) {
+      const groupOffset = parentIndex * LAYOUT_CONFIG.GROUP_SPACING;
+      children.forEach(childId => {
+        if (nodePositions[childId]) {
+          nodePositions[childId].x += groupOffset;
+        }
+      });
+      if (nodePositions[parentId]) {
+        nodePositions[parentId].x += groupOffset;
+      }
+    }
+  });
+
+  // Position root node
+  const positions = Object.values(nodePositions);
+  const minX = Math.min(...positions.map(pos => pos.x));
+  const maxX = Math.max(...positions.map(pos => pos.x));
+  nodePositions[rootNodeId] = { x: (minX + maxX) / 2, y: 0 };
+
+  return {
+    nodes: nodedata.map(node => ({
+      id: node.id,
+      data: { ...node },
+      type: "imageNode",
+      position: nodePositions[node.id] || { x: 0, y: 0 },
+      sourcePosition: 'bottom',
+      targetPosition: 'top'
+    })),
+    edges: edgedata.map(edge => ({
+      id: edge.id,
+      source: edge.from,
+      target: edge.to,
+      type: 'straight',
+      data: edge,
+      style: { stroke: '#000', strokeWidth: 1 },
+      markerEnd: { type: MarkerType.ArrowClosed, width: 20, height: 20 }
+    }))
+  };
+};
 
 const TopologyViewer = () => {
   const dispatch = useDispatch();
@@ -96,246 +165,703 @@ const TopologyViewer = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [popup, setPopup] = useState({ visible: false, content: '', position: { x: 0, y: 0 } });
-
+  const [edgePopup, setEdgePopup] = useState({ visible: false, content: '', position: { x: 0, y: 0 } });
+  const [hoveredElement, setHoveredElement] = useState(null);
+  const hoverTimeoutRef = useRef(null);
+  const popupRef = useRef(null);
+  const nodeRef = useRef(null);
   useEffect(() => {
     dispatch(getNodesData());
     dispatch(getEdgesData());
   }, [dispatch]);
 
   const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
-  const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
-console.log(nodedata)
-  function checkValue(value) {
-    if (Array.isArray(value)) {
-        console.log("It's an array.");
-    } else if (value !== null && typeof value === 'object') {
-        console.log("It's an object.");
-    } else {
-        console.log("It's neither an object nor an array.");
-    }
-}
+  // const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
+const edgedata = [
 
-checkValue(edgedata)
+  {
 
-console.log(typeof edgedata)
-console.log( edgedata)
+      "id": "2661254",
 
-  const transformData = (nodes) => {
-    const triangleHeight = 100; // Height between each row
-    const triangleWidth = 80;    // Width between nodes
+      "from": "nodes/10.200.10.185",
 
-    return nodes?.map((node, index) => {
-      const row = Math.floor((Math.sqrt(1 + 8 * index) - 1) / 2);
-      const indexInRow = index - (row * (row + 1)) / 2;
+      "to": "nodes/1",
 
-      return {
-        id: node.id,
-        data: {
-          image: node.image,
-          title: node.title,
-          label: node.title?.match(/Vendor:\s*(.+)/) ? node.title.match(/Vendor:\s*(.+)/)[1].trim() : node.label,
-        },
-        type: "imageNode",
-        position: {
-          x: indexInRow * triangleWidth - (row * triangleWidth) / 2,
-          y: row * triangleHeight,
-        },
-        measured: {
-          width: 80,
-          height: 50
-        }
-      };
-    });
-  };
-function isString(value) {
-  return typeof value === 'string';
-}
-  const convertedConnections =((!isString(edgedata)) ? edgedata : []).map(connection => ({
-    id: connection.id,
-    source: connection.from,
-    target: connection.to,
-    arrowHeadType: "arrowclosed",
-    animated: false,
-  }));
+      "_from": "10.200.10.185",
 
+      "_to": "1",
 
+      "fromLinkName": "eth0",
 
-  const memoizedNodes = useMemo(() => {
-    if (!nodedata) return [];
-    return (!isString(nodedata)) ? nodedata : [].map((node) => ({
-      id: node.id,
-      data: {
-        image: Router,
-        label: node.data?.label,
-        title: node.data?.title,
-      },
-      type: 'imageNode',
-    }));
-  }, [nodedata]);
+      "toLinkName": "eth0",
 
-  const memoizedEdges = useMemo(() => {
-    if (!edgedata) return [];
-    return ((!isString(edgedata)) ? edgedata : []).map(edge => ({
-      id: edge.id,
-      source: edge.source,
-      target: edge.target,
-      title: edge.title,
-      // arrowHeadType: 'arrowclosed',
-      animated: false,
-      type: edge.source === edge.target ? 'selfConnecting' : 'default',
-      markerEnd: {
-        type: MarkerType.ArrowClosed,
-        width: 10,
-        height: 20,
-        color: '#000000',
-      },
-    }));
-  }, [edgedata]);
+      "arrows": "to",
 
+      "title": "eth0 | eth0",
 
+      "smooth": {
 
-  const selfConnectingEdge = useCallback(
-    ({ source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {} }) => {
-      const xOffset = 50;
-      const centerY = (sourceY + targetY) / 2;
-      const centerX = sourceX + xOffset;
+          "enabled": false,
 
-      const path = `M ${sourceX} ${sourceY} C ${centerX} ${sourceY} ${centerX} ${targetY} ${targetX} ${targetY}`;
+          "type": null,
 
-      return (
-        <>
-          <path
-            className="react-flow__edge-path"
-            d={path}
-            style={style}
-          />
-          <marker
-            id="arrow"
-            viewBox="0 0 10 10"
-            refX="11"
-            refY="5"
-            markerWidth="2"
-            markerHeight="3"
-            orient="auto-start-reverse"
-          >
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000" />
-          </marker>
-          <path
-            d={path}
-            style={{
-              ...style,
-              fill: 'none',
-              strokeWidth: 4,
-            }}
-            markerEnd="url(#arrow)"
-          />
-        </>
-      );
-    },
-    []
-  );
+          "roundness": null
 
-  const edgeTypes = useMemo(() => ({
-    custom: EdgeWrapper,
-    selfConnecting: selfConnectingEdge
-  }), [selfConnectingEdge]);
+      }
 
+  },
 
+  {
 
+      "id": "2661255",
 
-  // Use another useEffect to update the layout when memoized data changes
-  useEffect(() => {
-    if (memoizedNodes.length > 0 && memoizedEdges.length > 0) {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(memoizedNodes, memoizedEdges);
-      setNodes(layoutedNodes);
-      setEdges(layoutedEdges);
-    }
-  }, [memoizedNodes, memoizedEdges]);
+      "from": "nodes/10.200.10.185",
 
+      "to": "nodes/1",
 
+      "_from": "10.200.10.185",
 
+      "_to": "1",
 
+      "fromLinkName": "eth0",
 
-  const handleNodeMouseEnter = (event, node) => {
-    const { clientX, clientY } = event;
-    setPopup({
-      visible: true,
-      content: node.data.title,
-      position: { x: clientX + 5, y: clientY + 5 },
-    });
-  };
+      "toLinkName": "eth0",
 
-  const handleNodeMouseLeave = () => {
-    setPopup({ visible: false, content: '', position: { x: 0, y: 0 } });
-  };
+      "arrows": "to",
 
-  const onLayout = useCallback(
-    (direction) => {
-      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
-        nodes,
-        edges,
-        direction
-      );
-      setNodes([...layoutedNodes]);
-      setEdges([...layoutedEdges]);
-    },
-    [nodes, edges]
-  );
+      "title": "eth0 | eth0",
 
-  if (!nodedata || !edgedata) {
-    return <Loader />;
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660552",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.185",
+
+      "_to": "1",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660549",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/10.200.10.234",
+
+      "_from": "10.200.10.185",
+
+      "_to": "10.200.10.234",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660550",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.185",
+
+      "_to": "1",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660551",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/10.200.10.118",
+
+      "_from": "10.200.10.185",
+
+      "_to": "10.200.10.118",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2667919",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/10.200.10.130",
+
+      "_from": "10.200.10.185",
+
+      "_to": "10.200.10.130",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660553",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.185",
+
+      "_to": "1",
+
+      "fromLinkName": "Ethernet88",
+
+      "toLinkName": "Ethernet89",
+
+      "arrows": "to",
+
+      "title": "Ethernet88 | Ethernet89",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660554",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.185",
+
+      "_to": "1",
+
+      "fromLinkName": "Ethernet8",
+
+      "toLinkName": "Ethernet33",
+
+      "arrows": "to",
+
+      "title": "Ethernet8 | Ethernet33",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660555",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.185",
+
+      "_to": "1",
+
+      "fromLinkName": "Ethernet24",
+
+      "toLinkName": "Ethernet65",
+
+      "arrows": "to",
+
+      "title": "Ethernet24 | Ethernet65",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2667920",
+
+      "from": "nodes/10.200.10.185",
+
+      "to": "nodes/10.200.10.130",
+
+      "_from": "10.200.10.185",
+
+      "_to": "10.200.10.130",
+
+      "fromLinkName": "Ethernet72",
+
+      "toLinkName": "Ethernet76",
+
+      "arrows": "to",
+
+      "title": "Ethernet72 | Ethernet76",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660473",
+
+      "from": "nodes/10.200.10.117",
+
+      "to": "nodes/10.200.10.234",
+
+      "_from": "10.200.10.117",
+
+      "_to": "10.200.10.234",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660474",
+
+      "from": "nodes/10.200.10.117",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.117",
+
+      "_to": "1",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": true,
+
+          "type": "curvedCW",
+
+          "roundness": "0.25"
+
+      }
+
+  },
+
+  {
+
+      "id": "2660475",
+
+      "from": "nodes/10.200.10.117",
+
+      "to": "nodes/10.200.10.118",
+
+      "_from": "10.200.10.117",
+
+      "_to": "10.200.10.118",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2668165",
+
+      "from": "nodes/10.200.10.117",
+
+      "to": "nodes/10.200.10.130",
+
+      "_from": "10.200.10.117",
+
+      "_to": "10.200.10.130",
+
+      "fromLinkName": "eth0",
+
+      "toLinkName": "eth0",
+
+      "arrows": "to",
+
+      "title": "eth0 | eth0",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
+  },
+
+  {
+
+      "id": "2660479",
+
+      "from": "nodes/10.200.10.117",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.117",
+
+      "_to": "1",
+
+      "fromLinkName": "Ethernet33",
+
+      "toLinkName": "Ethernet8",
+
+      "arrows": "to",
+
+      "title": "Ethernet33 | Ethernet8",
+
+      "smooth": {
+
+          "enabled": true,
+
+          "type": "curvedCW",
+
+          "roundness": "0.27"
+
+      }
+
+  },
+
+  {
+
+      "id": "2660480",
+
+      "from": "nodes/10.200.10.117",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.117",
+
+      "_to": "1",
+
+      "fromLinkName": "Ethernet65",
+
+      "toLinkName": "Ethernet24",
+
+      "arrows": "to",
+
+      "title": "Ethernet65 | Ethernet24",
+
+      "smooth": {
+
+          "enabled": true,
+
+          "type": "curvedCW",
+
+          "roundness": "0.28"
+
+      }
+
+  },
+
+  {
+
+      "id": "2660481",
+
+      "from": "nodes/10.200.10.117",
+
+      "to": "nodes/1",
+
+      "_from": "10.200.10.117",
+
+      "_to": "1",
+
+      "fromLinkName": "Ethernet89",
+
+      "toLinkName": "Ethernet88",
+
+      "arrows": "to",
+
+      "title": "Ethernet89 | Ethernet88",
+
+      "smooth": {
+
+          "enabled": false,
+
+          "type": null,
+
+          "roundness": null
+
+      }
+
   }
 
-  const handleNodeClick = (event, node) => {
-    const id = node.id;
-    const currid = id.replace("nodes/", "");
-    const newUrl = `/device/${currid}/sonic`; // Adjust this URL as needed
-    window.location.href = newUrl; // Redirect to the new URL
-  };
+]
 
-  return (
-    <div style={{ height: '90vh', position: 'relative' }}>
-      <ReactFlow
-        nodes={transformData(nodedata)}
-        edges={convertedConnections} // edges
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        nodeTypes={nodeTypes}
-        edgeTypes={{ ...edgeTypes, selfConnecting: selfConnectingEdge }}
-        onNodeMouseEnter={handleNodeMouseEnter}
-        onNodeMouseLeave={handleNodeMouseLeave}
-        onNodeClick={handleNodeClick} // Add this line
-        fitView
-      >
+const { nodes: layoutedNodes, edges: layoutedEdges } = useMemo(() => 
+  calculateLayout(nodedata, edgedata),
+  [nodedata, edgedata]
+);
 
-        <Controls
-          style={{ marginLeft: '20px' }}
-        />
-        <Background />
-      </ReactFlow>
+const handleNodeMouseEnter = useCallback((event, node) => {
+  console.log('Mouse Enter Node:', node.id);
+  nodeRef.current = node;
+  
+  // Get node dimensions and position
+  const rect = event.target.getBoundingClientRect();
+  
+  setHoveredElement({
+    type: 'node',
+    data: node.data,
+    position: {
+      x: rect.left + rect.width,  // Position popup to the right of the node
+      y: rect.top + (rect.height / 2)  // Center vertically
+    }
+  });
+}, []);
 
+const handleNodeMouseLeave = useCallback((event) => {
+  console.log('Mouse Leave Node');
+  
+  // Check if we're moving to the popup
+  const relatedTarget = event.relatedTarget;
+  if (popupRef.current && popupRef.current.contains(relatedTarget)) {
+    return;
+  }
 
-      {popup.visible && (
-        <div style={{
+  setHoveredElement(null);
+}, []);
+
+const handleEdgeMouseEnter = useCallback((event, edge) => {
+  event.preventDefault();
+  setHoveredElement({
+    type: 'edge',
+    data: edge.data,
+    position: {
+      x: event.clientX,
+      y: event.clientY
+    }
+  });
+}, []);
+
+const handleEdgeMouseLeave = useCallback(() => {
+  setHoveredElement(null);
+}, []);
+
+const handleNodeClick = useCallback((event, node) => {
+  event.preventDefault();
+  const currid = node.id.replace("nodes/", "");
+  navigate(`/device/${currid}/sonic`);
+}, [navigate]);
+
+const nodeTypes = useMemo(() => ({ imageNode: ImageNode }), []);
+const edgeTypes = useMemo(() => ({ custom: EdgeWrapper }), []);
+
+if (!nodedata || !edgedata) return <Loader />;
+
+return (
+  <div style={{ height: '90vh', position: 'relative' }}>
+    <ReactFlow
+      nodes={layoutedNodes}
+      edges={layoutedEdges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
+      onNodeMouseEnter={handleNodeMouseEnter}
+      onNodeMouseLeave={handleNodeMouseLeave}
+      onEdgeMouseEnter={handleEdgeMouseEnter}
+      onEdgeMouseLeave={handleEdgeMouseLeave}
+      onNodeClick={handleNodeClick}
+      fitView
+      defaultEdgeOptions={{
+        type: 'straight',
+        animated: false,
+        style: { stroke: '#000', strokeWidth: 1 }
+      }}
+    >
+      <Controls style={{ marginLeft: '20px' }} />
+      <Background />
+    </ReactFlow>
+
+    {hoveredElement && (
+      <div
+        style={{
           position: 'absolute',
-          top: popup.position.y - 150,
-          left: popup.position.x - 10,
-          maxWidth: '400px',
-          minWidth: '100px',
-          padding: '20px',
+          top: hoveredElement.type === 'node' 
+            ? hoveredElement.position.y - 150
+            : hoveredElement.position.y - 90,
+          left: hoveredElement.type === 'node'
+            ? hoveredElement.position.x - 10
+            : hoveredElement.position.x - 30,
           background: 'white',
-          border: 'none',
-          borderRadius: '8px',
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.15)',
-          zIndex: 10,
-          fontFamily: 'Arial, sans-serif',
-        }}>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            marginBottom: '0px',
-          }}>
-          </div>
+          padding: '10px 15px',
+          borderRadius: '4px',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
+          zIndex: 1000,
+          pointerEvents: 'none', // Important: prevents tooltip from interfering with hover
+        }}
+      >
+        {hoveredElement.type === 'node' ? (
           <pre style={{
             margin: 0,
             whiteSpace: 'pre-wrap',
@@ -343,14 +869,25 @@ function isString(value) {
             fontSize: '13px',
             lineHeight: 1.6,
             color: '#666',
-            padding: '5px 0',
           }}>
-            {popup.content || "No data found"}
+            {hoveredElement.data.title || "No title available"}
           </pre>
-        </div>
-      )}
-    </div>
-  );
+        ) : (
+          <pre style={{
+            margin: 0,
+            whiteSpace: 'pre-wrap',
+            wordWrap: 'break-word',
+            fontSize: '12px',
+            lineHeight: 1.4,
+            color: '#666',
+          }}>
+            {`From: ${hoveredElement.data.fromLinkName}\nTo: ${hoveredElement.data.toLinkName}`}
+          </pre>
+        )}
+      </div>
+    )}
+  </div>
+);
 };
 
 export default TopologyViewer;
