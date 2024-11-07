@@ -3,7 +3,13 @@ package com.gsnms.server.dto.advanceResponse.actions;
 import java.util.HashMap;
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigTenantListDTO {
 
     @JsonProperty(value = "Switch")
@@ -47,4 +53,12 @@ public class ActionConfigTenantListDTO {
         System.out.println("Result Map: " + resultMap);
         return resultMap;
     }
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.tenantVni != null) map.put("tenant_vni", this.tenantVni);
+        if (this.tenantId != null) map.put("tenant_id", this.tenantId);
+        return map;
+    }
+
 }

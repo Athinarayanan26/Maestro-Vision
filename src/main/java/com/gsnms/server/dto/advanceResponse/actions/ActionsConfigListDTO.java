@@ -73,19 +73,20 @@
 package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
-
 @Data
+@AllArgsConstructor
 @NoArgsConstructor
 public class ActionsConfigListDTO {
     @JsonProperty(value = "Additional Action")
     private ActionConfigAdditionalListDTO additional_actions;
 
-    @JsonProperty(value = "Basis Action")
+    @JsonProperty(value = "Basic Action")
     private ActionsConfigBasicListDTO basis_actions;
 
     public ActionsConfigListDTO(Map<String, Object> mapServerObj) {
@@ -99,6 +100,7 @@ public class ActionsConfigListDTO {
             this.basis_actions = new ActionsConfigBasicListDTO(mapBasisObj);
         }
     }
+
 
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributes) {
@@ -162,18 +164,14 @@ public class ActionsConfigListDTO {
     }
 
 
-    public Object toPatchMap() {
+    public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (additional_actions != null) {
-       //     map.put("additional_actions", additional_actions.toPatchMap());
-        } /*else {
-            map.put("additional_actions", null);
-        }*/
+            map.put("additional_actions", additional_actions.toPutMap());
+        }
         if (basis_actions != null) {
-     //       map.put("basis_actions", basis_actions.toPatchMap());
-        } /*else {
-            map.put("basis_actions", null);
-        }*/
+            map.put("basis_actions", basis_actions.toPutMap());
+        }
         return map;
     }
 }

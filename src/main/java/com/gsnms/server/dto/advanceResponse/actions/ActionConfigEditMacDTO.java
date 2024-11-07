@@ -2,10 +2,16 @@ package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigEditMacDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
@@ -65,6 +71,17 @@ public class ActionConfigEditMacDTO {
         }
         System.out.println("Result Map: " + resultMap);
         return resultMap;
+    }
+    // toMap function to convert DTO fields back to a Map
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.tenantVni != null) map.put("tenant_vni", this.tenantVni);
+        if (this.tenantId != null) map.put("tenant_id", this.tenantId);
+        if (this.editMacSrc != null) map.put("edit_mac_src", this.editMacSrc);
+        if (this.editMacDst != null) map.put("edit_mac_dst", this.editMacDst);
+        if (this.editMacType != null) map.put("edit_mac_type", this.editMacType);
+        return map;
     }
 
 }

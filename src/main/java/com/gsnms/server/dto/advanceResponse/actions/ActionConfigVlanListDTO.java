@@ -2,10 +2,15 @@ package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
-
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigVlanListDTO {
 
     @JsonProperty(value = "Switch")
@@ -61,5 +66,13 @@ public class ActionConfigVlanListDTO {
         }
         System.out.println("Result Map: " + resultMap);
         return resultMap;
+    }
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.vlan_load_balance_mode != null) map.put("vlan_load_balance_mode", this.vlan_load_balance_mode);
+        if (this.load_balance_weight != null) map.put("load_balance_weight", this.load_balance_weight);
+        if (this.vlans != null) map.put("vlans", this.vlans);
+        return map;
     }
 }

@@ -2,10 +2,16 @@ package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigDesensitizeDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
@@ -147,5 +153,27 @@ public class ActionConfigDesensitizeDTO {
         }
         System.out.println("Result Map: " + resultMap);
         return resultMap;
+    }
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.desensitizationSelectMode != null)
+            map.put("desensitization_select_mode", this.desensitizationSelectMode);
+        if (this.desensitizationFrom != null) map.put("desensitization_from", this.desensitizationFrom);
+        if (this.desensitizationTo != null) map.put("desensitization_to", this.desensitizationTo);
+        if (this.desensitizationTimes != null) map.put("desensitization_times", this.desensitizationTimes);
+        if (this.desensitizationRegex != null) map.put("desensitization_regex", this.desensitizationRegex);
+        if (this.desensitizationMode != null) map.put("desensitization_mode", this.desensitizationMode);
+        if (this.desensitizationSetHex != null) map.put("desensitization_set_hex", this.desensitizationSetHex);
+        if (this.desensitizationKeywordOffset != null)
+            map.put("desensitization_keyword_offset", this.desensitizationKeywordOffset);
+        if (this.desensitizationKeywordLength != null)
+            map.put("desensitization_keyword_length", this.desensitizationKeywordLength);
+        if (this.desensitizationOffsetType != null)
+            map.put("desensitization_offset_type", this.desensitizationOffsetType);
+        if (this.desensitizationOffset != null) map.put("desensitization_offset", this.desensitizationOffset);
+        if (this.desensitizationLength != null) map.put("desensitization_length", this.desensitizationLength);
+        if (this.desensitizationRc4Key != null) map.put("desensitization_rc4_key", this.desensitizationRc4Key);
+        return map;
     }
 }

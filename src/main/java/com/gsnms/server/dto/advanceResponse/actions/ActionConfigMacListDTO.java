@@ -2,10 +2,16 @@ package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigMacListDTO {
 
     @JsonProperty(value = "Switch")
@@ -70,5 +76,19 @@ public class ActionConfigMacListDTO {
         System.out.println("Result Map: " + resultMap);
         return resultMap;
 
+    }
+    // toMap function to convert the DTO back to a Map
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.sample_output_mode != null) map.put("sample_output_mode", this.sample_output_mode);
+        if (this.sample_output_layer_type != null) map.put("sample_output_layer_type", this.sample_output_layer_type);
+        if (this.sample_output_interval_start != null)
+            map.put("sample_output_interval_start", this.sample_output_interval_start);
+        if (this.sample_output_interval_end != null)
+            map.put("sample_output_interval_end", this.sample_output_interval_end);
+        if (this.sample_output_interval_base != null)
+            map.put("sample_output_interval_base", this.sample_output_interval_base);
+        return map;
     }
 }

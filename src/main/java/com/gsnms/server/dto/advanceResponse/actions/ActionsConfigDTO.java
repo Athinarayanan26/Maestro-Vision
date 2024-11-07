@@ -25,9 +25,6 @@ import java.util.Map;
 
 
 @AllArgsConstructor
-
-
-
 @Data
 //@AllArgsConstructor
 @NoArgsConstructor
@@ -139,12 +136,12 @@ public class ActionsConfigDTO {
     }
 
 
-    public Map<String, Object> toPatchMap() {
+    public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         for (Map.Entry<String, ActionsConfigListDTO> entry : interfaceId.entrySet()) {
             String key = entry.getKey();
             ActionsConfigListDTO interfaceDTO = entry.getValue();
-            map.put(key, interfaceDTO != null ? interfaceDTO.toPatchMap() : null);
+            map.put(key, interfaceDTO != null ? interfaceDTO.toPutMap() : null);
         }
         return map;
     }
