@@ -1,9 +1,10 @@
-import React, { useEffect, useState, useCallback, useMemo ,useRef} from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
 import {
   ReactFlow,
+  MiniMap,
   Controls,
   Background,
   useNodesState,
@@ -11,51 +12,68 @@ import {
   getBezierPath,
   MarkerType
 } from '@xyflow/react';
+import dagre from 'dagre';
 import ImageNode from './ImageNode';
+import Router from '../../assets/images/Router_icon.png'
 import { useNavigate } from "react-router-dom";
+import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 
-// Constants
-const LAYOUT_CONFIG = {
-  VERTICAL_SPACING: 200,
-  HORIZONTAL_SPACING: 200,
-  GROUP_SPACING: 400,
-  NODE_WIDTH: 172,
-  NODE_HEIGHT: 170
+
+const dagreGraph = new dagre.graphlib.Graph();
+dagreGraph.setDefaultEdgeLabel(() => ({}));
+
+const nodeWidth = 172;
+const nodeHeight = 170;
+
+const getLayoutedElements = (nodes, edges,direction) => {
+  console.log("getLayoutedElements called");
+  console.log("Nodes before layout:", nodes);
+  console.log("Edges before layout:", edges);
+
+  // Set the graph direction to 'TB' for top-to-bottom layout
+  dagreGraph.setGraph({ rankdir: direction });
+
+  // Set node dimensions in the graph
+  nodes.forEach((node) => {
+    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+  });
+
+  // Filter out edges where either the source or target node does not exist
+  const validEdges = edges.filter(edge => 
+    nodes.some(node => node.id === edge.source) && 
+    nodes.some(node => node.id === edge.target)
+  );
+
+  // Set edge connections in the graph
+  validEdges.forEach((edge) => {
+    dagreGraph.setEdge(edge.source, edge.target);
+  });
+
+  // Apply the layout
+  dagre.layout(dagreGraph);
+
+  // Map the nodes to their new positions calculated by Dagre
+  const layoutedNodes = nodes.map((node) => {
+    const nodeWithPosition = dagreGraph.node(node.id);
+    return {
+      ...node,
+      position: {
+        x: nodeWithPosition.x - nodeWidth / 2, // Center the node
+        y: nodeWithPosition.y - nodeHeight / 2, // Center the node
+      },
+    };
+  });
+
+  console.log("Nodes after layout:", layoutedNodes);
+
+  return { nodes: layoutedNodes, edges: validEdges };
 };
 
-const STYLES = {
-  nodePopup: {
-    maxWidth: '400px',
-    minWidth: '100px',
-    padding: '20px',
-    background: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.15)',
-    zIndex: 10,
-    fontFamily: 'Arial, sans-serif',
-  },
-  edgePopup: {
-    padding: '8px 12px',
-    background: 'white',
-    border: 'none',
-    borderRadius: '4px',
-    boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
-    zIndex: 10,
-    fontFamily: 'Arial, sans-serif',
-  },
-  preText: {
-    margin: 0,
-    whiteSpace: 'pre-wrap',
-    wordWrap: 'break-word',
-    fontSize: '13px',
-    lineHeight: 1.6,
-    color: '#666',
-    padding: '5px 0',
-  }
+const nodeTypes = {
+  imageNode: ImageNode,
 };
 
-// Edge wrapper component
+
 const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => {
   const [edgePath] = getBezierPath({
     sourceX,
@@ -74,90 +92,7 @@ const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => 
   );
 };
 
-const calculateLayout = (nodedata, edgedata) => {
-  if (!nodedata?.length || !edgedata?.length) return { nodes: [], edges: [] };
 
-  // Build relationship maps
-  const relationshipMaps = edgedata.reduce((acc, edge) => {
-    const { to, from } = edge;
-    if (!acc.childrenMap[to]) acc.childrenMap[to] = new Set();
-    acc.childrenMap[to].add(from);
-    acc.parentMap[from] = to;
-    acc.incomingConnections[to] = (acc.incomingConnections[to] || 0) + 1;
-    return acc;
-  }, { childrenMap: {}, parentMap: {}, incomingConnections: {} });
-
-  // Find root node
-  const rootNodeId = Object.entries(relationshipMaps.incomingConnections)
-    .reduce((max, [nodeId, count]) => 
-      count > (relationshipMaps.incomingConnections[max] || 0) ? nodeId : max
-    , Object.keys(relationshipMaps.incomingConnections)[0]);
-
-  // Calculate positions
-  const nodePositions = {};
-  const level1Nodes = Array.from(relationshipMaps.childrenMap[rootNodeId] || []);
-  const level1Width = (level1Nodes.length - 1) * LAYOUT_CONFIG.HORIZONTAL_SPACING;
-
-  // Position level 1 nodes
-  level1Nodes.forEach((nodeId, index) => {
-    nodePositions[nodeId] = {
-      x: -level1Width/2 + (index * LAYOUT_CONFIG.HORIZONTAL_SPACING),
-      y: LAYOUT_CONFIG.VERTICAL_SPACING
-    };
-  });
-
-  // Position level 2 nodes
-  level1Nodes.forEach((parentId, parentIndex) => {
-    const children = Array.from(relationshipMaps.childrenMap[parentId] || []);
-    const childrenWidth = (children.length - 1) * LAYOUT_CONFIG.HORIZONTAL_SPACING;
-    
-    children.forEach((childId, childIndex) => {
-      nodePositions[childId] = {
-        x: nodePositions[parentId].x - childrenWidth/2 + (childIndex * LAYOUT_CONFIG.HORIZONTAL_SPACING),
-        y: LAYOUT_CONFIG.VERTICAL_SPACING * 2
-      };
-    });
-
-    // Add group spacing for subsequent groups
-    if (parentIndex > 0) {
-      const groupOffset = parentIndex * LAYOUT_CONFIG.GROUP_SPACING;
-      children.forEach(childId => {
-        if (nodePositions[childId]) {
-          nodePositions[childId].x += groupOffset;
-        }
-      });
-      if (nodePositions[parentId]) {
-        nodePositions[parentId].x += groupOffset;
-      }
-    }
-  });
-
-  // Position root node
-  const positions = Object.values(nodePositions);
-  const minX = Math.min(...positions.map(pos => pos.x));
-  const maxX = Math.max(...positions.map(pos => pos.x));
-  nodePositions[rootNodeId] = { x: (minX + maxX) / 2, y: 0 };
-
-  return {
-    nodes: nodedata.map(node => ({
-      id: node.id,
-      data: { ...node },
-      type: "imageNode",
-      position: nodePositions[node.id] || { x: 0, y: 0 },
-      sourcePosition: 'bottom',
-      targetPosition: 'top'
-    })),
-    edges: edgedata.map(edge => ({
-      id: edge.id,
-      source: edge.from,
-      target: edge.to,
-      type: 'straight',
-      data: edge,
-      style: { stroke: '#000', strokeWidth: 1 },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 20, height: 20 }
-    }))
-  };
-};
 
 const TopologyViewer = () => {
   const dispatch = useDispatch();
@@ -165,721 +100,839 @@ const TopologyViewer = () => {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [popup, setPopup] = useState({ visible: false, content: '', position: { x: 0, y: 0 } });
-  const [edgePopup, setEdgePopup] = useState({ visible: false, content: '', position: { x: 0, y: 0 } });
-  const [hoveredElement, setHoveredElement] = useState(null);
-  const hoverTimeoutRef = useRef(null);
-  const popupRef = useRef(null);
-  const nodeRef = useRef(null);
+  const [direction, setDirection] = useState('BT'); // Default direction
+
   useEffect(() => {
     dispatch(getNodesData());
     dispatch(getEdgesData());
   }, [dispatch]);
 
+  const nodedata= useSelector((state) => state.TopologyViewerData?.getNodesData);
 
- 
-  const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
-  // const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
-const edgedata =useMemo(() => [
-
-  {
-
-      "id": "2661254",
-
-      "from": "nodes/10.200.10.185",
-
-      "to": "nodes/1",
-
-      "_from": "10.200.10.185",
-
-      "_to": "1",
-
-      "fromLinkName": "eth0",
-
-      "toLinkName": "eth0",
-
+  const edgedata1 = useSelector((state) => state.TopologyViewerData?.getEdgesData);
+  const edgedata = useMemo(() => [
+    {
+      "id": "2661001",
+      "from": "nodes/10.200.10.200",
+      "to": "nodes/10.200.10.185",
+      "_from": "10.200.10.200",
+      "_to": "10.200.10.185",
+      "fromLinkName": "eth1",
+      "toLinkName": "eth1",
       "arrows": "to",
-
-      "title": "eth0 | eth0",
-
+      "title": "eth1 | eth1",
       "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
+        "enabled": false,
+        "type": null,
+        "roundness": null
       }
-
-  },
-
-  {
-
-      "id": "2661255",
-
-      "from": "nodes/10.200.10.185",
-
-      "to": "nodes/1",
-
-      "_from": "10.200.10.185",
-
-      "_to": "1",
-
-      "fromLinkName": "eth0",
-
-      "toLinkName": "eth0",
-
-      "arrows": "to",
-
-      "title": "eth0 | eth0",
-
-      "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
-      }
-
-  },
-
-  {
-
-      "id": "2660552",
-
-      "from": "nodes/10.200.10.185",
-
-      "to": "nodes/1",
-
-      "_from": "10.200.10.185",
-
-      "_to": "1",
-
-      "fromLinkName": "eth0",
-
-      "toLinkName": "eth0",
-
-      "arrows": "to",
-
-      "title": "eth0 | eth0",
-
-      "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
-      }
-
-  },
-
-  {
-
-      "id": "2660549",
-
-      "from": "nodes/10.200.10.185",
-
-      "to": "nodes/10.200.10.234",
-
-      "_from": "10.200.10.185",
-
-      "_to": "10.200.10.234",
-
-      "fromLinkName": "eth0",
-
-      "toLinkName": "eth0",
-
-      "arrows": "to",
-
-      "title": "eth0 | eth0",
-
-      "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
-      }
-
-  },
-
-  {
-
-      "id": "2660550",
-
-      "from": "nodes/10.200.10.185",
-
-      "to": "nodes/1",
-
-      "_from": "10.200.10.185",
-
-      "_to": "1",
-
-      "fromLinkName": "eth0",
-
-      "toLinkName": "eth0",
-
-      "arrows": "to",
-
-      "title": "eth0 | eth0",
-
-      "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
-      }
-
-  },
-
-  {
-
-      "id": "2660551",
-
-      "from": "nodes/10.200.10.185",
-
-      "to": "nodes/10.200.10.118",
-
-      "_from": "10.200.10.185",
-
-      "_to": "10.200.10.118",
-
-      "fromLinkName": "eth0",
-
-      "toLinkName": "eth0",
-
-      "arrows": "to",
-
-      "title": "eth0 | eth0",
-
-      "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
-      }
-
-  },
-
-  {
-
-      "id": "2667919",
-
-      "from": "nodes/10.200.10.185",
-
+    },
+    {
+      "id": "2661002",
+      "from": "nodes/10.200.10.210",
       "to": "nodes/10.200.10.130",
-
-      "_from": "10.200.10.185",
-
+      "_from": "10.200.10.210",
       "_to": "10.200.10.130",
-
-      "fromLinkName": "eth0",
-
-      "toLinkName": "eth0",
-
+      "fromLinkName": "eth2",
+      "toLinkName": "eth2",
       "arrows": "to",
-
-      "title": "eth0 | eth0",
-
+      "title": "eth2 | eth2",
       "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
+        "enabled": true,
+        "type": "curvedCCW",
+        "roundness": "0.3"
       }
-
-  },
-
-  {
-
-      "id": "2660553",
-
-      "from": "nodes/10.200.10.185",
-
-      "to": "nodes/1",
-
-      "_from": "10.200.10.185",
-
-      "_to": "1",
-
-      "fromLinkName": "Ethernet88",
-
-      "toLinkName": "Ethernet89",
-
+    },
+    {
+      "id": "2661003",
+      "from": "nodes/10.200.10.210",
+      "to": "nodes/10.200.10.117",
+      "_from": "10.200.10.210",
+      "_to": "10.200.10.117",
+      "fromLinkName": "eth3",
+      "toLinkName": "eth3",
       "arrows": "to",
-
-      "title": "Ethernet88 | Ethernet89",
-
+      "title": "eth3 | eth3",
       "smooth": {
-
-          "enabled": false,
-
-          "type": null,
-
-          "roundness": null
-
+        "enabled": false,
+        "type": null,
+        "roundness": null
       }
+    },
 
-  },
+    {
 
-  {
+        "id": "2661254",
 
-      "id": "2660554",
+        "to": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.185",
+        "to": "nodes/1",
 
-      "to": "nodes/1",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.185",
+        "_to": "1",
 
-      "_to": "1",
+        "fromLinkName": "eth0",
 
-      "fromLinkName": "Ethernet8",
+        "toLinkName": "eth0",
 
-      "toLinkName": "Ethernet33",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "eth0 | eth0",
 
-      "title": "Ethernet8 | Ethernet33",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": false,
+            "type": null,
 
-          "type": null,
+            "roundness": null
 
-          "roundness": null
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2661255",
 
-      "id": "2660555",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.185",
+        "to": "nodes/1",
 
-      "to": "nodes/1",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.185",
+        "_to": "1",
 
-      "_to": "1",
+        "fromLinkName": "eth0",
 
-      "fromLinkName": "Ethernet24",
+        "toLinkName": "eth0",
 
-      "toLinkName": "Ethernet65",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "eth0 | eth0",
 
-      "title": "Ethernet24 | Ethernet65",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": false,
+            "type": null,
 
-          "type": null,
+            "roundness": null
 
-          "roundness": null
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2660552",
 
-      "id": "2667920",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.185",
+        "to": "nodes/1",
 
-      "to": "nodes/10.200.10.130",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.185",
+        "_to": "1",
 
-      "_to": "10.200.10.130",
+        "fromLinkName": "eth0",
 
-      "fromLinkName": "Ethernet72",
+        "toLinkName": "eth0",
 
-      "toLinkName": "Ethernet76",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "eth0 | eth0",
 
-      "title": "Ethernet72 | Ethernet76",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": false,
+            "type": null,
 
-          "type": null,
+            "roundness": null
 
-          "roundness": null
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2660549",
 
-      "id": "2660473",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.117",
+        "to": "nodes/10.200.10.234",
 
-      "to": "nodes/10.200.10.234",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.117",
+        "_to": "10.200.10.234",
 
-      "_to": "10.200.10.234",
+        "fromLinkName": "eth0",
 
-      "fromLinkName": "eth0",
+        "toLinkName": "eth0",
 
-      "toLinkName": "eth0",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "eth0 | eth0",
 
-      "title": "eth0 | eth0",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": false,
+            "type": null,
 
-          "type": null,
+            "roundness": null
 
-          "roundness": null
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2660550",
 
-      "id": "2660474",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.117",
+        "to": "nodes/1",
 
-      "to": "nodes/1",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.117",
+        "_to": "1",
 
-      "_to": "1",
+        "fromLinkName": "eth0",
 
-      "fromLinkName": "eth0",
+        "toLinkName": "eth0",
 
-      "toLinkName": "eth0",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "eth0 | eth0",
 
-      "title": "eth0 | eth0",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": true,
+            "type": null,
 
-          "type": "curvedCW",
+            "roundness": null
 
-          "roundness": "0.25"
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2660551",
 
-      "id": "2660475",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.117",
+        "to": "nodes/10.200.10.118",
 
-      "to": "nodes/10.200.10.118",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.117",
+        "_to": "10.200.10.118",
 
-      "_to": "10.200.10.118",
+        "fromLinkName": "eth0",
 
-      "fromLinkName": "eth0",
+        "toLinkName": "eth0",
 
-      "toLinkName": "eth0",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "eth0 | eth0",
 
-      "title": "eth0 | eth0",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": false,
+            "type": null,
 
-          "type": null,
+            "roundness": null
 
-          "roundness": null
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2667919",
 
-      "id": "2668165",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.117",
+        "to": "nodes/10.200.10.130",
 
-      "to": "nodes/10.200.10.130",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.117",
+        "_to": "10.200.10.130",
 
-      "_to": "10.200.10.130",
+        "fromLinkName": "eth0",
 
-      "fromLinkName": "eth0",
+        "toLinkName": "eth0",
 
-      "toLinkName": "eth0",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "eth0 | eth0",
 
-      "title": "eth0 | eth0",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": false,
+            "type": null,
 
-          "type": null,
+            "roundness": null
 
-          "roundness": null
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2660553",
 
-      "id": "2660479",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.117",
+        "to": "nodes/1",
 
-      "to": "nodes/1",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.117",
+        "_to": "1",
 
-      "_to": "1",
+        "fromLinkName": "Ethernet88",
 
-      "fromLinkName": "Ethernet33",
+        "toLinkName": "Ethernet89",
 
-      "toLinkName": "Ethernet8",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "Ethernet88 | Ethernet89",
 
-      "title": "Ethernet33 | Ethernet8",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": true,
+            "type": null,
 
-          "type": "curvedCW",
+            "roundness": null
 
-          "roundness": "0.27"
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2660554",
 
-      "id": "2660480",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.117",
+        "to": "nodes/1",
 
-      "to": "nodes/1",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.117",
+        "_to": "1",
 
-      "_to": "1",
+        "fromLinkName": "Ethernet8",
 
-      "fromLinkName": "Ethernet65",
+        "toLinkName": "Ethernet33",
 
-      "toLinkName": "Ethernet24",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "Ethernet8 | Ethernet33",
 
-      "title": "Ethernet65 | Ethernet24",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": true,
+            "type": null,
 
-          "type": "curvedCW",
+            "roundness": null
 
-          "roundness": "0.28"
+        }
 
-      }
+    },
 
-  },
+    {
 
-  {
+        "id": "2660555",
 
-      "id": "2660481",
+        "from": "nodes/10.200.10.185",
 
-      "from": "nodes/10.200.10.117",
+        "to": "nodes/1",
 
-      "to": "nodes/1",
+        "_from": "10.200.10.185",
 
-      "_from": "10.200.10.117",
+        "_to": "1",
 
-      "_to": "1",
+        "fromLinkName": "Ethernet24",
 
-      "fromLinkName": "Ethernet89",
+        "toLinkName": "Ethernet65",
 
-      "toLinkName": "Ethernet88",
+        "arrows": "to",
 
-      "arrows": "to",
+        "title": "Ethernet24 | Ethernet65",
 
-      "title": "Ethernet89 | Ethernet88",
+        "smooth": {
 
-      "smooth": {
+            "enabled": false,
 
-          "enabled": false,
+            "type": null,
 
-          "type": null,
+            "roundness": null
 
-          "roundness": null
+        }
 
-      }
+    },
 
-  }
+    {
+
+        "id": "2667920",
+
+        "from": "nodes/10.200.10.185",
+
+        "to": "nodes/10.200.10.130",
+
+        "_from": "10.200.10.185",
+
+        "_to": "10.200.10.130",
+
+        "fromLinkName": "Ethernet72",
+
+        "toLinkName": "Ethernet76",
+
+        "arrows": "to",
+
+        "title": "Ethernet72 | Ethernet76",
+
+        "smooth": {
+
+            "enabled": false,
+
+            "type": null,
+
+            "roundness": null
+
+        }
+
+    },
+
+    {
+
+        "id": "2660473",
+
+        "from": "nodes/10.200.10.117",
+
+        "to": "nodes/10.200.10.234",
+
+        "_from": "10.200.10.117",
+
+        "_to": "10.200.10.234",
+
+        "fromLinkName": "eth0",
+
+        "toLinkName": "eth0",
+
+        "arrows": "to",
+
+        "title": "eth0 | eth0",
+
+        "smooth": {
+
+            "enabled": false,
+
+            "type": null,
+
+            "roundness": null
+
+        }
+
+    },
+
+    {
+
+        "id": "2660474",
+
+        "from": "nodes/10.200.10.117",
+
+        "to": "nodes/1",
+
+        "_from": "10.200.10.117",
+
+        "_to": "1",
+
+        "fromLinkName": "eth0",
+
+        "toLinkName": "eth0",
+
+        "arrows": "to",
+
+        "title": "eth0 | eth0",
+
+        "smooth": {
+
+            "enabled": true,
+
+            "type": "curvedCW",
+
+            "roundness": "0.25"
+
+        }
+
+    },
+
+    {
+
+        "id": "2660475",
+
+        "from": "nodes/10.200.10.117",
+
+        "to": "nodes/10.200.10.118",
+
+        "_from": "10.200.10.117",
+
+        "_to": "10.200.10.118",
+
+        "fromLinkName": "eth0",
+
+        "toLinkName": "eth0",
+
+        "arrows": "to",
+
+        "title": "eth0 | eth0",
+
+        "smooth": {
+
+            "enabled": false,
+
+            "type": null,
+
+            "roundness": null
+
+        }
+
+    },
+
+    {
+
+        "id": "2668165",
+
+        "from": "nodes/10.200.10.117",
+
+        "to": "nodes/10.200.10.130",
+
+        "_from": "10.200.10.117",
+
+        "_to": "10.200.10.130",
+
+        "fromLinkName": "eth0",
+
+        "toLinkName": "eth0",
+
+        "arrows": "to",
+
+        "title": "eth0 | eth0",
+
+        "smooth": {
+
+            "enabled": false,
+
+            "type": null,
+
+            "roundness": null
+
+        }
+
+    },
+
+    {
+
+        "id": "2660479",
+
+        "from": "nodes/10.200.10.117",
+
+        "to": "nodes/1",
+
+        "_from": "10.200.10.117",
+
+        "_to": "1",
+
+        "fromLinkName": "Ethernet33",
+
+        "toLinkName": "Ethernet8",
+
+        "arrows": "to",
+
+        "title": "Ethernet33 | Ethernet8",
+
+        "smooth": {
+
+            "enabled": true,
+
+            "type": "curvedCW",
+
+            "roundness": "0.27"
+
+        }
+
+    },
+
+   
 
 ],[])
+ 
 
-const { nodes: layoutedNodes, edges: layoutedEdges } = useMemo(() => 
-  calculateLayout(nodedata, edgedata),
-  [nodedata, edgedata]
-);
-  const hoverStateRef = useRef({
-    isHovering: false,
-    currentNode: null,
-    timeoutId: null
-  });
-// Simplified node handlers
-const handleNodeMouseEnter = useCallback((event, node) => {
-  const { clientX, clientY } = event;
-  setPopup({
-    visible: true,
-    content: node.data.title,
-    position: { x: clientX + 5, y: clientY + 5 },
-  });
-}, []);
+  console.log(nodedata)
+  function checkValue(value) {
+    if (Array.isArray(value)) {
+        console.log("It's an array.");
+    } else if (value !== null && typeof value === 'object') {
+        console.log("It's an object.");
+    } else {
+        console.log("It's neither an object nor an array.");
+    }
+}
 
-const handleNodeMouseLeave = useCallback(() => {
-  setPopup({ 
-    visible: false, 
-    content: '', 
-    position: { x: 0, y: 0 } 
-  });
-}, []);
+checkValue(edgedata)
 
-// Simplified edge handlers
-const handleEdgeMouseEnter = useCallback((event, edge) => {
-  const { clientX, clientY } = event;
-  setPopup({
-    visible: true,
-    content: `From: ${edge.data.fromLinkName}\nTo: ${edge.data.toLinkName}`,
-    position: { x: clientX + 5, y: clientY + 5 },
-  });
-}, []);
+console.log(typeof edgedata)
+console.log( edgedata)
 
-const handleEdgeMouseLeave = useCallback(() => {
-  setPopup({ 
-    visible: false, 
-    content: '', 
-    position: { x: 0, y: 0 } 
-  });
-}, []);
-  // Cleanup effect
+
+
+
+
+  const memoizedNodes = useMemo(() => {
+    return nodedata?.map(node => ({
+      id: node.id,
+      data: {
+        image: node.image,
+        title: node.title,
+        label: node.title?.match(/Vendor:\s*(.+)/) ? node.title.match(/Vendor:\s*(.+)/)[1].trim() : node.label,
+      },
+      type: "imageNode",
+    })) || [];
+  }, [nodedata]);
+
+
+  const memoizedEdges = useMemo(() => {
+    return edgedata?.map(edge => ({
+      id: edge.id,
+      source: edge.from,
+      target: edge.to,
+      title: edge.title,
+      type:'straight',
+      data: {
+        fromLinkName: edge.fromLinkName,
+        toLinkName: edge.toLinkName,
+      },
+      animated: false,
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: 10,
+        height: 20,
+        color: '#000000',
+      },
+    })) || [];
+  }, [edgedata]);
+
+
+
+  const selfConnectingEdge = useCallback(
+    ({ source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {} }) => {
+      const xOffset = 50;
+      const centerY = (sourceY + targetY) / 2;
+      const centerX = sourceX + xOffset;
+
+      const path = `M ${sourceX} ${sourceY} C ${centerX} ${sourceY} ${centerX} ${targetY} ${targetX} ${targetY}`;
+
+      return (
+        <>
+          <path
+            className="react-flow__edge-path"
+            d={path}
+            style={style}
+          />
+          <marker
+            id="arrow"
+            viewBox="0 0 10 10"
+            refX="11"
+            refY="5"
+            markerWidth="2"
+            markerHeight="3"
+            orient="auto-start-reverse"
+          >
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000" />
+          </marker>
+          <path
+            d={path}
+            style={{
+              ...style,
+              fill: 'none',
+              strokeWidth: 4,
+            }}
+            markerEnd="url(#arrow)"
+          />
+        </>
+      );
+    },
+    []
+  );
+
+  const edgeTypes = useMemo(() => ({
+    custom: EdgeWrapper,
+    selfConnecting: selfConnectingEdge
+  }), [selfConnectingEdge]);
+
+
+
+
+  // Use another useEffect to update the layout when memoized data changes
   useEffect(() => {
-    return () => {
-      if (hoverStateRef.current.timeoutId) {
-        clearTimeout(hoverStateRef.current.timeoutId);
-      }
-    };
+    if (memoizedNodes.length > 0 && memoizedEdges.length > 0) {
+      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(memoizedNodes, memoizedEdges, direction);
+      setNodes(layoutedNodes);
+      setEdges(layoutedEdges);
+    }
+  }, [memoizedNodes, memoizedEdges, direction]);
+
+
+
+
+
+  const handleNodeMouseEnter = (event, node) => {
+    const { clientX, clientY } = event;
+    
+    setPopup({
+      visible: true,
+      content: node.data.title,
+      position: { x: clientX + 5, y: clientY + 5 },
+    });
+  };
+
+  const handleNodeMouseLeave = () => {
+    setPopup({ visible: false, content: '', position: { x: 0, y: 0 } });
+  };
+
+  const handleEdgeMouseEnter = useCallback((event, edge) => {
+    const { clientX, clientY } = event;
+    const fromLinkName = edge.data?.fromLinkName || "Unknown";
+  const toLinkName = edge.data?.toLinkName || "Unknown";
+    setPopup({
+      visible: true,
+      content: `From: ${fromLinkName}\nTo: ${toLinkName}`,
+      position: { x: clientX + 5, y: clientY + 5 },
+    });
+  }, []);
+  
+  const handleEdgeMouseLeave = useCallback(() => {
+    setPopup({ 
+      visible: false, 
+      content: '', 
+      position: { x: 0, y: 0 } 
+    });
   }, []);
 
-const handleNodeClick = useCallback((event, node) => {
-  event.preventDefault();
-  const currid = node.id.replace("nodes/", "");
-  navigate(`/device/${currid}/sonic`);
-}, [navigate]);
+  // const handleNodeClick = useCallback((event, node) => {
+  //   event.preventDefault();
+  //   const currid = node.id.replace("nodes/", "");
+  //   navigate(`/device/${currid}/sonic`);
+  // }, [navigate]);
+  
 
-const nodeTypes = useMemo(() => ({ imageNode: ImageNode }), []);
-const edgeTypes = useMemo(() => ({ custom: EdgeWrapper }), []);
+  const onLayout = useCallback(
+    (direction) => {
+      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
+        nodes,
+        edges,
+        direction
+      );
+      setNodes([...layoutedNodes]);
+      setEdges([...layoutedEdges]);
+    },
+    [nodes, edges]
+  );
 
-if (!nodedata || !edgedata) return <Loader />;
+  if (!nodedata || !edgedata) {
+    return <Loader />;
+  }
 
-return (
-  <div style={{ height: '90vh', position: 'relative' }}>
-    <ReactFlow
-            style={{ cursor: 'default' }}
+  const handleDirectionChange = (event) => {
+    setDirection(event.target.value);
+  };
 
-      nodes={nodedata?.map(node => ({
-          id: node.id,
-          data: {
-            image: node.image,
-            title: node.title,
-            label: node.title?.match(/Vendor:\s*(.+)/) ? 
-              node.title.match(/Vendor:\s*(.+)/)[1].trim() : 
-              node.label,
-          },
-          type: "imageNode",
-          // Use the calculated position from layoutedNodes
-          position: layoutedNodes.find(n => n.id === node.id)?.position || { x: 0, y: 0 },
-          sourcePosition: 'bottom',
-          targetPosition: 'top'
-        }))}
-        edges={edgedata?.map(edge => ({
-          id: edge.id,
-          source: edge.from,
-          target: edge.to,
-          data: {
-            fromLinkName: edge.fromLinkName,
-            toLinkName: edge.toLinkName
-          },
-          type: 'straight',
-          style: { stroke: '#000', strokeWidth: 1 },
-          markerEnd: {
-            type: MarkerType.ArrowClosed,
-            width: 20,
-            height: 20
-          }
-        }))}
-      onNodesChange={onNodesChange}
-      onEdgesChange={onEdgesChange}
-      nodeTypes={nodeTypes}
-      edgeTypes={edgeTypes}
-      onNodeMouseEnter={handleNodeMouseEnter}
-      onNodeMouseLeave={handleNodeMouseLeave}
-      onEdgeMouseEnter={handleEdgeMouseEnter}
-      onEdgeMouseLeave={handleEdgeMouseLeave}
-      onNodeClick={handleNodeClick}
-      fitView
-      defaultEdgeOptions={{
-        type: 'straight',
-        animated: false,
-        style: { stroke: '#000', strokeWidth: 1 }
-      }}
-    >
-      <Controls style={{ marginLeft: '20px' }} />
-      <Background />
-    </ReactFlow>
+  const handleNodeClick = (event, node) => {
+    const id = node.id;
+    const currid = id.replace("nodes/", "");
+    const newUrl = `/device/${currid}/sonic`; // Adjust this URL as needed
+    window.location.href = newUrl; // Redirect to the new URL
+  };
 
-   {popup.visible && (
+  return (
+    <div style={{ height: '90vh', position: 'relative' }}>
+<div style={{ 
+  display: 'flex', 
+  position: 'absolute',
+  right: '0',
+  justifyContent: 'flex-end', // Aligns the buttons to the right
+  marginTop: '-10px', 
+  padding: '8px', 
+  backgroundColor: '#fff',
+  zIndex: 10,
+ 
+}}>
+  <button 
+    onClick={() => setDirection('BT')}
+    style={{ 
+      padding: '4px 8px', 
+      backgroundColor: direction === 'BT' ? '#cce5ff' : '#f9f9f9', // Subtle blue for highlight
+        color: direction === 'BT' ? '#004085' : '#333', // Darker blue for text
+        border: 'none', 
+      border: 'none', 
+      cursor: 'pointer', 
+      transition: 'background-color 0.2s ease-in-out',
+      fontWeight: '500',
+      outline: 'none',
+      borderRadius: '4px'
+    }}
+  >
+    <FaArrowUp size={16} />
+  </button>
+  <button 
+    onClick={() => setDirection('TB')}
+    style={{ 
+      padding: '4px 8px', 
+      backgroundColor: direction === 'TB' ? '#cce5ff' : '#f9f9f9', // Subtle blue for highlight
+      color: direction === 'TB' ? '#004085' : '#333', // Darker blue for text
+      border: 'none', 
+      cursor: 'pointer', 
+      transition: 'background-color 0.2s ease-in-out',
+      fontWeight: '500',
+      outline: 'none',
+      borderRadius: '4px'
+    }}
+  >
+     <FaArrowDown size={16} />
+  </button>
+</div>
+      <ReactFlow
+        nodes={nodes}
+        edges={edges} // edges
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        nodeTypes={nodeTypes}
+        edgeTypes={{ ...edgeTypes, selfConnecting: selfConnectingEdge }}
+        onNodeMouseEnter={handleNodeMouseEnter}
+        onNodeMouseLeave={handleNodeMouseLeave}
+        onEdgeMouseEnter={handleEdgeMouseEnter}
+        onEdgeMouseLeave={handleEdgeMouseLeave}
+        onNodeClick={handleNodeClick} // Add this line
+        fitView
+      >
+
+        <Controls
+          style={{ marginLeft: '20px' }}
+        />
+        <Background />
+      </ReactFlow>
+
+
+      {popup.visible && (
         <div style={{
           position: 'absolute',
           top: popup.position.y - 150,
@@ -894,6 +947,12 @@ return (
           zIndex: 10,
           fontFamily: 'Arial, sans-serif',
         }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginBottom: '0px',
+          }}>
+          </div>
           <pre style={{
             margin: 0,
             whiteSpace: 'pre-wrap',
@@ -907,9 +966,8 @@ return (
           </pre>
         </div>
       )}
-  </div>
-);
+    </div>
+  );
 };
 
 export default TopologyViewer;
-
