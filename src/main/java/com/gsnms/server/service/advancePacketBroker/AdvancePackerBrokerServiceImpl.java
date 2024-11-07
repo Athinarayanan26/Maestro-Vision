@@ -1108,7 +1108,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     tcpencap.setDeviceId(configDTO.getDeviceId());
                 }
                 Map<String, Object> mapFromDb = (Map<String, Object>) tcpencap.getConfig_servers();
-                mapFromDb = dbMap(mapRequest, mapFromDb);
+                mapFromDb = dbMaps(mapRequest, mapFromDb);
                 tcpencap.setConfig_servers(mapFromDb);
                 tcpEncapRepository.save(tcpencap);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
@@ -1122,6 +1122,74 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
+
+    private Map<String, Object> dbMaps(Map<String, Object> updatedMap, Map<String, Object> dbMap) {
+        if (dbMap == null) {
+            dbMap = new HashMap<>(); // Initialize dbMap if it’s null
+        }
+
+        if (updatedMap == null) {
+            System.out.println("Error: updatedMap is null");
+            return dbMap;
+        }
+
+        System.out.println("Map from db: " + dbMap);
+        System.out.println("Values to map: " + updatedMap);
+
+        for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
+            String key = entry.getKey();
+            Object updatedValue = entry.getValue();
+
+            if (updatedValue instanceof Map) {
+                Map<String, Object> updatedValues = (Map<String, Object>) updatedValue;
+
+                if (dbMap.containsKey(key)) {
+                    Object dbValue = dbMap.get(key);
+                    if (dbValue instanceof Map) {
+                        Map<String, Object> dbInstance = (Map<String, Object>) dbValue;
+                        for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+                            String field = updatedEntry.getKey();
+                            Object newValue = updatedEntry.getValue();
+                            if (newValue != null) {
+                                dbInstance.put(field, newValue);
+                            }
+                        }
+                    } else {
+                        System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
+                    }
+                } else {
+                    dbMap.put(key, updatedValues);
+                }
+            } else if (updatedValue instanceof List) {
+                List<?> updatedList = (List<?>) updatedValue;
+                List<Map<String, Object>> mergedList = new ArrayList<>();
+
+                for (Object item : updatedList) {
+                    if (item instanceof Map) {
+                        Map<String, Object> newMap = new HashMap<>((Map<String, Object>) item);
+                        mergedList.add(newMap);
+                    } else {
+                        System.out.println("Warning: Skipping non-map item in list for key " + key);
+                    }
+                }
+
+                if (dbMap.get(key) instanceof List) {
+                    List<?> existingList = (List<?>) dbMap.get(key);
+                    if (!existingList.isEmpty() && existingList.get(0) instanceof Map) {
+                        mergedList.addAll((List<Map<String, Object>>) existingList);
+                    }
+                }
+
+                dbMap.put(key, mergedList);
+            } else {
+                System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type.");
+            }
+        }
+
+        return dbMap;
+    }
+
 
     @Override
     public ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfDTO configDTO) {
