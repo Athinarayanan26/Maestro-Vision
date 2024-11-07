@@ -175,9 +175,11 @@ const TopologyViewer = () => {
     dispatch(getEdgesData());
   }, [dispatch]);
 
+
+ 
   const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
   // const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
-const edgedata = [
+const edgedata =useMemo(() => [
 
   {
 
@@ -755,57 +757,60 @@ const edgedata = [
 
   }
 
-]
+],[])
 
 const { nodes: layoutedNodes, edges: layoutedEdges } = useMemo(() => 
   calculateLayout(nodedata, edgedata),
   [nodedata, edgedata]
 );
-
+  const hoverStateRef = useRef({
+    isHovering: false,
+    currentNode: null,
+    timeoutId: null
+  });
+// Simplified node handlers
 const handleNodeMouseEnter = useCallback((event, node) => {
-  console.log('Mouse Enter Node:', node.id);
-  nodeRef.current = node;
-  
-  // Get node dimensions and position
-  const rect = event.target.getBoundingClientRect();
-  
-  setHoveredElement({
-    type: 'node',
-    data: node.data,
-    position: {
-      x: rect.left + rect.width,  // Position popup to the right of the node
-      y: rect.top + (rect.height / 2)  // Center vertically
-    }
+  const { clientX, clientY } = event;
+  setPopup({
+    visible: true,
+    content: node.data.title,
+    position: { x: clientX + 5, y: clientY + 5 },
   });
 }, []);
 
-const handleNodeMouseLeave = useCallback((event) => {
-  console.log('Mouse Leave Node');
-  
-  // Check if we're moving to the popup
-  const relatedTarget = event.relatedTarget;
-  if (popupRef.current && popupRef.current.contains(relatedTarget)) {
-    return;
-  }
-
-  setHoveredElement(null);
+const handleNodeMouseLeave = useCallback(() => {
+  setPopup({ 
+    visible: false, 
+    content: '', 
+    position: { x: 0, y: 0 } 
+  });
 }, []);
 
+// Simplified edge handlers
 const handleEdgeMouseEnter = useCallback((event, edge) => {
-  event.preventDefault();
-  setHoveredElement({
-    type: 'edge',
-    data: edge.data,
-    position: {
-      x: event.clientX,
-      y: event.clientY
-    }
+  const { clientX, clientY } = event;
+  setPopup({
+    visible: true,
+    content: `From: ${edge.data.fromLinkName}\nTo: ${edge.data.toLinkName}`,
+    position: { x: clientX + 5, y: clientY + 5 },
   });
 }, []);
 
 const handleEdgeMouseLeave = useCallback(() => {
-  setHoveredElement(null);
+  setPopup({ 
+    visible: false, 
+    content: '', 
+    position: { x: 0, y: 0 } 
+  });
 }, []);
+  // Cleanup effect
+  useEffect(() => {
+    return () => {
+      if (hoverStateRef.current.timeoutId) {
+        clearTimeout(hoverStateRef.current.timeoutId);
+      }
+    };
+  }, []);
 
 const handleNodeClick = useCallback((event, node) => {
   event.preventDefault();
@@ -821,8 +826,39 @@ if (!nodedata || !edgedata) return <Loader />;
 return (
   <div style={{ height: '90vh', position: 'relative' }}>
     <ReactFlow
-      nodes={layoutedNodes}
-      edges={layoutedEdges}
+            style={{ cursor: 'default' }}
+
+      nodes={nodedata?.map(node => ({
+          id: node.id,
+          data: {
+            image: node.image,
+            title: node.title,
+            label: node.title?.match(/Vendor:\s*(.+)/) ? 
+              node.title.match(/Vendor:\s*(.+)/)[1].trim() : 
+              node.label,
+          },
+          type: "imageNode",
+          // Use the calculated position from layoutedNodes
+          position: layoutedNodes.find(n => n.id === node.id)?.position || { x: 0, y: 0 },
+          sourcePosition: 'bottom',
+          targetPosition: 'top'
+        }))}
+        edges={edgedata?.map(edge => ({
+          id: edge.id,
+          source: edge.from,
+          target: edge.to,
+          data: {
+            fromLinkName: edge.fromLinkName,
+            toLinkName: edge.toLinkName
+          },
+          type: 'straight',
+          style: { stroke: '#000', strokeWidth: 1 },
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            width: 20,
+            height: 20
+          }
+        }))}
       onNodesChange={onNodesChange}
       onEdgesChange={onEdgesChange}
       nodeTypes={nodeTypes}
@@ -843,25 +879,21 @@ return (
       <Background />
     </ReactFlow>
 
-    {hoveredElement && (
-      <div
-        style={{
+   {popup.visible && (
+        <div style={{
           position: 'absolute',
-          top: hoveredElement.type === 'node' 
-            ? hoveredElement.position.y - 150
-            : hoveredElement.position.y - 90,
-          left: hoveredElement.type === 'node'
-            ? hoveredElement.position.x - 10
-            : hoveredElement.position.x - 30,
+          top: popup.position.y - 150,
+          left: popup.position.x - 10,
+          maxWidth: '400px',
+          minWidth: '100px',
+          padding: '20px',
           background: 'white',
-          padding: '10px 15px',
-          borderRadius: '4px',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-          zIndex: 1000,
-          pointerEvents: 'none', // Important: prevents tooltip from interfering with hover
-        }}
-      >
-        {hoveredElement.type === 'node' ? (
+          border: 'none',
+          borderRadius: '8px',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.15)',
+          zIndex: 10,
+          fontFamily: 'Arial, sans-serif',
+        }}>
           <pre style={{
             margin: 0,
             whiteSpace: 'pre-wrap',
@@ -869,25 +901,15 @@ return (
             fontSize: '13px',
             lineHeight: 1.6,
             color: '#666',
+            padding: '5px 0',
           }}>
-            {hoveredElement.data.title || "No title available"}
+            {popup.content || "No data found"}
           </pre>
-        ) : (
-          <pre style={{
-            margin: 0,
-            whiteSpace: 'pre-wrap',
-            wordWrap: 'break-word',
-            fontSize: '12px',
-            lineHeight: 1.4,
-            color: '#666',
-          }}>
-            {`From: ${hoveredElement.data.fromLinkName}\nTo: ${hoveredElement.data.toLinkName}`}
-          </pre>
-        )}
-      </div>
-    )}
+        </div>
+      )}
   </div>
 );
 };
 
 export default TopologyViewer;
+
