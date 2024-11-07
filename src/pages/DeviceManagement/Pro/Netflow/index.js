@@ -38,21 +38,8 @@ const Netflow = () => {
     const handleClear = async () => {
         if (statsRef.current) {
             setIsClearing(true);
-            try {
-                await statsRef.current.handleClearStats();
-                toast.success("Statistics cleared successfully", {
-                    toastId: "clear-success-toast",
-                    pauseOnFocusLoss: false
-                });
-            } catch (error) {
-                console.error("Error clearing statistics:", error);
-                toast.error("Failed to clear statistics", {
-                    toastId: "clear-error-toast",
-                    pauseOnFocusLoss: false
-                });
-            } finally {
-                setIsClearing(false);
-            }
+            await statsRef.current.handleClearStats();
+            setIsClearing(false);
         }
     };
 
@@ -64,10 +51,8 @@ const Netflow = () => {
             } else if (activeTab === 'stats' && statsRef.current) {
                 await statsRef.current.fetchData();
             }
-       
         } catch (error) {
             console.error("Error reloading data:", error);
-        
         } finally {
             setIsReloading(false);
         }
@@ -193,7 +178,8 @@ const Netflow = () => {
                                     background: '#e6fff0',
                                     border: '1px solid #10b981',
                                     color: '#10b981',
-                                    opacity: (isSaving || !hasConfigChanges) ? 0.6 : 1
+                                    opacity: (isSaving || !hasConfigChanges) ? 0.6 : 1,
+                                    cursor : (!hasConfigChanges) ? "not-allowed" : "pointer"
                                 }}
                             >
                                 {isSaving ? (
@@ -226,7 +212,8 @@ const Netflow = () => {
                                     background: '#fff7e6',
                                     border: '1px solid #f59e0b',
                                     color: '#f59e0b',
-                                    opacity: (isClearing || !hasStatsSelected) ? 0.6 : 1
+                                    opacity: (isClearing || !hasStatsSelected) ? 0.6 : 1,
+                                    cursor : (!hasStatsSelected) ? "not-allowed" : "pointer"
                                 }}
                             >
                                 {isClearing ? (
@@ -248,12 +235,14 @@ const Netflow = () => {
                         <Netflowconfig
                             ref={configRef}
                             onConfigChange={(hasChanges) => setHasConfigChanges(hasChanges)}
+                            isReloading={isReloading}
                         />
                     )}
                     {activeTab === 'stats' && (
                         <Netflowstats
                             ref={statsRef}
                             onSelectionChange={(hasSelected) => setHasStatsSelected(hasSelected)}
+                            isReloading={isReloading}
                         />
                     )}
                 </div>

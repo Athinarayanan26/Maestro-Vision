@@ -54,6 +54,7 @@ import {
   PRO_ADD_ACL_RULE_INIT,
   PRO_ADD_ACL_RULE_SUCCESS,
   PRO_ADD_ACL_RULE_FAIL,
+  PRO_GET_NETFLOW_CONFIG_DATA,
 
 } from "./actionTypes";
 
@@ -71,6 +72,7 @@ const INIT_STATE = {
   pro_getflowregexconfig: [],
   pro_getflowregexstat: [],
   pro_getinterfacephy: [],
+  pro_getnetflowconfigLoading: false,
   pro_getinterfacephyLoading: false,
   pro_getnetflowstatLoading: false,
   pro_getacldata: [],
@@ -132,15 +134,22 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
     // netflow config
+    case PRO_GET_NETFLOW_CONFIG_DATA:
+      return {
+        ...state,
+        pro_getnetflowconfigLoading: true,
+      };
     case PRO_GET_NETFLOW_CONFIG_SUCCESS:
       return {
         ...state,
+        pro_getnetflowconfigLoading: false,
         pro_getnetflowconfig: action.payload,
       };
 
     case PRO_GET_NETFLOW_CONFIG_FAIL:
       return {
         ...state,
+        pro_getnetflowconfigLoading: false,
         error: action.payload,
       };
 
@@ -315,8 +324,10 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_interfaceLoading: undefined,
-        pro_aclLoading:undefined,
-      }
+        pro_aclLoading: undefined,
+        pro_getnetflowstatLoading: false,
+        pro_getnetflowconfigLoading: false
+      };
   }
 };
 

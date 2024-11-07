@@ -133,7 +133,7 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
                 setSelectedRows([]);
                 setEditedValues({});
             } else {
-                throw new Error(response?.message || 'Failed to save changes');
+                toast.error(response.message, { id: "tcpip-save-error", pauseOnFocusLoss: false });
             }
         } catch (error) {
             console.error('Error saving changes:', error);

@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { Table, Input } from "reactstrap";
+import { Table, Input, Button, Spinner, UncontrolledTooltip } from "reactstrap";
 import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/action";
-import NoDataFound from "../NoData";
+import { CLEAR_FLOWREGEX_STATS, UPDATE_FLOWREGEX_STATS } from "../../../../helpers/url_helper";
+import { toast } from "react-toastify";
+import axios from "axios";
 
-function Flowregexstats({ onSaveData }) { 
+function Flowregexstats({ handleClearStats }) {
     document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | FLOWREGEX Statistics";
 
     const [selectedRows, setSelectedRows] = useState({});
     const [hoveredRow, setHoveredRow] = useState(null);
+    const [isClearing, setIsClearing] = useState(false);
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
     
@@ -37,25 +40,77 @@ function Flowregexstats({ onSaveData }) {
                 }
             });
 
-            onSaveData({
-                fields: selectedFields,
-                deviceId: deviceIpAddress
-            });
-
             return newSelection;
         });
     };
 
-    if(flowregexstatdata && Object.keys(flowregexstatdata).length === 0) {
-        return (
-           <NoDataFound/>
-        );
-    }
+    const clearStats = async () => {
+        setIsClearing(true);
+        try {
+            let payload;
+            let url;
+            const allFieldsSelected = Object.keys(flowregexstatdata || {}).length > 0 && 
+                Object.keys(flowregexstatdata).every(key => selectedRows[key]);
+
+            if (allFieldsSelected) {
+                payload = { deviceId: deviceIpAddress };
+                url = CLEAR_FLOWREGEX_STATS;
+            } else {
+                payload = {
+                    deviceId: deviceIpAddress,
+                    isUpdate: true
+                };
+                Object.keys(selectedRows).forEach(field => {
+                    if (selectedRows[field]) {
+                        payload[field] = 0;
+                    }
+                });
+                url = UPDATE_FLOWREGEX_STATS;
+            }
+
+            const response = await axios.post(url, payload);
+
+            if (response?.statusCode === 200) {
+                toast.success("Successfully cleared stats", {
+                    toastId: "clear-flowregex-success",
+                    pauseOnFocusLoss: false
+                });
+                dispatch(getFlowregexStatData(deviceIpAddress));
+                setSelectedRows({});
+                return true;
+            } else {
+                toast.error(response?.message || "Failed to clear stats", {
+                    toastId: "clear-flowregex-error",
+                    pauseOnFocusLoss: false
+                });
+                return false;
+            }
+        } catch (error) {
+            toast.error("Something went wrong", {
+                toastId: "clear-flowregex-error",
+                pauseOnFocusLoss: false
+            });
+            return false;
+        } finally {
+            setIsClearing(false);
+        }
+    };
+
+    // Expose necessary data and functions to parent
+    React.useEffect(() => {
+        if (handleClearStats) {
+            handleClearStats({
+                clearStats,
+                hasSelectedRows,
+                isClearing
+            });
+        }
+    }, [hasSelectedRows, isClearing]);
 
     return (
         <div className="card border-2 p-2">
             <Table hover bordered striped>
-                <thead> 
+                <thead>
                     <tr onMouseEnter={() => setHoveredRow('header')} onMouseLeave={() => setHoveredRow(null)}>
                         <th style={{ width: '50px', padding: '8px' }}>
                             <Input
@@ -80,11 +135,6 @@ function Flowregexstats({ onSaveData }) {
                                             selectedFields[key] = flowregexstatdata[key];
                                         });
                                     }
-
-                                    onSaveData({
-                                        fields: selectedFields,
-                                        deviceId: deviceIpAddress
-                                    });
                                 }}
                             />
                         </th>
