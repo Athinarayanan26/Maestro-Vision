@@ -3367,6 +3367,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<AdvanceHttpEntity> existingHttpOpt = httpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                AdvanceHttpEntity http;
+                if (existingHttpOpt.isPresent()) {
+                    http = existingHttpOpt.get();
+                } else {
+                    http = new AdvanceHttpEntity();
+                    http.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) http.getStat();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), 0);
+                }
+                http.setStat(mapFromDb);
+                httpRepository.save(http);
+
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());
