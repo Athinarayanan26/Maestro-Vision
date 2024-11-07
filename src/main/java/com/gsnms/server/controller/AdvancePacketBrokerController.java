@@ -487,7 +487,7 @@ public class AdvancePacketBrokerController {
 
     @PostMapping("/acl/configgroup") //IF NEED USE IT GET BY GROUP ID OR INDEX NEED TO PROCESS THE METHOD
     public ResponseEntity<Object> getAclConfigByGroupId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId());
+        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId(),baseDTO.getGroup());
     }
 
 
