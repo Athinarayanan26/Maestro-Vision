@@ -78,6 +78,9 @@ public class SonicDeviceService {
     @Autowired
     private ImageRepository imageRepository;
 
+    @Autowired
+    private InterfaceStatisticsRepository interfaceStatisticsRepository;
+
     public static SonicSystemInfoDTO convertStringToSonicSystemInfoDTO(String jsonString) {
         ObjectMapper mapper = new ObjectMapper();
         try {
@@ -143,6 +146,7 @@ public class SonicDeviceService {
         return pdu;
     }
 
+
     @Async
     public void updateSonicDevice(DevicesEntity device) {
         try {
@@ -166,7 +170,7 @@ public class SonicDeviceService {
 
             if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
                 lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
-                System.out.println("......lldp list....." +lldpList);
+
                 for (int i = 0; i < lldpList.length(); i++) {
                     JSONObject lldpObj = lldpList.getJSONObject(i);
                     sonicLLDPResponseDTOList.add(new SonicLLDPResponseDTO(lldpObj));
@@ -224,6 +228,7 @@ public class SonicDeviceService {
 
             Boolean isValueChanged = false;
             //  device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
+
             if (device.getInterfaces() != null) {
                 if (!device.getInterfaces().equals(sonicInterfaceDTOList)) {
                     isValueChanged = true;
@@ -275,6 +280,7 @@ public class SonicDeviceService {
             if (!device.getLldp().equals(sonicLLDPResponseDTOList))
                 System.out.println("......Going to UPDATE INTERFACES.....");
             updateInterfaces(lldpList, device);
+            updateInterfaceStat(device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -338,6 +344,29 @@ public class SonicDeviceService {
         return sonicPortChannelInterfaceList;
     }
 
+    private void updateInterfaceStat(DevicesEntity device) {
+
+        List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
+        String interfaceStr = getInterfaceData(device.getDeviceId());
+
+        if (interfaceStr != null && !interfaceStr.isBlank()) {
+            //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
+            JSONObject interfaceObj = new JSONObject(interfaceStr);
+            sonicInterfaceDTOList = convertJsonObjToDTOList(interfaceObj);
+            //sonicPortChannelInterfaceListList = convertJsonObjToPortChannelDTOList(interfaceObj);
+        }
+
+        InterfaceStatisticsEntity stat = new InterfaceStatisticsEntity();
+        Instant now = Instant.now(); // Get the current timestamp
+
+q        stat.setDeviceId(device.getDeviceId());
+        stat.setInterfaces(sonicInterfaceDTOList);
+        stat.setTimestamp(now); // Update timestamp when interfaces change
+
+        interfaceStatisticsRepository.save(stat);
+        interfaceStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
+
+    }
     private void updateInterfaces(JSONArray interfaces, DevicesEntity device) {
         System.out.println("......INSIDE UPDATE INTERFACES.....");
         List<InterfacesEntity> interfacesList = new ArrayList<>();
