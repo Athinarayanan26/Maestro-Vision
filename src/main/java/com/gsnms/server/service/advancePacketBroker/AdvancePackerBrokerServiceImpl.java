@@ -866,7 +866,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
                     System.out.println("map from db : " + mapFromDb);
 
-                    mapFromDb = dbPatchMapping(prefix, rootMap, mapFromDb);
+                    mapFromDb = dbPatchMappings(prefix, rootMap, mapFromDb);
                     System.out.println("after mapping the values " + mapFromDb);
                     actions.setConfig(mapFromDb);
                     actionsRepository.save(actions);
@@ -886,6 +886,50 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw new RuntimeException(e);
         }
     }
+
+
+    private Map<String, Object> dbPatchMappings(String key, Map<String, Object> updatedValues, Map<String, Object> dbMap) {
+        if (dbMap == null) {
+            dbMap = new HashMap<>(); // Initialize dbMap if it is null
+        }
+
+        if (dbMap.containsKey(key)) {
+            Map<String, Object> dbInstance = (Map<String, Object>) dbMap.get(key);
+
+            // Update each field in the dbInstance with values from the updatedValues
+            for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+                String field = updatedEntry.getKey();
+                Object newValue = updatedEntry.getValue();
+
+                if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
+                    Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
+                    Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
+
+                    // Recursively update the nested map
+                    for (Map.Entry<String, Object> nestedEntry : nestedUpdateMap.entrySet()) {
+                        String nestedField = nestedEntry.getKey();
+                        Object nestedValue = nestedEntry.getValue();
+
+                        if (nestedValue != null) {
+                            nestedDbMap.put(nestedField, nestedValue);
+                        }
+                    }
+                } else {
+                    // Update non-map fields or overwrite if not null
+                    if (newValue != null) {
+                        dbInstance.put(field, newValue);
+                    }
+                }
+            }
+
+            // Put the updated instance back into dbMap (optional, as dbMap is reference)
+            dbMap.put(key, dbInstance);
+        } else {
+            dbMap.put(key, updatedValues);
+        }
+        return dbMap;
+    }
+
 
 
     @Override

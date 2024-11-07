@@ -139,7 +139,7 @@ public class ActionsConfigListDTO {
                 }
             }
 
-            if (parts[0].equals("Basis Action")) {
+            if (parts[0].equals("Basic Action")) {
                 System.out.println("Basis Action===========");
                 this.basis_actions = new ActionsConfigBasicListDTO(new HashMap<>());
                 String attrMapping = String.valueOf(new HashMap<>());
