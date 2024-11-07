@@ -23,7 +23,9 @@ import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
@@ -115,6 +117,11 @@ public class AdvancePacketBrokerController {
         return advanceService.setInterfaceConfig(interfaceConfigListDTO);
     }
 
+    @PostMapping("/interface/setConfig") //Checked       //INTERFACE MODULE PUT
+    public ResponseEntity<Object> setInterfaceConfigMode(@RequestBody InterfaceConfigDTO interfaceConfigListDTO) {
+        return advanceService.setInterfaceConfigMode(interfaceConfigListDTO);
+    }
+
     @PostMapping("/interface/stat") //Checked
     public ResponseEntity<Object> getInterfaceStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceStat(baseDTO.getDeviceId());
@@ -193,6 +200,12 @@ public class AdvancePacketBrokerController {
         System.out.println("Converting DTO to Map:");
         return advanceService.updateflowRegexStat(deviceBaseDTO);
     }
+
+    @PostMapping("/flowregex/clearallstat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllStatFlowRegex(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllStatFlowRegex(configListDTO);
+    }
+
 
     @PostMapping("/flow/updateconfig") //Checked
     public ResponseEntity<Object> updateFlowConfig(@RequestBody FlowConfigDTO deviceBaseDTO) {
@@ -388,6 +401,15 @@ public class AdvancePacketBrokerController {
     }
 
 
+    @PostMapping("/license_raw_txt") //Checked
+    public ResponseEntity<Object> getAllLicenseRawTxt(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAllLicenseRawTxt(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/license/addconfig") //Checked
+    public ResponseEntity<Object> setLicenseConfig(@RequestBody LicenseAllDTO licenseConfigDTO) {
+        return advanceService.setLicenseConfig(licenseConfigDTO);
+    }
 
     @PostMapping("/actions/config") //Checked
     public ResponseEntity<Object> getActionConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -469,7 +491,7 @@ public class AdvancePacketBrokerController {
 
     @PostMapping("/acl/configgroup") //IF NEED USE IT GET BY GROUP ID OR INDEX NEED TO PROCESS THE METHOD
     public ResponseEntity<Object> getAclConfigByGroupId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId());
+        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId(),baseDTO.getGroup());
     }
 
 
@@ -772,6 +794,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/http/clearstat") //Checked             //Module http patch
     public ResponseEntity<Object> updateHttpStat(@RequestBody HttpStatDTO deviceBaseDTO) {
         return advanceService.clearHttpStat(deviceBaseDTO);
+    }
+
+    @PostMapping("/http/clearAllStat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllStatHttp(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllStatHttp(configListDTO);
     }
 
     @PostMapping("/gtpv2/updateconfig") //Checked             //Module http patch

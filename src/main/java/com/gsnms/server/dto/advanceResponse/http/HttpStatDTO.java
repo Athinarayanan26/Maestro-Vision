@@ -59,14 +59,37 @@ public class HttpStatDTO {
     // Method to convert DTO to a Map
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("delete_timer_group", this.delete_timer_group);
-        map.put("no_buffer_count", this.no_buffer_count);
-        map.put("request_count", this.request_count);
-        map.put("session_delete", this.session_delete);
-        map.put("session_sumbit", this.session_sumbit);
-        map.put("submit_timer_group", this.submit_timer_group);
-        map.put("submit_timer_group_fail", this.submit_timer_group_fail);
-        map.put("response_count", this.response_count);
+        if (this.delete_timer_group !=null) {
+            map.put("delete_timer_group", this.delete_timer_group);
+        }
+
+        if(this.no_buffer_count!=null) {
+            map.put("no_buffer_count", this.no_buffer_count);
+        }
+
+        if(this.request_count != null) {
+            map.put("request_count", this.request_count);
+        }
+
+        if(this.session_delete != null) {
+            map.put("session_delete", this.session_delete);
+        }
+
+        if(this.session_sumbit != null) {
+            map.put("session_sumbit", this.session_sumbit);
+        }
+
+        if(this.submit_timer_group != null) {
+            map.put("submit_timer_group", this.submit_timer_group);
+        }
+
+        if(this.submit_timer_group_fail != null) {
+            map.put("submit_timer_group_fail", this.submit_timer_group_fail);
+        }
+
+        if(this.response_count != null) {
+            map.put("response_count", this.response_count);
+        }
         return map;
     }
 }

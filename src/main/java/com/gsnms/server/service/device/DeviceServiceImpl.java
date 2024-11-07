@@ -87,6 +87,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private RouteRepository routeRepository;
 
+    @Autowired
+    private InterfaceStatisticsRepository interfaceStatisticsRepository;
+
     public static String toJsonString(Map<String, String> map) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -932,17 +935,87 @@ public class DeviceServiceImpl implements DeviceService {
 //    }
 
     @Override
+    public ResponseEntity<StatisticsDTO> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
+
+        List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
+        Iterable<InterfaceStatisticsEntity> interfaceStatisticsEntityIterable;
+        Instant instant = Instant.now();
+
+        // Fetch data based on filter
+        if (deviceIfRequestDTO.getFilterBy() != null) {
+            interfaceStatisticsEntityIterable = interfaceStatisticsRepository.findByDeviceIdAndTimestampBetween(
+                    deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.MINUTES));
+        } else {
+            interfaceStatisticsEntityIterable = interfaceStatisticsRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
+        }
+
+        // Process each entity and populate the DTO list
+        for (InterfaceStatisticsEntity interfaceStatisticsEntity : interfaceStatisticsEntityIterable) {
+
+            List<HashMap> interfaceMapList = (List<HashMap>) interfaceStatisticsEntity.getInterfaces(); // Ensure getInterfaces() does not return null
+
+            if (interfaceMapList != null) {
+                for (HashMap interfaceNode : interfaceMapList) {
+                    String name = interfaceNode.get("name").toString();
+
+                    // Check if an interface name is specified
+                    if (deviceIfRequestDTO.getName() != null) {
+                        // Only proceed if the name matches
+                        if (deviceIfRequestDTO.getName().equals(name)) {
+                            HashMap countersMap = (HashMap) interfaceNode.get("counters");
+                            Boolean isLicensed = (Boolean) interfaceNode.getOrDefault("isLicensed", false);
+                            CountersDTO countersDTO = (countersMap != null && !countersMap.isEmpty()) ? new CountersDTO(countersMap) : new CountersDTO();
+
+                            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, isLicensed, countersDTO, interfaceStatisticsEntity.getTimestamp()));
+                            break; // Break after finding the specific interface
+                        }
+                    } else {
+                        // If no name is specified, add all interfaces
+                        HashMap countersMap = (HashMap) interfaceNode.get("counters");
+                        Boolean isLicensed = (Boolean) interfaceNode.getOrDefault("isLicensed", false);
+                        CountersDTO countersDTO = (countersMap != null && !countersMap.isEmpty()) ? new CountersDTO(countersMap) : new CountersDTO();
+
+                        interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, isLicensed, countersDTO, interfaceStatisticsEntity.getTimestamp()));
+                    }
+                }
+            }
+/*
+            if (interfaceMapList != null) {
+                for (HashMap interfaceNode : interfaceMapList) {
+                    String name = interfaceNode.get("name").toString();
+                    HashMap countersMap = (HashMap) interfaceNode.get("counters");
+                    Boolean isLicensed = (Boolean) interfaceNode.getOrDefault("isLicensed", false);
+                    CountersDTO countersDTO = (countersMap != null && countersMap.isEmpty()) ? new CountersDTO() : new CountersDTO(countersMap);
+                    if (deviceIfRequestDTO.getName() == name) {
+                        interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, isLicensed, countersDTO, interfaceStatisticsEntity.getTimestamp()));
+                        break;
+                    }
+                }
+            }*/
+        }
+
+        StatisticsDTO statisticsDTO = new StatisticsDTO(interfaceStatisticsDTOList);
+
+        return ResponseEntity.ok(statisticsDTO);
+    }
+
+    @Override
     public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
+
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
+        Instant instant = Instant.now();
+
+
         List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
         if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
             for (HashMap interfaceNode : interfaceMapList) {
+
                 String name = interfaceNode.get("name").toString();
                 HashMap countersMap = (HashMap) interfaceNode.get("counters");
                 Boolean isLicensed = (Boolean) interfaceNode.getOrDefault("isLicensed", false);
                 CountersDTO countersDTO = (countersMap != null && countersMap.isEmpty()) ? new CountersDTO() : new CountersDTO(countersMap);
-                interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, isLicensed, countersDTO));
+                interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, isLicensed, countersDTO, instant));
             }
         }
         interfaceStatisticsDTOList.sort(Comparator.comparing(InterfaceStatisticsDTO::extractNumericValue));

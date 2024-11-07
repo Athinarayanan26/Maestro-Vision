@@ -1,4 +1,4 @@
-package com.gsnms.server.dto.advanceResponse.snmp;
+/*package com.gsnms.server.dto.advanceResponse.snmp;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -42,6 +42,67 @@ public class SnmpUsmUserDTO {
 
     public Map<String, Object> toPutMap() {
 
+        Map<String, Object> map = new HashMap<>();
+        for (Map.Entry<String, SnmpUsmUserListDTO> entry : user.entrySet()) {
+            String key = entry.getKey();
+            SnmpUsmUserListDTO interfaceDTO = entry.getValue();
+            map.put(key, interfaceDTO != null ? interfaceDTO.toMap() : null);
+        }
+        return map;
+    }
+}
+*/
+
+
+package com.gsnms.server.dto.advanceResponse.snmp;
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Data
+@AllArgsConstructor
+public class SnmpUsmUserDTO {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
+    private Map<String, SnmpUsmUserListDTO> user;
+
+    // Default constructor needed for deserialization
+    public SnmpUsmUserDTO() {
+        this.user = new HashMap<>(); // Initialize 'user' map
+    }
+
+    // Constructor that takes informsMap as input and initializes the 'user' map
+    public SnmpUsmUserDTO(Map<String, Object> informsMap) {
+        this.user = new HashMap<>(); // Initialize 'user' to avoid NullPointerException
+        if (informsMap != null) {
+            for (Map.Entry<String, Object> entry : informsMap.entrySet()) {
+                this.user.put(entry.getKey(), new SnmpUsmUserListDTO((Map<String, Object>) entry.getValue()));
+            }
+        }
+    }
+
+    @JsonAnyGetter
+    public Map<String, SnmpUsmUserListDTO> getCommunity() {
+        return user;
+    }
+
+    @JsonAnySetter
+    public void setUser(Map<String, SnmpUsmUserListDTO> community) {
+        this.user = community;
+    }
+
+    public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         for (Map.Entry<String, SnmpUsmUserListDTO> entry : user.entrySet()) {
             String key = entry.getKey();

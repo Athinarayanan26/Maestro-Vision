@@ -26,8 +26,10 @@ import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
@@ -218,4 +220,12 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO);
 
     ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO);
+
+    ResponseEntity<Object> clearAllStatFlowRegex(AdvanceDeviceBaseDTO configListDTO);
+
+    ResponseEntity<Object> setInterfaceConfigMode(InterfaceConfigDTO interfaceConfigListDTO);
+
+    ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseConfigDTO);
+
+    ResponseEntity<Object> clearAllStatHttp(AdvanceDeviceBaseDTO configListDTO);
 }

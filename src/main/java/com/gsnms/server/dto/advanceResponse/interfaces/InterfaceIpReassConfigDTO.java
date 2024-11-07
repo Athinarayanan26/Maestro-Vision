@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -27,5 +28,24 @@ public class InterfaceIpReassConfigDTO {
     }
     private String getStringFromMap(Map<String, Object> map, String key) {
         return map.containsKey(key) ? String.valueOf(map.get(key)) : "0";
+    }
+
+    public Object toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+
+        //   if (this.ip_reass_cosourcing_drop != null) {
+        map.put("ip_reass_cosourcing_drop", this.ip_reass_cosourcing_drop);
+        // }
+
+        if (this.ip_reass_output_enable != null) {
+            map.put("ip_reass_output_enable", this.ip_reass_output_enable);
+        }
+
+        if (this.ip_reass_layers != null) {
+            map.put("ip_reass_layers", this.ip_reass_layers);
+        }
+
+        return map;
+
     }
 }

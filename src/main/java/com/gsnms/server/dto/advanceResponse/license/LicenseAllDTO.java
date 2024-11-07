@@ -1,9 +1,30 @@
 package com.gsnms.server.dto.advanceResponse.license;
 
+import java.util.HashMap;
 import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressIpReassConfigDTO;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 
 public class LicenseAllDTO {
+
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Acl Max Rule Pg")
     private Object acl_max_rule_pg;
 
@@ -226,8 +247,11 @@ public class LicenseAllDTO {
     @JsonProperty(value = "Pktlen Rule Limit")
     private Object pktlen_rule_limit;
 
+//    @JsonProperty(value = "Product Id")
+//    private Object product_id;
+
     @JsonProperty(value = "Product Id")
-    private Object product_id;
+    private LicenseAllDTO product_id;
 
     @JsonProperty(value = "Regex Rule Limit")
     private Object regex_rule_limit;
@@ -424,8 +448,8 @@ public class LicenseAllDTO {
         this.pktlen_rule_limit = stringObjectMap.getOrDefault("pktlen_rule_limit", "");
         //this.prodocu_id = stringObjectMap.getOrDefault("prodocu_id", "");
 
-        Map<String, Object> listObj = (Map<String, Object>) stringObjectMap.get("product_id");
-        this.product_id = new LicenseProductDTO(listObj);
+//        Map<String, Object> listObj = (Map<String, Object>) stringObjectMap.get("product_id");
+//        this.product_id = new LicenseProductDTO(listObj);
 
         this.regex_rule_limit = stringObjectMap.getOrDefault("regex_rule_limit", "");
         this.rtp_rtcp_assoc_hash_size = stringObjectMap.getOrDefault("rtp_rtcp_assoc_hash_size", "");
@@ -467,4 +491,128 @@ public class LicenseAllDTO {
         this.worker_timeout_sec = stringObjectMap.getOrDefault("worker_timeout_sec", "");
         this.func_action_node_remove_tunnel_header_dce = stringObjectMap.getOrDefault("func_action_node_remove_tunnel_header_dce", "");
     }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+
+
+        if (this.acl_max_rule_pg != null) map.put("acl_max_rule_pg", this.acl_max_rule_pg);
+        if (this.acl_regex_pool_size != null) map.put("acl_regex_pool_size", this.acl_regex_pool_size);
+        if (this.combined_regex_rule_limit != null) map.put("combined_regex_rule_limit", this.combined_regex_rule_limit);
+        if (this.combined_rule_limit != null) map.put("combined_rule_limit", this.combined_rule_limit);
+        if (this.cpu_header_rule_limit != null) map.put("cpu_header_rule_limit", this.cpu_header_rule_limit);
+        if (this.cryto_dev_init_swtich != null) map.put("cryto_dev_init_swtich", this.cryto_dev_init_swtich);
+        if (this.deduplication_hash_size != null) map.put("deduplication_hash_size", this.deduplication_hash_size);
+        if (this.deduplication_pool_size != null) map.put("deduplication_pool_size", this.deduplication_pool_size);
+        if (this.dns_domain_hash_size != null) map.put("dns_domain_hash_size", this.dns_domain_hash_size);
+        if (this.dns_domain_pool_size != null) map.put("dns_domain_pool_size", this.dns_domain_pool_size);
+        if (this.dpdk_tm_group_cnt != null) map.put("dpdk_tm_group_cnt", this.dpdk_tm_group_cnt);
+        if (this.dpdk_tm_max_drv_pool != null) map.put("dpdk_tm_max_drv_pool", this.dpdk_tm_max_drv_pool);
+        if (this.due_time != null) map.put("due_time", this.due_time);
+        if (this.func_action_node_add_cpu_header != null) map.put("func_action_node_add_cpu_header", this.func_action_node_add_cpu_header);
+        if (this.func_action_node_add_cpu_pbb != null) map.put("func_action_node_add_cpu_pbb", this.func_action_node_add_cpu_pbb);
+        if (this.func_action_node_add_cpu_vlan != null) map.put("func_action_node_add_cpu_vlan", this.func_action_node_add_cpu_vlan);
+        if (this.func_action_node_add_mac_tag != null) map.put("func_action_node_add_mac_tag", this.func_action_node_add_mac_tag);
+        if (this.func_action_node_add_tenant_tag != null) map.put("func_action_node_add_tenant_tag", this.func_action_node_add_tenant_tag);
+        if (this.func_action_node_add_vlan != null) map.put("func_action_node_add_vlan", this.func_action_node_add_vlan);
+        if (this.func_action_node_desensitization != null) map.put("func_action_node_desensitization", this.func_action_node_desensitization);
+        if (this.func_action_node_designated_strip != null) map.put("func_action_node_designated_strip", this.func_action_node_designated_strip);
+        if (this.func_action_node_edit_mac != null) map.put("func_action_node_edit_mac", this.func_action_node_edit_mac);
+        if (this.func_action_node_erspan_encapsulation != null) map.put("func_action_node_erspan_encapsulation", this.func_action_node_erspan_encapsulation);
+        if (this.func_action_node_gre_encapsulation != null) map.put("func_action_node_gre_encapsulation", this.func_action_node_gre_encapsulation);
+        if (this.func_action_node_refill_dmac_hash != null) map.put("func_action_node_refill_dmac_hash", this.func_action_node_refill_dmac_hash);
+        if (this.func_action_node_remove_tunnel_header_gre != null) map.put("func_action_node_remove_tunnel_header_gre", this.func_action_node_remove_tunnel_header_gre);
+        if (this.func_action_node_remove_tunnel_header_gre_update_crc != null) map.put("func_action_node_remove_tunnel_header_gre_update_crc", this.func_action_node_remove_tunnel_header_gre_update_crc);
+        if (this.func_action_node_remove_tunnel_header_mpls != null) map.put("func_action_node_remove_tunnel_header_mpls", this.func_action_node_remove_tunnel_header_mpls);
+        if (this.func_action_node_remove_tunnel_header_vlan != null) map.put("func_action_node_remove_tunnel_header_vlan", this.func_action_node_remove_tunnel_header_vlan);
+        if (this.func_action_node_remove_tunnel_header_vxlan != null) map.put("func_action_node_remove_tunnel_header_vxlan", this.func_action_node_remove_tunnel_header_vxlan);
+        if (this.func_action_node_sample_output != null) map.put("func_action_node_sample_output", this.func_action_node_sample_output);
+        if (this.func_action_node_slice != null) map.put("func_action_node_slice", this.func_action_node_slice);
+        if (this.func_action_node_time_stamping != null) map.put("func_action_node_time_stamping", this.func_action_node_time_stamping);
+        if (this.func_action_node_vxlan_encapsula_tion != null) map.put("func_action_node_vxlan_encapsula_tion", this.func_action_node_vxlan_encapsula_tion);
+        if (this.func_cluster_mode_support != null) map.put("func_cluster_mode_support", this.func_cluster_mode_support);
+        if (this.func_deduplication != null) map.put("func_deduplication", this.func_deduplication);
+        if (this.func_dpdk_tm != null) map.put("func_dpdk_tm", this.func_dpdk_tm);
+        if (this.func_flow_regex != null) map.put("func_flow_regex", this.func_flow_regex);
+        if (this.func_netflow != null) map.put("func_netflow", this.func_netflow);
+        if (this.func_sflow != null) map.put("func_sflow", this.func_sflow);
+        if (this.func_sfrte_acl_combined != null) map.put("func_sfrte_acl_combined", this.func_sfrte_acl_combined);
+        if (this.func_sfrte_acl_l2 != null) map.put("func_sfrte_acl_l2", this.func_sfrte_acl_l2);
+        if (this.func_sfrte_acl_tuple != null) map.put("func_sfrte_acl_tuple", this.func_sfrte_acl_tuple);
+        if (this.func_ssl != null) map.put("func_ssl", this.func_ssl);
+        if (this.func_ssl_concatenation != null) map.put("func_ssl_concatenation", this.func_ssl_concatenation);
+        if (this.func_tcp_encap != null) map.put("func_tcp_encap", this.func_tcp_encap);
+        if (this.func_tcp_reass != null) map.put("func_tcp_reass", this.func_tcp_reass);
+        if (this.func_tcpip_stack != null) map.put("func_tcpip_stack", this.func_tcpip_stack);
+        if (this.func_vide_traf_ident != null) map.put("func_vide_traf_ident", this.func_vide_traf_ident);
+        if (this.http_pool_size != null) map.put("http_pool_size", this.http_pool_size);
+        if (this.huge_pkt_pool_size != null) map.put("huge_pkt_pool_size", this.huge_pkt_pool_size);
+        if (this.hw_sequence != null) map.put("hw_sequence", this.hw_sequence);
+        if (this.imsi_hash_size != null) map.put("imsi_hash_size", this.imsi_hash_size);
+        if (this.imsi_rule_limit != null) map.put("imsi_rule_limit", this.imsi_rule_limit);
+        if (this.ip_reass_hash_size != null) map.put("ip_reass_hash_size", this.ip_reass_hash_size);
+        if (this.ip_reass_pool_size != null) map.put("ip_reass_pool_size", this.ip_reass_pool_size);
+        if (this.ipset4_hash_size != null) map.put("ipset4_hash_size", this.ipset4_hash_size);
+        if (this.ipset4_rule_limit != null) map.put("ipset4_rule_limit", this.ipset4_rule_limit);
+        if (this.ipset6_hash_size != null) map.put("ipset6_hash_size", this.ipset6_hash_size);
+        if (this.ipset6_rule_limit != null) map.put("ipset6_rule_limit", this.ipset6_rule_limit);
+        if (this.l2_rule_limit != null) map.put("l2_rule_limit", this.l2_rule_limit);
+        if (this.license_gen_time != null) map.put("license_gen_time", this.license_gen_time);
+        if (this.license_type != null) map.put("license_type", this.license_type);
+        if (this.master_timeout_sec != null) map.put("master_timeout_sec", this.master_timeout_sec);
+        if (this.mbuf_pool_size != null) map.put("mbuf_pool_size", this.mbuf_pool_size);
+        if (this.mem_acl_ase_size != null) map.put("mem_acl_ase_size", this.mem_acl_ase_size);
+        if (this.mem_hs_size != null) map.put("mem_hs_size", this.mem_hs_size);
+        if (this.mem_hugepg_cnt != null) map.put("mem_hugepg_cnt", this.mem_hugepg_cnt);
+        if (this.mem_sf_mem_size != null) map.put("mem_sf_mem_size", this.mem_sf_mem_size);
+        if (this.mem_socket_mem != null) map.put("mem_socket_mem", this.mem_socket_mem);
+        if (this.netflow_pool_size != null) map.put("netflow_pool_size", this.netflow_pool_size);
+        if (this.netflow_queue_size != null) map.put("netflow_queue_size", this.netflow_queue_size);
+        if (this.pkt_wdata_pool_size != null) map.put("pkt_wdata_pool_size", this.pkt_wdata_pool_size);
+        if (this.pktlen_rule_limit != null) map.put("pktlen_rule_limit", this.pktlen_rule_limit);
+
+        if (this.product_id != null) map.put("product_id", this.product_id.toMap());
+        if (this.regex_rule_limit != null) map.put("regex_rule_limit", this.regex_rule_limit);
+        if (this.rtp_rtcp_assoc_hash_size != null) map.put("rtp_rtcp_assoc_hash_size", this.rtp_rtcp_assoc_hash_size);
+        if (this.rtp_rtcp_assoc_pool_size != null) map.put("rtp_rtcp_assoc_pool_size", this.rtp_rtcp_assoc_pool_size);
+        if (this.sf_asec_max_mem != null) map.put("sf_asec_max_mem", this.sf_asec_max_mem);
+        if (this.sf_asec_timeout != null) map.put("sf_asec_timeout", this.sf_asec_timeout);
+        if (this.sf_flow_hash_size != null) map.put("sf_flow_hash_size", this.sf_flow_hash_size);
+        if (this.sf_flow_pool_size != null) map.put("sf_flow_pool_size", this.sf_flow_pool_size);
+        if (this.sflow_queue_size != null) map.put("sflow_queue_size", this.sflow_queue_size);
+        if (this.sfrte_acl_mem_mb_limit != null) map.put("sfrte_acl_mem_mb_limit", this.sfrte_acl_mem_mb_limit);
+        if (this.sfrte_acl_time_s_limit != null) map.put("sfrte_acl_time_s_limit", this.sfrte_acl_time_s_limit);
+        if (this.sip_assoc_hash_size != null) map.put("sip_assoc_hash_size", this.sip_assoc_hash_size);
+        if (this.sip_assoc_pool_size != null) map.put("sip_assoc_pool_size", this.sip_assoc_pool_size);
+        if (this.ssl_cache_pool_size != null) map.put("ssl_cache_pool_size", this.ssl_cache_pool_size);
+        if (this.ssl_decrypt_pool_size != null) map.put("ssl_decrypt_pool_size", this.ssl_decrypt_pool_size);
+        if (this.ssl_session_pool_size != null) map.put("ssl_session_pool_size", this.ssl_session_pool_size);
+        if (this.tcp_encap_heart_beat_ms != null) map.put("tcp_encap_heart_beat_ms", this.tcp_encap_heart_beat_ms);
+        if (this.tcp_encap_max_client_s_cnt != null) map.put("tcp_encap_max_client_s_cnt", this.tcp_encap_max_client_s_cnt);
+        if (this.tcp_encap_max_server_s_cnt != null) map.put("tcp_encap_max_server_s_cnt", this.tcp_encap_max_server_s_cnt);
+        if (this.tcp_encap_pkt_queue_len != null) map.put("tcp_encap_pkt_queue_len", this.tcp_encap_pkt_queue_len);
+        if (this.tcp_encap_reconn_time != null) map.put("tcp_encap_reconn_time", this.tcp_encap_reconn_time);
+        if (this.tcp_reass_pool_size != null) map.put("tcp_reass_pool_size", this.tcp_reass_pool_size);
+        if (this.tcpflag_hash_size != null) map.put("tcpflag_hash_size", this.tcpflag_hash_size);
+        if (this.tcpflag_rule_limit != null) map.put("tcpflag_rule_limit", this.tcpflag_rule_limit);
+        if (this.tcpip_s_arp_entry_cnt != null) map.put("tcpip_s_arp_entry_cnt", this.tcpip_s_arp_entry_cnt);
+        if (this.tcpip_s_conn_retry_max_cnt != null) map.put("tcpip_s_conn_retry_max_cnt", this.tcpip_s_conn_retry_max_cnt);
+        if (this.tcpip_s_one_loop_cnt != null) map.put("tcpip_s_one_loop_cnt", this.tcpip_s_one_loop_cnt);
+        if (this.tcpip_s_tcp_rto_time != null) map.put("tcpip_s_tcp_rto_time", this.tcpip_s_tcp_rto_time);
+        if (this.tcpip_s_tcp_rxtx_buf_size != null) map.put("tcpip_s_tcp_rxtx_buf_size", this.tcpip_s_tcp_rxtx_buf_size);
+        if (this.tcpip_s_tcp_stream_cnt != null) map.put("tcpip_s_tcp_stream_cnt", this.tcpip_s_tcp_stream_cnt);
+        if (this.tcpip_s_tcp_timeout != null) map.put("tcpip_s_tcp_timeout", this.tcpip_s_tcp_timeout);
+        if (this.tcpip_s_tcp_timewait != null) map.put("tcpip_s_tcp_timewait", this.tcpip_s_tcp_timewait);
+        if (this.timer_info_pool_size != null) map.put("timer_info_pool_size", this.timer_info_pool_size);
+        if (this.tuple4_rule_limit != null) map.put("tuple4_rule_limit", this.tuple4_rule_limit);
+        if (this.tuple6_rule_limit != null) map.put("tuple6_rule_limit", this.tuple6_rule_limit);
+        if (this.url_hash_size != null) map.put("url_hash_size", this.url_hash_size);
+        if (this.url_rule_limit != null) map.put("url_rule_limit", this.url_rule_limit);
+        if (this.web_language != null) map.put("web_language", this.web_language);
+        if (this.worker_timeout_sec != null) map.put("worker_timeout_sec", this.worker_timeout_sec);
+        if (this.func_action_node_remove_tunnel_header_dce != null) map.put("func_action_node_remove_tunnel_header_dce", this.func_action_node_remove_tunnel_header_dce);
+        return map;
+    }
+
+
 }

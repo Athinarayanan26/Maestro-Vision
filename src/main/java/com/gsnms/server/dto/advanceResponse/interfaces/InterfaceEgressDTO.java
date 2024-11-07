@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -20,5 +21,14 @@ public class InterfaceEgressDTO {
         }else{
             this.add_vlan_id="";
         }
+    }
+
+    public Object toPutMap() {
+
+        Map<String, Object> map = new HashMap<>();
+        if (this.add_vlan_id != null) {
+            map.put("add_vlan_id", this.add_vlan_id);
+        }
+        return map;
     }
 }

@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -29,5 +30,40 @@ public class InterfaceTcpEncapConfigDTO {
     private String getStringFromMap(Map<String, Object> map, String key) {
         Object value = map.get(key);
         return value != null ? value.toString() : "";
+    }
+
+    public Object toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+
+        System.out.println("mapping in reass"+this.listen_port);
+
+
+
+        if (this.listen_port != null) {
+            //    map.put("Listen Port", this.listen_port);
+            map.put("listen_port", this.listen_port);
+            System.out.println("porting"+this.listen_port);
+        }
+
+        // if (this.passthrough_intf != null) {
+        //  map.put("Passthrough Intf", this.passthrough_intf);
+        map.put("passthrough_intf", this.passthrough_intf);
+        //}
+
+        if (this.passthrough_server_id != null) {
+            //   map.put("Passthrough Server Id", this.passthrough_server_id);
+            map.put("passthrough_server_id", this.passthrough_server_id);
+        }
+
+        if (this.server_on != null) {
+            // map.put("Server On", this.server_on);
+
+            map.put("server_on", this.server_on);
+        }
+
+        System.out.println("map in tcp"+map);
+
+        return map;
+
     }
 }

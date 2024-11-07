@@ -32,7 +32,9 @@ import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 
 
 import com.gsnms.server.dto.advanceResponse.ingress.*;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
@@ -119,6 +121,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private TcpipStackRepository tcpipStackRepository;
     @Autowired
     private IngressRepository ingressRepository;
+
+    @Autowired
+    private InterfaceRepository interfaceRepository;
+
     @Autowired
     private HttpRepository httpRepository;
     @Autowired
@@ -2024,6 +2030,212 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
+
+   /* @Override
+    public ResponseEntity<Object> clearAllStatFlowRegex(AdvanceDeviceBaseDTO configListDTO) {
+        ResponseEntity<String> response;
+        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/flow_regex/stat";
+        String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
+        response = patchConnect(value, url, configListDTO.getDeviceId());
+
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+            Optional<FlowRegexEntity> existingGreOpt = flowRegexRepository.findByDeviceId(configListDTO.getDeviceId());
+            FlowRegexEntity flowRegex;
+
+            if (existingGreOpt.isPresent()) {
+                flowRegex = existingGreOpt.get();
+            } else {
+                flowRegex = new FlowRegexEntity();
+                flowRegex.setDeviceId(configListDTO.getDeviceId());
+            }
+
+            Map<String, Object> mapFromDb = (Map<String, Object>) flowRegex.getStat();
+            // Map<String, Object> mapRequest = configListDTO.toMap();
+            mapFromDb.put(String.valueOf(0), 0);
+            flowRegex.setStat(mapFromDb);
+            flowRegexRepository.save(flowRegex);
+//                System.out.println("PATCH request successful: " + response.getBody());
+            return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            System.out.println("PATCH request failed with status: " + response.getStatusCode());
+        }
+
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+    }
+*/
+
+
+    @Override
+    public ResponseEntity<Object> clearAllStatFlowRegex(AdvanceDeviceBaseDTO configListDTO) {
+        ResponseEntity<String> response;
+        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/netflow/stat";
+        String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
+        response = patchConnect(value, url, configListDTO.getDeviceId());
+
+        FlowRegexStatDTO deviceBaseDTO = null;
+
+        System.out.println("url, value, resporse" + url + "," + value + "," + response);
+
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+            Optional<FlowRegexEntity> existingipReassOpt = flowRegexRepository.findByDeviceId(configListDTO.getDeviceId());
+            FlowRegexEntity flow;
+            if (existingipReassOpt.isPresent()) {
+                flow = existingipReassOpt.get();
+            } else {
+                flow = new FlowRegexEntity();
+                flow.setDeviceId(deviceBaseDTO.getDeviceId());
+            }
+
+
+            System.out.println("mapping netflow==========" + flow.getStat());
+            //   Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+
+            Map<String, Object> mapFromDb = (Map<String, Object>) flow.getStat();
+            System.out.println("bedofre mapping " + mapFromDb);
+            for (Map.Entry<String, Object> entry : mapFromDb.entrySet()) {
+                System.out.println("entry.get" + entry.getKey());
+                mapFromDb.put(entry.getKey(), 0);
+            }
+            System.out.println("after mapping " + mapFromDb);
+            flow.setStat(mapFromDb);
+            flowRegexRepository.save(flow);
+//                System.out.println("PATCH request successful: " + response.getBody());
+//                System.out.println("PATCH request successful: " + response.getBody());
+            return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            System.out.println("PATCH request failed with status: " + response.getStatusCode());
+        }
+
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+    }
+
+    @Override
+    public ResponseEntity<Object> clearAllStatHttp(AdvanceDeviceBaseDTO configListDTO) {
+        ResponseEntity<String> response;
+        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/http/stat";
+        String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
+        response = patchConnect(value, url, configListDTO.getDeviceId());
+
+        HttpStatDTO deviceBaseDTO = null;
+
+        System.out.println("url, value, resporse" + url + "," + value + "," + response);
+
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+            Optional<AdvanceHttpEntity> existingipReassOpt = httpRepository.findByDeviceId(configListDTO.getDeviceId());
+            AdvanceHttpEntity http;
+            if (existingipReassOpt.isPresent()) {
+                http = existingipReassOpt.get();
+            } else {
+                http = new AdvanceHttpEntity();
+                http.setDeviceId(deviceBaseDTO.getDeviceId());
+            }
+
+
+            System.out.println("mapping netflow==========" + http.getStat());
+            //   Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+
+            Map<String, Object> mapFromDb = (Map<String, Object>) http.getStat();
+            System.out.println("bedofre mapping " + mapFromDb);
+            for (Map.Entry<String, Object> entry : mapFromDb.entrySet()) {
+                System.out.println("entry.get" + entry.getKey());
+                mapFromDb.put(entry.getKey(), 0);
+            }
+            System.out.println("after mapping " + mapFromDb);
+            http.setStat(mapFromDb);
+            httpRepository.save(http);
+//                System.out.println("PATCH request successful: " + response.getBody());
+//                System.out.println("PATCH request successful: " + response.getBody());
+            return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            System.out.println("PATCH request failed with status: " + response.getStatusCode());
+        }
+
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+    }
+
+
+    @Override
+    public ResponseEntity<Object> setInterfaceConfigMode(InterfaceConfigDTO actionsConfigDTO) {
+        ResponseEntity<String> response;
+        try {
+            // Convert actionsConfigDTO to a map
+            Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
+            System.out.println("toPutMap return value: " + mapRequest);
+
+            // Construct the URL for the device API
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/interface/config";
+            response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
+            String status = response.getBody();
+
+            // Check response status to proceed with database update
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+                InterfaceEntity interfaceEntity;
+
+                // Retrieve existing entity or create a new one if not found
+                if (existingIngressOpt.isPresent()) {
+                    interfaceEntity = existingIngressOpt.get();
+                } else {
+                    interfaceEntity = new InterfaceEntity();
+                    interfaceEntity.setDeviceId(actionsConfigDTO.getDeviceId());
+                }
+
+                // Ensure mapFromDb is initialized, avoiding null
+                Map<String, Object> mapFromDb = (Map<String, Object>) interfaceEntity.getConfig();
+                if (mapFromDb == null) {
+                    mapFromDb = new HashMap<>();
+                }
+
+                // Merge or update mapFromDb with mapRequest values
+                mapFromDb = dbMapping(mapRequest, mapFromDb);
+                System.out.println("after mapping the values: " + mapFromDb);
+                System.out.println("map request: " + mapRequest);
+
+                // Save the updated config to the database
+                interfaceEntity.setConfig(mapFromDb);
+                interfaceRepository.save(interfaceEntity);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            }
+
+            // Return the response status message if no database update occurs
+            return ResponseEntity.ok(status);
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseAllDTODTO) {
+        ResponseEntity<String> response;
+        try {
+            //Map<String, Object> mapRequest = mapRequestUtils.getConfig(licenseAllDTODTO);
+            Map<String, Object> mapRequest = licenseAllDTODTO.toMap();
+
+            String url = "https://" + licenseAllDTODTO.getDeviceId() + ":2020/rest/v1/license";
+            response = getDeviceConnect(mapRequest, licenseAllDTODTO.getIsUpdate(), url, licenseAllDTODTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+
     @Override
     public ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO) {
         ResponseEntity<String> response;
@@ -3264,6 +3476,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<AdvanceHttpEntity> existingHttpOpt = httpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                AdvanceHttpEntity http;
+                if (existingHttpOpt.isPresent()) {
+                    http = existingHttpOpt.get();
+                } else {
+                    http = new AdvanceHttpEntity();
+                    http.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) http.getStat();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), 0);
+                }
+                http.setStat(mapFromDb);
+                httpRepository.save(http);
+
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());

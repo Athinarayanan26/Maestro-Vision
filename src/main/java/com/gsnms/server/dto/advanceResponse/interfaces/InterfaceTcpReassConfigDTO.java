@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -26,5 +27,18 @@ public class InterfaceTcpReassConfigDTO {
     private String getStringFromMap(Map<String, Object> map, String key) {
         Object value = map.get(key);
         return value != null ? value.toString() : "";
+    }
+
+    public Object toPutMap() {
+
+        Map<String, Object> map = new HashMap<>();
+        if (this.inner_enable != null) {
+            map.put("inner_enable", this.inner_enable);
+        }
+
+        if (this.outer_enable != null) {
+            map.put("outer_enable", this.outer_enable);
+        }
+        return map;
     }
 }
