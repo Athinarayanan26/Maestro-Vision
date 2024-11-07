@@ -129,7 +129,7 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getSfrSyslogConfig(String deviceId);
 
-    ResponseEntity<Object> getAclConfigByGroupId(String deviceId);
+    ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String id);
 
     ResponseEntity<Object> getAclConfigRuleMap(String deviceId);
 

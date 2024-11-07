@@ -1124,7 +1124,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
 
     @Override
-    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
+    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String id) {
         try {
             AclEntity entity = aclRepository.findByDeviceId(deviceId).orElse(null);
 
@@ -1136,7 +1136,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LOGGER.info("Retrieved config for device ID {}: {}", deviceId, mapDataObj);
 
             // Check for the group key dynamically based on available groups in config
-            String targetGroupKey = "group_8"; // Set to the group key you want to retrieve
+            String targetGroupKey = id; // Set to the group key you want to retrieve
             if (!mapDataObj.containsKey(targetGroupKey)) {
                 return ResponseEntity.status(404).body("Group '" + targetGroupKey + "' not found in config for device ID: " + deviceId);
             }
@@ -1144,12 +1144,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get(targetGroupKey);
 
             // Check for the specific rule ID within the selected group
-            String targetRuleId = "8"; // Set to the rule ID you want to retrieve
+          /*  String targetRuleId = "8"; // Set to the rule ID you want to retrieve
             if (groupIdData == null || !groupIdData.containsKey(targetRuleId)) {
                 return ResponseEntity.status(404).body("Rule ID '" + targetRuleId + "' not found in '" + targetGroupKey + "' for device ID: " + deviceId);
-            }
+            }*/
 
-            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData.get(targetRuleId);
+            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData;
             return ResponseEntity.ok(groupIdByRule);
 
         } catch (Exception e) {
