@@ -359,7 +359,7 @@ public class SonicDeviceService {
         InterfaceStatisticsEntity stat = new InterfaceStatisticsEntity();
         Instant now = Instant.now(); // Get the current timestamp
 
-q        stat.setDeviceId(device.getDeviceId());
+        stat.setDeviceId(device.getDeviceId());
         stat.setInterfaces(sonicInterfaceDTOList);
         stat.setTimestamp(now); // Update timestamp when interfaces change
 
