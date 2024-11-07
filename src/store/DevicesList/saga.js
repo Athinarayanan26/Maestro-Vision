@@ -153,10 +153,12 @@ export function* watchDeleteDevicesData() {
 function* updateDeviceSettingInfo(deviceInfo) {
   try {
     const response = yield call(updateDeviceSetting, deviceInfo?.payload);
-    if (response === undefined) {
-      throw new Error('Response is undefined');
+    if (response.statusCode === 200) {
+      yield put(updateDeviceSettingSuccess(response));
+      toast.success(response.message, { id: "update-device-setting-success", pauseOnFocusLoss: false });
+    } else {
+      toast.error(response.message, { id: "update-device-setting-error", pauseOnFocusLoss: false });
     }
-    yield put(updateDeviceSettingSuccess(response));
   } catch (error) {
     console.error('Error updating device setting:', error);
     yield put(updateDeviceSettingFail(error.message || 'An error occurred'));
@@ -290,7 +292,7 @@ function* removeOidData(data) {
       yield put(deleteOidListDataSuccess(response));
       toast.success(response.message, { id: "delete-oid-success", pauseOnFocusLoss: false });
     } else {
-      throw new Error(response?.message || "Failed to delete OID");
+      toast.error(response.message, { id: "delete-oid-error", pauseOnFocusLoss: false });
     }
   } catch (error) {
     yield put(deleteOidListDataFail(error));

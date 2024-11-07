@@ -15,7 +15,7 @@ import {
 import { CLEAR_ALL_NETFLOW_STATS, CLEAR_NETFLOW_STAT } from "../../../../helpers/url_helper";
 import NoDataFound from "../NoData";
 
-const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref) {
+const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isReloading }, ref) {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | NetFlow Information";
 
   const dispatch = useDispatch();
@@ -122,11 +122,11 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange }, ref
     }
   }));
 
-  if (isLoading || !netflowStats) return <Loader />;
+  if (isLoading ) return <Loader />;
 
   if (!netflowStats || Object.keys(netflowStats).length === 0) {
     return <NoDataFound />;
-}
+  }
 
   return (
     <div>

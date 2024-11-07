@@ -552,7 +552,7 @@ const UserMGNT = (props) => {
                                   </div>
                                 )}
                                 {!isAdmin &&
-                                  user.username === currentUser.username && (
+                                  user?.username === currentUser?.username && (
                                     <div className="edit">
                                       <button
                                         onClick={() => userEdit(user?.userId)}
@@ -567,12 +567,12 @@ const UserMGNT = (props) => {
                                 {isAdmin && (
                                   <div className="remove">
                                     <button
-                                      onClick={() => deleteUser(user.username)}
+                                      onClick={() => deleteUser(user?.username)}
                                       className="btn btn-sm btn-danger remove-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#deleteRecordModal"
                                       disabled={
-                                        user.username === currentUser.username
+                                        user?.username === currentUser?.username
                                       }
                                     >
                                       Remove

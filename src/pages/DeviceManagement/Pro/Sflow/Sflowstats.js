@@ -14,6 +14,7 @@ import {
 import { PRO_UPDATE_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
 import Loader from "../../../../Components/Common/Loader";
 import NoDataFound from "../NoData";
+import { toast } from "react-toastify";
 
 const Sflowstats = forwardRef((props, ref) => {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
@@ -60,7 +61,7 @@ const Sflowstats = forwardRef((props, ref) => {
   useImperativeHandle(ref, () => ({
     handleClearStats: async () => {
       if (selectedFields.length === 0) {
-        throw new Error("No fields selected");
+        toast.error("No fields selected", { id: "sflow-clear-error", pauseOnFocusLoss: false });
       }
 
       const payload = {
@@ -108,7 +109,7 @@ const Sflowstats = forwardRef((props, ref) => {
 }
 
   return (
-    <div className="sflow-stats-container">
+    <div>
       <div 
         className="mb-3 select-all-container"
         style={{ 
@@ -133,11 +134,9 @@ const Sflowstats = forwardRef((props, ref) => {
       </div>
 
       {interfaceGroups.map((group, groupIndex) => (
-        <Row key={groupIndex} className="mb-4">
+        <Row key={groupIndex} className="mb-1">
           {group.map(([interfaceName, interfaceData]) => (
             <Col md={4} key={interfaceName}>
-              <Card>
-                <CardBody>
                   <Table bordered hover className="sflow-table">
                     <thead>
                       <tr
@@ -200,8 +199,6 @@ const Sflowstats = forwardRef((props, ref) => {
                       })}
                     </tbody>
                   </Table>
-                </CardBody>
-              </Card>
             </Col>
           ))}
         </Row>

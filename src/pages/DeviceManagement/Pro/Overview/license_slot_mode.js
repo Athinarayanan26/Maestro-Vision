@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import SystemMode from "./Systemmode";
 import SystemSlot from "./SystemSlot";
 import License from "../Interfaces/License/license";
+import Sfcfg from "./sfcfg";
 const SectionHeader = ({ title, style }) => (
     <div style={{ display: 'flex', alignItems: 'center', ...style, paddingLeft: "10px", paddingRight: "10px" }}>
         <h5 style={{ marginRight: '10px' }}>{title}</h5>
@@ -25,6 +26,10 @@ const License_slot_mode = () => {
                 <div className="col-md-6">
                     <SectionHeader title="System Slot" style={{ marginBottom: '20px' }} />
                     <SystemSlot />
+                </div>
+                <div className="col-md-12"> 
+                    <SectionHeader title="Sfcfg" style={{ marginBottom: '20px' }} />
+                    <Sfcfg />
                 </div>
                 <div className="col-md-12"> 
                     <SectionHeader title="System License" style={{ marginBottom: '20px' }} />

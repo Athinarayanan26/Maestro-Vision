@@ -97,7 +97,7 @@ const Flow = () => {
                 await fetchFlowConfig();
                 setModifiedFields({});
             } else {
-                throw new Error(response?.message || 'Update failed');
+                toast.error(response.message, { id: "update-all-error", pauseOnFocusLoss: false });
             }
         } catch (error) {
             console.error("Error updating flow config:", error);

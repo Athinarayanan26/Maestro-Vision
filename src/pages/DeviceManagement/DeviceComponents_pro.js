@@ -1094,8 +1094,7 @@ const DeviceComponents_pro = (props) => {
                       </Nav>
                       {/* {diagnosticsSubTab === "sfpcap" && <Diagnostics />}
                         {diagnosticsSubTab === "VPP" && <SNMPCommunity />} */}
-                      {applicationSubTab === "http" && <HTTPIndex />}
-                    </div>
+                      {applicationSubTab === "http" && <HTTPIndex isActive={arrowNavTab === "application" && applicationSubTab === "http"} />}                    </div>
                   </TabPane>
 
                   <TabPane tabId="2" id="arrow-overview">
