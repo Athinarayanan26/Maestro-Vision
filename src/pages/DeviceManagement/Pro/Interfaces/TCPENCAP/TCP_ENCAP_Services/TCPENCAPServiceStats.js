@@ -1,16 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
-import { GET_TCP_ENCAP_SERVICE_STATS, CLEAR_TCP_ENCAP_SERVICE_STATS } from '../../../../../../helpers/url_helper';
-import { Table, Button, ButtonGroup, Spinner } from 'reactstrap';
-import { toast } from 'react-toastify';
+import { GET_TCP_ENCAP_SERVICE_STATS } from '../../../../../../helpers/url_helper';
+import { Table, Spinner, UncontrolledTooltip } from 'reactstrap';
 
-const TCP_ENCAP_ServiceStats = ({ searchTerm }) => {
+const TCP_ENCAP_ServiceStats = () => {
     const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    const [chartType, setChartType] = useState('table');
-    const [clearingStats, setClearingStats] = useState(false);
+    const [expandedRows, setExpandedRows] = useState({});
     const deviceId = useParams().id;
 
     useEffect(() => {
@@ -22,34 +19,24 @@ const TCP_ENCAP_ServiceStats = ({ searchTerm }) => {
             const response = await axios.post(GET_TCP_ENCAP_SERVICE_STATS, {
                 deviceId: deviceId
             });
-            setServiceData(response);
+            setServiceData(response?.Id);
             setLoading(false);
         } catch (error) {
             console.error('Error fetching data:', error);
-            setError(error);
             setLoading(false);
         }
     };
 
-    const clearStats = async () => {
-        setClearingStats(true);
-        try {
-            const response = await axios.post(CLEAR_TCP_ENCAP_SERVICE_STATS, {
-                deviceId: deviceId
-            });
-            if (response?.statusCode === 200) {
-                toast.success('Stats cleared successfully', { toastId: 'clear-stats-success', pauseOnFocusLoss: false });
-                fetchData();
-            } else {
-                const errorMessage = JSON.parse(response?.message)?.errval || 'Failed to clear stats';
-                toast.error(errorMessage, { toastId: 'clear-stats-error', pauseOnFocusLoss: false });
-            }
-        } catch (error) {
-            console.error('Error clearing stats:', error);
-            toast.error('Failed to clear stats', { toastId: 'clear-stats-error', pauseOnFocusLoss: false });
-        } finally {
-            setClearingStats(false);
-        }
+    const toggleRow = (id) => {
+        setExpandedRows(prev => ({
+            ...prev,
+            [id]: !prev[id]
+        }));
+    };
+
+    const splitArrayInHalf = (arr) => {
+        const half = Math.ceil(arr.length / 2);
+        return [arr.slice(0, half), arr.slice(half)];
     };
 
     if (loading) return (
@@ -57,101 +44,90 @@ const TCP_ENCAP_ServiceStats = ({ searchTerm }) => {
             <Spinner color="primary" />
         </div>
     );
-    if (!serviceData) return (
-        <div className="text-center p-4">
-            <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-            <p className="text-muted">No data available</p>
-        </div>
-    );
-
-    const highlightText = (text) => {
-        if (!searchTerm) return text;
-        const parts = text.toString().split(new RegExp(`(${searchTerm})`, 'gi'));
-        return parts.map((part, index) => 
-            part.toLowerCase() === searchTerm.toLowerCase() ? 
-            <span key={index} style={{ backgroundColor: 'yellow' }}>{part}</span> : part
-        );
-    };
-
-    const renderCell = (value) => {
-        if (value === null || value === undefined) {
-            return <span>N/A</span>;
-        }
-        return <span>{highlightText(value.toString())}</span>;
-    };
-
-    const renderNestedTable = (data, level = 0) => {
-        if (!data || typeof data !== 'object') return renderCell(data);
-
-        const headers = Object.keys(data);
-        if (headers.length === 0) return null;
-
-        // Check if the object has nested structure
-        const hasNestedObjects = headers.some(key => typeof data[key] === 'object' && data[key] !== null);
-
-        if (!hasNestedObjects) {
-            // Render simple key-value pairs
-            return (
-                <tr>
-                    {headers.map((key, index) => (
-                        <td key={index}>{renderCell(data[key])}</td>
-                    ))}
-                </tr>
-            );
-        }
-
-        return (
-            <Table bordered style={{ marginLeft: `${level * 20}px` }}>
-                <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 1 }}>
-                    <tr>
-                        {headers.map((header, index) => (
-                            <th key={index}>{header}</th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {headers.map((key, rowIndex) => {
-                        const value = data[key];
-                        if (typeof value === 'object' && value !== null) {
-                            return (
-                                <tr key={rowIndex}>
-                                    <td colSpan={headers.length}>
-                                        <div style={{ maxHeight: '200px', overflowY: 'auto' }}>
-                                            {renderNestedTable(value, level + 1)}
-                                        </div>
-                                    </td>
-                                </tr>
-                            );
-                        }
-                        return null;
-                    })}
-                </tbody>
-            </Table>
-        );
-    };
-
-    const renderTable = () => {
-        if (!serviceData || !serviceData.Id) return null;
-
-        return (
-            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-                {renderNestedTable(serviceData)}
-            </div>
-        );
-    };
-
-    const renderChart = () => {
-        return <div>Chart: {chartType}</div>;
-    };
 
     return (
         <div>
-            <div className="mb-3 d-flex justify-content-between align-items-center">
-                <Button color="danger" onClick={clearStats} disabled={clearingStats}>
-                    {clearingStats ? <Spinner size="sm" /> : 'Clear Stats'}
-                </Button>
+            <div className="table-responsive">
+                <Table className="table-striped table-nowrap align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Pkt Drop</th>
+                            <th scope="col">Pkt Trans</th>
+                            <th scope="col">Pkt Trans Bytes</th>
+                            <th scope="col">Pre Status</th>
+                            <th scope="col">Total Stream Cnt</th>
+                            <th scope="col">Working Stream Cnt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {serviceData && Object.entries(serviceData).map(([id, data]) => (
+                            <React.Fragment key={id}>
+                                <tr onClick={() => toggleRow(id)} style={{ cursor: 'pointer' }} id={`row-${id}`}>
+                                    <td>
+                                        <div className="d-flex align-items-center">
+                                            <i className={`ri-arrow-${expandedRows[id] ? 'down' : 'right'}-s-line me-2`}></i>
+                                            {id}
+                                        </div>
+                                    </td>
+                                    <td>{data[0]["Pkt Drop"]}</td>
+                                    <td>{data[0]["Pkt Trans"]}</td>
+                                    <td>{data[0]["Pkt Trans Bytes"]}</td>
+                                    <td>{data[0]["Pre Status"]}</td>
+                                    <td>{data[0]["Total Stream Cnt"]}</td>
+                                    <td>{data[0]["Working Stream Cnt"]}</td>
+                                </tr>
+                                <UncontrolledTooltip target={`row-${id}`}>
+                                    Click to {expandedRows[id] ? 'collapse' : 'expand'} details
+                                </UncontrolledTooltip>
+                                {expandedRows[id] && data[0].Streams?.Streams && Object.keys(data[0].Streams.Streams).length > 0 && (
+                                    <tr>
+                                        <td colSpan="7">
+                                            <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                                                <div className="row">
+                                                    {splitArrayInHalf(Object.entries(data[0].Streams.Streams)).map((columnData, colIndex) => (
+                                                        <div key={colIndex} className="col-md-6">
+                                                            <Table className="table-sm table-bordered mb-0">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th style={{width: '80px'}}>Stream ID</th>
+                                                                        <th>Bytes</th>
+                                                                        <th>Pkt</th>
+                                                                        <th>Sport</th>
+                                                                        <th>State</th>
+                                                                        <th>Time</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    {columnData.map(([streamId, stream]) => (
+                                                                        <tr key={streamId}>
+                                                                            <td style={{width: '80px'}}>{streamId}</td>
+                                                                            <td>{stream.Bytes}</td>
+                                                                            <td>{stream.Pkt}</td>
+                                                                            <td>{stream.Sport}</td>
+                                                                            <td>{stream.State}</td>
+                                                                            <td>{stream.Time}</td>
+                                                                        </tr>
+                                                                    ))}
+                                                                </tbody>
+                                                            </Table>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                            </React.Fragment>
+                        ))}
+                        {(!serviceData || Object.keys(serviceData).length === 0) && (
+                            <tr>
+                                <td colSpan="7" className="text-center">No data available</td>
+                            </tr>
+                        )}
+                    </tbody>
+                </Table>
             </div>
-            {renderTable()}
         </div>
     )
 }

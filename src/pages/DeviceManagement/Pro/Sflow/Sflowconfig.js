@@ -178,7 +178,7 @@ const Sflowconfig = forwardRef((props, ref) => {
           <CardBody>
             <Row className="mb-4">
               {Object.entries(formData).sort().map(([key, value], index) => (
-                <Col md={4} key={index} className="mb-3">
+                <Col md={2} key={index} className="mb-3">
                   <Label>
                     <div>{key}</div>
                   </Label>
@@ -199,27 +199,34 @@ const Sflowconfig = forwardRef((props, ref) => {
         <Card>
           <CardBody>
             <div style={{maxHeight: "400px", overflowY: "auto"}}>
-              <Table className="table-striped table-nowrap align-middle mb-0" hover>
+              <Table className="table-nowrap align-middle mb-0" hover bordered>
                 <thead>
                   <tr>
-                    <th>
-                      <div>Interface</div>
+                    <th style={{position: "sticky", top: 0, left: 0, backgroundColor: "#fff", zIndex: 2}}>
+                      <div style={{whiteSpace: "pre-wrap", wordWrap: "break-word", maxWidth: "250px"}}>
+                        Interface
+                      </div>
                     </th>
                     {interfaceData[0] && Object.keys(interfaceData[0])
                       .filter(key => key !== 'name')
                       .sort()
-                      .map((key, index) => (
-                        <th key={index}>
-                          <div>{key}</div>
-                        </th>
-                      ))
+                      .map((key, index) => {
+                        const displayKey = key.replace(/sflow/gi, '').trim(); // Remove 'sflow' case-insensitive
+                        return (
+                          <th style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}} key={index}>
+                            <div style={{whiteSpace: "pre-wrap", wordWrap: "break-word", maxWidth: "250px"}}>
+                              {displayKey}&nbsp;&nbsp;
+                            </div>
+                          </th>
+                        );
+                      })
                     }
                   </tr>
                 </thead>
                 <tbody>
                   {interfaceData.map((iface, index) => (
                     <tr key={index}>
-                      <td>{iface.name}</td>
+                      <td style={{position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1}}>{iface.name}</td>
                       {Object.entries(iface)
                         .filter(([key]) => key !== 'name')
                         .sort()
