@@ -1,10 +1,16 @@
 package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigDmacDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
@@ -55,5 +61,13 @@ public class ActionConfigDmacDTO {
         }
         System.out.println("Result Map: " + resultMap);
         return resultMap;
+    }
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.hashModulus != null) map.put("hash_modulus", this.hashModulus);
+        if (this.ipLen != null) map.put("ip_len", this.ipLen);
+        if (this.fillZeroEnable != null) map.put("fill_zero_enable", this.fillZeroEnable);
+        return map;
     }
 }

@@ -1,10 +1,16 @@
 package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigTunnelGreDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
@@ -38,8 +44,12 @@ public class ActionConfigTunnelGreDTO {
         }
         System.out.println("Result Map: " + resultMap);
         return resultMap;
-
-
-
     }
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.removeTunnelHeaderGreUpdateCrc != null) map.put("remove_tunnel_header_gre_update_crc", this.removeTunnelHeaderGreUpdateCrc);
+        return map;
+    }
+
 }

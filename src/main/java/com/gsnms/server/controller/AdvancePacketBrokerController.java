@@ -137,7 +137,6 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfacePhysicalInfo(baseDTO.getDeviceId());
     }
 
-
     @PostMapping("/netflow/config") //Checked              //Module netflow
     public ResponseEntity<Object> getNflowConfig(@RequestBody AdvanceDeviceBaseDTO deviceBaseDTO) {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());
@@ -404,6 +403,10 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> setActionsConfig(@RequestBody ActionsConfigDTO actionsConfigDTO) {
         return advanceService.setActionsConfig(actionsConfigDTO);
     }
+    @DeleteMapping("/actions/deleteconfig") //Checked
+    public ResponseEntity<Object> deleteActionsConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteActionsConfig(baseDTO);
+    }
 
     @PostMapping("/tcpip/config") //Checked
     public ResponseEntity<Object> getTcpIpConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -446,6 +449,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> addAclConfig(@RequestBody AclConfigDTO configDTO) {
         return advanceService.addAclConfig(configDTO);
     }
+
 
 
     @PostMapping("/acl/setconfigrulemap") //Checked

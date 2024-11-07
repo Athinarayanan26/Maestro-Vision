@@ -2,10 +2,16 @@ package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionsConfigBasicListDTO {
     @JsonProperty(value = "Type")
     private String type;
@@ -88,6 +94,15 @@ public class ActionsConfigBasicListDTO {
 
         }
         return resultMap;
+    }
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.type != null) map.put("type", this.type);
+        if (this.interfaces != null) map.put("interfaces", this.interfaces);
+        if (this.elags != null) map.put("elags", this.elags);
+        if (this.load_balance_mode != null) map.put("load_balance_mode", this.load_balance_mode);
+        if (this.load_balance_weight != null) map.put("load_balance_weight", this.load_balance_weight);
+        return map;
     }
 }
 

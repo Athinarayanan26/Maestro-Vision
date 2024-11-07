@@ -134,6 +134,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     @Autowired
     private SnmpRepository snmpRepository;
+    @Autowired
+    private AclRepository aclRepository;
+    @Autowired
+    private ActionsRepository actionsRepository;
 
     public static String toJsonString(Map<String, Object> map) {
         System.out.println("===map===TOJSON" + map);
@@ -794,14 +798,41 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         System.out.println("=======params==========" + sflowParams);
         ResponseEntity<String> response = null;
+        String prefix = null;
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getActionConfig(deviceBaseDTO);
+            System.out.println("map request value : " + mapPatchRequest);
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+            System.out.println("map request : " + mapRequest);
+            Map<String, Object> rootMap = new HashMap<>();
+
+            for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                // Remove the leading slash and split the key by "/"
+                String[] keys = entry.getKey().replaceFirst("/", "").split("/");
+
+                Map<String, Object> currentMap = rootMap;
+
+                // Iterate through keys, creating nested maps as needed
+                for (int i = 0; i < keys.length - 1; i++) {
+                    String key = keys[i];
+
+                    // Navigate or create a nested map
+                    if (!currentMap.containsKey(key) || !(currentMap.get(key) instanceof Map)) {
+                        currentMap.put(key, new HashMap<String, Object>());
+                    }
+
+                    currentMap = (Map<String, Object>) currentMap.get(key);
+                }
+
+                // Set the value at the final key in the nested structure
+                currentMap.put(keys[keys.length - 1], entry.getValue());
+            }
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/actions";
 
             for (String key : sflowParams.keySet()) {
                 if (key.contains("/")) {
                     // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
-                    String prefix = key.split("/")[0]; // This gets the part before the first slash
+                    prefix = key.split("/")[0]; // This gets the part before the first slash
                     url += "/" + prefix; // Append the prefix to the URL
                     break; // Exit after finding the first match
                 }
@@ -817,6 +848,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    ActionsEntity actions;
+
+                    if (existingActionsOpt.isPresent()) {
+                        actions = existingActionsOpt.get();
+                    } else {
+                        actions = new ActionsEntity();
+                        actions.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
+                    System.out.println("map from db : " + mapFromDb);
+
+                    mapFromDb = dbPatchMapping(prefix, rootMap, mapFromDb);
+                    System.out.println("after mapping the values " + mapFromDb);
+                    actions.setConfig(mapFromDb);
+                    actionsRepository.save(actions);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity.status(response.getStatusCode()).body("Update failed");
@@ -1004,7 +1051,46 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             //Map<String, Object> mapRequest = mapRequestUtils.getConfig(actionsConfigDTO);
-            Map<String, Object> mapRequest = actionsConfigDTO.toPatchMap();
+            Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
+            System.out.println("enter into set config actions");
+
+
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
+            response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
+            String status = response.getBody();
+            System.out.println("response : " + response.getStatusCode() );
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+                ActionsEntity actions;
+                if (existingActionsOpt.isPresent()) {
+                    actions = existingActionsOpt.get();
+                } else {
+                    actions = new ActionsEntity();
+                    actions.setDeviceId(actionsConfigDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
+                System.out.println("bedofre mapping " + mapFromDb);
+                mapFromDb = dbMapping(mapRequest,mapFromDb);
+                System.out.println("after mapping "+mapFromDb);
+                actions.setConfig(mapFromDb);
+                actionsRepository.save(actions);
+                return ResponseEntity.ok(status);
+            }
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+    /*@Override
+    public ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO) {
+        ResponseEntity<String> response;
+        try {
+            //Map<String, Object> mapRequest = mapRequestUtils.getConfig(actionsConfigDTO);
+            Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
 
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
@@ -1017,7 +1103,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.err.println("Unexpected Error: " + e.getMessage());
             throw e;
         }
-    }
+    }*/
 
 
     private ResponseEntity<String> newConfigConnect(Map<String, Object> mapRequest, String url, String deviceId, Boolean isUpdate) {
@@ -1529,6 +1615,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapPostUtils.getAclNewData(configDTO);
+            System.out.println("Map Request +++++++++"+mapRequest);
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
 
@@ -1536,6 +1623,28 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = newConfigConnect(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
             System.out.println("====respose====" + response);
             String status = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(configDTO.getDeviceId());
+                AclEntity acl;
+                if (existingAclOpt.isPresent()) {
+                    acl = existingAclOpt.get();
+                } else {
+                    acl = new AclEntity();
+                    acl.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getConfig();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    Object innerMap = mapFromDb.get(entry.getKey());
+                    Object map = entry.getValue();
+                    innerMap = dbMapping((Map<String, Object>) map, (Map<String, Object>) innerMap);
+                    mapFromDb.put(entry.getKey(), innerMap);
+                }
+                System.out.println("after mapping "+mapFromDb);
+                acl.setConfig(mapFromDb);
+                aclRepository.save(acl);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -3559,20 +3668,68 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
 
     }
+    @Override
+    public ResponseEntity<Object> deleteActionsConfig(AdvanceDeviceBaseDTO actionsConfigDTO) {
+        //ResponseEntity<String> response;
+        System.out.println("id=====================>" + actionsConfigDTO.getId());
+        String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions/"+actionsConfigDTO.getId();
+        advanceCommonUtils.getUserLogin(actionsConfigDTO.getDeviceId());
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        HttpStatus status = response.getStatusCode();
+        System.out.println("------------status" + status);
+        if (!status.equals("400")) {
+            Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+            ActionsEntity actions;
+            if (existingActionsOpt.isPresent()) {
+                actions = existingActionsOpt.get();
+            } else {
+                actions = new ActionsEntity();
+                actions.setDeviceId(actionsConfigDTO.getDeviceId());
+            }
+            //ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
+            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.remove(actionsConfigDTO.getId());
+            System.out.println("map from db : " + mapFromDb);
+            actions.setConfig(mapFromDb);
+            actionsRepository.save(actions);
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Deleted unsuccessfully", 400));
+    }
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/acl/config?group=" + baseDTO.getGroup() + "&index=" + baseDTO.getIndex();
         System.out.println("========url===========" + url);
-        advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
-        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
-        HttpStatus status = response.getStatusCode();
-        System.out.println("------------status" + status);
-        if (!status.equals("204")) {
-            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
-        }
-        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        //advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
+        //ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        //HttpStatus status = response.getStatusCode();
+        //System.out.println("------------status" + status);
+        //if (!status.equals("204")) {
 
+            Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(baseDTO.getDeviceId());
+            AclEntity acl;
+            if (existingAclOpt.isPresent()) {
+                acl = existingAclOpt.get();
+            } else {
+                acl = new AclEntity();
+                acl.setDeviceId(baseDTO.getDeviceId());
+            }
+            //ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> mapFromDb = (Map<String, Object>) acl.getConfig();
+            System.out.println("map from db : " + mapFromDb);
+            String group = "group_"+baseDTO.getGroup();
+            System.out.println("group -------------------------------->"+group);
+            Map<String, Object> mapDb = (Map<String, Object>) mapFromDb.get(group);
+            mapDb.remove(baseDTO.getIndex());
+            mapFromDb.put(group, (Object) mapDb);
+            System.out.println("map from db : " + mapFromDb);
+            acl.setConfig(mapFromDb);
+            aclRepository.save(acl);
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        //}
+        //return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     @Override

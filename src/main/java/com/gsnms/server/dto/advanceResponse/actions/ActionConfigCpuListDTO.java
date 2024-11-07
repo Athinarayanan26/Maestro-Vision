@@ -2,10 +2,15 @@ package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
-
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigCpuListDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;  // Using switchField instead of switch (as switch is a reserved keyword)
@@ -62,4 +67,14 @@ public class ActionConfigCpuListDTO {
         return resultMap;  // Return the mapped attributes
 
     }
+    // toMap function with original snake_case field names
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.cpu_vlan_interfaces != null) map.put("cpu_vlan_interfaces", this.cpu_vlan_interfaces);
+        if (this.cpu_vlan_load_balance_mode != null) map.put("cpu_vlan_load_balance_mode", this.cpu_vlan_load_balance_mode);
+        if (this.cpu_vlan_load_balance_weight != null) map.put("cpu_vlan_load_balance_weight", this.cpu_vlan_load_balance_weight);
+        return map;
+    }
+
 }

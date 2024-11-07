@@ -2,10 +2,16 @@ package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ActionConfigStripDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
@@ -56,5 +62,14 @@ public class ActionConfigStripDTO {
         System.out.println("Result Map: " + resultMap);
         return resultMap;
     }
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.stripTypeOfOffset != null) map.put("strip_type_of_offset", this.stripTypeOfOffset);
+        if (this.stripOffset != null) map.put("strip_offset", this.stripOffset);
+        if (this.stripLength != null) map.put("strip_length", this.stripLength);
+        return map;
+    }
+
 
 }

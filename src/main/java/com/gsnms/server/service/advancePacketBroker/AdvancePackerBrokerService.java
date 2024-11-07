@@ -176,6 +176,8 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO);
 
+    ResponseEntity<Object> deleteActionsConfig(AdvanceDeviceBaseDTO actionsConfigDTO);
+
     ResponseEntity<Object> setIngressGroup(IngressConfigDTO configDTO);
 
     ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO);
