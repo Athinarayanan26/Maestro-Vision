@@ -17,6 +17,7 @@ import ImageNode from './ImageNode';
 import Router from '../../assets/images/Router_icon.png'
 import { useNavigate } from "react-router-dom";
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
+import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 
 
 const dagreGraph = new dagre.graphlib.Graph();
@@ -31,8 +32,15 @@ const getLayoutedElements = (nodes, edges,direction) => {
   console.log("Edges before layout:", edges);
 
   // Set the graph direction to 'TB' for top-to-bottom layout
+const getLayoutedElements = (nodes, edges,direction) => {
+  console.log("getLayoutedElements called");
+  console.log("Nodes before layout:", nodes);
+  console.log("Edges before layout:", edges);
+
+  // Set the graph direction to 'TB' for top-to-bottom layout
   dagreGraph.setGraph({ rankdir: direction });
 
+  // Set node dimensions in the graph
   // Set node dimensions in the graph
   nodes.forEach((node) => {
     dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
@@ -46,12 +54,23 @@ const getLayoutedElements = (nodes, edges,direction) => {
 
   // Set edge connections in the graph
   validEdges.forEach((edge) => {
+  // Filter out edges where either the source or target node does not exist
+  const validEdges = edges.filter(edge => 
+    nodes.some(node => node.id === edge.source) && 
+    nodes.some(node => node.id === edge.target)
+  );
+
+  // Set edge connections in the graph
+  validEdges.forEach((edge) => {
     dagreGraph.setEdge(edge.source, edge.target);
   });
 
   // Apply the layout
+  // Apply the layout
   dagre.layout(dagreGraph);
 
+  // Map the nodes to their new positions calculated by Dagre
+  const layoutedNodes = nodes.map((node) => {
   // Map the nodes to their new positions calculated by Dagre
   const layoutedNodes = nodes.map((node) => {
     const nodeWithPosition = dagreGraph.node(node.id);
@@ -60,12 +79,16 @@ const getLayoutedElements = (nodes, edges,direction) => {
       position: {
         x: nodeWithPosition.x - nodeWidth / 2, // Center the node
         y: nodeWithPosition.y - nodeHeight / 2, // Center the node
+        x: nodeWithPosition.x - nodeWidth / 2, // Center the node
+        y: nodeWithPosition.y - nodeHeight / 2, // Center the node
       },
     };
   });
 
   console.log("Nodes after layout:", layoutedNodes);
+  console.log("Nodes after layout:", layoutedNodes);
 
+  return { nodes: layoutedNodes, edges: validEdges };
   return { nodes: layoutedNodes, edges: validEdges };
 };
 
@@ -688,21 +711,68 @@ const TopologyViewer = () => {
     }
 }
 
+checkValue(edgedata)
+
+console.log(typeof edgedata)
+console.log( edgedata)
+
+  const transformData = (nodes) => {
+    const triangleHeight = 100; // Height between each row
+    const triangleWidth = 80;    // Width between nodes
+
+    return nodes?.map((node, index) => {
+      const row = Math.floor((Math.sqrt(1 + 8 * index) - 1) / 2);
+      const indexInRow = index - (row * (row + 1)) / 2;
+
+      return {
+        id: node.id,
+        data: {
+          image: node.image,
+          title: node.title,
+          label: node.title?.match(/Vendor:\s*(.+)/) ? node.title.match(/Vendor:\s*(.+)/)[1].trim() : node.label,
+        },
+        type: "imageNode",
+        position: {
+          x: indexInRow * triangleWidth - (row * triangleWidth) / 2,
+          y: row * triangleHeight,
+        },
+        measured: {
+          width: 80,
+          height: 50
+        }
+      };
+    });
+  };
+function isString(value) {
+  return typeof value === 'string';
+}
+  const convertedConnections =((!isString(edgedata)) ? edgedata : []).map(connection => ({
+    id: connection.id,
+    source: connection.from,
+    target: connection.to,
+    arrowHeadType: "arrowclosed",
+    animated: false,
+  }));
+
+
+
   const memoizedNodes = useMemo(() => {
-    return nodedata?.map(node => ({
+    if (!nodedata) return [];
+    return (!isString(nodedata)) ? nodedata : [].map((node) => ({
       id: node.id,
       data: {
-        image: node.image,
-        title: node.title,
-        label: node.title?.match(/Vendor:\s*(.+)/) ? node.title.match(/Vendor:\s*(.+)/)[1].trim() : node.label,
+        image: Router,
+        label: node.data?.label,
+        title: node.data?.title,
       },
-      type: "imageNode",
-    })) || [];
+      type: 'imageNode',
+    }));
   }, [nodedata]);
   const valuesArray = Object.values(edgedata);
 
   const memoizedEdges = useMemo(() => {
-    return valuesArray?.map(edge => ({
+    if (!edgedata) return [];
+    return ((!isString(edgedata)) ? edgedata : []).map(edge => ({
       id: edge.id,
       source: edge.from,
       target: edge.to,

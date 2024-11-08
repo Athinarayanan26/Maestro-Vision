@@ -13,8 +13,9 @@ import {
   Label,
   Input,
 } from "reactstrap";
+import NoDataFound from "../NoData";
 
-const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref) {
+const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isReloading }, ref) {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | Netflow Information";
 
   const dispatch = useDispatch();
@@ -24,7 +25,8 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref)
   const [modifiedFields, setModifiedFields] = useState({});
 
   const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
-
+  const isLoading = useSelector(state => state.AdvancedPP_reducer?.pro_getnetflowstatLoading);
+  console.log('isLoading', isLoading);
   useEffect(() => {
     fetchData();
   }, [dispatch]);
@@ -67,16 +69,16 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref)
 
     // Process value based on field type
     let processedValue = value;
-    
+
     // Handle array fields
     if (["Source Ip", "Source Mac", "Destination Ip List", "Destination Mac List"].includes(field)) {
       processedValue = value ? value.split(",").map(item => item.trim()) : [];
     }
     // Handle integer fields
-    else if (["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", 
-              "Netflow Data Timeout", "Netflow Delay Timeout", "Netflow Template Timeout",
-              "Netflow Sample Rate Interval", "Repot Data Cnt", "Repot Data Minutes",
-              "Source Port", "Destination Port"].includes(field)) {
+    else if (["Version", "Netflow Enable", "Netflow Packet Enable", "Mode",
+      "Netflow Data Timeout", "Netflow Delay Timeout", "Netflow Template Timeout",
+      "Netflow Sample Rate Interval", "Repot Data Cnt", "Repot Data Minutes",
+      "Source Port", "Destination Port"].includes(field)) {
       processedValue = value ? parseInt(value) : 0;
     }
 
@@ -129,29 +131,78 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange }, ref)
     onConfigChange(Object.keys(modifiedFields).length > 0);
   }, [modifiedFields, onConfigChange]);
 
-  if (!netflowConfig) return <Loader />;
+  if (isLoading || isReloading) return <Loader />;
+
+  if (netflowConfig && Object.keys(netflowConfig).length === 0) {
+    return <NoDataFound />;
+  }
 
   return (
     <div>
-      <Row>
-        {Object.entries(formData).map(([key, value]) => (
-          <Col md={4} key={key}>
-            <FormGroup>
-              <Label for={key}>{key}</Label>
-              <Input
-                id={key}
-                type={["Version", "Mode", "Netflow Enable", "Netflow Packet Enable", 
-                       "Netflow Data Timeout", "Netflow Delay Timeout", 
-                       "Netflow Template Timeout", "Netflow Sample Rate Interval",
-                       "Repot Data Cnt", "Repot Data Minutes", 
-                       "Source Port", "Destination Port"].includes(key) ? "number" : "text"}
-                value={value}
-                onChange={(e) => handleInputChange(key, e.target.value)}
-                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-              />
-            </FormGroup>
-          </Col>
-        ))}
+      <Row className="g-2">
+        {Object.entries(formData)
+          .filter(([key]) => !["Source Mac", "Destination Mac List", "Destination Ip List", "Source Ip"].includes(key))
+          .map(([key, value]) => {
+            const displayKey = key.replace("Netflow ", "");
+            return (
+              <Col
+                xs={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                sm={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                md={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                lg={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                xl={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                key={key}>
+                <FormGroup>
+                  <Label for={key}>
+                    {displayKey}
+                    {key === "Netflow Sample Rate Interval" && " (0-16000)"}
+                  </Label>
+                  {key === "Netflow Enable" || key === "Netflow Packet Enable" ? (
+                    <div className="form-check form-switch">
+                      <Input
+                        id={key}
+                        type="switch"
+                        className="form-check-input"
+                        checked={value === "1"}
+                        onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+                      />
+                    </div>
+                  ) : (
+                    <Input
+                      id={key}
+                      type={["Version", "Mode", "Netflow Data Timeout", "Netflow Delay Timeout",
+                        "Netflow Template Timeout", "Netflow Sample Rate Interval",
+                        "Repot Data Cnt", "Repot Data Minutes",
+                        "Source Port", "Destination Port"].includes(key) ? "number" : "text"}
+                      value={value}
+                      onChange={(e) => handleInputChange(key, e.target.value)}
+                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                    />
+                  )}
+                </FormGroup>
+              </Col>
+            );
+          })}
+      </Row>
+      <Row className="g-2">
+        {Object.entries(formData)
+          .filter(([key]) => ["Source Mac", "Destination Mac List", "Destination Ip List", "Source Ip"].includes(key))
+          .map(([key, value]) => {
+            const displayKey = key.replace("Netflow ", "");
+            return (
+              <Col xs={5} sm={5} md={3} lg={3} xl={3} key={key}>
+                <FormGroup>
+                  <Label for={key}>{displayKey}</Label>
+                  <Input
+                    id={key}
+                    type="textarea"
+                    value={value}
+                    onChange={(e) => handleInputChange(key, e.target.value)}
+                  />
+                </FormGroup>
+              </Col>
+            );
+          })}
       </Row>
     </div>
   );

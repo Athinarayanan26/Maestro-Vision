@@ -4,19 +4,20 @@ import { toast, ToastContainer } from "react-toastify";
 
 // Login Redux States
 import {
-    PRO_GET_SYSTEM_INFO_DATA,
-    PRO_GET_SFLOW_CONFIG_DATA,
-    PRO_GET_SFLOW_STAT_DATA,
-    PRO_GET_NETFLOW_CONFIG_DATA,
-    PRO_GET_NETFLOW_STAT_DATA,
-    PRO_GET_INTERFACE_CONFIG_DATA,
-    PRO_SET_INTERFACE_CONFIG_DATA,
-    PRO_GET_INTERFACE_STAT_DATA,
-    PRO_GET_INTERFACE_STATUS_DATA,    
-    PRO_GET_INTERFACE_PHY_DATA,
-    PRO_GET_FLOWREGEX_CONFIG_DATA,  
-    PRO_GET_FLOWREGEX_STAT_DATA,
-    PRO_GET_ACL_CONFIG_DATA,
+  PRO_GET_SYSTEM_INFO_DATA,
+  PRO_GET_SFLOW_CONFIG_DATA,
+  PRO_GET_SFLOW_STAT_DATA,
+  PRO_GET_NETFLOW_CONFIG_DATA,
+  PRO_GET_NETFLOW_STAT_DATA,
+  PRO_GET_INTERFACE_CONFIG_DATA,
+  PRO_SET_INTERFACE_CONFIG_DATA,
+  PRO_GET_INTERFACE_STAT_DATA,
+  PRO_GET_INTERFACE_STATUS_DATA,
+  PRO_GET_INTERFACE_PHY_DATA,
+  PRO_GET_FLOWREGEX_CONFIG_DATA,
+  PRO_GET_FLOWREGEX_STAT_DATA,
+  PRO_GET_ACL_CONFIG_DATA,
+  PRO_ADD_ACL_RULE_DATA
 } from "./actionTypes";
 import {
   // Device list
@@ -31,14 +32,14 @@ import {
   // SLFOW STAT
   getSflowStatSuccess,
   getSflowStatFail,
-  
+
   // NETFLOW CONFIG
   getNetflowConfigSuccess,
   getNetflowConfigFail,
   // NETFLOW STAT
   getNetflowStatSuccess,
   getNetflowStatFail,
-  
+
   // INTERFACE CONFIG
   getInterfacesConfigSuccess,
   getInterfacesConfigFail,
@@ -51,13 +52,13 @@ import {
   getInterfacesStatFail,
   // INTERFACE STATUS
   getInterfacesStatusSuccess,
-  getInterfacesStatusFail,    
+  getInterfacesStatusFail,
   // INTERFACE PHY
   getInterfacesPhySuccess,
   getInterfacesPhyFail,
   // FLOWREGEX CONFIG
   getFlowregexConfigSuccess,
-  getFlowregexConfigFail, 
+  getFlowregexConfigFail,
   // FLOWREGEX STAT
   getFlowregexStatSuccess,
   getFlowregexStatFail,
@@ -65,23 +66,28 @@ import {
   getAclConfigInit,
   getAclConfigSuccess,
   getAclConfigFail,
+  // ADD ACL
+  addAclRuleInit,
+  addAclRuleSuccess,
+  addAclRuleFail,
 } from "./action";
 
 import {
-    pro_get_system_info,
-    pro_get_device_list,
-    pro_get_sflow_config,
-    pro_get_sflow_stat,
-    pro_get_netflow_config,
-    pro_get_netflow_stat,
-    pro_get_interface_config,
-    pro_set_interface_config,
-    pro_get_interface_stat,
-    pro_get_interface_status,    
-    pro_get_flowregex_config,   
-    pro_get_flowregex_stat,
-    pro_get_interface_phy,
-    PRO_GET_ACL_DATA,
+  pro_get_system_info,
+  pro_get_device_list,
+  pro_get_sflow_config,
+  pro_get_sflow_stat,
+  pro_get_netflow_config,
+  pro_get_netflow_stat,
+  pro_get_interface_config,
+  pro_set_interface_config,
+  pro_get_interface_stat,
+  pro_get_interface_status,
+  pro_get_flowregex_config,
+  pro_get_flowregex_stat,
+  pro_get_interface_phy,
+  PRO_GET_ACL_DATA,
+  PRO_ADD_ACL,
 } from "../../helpers/backend_helper";
 // Device list
 function* fetchDeviceList() {
@@ -95,7 +101,7 @@ function* fetchDeviceList() {
 // System info
 function* onProGetSystemInfo({ payload: data }) {
   try {
-    const response = yield call( pro_get_system_info,{ deviceId: data });
+    const response = yield call(pro_get_system_info, { deviceId: data });
     yield put(getSystemInfoSuccess(response));
   } catch (error) {
     yield put(getSystemInfoFail(error));
@@ -108,7 +114,7 @@ export function* watchProSystemInfo() {
 // sflow config
 function* onProGetSflowConfig({ payload: data }) {
   try {
-    const response = yield call( pro_get_sflow_config,{ deviceId: data });
+    const response = yield call(pro_get_sflow_config, { deviceId: data });
     yield put(getSflowConfigSuccess(response));
   } catch (error) {
     yield put(getSflowConfigFail(error));
@@ -120,7 +126,7 @@ export function* watchProSflowConfig() {
 // sflow stat
 function* onProGetSflowStat({ payload: data }) {
   try {
-    const response = yield call( pro_get_sflow_stat,{ deviceId: data });
+    const response = yield call(pro_get_sflow_stat, { deviceId: data });
     yield put(getSflowStatSuccess(response));
   } catch (error) {
     yield put(getSflowStatFail(error));
@@ -133,7 +139,7 @@ export function* watchProSflowStat() {
 // netflow config
 function* onProGetNetflowConfig({ payload: data }) {
   try {
-    const response = yield call( pro_get_netflow_config,{ deviceId: data });
+    const response = yield call(pro_get_netflow_config, { deviceId: data });
     yield put(getNetflowConfigSuccess(response));
   } catch (error) {
     yield put(getNetflowConfigFail(error));
@@ -145,7 +151,7 @@ export function* watchProNetflowConfig() {
 // netflow stat
 function* onProGetNetflowStat({ payload: data }) {
   try {
-    const response = yield call( pro_get_netflow_stat,{ deviceId: data });
+    const response = yield call(pro_get_netflow_stat, { deviceId: data });
     yield put(getNetflowStatSuccess(response));
   } catch (error) {
     yield put(getNetflowStatFail(error));
@@ -158,7 +164,7 @@ export function* watchProNetflowStat() {
 // interface config
 function* onProGetInterfaceConfig({ payload: data }) {
   try {
-    const response = yield call( pro_get_interface_config,{ deviceId: data });
+    const response = yield call(pro_get_interface_config, { deviceId: data });
     yield put(getInterfacesConfigSuccess(response));
   } catch (error) {
     yield put(getInterfacesConfigFail(error));
@@ -172,15 +178,15 @@ export function* watchProInterfaceConfig() {
 function* onProSetInterfaceConfig({ payload: data }) {
   try {
     yield put(setInterfacesConfigInit());
-    const response = yield call( pro_set_interface_config,data);
+    const response = yield call(pro_set_interface_config, data);
     yield put(setInterfacesConfigSuccess(response));
     if (response.message != undefined) {
-      toast.success("Status: " + response.message,{autoClose: 1000});
+      toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
     yield put(setInterfacesConfigFail(error));
     if (error != undefined) {
-      toast.error("Status: " + error,{autoClose: 1000});
+      toast.error("Status: " + error, { autoClose: 1000 });
     }
   }
 }
@@ -190,7 +196,7 @@ export function* watchProSetInterfaceConfig() {
 // interface stat
 function* onProGetInterfaceStat({ payload: data }) {
   try {
-    const response = yield call( pro_get_interface_stat,{ deviceId: data });
+    const response = yield call(pro_get_interface_stat, { deviceId: data });
     yield put(getInterfacesStatSuccess(response));
   } catch (error) {
     yield put(getInterfacesStatFail(error));
@@ -202,7 +208,7 @@ export function* watchProInterfaceStat() {
 // interface status
 function* onProGetInterfaceStatus({ payload: data }) {
   try {
-    const response = yield call( pro_get_interface_status,{ deviceId: data });
+    const response = yield call(pro_get_interface_status, { deviceId: data });
     yield put(getInterfacesStatusSuccess(response));
   } catch (error) {
     yield put(getInterfacesStatusFail(error));
@@ -215,7 +221,7 @@ export function* watchProInterfaceStatus() {
 // interface phy
 function* onProGetInterfacePhy({ payload: data }) {
   try {
-    const response = yield call( pro_get_interface_phy,{ deviceId: data });
+    const response = yield call(pro_get_interface_phy, { deviceId: data });
     yield put(getInterfacesPhySuccess(response));
   } catch (error) {
     yield put(getInterfacesPhyFail(error));
@@ -230,7 +236,7 @@ export function* watchProInterfacePhy() {
 // flowregex config
 function* onProGetFlowregexConfig({ payload: data }) {
   try {
-    const response = yield call( pro_get_flowregex_config,{ deviceId: data });
+    const response = yield call(pro_get_flowregex_config, { deviceId: data });
     yield put(getFlowregexConfigSuccess(response));
   } catch (error) {
     yield put(getFlowregexConfigFail(error));
@@ -242,7 +248,7 @@ export function* watchProFlowregexConfig() {
 // flowregex config
 function* onProGetFlowregexStat({ payload: data }) {
   try {
-    const response = yield call( pro_get_flowregex_stat,{ deviceId: data });
+    const response = yield call(pro_get_flowregex_stat, { deviceId: data });
     yield put(getFlowregexStatSuccess(response));
   } catch (error) {
     yield put(getFlowregexStatFail(error));
@@ -256,37 +262,56 @@ export function* watchProFlowregexStat() {
 function* onProGetAclConfig({ payload: data }) {
   try {
     yield put(getAclConfigInit());
-    const response = yield call( PRO_GET_ACL_DATA,{ deviceId: data });
+    const response = yield call(PRO_GET_ACL_DATA, { deviceId: data });
     yield put(getAclConfigSuccess(response));
     if (response.message != undefined) {
-      toast.success("Status: " + response.message,{autoClose: 1000});
+      toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
     yield put(getAclConfigFail(error));
     if (error != undefined) {
-      toast.error("Status: " + error,{autoClose: 1000});
+      toast.error("Status: " + error, { autoClose: 1000 });
     }
   }
 }
 export function* watchProAclConfig() {
   yield takeEvery(PRO_GET_ACL_CONFIG_DATA, onProGetAclConfig);
 }
-
+// ADD ACL RULE
+function* onProAddACLRule({ payload: data }) {
+  try {
+    yield put(addAclRuleInit());
+    const response = yield call(PRO_ADD_ACL, data);
+    yield put(addAclRuleSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message, { autoClose: 1000 });
+    }
+  } catch (error) {
+    yield put(addAclRuleFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error, { autoClose: 1000 });
+    }
+  }
+}
+export function* watchProAclRuleData() {
+  yield takeEvery(PRO_ADD_ACL_RULE_DATA, onProAddACLRule);
+}
 function* AdvancedPacketBrokerSaga() {
-  yield all([fork(fetchDeviceList)]);  
-  yield all([fork(watchProSystemInfo)]);  
-  yield all([fork(watchProSflowConfig)]);  
-  yield all([fork(watchProSflowStat)]); 
-  yield all([fork(watchProNetflowConfig)]);  
-  yield all([fork(watchProNetflowStat)]);  
-  yield all([fork(watchProInterfaceConfig)]);  
-  yield all([fork(watchProSetInterfaceConfig)]);  
-  yield all([fork(watchProInterfaceStat)]);  
-  yield all([fork(watchProInterfaceStatus)]);  
-  yield all([fork(watchProFlowregexConfig)]);  
-  yield all([fork(watchProFlowregexStat)]);  
-  yield all([fork(watchProInterfacePhy)]);  
-  yield all([fork(watchProAclConfig)]);  
+  yield all([fork(fetchDeviceList)]);
+  yield all([fork(watchProSystemInfo)]);
+  yield all([fork(watchProSflowConfig)]);
+  yield all([fork(watchProSflowStat)]);
+  yield all([fork(watchProNetflowConfig)]);
+  yield all([fork(watchProNetflowStat)]);
+  yield all([fork(watchProInterfaceConfig)]);
+  yield all([fork(watchProSetInterfaceConfig)]);
+  yield all([fork(watchProInterfaceStat)]);
+  yield all([fork(watchProInterfaceStatus)]);
+  yield all([fork(watchProFlowregexConfig)]);
+  yield all([fork(watchProFlowregexStat)]);
+  yield all([fork(watchProInterfacePhy)]);
+  yield all([fork(watchProAclConfig)]);
+  yield all([fork(watchProAclRuleData)]);
 }
 
 export default AdvancedPacketBrokerSaga;

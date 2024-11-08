@@ -330,7 +330,7 @@ const chunk = (array, size) => {
                         }
                       }}
                     >
-                      <div style={{ cursor: 'pointer' }}>
+                      <div style={{cursor:'pointer'}}>
                         <img
                           src={
                             interfaces?.adminStatus === false
@@ -341,8 +341,8 @@ const chunk = (array, size) => {
                                   ? PortUP
                                   : PortDOWN  // default fallback
                           }
-                          width={55}
-                          height={55}
+                          width={40}
+                          height={40}
                           alt={`Port ${interfaces?.operationStatus}`}
                         />
                         <div className="text-center" style={{ color: 'initial', fontSize: '10px' }}>
@@ -389,9 +389,8 @@ const chunk = (array, size) => {
                             ? PortUP
                             : PortDOWN
                         }
-                      
-                        width={55}
-                        height={55}
+                        width={40}
+                        height={40}
                       />
                       <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
                           <p className="mb-0">{(portchannel?.name)}

@@ -4,13 +4,14 @@ import { Card, CardBody, Input, Table, Spinner, Button, FormFeedback,Popover,Pop
 import { useParams } from 'react-router-dom';
 import { GET_TCP_REASSEMBLY_CONFIG, DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
+import NoDataFound from '../../NoData';
 
-const TCPReassConf = ({ searchTerm }) => {
+const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)  {
   const [tcpReassInfo, setTcpReassInfo] = useState({});
   const [editingFields, setEditingFields] = useState({});
   const [validationErrors, setValidationErrors] = useState({});
   const { id: deviceIpAddress } = useParams();
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true); 
   const [isSaving, setIsSaving] = useState(false);
 
   const [filters, setFilters] = useState({
@@ -191,6 +192,12 @@ const TCPReassConf = ({ searchTerm }) => {
     setEditingFields({});
     setValidationErrors({});
   };
+
+  React.useImperativeHandle(ref, () => ({
+    handleSubmitAll,
+    hasEditingFields: Object.keys(editingFields).length > 0,
+    fetchTcpReassConfig: fetchTCPReassInfo
+}));
 
   if (isLoading) {
     return (
@@ -457,6 +464,12 @@ const TCPReassConf = ({ searchTerm }) => {
     );
   };
 
+  if(tcpReassInfo && Object.keys(tcpReassInfo).length === 0) {
+    return (
+       <NoDataFound/>
+    );
+}
+
   return (
     <div className="p-3">
      
@@ -484,73 +497,10 @@ const TCPReassConf = ({ searchTerm }) => {
           </div>
         </div>
 
-        <div className="d-flex justify-content-end gap-2 mt-4">
-        {hasEditingFields && (
-  <>
-    <Button 
-      id="saveChangesBtn"
-      onClick={handleSubmitAll} 
-      disabled={isSaving}
-      style={{
-        height: '28px',
-        padding: '0 10px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '6px',
-        borderRadius: '4px',
-        background: '#e6fff0',
-        border: '1px solid #10b981',
-        color: '#10b981',
-        marginRight: '0px',
-        fontSize: '13px',
-        fontWeight: '500'
-      }}
-    >
-      {isSaving ? (
-        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-      ) : (
-        <>
-          <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
-          <span>Save</span>
-        </>
-      )}
-    </Button>
-    <UncontrolledTooltip placement="bottom" target="saveChangesBtn">
-      Save Changes
-    </UncontrolledTooltip>
-
-    <Button 
-      id="cancelChangesBtn"
-      onClick={handleCancelAll} 
-      disabled={isSaving}
-      style={{
-        height: '28px',
-        padding: '0 10px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '6px',
-        borderRadius: '4px',
-        background: '#ffe6e6',
-        border: '1px solid #ef4444',
-        color: '#ef4444',
-        fontSize: '13px',
-        fontWeight: '500'
-      }}
-    >
-      <i className="ri-close-line" style={{ fontSize: '14px' }}></i>
-      <span>Cancel</span>
-    </Button>
-    <UncontrolledTooltip placement="bottom" target="cancelChangesBtn">
-      Cancel Changes
-    </UncontrolledTooltip>
-  </>
-)}
-        </div>
+    
 
     </div>
   );
-};
+});
 
 export default TCPReassConf;
