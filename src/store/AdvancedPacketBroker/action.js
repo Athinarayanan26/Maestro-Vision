@@ -92,7 +92,12 @@ import {
   PRO_GET_ACL_CONFIG_INIT,
   PRO_GET_ACL_CONFIG_DATA,
   PRO_GET_ACL_CONFIG_SUCCESS,
-  PRO_GET_ACL_CONFIG_FAIL,
+  PRO_GET_ACL_CONFIG_FAIL,  
+  // Add ACL Rule
+  PRO_ADD_ACL_RULE_INIT,
+  PRO_ADD_ACL_RULE_DATA,
+  PRO_ADD_ACL_RULE_SUCCESS,
+  PRO_ADD_ACL_RULE_FAIL,
 
   // Get ACL stats
   PRO_GET_ACL_STATS_DATA,
@@ -356,4 +361,25 @@ import {
   export const getAclConfigData = (deviceId) => ({
     type: PRO_GET_ACL_CONFIG_DATA,
     payload: deviceId,
+  });
+
+  // ADD ACL RULE 
+
+  export const addAclRuleInit = () => ({
+    type: PRO_ADD_ACL_RULE_INIT
+  });
+  
+  export const addAclRuleSuccess = (data) => ({
+    type: PRO_ADD_ACL_RULE_SUCCESS,
+    payload: data,
+  });
+  
+  export const addAclRuleFail = (error) => ({
+    type: PRO_ADD_ACL_RULE_FAIL,
+    payload: error,
+  });
+
+  export const addAclRuleData = (ruleparams) => ({
+    type: PRO_ADD_ACL_RULE_DATA,
+    payload: ruleparams,
   });

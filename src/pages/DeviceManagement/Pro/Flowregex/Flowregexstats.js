@@ -1,151 +1,172 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
-import {
-    Table,
-    Col,
-    Row,
-    Input,
-    Button,
-    Spinner
-} from "reactstrap";
+import { Table, Input, Button, Spinner, UncontrolledTooltip } from "reactstrap";
 import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/action";
-import { UPDATE_FLOWREGEX_CONFIG_DATA } from "../../../../helpers/url_helper";
+import { CLEAR_FLOWREGEX_STATS, UPDATE_FLOWREGEX_STATS } from "../../../../helpers/url_helper";
+import { toast } from "react-toastify";
+import axios from "axios";
 
-function Flowregexstats() {
+function Flowregexstats({ handleClearStats }) {
     document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | FLOWREGEX Statistics";
 
     const [selectedRows, setSelectedRows] = useState({});
-    const [isSaving, setIsSaving] = useState(false);
+    const [hoveredRow, setHoveredRow] = useState(null);
+    const [isClearing, setIsClearing] = useState(false);
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
+    
     const flowregexstatdata = useSelector(
         (state) => state.AdvancedPP_reducer.pro_getflowregexstat
     );
 
+    const hasSelectedRows = Object.values(selectedRows).some(Boolean);
+
     useEffect(() => {
         dispatch(getFlowregexStatData(deviceIpAddress));
-    }, [dispatch]);
+    }, [dispatch, deviceIpAddress]);
 
     const handleCheckboxChange = (id) => {
-        setSelectedRows(prev => ({
-            ...prev,
-            [id]: !prev[id]
-        }));
-    };
-
-    const handleSave = async () => {
-        setIsSaving(true);
-        const selectedFields = {};
-        Object.keys(selectedRows).forEach(key => {
-            if (selectedRows[key]) {
-                selectedFields[key] = flowregexstatdata[key];
-            }
-        });
-
-        try {
-            const payload = {
-                deviceId: deviceIpAddress,
-                isUpdate: true,
-                ...selectedFields
+        setSelectedRows(prev => {
+            const newSelection = {
+                ...prev,
+                [id]: !prev[id]
             };
-
-            const response = await fetch(UPDATE_FLOWREGEX_CONFIG_DATA, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload)
+            
+            const selectedFields = {};
+            Object.keys(newSelection).forEach(key => {
+                if (newSelection[key]) {
+                    selectedFields[key] = flowregexstatdata[key];
+                }
             });
 
-            const data = await response.json();
+            return newSelection;
+        });
+    };
 
-            if (data.statusCode === 200) {
-                toast.success("Successfully updated selected fields", {
-                    toastId: "update-flowregex-success",
+    const clearStats = async () => {
+        setIsClearing(true);
+        try {
+            let payload;
+            let url;
+            const allFieldsSelected = Object.keys(flowregexstatdata || {}).length > 0 && 
+                Object.keys(flowregexstatdata).every(key => selectedRows[key]);
+
+            if (allFieldsSelected) {
+                payload = { deviceId: deviceIpAddress };
+                url = CLEAR_FLOWREGEX_STATS;
+            } else {
+                payload = {
+                    deviceId: deviceIpAddress,
+                    isUpdate: true
+                };
+                Object.keys(selectedRows).forEach(field => {
+                    if (selectedRows[field]) {
+                        payload[field] = 0;
+                    }
+                });
+                url = UPDATE_FLOWREGEX_STATS;
+            }
+
+            const response = await axios.post(url, payload);
+
+            if (response?.statusCode === 200) {
+                toast.success("Successfully cleared stats", {
+                    toastId: "clear-flowregex-success",
                     pauseOnFocusLoss: false
                 });
                 dispatch(getFlowregexStatData(deviceIpAddress));
                 setSelectedRows({});
+                return true;
             } else {
-                toast.error(data.message, {
-                    toastId: "update-flowregex-error",
+                toast.error(response?.message || "Failed to clear stats", {
+                    toastId: "clear-flowregex-error",
                     pauseOnFocusLoss: false
                 });
+                return false;
             }
         } catch (error) {
             toast.error("Something went wrong", {
-                toastId: "update-flowregex-error",
+                toastId: "clear-flowregex-error",
                 pauseOnFocusLoss: false
             });
+            return false;
         } finally {
-            setIsSaving(false);
+            setIsClearing(false);
         }
     };
 
-    // Split data into two equal parts
-    const allFields = Object.keys(flowregexstatdata || {});
-    const midPoint = Math.ceil(allFields.length / 2);
-    const firstHalf = allFields.slice(0, midPoint);
-    const secondHalf = allFields.slice(midPoint);
+    // Expose necessary data and functions to parent
+    React.useEffect(() => {
+        if (handleClearStats) {
+            handleClearStats({
+                clearStats,
+                hasSelectedRows,
+                isClearing
+            });
+        }
+    }, [hasSelectedRows, isClearing]);
 
     return (
-        <>
-            <div className="card border-2 p-2">
-                <Row>
-                    <Col md={6}>
-                        <Table className="align-middle mb-4" hover bordered striped>
-                            <tbody>
-                                {firstHalf.map((field, index) => (
-                                    <tr key={index}>
-                                        <td style={{width: '50px'}}>
-                                            <Input
-                                                type="checkbox"
-                                                checked={selectedRows[field] || false}
-                                                onChange={() => handleCheckboxChange(field)}
-                                            />
-                                        </td>
-                                        <td>{field}</td>
-                                        <td>{flowregexstatdata?.[field] || 0}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </Table>
-                    </Col>
-                    <Col md={6}>
-                        <Table className="align-middle mb-4" hover bordered striped>
-                            <tbody>
-                                {secondHalf.map((field, index) => (
-                                    <tr key={index}>
-                                        <td style={{width: '50px'}}>
-                                            <Input
-                                                type="checkbox"
-                                                checked={selectedRows[field] || false}
-                                                onChange={() => handleCheckboxChange(field)}
-                                            />
-                                        </td>
-                                        <td>{field}</td>
-                                        <td>{flowregexstatdata?.[field] || 0}</td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </Table>
-                    </Col>
-                </Row>
-                <Row>
-                    <Col className="text-end">
-                        <Button
-                            color="success"
-                            onClick={handleSave}
-                            disabled={isSaving || Object.keys(selectedRows).length === 0 || !Object.values(selectedRows).some(Boolean)}
+        <div className="card border-2 p-2">
+            <Table hover bordered striped>
+                <thead>
+                    <tr onMouseEnter={() => setHoveredRow('header')} onMouseLeave={() => setHoveredRow(null)}>
+                        <th style={{ width: '50px', padding: '8px' }}>
+                            <Input
+                                type="checkbox"
+                                style={{ 
+                                    visibility: (hoveredRow === 'header' || hasSelectedRows) ? 'visible' : 'hidden',
+                                    margin: 0
+                                }}
+                                checked={Object.keys(flowregexstatdata || {}).length > 0 && 
+                                    Object.keys(flowregexstatdata).every(key => selectedRows[key])}
+                                onChange={() => {
+                                    const allSelected = Object.keys(flowregexstatdata || {}).every(key => selectedRows[key]);
+                                    const newSelection = {};
+                                    Object.keys(flowregexstatdata || {}).forEach(key => {
+                                        newSelection[key] = !allSelected;
+                                    });
+                                    setSelectedRows(newSelection);
+
+                                    const selectedFields = {};
+                                    if (!allSelected) {
+                                        Object.keys(flowregexstatdata || {}).forEach(key => {
+                                            selectedFields[key] = flowregexstatdata[key];
+                                        });
+                                    }
+                                }}
+                            />
+                        </th>
+                        <th style={{ padding: '8px' }}>Field</th>
+                        <th style={{ padding: '8px' }}>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {Object.entries(flowregexstatdata || {}).map(([field, value], index) => (
+                        <tr 
+                            key={index}
+                            onMouseEnter={() => setHoveredRow(index)}
+                            onMouseLeave={() => setHoveredRow(null)}
                         >
-                            {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
-                        </Button>
-                    </Col>
-                </Row>
-            </div>
-        </>
+                            <td style={{ width: '50px', padding: '8px' }}>
+                                <Input
+                                    type="checkbox"
+                                    style={{ 
+                                        visibility: (hoveredRow === index || hasSelectedRows) ? 'visible' : 'hidden',
+                                        margin: 0
+                                    }}
+                                    checked={selectedRows[field] || false}
+                                    onChange={() => handleCheckboxChange(field)}
+                                />
+                            </td>
+                            <td style={{ padding: '8px' }}>{field}</td>
+                            <td style={{ padding: '8px' }}>{value || 0}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </Table>
+        </div>
     );
 }
 

@@ -4,6 +4,7 @@ import { Table, Input, Button, UncontrolledPopover, PopoverBody, Spinner } from 
 import { useParams } from 'react-router-dom';
 import { GET_ELAG_STATS, CLEAR_ELAG_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
+import NoDataFound from '../../NoData';
 
 // Add CSS
 const styles = {
@@ -57,7 +58,7 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
     const [loading, setLoading] = useState(true);
     const [sortColumn, setSortColumn] = useState('');
     const [sortDirection, setSortDirection] = useState('asc');
-    const [selectedElags, setSelectedElags] = useState([]);
+    const [selectedElags, setSelectedElags] = useState([]); 
     const [columnFilters, setColumnFilters] = useState({});
     const [activeFilter, setActiveFilter] = useState(null);
     const deviceIpAddress = useParams().id;
@@ -99,6 +100,7 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                 deviceId: deviceIpAddress
             });
             setElagStats(response.Id);
+       
             if (!isIntervalFetch) {
                 setLoading(false);
             }
@@ -269,13 +271,33 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
     );
 
     const renderTableHeader = () => (
-        <tr>
-            <th style={{
+        <tr
+        onMouseEnter={(e) => {
+            if (selectedElags.length === 0) {
+                const checkbox = e.currentTarget.querySelector('.header-checkbox');
+                if (checkbox) {
+                    checkbox.style.opacity = '1';
+                }
+            }
+        }}
+        onMouseLeave={(e) => {
+            if (selectedElags.length === 0) {
+                const checkbox = e.currentTarget.querySelector('.header-checkbox');
+                if (checkbox) {
+                    checkbox.style.opacity = '0';
+                }
+            }
+        }}
+    >
+        <th 
+            className="header-checkbox"
+            style={{
                 textAlign: 'center', 
                 width: '40px',
                 opacity: selectedElags.length > 0 ? 1 : 0,
                 transition: 'opacity 0.2s ease'
-            }}>
+            }}
+        >
                 <Input 
                     type="checkbox" 
                     onChange={handleSelectAll}
@@ -365,6 +387,8 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
         );
     }
 
+
+
     const sortedStats = getFilteredStats().sort((a, b) => {
         if (sortColumn === 'elagId') {
             const aId = parseInt(a[0].replace('ELAG', ''));
@@ -378,6 +402,11 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
         if (isNaN(bValue)) return sortDirection === 'asc' ? -1 : 1;
         return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
     });
+
+    if (!loading && sortedStats.length === 0) {
+        return <NoDataFound />;
+      }
+    
 
     return (
         <div>

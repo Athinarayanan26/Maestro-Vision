@@ -1033,3 +1033,6 @@ export const getOverviewData = (deviceId) => {
 export const PRO_GET_ACL_DATA = (data) => {
   return api.create(url.PRO_GET_ACL_URL, data);
 };
+export const PRO_ADD_ACL = (data) => {
+  return api.create(url.PRO_ADD_ACL_RULE_URL, data);
+};

@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect,forwardRef,useImperativeHandle } from 'react';
 import axios from 'axios';
 import { Card, CardBody, Table, Input, FormFeedback, Spinner,Popover,PopoverBody } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import { AiOutlineClear } from "react-icons/ai";
+import NoDataFound from '../../NoData';
 
-const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
+const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewElagForm }, ref) {
   const [elagInfo, setElagInfo] = useState({});
   const [originalElagInfo, setOriginalElagInfo] = useState({}); // Store original data
   const [editingIds, setEditingIds] = useState([]);
@@ -23,7 +24,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const [updatingIds, setUpdatingIds] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const [hoveredRow, setHoveredRow] = useState(null);
-
+ const [isSaving , setIsSaving] = useState(false);
   const [filters, setFilters] = useState({
     elagId: '',
     adminStatus: '',
@@ -86,6 +87,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
         deviceId: deviceIpAddress
       });
       setElagInfo(response?.interfaceId || {});
+      
       setOriginalElagInfo(response?.interfaceId || {}); // Store original data
     } catch (error) {
       console.error('Error fetching ELAG info:', error);
@@ -301,12 +303,42 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   };
 
   const handleBulkEdit = async () => {
+    setIsSaving(true);
     try {
       const requestBody = {
         deviceId: deviceIpAddress,
         isUpdate: true,
       };
 
+      if (showNewElagForm && formData.elagId) {
+        const errors = {};
+        Object.keys(formData).forEach(key => {
+          if (formData[key] === '' && (key === 'elagId' || key === 'admin_status' || key === 'interfaces')) {
+            errors[key] = `${key} is required`;
+          }
+        });
+  
+        const elagIdValue = parseInt(formData.elagId);
+        if (isNaN(elagIdValue) || elagIdValue < 0 || elagIdValue > 64) {
+          errors.elagId = 'ELAG ID must be between 0 and 64';
+        }
+  
+        if (Object.keys(errors).length > 0) {
+          setFormErrors(errors);
+          setIsSaving(false);
+          return;
+        }
+  
+        requestBody.isUpdate = false;
+        requestBody[formData.elagId] = {
+          "Interfaces": formData.interfaces,
+          "Admin Status": formData.admin_status,
+          "Load Balance Mode": formData.load_balance_mode,
+          "Load Balance Weight": formData.load_balance_weight
+        };
+      }
+
+      
       selectedRows.forEach(elagId => {
         const elagData = {
           "Interfaces": elagInfo[elagId]['Interfaces'],
@@ -328,12 +360,16 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
       setSelectedRows([]);
       setEditingIds([]);
+      setShowNewElagForm(false);
+      resetForm();
       fetchElagInfo();
       toast.success(`ELAG configurations updated successfully`, { autoClose: 2000, toastId: 'elagBulkUpdateSuccess', pauseOnFocusLoss: false });
     } catch (error) {
       console.error('Error updating ELAG configurations:', error);
       const errorMessage = JSON.parse(error.response?.data?.message || '{}')?.errval || 'Unknown error';
       toast.error(`ELAG configurations update failed: ${errorMessage}`, { autoClose: 2000, toastId: 'elagBulkUpdateError', pauseOnFocusLoss: false });
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -357,6 +393,14 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     return 0;
   });
 
+  const handleRefresh = async () => {
+       await fetchElagInfo();
+  };
+
+  useImperativeHandle(ref, () => ({
+    handleRefresh
+  }));
+
   if (isLoading) {
     return (
       <Card>
@@ -369,20 +413,40 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     );
   }
 
+  if (!isLoading && Object.keys(elagInfo).length === 0) {
+    return (
+      
+          <NoDataFound />
+   
+    );
+  }
+
   return (
     <React.Fragment>
       <div className="table-responsive">
         <Table bordered striped className="mb-0">
           <thead>
-            <tr>
-            <th style={{ width: '40px', minWidth: '40px' }}>
-      {selectedRows.length > 0 && (
-        <Input 
-          type="checkbox" 
-          checked={selectAll}
-          onChange={handleSelectAll}
-        />
-      )}
+          <tr
+    onMouseEnter={() => setHoveredRow('header')}
+    onMouseLeave={() => setHoveredRow(null)}
+    style={{
+      backgroundColor: hoveredRow === 'header' ? 'rgba(0, 0, 0, 0.02)' : 'transparent',
+      transition: 'background-color 0.2s ease'
+    }}
+  >
+    <th style={{ 
+      width: '40px', 
+      minWidth: '40px',
+    }}>
+      <Input 
+        type="checkbox" 
+        checked={selectAll}
+        onChange={handleSelectAll}
+        style={{
+          opacity: hoveredRow === 'header' || selectedRows.length > 0 ? 1 : 0,
+          transition: 'opacity 0.2s ease'
+        }}
+      />
     </th>
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
@@ -520,9 +584,14 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                 </Popover>
               </th>
               <th>
-                {selectedRows.length > 0 && (
-                  <button color="primary" onClick={handleBulkEdit} className="mt-3" style={{ border: 'none'  }}>
-                    <i className="ri-save-line" style={{ color: 'green' }}></i>
+              {(selectedRows.length > 0 || showNewElagForm) && (
+                  <button color="primary" onClick={handleBulkEdit} className="mt-3" style={{ border: 'none'  }}     disabled={isSaving}
+                  >
+                    {isSaving ? (
+                      <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                      <i className="ri-save-line" style={{ color: 'green' }}></i>
+                    )}
                   </button>
                 )}
                 </th>
@@ -532,7 +601,11 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
             {showNewElagForm && (
               <tr>
                 <td className="align-middle">
-                  <Input type="checkbox"  style={{display:'none'}}/>
+                  <Input type="checkbox"
+                      checked={true}  // Always checked since it's new
+                      
+                      style={{display: 'none'}}
+               />
                 </td>
                 <td className="align-middle">
                   <Input
@@ -604,16 +677,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                     <option value="inner_dst_ip">Inner Dst IP</option>
                   </Input>
                 </td>
-                <td className="align-middle">
-                  <div className="d-flex">
-                    <button color="success" onClick={handleNewElagSubmit} size="sm" className="me-2" disabled={isSubmitting} style={{ border: 'none' }}>
-                      {isSubmitting ? <Spinner size="sm" /> : <i className="ri-save-line" style={{ color: 'green' }}  ></i>}
-                    </button>
-                    <button color="warning" onClick={resetForm} size="sm" disabled={isSubmitting} style={{ border: 'none' }}>
-                      <AiOutlineClear style={{ color: 'orange' }} />
-                    </button>
-                  </div>
-                </td>
+             
               </tr>
             )}
             {sortedElagInfo.map(([elagId, info]) => (
@@ -724,6 +788,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       </div>
     </React.Fragment>
   );
-};
+});
+
 
 export default Elag;

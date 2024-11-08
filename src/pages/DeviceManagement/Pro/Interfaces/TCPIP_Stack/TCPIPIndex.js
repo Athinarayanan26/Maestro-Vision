@@ -8,9 +8,10 @@ import TCPIP_Common from './TCPIP_Common';
 const TCPIPIndex = () => {
     const [activeTab, setActiveTab] = useState('config');
     const [refreshing, setRefreshing] = useState(false);
-    const tcpipConfigRef = useRef();
-    const tcpipGlobalRef = useRef();
-    const tcpipCommonRef = useRef();
+    const [isSaving, setIsSaving] = useState(false); 
+    const tcpipConfigRef = useRef(null);
+    const tcpipGlobalRef = useRef(null);
+    const tcpipCommonRef = useRef(null);
 
     const handleRefresh = async () => {
         setRefreshing(true);
@@ -31,6 +32,22 @@ const TCPIPIndex = () => {
             setRefreshing(false);
         }
     };
+
+    const handleSave = async () => {
+        setIsSaving(true);
+        try {
+            if (activeTab === 'config' && tcpipConfigRef.current) {
+                await tcpipConfigRef.current.handleSaveAll();
+            } else if (activeTab === 'globalCommon' && tcpipGlobalRef.current) {
+                await tcpipGlobalRef.current.handleSave();
+            }
+        } catch (error) {
+            console.error('Error saving:', error);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
 
     return (
         <React.Fragment>
@@ -133,6 +150,35 @@ const TCPIPIndex = () => {
                     <UncontrolledTooltip placement="bottom" target="refreshButton">
                         Refresh {activeTab === 'config' ? 'Config' : 'Global & Common'}
                     </UncontrolledTooltip>
+
+                     {/* Save Button */}
+                     <Button 
+                        id="saveButton"
+                        onClick={handleSave}
+                        disabled={isSaving}
+                        style={{
+                            width: '28px',
+                            height: '28px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '4px',
+                            background: '#e6fff0',
+                            border: '1px solid #10b981',
+                            color: '#10b981'
+                        }}
+                    >
+                        {isSaving ? (
+                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        ) : (
+                            <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                        )}
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="saveButton">
+                        Save Changes
+                    </UncontrolledTooltip>
+
                 </div>
 
                 {/* Content Components */}

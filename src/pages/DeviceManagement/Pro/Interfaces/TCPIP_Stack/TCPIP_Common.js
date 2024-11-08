@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_COMMON_CONFIG } from '../../../../../helpers/url_helper';
 import { Placeholder, Spinner } from 'reactstrap';
+import NoDataFound from '../../NoData';
 
 const TCPIP_Common = ({ searchTerm }) => {
     const [serviceData, setServiceData] = useState(null);
@@ -45,8 +46,7 @@ const TCPIP_Common = ({ searchTerm }) => {
 
     if (!serviceData) return (
         <div className="text-center p-4">
-            <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-            <p className="text-muted">No data available</p>
+        <NoDataFound/>
         </div>
     );
 

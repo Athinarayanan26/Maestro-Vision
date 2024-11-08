@@ -38,7 +38,7 @@ const SysDebug = () => {
                     {debugData && Object.entries(debugData).sort((a, b) => a[0].localeCompare(b[0])).map(([key, value], index) => (
                         <tr key={index}>
                             <td style={{ textAlign: "center" }}>{key}</td>
-                            <td style={{ textAlign: "center" }}>{value === null ? "N/A" : value}</td>
+                            <td style={{ textAlign: "center" }}>{value === null ? "" : value}</td>
                         </tr>
                     ))}
                 </tbody>

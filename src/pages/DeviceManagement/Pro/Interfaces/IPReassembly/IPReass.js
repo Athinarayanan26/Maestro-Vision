@@ -14,6 +14,7 @@ import {
 import { useParams } from 'react-router-dom';
 import { GET_IP_REASSEMBLY_STATS, CLEAR_IP_REASSEMBLY_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
+import NoDataFound from '../../NoData';
 
 const IPReass = () => {
     const [data, setData] = useState(null);
@@ -24,6 +25,7 @@ const IPReass = () => {
     const [hoveredRow, setHoveredRow] = useState(null);
     const [activeFilter, setActiveFilter] = useState(null);
     const [refreshing, setRefreshing] = useState(false);
+    const [isHeaderHovered, setIsHeaderHovered] = useState(false);
 
     const [columnFilters, setColumnFilters] = useState({
         field: '',
@@ -142,7 +144,7 @@ const IPReass = () => {
     }
 
     if (!data || Object.keys(data).length === 0) {
-        return <div>No data available</div>;
+        return <div> <NoDataFound/></div>;
     }
 
     const filteredData = Object.entries(data)
@@ -235,17 +237,22 @@ const IPReass = () => {
             <div style={{ height: '390px', overflowY: 'auto' }}>
                 <Table bordered hover>
                     <thead>
-                        <tr>
-                            <th style={{width: '50px'}} className="text-center">
-                                {selectedRows.length > 0 && (
-                                    <Input
-                                        type="checkbox"
-                                        onChange={handleSelectAll}
-                                        checked={selectedRows.length === filteredData.length && filteredData.length > 0}
-                                        indeterminate={selectedRows.length > 0 && selectedRows.length < filteredData.length}
-                                    />
-                                )}
-                            </th>
+                    <tr
+        onMouseEnter={() => setIsHeaderHovered(true)}
+        onMouseLeave={() => setIsHeaderHovered(false)}
+    >
+        <th style={{width: '50px'}} className="text-center">
+            <Input
+                type="checkbox"
+                onChange={handleSelectAll}
+                checked={selectedRows.length === filteredData.length && filteredData.length > 0}
+                indeterminate={selectedRows.length > 0 && selectedRows.length < filteredData.length}
+                style={{
+                    opacity: isHeaderHovered || selectedRows.length > 0 ? 1 : 0,
+                    transition: 'opacity 0.2s ease'
+                }}
+            />
+        </th>
                             <th>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                                     <span>Field</span>

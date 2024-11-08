@@ -50,6 +50,11 @@ import {
   PRO_GET_ACL_CONFIG_INIT,
   PRO_GET_ACL_CONFIG_SUCCESS,
   PRO_GET_ACL_CONFIG_FAIL,
+  // Add ACL Rule
+  PRO_ADD_ACL_RULE_INIT,
+  PRO_ADD_ACL_RULE_SUCCESS,
+  PRO_ADD_ACL_RULE_FAIL,
+  PRO_GET_NETFLOW_CONFIG_DATA,
 
 } from "./actionTypes";
 
@@ -67,9 +72,11 @@ const INIT_STATE = {
   pro_getflowregexconfig: [],
   pro_getflowregexstat: [],
   pro_getinterfacephy: [],
+  pro_getnetflowconfigLoading: false,
   pro_getinterfacephyLoading: false,
   pro_getnetflowstatLoading: false,
   pro_getacldata: [],
+  pro_addaclruledata:[],
   error: {}
 };
 
@@ -127,15 +134,22 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
     // netflow config
+    case PRO_GET_NETFLOW_CONFIG_DATA:
+      return {
+        ...state,
+        pro_getnetflowconfigLoading: true,
+      };
     case PRO_GET_NETFLOW_CONFIG_SUCCESS:
       return {
         ...state,
+        pro_getnetflowconfigLoading: false,
         pro_getnetflowconfig: action.payload,
       };
 
     case PRO_GET_NETFLOW_CONFIG_FAIL:
       return {
         ...state,
+        pro_getnetflowconfigLoading: false,
         error: action.payload,
       };
 
@@ -282,12 +296,38 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         pro_aclLoading: false,
         error: action.payload,
       };
+
+    // ACL add rule
+
+    case PRO_ADD_ACL_RULE_INIT:
+      return {
+        ...state,
+        pro_aclLoading: true,
+      };
+
+    case PRO_ADD_ACL_RULE_SUCCESS:
+      return {
+        ...state,
+        pro_aclLoading: false,
+        pro_addaclruledata: action.payload,
+      };
+    case PRO_ADD_ACL_RULE_FAIL:
+      return {
+        ...state,
+        pro_aclLoading: false,
+        error: action.payload,
+      };
+
+
+
     default:
       return {
         ...state,
         pro_interfaceLoading: undefined,
-        pro_aclLoading:undefined,
-      }
+        pro_aclLoading: undefined,
+        pro_getnetflowstatLoading: false,
+        pro_getnetflowconfigLoading: false
+      };
   }
 };
 

@@ -1,25 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
 import { Table, Form, Button } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import Loader from '../../../../../Components/Common/Loader';
-import { GET_HTTP_STATS_DATA } from '../../../../../helpers/url_helper';
+import { GET_HTTP_STATS_DATA, CLEAR_HTTP_STATS, UPDATE_HTTP_STATS } from '../../../../../helpers/url_helper';
 import { UncontrolledTooltip } from 'reactstrap';
+import { toast } from 'react-toastify';
 
-const HTTPStats = () => {
+function HTTPStats({ isActive }, ref) {
     const deviceId = useParams().id;
     const [httpStats, setHttpStats] = useState({});
     const [isLoading, setIsLoading] = useState(true);
     const [selectedFields, setSelectedFields] = useState([]);
     const [selectAll, setSelectAll] = useState(false);
+    const [isClearingStats, setIsClearingStats] = useState(false);
 
     useEffect(() => {
         fetchHttpStats(true);
-        const interval = setInterval(() => {
-            fetchHttpStats(false);
-        }, 10000);
-        return () => clearInterval(interval);
     }, []);
+
+    useEffect(() => {
+        let interval;
+        if (isActive) {
+            interval = setInterval(() => {
+                fetchHttpStats(false);
+            }, 10000);
+        }
+        return () => {
+            if (interval) {
+                clearInterval(interval);
+            }
+        };
+    }, [isActive]);
 
     const fetchHttpStats = async (showLoader = false) => {
         if (showLoader) setIsLoading(true);
@@ -30,8 +42,68 @@ const HTTPStats = () => {
             setHttpStats(response);
         } catch (error) {
             console.error('Error fetching HTTP stats:', error);
+            toast.error("Failed to fetch HTTP stats", {
+                toastId: "fetch-error",
+                pauseOnFocusLoss: false
+            });
         }
         if (showLoader) setIsLoading(false);
+    };
+
+    const clearSelectedStats = async () => {
+        if (selectedFields.length === 0) return;
+
+        setIsClearingStats(true);
+        try {
+            const payload = {
+                deviceId: deviceId,
+                isUpdate: true,
+                ...selectedFields.reduce((acc, field) => {
+                    acc[field] = 0;
+                    return acc;
+                }, {})
+            };
+
+            if (selectAll) {
+                const response = await axios.post(CLEAR_HTTP_STATS, payload);
+                if (response?.statusCode === 200) {
+                    toast.success("Successfully cleared all stats", {
+                        toastId: "clear-all-success",
+                        pauseOnFocusLoss: false
+                    });
+                    await fetchHttpStats();
+                    setSelectedFields([]);
+                    setSelectAll(false);
+                } else {
+                    toast.error(response?.message || "Failed to clear stats", {
+                        toastId: "clear-all-error",
+                        pauseOnFocusLoss: false
+                    });
+                }
+            } else {
+                const response = await axios.post(UPDATE_HTTP_STATS, payload);
+                if (response?.statusCode === 200) {
+                    toast.success("Successfully cleared selected stats", {
+                        toastId: "clear-selected-success",
+                        pauseOnFocusLoss: false
+                    });
+                    await fetchHttpStats();
+                    setSelectedFields([]);
+                } else {
+                    toast.error(response?.message || "Failed to clear selected stats", {
+                        toastId: "clear-selected-error",
+                        pauseOnFocusLoss: false
+                    });
+                }
+            }
+        } catch (error) {
+            console.error('Error clearing HTTP stats:', error);
+            toast.error("Error clearing stats", {
+                toastId: "clear-error",
+                pauseOnFocusLoss: false
+            });
+        }
+        setIsClearingStats(false);
     };
 
     const handleSelectAll = (e) => {
@@ -55,26 +127,21 @@ const HTTPStats = () => {
         }
     };
 
+    useImperativeHandle(ref, () => ({
+        fetchHttpStats,
+        handleClearSelection: () => {
+            setSelectedFields([]);
+            setSelectAll(false);
+        },
+        clearSelectedStats
+    }));
+
     if (isLoading) {
         return <Loader />;
     }
 
     return (
-        <div>
-            <div className="d-flex justify-content-end mb-3">
-                <Button 
-                    variant="primary" 
-                    onClick={() => fetchHttpStats(true)}
-                    id="refreshBtn"
-                    className="me-2"
-                >
-                    <i className="ri-refresh-line" />
-                </Button>
-                <UncontrolledTooltip target="refreshBtn">
-                    Refresh Stats
-                </UncontrolledTooltip>
-            </div>
-
+        <>
             <Table bordered hover>
                 <thead>
                     <tr>
@@ -105,8 +172,8 @@ const HTTPStats = () => {
                     ))}
                 </tbody>
             </Table>
-        </div>
+        </>
     );
-};
+}
 
-export default HTTPStats;
+export default forwardRef(HTTPStats);
