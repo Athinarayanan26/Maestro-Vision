@@ -95,7 +95,7 @@ const DeviceComponents_pro = (props) => {
     user: state.Profile.user,
   }));
 
-  useEffect(() => {
+  useEffect(() => { 
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
 
