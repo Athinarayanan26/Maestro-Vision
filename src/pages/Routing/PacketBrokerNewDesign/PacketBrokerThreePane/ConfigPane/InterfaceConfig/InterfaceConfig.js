@@ -16,7 +16,7 @@ function SonicInterfaceConfig(props) {
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
     deviceId: deviceId,
     name: props.goldstonemodalProps?.name,
-    isUpdate: true,
+    //isUpdate: true,
   });
 
   useEffect(() => {
@@ -30,7 +30,7 @@ function SonicInterfaceConfig(props) {
         lagValue: props.goldstonemodalProps?.lagValue,
         breakoutMode: props.goldstonemodalProps?.breakoutMode,
         sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,
-        isUpdate: true,
+        //isUpdate: true,
       });
     }
 
@@ -119,7 +119,7 @@ function SonicInterfaceConfig(props) {
     const requestBody = {
       deviceId: deviceId,
       name: props.goldstonemodalProps?.name,
-      isUpdate: true,
+      //isUpdate: true,
       ...updatedFields,
     };
 

@@ -32,6 +32,7 @@ import {
   getUserDataById,
   cliadduser,
   clideleteuser,
+  cligetuser,
 } from "../../store/user/action";
 import {cliupdateuser} from "../../store/user/action"
 
@@ -130,6 +131,7 @@ const UserMGNT = (props) => {
     onSubmit: async (values) => {
       dispatch(cliadduser(values));
       dispatch(getUserData());
+      dispatch(cligetuser());
       toast.success("User Created Successfully!", { toastId: "user-create-success" });
       setTimeout(() => {
         dispatch(getUserData());

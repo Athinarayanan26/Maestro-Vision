@@ -329,7 +329,6 @@ const chunk = (array, size) => {
                           });
                         }
                       }}
-                       className="emptydiv"
                     >
                       <div style={{ cursor: 'pointer' }}>
                         <img
@@ -347,7 +346,7 @@ const chunk = (array, size) => {
                           alt={`Port ${interfaces?.operationStatus}`}
                         />
                         <div className="text-center" style={{ color: 'initial', fontSize: '10px' }}>
-                          <p className="mb-0">{interfaces?.name}&nbsp;<span style={{ fontSize: '10px',display:'block', color: `${interfaces?.speed === "25G" ? "green" : "blue"}` }}>{interfaces?.speed}</span>
+                          <p className="mb-0">{interfaces?.name}&nbsp;<span style={{ fontSize: '10px',display:'block', color: `${interfaces?.speed === "25G" ? "green" : "darkcyan"}` }}>{interfaces?.speed}</span>
                           </p>
                         </div>
                       </div>
@@ -358,7 +357,6 @@ const chunk = (array, size) => {
                   );
                 })
               )}
-              <div>
             {InterfaceDataLoading ? (
               [...Array(4)].map((_, index) => (
                 <Placeholder key={index} animation="glow" className="m-2">
@@ -396,7 +394,7 @@ const chunk = (array, size) => {
                         height={55}
                       />
                       <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
-                          <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}
+                          <p className="mb-0">{(portchannel?.name)}
                           </p>
                         </div>
                     </div>
@@ -405,7 +403,6 @@ const chunk = (array, size) => {
               })
             )}
           </div>
-            </div>
           }
 
  <div className="mb-12">

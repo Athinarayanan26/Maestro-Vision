@@ -66,7 +66,7 @@ const Mapconfig = () => {
             ...(memoizedInterfaceData?.portChannelDTOList || [])
         ];
         return combinedList
-            .filter((interfaceItem) => interfaceItem?.isLicensed || interfaceItem?.portChannelDTOList)
+        .filter((interfaceItem) => interfaceItem?.isLicensed || interfaceItem?.memberPorts)
             .map((interfaceItem) => {
                 const { name, speed, operationStatus } = interfaceItem;
                 return name ? { name, speed, operationStatus } : null;
@@ -85,7 +85,7 @@ const Mapconfig = () => {
             ?.filter((item) => !createMapformData?.from?.includes(item.name))
             .map((item) => ({
                 value: item.name,
-                label: `${item.name} (${item.speed})`,
+                label: (item.name).includes("PortChannel")? <>{item.name}</> : <>{item.name} ({item.speed})</>,
                 color: item.operationStatus === 'up' ? 'green' : 'red'
             }))
         , [interfaceNamesArray, createMapformData?.from]);
@@ -95,7 +95,7 @@ const Mapconfig = () => {
             ?.filter((item) => !createMapformData?.to?.includes(item.name))
             .map((item) => ({
                 value: item.name,
-                label: `${item.name} (${item.speed})`,
+                label: (item.name).includes("PortChannel")? <>{item.name}</> : <>{item.name} ({item.speed})</>,
                 color: item.operationStatus === 'up' ? 'green' : 'red'
             }))
         , [interfaceNamesArray, createMapformData?.to]);

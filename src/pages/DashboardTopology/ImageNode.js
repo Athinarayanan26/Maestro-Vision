@@ -2,6 +2,7 @@ import React from 'react';
 import { Handle, Position } from '@xyflow/react';
 
 const ImageNode = ({ data }) => {
+
   return (
     <div
       style={{

@@ -30,7 +30,7 @@ import OpticalMonitoring from "./opticalMonitoring";
 import TrafficStats from "./TrafficStats";
 import { useParams } from "react-router-dom";
 import DeviceSetting from "./DeviceSetting";
-
+ 
 import { isEmpty } from "lodash";
 import { useSelector, useDispatch } from "react-redux";
 import { getUserData } from "../../store/user/action";
@@ -48,6 +48,7 @@ import Upgrade from "./Upgrade";
 import RouteEMS from "./RouteEMS";
 import MgmtIP from "./MgmtIP";
 import SoftwareLicense from "./SoftwareLicense";
+import axios from "axios";
 
 
 
@@ -65,6 +66,52 @@ const DeviceComponents = (props) => {
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
+  const [deviceStatus, setDeviceStatus] = useState("unreachable");
+
+  useEffect(() => {
+    const fetchDeviceStatus = async () => {
+      try {
+        const requestBody = {
+          pageNo: 1,
+          pageSize: 10,
+          sortBy: "deviceId",
+          sortOrder: "ASC",
+          deviceId: deviceId
+        };
+
+        const response = await axios.post(
+          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
+          requestBody
+        );
+
+        // Find the device in the response
+        const device = response?.deviceListResponseDTO?.find(
+          device => device.deviceId === deviceId
+        );
+        
+        setDeviceStatus(device?.status?.toLowerCase() || "unreachable");
+      } catch (error) {
+        console.error("Error fetching device status:", error);
+        setDeviceStatus("unreachable");
+      }
+    };
+
+    // Initial fetch
+    fetchDeviceStatus();
+
+    // Poll every 30 seconds
+    const intervalId = setInterval(fetchDeviceStatus, 30000);
+
+    return () => clearInterval(intervalId);
+  }, [deviceId]);
+
+  console.log("statsus", deviceStatus);
+  
+
+
+  const getStatusColor = () => {
+    return deviceStatus === "reachable" ? "#0ab39c" : "#f06548";
+  };
 
   useEffect(() => {
     // fetchDevices();
@@ -131,8 +178,63 @@ const DeviceComponents = (props) => {
     currentDevice && currentDevice.osVersion === "ocnos";
   return (
     <>
-      <Container fluid>
-      
+      <Container fluid style={{marginTop:'55px'}}>
+      <div
+          className="position-relative"
+          style={{
+            marginLeft:'12px',
+            marginBottom: "-16px",
+            zIndex: 1
+          }}
+        >
+          <div
+            className="position-relative"
+            style={{
+              marginBottom: "-1px",
+              zIndex: 1,
+              display: "inline-block",
+              padding: "0.5em 1em",
+              border: "1px solid #e9ebec",
+              borderBottom: "none",
+              borderRadius: "0.8em 1rem 0 0",
+              // Curved effect using mask
+              borderRight: "0.8em solid transparent",
+              WebkitMask: `
+            radial-gradient(0.8em at 0.8em 0, transparent 98%, black 101%)
+            calc(-0.8em) 100%/100% 0.8em repeat-x,
+            linear-gradient(black, black) padding-box
+        `,
+              mask: `
+            radial-gradient(0.8em at 0.8em 0, transparent 98%, black 101%)
+            calc(-0.8em) 100%/100% 0.8em repeat-x,
+            linear-gradient(black, black) padding-box
+        `,
+              // Remove left curve for left tab
+              borderLeft: "none",
+              marginLeft: '-11.4px',
+
+
+              backgroundColor: "#fff"
+            }}
+          >
+            <div
+              className="d-inline-flex align-items-center"
+            >
+              <span
+                id="statusDot"
+                style={{
+                  width: "8px",
+                  height: "8px",
+                  borderRadius: "50%",
+                  backgroundColor: deviceStatus === "reachable" ? "#0ab39c" : "#f06548",
+                  display: "inline-block",
+                  marginRight: "10px"
+                }}
+              />
+              <span className="fw-medium">{deviceId}</span>
+            </div>
+          </div>
+        </div>
         <Row>
           <Col xxl={12} className="mt-3">
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
