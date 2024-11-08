@@ -1,35 +1,37 @@
-import React, { useState, useEffect } from "react";
-import Loader from "../../../../Components/Common/Loader";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getSflowStatData } from "../../../../store/AdvancedPacketBroker/action";
 import axios from "axios";
-import { toast } from "react-toastify";
 import {
-  Button,
   Col,
   Input,
   Table,
-  UncontrolledTooltip,
-  Spinner,
-  Row
+  Row,
+  Card,
+  CardBody
 } from "reactstrap";
 import { PRO_UPDATE_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
+import Loader from "../../../../Components/Common/Loader";
+import NoDataFound from "../NoData";
+import { toast } from "react-toastify";
 
-const Sflow = () => {
+const Sflowstats = forwardRef((props, ref) => {
   document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
 
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
   const [selectedFields, setSelectedFields] = useState([]);
   const [isClearing, setIsClearing] = useState(false);
+  const [hoveredInterface, setHoveredInterface] = useState(null);
+  const [hoveredRow, setHoveredRow] = useState(null);
 
   const sflowStat = useSelector(state => state.AdvancedPP_reducer.pro_getsflowstat);
   const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getsflowstatLoading);
 
   useEffect(() => {
     dispatch(getSflowStatData(deviceId));
-  }, [dispatch]);
+  }, [dispatch, deviceId]);
 
   const handleCheckboxChange = (interfaceName, fieldName) => {
     const key = `${interfaceName}/${fieldName}`;
@@ -55,11 +57,13 @@ const Sflow = () => {
     }
   };
 
-  const handleClearStats = async () => {
-    if (selectedFields.length === 0) return;
+  // Expose methods to parent component
+  useImperativeHandle(ref, () => ({
+    handleClearStats: async () => {
+      if (selectedFields.length === 0) {
+        toast.error("No fields selected", { id: "sflow-clear-error", pauseOnFocusLoss: false });
+      }
 
-    setIsClearing(true);
-    try {
       const payload = {
         deviceId,
         isUpdate: "true",
@@ -70,124 +74,140 @@ const Sflow = () => {
       };
 
       const response = await axios.post(PRO_UPDATE_SFLOW_STAT_URL, payload);
-
+      
       if (response?.statusCode === 200) {
-        toast.success("Stats cleared successfully", {
-          toastId: "clear-success",
-          pauseOnFocusLoss: false
-        });
-        dispatch(getSflowStatData(deviceId));
+        await dispatch(getSflowStatData(deviceId));
         setSelectedFields([]);
-      } else {
-        toast.error(response?.message || "Failed to clear stats", {
-          toastId: "clear-error",
-          pauseOnFocusLoss: false
-        });
       }
-    } catch (error) {
-      toast.error("Failed to clear stats", {
-        toastId: "clear-error",
-        pauseOnFocusLoss: false
-      });
-    } finally {
-      setIsClearing(false);
+      return response;
+    },
+    handleRefresh: async () => {
+      await dispatch(getSflowStatData(deviceId));
     }
+  }));
+
+
+ 
+  const interfaces = sflowStat?.['Interface Id'] || {};
+  const interfaceEntries = Object.entries(interfaces);
+  
+  // Group interfaces into sets of three for the grid layout
+  const interfaceGroups = [];
+  for (let i = 0; i < interfaceEntries.length; i += 3) {
+    interfaceGroups.push(interfaceEntries.slice(i, i + 3));
+  }
+
+  // Helper function to check if any row in the interface is selected
+  const hasSelectedRows = (interfaceName) => {
+    return selectedFields.some(field => field.startsWith(`${interfaceName}/`));
   };
 
   if (isLoading || !sflowStat) return <Loader />;
 
-  const interfaces = sflowStat?.['Interface Id'] || {};
-  const interfaceEntries = Object.entries(interfaces);
-  const fields = Object.keys(Object.values(interfaces)[0] || {});
-
-  // Group interfaces into pairs
-  const interfacePairs = [];
-  for (let i = 0; i < interfaceEntries.length; i += 3) {
-    interfacePairs.push(interfaceEntries.slice(i, i + 3));
-  }
+  if (!sflowStat || !sflowStat['Interface Id'] || interfaceEntries.length === 0) {
+  return <NoDataFound />;
+}
 
   return (
     <div>
-      <div className="d-flex justify-content-end mb-3">
-        <Button
-          color="danger"
-          size="sm"
-          onClick={handleClearStats}
-          disabled={isClearing || selectedFields.length === 0}
-          id="clearStatsBtn"
+      <div 
+        className="mb-3 select-all-container"
+        style={{ 
+          padding: '8px',
+          borderRadius: '4px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          cursor: 'pointer'
+        }}
+      >
+        <Input
+          type="checkbox"
+          onChange={handleSelectAll}
+          checked={selectedFields.length === Object.keys(interfaces).length * Object.keys(Object.values(interfaces)[0] || {}).length}
+          id="selectAllCheckbox"
           className="me-2"
-        >
-          {isClearing ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
-        </Button>
-        <UncontrolledTooltip target="clearStatsBtn">
-          Clear Selected Stats
-        </UncontrolledTooltip>
-        <div className="d-flex align-items-center">
-          <Input
-            type="checkbox"
-            onChange={handleSelectAll}
-            checked={selectedFields.length === Object.keys(interfaces).length * fields.length}
-            id="selectAllCheckbox"
-            className="me-2"
-          />
-          <label htmlFor="selectAllCheckbox" className="mb-0">Select All</label>
-        </div>
+          
+        />
+        <label htmlFor="selectAllCheckbox" className="form-check-label">
+          Select All
+        </label>
       </div>
 
-      {interfacePairs.map((pair, pairIndex) => (
-        <Row key={pairIndex} className="mb-4">
-          {pair.map(([interfaceName, interfaceData]) => (
+      {interfaceGroups.map((group, groupIndex) => (
+        <Row key={groupIndex} className="mb-1">
+          {group.map(([interfaceName, interfaceData]) => (
             <Col md={4} key={interfaceName}>
-              <Table bordered hover>
-                <thead>
-                  <tr>
-                  <th style={{width: "50px"}}>
-                      <Input
-                        type="checkbox"
-                        checked={Object.keys(interfaceData).every(field =>
-                          selectedFields.includes(`${interfaceName}/${field}`)
-                        )}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedFields(prev => [
-                              ...prev,
-                              ...Object.keys(interfaceData).map(field => `${interfaceName}/${field}`)
-                            ]);
-                          } else {
-                            setSelectedFields(prev =>
-                              prev.filter(field => !field.startsWith(`${interfaceName}/`))
-                            );
-                          }
-                        }}
-                      />
-                    </th>
-                    <th colSpan="3" className="text-center">{interfaceName}</th>
-                   
-                  </tr>
-                 
-                </thead>
-                <tbody>
-                  {Object.entries(interfaceData).map(([fieldName, value]) => (
-                    <tr key={`${interfaceName}-${fieldName}`}>
-                      <td>
-                        <Input
-                          type="checkbox"
-                          checked={selectedFields.includes(`${interfaceName}/${fieldName}`)}
-                          onChange={() => handleCheckboxChange(interfaceName, fieldName)}
-                        />
-                      </td>
-                      <td>{fieldName}</td>
-                      <td>{value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
+                  <Table bordered hover className="sflow-table">
+                    <thead>
+                      <tr
+                        onMouseEnter={() => setHoveredInterface(interfaceName)}
+                        onMouseLeave={() => setHoveredInterface(null)}
+                        className="interface-header"
+                      >
+                        <th style={{width: "50px"}}>
+                          {(hoveredInterface === interfaceName || hasSelectedRows(interfaceName)) && (
+                            <Input
+                              type="checkbox"
+                              checked={Object.keys(interfaceData).every(field =>
+                                selectedFields.includes(`${interfaceName}/${field}`)
+                              )}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSelectedFields(prev => [
+                                    ...prev,
+                                    ...Object.keys(interfaceData).map(field => `${interfaceName}/${field}`)
+                                  ]);
+                                } else {
+                                  setSelectedFields(prev =>
+                                    prev.filter(field => !field.startsWith(`${interfaceName}/`))
+                                  );
+                                }
+                              }}
+                            />
+                          )}
+                        </th>
+                        <th colSpan="2" className="text-center">{interfaceName}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(interfaceData).map(([fieldName, value]) => {
+                        const rowKey = `${interfaceName}-${fieldName}`;
+                        const isSelected = selectedFields.includes(`${interfaceName}/${fieldName}`);
+                        return (
+                          <tr 
+                            key={rowKey}
+                            onMouseEnter={() => setHoveredRow(rowKey)}
+                            onMouseLeave={() => setHoveredRow(null)}
+                            className={isSelected ? 'selected-row' : ''}
+                          >
+                            <td>
+                              {(hoveredRow === rowKey || 
+                                isSelected || 
+                                hasSelectedRows(interfaceName) || 
+                                hoveredInterface === interfaceName) && (
+                                <Input
+                                  type="checkbox"
+                                  checked={isSelected}
+                                  onChange={() => handleCheckboxChange(interfaceName, fieldName)}
+                                />
+                              )}
+                            </td>
+                            <td>{fieldName}</td>
+                            <td>{value}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </Table>
             </Col>
           ))}
         </Row>
       ))}
+
+     
     </div>
   );
-};
+});
 
-export default Sflow;
+Sflowstats.displayName = 'Sflowstats';
+export default Sflowstats;

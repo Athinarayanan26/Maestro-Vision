@@ -7,8 +7,8 @@ import { FaEdit, FaEye } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
 
 import "react-toastify/dist/ReactToastify.css";
-import {  toast } from "react-toastify";
-import { CardTitle, Modal, CardText, Button, Card, CardBody, CardHeader } from "reactstrap";
+import { toast } from "react-toastify";
+import { CardTitle, Modal, CardText, Button, Card, CardBody, CardHeader, CardLink } from "reactstrap";
 
 
 const ACLConfiguration = () => {
@@ -21,12 +21,12 @@ const ACLConfiguration = () => {
     pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
   }));
 
-  const handleGroup = (groupid) =>{
+  const handleGroup = (groupid) => {
     setgroupid(groupid)
     setIsOpen(true)
   }
 
-  const grouplist=[{
+  const grouplist = {
     "group_1": "/rest/v1/acl/config/group_1",
     "group_10": "/rest/v1/acl/config/group_10",
     "group_11": "/rest/v1/acl/config/group_11",
@@ -91,72 +91,88 @@ const ACLConfiguration = () => {
     "group_7": "/rest/v1/acl/config/group_7",
     "group_8": "/rest/v1/acl/config/group_8",
     "group_9": "/rest/v1/acl/config/group_9"
-}]
+  }
+  const obj = {
+    key1: "value1",
+    key2: "value2",
+    key3: "value3"
+};
 
+Object.keys(obj).forEach(key => {
+  console.log(key, obj[key]);
+});
   return (
     <React.Fragment>
       <div style={{ padding: '10px' }}>
         <button className="btn btn-sm btn-success float-end" onClick={openModal}>+ Group</button>
 
 
-        <div style={{ display: 'flex' }}>
 
-          <Card
-            style={{
-              width: '14rem',
-              borderRadius: '0px',
-              marginTop: '5px'
-            }}
-          >
-            <CardHeader
+
+        <div style={{ display: 'ruby' }}>
+
+
+          {Object.keys(grouplist).map((key,value, index) => (
+            <Card
               style={{
-                minHeight: '36px'
-              }}>
-              <CardTitle tag="h5" style={{ margin: '0px' }}>
-                Group 01
-                <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "20px", top: "0px" }}>
-                  <button
-                    className="btn p-1 text-success"
-                    onClick={()=>handleGroup(1)}
-                  >
-                    <FaEdit />
-                  </button>
-                  <button
-                    className="btn p-1 text-success"
-                    
-                  >
-                    <FaEye />
-                  </button>
+                width: '14rem',
+                borderRadius: '0px',
+                marginTop: '5px'
+              }}
+              key={index}
+            >
+              <CardHeader
+                style={{
+                  minHeight: '36px'
+                }}>
+                <CardTitle tag="h5" style={{ margin: '0px' }}>
+                  {key}
+                  <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "20px", top: "0px" }}>
+                    <button
+                      className="btn p-1 text-success"
+                      onClick={() => handleGroup(key)}
+                    >
+                      <FaEdit />
+                    </button>
+                    <button
+                      className="btn p-1 text-success"
 
-                  <button
-                    className="btn p-1 text-danger"
-                    style={{ marginTop: '5px' }}
-                  >
-                    <i
-                      className="ri-delete-bin-3-fill"
-                    ></i>
-                  </button></div>
-              </CardTitle>
-              <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "20px" }}>
+                    >
+                      <FaEye />
+                    </button>
 
-              </div>
-            </CardHeader>
-            <CardBody>
-              <CardText>
-                <b>Rules:</b> 20
-              </CardText>
-              <CardText>
-                <b>Interfaces:</b> IG1, IG2, IG3, IG4, IG5, IG6, IG7, IG8
-              </CardText>
-              {/* <CardLink href="#">
-              Card Link
-            </CardLink>
-            <CardLink href="#">
-              Another Link
-            </CardLink> */}
-            </CardBody>
-          </Card>
-          <Card
+                    <button
+                      className="btn p-1 text-danger"
+                      style={{ marginTop: '5px' }}
+                    >
+                      <i
+                        className="ri-delete-bin-3-fill"
+                      ></i>
+                    </button></div>
+                </CardTitle>
+                <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "20px" }}>
+
+                </div>
+              </CardHeader>
+              <CardBody>
+                <CardText>
+                  <b>Rules:</b> 20
+                </CardText>
+                <CardText>
+                  <b>Interfaces:</b> IG1, IG2, IG3, IG4, IG5, IG6, IG7, IG8
+                </CardText>
+                <CardLink href="#">
+                  Card Link
+                </CardLink>
+                <CardLink href="#">
+                  Another Link
+                </CardLink>
+              </CardBody>
+            </Card>
+          ))} 
+
+
+          {/* <Card
             style={{
               width: '14rem',
               borderRadius: '0px',
@@ -206,18 +222,18 @@ const ACLConfiguration = () => {
             </CardLink>
             <CardLink href="#">
               Another Link
-            </CardLink> */}
+            </CardLink> 
             </CardBody>
-          </Card>
+          </Card> */}
 
 
 
 
         </div>
       </div>
-      <Modal isOpen={isOpen} onClose={closeModal}  size="xxl" className="modal-xl">
+      <Modal isOpen={isOpen} onClose={closeModal} size="xxl" className="modal-xl">
         <IoMdClose onClick={closeModal} style={{ position: 'absolute', right: '20px', cursor: 'pointer' }} />
-        <ACLGroupForm groupid={groupid}/>
+        <ACLGroupForm groupid={groupid} />
       </Modal>
     </React.Fragment>
   );

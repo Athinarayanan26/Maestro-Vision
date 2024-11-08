@@ -480,17 +480,20 @@ export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advanc
 
 //TCP ENCAP Service
 export const GET_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
-export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
+export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigserver`; 
 export const DELETE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
+//stats
+
 export const GET_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
-export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/clearintf`; 
+export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
 
 //TCP ENCAP Panel
 export const GET_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
-export const UPDATE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
+export const UPDATE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigintf`; 
 export const DELETE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
+//stats
 export const GET_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`; 
-export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/clearintf`; 
+export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`; 
 
 //TCP\IP Stack
 export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
@@ -533,11 +536,13 @@ export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/ad
 
 //HTTP
 export const GET_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/config`; 
-
+export const UPDATE_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/updateconfig`; 
 export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`; 
-
+export const CLEAR_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/clearstat`; 
+export const UPDATE_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/updatestat`; 
 //ACL 
 export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
+export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
 
 
 //MAP RULE SEARCH
@@ -592,10 +597,32 @@ export const UPDATE_SFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adva
 
 //Flowregex
 export const UPDATE_FLOWREGEX_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/updateconfig`; 
-
-
+export const CLEAR_FLOWREGEX_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/clearallstat`; 
+export const UPDATE_FLOWREGEX_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/updatestat`; 
 //sys debug
 export const GET_SYSTEM_DEBUG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/debug/mem_check`;
 
 //license
 export const GET_LICENSE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/license`;
+
+
+//SNMP Community
+//create
+export const CREATE_SNMP_COMMUNITY_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/communityconfignew`;
+export const CREATE_SNMP_INFORMS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/informsconfignew`;
+export const CREATE_SNMP_TRAPS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/trapsconfignew`;
+
+//delete
+export const DELETE_ONE_SNMP_TRAP = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/onetraps`;
+export const DELETE_ALL_SNMP_TRAPS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/traps`;
+export const DELETE_ONE_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/Oneinforms`;
+export const DELETE_ALL_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/informs`;
+export const DELETE_ONE_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/Onecommunity`;
+export const DELETE_ALL_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;
+
+
+//get
+export const GET_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;
+export const GET_SNMP_TRAPS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/traps`;
+export const GET_SNMP_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/config`;
+export const GET_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/informs`;

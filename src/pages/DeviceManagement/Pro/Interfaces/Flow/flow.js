@@ -11,6 +11,7 @@ import {
 import { GET_FLOW_CONFIG_DATA, UPDATE_FLOW_CONFIG_DATA } from "../../../../../helpers/url_helper";
 import Loader from "../../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
+import NoDataFound from "../../NoData";
 
 const Flow = () => {
     const deviceId = useParams().id;
@@ -19,9 +20,11 @@ const Flow = () => {
     const [modifiedFields, setModifiedFields] = useState({});
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
 
     const fetchFlowConfig = async () => {
         try {
+            setIsRefreshing(true);
             const response = await axios.post(GET_FLOW_CONFIG_DATA, {
                 deviceId: deviceId
             });
@@ -42,6 +45,7 @@ const Flow = () => {
             });
         } finally {
             setIsLoading(false);
+            setIsRefreshing(false);
         }
     };
 
@@ -55,7 +59,6 @@ const Flow = () => {
             [key]: value
         }));
 
-        // Only track fields that have been modified
         if (value !== flowConfig[key]) {
             setModifiedFields(prev => ({
                 ...prev,
@@ -73,15 +76,9 @@ const Flow = () => {
     const handleSubmitAll = async () => {
         try {
             setIsSaving(true);
-
-            // Convert string values back to appropriate types before sending
             const convertedFields = {};
             for (const [key, value] of Object.entries(modifiedFields)) {
-                if (key === "Only Outer Stat Enable") {
-                    convertedFields[key] = parseInt(value);
-                } else if (key === "Tcp Flow Enable") {
-                    convertedFields[key] = parseInt(value);
-                }
+                convertedFields[key] = parseInt(value);
             }
 
             const payload = {
@@ -100,15 +97,11 @@ const Flow = () => {
                 await fetchFlowConfig();
                 setModifiedFields({});
             } else {
-                const errorMessage = response?.message || 'Update failed';
-                toast.error(errorMessage, {
-                    toastId: "update-all-error",
-                    pauseOnFocusLoss: false
-                });
+                toast.error(response.message, { id: "update-all-error", pauseOnFocusLoss: false });
             }
         } catch (error) {
             console.error("Error updating flow config:", error);
-            toast.error("Failed to update configuration", {
+            toast.error(error.message || "Failed to update configuration", {
                 toastId: "update-all-error",
                 pauseOnFocusLoss: false
             });
@@ -121,42 +114,113 @@ const Flow = () => {
         return <Loader />;
     }
 
+    if (!flowConfig || Object.keys(flowConfig).length === 0) {
+        return <NoDataFound />;
+    }
+
     const hasChanges = Object.keys(modifiedFields).length > 0;
+
+    const commonButtonStyle = {
+        height: '28px',
+        padding: '0 10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '6px',
+        borderRadius: '4px',
+        fontSize: '13px',
+    };
 
     return (
         <React.Fragment>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
-                <Button 
-                    color="success" 
-                    size="sm" 
-                    onClick={handleSubmitAll} 
-                    disabled={isSaving || !hasChanges}
-                    id="saveAllBtn"
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '4px',
+                padding: '4px 8px',
+                background: '#fff',
+                borderRadius: '6px',
+                height: '40px',
+                marginBottom: '1rem',
+                marginTop: '0.5rem',
+            }}>
+                <Button
+                    id="refreshButton"
+                    onClick={fetchFlowConfig}
+                    disabled={isRefreshing}
+                    style={{
+                        ...commonButtonStyle,
+                        background: '#f0f7ff',
+                        border: '1px solid #0d6efd',
+                        color: '#0d6efd',
+                    }}
                 >
-                    {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                    {isRefreshing ? (
+                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                        <>
+                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                        
+                        </>
+                    )}
                 </Button>
-                <UncontrolledTooltip target="saveAllBtn">
-                    Save Changes
+                <UncontrolledTooltip placement="bottom" target="refreshButton">
+                    Refresh 
+                </UncontrolledTooltip>
+
+                <Button
+                    id="saveButton"
+                    onClick={handleSubmitAll}
+                    disabled={isSaving || !hasChanges}
+                    style={{
+                        ...commonButtonStyle,
+                        background: '#e6fff0',
+                        border: '1px solid #10b981',
+                        color: '#10b981',
+                        opacity: (isSaving || !hasChanges) ? 0.6 : 1
+                    }}
+                >
+                    {isSaving ? (
+                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                        <>
+                            <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                        
+                        </>
+                    )}
+                </Button>
+                <UncontrolledTooltip placement="bottom" target="saveButton">
+                    Save 
                 </UncontrolledTooltip>
             </div>
-            <Table bordered hover>
-                <tbody>
-                    {Object.entries(flowConfig).sort((a, b) => a[0].localeCompare(b[0])).map(([key], index) => (
-                        <tr key={key}>
-                            <td style={{ textAlign: "center" }}>{key}</td>
-                            <td style={{ textAlign: "center" }}>
-                                <Input
-                                    type="text"
-                                    value={editedValues[key] || ''}
-                                    onChange={(e) => handleInputChange(key, e.target.value)}
-                                    disabled={isSaving}
-                                    onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-                                />
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </Table>
+            <div className=" p-4">
+            <div className="d-flex align-items-center gap-5" style={{ columnGap: "218rem" }}>
+                {Object.entries(flowConfig).sort((a, b) => a[0].localeCompare(b[0])).map(([key]) => (
+                    <div key={key} className="d-flex align-items-center gap-2" style={{ marginRight: '100px' }}>
+                        <label className="form-label mb-0" style={{ minWidth: 'max-content' }}>
+                            {key}:
+                        </label>
+                        <div className="form-check form-switch">
+                            <Input
+                                type="switch"
+                                className="form-check-input"
+                                checked={editedValues[key] !== undefined ? 
+                                    parseInt(editedValues[key]) === 1 : 
+                                    parseInt(flowConfig[key]) === 1}
+                                onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+                                disabled={isSaving}
+                                style={{ 
+                                    width: '40px', 
+                                    height: '20px',
+                                    cursor: 'pointer'
+                                }}
+                            />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
         </React.Fragment>
     );
 };

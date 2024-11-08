@@ -4,8 +4,9 @@ import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_GLOBAL_CONFIG, UPDATE_TCPIP_STACK_GLOBAL_CONFIG } from '../../../../../helpers/url_helper';
 import { Placeholder, Button, Input, Spinner, UncontrolledTooltip } from 'reactstrap';
 import { toast } from 'react-toastify';
+import NoDataFound from '../../NoData';
 
-const TCPIP_Global = ({ searchTerm }) => {
+const TCPIP_Global = React.forwardRef((props, ref) => {
     const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -77,6 +78,12 @@ const TCPIP_Global = ({ searchTerm }) => {
         }
     };
 
+    React.useImperativeHandle(ref, () => ({
+        handleSave,
+        fetchData
+    }));
+
+
     if (loading) return (
         <div className="d-flex justify-content-center p-4">
             <Spinner color="primary" />
@@ -85,10 +92,10 @@ const TCPIP_Global = ({ searchTerm }) => {
 
     if (!serviceData) return (
         <div className="text-center p-4">
-            <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-            <p className="text-muted">No data available</p>
+           <NoDataFound/>
         </div>
     );
+
 
     return (
         <div className="p-3">
@@ -131,64 +138,15 @@ const TCPIP_Global = ({ searchTerm }) => {
                                 }}
                             />
                         </div>
-                        {isEditing && (
-                            <div className="d-flex gap-2">
-                                <Button 
-                                    id="saveBtn"
-                                    onClick={handleSave}
-                                    disabled={isSaving}
-                                    style={{
-                                        width: '28px',
-                                        height: '28px',
-                                        padding: 0,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        borderRadius: '4px',
-                                        background: '#e6fff0',
-                                        border: '1px solid #10b981',
-                                        color: '#10b981'
-                                    }}
-                                >
-                                    {isSaving ? (
-                                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                                    ) : (
-                                        <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
-                                    )}
-                                </Button>
-                                <UncontrolledTooltip placement="bottom" target="saveBtn">
-                                    Save Changes
-                                </UncontrolledTooltip>
-
-                                <Button 
-                                    id="cancelBtn"
-                                    onClick={handleCancel}
-                                    disabled={isSaving}
-                                    style={{
-                                        width: '28px',
-                                        height: '28px',
-                                        padding: 0,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        borderRadius: '4px',
-                                        background: '#ffe6e6',
-                                        border: '1px solid #ef4444',
-                                        color: '#ef4444'
-                                    }}
-                                >
-                                    <i className="ri-close-line" style={{ fontSize: '14px' }}></i>
-                                </Button>
-                                <UncontrolledTooltip placement="bottom" target="cancelBtn">
-                                    Cancel Changes
-                                </UncontrolledTooltip>
-                            </div>
-                        )}
+                      
                     </div>
                 </div>
             </div>
         </div>
     );
-};
+});
+
+
+TCPIP_Global.displayName = 'TCPIP_Global';
 
 export default TCPIP_Global;

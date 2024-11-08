@@ -331,7 +331,7 @@ const chunk = (array, size) => {
                       }}
                        className="emptydiv"
                     >
-                      <div style={{ cursor: 'pointer' }}>
+                      <div style={{cursor:'pointer'}}>
                         <img
                           src={
                             interfaces?.adminStatus === false
@@ -342,12 +342,12 @@ const chunk = (array, size) => {
                                   ? PortUP
                                   : PortDOWN  // default fallback
                           }
-                          width={55}
-                          height={55}
+                          width={40}
+                          height={40}
                           alt={`Port ${interfaces?.operationStatus}`}
                         />
-                        <div className="text-center" style={{ color: 'initial', fontSize: '10px' }}>
-                          <p className="mb-0">{interfaces?.name}&nbsp;<span style={{ fontSize: '10px',display:'block', color: `${interfaces?.speed === "25G" ? "green" : "blue"}` }}>{interfaces?.speed}</span>
+                        <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                          <p className="mb-0">{(interfaces?.name)?.replace("Ethernet", "E")}&nbsp;<span style={{fontSize:'8px',color:`${interfaces?.speed === "25G" ? "green": "orange"}`}}>{interfaces?.speed}</span>
                           </p>
                         </div>
                       </div>
@@ -391,9 +391,8 @@ const chunk = (array, size) => {
                             ? PortUP
                             : PortDOWN
                         }
-                      
-                        width={55}
-                        height={55}
+                        width={40}
+                        height={40}
                       />
                       <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
                           <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}

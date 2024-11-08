@@ -81,6 +81,8 @@ const InventoryManagementList = (props) => {
   const [totalKnownDownCount, setTotalKnownDownCount] = useState(0);
   const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
   const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
+  const [devicName,setDeviceName]=useState('SONIC');
+  console.log(devicName)
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
@@ -173,12 +175,23 @@ const InventoryManagementList = (props) => {
 
     if (event.target.elements["device-type-field"].value === "S") {
       if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)) {
-        formData = {
-          ipAddress: event.target.elements["ip-address-field"].value,
-          // username: event.target.elements["username"].value,
-          // password: event.target.elements["password"].value,
-          // licenseKey: event.target.elements["License Key"].value,
-        };
+        
+        if(devicName === "OCTEONTX"){
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            username: event.target.elements["username"].value,
+            password: event.target.elements["password"].value,
+            osVersionName : "OCTEONTX",
+          };
+        }else{
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            // username: event.target.elements["username"].value,
+            // password: event.target.elements["password"].value,
+            // licenseKey: event.target.elements["License Key"].value,
+          };
+        }
+
         setShowBtn(false)
       } else { 
         setShowBtn(true)
@@ -188,13 +201,29 @@ const InventoryManagementList = (props) => {
 
     } else if (event.target.elements["device-type-field"].value === "M") {
       if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["start-ip-field"].value) && /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["end-ip-field"].value)) {
-        formData = {
-          startIp: event.target.elements["start-ip-field"].value,
-          endIp: event.target.elements["end-ip-field"].value,
-          username: event.target.elements["username"].value,
-          password: event.target.elements["password"].value,
-          licenseKey: event.target.elements["License Key"].value,
-        };
+        // formData = {
+        //   startIp: event.target.elements["start-ip-field"].value,
+        //   endIp: event.target.elements["end-ip-field"].value,
+        //   username: event.target.elements["username"].value,
+        //   password: event.target.elements["password"].value,
+        //   licenseKey: event.target.elements["License Key"].value,
+        // };
+
+        if(devicName === "OCTEONTX"){
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            username: event.target.elements["username"].value,
+            password: event.target.elements["password"].value,
+            osVersionName : "OCTEONTX",
+          };
+        }else{
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            // username: event.target.elements["username"].value,
+            // password: event.target.elements["password"].value,
+            // licenseKey: event.target.elements["License Key"].value,
+          };
+        }
         setShowBtn(false)
       } else {
         setShowBtn(true)
@@ -326,7 +355,7 @@ const InventoryManagementList = (props) => {
 
   useEffect(() => {
     fetchDevices();
-    //fetchDevices_pro();
+    fetchDevices_pro();
     fetchUnknownDevices();
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
@@ -345,7 +374,7 @@ const InventoryManagementList = (props) => {
       setDeviceList([]);
 
       await fetchDevices();
-      //await fetchDevices_pro();
+      await fetchDevices_pro();
       setIsLoading(false);
       setUnknownDeviceList([]);
       await fetchUnknownDevices();
@@ -367,7 +396,7 @@ const InventoryManagementList = (props) => {
     // Use local variables to manage async tasks
     const fetchAndReset = async () => {
       await fetchDevices();
-      //await fetchDevices_pro();
+      await fetchDevices_pro();
       await fetchUnknownDevices();
     };
 
@@ -531,7 +560,7 @@ const InventoryManagementList = (props) => {
 
   const handleKnownSearchClick = () => {
     fetchDevices();
-    //fetchDevices_pro();
+    fetchDevices_pro();
   };
 
   const handleEnterKey = (e) => {
@@ -1154,10 +1183,11 @@ const InventoryManagementList = (props) => {
                 data-trigger
                 name="device-os-field"
                 id="device-os-field"
+                onChange={()=>setDeviceName(document.getElementById('device-os-field').value)}
                 required
               >
                 <option value="SONIC">SONIC</option>
-                {/* <option value="OCTEONTX">OCTEONTX</option> */}
+                <option value="OCTEONTX">OCTEONTX</option>
               </select>
             </div>
             {deviceType === "M" && (
@@ -1200,7 +1230,11 @@ const InventoryManagementList = (props) => {
                 </div>
               </>
             )}
-            {/* <FormGroup>
+
+
+            {(devicName ==='OCTEONTX') ? <>
+            
+              <FormGroup>
               <Label htmlFor="username">Username</Label>
               <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
                 <AiTwotoneStar />
@@ -1219,7 +1253,12 @@ const InventoryManagementList = (props) => {
                 <AiTwotoneStar />
               </span>
               <Input id="password" placeholder="password" type="password" required />
-            </FormGroup> */}
+            </FormGroup> 
+            </>: <>
+            
+            </>}
+
+
            
           </ModalBody>
           <ModalFooter>
