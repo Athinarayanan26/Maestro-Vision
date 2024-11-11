@@ -222,6 +222,8 @@ public class SonicDeviceService {
                 if (versionObj.has("syseeprom") && versionObj.has("version_detail")) {
                     String uptime = versionObj.optString("uptime", "");
                     String buildVersion = versionObj.getJSONObject("version_detail").has("build_version") ? versionObj.getJSONObject("version_detail").get("build_version").toString() : null;
+                    String hostname = versionObj.getJSONObject("version_detail").has("hostname") ? versionObj.getJSONObject("version_detail").get("hostname").toString() : null;
+                    device.setHostname(hostname);
                     platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom"), buildVersion, uptime));
                 }
             }
