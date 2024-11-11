@@ -88,6 +88,9 @@ public class DeviceServiceImpl implements DeviceService {
     private RouteRepository routeRepository;
 
     @Autowired
+    private UsersRepository usersRepository;
+
+    @Autowired
     private InterfaceStatisticsRepository interfaceStatisticsRepository;
 
     public static String toJsonString(Map<String, String> map) {
@@ -240,6 +243,12 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
             alarmRepository.deleteAll(eventEntityList);
             deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
+            List<String> deviceIds = deviceListRequestDTO.getDeviceId(); // Assuming getDeviceId() returns a List<String>
+            if (deviceIds != null) {
+                for (String deviceId : deviceIds) {
+                    usersRepository.deleteByDeviceId(deviceId);
+                }
+            }
         }
 
         // capture Alarm
