@@ -36,10 +36,7 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpTrapsDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpUsmUserDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.*;
 import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -4077,11 +4074,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = snmpTrapsDTO.toPutMap();
-
             String url = "https://" + snmpTrapsDTO.getDeviceId() + ":2020/rest/v1/snmp/traps";
             response = getDeviceConnect(mapRequest, snmpTrapsDTO.getIsUpdate(), url, snmpTrapsDTO.getDeviceId());
             String status = response.getBody();
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpTrapsDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -4092,7 +4088,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
                 Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getTraps();
                 mapFromDb = dbMapping(mapRequest, mapFromDb);
-                System.out.println("after mapping the values " + mapFromDb);
                 snmp.setTraps(mapFromDb);
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(status);
@@ -4113,11 +4108,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = snmpInformsDTO.toPutMap();
-
             String url = "https://" + snmpInformsDTO.getDeviceId() + ":2020/rest/v1/snmp/informs";
             response = getDeviceConnect(mapRequest, snmpInformsDTO.getIsUpdate(), url, snmpInformsDTO.getDeviceId());
             String status = response.getBody();
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpInformsDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -4128,7 +4122,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
                 Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getInforms();
                 mapFromDb = dbMapping(mapRequest, mapFromDb);
-                System.out.println("after mapping the values " + mapFromDb);
                 snmp.setInforms(mapFromDb);
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(status);
@@ -4148,12 +4141,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = snmpCommunityDTO.toPutMap();
-
             String url = "https://" + snmpCommunityDTO.getDeviceId() + ":2020/rest/v1/snmp/community";
             response = getDeviceConnect(mapRequest, snmpCommunityDTO.getIsUpdate(), url, snmpCommunityDTO.getDeviceId());
-            System.out.println("=======================passed==========================");
             String status = response.getBody();
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpCommunityDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -4164,7 +4155,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
                 Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getCommunity();
                 mapFromDb = dbMapping(mapRequest, mapFromDb);
-                System.out.println("after mapping the values " + mapFromDb);
                 snmp.setCommunity(mapFromDb);
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(status);
@@ -4184,12 +4174,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = snmpUserDTO.toPutMap();
-
             String url = "https://" + snmpUserDTO.getDeviceId() + ":2020/rest/v1/snmp/usm_user";
             response = getDeviceConnect(mapRequest, snmpUserDTO.getIsUpdate(), url, snmpUserDTO.getDeviceId());
-            System.out.println("=======================passed==========================");
             String status = response.getBody();
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpUserDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -4200,7 +4188,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
                 Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getUsmuser();
                 mapFromDb = dbMapping(mapRequest, mapFromDb);
-                System.out.println("after mapping the values " + mapFromDb);
                 snmp.setUsmuser(mapFromDb);
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(status);
@@ -4218,7 +4205,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpTrapsOne(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/traps/" + baseDTO.getId();
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4231,11 +4217,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmp = new SnmpEntity();
                 snmp.setDeviceId(baseDTO.getDeviceId());
             }
-            //ObjectMapper objectMapper = new ObjectMapper();
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getTraps();
-            System.out.println("map from db : " + mapFromDb);
             mapFromDb.remove(baseDTO.getId());
-            System.out.println("map from db : " + mapFromDb);
             snmp.setTraps(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
@@ -4246,7 +4229,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpTraps(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/traps";
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4259,11 +4241,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmp = new SnmpEntity();
                 snmp.setDeviceId(baseDTO.getDeviceId());
             }
-            //ObjectMapper objectMapper = new ObjectMapper();
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getTraps();
-            System.out.println("map from db : " + mapFromDb);
-            mapFromDb.remove(baseDTO);
-            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.clear();
             snmp.setTraps(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
@@ -4274,7 +4253,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpInformsOne(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/informs/" + baseDTO.getId();
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4288,9 +4266,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmp.setDeviceId(baseDTO.getDeviceId());
             }
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getInforms();
-            System.out.println("map from db : " + mapFromDb);
             mapFromDb.remove(baseDTO.getId());
-            System.out.println("map from db : " + mapFromDb);
             snmp.setInforms(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
@@ -4301,7 +4277,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpInforms(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/informs";
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4315,9 +4290,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmp.setDeviceId(baseDTO.getDeviceId());
             }
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getInforms();
-            System.out.println("map from db : " + mapFromDb);
-            mapFromDb.remove(baseDTO);
-            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.clear();
             snmp.setInforms(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
@@ -4328,7 +4301,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpCommunityOne(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/community/" + baseDTO.getId();
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4341,11 +4313,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmp = new SnmpEntity();
                 snmp.setDeviceId(baseDTO.getDeviceId());
             }
-            //ObjectMapper objectMapper = new ObjectMapper();
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getCommunity();
-            System.out.println("map from db : " + mapFromDb);
             mapFromDb.remove(baseDTO.getId());
-            System.out.println("map from db : " + mapFromDb);
             snmp.setCommunity(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
@@ -4356,7 +4325,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/community";
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4369,11 +4337,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmp = new SnmpEntity();
                 snmp.setDeviceId(baseDTO.getDeviceId());
             }
-            //ObjectMapper objectMapper = new ObjectMapper();
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getCommunity();
-            System.out.println("map from db : " + mapFromDb);
-            mapFromDb.remove(baseDTO);
-            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.clear();
             snmp.setCommunity(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
@@ -4381,10 +4346,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
+
+
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpUserOne(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/usm_user/" + baseDTO.getId();
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4399,9 +4365,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             }
             //ObjectMapper objectMapper = new ObjectMapper();
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getUsmuser();
-            System.out.println("map from db : " + mapFromDb);
             mapFromDb.remove(baseDTO.getId());
-            System.out.println("map from db : " + mapFromDb);
             snmp.setUsmuser(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
@@ -4412,7 +4376,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpUser(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/snmp/usm_user";
-        System.out.println("url===" + url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -4427,13 +4390,53 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             }
             //ObjectMapper objectMapper = new ObjectMapper();
             Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getUsmuser();
-            System.out.println("map from db : " + mapFromDb);
-            mapFromDb.remove(baseDTO);
-            System.out.println("map from db : " + mapFromDb);
+            mapFromDb.clear();
             snmp.setUsmuser(mapFromDb);
             snmpRepository.save(snmp);
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> updateSnmpConfig(SnmpConfigDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSnmpConfig(deviceBaseDTO);
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/snmp/config";
+            ObjectMapper objectMapper = new ObjectMapper();
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<SnmpEntity> existingGreOpt = snmpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                SnmpEntity snmp;
+                if (existingGreOpt.isPresent()) {
+                    snmp = existingGreOpt.get();
+                } else {
+                    snmp = new SnmpEntity();
+                    snmp.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) snmp.getConfig();
+                Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping " + mapFromDb);
+                snmp.setConfig(mapFromDb);
+                snmpRepository.save(snmp);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 }

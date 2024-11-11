@@ -25,19 +25,10 @@ public class SnmpCommunityDTO {
     }
 
     public SnmpCommunityDTO(Map<String, Object> informsMap) {
+        this.community = new HashMap<>();
         for (Map.Entry<String, Object> entry : informsMap.entrySet()) {
             this.community.put(entry.getKey(), new SnmpCommunityListDTO((Map<String, Object>) entry.getValue()));
         }
-    }
-
-    @JsonAnyGetter
-    public Map<String, SnmpCommunityListDTO> getCommunity() {
-        return community;
-    }
-
-    @JsonAnySetter
-    public void setCommunity(Map<String, SnmpCommunityListDTO> community) {
-        this.community = community;
     }
 
     public Map<String, Object> toPutMap() {
@@ -51,5 +42,4 @@ public class SnmpCommunityDTO {
         return map;
     }
 }
-
 
