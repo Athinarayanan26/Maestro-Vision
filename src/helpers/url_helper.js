@@ -403,6 +403,7 @@ export const OCNOS_ISIS_GET_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/o
 // CLI USER MANAGEMENT
 
 export const GET_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
+export const GET_CLI_USER_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/deviceId`;
 export const UPDATE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const ADD_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const DELETE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/delete`;

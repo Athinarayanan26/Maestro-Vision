@@ -18,6 +18,7 @@ import {
   GET_USER_DATA_BY_ID_FAIL,
   GET_USER_DATA_BY_ID,
   CLI_GET_USER_DATA,
+  CLI_GET_USER_INIT,
   CLI_GET_USER_DATA_SUCCESS,
   CLI_GET_USER_DATA_FAIL,
   CLI_ADD_USER_DATA,
@@ -103,26 +104,35 @@ const Users = (state = INIT_STATE, action) => {
         error: action.payload,
       };
     // cli user management
-    case CLI_GET_USER_DATA_SUCCESS:
+    case CLI_GET_USER_INIT:
       return {
         ...state,
-        cligetuserData: action.payload,
+        cliuserLoading: true,
       };
+      case CLI_GET_USER_DATA_SUCCESS:
+        return {
+          ...state,
+          cliuserLoading: false,
+          cligetuserData: action.payload,
+        };
 
     case CLI_GET_USER_DATA_FAIL:
       return {
         ...state,
+        cliuserLoading: false,
         error: action.payload,
       };
     case CLI_ADD_USER_DATA_SUCCESS:
       return {
         ...state,
+        cliuserLoading:false,
         cliadduser: action.payload,
       };
 
     case CLI_ADD_USER_DATA_FAIL:
       return {
         ...state,
+        cliuserLoading:false,
         error: action.payload,
       };
     case CLI_UPDATE_USER_DATA_SUCCESS:
@@ -156,7 +166,11 @@ const Users = (state = INIT_STATE, action) => {
         clideleteuserLoading: false,
       };
     default:
-      return state;
+      return {
+        ...state,
+        cliuserLoading: undefined,
+        clideleteuserLoading: false,
+      };
   }
 };
 

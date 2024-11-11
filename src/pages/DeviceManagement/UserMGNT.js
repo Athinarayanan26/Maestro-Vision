@@ -19,6 +19,7 @@ import List from "list.js";
 import { ToastContainer, toast } from "react-toastify";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
+import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
@@ -35,6 +36,7 @@ import {
   cligetuser,
 } from "../../store/user/action";
 import {cliupdateuser} from "../../store/user/action"
+import { DeveloperBoard } from "@mui/icons-material";
 
 const UserMGNT = (props) => {
   document.title = "PM-NMS | User Management";
@@ -111,9 +113,9 @@ const UserMGNT = (props) => {
 
   const validationSchema = Yup.object({
     username: Yup.string().required("Username is required"),
-    email: Yup.string().email("Invalid email format").required("Email is required"),
+    //email: Yup.string().email("Invalid email format").required("Email is required"),
     password: Yup.string().required("Password is required"),
-    phoneNumber: Yup.string().required("Phone number is required"),
+    //phoneNumber: Yup.string().required("Phone number is required"),
     role: Yup.string().required("Role is required"),
   });
 
@@ -130,8 +132,9 @@ const UserMGNT = (props) => {
     validationSchema: validationSchema,
     onSubmit: async (values) => {
       dispatch(cliadduser(values));
-      dispatch(getUserData());
-      dispatch(cligetuser());
+      dispatch(cligetuser({
+        "deviceId": deviceIpAddress
+    }));
       toast.success("User Created Successfully!", { toastId: "user-create-success" });
       setTimeout(() => {
         dispatch(getUserData());
@@ -145,12 +148,15 @@ const UserMGNT = (props) => {
     editUserData,
     usersDataListLoading,
     cliuserLoading,
+    getcliuserdata,
   } = useSelector((state) => ({
     usersDataList: state.Users.usersDataList,
     editUserData: state.Users.editUserData,
     usersDataListLoading: state.Users.usersDataListLoading,
     cliuserLoading: state.Users.cliuserLoading,
+    getcliuserdata: state.Users.cligetuserData,
   }));
+
 
   useEffect(() => {
     if(!cliuserLoading){
@@ -244,7 +250,12 @@ const UserMGNT = (props) => {
 
   useEffect(() => {
     dispatch(getUserData());
+    dispatch(cligetuser({"deviceId":deviceIpAddress}))
   }, [dispatch]);
+  
+  useEffect(() => {
+    dispatch(cligetuser({"deviceId":deviceIpAddress}))
+  }, []);
 
   useEffect(() => {
 
@@ -294,7 +305,35 @@ const UserMGNT = (props) => {
     (user) => user.username === sessionUsername
   );
 
+
+
+
+  const token = JSON.parse(sessionStorage.getItem("authUser"))
+  ? JSON.parse(sessionStorage.getItem("authUser")).token
+  : null;
+
   const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
+
+  const adminUsers = getcliuserdata.filter(user => user.roles === "ROLE_ADMIN");
+  const roleUsers = getcliuserdata.filter(user => user.roles === "ROLE_USER");
+  const uniqueAdminUsers = adminUsers?.filter((user, index, self) =>
+    index === self.findIndex((t) => t.username === user.username)
+  );  
+  const uniqueUsers = roleUsers?.filter((user, index, self) =>
+    index === self.findIndex((t) => t.username === user.username)
+  );
+
+  // Get the number of unique admin users
+  const adminUserCount = uniqueAdminUsers.length;
+  const UserCount = uniqueUsers.length;
+
+  const removedublicates = getcliuserdata.filter((value, index, self) =>
+    index === self.findIndex((t) => (
+        t.username === value.username
+    ))
+);
+
+
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -302,9 +341,9 @@ const UserMGNT = (props) => {
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Users ({usersDataList?.length}){" "}
+                Total Users ({removedublicates?.length}){" "}
                 <Badge color="warning" id="reachabledevice">
-                  <span>Admin</span> {" : "} {admins?.length}
+                  <span>Admin</span> {" : "} {adminUserCount}
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -314,7 +353,7 @@ const UserMGNT = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="primary" id="unreachabledevices">
-                  <span>User</span> {" : "} {users?.length}
+                  <span>User</span> {" : "} {UserCount}
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -432,7 +471,8 @@ const UserMGNT = (props) => {
                         </tr>
                       </thead>
                       <tbody className="list form-check-all">
-                        {(userDataList || []).map((user) => {
+                        {cliuserLoading ? <><Loadersm/></>:<>
+                          {(removedublicates || []).map((user) => {
                           return (
                             <tr key={user.userId}>
                               <th scope="row">
@@ -530,6 +570,8 @@ const UserMGNT = (props) => {
                             </tr>
                           );
                         })}
+                        </>}
+              
                       </tbody>
                     </table>
                   <div className="noresult" style={{ display: "none" }}></div>

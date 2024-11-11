@@ -105,8 +105,6 @@ const DeviceComponents = (props) => {
     return () => clearInterval(intervalId);
   }, [deviceId]);
 
-  console.log("statsus", deviceStatus);
-  
 
 
   const getStatusColor = () => {
