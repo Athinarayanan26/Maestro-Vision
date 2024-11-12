@@ -167,8 +167,6 @@ const UserMGNT = (props) => {
     }
   }, [!cliuserLoading]);
 
-console.log(cliuserLoading)
-
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
     setUserDataList(usersDataList);

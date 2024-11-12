@@ -20,6 +20,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [pageInput, setPageInput] = useState("");
     const [isLoading, setIsLoading] = useState(true);
 
+
     const dispatch = useDispatch();
 
     const { interfaceData, portChannelData, InterfaceDataLoading } = useSelector((state) => ({
@@ -33,7 +34,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         pro_getinterfacephy: state.AdvancedPP_reducer.pro_getinterfacephy["Interface Id"],
     }));
 
-    const fetchDevices = async (page = 1, deviceSearchId = "") => {
+    const fetchDevices = async (page = 1, searchTerm = "" , ) => {
         setIsLoading(true);
         try {
             const requestBody = {
@@ -41,7 +42,9 @@ const InterfaceList = React.memo(function InterfaceList() {
                 pageSize: 10,
                 sortBy: "deviceId",
                 sortOrder: "ASC",
-                deviceId: deviceSearchId || null,
+                deviceId:null,
+                           
+
             };
 
             const response = await axios.post(
@@ -49,7 +52,18 @@ const InterfaceList = React.memo(function InterfaceList() {
                 requestBody
             );
 
-            const devices = [...(response?.deviceListResponseDTO || []), ...(response?.deviceResponseDTO || [])];
+            console.log("response", response);
+            
+            let devices = [...(response?.deviceListResponseDTO || []), ...(response?.deviceResponseDTO || [])];
+        
+            // If there's a search term, filter devices locally
+            if (searchTerm) {
+                devices = devices.filter(device => 
+                    device.deviceId?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    device.hostname?.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+            }
+    
             setDeviceList(devices);
             setTotalPages(Math.ceil(response?.totalSize / 10));
         } catch (error) {
@@ -116,7 +130,9 @@ const InterfaceList = React.memo(function InterfaceList() {
     }, []);
 
     const handleDeviceSearch = useCallback((event) => {
-        setDeviceSearchTerm(event.target.value);
+        const searchTerm = event.target.value;
+        setDeviceSearchTerm(searchTerm);
+        fetchDevices(1, searchTerm);  // Trigger search on each input change
     }, []);
 
     const handleDeviceSearchSubmit = useCallback((event) => {
@@ -283,12 +299,14 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     <div key={device.id}>
                                         <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
                                             {selectedDevice === device.deviceId ? (
-                                                <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
-                                                    {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
+                                                <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center',fontSize:'12px' }}>
+                                                    {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.hostname}
+                                                    <span style={{fontSize:'8px',color:'grey'}}>({device.deviceId})</span>
                                                 </span>
                                             ) : (
-                                                <span onClick={() => handleDeviceSelect(device.deviceId, device.osVersion)} style={{ display: 'flex', alignItems: 'center' }}>
-                                                    {device.deviceId}
+                                                <span onClick={() => handleDeviceSelect(device.deviceId, device.osVersion)} style={{ display: 'flex', alignItems: 'center',fontSize:'12px' }}>
+                                                    {device.hostname}
+                                                    <span style={{fontSize:'8px',color:'grey'}}>({device.deviceId})</span>
                                                 </span>
                                             )}
                                             &nbsp;

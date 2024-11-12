@@ -2,12 +2,12 @@ import React from 'react';
 import { Handle, Position } from '@xyflow/react';
 
 const ImageNode = ({ data }) => {
-
+  
   return (
     <div
       style={{
         textAlign: 'center',
-        width: '80px', 
+        width: '100px', 
         position: 'relative', 
         padding: '5px 0', 
       }}
@@ -58,18 +58,12 @@ const ImageNode = ({ data }) => {
 
       {/* Node Label */}
       <div style={{ 
-        position: 'absolute',
-        left: '-90px',
-        top: '50%',
-        transform: 'translateY(-50%)',
-        width: '100px', 
-        textAlign: 'right',
+        marginTop: '5px', 
         fontSize: '12px',
-        whiteSpace: 'nowrap',
-        overflow: 'hidden',
-        textOverflow: 'ellipsis'
+        textAlign: 'center',
+        width: '100%', // Set width to 100% of the container
       }}>
-        {data.label}
+        {data.hostname} <span style={{ color: 'grey', fontWeight: '200' ,fontSize:'9px'}}>({data.device})</span>
       </div>    
       </div>
   );

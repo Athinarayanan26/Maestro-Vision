@@ -17,41 +17,39 @@ import ImageNode from './ImageNode';
 import Router from '../../assets/images/Router_icon.png'
 import { useNavigate } from "react-router-dom";
 import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
- 
- 
+
+
 const dagreGraph = new dagre.graphlib.Graph();
 dagreGraph.setDefaultEdgeLabel(() => ({}));
- 
+
 const nodeWidth = 172;
 const nodeHeight = 170;
- 
+
 const getLayoutedElements = (nodes, edges,direction) => {
-  console.log("getLayoutedElements called");
-  console.log("Nodes before layout:", nodes);
-  console.log("Edges before layout:", edges);
- 
+
+
   // Set the graph direction to 'TB' for top-to-bottom layout
   dagreGraph.setGraph({ rankdir: direction });
- 
+
   // Set node dimensions in the graph
   nodes.forEach((node) => {
     dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
   });
- 
+
   // Filter out edges where either the source or target node does not exist
-  const validEdges = edges.filter(edge =>
-    nodes.some(node => node.id === edge.source) &&
+  const validEdges = edges.filter(edge => 
+    nodes.some(node => node.id === edge.source) && 
     nodes.some(node => node.id === edge.target)
   );
- 
+
   // Set edge connections in the graph
   validEdges.forEach((edge) => {
     dagreGraph.setEdge(edge.source, edge.target);
   });
- 
+
   // Apply the layout
   dagre.layout(dagreGraph);
- 
+
   // Map the nodes to their new positions calculated by Dagre
   const layoutedNodes = nodes.map((node) => {
     const nodeWithPosition = dagreGraph.node(node.id);
@@ -63,17 +61,17 @@ const getLayoutedElements = (nodes, edges,direction) => {
       },
     };
   });
- 
-  console.log("Nodes after layout:", layoutedNodes);
- 
+
+
+
   return { nodes: layoutedNodes, edges: validEdges };
 };
- 
+
 const nodeTypes = {
   imageNode: ImageNode,
 };
- 
- 
+
+
 const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => {
   const [edgePath] = getBezierPath({
     sourceX,
@@ -81,7 +79,7 @@ const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => 
     targetX,
     targetY,
   });
- 
+
   return (
     <path
       id={id}
@@ -91,9 +89,9 @@ const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => 
     />
   );
 };
- 
- 
- 
+
+
+
 const TopologyViewer = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -101,38 +99,22 @@ const TopologyViewer = () => {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [popup, setPopup] = useState({ visible: false, content: '', position: { x: 0, y: 0 } });
   const [direction, setDirection] = useState('BT'); // Default direction
- 
+
   useEffect(() => {
     dispatch(getNodesData());
     dispatch(getEdgesData());
   }, [dispatch]);
- 
+
   const nodedata= useSelector((state) => state.TopologyViewerData?.getNodesData);
- 
+
   const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
- 
- 
- 
-  console.log(nodedata)
-  function checkValue(value) {
-    if (Array.isArray(value)) {
-        console.log("It's an array.");
-    } else if (value !== null && typeof value === 'object') {
-        console.log("It's an object.");
-    } else {
-        console.log("It's neither an object nor an array.");
-    }
-}
- 
-checkValue(edgedata)
- 
-console.log(typeof edgedata)
-console.log( edgedata)
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
   const memoizedNodes = useMemo(() => {
     return nodedata?.map(node => ({
       id: node.id,
@@ -140,15 +122,16 @@ console.log( edgedata)
         image: node.image,
         title: node.title,
         label: node.title?.match(/Vendor:\s*(.+)/) ? node.title.match(/Vendor:\s*(.+)/)[1].trim() : node.label,
+        device: node.title?.match(/Device\s*:\s*(.+)/) ? node.title.match(/Device\s*:\s*(.+)/)[1].trim() : node.device,
+        hostname: node.hostname || "",
       },
       type: "imageNode",
     })) || [];
   }, [nodedata]);
- 
-  const edgedataArray = Array.from(edgedata);
- 
+
+
   const memoizedEdges = useMemo(() => {
-    return edgedataArray?.map(edge => ({
+    return edgedata?.map(edge => ({
       id: edge.id,
       source: edge.from,
       target: edge.to,
@@ -167,17 +150,17 @@ console.log( edgedata)
       },
     })) || [];
   }, [edgedata]);
- 
- 
- 
+
+
+
   const selfConnectingEdge = useCallback(
     ({ source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {} }) => {
       const xOffset = 50;
       const centerY = (sourceY + targetY) / 2;
       const centerX = sourceX + xOffset;
- 
+
       const path = `M ${sourceX} ${sourceY} C ${centerX} ${sourceY} ${centerX} ${targetY} ${targetX} ${targetY}`;
- 
+
       return (
         <>
           <path
@@ -210,15 +193,15 @@ console.log( edgedata)
     },
     []
   );
- 
+
   const edgeTypes = useMemo(() => ({
     custom: EdgeWrapper,
     selfConnecting: selfConnectingEdge
   }), [selfConnectingEdge]);
- 
- 
- 
- 
+
+
+
+
   // Use another useEffect to update the layout when memoized data changes
   useEffect(() => {
     if (memoizedNodes.length > 0 && memoizedEdges.length > 0) {
@@ -227,25 +210,25 @@ console.log( edgedata)
       setEdges(layoutedEdges);
     }
   }, [memoizedNodes, memoizedEdges, direction]);
- 
- 
- 
- 
- 
+
+
+
+
+
   const handleNodeMouseEnter = (event, node) => {
     const { clientX, clientY } = event;
-   
+    
     setPopup({
       visible: true,
       content: node.data.title,
       position: { x: clientX + 5, y: clientY + 5 },
     });
   };
- 
+
   const handleNodeMouseLeave = () => {
     setPopup({ visible: false, content: '', position: { x: 0, y: 0 } });
   };
- 
+
   const handleEdgeMouseEnter = useCallback((event, edge) => {
     const { clientX, clientY } = event;
     const fromLinkName = edge.data?.fromLinkName || "Unknown";
@@ -256,22 +239,17 @@ console.log( edgedata)
       position: { x: clientX + 5, y: clientY + 5 },
     });
   }, []);
- 
+  
   const handleEdgeMouseLeave = useCallback(() => {
-    setPopup({
-      visible: false,
-      content: '',
-      position: { x: 0, y: 0 }
+    setPopup({ 
+      visible: false, 
+      content: '', 
+      position: { x: 0, y: 0 } 
     });
   }, []);
- 
-  // const handleNodeClick = useCallback((event, node) => {
-  //   event.preventDefault();
-  //   const currid = node.id.replace("nodes/", "");
-  //   navigate(`/device/${currid}/sonic`);
-  // }, [navigate]);
- 
- 
+
+
+
   const onLayout = useCallback(
     (direction) => {
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
@@ -284,44 +262,44 @@ console.log( edgedata)
     },
     [nodes, edges]
   );
- 
+
   if (!nodedata || !edgedata) {
     return <Loader />;
   }
- 
+
   const handleDirectionChange = (event) => {
     setDirection(event.target.value);
   };
- 
+
   const handleNodeClick = (event, node) => {
     const id = node.id;
     const currid = id.replace("nodes/", "");
     const newUrl = `/device/${currid}/sonic`; // Adjust this URL as needed
     window.location.href = newUrl; // Redirect to the new URL
   };
- 
+
   return (
     <div style={{ height: '90vh', position: 'relative' }}>
-<div style={{
-  display: 'flex',
+<div style={{ 
+  display: 'flex', 
   position: 'absolute',
   right: '0',
   justifyContent: 'flex-end', // Aligns the buttons to the right
-  marginTop: '-10px',
-  padding: '8px',
+  marginTop: '-10px', 
+  padding: '8px', 
   backgroundColor: '#fff',
   zIndex: 10,
  
 }}>
-  <button
+  <button 
     onClick={() => setDirection('BT')}
-    style={{
-      padding: '4px 8px',
+    style={{ 
+      padding: '4px 8px', 
       backgroundColor: direction === 'BT' ? '#cce5ff' : '#f9f9f9', // Subtle blue for highlight
         color: direction === 'BT' ? '#004085' : '#333', // Darker blue for text
-        border: 'none',
-      border: 'none',
-      cursor: 'pointer',
+        border: 'none', 
+      border: 'none', 
+      cursor: 'pointer', 
       transition: 'background-color 0.2s ease-in-out',
       fontWeight: '500',
       outline: 'none',
@@ -330,14 +308,14 @@ console.log( edgedata)
   >
     <FaArrowUp size={16} />
   </button>
-  <button
+  <button 
     onClick={() => setDirection('TB')}
-    style={{
-      padding: '4px 8px',
+    style={{ 
+      padding: '4px 8px', 
       backgroundColor: direction === 'TB' ? '#cce5ff' : '#f9f9f9', // Subtle blue for highlight
       color: direction === 'TB' ? '#004085' : '#333', // Darker blue for text
-      border: 'none',
-      cursor: 'pointer',
+      border: 'none', 
+      cursor: 'pointer', 
       transition: 'background-color 0.2s ease-in-out',
       fontWeight: '500',
       outline: 'none',
@@ -361,14 +339,14 @@ console.log( edgedata)
         onNodeClick={handleNodeClick} // Add this line
         fitView
       >
- 
+
         <Controls
           style={{ marginLeft: '20px' }}
         />
         <Background />
       </ReactFlow>
- 
- 
+
+
       {popup.visible && (
         <div style={{
           position: 'absolute',
@@ -406,6 +384,5 @@ console.log( edgedata)
     </div>
   );
 };
- 
+
 export default TopologyViewer;
- 
