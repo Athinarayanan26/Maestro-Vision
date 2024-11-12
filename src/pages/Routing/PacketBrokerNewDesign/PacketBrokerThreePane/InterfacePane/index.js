@@ -8,7 +8,7 @@ import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBr
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge, Spinner } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
-
+import { GoDotFill } from "react-icons/go";
 const InterfaceList = React.memo(function InterfaceList() {
     const { EditMap, setEditMap,selectedDevice, setSelectedDevice, setDeviceId, allNodes,  removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
@@ -20,8 +20,16 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [pageInput, setPageInput] = useState("");
     const [isLoading, setIsLoading] = useState(true);
 
-
     const dispatch = useDispatch();
+
+    // Find interface status
+    const InterfaceStatus = (ethernet) => {
+        const ethernetcheck = interfaceData?.find(iface => iface.name === ethernet);
+        if(ethernetcheck){
+            return ethernetcheck.operationStatus;
+        }
+        
+    }
 
     const { interfaceData, portChannelData, InterfaceDataLoading } = useSelector((state) => ({
         interfaceData: state.Interface_reducer.interfaceData?.interfaceList,
@@ -34,7 +42,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         pro_getinterfacephy: state.AdvancedPP_reducer.pro_getinterfacephy["Interface Id"],
     }));
 
-    const fetchDevices = async (page = 1, searchTerm = "" , ) => {
+    const fetchDevices = async (page = 1, deviceSearchId = "") => {
         setIsLoading(true);
         try {
             const requestBody = {
@@ -42,9 +50,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                 pageSize: 10,
                 sortBy: "deviceId",
                 sortOrder: "ASC",
-                deviceId:null,
-                           
-
+                deviceId: deviceSearchId || null,
             };
 
             const response = await axios.post(
@@ -52,18 +58,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                 requestBody
             );
 
-            console.log("response", response);
-            
-            let devices = [...(response?.deviceListResponseDTO || []), ...(response?.deviceResponseDTO || [])];
-        
-            // If there's a search term, filter devices locally
-            if (searchTerm) {
-                devices = devices.filter(device => 
-                    device.deviceId?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
-                    device.hostname?.toLowerCase().includes(searchTerm.toLowerCase())
-                );
-            }
-    
+            const devices = [...(response?.deviceListResponseDTO || []), ...(response?.deviceResponseDTO || [])];
             setDeviceList(devices);
             setTotalPages(Math.ceil(response?.totalSize / 10));
         } catch (error) {
@@ -130,9 +125,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     }, []);
 
     const handleDeviceSearch = useCallback((event) => {
-        const searchTerm = event.target.value;
-        setDeviceSearchTerm(searchTerm);
-        fetchDevices(1, searchTerm);  // Trigger search on each input change
+        setDeviceSearchTerm(event.target.value);
     }, []);
 
     const handleDeviceSearchSubmit = useCallback((event) => {
@@ -232,7 +225,7 @@ const InterfaceList = React.memo(function InterfaceList() {
             >
                 <div className="row">
                     <div className="col d-flex p-2 ml-1">
-                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName}</span>
+                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName} {InterfaceStatus(displayName) === "up" ? <GoDotFill style={{color:'green'}} /> : <GoDotFill style={{color:'orange'}} /> }</span>
                     </div>
                 </div>
                 
@@ -299,14 +292,12 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     <div key={device.id}>
                                         <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
                                             {selectedDevice === device.deviceId ? (
-                                                <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center',fontSize:'12px' }}>
-                                                    {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.hostname}
-                                                    <span style={{fontSize:'8px',color:'grey'}}>({device.deviceId})</span>
+                                                <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                    {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
                                                 </span>
                                             ) : (
-                                                <span onClick={() => handleDeviceSelect(device.deviceId, device.osVersion)} style={{ display: 'flex', alignItems: 'center',fontSize:'12px' }}>
-                                                    {device.hostname}
-                                                    <span style={{fontSize:'8px',color:'grey'}}>({device.deviceId})</span>
+                                                <span onClick={() => handleDeviceSelect(device.deviceId, device.osVersion)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                    {device.deviceId}
                                                 </span>
                                             )}
                                             &nbsp;

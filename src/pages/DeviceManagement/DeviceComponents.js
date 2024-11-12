@@ -107,10 +107,6 @@ const DeviceComponents = (props) => {
     return () => clearInterval(intervalId);
   }, [deviceId]);
 
-  console.log("statsus", deviceStatus);
-  
-
-
   const getStatusColor = () => {
     return deviceStatus === "reachable" ? "#0ab39c" : "#f06548";
   };

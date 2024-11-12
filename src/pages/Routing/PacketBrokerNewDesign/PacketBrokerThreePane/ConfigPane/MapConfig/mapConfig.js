@@ -7,7 +7,7 @@ import * as Yup from 'yup';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAdvancedPacketBroker } from '../../Context/Context';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../../../helpers/url_helper';
-import { getInterfaceData, getMapByDeviceIDData } from '../../../../../../store/actions';
+import { getInterfaceData, getMapByDeviceIDData,setMapData } from '../../../../../../store/actions';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
@@ -209,56 +209,61 @@ const Mapconfig = () => {
             setIsDeleteLoading(false);
         }
     }, [EditMap, deviceId, dispatch]);
-    const handleCreateMap = useCallback(async (event) => {
-        setIsLoading(true);
-        const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
-        if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
-            setIsLoading(false);
-            return;
-        } else {
-            try {
-                const response = await axios.post(apiUrl, createMapformData);
-                if (response.statusCode === 200) {
-                    const successMessage = createMapformData.isUpdate
-                        ? `Map ${createMapformData.mapId} updated successfully`
-                        : "Map created successfully";
-                    toast.success(successMessage, {
-                        position: toast.POSITION.TOP_RIGHT,
-                        autoClose: 3000,
-                        toastId: "mapOperationSuccess",
-                        pauseOnFocusLoss: false
-                    });
-                    setEditMap(createMapformData);
-                    fetchData();
-                    setSelectedFromOptions([]);
-                    setSelectedToOptions([]);
-                } else {
-                    toast.error(JSON.parse(response.message).errval, {
-                        position: toast.POSITION.TOP_RIGHT,
-                        autoClose: 3000,
-                        toastId: "mapOperationError",
-                        pauseOnFocusLoss: false
-                    });
-                }
-                setCreateMapFormData({
-                    mapId: '',
-                    from: '',
-                    to: '',
-                    description: '',
-                    isUpdate: false
-                });
-            } catch (error) {
-                toast.error("Something went wrong.", {
-                    position: toast.POSITION.TOP_RIGHT,
-                    autoClose: 3000,
-                    toastId: "mapOperationError",
-                    pauseOnFocusLoss: false
-                });
-            } finally {
-                setIsLoading(false);
-            }
-        }
-    }, [createMapformData, fetchData]);
+
+    const handleCreateMap =()=>{
+        dispatch(setMapData(createMapformData))
+    }
+
+    // const handleCreateMap = useCallback(async (event) => {
+    //     setIsLoading(true);
+    //     const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
+    //     if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
+    //         setIsLoading(false);
+    //         return;
+    //     } else {
+    //         try {
+    //             const response = await axios.post(apiUrl, createMapformData);
+    //             if (response.statusCode === 200) {
+    //                 const successMessage = createMapformData.isUpdate
+    //                     ? `Map ${createMapformData.mapId} updated successfully`
+    //                     : "Map created successfully";
+    //                 toast.success(successMessage, {
+    //                     position: toast.POSITION.TOP_RIGHT,
+    //                     autoClose: 3000,
+    //                     toastId: "mapOperationSuccess",
+    //                     pauseOnFocusLoss: false
+    //                 });
+    //                 setEditMap(createMapformData);
+    //                 fetchData();
+    //                 setSelectedFromOptions([]);
+    //                 setSelectedToOptions([]);
+    //             } else {
+    //                 toast.error(JSON.parse(response.message).errval, {
+    //                     position: toast.POSITION.TOP_RIGHT,
+    //                     autoClose: 3000,
+    //                     toastId: "mapOperationError",
+    //                     pauseOnFocusLoss: false
+    //                 });
+    //             }
+    //             setCreateMapFormData({
+    //                 mapId: '',
+    //                 from: '',
+    //                 to: '',
+    //                 description: '',
+    //                 isUpdate: false
+    //             });
+    //         } catch (error) {
+    //             toast.error("Something went wrong.", {
+    //                 position: toast.POSITION.TOP_RIGHT,
+    //                 autoClose: 3000,
+    //                 toastId: "mapOperationError",
+    //                 pauseOnFocusLoss: false
+    //             });
+    //         } finally {
+    //             setIsLoading(false);
+    //         }
+    //     }
+    // }, [createMapformData, fetchData]);
 
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),
@@ -310,7 +315,7 @@ const Mapconfig = () => {
 
                             <Col md="6">
                                 <div>
-                                    <label htmlFor="networkPorts">Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
+                                    <label htmlFor="networkPorts">567Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
                                     <FloatingLabel>
                                         <Select
                                             id="networkPorts"

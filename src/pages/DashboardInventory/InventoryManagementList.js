@@ -82,7 +82,6 @@ const InventoryManagementList = (props) => {
   const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
   const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
   const [devicName,setDeviceName]=useState('SONIC');
-  console.log(devicName)
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {

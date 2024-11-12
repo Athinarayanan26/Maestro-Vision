@@ -26,7 +26,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
   const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
   const isLoading = useSelector(state => state.AdvancedPP_reducer?.pro_getnetflowstatLoading);
-  console.log('isLoading', isLoading);
+
   useEffect(() => {
     fetchData();
   }, [dispatch]);
