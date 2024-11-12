@@ -130,8 +130,11 @@ const TopologyViewer = () => {
   }, [nodedata]);
 
 
+  const edgedataArray = Array.from(edgedata);
+
+
   const memoizedEdges = useMemo(() => {
-    return edgedata?.map(edge => ({
+    return edgedataArray?.map(edge => ({
       id: edge.id,
       source: edge.from,
       target: edge.to,

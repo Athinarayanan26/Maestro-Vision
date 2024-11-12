@@ -99,7 +99,7 @@ const ACLConfiguration = () => {
 };
 
 Object.keys(obj).forEach(key => {
-  console.log(key, obj[key]);
+  console.log("");
 });
   return (
     <React.Fragment>

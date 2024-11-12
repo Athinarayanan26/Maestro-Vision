@@ -42,7 +42,6 @@ export function* watchInterfaceData() {
 }
 
 function* updateInterfaceConfigData(interfaceConfigData) {
-  console.log(interfaceConfigData)
   try {
     const response = yield call(
       updateInteterfacesData,
