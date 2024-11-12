@@ -29,10 +29,12 @@ import {
   changePasswordFail,
   cligetuserSuccess,
   cligetuserFail,
+  cliadduserInit,
   cliadduserSuccess,
   cliadduserFail,
   cliupdateuserSuccess,
   cliupdateuserFail,
+  clideleteuserInit,
   clideleteuserSuccess,
   clideleteuserFail,
 } from "./action";
@@ -135,6 +137,8 @@ function* onGetCliUser({ payload: data }) {
 }
 function* onAddCliUser({ payload: data }) {
   try {
+    
+    yield put(cliadduserInit());
     const response = yield call(addcliuser, data);
     yield put(cliadduserSuccess(response));
   } catch (error) {
@@ -152,6 +156,7 @@ function* onUpdateCliUser({ payload: data }) {
 
 function* onDeleteCliUser({ payload: data }) {
   try {
+    yield put(clideleteuserInit())
     const response = yield call(deletecliuser, data);
     yield put(clideleteuserSuccess(response));
   } catch (error) {

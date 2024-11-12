@@ -22,6 +22,7 @@ import {
   CLI_GET_USER_DATA_SUCCESS,
   CLI_GET_USER_DATA_FAIL,
   CLI_ADD_USER_DATA,
+  CLI_ADD_USER_DATA_INIT,
   CLI_ADD_USER_DATA_SUCCESS,
   CLI_ADD_USER_DATA_FAIL,
   CLI_UPDATE_USER_DATA,
@@ -30,6 +31,7 @@ import {
   CLI_DELETE_USER_DATA,
   CLI_DELETE_USER_DATA_SUCCESS,
   CLI_DELETE_USER_DATA_FAIL,
+  CLI_DELETE_USER_DATA_INIT,
 } from "./actionType";
 
 const INIT_STATE = {
@@ -107,27 +109,32 @@ const Users = (state = INIT_STATE, action) => {
     case CLI_GET_USER_INIT:
       return {
         ...state,
-        cliuserLoading: true,
+        //cliuserLoading: true,
       };
       case CLI_GET_USER_DATA_SUCCESS:
         return {
           ...state,
-          cliuserLoading: false,
+          //cliuserLoading: false,
           cligetuserData: action.payload,
         };
 
     case CLI_GET_USER_DATA_FAIL:
       return {
         ...state,
-        cliuserLoading: false,
+        //cliuserLoading: false,
         error: action.payload,
       };
-    case CLI_ADD_USER_DATA_SUCCESS:
-      return {
-        ...state,
-        cliuserLoading:false,
-        cliadduser: action.payload,
-      };
+      case CLI_ADD_USER_DATA_INIT:
+        return {
+          ...state,
+          cliuserLoading:false,
+        };
+        case CLI_ADD_USER_DATA_SUCCESS:
+          return {
+            ...state,
+            cliuserLoading:false,
+            cliadduser: action.payload,
+          };
 
     case CLI_ADD_USER_DATA_FAIL:
       return {
@@ -147,23 +154,23 @@ const Users = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
-    case CLI_DELETE_USER_DATA:
+    case CLI_DELETE_USER_DATA_INIT:
       return {
         ...state,
-        clideleteuserLoading: false,
+        cliuserLoading: true,
       };
 
     case CLI_DELETE_USER_DATA_SUCCESS:
       return {
         ...state,
         clideleteuser: action.payload,
-        clideleteuserLoading: false,
+        cliuserLoading: false,
       };
     case CLI_DELETE_USER_DATA_FAIL:
       return {
         ...state,
         error: action.payload,
-        clideleteuserLoading: false,
+        cliuserLoading: false,
       };
     default:
       return {
