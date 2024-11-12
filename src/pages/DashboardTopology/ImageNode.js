@@ -63,7 +63,8 @@ const ImageNode = ({ data }) => {
         textAlign: 'center',
         width: '100%', // Set width to 100% of the container
       }}>
-        {data.hostname} <span style={{ color: 'grey', fontWeight: '200' ,fontSize:'9px'}}>({data.device})</span>
+                <div>{data.hostname}</div>
+                <div style={{ fontSize:'9px' }}>({data.device})</div>
       </div>    
       </div>
   );
