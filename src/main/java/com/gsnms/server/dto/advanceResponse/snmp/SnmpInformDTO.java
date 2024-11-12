@@ -24,19 +24,10 @@ public class SnmpInformDTO {
     }
 
     public SnmpInformDTO(Map<String, Object> informsMap) {
+        this.informs = new HashMap<>();
         for (Map.Entry<String, Object> entry : informsMap.entrySet()) {
             this.informs.put(entry.getKey(), new SnmpInformListDTO((Map<String, Object>) entry.getValue()));
         }
-    }
-
-    @JsonAnyGetter
-    public Map<String, SnmpInformListDTO> getInforms() {
-        return informs;
-    }
-
-    @JsonAnySetter
-    public void setInforms(Map<String, SnmpInformListDTO> informs) {
-        this.informs = informs;
     }
 
     public Map<String, Object> toPutMap() {

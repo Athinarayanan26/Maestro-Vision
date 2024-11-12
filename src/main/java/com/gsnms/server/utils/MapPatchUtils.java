@@ -73,6 +73,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.SnmpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -566,6 +567,11 @@ public class MapPatchUtils {
 //        mapRequest.put(patchOperations);
 
         return patchOperations;
+    }
+
+    // Method for snmp Config using the generic method
+    public List<Map<String, Object>> getSnmpConfig(SnmpConfigDTO deviceBaseDTO) {
+        return generatePatchOperations(deviceBaseDTO.toMap());
     }
 }
 
