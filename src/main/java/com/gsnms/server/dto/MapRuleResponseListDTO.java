@@ -11,7 +11,7 @@ import java.util.List;
 @NoArgsConstructor
 public class MapRuleResponseListDTO {
     private String deviceId;
-
+    private String hostname;
     private String mapId;
 
     private String from;
