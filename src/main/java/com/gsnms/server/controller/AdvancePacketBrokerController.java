@@ -27,10 +27,7 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpCommunityDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpInformDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpTrapsDTO;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpUsmUserDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.*;
 import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
@@ -907,9 +904,14 @@ public class AdvancePacketBrokerController {
         return advanceService.deleteSnmpUserOne(baseDTO);
     }
 
-    @DeleteMapping("/snmp/usmser")
+    @DeleteMapping("/snmp/usmuser")
     public ResponseEntity<BaseResponseDTO> deleteSnmpUser(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteSnmpUser(baseDTO);
+    }
+
+    @PostMapping("/snmp/updateconfig")
+    public ResponseEntity<Object> updateSnmpConfig(@RequestBody SnmpConfigDTO deviceBaseDTO) {
+        return advanceService.updateSnmpConfig(deviceBaseDTO);
     }
 
 }
