@@ -10,8 +10,6 @@ import {
   UncontrolledTooltip,
   Placeholder,
 } from "reactstrap";
-import Loadersm from "../../../Components/Common/Loadersm";
-
 import { useSelector, useDispatch } from "react-redux";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { Modals } from "../../Layer/XConnect/Modal";
@@ -25,6 +23,8 @@ import QSPF from "../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
 import { SimplePie } from "../../Charts/PieCharts";
 import { toast } from 'react-toastify';
+import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
+import axios from "axios";
 
 const Interface = (props) => {
   document.title =
@@ -47,10 +47,52 @@ const Interface = (props) => {
   const [deviceID, setDeviceID] = useState(deviceIpAddress);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [searchValue, setSearchValue] = useState("");
-  const [selectedInterface, setSelectedInterface] = useState(null);
-  const [chartData, setChartData] = useState(null);
+  const [platformName, setPlatformName] = useState("");
+  const [tooltipContent, setTooltipContent] = useState(null);
+  const [tooltipPosition, setTooltipPosition] = useState(null);
+
+  useEffect(() => {
+    const fetchDeviceStatus = async () => {
+      try {
+
+        const requestBody = {
+          pageNo: 1,
+          pageSize: 10,
+          sortBy: "deviceId",
+          sortOrder: "ASC",
+          deviceId: deviceIpAddress
+        };
+  
+        const response = await axios.post(
+          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
+          requestBody
+        );
+
+        const device = response?.deviceListResponseDTO?.find(
+          device => device.deviceId === deviceIpAddress
+        );
+      
+      if (device?.systemInfo?.platformName) {
+        setPlatformName(device.systemInfo.platformName);
+      }
+      
+      } catch (error) {
+        console.error("Error fetching device status:", error);
+        // setDeviceStatus("unreachable");
+      }
+    };
+    // Initial fetch
+    fetchDeviceStatus();
+    // Poll every 30 seconds
+    const intervalId = setInterval(fetchDeviceStatus, 30000);
+    return () => clearInterval(intervalId);
+  }, [deviceIpAddress]);
 
 
+  console.log("platformName", platformName);
+  
+
+ 
   // redux data
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer?.interfaceData
@@ -58,17 +100,6 @@ const Interface = (props) => {
   const InterfaceDataLoading = useSelector(
     (state) => state.Interface_reducer?.InterfaceDataLoading
   );
-
-
-
-
-
-  
-
-
-useEffect(() => {
-  dispatch(getInterfaceData(deviceIpAddress));
-}, [deviceIpAddress, showModal]);
 
 
 
@@ -155,84 +186,70 @@ useEffect(() => {
   // Ensure speedCounts is defined and has values
   const hasSpeedCounts = speedCounts && Object.keys(speedCounts).length > 0;
 
-// Helper function to split array into chunks
-const chunk = (array, size) => {
-  const chunked = [];
-  for (let i = 0; i < array.length; i += size) {
-    chunked.push(array.slice(i, i + size));
-  }
-  return chunked;
-};
+  const StatusLED = ({ status, label }) => {
+    const isUp = status?.toLowerCase() === 'up';
+    return (
+      <div style={{ 
+        display: 'flex', 
+        alignItems: 'center', // Center align vertically
+        gap: '4px' // Consistent spacing between LED and label
+      }}>
+        <div style={{ 
+          width: '8px',
+          height: '8px',
+          borderRadius: '50%',
+          backgroundColor: isUp ? '#22c55e' : '#ef4444',
+          boxShadow: `0 0 4px ${isUp ? '#22c55e80' : '#ef444480'}`,
+          border: `1px solid ${isUp ? '#16a34a' : '#dc2626'}`,
+          flexShrink: 0 // Prevent LED from shrinking
+        }}></div>
+        <span style={{ 
+          fontSize: '11px',
+          lineHeight: '1' // Ensure consistent text height
+        }}>{label}</span>
+      </div>
+    );
+  };
+  
+  // Update the CustomTooltip component with better styling
+  const CustomTooltip = ({ content, position }) => {
+    if (!position) return null;
+    
+    return (
+      <div 
+        style={{
+          position: 'fixed',
+          left: position.x + 'px',
+          top: (position.y - 10) + 'px', // Adjust offset to prevent flickering
+          transform: 'translate(-50%, -100%)',
+          // background: 'rgba(17, 24, 39, 0.95)',
+          background: '#d9d9d9', // gray-100
+          // background: 'rgba(107, 114, 128, 0.95)', // gray-500 with opacity          
+          // color: '#e5e7eb',
+          color: '#000000', // gray-100
+          padding: '8px 12px', // Reduced padding
+          borderRadius: '6px',
+          fontSize: '12px', // Smaller font
+          zIndex: 9999,
+          pointerEvents: 'none',
+          whiteSpace: 'nowrap',
+          boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
+          maxWidth: '180px', // Limit maximum width
+          border: '1px solid rgba(255, 255, 255, 0.1)',
+          backdropFilter: 'blur(8px)'
+        }}
+      >
+        {content}
+      </div>
+    );
+  };
 
   return (
     <React.Fragment>
       <ToastContainer />
       <div>
 
-        <>
-          <Row className="mb-3 pb-1">
-            <Col xs={12}>
-              <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                <div className="flex-grow-1">
-                 
-                </div>
-                <div className="mt-3 mt-lg-0">
-                  <form action="#">
-                    <Row className="g-3 mb-0 align-items-center">
-                     
-                      <div className="col-auto"></div>
-                      <div className="col-auto">
-                        <Col className="col-sm">
-                          <div className="d-flex justify-content-sm-end">
-                            <div className="search-box ms-2">
-                              <input
-                                type="text"
-                                className="form-control search"
-                                placeholder="Search Interface Name"
-                                id="searchdevicelist"
-                                value={searchValue}
-                                onChange={(e) =>
-                                  searchByDeviceId(e.target.value)
-                                }
-                              />
-                              <i className="ri-search-line search-icon"></i>
-                            </div>
-                          </div>
-                          <UncontrolledTooltip
-                            placement="bottom"
-                            target="searchdevicelist"
-                          >
-                            Give Interface Name to search
-                          </UncontrolledTooltip>
-                        </Col>
-                      </div>
-                      <div className="col-auto">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                          onClick={() => {
-                            dispatch(getInterfaceData(deviceIpAddress));
-                            setSearchValue("");
-                          }}
-                          id="tooltipBottom"
-                        >
-                          <i className="ri-refresh-line"></i>
-                        </button>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="tooltipBottom"
-                        >
-                          Refresh
-                        </UncontrolledTooltip>
-                      </div>
-                    </Row>
-                  </form>
-                </div>
-              </div>
-            </Col>
-          </Row>
-   
-        </>
+    
  
         <>
           {deviceVersion === "goldstone" && (
@@ -293,119 +310,1740 @@ const chunk = (array, size) => {
               </div>
             </>
           )}
-         
-         
-         {InterfaceDataLoading ? <Loadersm /> :
-            <div className="d-flex flex-wrap gap-2 mb-3"  style={{
-              paddingRight: '25px',
-              paddingLeft: '25px',
-              display: 'grid',
-              gap: '12px',
-              gridTemplateColumns: 'repeat(15, 1fr)',
-            }}>
-              {InterfaceDataLoading ? (
-                [...Array(8)].map((_, index) => (
-                  <Placeholder key={index} animation="glow" className="m-2">
-                    <Placeholder style={{ width: '70px', height: '70px' }} />
-                  </Placeholder>
-                ))
-              ) : (
-                (interfaceData || []).map((interfaces,index) => {
-                  return (<>
 
+<Card className="border border-2 rounded-3">
+  <CardBody>
+    {/* Add a scrollable container */}
+    <div style={{ 
+      overflowX: 'auto',
+      minWidth: '100%',
+      paddingBottom: '10px' // Add padding to show scroll bar clearly
+    }}>
+      {/* Add a minimum width container to prevent layout collapse */}
+      <div style={{ minWidth: '1000px' }}>
+         
+         
+         {interfaceData && (
+            <>
+    {(platformName.includes('as7712_32x') || platformName.includes('b6510-32c')) ? (
+ 
+<div style={{ marginBottom: '30px' }}>
+    <div style={{
+      padding: '25px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '40px'
+    }}>
+      {/* Ports Container */}
+      <div style={{
+        display: 'grid',
+        gridTemplateRows: 'repeat(2, auto)',
+        gap: '40px'
+      }}>
+        {/* Split interfaces into two rows */}
+        {[0, 1].map((rowIndex) => {
+          const halfLength = Math.ceil(interfaceData.length / 2);
+          const rowPorts = rowIndex === 0 
+            ? interfaceData.slice(0, halfLength) 
+            : interfaceData.slice(halfLength);
+
+          // Split row ports into groups of 4
+          const groups = [];
+          for (let i = 0; i < rowPorts.length; i += 4) {
+            groups.push(rowPorts.slice(i, i + 4));
+          }
+
+          return (
+            <div key={rowIndex} style={{
+              display: 'flex',
+              gap: '40px',
+              marginBottom: rowIndex === 0 ? '-30px' : '0'
+            }}>
+              {groups.map((group, groupIndex) => (
+                <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
+                  {group.map(port => (
                     <div
-                      key={`${interfaces?.name}-${interfaces?.operationStatus}`}
+                      key={port.name}
                       onClick={() => {
-                        if (interfaces?.isLicensed == true) {
-                          //dispatch(getInterfaceData(deviceIpAddress));
-                          setGoldstoneModalProps(interfaces);
+                        if (port?.isLicensed) {
+                          setGoldstoneModalProps(port);
                           setModalProps({ section: deviceVersion });
                           setDeviceID(deviceIpAddress);
                           setShowModal(true);
-                          setDeviceID(deviceIpAddress)
                         } else {
-                          toast.warning("License Required.", {
-                            autoClose: 1000 // Display for 3 seconds
-                          });
+                          toast.warning("License Required.", { autoClose: 1000 });
                         }
                       }}
-                       className="emptydiv"
+
+                      style={{
+                        cursor: 'pointer',
+                        opacity: port?.isLicensed ? 1 : 0.2,
+                      }}
+                      onMouseEnter={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                        const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+                        
+                        setTooltipContent(
+                          <div style={{ 
+                            display: 'flex', 
+                            flexDirection: 'column',
+                            gap: '2px'
+                          }}>
+                            <div style={{ 
+                              borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                              paddingBottom: '4px',
+                              marginBottom: '4px',
+                              fontSize: '12px',
+                              fontWeight: 'bold'
+                            }}>
+                              {port.name} &nbsp;&nbsp;
+                              <span style={{
+                                backgroundColor: "#737373",  // more contrast
+                                color: "#fafafa",           // light text for readability
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                fontSize: '10px',
+                                fontWeight: 'bold',
+                                // border: '1px solid #525252'
+                              }}>
+                                {port.speed}
+                              </span>
+
+
+                            </div>
+                            
+                            <div style={{ 
+                            display: 'flex', 
+                            alignItems: 'center', // Center align vertically
+                            justifyContent: 'center', // Center the status indicators
+                            gap: '16px' // Space between the two status indicators
+                          }}>
+                            <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                            <StatusLED status={port.operationStatus} label="Oper" />
+                          </div>
+                           
+                          </div>
+                        );
+                        setTooltipPosition({
+                          x: rect.left + (rect.width / 2) + scrollLeft,
+                          y: rect.top 
+                        });
+                      }}
+                      onMouseLeave={() => {
+                        setTooltipContent(null);
+                        setTooltipPosition(null);
+                      }}
                     >
-                      <div style={{cursor:'pointer'}}>
+                      <div className="d-flex flex-column align-items-center justify-content-between">
+                        {rowIndex === 0 && (
+                          <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                            <p className="mb-0">
+                              {port?.name?.replace("Ethernet", "Eth")}&nbsp;
+                        
+                            </p>
+                          </div>
+                        )}
                         <img
-                          src={
-                            interfaces?.adminStatus === false
-                              ? PortDOWN
-                              : interfaces?.adminStatus === true && interfaces?.operationStatus === "down"
-                                ? PortRED
-                                : interfaces?.adminStatus === true && interfaces?.operationStatus === "up"
-                                  ? PortUP
-                                  : PortDOWN  // default fallback
-                          }
-                          width={40}
-                          height={40}
-                          alt={`Port ${interfaces?.operationStatus}`}
+                          src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                          width={45}
+                          height={45}
+                          alt={`Port ${port?.operationStatus}`}
+                          style={rowIndex === 0 ? { transform: 'rotate(180deg)' } : {}}
                         />
-                        <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
-                          <p className="mb-0">{(interfaces?.name)?.replace("Ethernet", "E")}&nbsp;<span style={{fontSize:'8px',color:`${interfaces?.speed === "25G" ? "green": "orange"}`}}>{interfaces?.speed}</span>
-                          </p>
-                        </div>
+                        {rowIndex === 1 && (
+                          <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                            <p className="mb-0">
+                              {port?.name?.replace("Ethernet", "Eth")}&nbsp;
+                             
+                            </p>
+                          </div>
+                        )}
                       </div>
-                      
-                     
+              
                     </div>
-                  </>
-                  );
-                })
-              )}
-              <div>
-            {InterfaceDataLoading ? (
-              [...Array(4)].map((_, index) => (
-                <Placeholder key={index} animation="glow" className="m-2">
-                  <Placeholder style={{ width: '70px', height: '70px' }} />
-                </Placeholder>
-              ))
-            ) : (
-              (portChannelData || []).map((portchannel) => {
-                return (
+                  ))}
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Port Channels */}
+      <div style={{ 
+        display: 'flex', 
+        gap: '20px',
+        marginTop: '20px'
+      }}>
+        {(portChannelData || []).map((portchannel) => (
+          <div
+            key={portchannel.name}
+            onClick={() => {
+              setGoldstoneModalProps(portchannel);
+              setModalProps({ portchannel, section: "portchannel" });
+              setDeviceID(deviceIpAddress);
+              setShowModal(true);
+            }}
+            style={{
+              cursor: 'pointer'
+            }}
+            // Add to port channel elements
+            onMouseEnter={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              
+              setTooltipContent(
+                <div style={{ 
+                  display: 'flex', 
+                  flexDirection: 'column',
+                  gap: '2px'
+                }}>
+                  <div style={{ 
+                    borderBottom: '1px solid #a3a3a3',
+                    paddingBottom: '4px',
+                    marginBottom: '4px',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    color: '#262626'
+                  }}>
+                    {portchannel.name}
+                  </div>
+                  
+                  <StatusLED status={portchannel.adminStatus} label="Admin" />
+                  
+                  <div style={{ 
+                    marginTop: '4px',
+                    fontSize: '11px',
+                    display: 'flex',
+                    gap: '4px'
+                  }}>
+                    <div style={{ 
+                      color: '#525252',
+                      marginBottom: '2px' 
+                    }}>
+                      Members:
+                    </div>
+                    <div style={{ 
+                      display: 'flex', 
+                      flexWrap: 'wrap', 
+                      gap: '2px',
+                      color: '#404040'
+                    }}>
+                      {(!portchannel.memberPorts || portchannel.memberPorts.length === 0) ? (
+                        'None'
+                      ) : (
+                        portchannel.memberPorts.map((port, index) => (
+                          <span key={port}>
+                            {port.replace('Ethernet', '')}
+                            {index < portchannel.memberPorts.length - 1 ? ', ' : ''}
+                          </span>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+              setTooltipPosition({
+                x: rect.left + (rect.width / 2),
+                y: rect.top // Remove scroll offset since we're using fixed positioning
+              });
+            }}
+             onMouseLeave={() => {
+               setTooltipContent(null);
+               setTooltipPosition(null);
+             }}
+          >
+            <div className="d-flex flex-column align-items-center justify-content-between">
+              <div className="d-flex align-items-center justify-content-center">
+                <img
+                  src={portchannel?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN}
+                  width={45}
+                  height={45}
+                  alt={`Port ${portchannel?.adminStatus}`}
+                />
+              </div>
+              <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                <p className="mb-0">
+                  {portchannel?.name?.replace("PortChannel", "PC")}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+      ) : platformName.includes('as7326_56x') ? (
+
+          <div style={{ marginBottom: '30px' }}>
+            <div style={{ padding: '25px' }}>
+              {/* First Two Rows Container */}
+              <div style={{
+                display: 'grid',
+                gridTemplateRows: 'repeat(2, min-content)',
+                rowGap: '0px',
+                marginBottom: '10px'
+              }}>
+                {/* First Row (0-15) */}
+                <div style={{ 
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(8, 70px)',
+                  columnGap: '34px',
+                  justifyContent: 'start'
+                }}>
+                  {Array.from({ length: 8 }).map((_, groupIndex) => (
+                    <div key={groupIndex} style={{ display: 'flex', gap: '10px' }}>
+                      {interfaceData
+                        .filter(port => {
+                          const portNum = parseInt(port.name.replace('Ethernet', ''));
+                          return portNum >= groupIndex * 2 && portNum < (groupIndex * 2) + 2;
+                        })
+                        .map((port) => (
+                          <div
+                            key={port.name}
+                            style={{
+                              width: '35px',
+                              display: 'flex',
+                              padding: '2px',
+                              cursor: 'pointer',
+                            }}
+                            onClick={() => {
+                              if (port?.isLicensed == true) {
+                                //dispatch(getInterfaceData(deviceIpAddress));
+                                setGoldstoneModalProps(port);
+                                setModalProps({ section: deviceVersion });
+                                setDeviceID(deviceIpAddress);
+                                setShowModal(true);
+                                setDeviceID(deviceIpAddress)
+                              } else {
+                                toast.warning("License Required.", {
+                                  autoClose: 1000 // Display for 3 seconds
+                                });
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                              const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+                              
+                              setTooltipContent(
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column',
+                                  gap: '2px'
+                                }}>
+                                  <div style={{ 
+                                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                    paddingBottom: '4px',
+                                    marginBottom: '4px',
+                                    fontSize: '12px',
+                                    fontWeight: 'bold'
+                                  }}>
+                                    {port.name} &nbsp;&nbsp;
+                                    <span style={{
+                                      backgroundColor: "#737373",  // more contrast
+                                      color: "#fafafa",           // light text for readability
+                                      padding: '2px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      fontWeight: 'bold',
+                                      // border: '1px solid #525252'
+                                    }}>
+                                      {port.speed}
+                                    </span>
+      
+      
+                                  </div>
+                                  
+                                  <div style={{ 
+                                  display: 'flex', 
+                                  alignItems: 'center', // Center align vertically
+                                  justifyContent: 'center', // Center the status indicators
+                                  gap: '16px' // Space between the two status indicators
+                                }}>
+                                  <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                  <StatusLED status={port.operationStatus} label="Oper" />
+                                </div>
+                                 
+                                </div>
+                              );
+                              setTooltipPosition({
+                                x: rect.left + (rect.width / 2) + scrollLeft,
+                                y: rect.top 
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setTooltipContent(null);
+                              setTooltipPosition(null);
+                            }}
+                          >
+                            <div className="d-flex flex-column align-items-center justify-content-between" 
+                                 >
+                                    <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(port?.name)?.replace("Ethernet", "Eth")}&nbsp;
+                                  </p>
+                                </div>
+                              <div className="d-flex align-items-center justify-content-center">
+                                <img
+                                  src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                  width={45}
+                                  height={45}
+                                  alt={`Port ${port?.operationStatus}`}
+                                  style={{ transform: 'rotate(180deg)' }}
+                                />
+                              </div>
+                             
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  ))}
+                </div>
+        
+                {/* Second Row (16-31) + High Speed Ports */}
+                <div style={{ 
+                  display: 'flex',
+                  alignItems: 'center',
+                  // justifyContent: 'space-between'
+                }}>
+                  {/* Regular Speed Ports */}
+                  <div style={{ 
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(8, 70px)',
+                    columnGap: '34px',
+                    justifyContent: 'start'
+                  }}>
+                    {Array.from({ length: 8 }).map((_, groupIndex) => (
+                      <div key={groupIndex} style={{ display: 'flex', gap: '10px' }}>
+                        {interfaceData
+                          .filter(port => {
+                            const portNum = parseInt(port.name.replace('Ethernet', ''));
+                            return portNum >= 16 + (groupIndex * 2) && portNum < 18 + (groupIndex * 2);
+                          })
+                          .map((port) => (
+                            <div
+                              key={port.name}
+                              style={{
+                                width: '35px',
+                                display: 'flex',
+                                padding: '2px',
+                                cursor: 'pointer',
+                              }}
+                              onClick={() => {
+                                if (port?.isLicensed == true) {
+                                  //dispatch(getInterfaceData(deviceIpAddress));
+                                  setGoldstoneModalProps(port);
+                                  setModalProps({ section: deviceVersion });
+                                  setDeviceID(deviceIpAddress);
+                                  setShowModal(true);
+                                  setDeviceID(deviceIpAddress)
+                                } else {
+                                  toast.warning("License Required.", {
+                                    autoClose: 1000 // Display for 3 seconds
+                                  });
+                                }
+                              }}
+                              onMouseEnter={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                                const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+                                
+                                setTooltipContent(
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    flexDirection: 'column',
+                                    gap: '2px'
+                                  }}>
+                                    <div style={{ 
+                                      borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                      paddingBottom: '4px',
+                                      marginBottom: '4px',
+                                      fontSize: '12px',
+                                      fontWeight: 'bold'
+                                    }}>
+                                      {port.name} &nbsp;&nbsp;
+                                      <span style={{
+                                        backgroundColor: "#737373",  // more contrast
+                                        color: "#fafafa",           // light text for readability
+                                        padding: '2px 6px',
+                                        borderRadius: '4px',
+                                        fontSize: '10px',
+                                        fontWeight: 'bold',
+                                        // border: '1px solid #525252'
+                                      }}>
+                                        {port.speed}
+                                      </span>
+        
+        
+                                    </div>
+                                    
+                                    <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', // Center align vertically
+                                    justifyContent: 'center', // Center the status indicators
+                                    gap: '16px' // Space between the two status indicators
+                                  }}>
+                                    <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                    <StatusLED status={port.operationStatus} label="Oper" />
+                                  </div>
+                                   
+                                  </div>
+                                );
+                                setTooltipPosition({
+                                  x: rect.left + (rect.width / 2) + scrollLeft,
+                                  y: rect.top 
+                                });
+                              }}
+                              onMouseLeave={() => {
+                                setTooltipContent(null);
+                                setTooltipPosition(null);
+                              }}
+                            >
+                              <div className="d-flex flex-column align-items-center justify-content-between">
+                                <div className="d-flex align-items-center justify-content-center">
+                                  <img
+                                  src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                  width={45}
+                                    height={45}
+                                    alt={`Port ${port?.operationStatus}`}
+                                  />
+                                </div>
+                                <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(port?.name)?.replace("Ethernet", "Eth")}&nbsp;
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    ))}
+                  </div>
+        
+                  {/* High Speed Ports Row 2 */}
+                  <div style={{ marginLeft: '66px', display: 'flex', gap: '24px' }}>
+                    {[[48, 52], [56, 60]].map((portPair, index) => (
+                      <div key={index} style={{ display: 'flex', gap: '10px' }}>
+                        {portPair.map(portNum => {
+                          const port = interfaceData.find(p => parseInt(p.name.replace('Ethernet', '')) === portNum);
+                          return port ? (
+                            <div
+                              key={port.name}
+                              style={{
+                                width: '35px',
+                                display: 'flex',
+                                padding: '2px',
+                                cursor: 'pointer',
+                              }}
+                              onClick={() => {
+                                if (port?.isLicensed == true) {
+                                  //dispatch(getInterfaceData(deviceIpAddress));
+                                  setGoldstoneModalProps(port);
+                                  setModalProps({ section: deviceVersion });
+                                  setDeviceID(deviceIpAddress);
+                                  setShowModal(true);
+                                  setDeviceID(deviceIpAddress)
+                                } else {
+                                  toast.warning("License Required.", {
+                                    autoClose: 1000 // Display for 3 seconds
+                                  });
+                                }
+                              }}
+                              onMouseEnter={(e) => {
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                                const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+                                
+                                setTooltipContent(
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    flexDirection: 'column',
+                                    gap: '2px'
+                                  }}>
+                                    <div style={{ 
+                                      borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                      paddingBottom: '4px',
+                                      marginBottom: '4px',
+                                      fontSize: '12px',
+                                      fontWeight: 'bold'
+                                    }}>
+                                      {port.name} &nbsp;&nbsp;
+                                      <span style={{
+                                        backgroundColor: "#737373",  // more contrast
+                                        color: "#fafafa",           // light text for readability
+                                        padding: '2px 6px',
+                                        borderRadius: '4px',
+                                        fontSize: '10px',
+                                        fontWeight: 'bold',
+                                        // border: '1px solid #525252'
+                                      }}>
+                                        {port.speed}
+                                      </span>
+        
+        
+                                    </div>
+                                    
+                                    <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center', // Center align vertically
+                                    justifyContent: 'center', // Center the status indicators
+                                    gap: '16px' // Space between the two status indicators
+                                  }}>
+                                    <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                    <StatusLED status={port.operationStatus} label="Oper" />
+                                  </div>
+                                   
+                                  </div>
+                                );
+                                setTooltipPosition({
+                                  x: rect.left + (rect.width / 2) + scrollLeft,
+                                  y: rect.top 
+                                });
+                              }}
+                              onMouseLeave={() => {
+                                setTooltipContent(null);
+                                setTooltipPosition(null);
+                              }}
+                            >
+                              <div className="d-flex flex-column align-items-center justify-content-between">
+                                <div className="d-flex align-items-center justify-content-center">
+                                  <img
+                                  src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                  width={45}
+                                    height={45}
+                                    alt={`Port ${port?.operationStatus}`}
+                                  />
+                                </div>
+                                <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(port?.name)?.replace("Ethernet", "Eth")}&nbsp;
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          ) : null;
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+        7326-56x
+              {/* Third Row Container */}
+              <div style={{ 
+                display: 'flex',
+                alignItems: 'center',
+                // justifyContent: 'space-between'
+              }}>
+                {/* Regular Speed Ports */}
+                <div style={{ 
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(8, 70px)',
+                  columnGap: '34px',
+                  justifyContent: 'start'
+                }}>
+                  {Array.from({ length: 8 }).map((_, groupIndex) => (
+                    <div key={groupIndex} style={{ display: 'flex', gap: '10px' }}>
+                      {interfaceData
+                        .filter(port => {
+                          const portNum = parseInt(port.name.replace('Ethernet', ''));
+                          return portNum >= 32 + (groupIndex * 2) && portNum < 34 + (groupIndex * 2);
+                        })
+                        .map((port) => (
+                          <div
+                            key={port.name}
+                            style={{
+                              width: '35px',
+                              display: 'flex',
+                              padding: '2px',
+                              cursor: 'pointer',
+                            }}
+                            onClick={() => {
+                              if (port?.isLicensed == true) {
+                                //dispatch(getInterfaceData(deviceIpAddress));
+                                setGoldstoneModalProps(port);
+                                setModalProps({ section: deviceVersion });
+                                setDeviceID(deviceIpAddress);
+                                setShowModal(true);
+                                setDeviceID(deviceIpAddress)
+                              } else {
+                                toast.warning("License Required.", {
+                                  autoClose: 1000 // Display for 3 seconds
+                                });
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                              const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+                              
+                              setTooltipContent(
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column',
+                                  gap: '2px'
+                                }}>
+                                  <div style={{ 
+                                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                    paddingBottom: '4px',
+                                    marginBottom: '4px',
+                                    fontSize: '12px',
+                                    fontWeight: 'bold'
+                                  }}>
+                                    {port.name} &nbsp;&nbsp;
+                                    <span style={{
+                                      backgroundColor: "#737373",  // more contrast
+                                      color: "#fafafa",           // light text for readability
+                                      padding: '2px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      fontWeight: 'bold',
+                                      // border: '1px solid #525252'
+                                    }}>
+                                      {port.speed}
+                                    </span>
+      
+      
+                                  </div>
+                                  
+                                  <div style={{ 
+                                  display: 'flex', 
+                                  alignItems: 'center', // Center align vertically
+                                  justifyContent: 'center', // Center the status indicators
+                                  gap: '16px' // Space between the two status indicators
+                                }}>
+                                  <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                  <StatusLED status={port.operationStatus} label="Oper" />
+                                </div>
+                                 
+                                </div>
+                              );
+                              setTooltipPosition({
+                                x: rect.left + (rect.width / 2) + scrollLeft,
+                                y: rect.top 
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setTooltipContent(null);
+                              setTooltipPosition(null);
+                            }}
+                          >
+                            <div className="d-flex flex-column align-items-center justify-content-between">
+                              <div className="d-flex align-items-center justify-content-center">
+                                <img
+                                  src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                  width={45}
+                                  height={45}
+                                  alt={`Port ${port?.operationStatus}`}
+                                />
+                              </div>
+                              <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(port?.name)?.replace("Ethernet", "Eth")}&nbsp;
+                                  </p>
+                                </div>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  ))}
+                </div>
+        
+                {/* High Speed Ports Row 3 */}
+                <div style={{ marginLeft: '66px', display: 'flex', gap: '24px' }}>
+                  {[[64, 68], [72, 76]].map((portPair, index) => (
+                    <div key={index} style={{ display: 'flex', gap: '10px' }}>
+                      {portPair.map(portNum => {
+                        const port = interfaceData.find(p => parseInt(p.name.replace('Ethernet', '')) === portNum);
+                        return port ? (
+                          <div
+                            key={port.name}
+                            style={{
+                              width: '35px',
+                              display: 'flex',
+                              padding: '2px',
+                              cursor: 'pointer',
+                            }}
+                            onClick={() => {
+                              if (port?.isLicensed == true) {
+                                //dispatch(getInterfaceData(deviceIpAddress));
+                                setGoldstoneModalProps(port);
+                                setModalProps({ section: deviceVersion });
+                                setDeviceID(deviceIpAddress);
+                                setShowModal(true);
+                                setDeviceID(deviceIpAddress)
+                              } else {
+                                toast.warning("License Required.", {
+                                  autoClose: 1000 // Display for 3 seconds
+                                });
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                              const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
+                              
+                              setTooltipContent(
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column',
+                                  gap: '2px'
+                                }}>
+                                  <div style={{ 
+                                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                    paddingBottom: '4px',
+                                    marginBottom: '4px',
+                                    fontSize: '12px',
+                                    fontWeight: 'bold'
+                                  }}>
+                                    {port.name} &nbsp;&nbsp;
+                                    <span style={{
+                                      backgroundColor: "#737373",  // more contrast
+                                      color: "#fafafa",           // light text for readability
+                                      padding: '2px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      fontWeight: 'bold',
+                                      // border: '1px solid #525252'
+                                    }}>
+                                      {port.speed}
+                                    </span>
+      
+      
+                                  </div>
+                                  
+                                  <div style={{ 
+                                  display: 'flex', 
+                                  alignItems: 'center', // Center align vertically
+                                  justifyContent: 'center', // Center the status indicators
+                                  gap: '16px' // Space between the two status indicators
+                                }}>
+                                  <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                  <StatusLED status={port.operationStatus} label="Oper" />
+                                </div>
+                                 
+                                </div>
+                              );
+                              setTooltipPosition({
+                                x: rect.left + (rect.width / 2) + scrollLeft,
+                                y: rect.top 
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setTooltipContent(null);
+                              setTooltipPosition(null);
+                            }}
+                          >
+                            <div className="d-flex flex-column align-items-center justify-content-between">
+                              <div className="d-flex align-items-center justify-content-center">
+                                <img
+                                  src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                  width={45}
+                                  height={45}
+                                  alt={`Port ${port?.operationStatus}`}
+                                />
+                              </div>
+                              <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(port?.name)?.replace("Ethernet", "Eth")}&nbsp;
+                                  </p>
+                                </div>
+                            </div>
+                          </div>
+                        ) : null;
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+        
+              {/* Port Channels */}
+              <div style={{ 
+                display: 'flex', 
+                gap: '20px', 
+                marginTop: '50px' 
+              }}>
+                {portChannelData?.map((portchannel) => (
                   <div
-                    key={portchannel}
+                    key={portchannel.name}
                     onClick={() => {
-                      // dispatch(
-                      //   getInterfaceConfigDatas({
-                      //     deviceId: deviceIpAddress,
-                      //     : portchannel?.name,
-                      //   })
-                      // );
                       setGoldstoneModalProps(portchannel);
                       setModalProps({ portchannel, section: "portchannel" });
                       setDeviceID(deviceIpAddress);
                       setShowModal(true);
-                      setDeviceID(deviceIpAddress);
                     }}
-                  >
-                    <div style={{cursor:'pointer'}}>
-                      <img
-                        src={
-                          portchannel?.adminStatus?.toLowerCase() === "up"
-                            ? PortUP
-                            : PortDOWN
-                        }
-                        width={40}
-                        height={40}
-                      />
-                      <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
-                          <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}
-                          </p>
+                    style={{ cursor: 'pointer' }}
+                    onMouseEnter={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      
+                      setTooltipContent(
+                        <div style={{ 
+                          display: 'flex', 
+                          flexDirection: 'column',
+                          gap: '2px'
+                        }}>
+                          <div style={{ 
+                            borderBottom: '1px solid #a3a3a3',
+                            paddingBottom: '4px',
+                            marginBottom: '4px',
+                            fontSize: '12px',
+                            fontWeight: 'bold',
+                            color: '#262626'
+                          }}>
+                            {portchannel.name}
+                          </div>
+                          
+                          <StatusLED status={portchannel.adminStatus} label="Admin" />
+                          
+                          <div style={{ 
+                            marginTop: '4px',
+                            fontSize: '11px',
+                            display: 'flex',
+                            gap: '4px'
+                          }}>
+                            <div style={{ 
+                              color: '#525252',
+                              marginBottom: '2px' 
+                            }}>
+                              Members:
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              flexWrap: 'wrap', 
+                              gap: '2px',
+                              color: '#404040'
+                            }}>
+                              {(!portchannel.memberPorts || portchannel.memberPorts.length === 0) ? (
+                                'None'
+                              ) : (
+                                portchannel.memberPorts.map((port, index) => (
+                                  <span key={port}>
+                                    {port.replace('Ethernet', '')}
+                                    {index < portchannel.memberPorts.length - 1 ? ', ' : ''}
+                                  </span>
+                                ))
+                              )}
+                            </div>
+                          </div>
                         </div>
+                      );
+                      setTooltipPosition({
+                        x: rect.left + (rect.width / 2),
+                        y: rect.top // Remove scroll offset since we're using fixed positioning
+                      });
+                    }}
+                     onMouseLeave={() => {
+                       setTooltipContent(null);
+                       setTooltipPosition(null);
+                     }}
+                  >
+                    <div className="d-flex flex-column align-items-center justify-content-between">
+                      <div className="d-flex align-items-center justify-content-center">
+                        <img
+                          src={portchannel?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN}
+                          width={45}
+                          height={45}
+                          alt={`Port ${portchannel?.adminStatus}`}
+                        />
+                      </div>
+                      <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}
+                                  </p>
+                                </div>
                     </div>
                   </div>
-                );
-              })
-            )}
-          </div>
+                ))}
+              </div>
             </div>
-          }
+          </div>
+    
+      ): platformName.includes('b6510-48v8c') || platformName.includes('w6510-48v8c') ? (
+        <div style={{ marginBottom: '30px' }}>
+          <div style={{ padding: '25px' }}>
+            {/* First separate ports by speed */}
+            {(() => {
+              const regularPorts = interfaceData.filter(port => port.speed !== '100G');
+              const highSpeedPorts = interfaceData.filter(port => port.speed === '100G');
+      
+              // Split regular ports into two rows
+              const firstRowPorts = regularPorts.slice(0, Math.ceil(regularPorts.length / 2));
+              const secondRowPorts = regularPorts.slice(Math.ceil(regularPorts.length / 2));
+      
+              // Split high speed ports into two groups
+              const firstRowHighSpeedPorts = highSpeedPorts.slice(0, Math.ceil(highSpeedPorts.length / 2));
+              const secondRowHighSpeedPorts = highSpeedPorts.slice(Math.ceil(highSpeedPorts.length / 2));
+      
+              // Group regular ports into sets of 6
+              const groupPorts = (ports) => {
+                const groups = [];
+                for (let i = 0; i < ports.length; i += 6) {
+                  groups.push(ports.slice(i, i + 6));
+                }
+                return groups;
+              };
+      
+              return (
+                <>
+                  {/* First Row */}
+                  <div style={{ 
+                    display: 'flex',
+                    gap: '20px',
+                    marginBottom: '40px',
+                    alignItems: 'flex-start'
+                  }}>
+                    {/* Regular Speed Ports Groups */}
+                    {groupPorts(firstRowPorts).map((group, groupIndex) => (
+                      <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
+                        {group.map((port) => (
+                          <div
+                            key={port.name}
+                            style={{
+                              width: '35px',
+                              display: 'flex',
+                              padding: '2px',
+                              cursor: 'pointer',
+                              opacity: port?.isLicensed ? 1 : 0.2,
+                            }}
+                            onClick={() => {
+                              if (port?.isLicensed) {
+                                setGoldstoneModalProps(port);
+                                setModalProps({ section: deviceVersion });
+                                setDeviceID(deviceIpAddress);
+                                setShowModal(true);
+                              } else {
+                                toast.warning("License Required.", { autoClose: 1000 });
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setTooltipContent(
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column',
+                                  gap: '2px'
+                                }}>
+                                  <div style={{ 
+                                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                    paddingBottom: '4px',
+                                    marginBottom: '4px',
+                                    fontSize: '12px',
+                                    fontWeight: 'bold'
+                                  }}>
+                                    {port.name} &nbsp;&nbsp;
+                                    <span style={{
+                                      backgroundColor: "#737373",
+                                      color: "#fafafa",
+                                      padding: '2px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      fontWeight: 'bold',
+                                    }}>
+                                      {port.speed}
+                                    </span>
+                                  </div>
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '16px'
+                                  }}>
+                                    <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                    <StatusLED status={port.operationStatus} label="Oper" />
+                                  </div>
+                                </div>
+                              );
+                              setTooltipPosition({
+                                x: rect.left + (rect.width / 2),
+                                y: rect.top
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setTooltipContent(null);
+                              setTooltipPosition(null);
+                            }}
+                          >
+                            <div className="d-flex flex-column align-items-center justify-content-between">
+                              <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                <p className="mb-0">{port?.name?.replace("Ethernet", "Eth")}</p>
+                              </div>
+                              <img
+                                src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                width={35}
+                                height={35}
+                                alt={`Port ${port?.operationStatus}`}
+                                style={{ transform: 'rotate(180deg)' }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+      
+                    {/* High Speed Ports */}
+                    {firstRowHighSpeedPorts.length > 0 && (
+                      <div style={{ display: 'flex', gap: '0px', marginLeft: '40px' }}>
+                        {firstRowHighSpeedPorts.map((port) => (
+                          // Same port component structure as above for high speed ports
+                          <div
+                            key={port.name}
+                            style={{
+                              width: '35px',
+                              display: 'flex',
+                              padding: '2px',
+                              cursor: 'pointer',
+                              opacity: port?.isLicensed ? 1 : 0.2,
+                            }}
+                            onClick={() => {
+                              if (port?.isLicensed) {
+                                setGoldstoneModalProps(port);
+                                setModalProps({ section: deviceVersion });
+                                setDeviceID(deviceIpAddress);
+                                setShowModal(true);
+                              } else {
+                                toast.warning("License Required.", { autoClose: 1000 });
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setTooltipContent(
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column',
+                                  gap: '2px'
+                                }}>
+                                  <div style={{ 
+                                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                    paddingBottom: '4px',
+                                    marginBottom: '4px',
+                                    fontSize: '12px',
+                                    fontWeight: 'bold'
+                                  }}>
+                                    {port.name} &nbsp;&nbsp;
+                                    <span style={{
+                                      backgroundColor: "#737373",
+                                      color: "#fafafa",
+                                      padding: '2px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      fontWeight: 'bold',
+                                    }}>
+                                      {port.speed}
+                                    </span>
+                                  </div>
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '16px'
+                                  }}>
+                                    <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                    <StatusLED status={port.operationStatus} label="Oper" />
+                                  </div>
+                                </div>
+                              );
+                              setTooltipPosition({
+                                x: rect.left + (rect.width / 2),
+                                y: rect.top
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setTooltipContent(null);
+                              setTooltipPosition(null);
+                            }}
+                          >
+                            <div className="d-flex flex-column align-items-center justify-content-between">
+                              <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                <p className="mb-0">{port?.name?.replace("Ethernet", "Eth")}</p>
+                              </div>
+                              <img
+                                src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                width={35}
+                                height={35}
+                                alt={`Port ${port?.operationStatus}`}
+                                style={{ transform: 'rotate(180deg)' }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+    
+                  {/* Second Row */}
+                  <div style={{ 
+                    display: 'flex',
+                    gap: '20px',
+                    alignItems: 'flex-start'
+                  }}>
+                    {/* Regular Speed Ports Groups */}
+                    {groupPorts(secondRowPorts).map((group, groupIndex) => (
+                      <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
+                        {group.map((port) => (
+                          // Same port component structure but without rotation
+                          <div
+                            key={port.name}
+                            style={{
+                              width: '35px',
+                              display: 'flex',
+                              padding: '2px',
+                              cursor: 'pointer',
+                              opacity: port?.isLicensed ? 1 : 0.2,
+                            }}
+                            onClick={() => {
+                              if (port?.isLicensed) {
+                                setGoldstoneModalProps(port);
+                                setModalProps({ section: deviceVersion });
+                                setDeviceID(deviceIpAddress);
+                                setShowModal(true);
+                              } else {
+                                toast.warning("License Required.", { autoClose: 1000 });
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setTooltipContent(
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column',
+                                  gap: '2px'
+                                }}>
+                                  <div style={{ 
+                                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                    paddingBottom: '4px',
+                                    marginBottom: '4px',
+                                    fontSize: '12px',
+                                    fontWeight: 'bold'
+                                  }}>
+                                    {port.name} &nbsp;&nbsp;
+                                    <span style={{
+                                      backgroundColor: "#737373",
+                                      color: "#fafafa",
+                                      padding: '2px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      fontWeight: 'bold',
+                                    }}>
+                                      {port.speed}
+                                    </span>
+                                  </div>
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '16px'
+                                  }}>
+                                    <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                    <StatusLED status={port.operationStatus} label="Oper" />
+                                  </div>
+                                </div>
+                              );
+                              setTooltipPosition({
+                                x: rect.left + (rect.width / 2),
+                                y: rect.top
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setTooltipContent(null);
+                              setTooltipPosition(null);
+                            }}
+                          >
+                            <div className="d-flex flex-column align-items-center justify-content-between">
+                              <img
+                                src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                width={35}
+                                height={35}
+                                alt={`Port ${port?.operationStatus}`}
+                              />
+                              <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                <p className="mb-0">{port?.name?.replace("Ethernet", "Eth")}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+      
+                    {/* High Speed Ports */}
+                    {secondRowHighSpeedPorts.length > 0 && (
+                      <div style={{ display: 'flex', gap: '0px', marginLeft: '40px' }}>
+                        {secondRowHighSpeedPorts.map((port) => (
+                          // Same port component structure as above for high speed ports
+                          <div
+                            key={port.name}
+                            style={{
+                              width: '35px',
+                              display: 'flex',
+                              padding: '2px',
+                              cursor: 'pointer',
+                              opacity: port?.isLicensed ? 1 : 0.2,
+                            }}
+                            onClick={() => {
+                              if (port?.isLicensed) {
+                                setGoldstoneModalProps(port);
+                                setModalProps({ section: deviceVersion });
+                                setDeviceID(deviceIpAddress);
+                                setShowModal(true);
+                              } else {
+                                toast.warning("License Required.", { autoClose: 1000 });
+                              }
+                            }}
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setTooltipContent(
+                                <div style={{ 
+                                  display: 'flex', 
+                                  flexDirection: 'column',
+                                  gap: '2px'
+                                }}>
+                                  <div style={{ 
+                                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                                    paddingBottom: '4px',
+                                    marginBottom: '4px',
+                                    fontSize: '12px',
+                                    fontWeight: 'bold'
+                                  }}>
+                                    {port.name} &nbsp;&nbsp;
+                                    <span style={{
+                                      backgroundColor: "#737373",
+                                      color: "#fafafa",
+                                      padding: '2px 6px',
+                                      borderRadius: '4px',
+                                      fontSize: '10px',
+                                      fontWeight: 'bold',
+                                    }}>
+                                      {port.speed}
+                                    </span>
+                                  </div>
+                                  <div style={{ 
+                                    display: 'flex', 
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '16px'
+                                  }}>
+                                    <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                                    <StatusLED status={port.operationStatus} label="Oper" />
+                                  </div>
+                                </div>
+                              );
+                              setTooltipPosition({
+                                x: rect.left + (rect.width / 2),
+                                y: rect.top
+                              });
+                            }}
+                            onMouseLeave={() => {
+                              setTooltipContent(null);
+                              setTooltipPosition(null);
+                            }}
+                          >
+                            <div className="d-flex flex-column align-items-center justify-content-between">
+                              <img
+                                src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                                width={35}
+                                height={35}
+                                alt={`Port ${port?.operationStatus}`}
+                              />
+                              <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                <p className="mb-0">{port?.name?.replace("Ethernet", "Eth")}</p>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                    {/* Port Channels */}
+              <div style={{ 
+                display: 'flex', 
+                gap: '20px', 
+                marginTop: '50px' 
+              }}>
+                {portChannelData?.map((portchannel) => (
+                  <div
+                    key={portchannel.name}
+                    onClick={() => {
+                      setGoldstoneModalProps(portchannel);
+                      setModalProps({ portchannel, section: "portchannel" });
+                      setDeviceID(deviceIpAddress);
+                      setShowModal(true);
+                    }}
+                    style={{ cursor: 'pointer' }}
+                    onMouseEnter={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      
+                      setTooltipContent(
+                        <div style={{ 
+                          display: 'flex', 
+                          flexDirection: 'column',
+                          gap: '2px'
+                        }}>
+                          <div style={{ 
+                            borderBottom: '1px solid #a3a3a3',
+                            paddingBottom: '4px',
+                            marginBottom: '4px',
+                            fontSize: '12px',
+                            fontWeight: 'bold',
+                            color: '#262626'
+                          }}>
+                            {portchannel.name}
+                          </div>
+                          
+                          <StatusLED status={portchannel.adminStatus} label="Admin" />
+                          
+                          <div style={{ 
+                            marginTop: '4px',
+                            fontSize: '11px',
+                            display: 'flex',
+                            gap: '4px'
+                          }}>
+                            <div style={{ 
+                              color: '#525252',
+                              marginBottom: '2px' 
+                            }}>
+                              Members:
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              flexWrap: 'wrap', 
+                              gap: '2px',
+                              color: '#404040'
+                            }}>
+                              {(!portchannel.memberPorts || portchannel.memberPorts.length === 0) ? (
+                                'None'
+                              ) : (
+                                portchannel.memberPorts.map((port, index) => (
+                                  <span key={port}>
+                                    {port.replace('Ethernet', '')}
+                                    {index < portchannel.memberPorts.length - 1 ? ', ' : ''}
+                                  </span>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                      setTooltipPosition({
+                        x: rect.left + (rect.width / 2),
+                        y: rect.top // Remove scroll offset since we're using fixed positioning
+                      });
+                    }}
+                     onMouseLeave={() => {
+                       setTooltipContent(null);
+                       setTooltipPosition(null);
+                     }}
+                  >
+                    <div className="d-flex flex-column align-items-center justify-content-between">
+                      <div className="d-flex align-items-center justify-content-center">
+                        <img
+                          src={portchannel?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN}
+                          width={35}
+                          height={35}
+                          alt={`Port ${portchannel?.adminStatus}`}
+                        />
+                      </div>
+                      <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}
+                                  </p>
+                                </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      ):   platformName.includes('as5835_54x') ? (
+        <div style={{ marginBottom: '30px' }}>
+          <div style={{ padding: '25px' }}>
+            {(() => {
+              // Separate ports by speed
+              const regularPorts = interfaceData
+                .filter(port => port.speed !== '100G')
+                .sort((a, b) => parseInt(a.name.replace('Ethernet', '')) - parseInt(b.name.replace('Ethernet', '')));
+      
+              const highSpeedPorts = interfaceData
+                .filter(port => port.speed === '100G')
+                .sort((a, b) => parseInt(a.name.replace('Ethernet', '')) - parseInt(b.name.replace('Ethernet', '')));
+      
+              // Split regular ports into three rows of 8 ports each
+              const splitIntoGroups = (ports, groupSize = 8) => {
+                const groups = [];
+                for (let i = 0; i < ports.length; i += groupSize) {
+                  groups.push(ports.slice(i, i + groupSize));
+                }
+                return groups;
+              };
+      
+              // Split regular ports into groups
+              const firstRowGroups = splitIntoGroups(regularPorts.slice(0, 24), 8);
+              const secondRowGroups = splitIntoGroups(regularPorts.slice(24), 8);
+      
+              // Split high speed ports into groups of 2
+              const highSpeedGroups = splitIntoGroups(highSpeedPorts, 2);
+      
+              const renderPortGroup = (ports, isTopRow = true) => (
+                <div style={{ display: 'flex', gap: '3px' }}>
+                  {ports.map((port) => (
+                    <div
+                      key={port.name}
+                      style={{
+                        width: '35px',
+                        display: 'flex',
+                        padding: '2px',
+                        cursor: 'pointer',
+                        opacity: port?.isLicensed ? 1 : 0.2,
+                      }}
+                      onClick={() => {
+                        if (port?.isLicensed) {
+                          setGoldstoneModalProps(port);
+                          setModalProps({ section: deviceVersion });
+                          setDeviceID(deviceIpAddress);
+                          setShowModal(true);
+                        } else {
+                          toast.warning("License Required.", { autoClose: 1000 });
+                        }
+                      }}
+                      onMouseEnter={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setTooltipContent(
+                          <div style={{ 
+                            display: 'flex', 
+                            flexDirection: 'column',
+                            gap: '2px'
+                          }}>
+                            <div style={{ 
+                              borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                              paddingBottom: '4px',
+                              marginBottom: '4px',
+                              fontSize: '12px',
+                              fontWeight: 'bold'
+                            }}>
+                              {port.name} &nbsp;&nbsp;
+                              <span style={{
+                                backgroundColor: "#737373",
+                                color: "#fafafa",
+                                padding: '2px 6px',
+                                borderRadius: '4px',
+                                fontSize: '10px',
+                                fontWeight: 'bold',
+                              }}>
+                                {port.speed}
+                              </span>
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: '16px'
+                            }}>
+                              <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
+                              <StatusLED status={port.operationStatus} label="Oper" />
+                            </div>
+                          </div>
+                        );
+                        setTooltipPosition({
+                          x: rect.left + (rect.width / 2),
+                          y: rect.top
+                        });
+                      }}
+                      onMouseLeave={() => {
+                        setTooltipContent(null);
+                        setTooltipPosition(null);
+                      }}
+                    >
+                      <div className="d-flex flex-column align-items-center justify-content-between">
+                        {isTopRow && (
+                          <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                            <p className="mb-0">{port?.name?.replace("Ethernet", "Eth")}</p>
+                          </div>
+                        )}
+                        <img
+                          src={port?.adminStatus ? (port?.operationStatus?.toLowerCase() === "up" ? PortUP : PortRED) : PortDOWN}
+                          width={38}
+                          height={38}
+                          alt={`Port ${port?.operationStatus}`}
+                          style={isTopRow ? { transform: 'rotate(180deg)' } : {}}
+                        />
+                        {!isTopRow && (
+                          <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                            <p className="mb-0">{port?.name?.replace("Ethernet", "Eth")}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              );
+      
+              return (
+                <div style={{ position: 'relative' }}>
+                <div style={{ 
+                  display: 'flex',
+                  justifyContent: 'flex-start',
+                }}>
+                  {/* Regular Ports Container */}
+                  <div style={{ 
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '40px'
+                  }}>
+                    {/* First Row Regular Ports */}
+                    <div style={{ 
+                      display: 'flex',
+                      gap: '40px',
+                      alignItems: 'flex-start'
+                    }}>
+                      {firstRowGroups.map((group, index) => (
+                        <React.Fragment key={index}>
+                          {renderPortGroup(group, true)}
+                        </React.Fragment>
+                      ))}
+                    </div>
+    
+                    {/* Second Row Regular Ports */}
+                    <div style={{ 
+                      display: 'flex',
+                      gap: '40px',
+                      alignItems: 'flex-start'
+                    }}>
+                      {secondRowGroups.map((group, index) => (
+                        <React.Fragment key={index}>
+                          {renderPortGroup(group, false)}
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+    
+                  {/* High Speed Ports Column */}
+                  <div style={{ 
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '40px',
+                    marginLeft: '40px'
+                  }}>
+                    {/* First Row High Speed Ports */}
+                    {highSpeedGroups[0] && renderPortGroup(highSpeedGroups[0], true)}
+                    
+                    {/* Second Row High Speed Ports */}
+                    {highSpeedGroups[1] && renderPortGroup(highSpeedGroups[1], false)}
+                    
+                    {/* Third Row High Speed Ports */}
+                    {highSpeedGroups[2] && renderPortGroup(highSpeedGroups[2], false)}
+                  </div>
+                </div>
+                      {/* Port Channels */}
+              <div style={{ 
+                display: 'flex', 
+                gap: '20px', 
+                marginTop: '50px' 
+              }}>
+                {portChannelData?.map((portchannel) => (
+                  <div
+                    key={portchannel.name}
+                    onClick={() => {
+                      setGoldstoneModalProps(portchannel);
+                      setModalProps({ portchannel, section: "portchannel" });
+                      setDeviceID(deviceIpAddress);
+                      setShowModal(true);
+                    }}
+                    style={{ cursor: 'pointer' }}
+                    onMouseEnter={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      
+                      setTooltipContent(
+                        <div style={{ 
+                          display: 'flex', 
+                          flexDirection: 'column',
+                          gap: '2px'
+                        }}>
+                          <div style={{ 
+                            borderBottom: '1px solid #a3a3a3',
+                            paddingBottom: '4px',
+                            marginBottom: '4px',
+                            fontSize: '12px',
+                            fontWeight: 'bold',
+                            color: '#262626'
+                          }}>
+                            {portchannel.name}
+                          </div>
+                          
+                          <StatusLED status={portchannel.adminStatus} label="Admin" />
+                          
+                          <div style={{ 
+                            marginTop: '4px',
+                            fontSize: '11px',
+                            display: 'flex',
+                            gap: '4px'
+                          }}>
+                            <div style={{ 
+                              color: '#525252',
+                              marginBottom: '2px' 
+                            }}>
+                              Members:
+                            </div>
+                            <div style={{ 
+                              display: 'flex', 
+                              flexWrap: 'wrap', 
+                              gap: '2px',
+                              color: '#404040'
+                            }}>
+                              {(!portchannel.memberPorts || portchannel.memberPorts.length === 0) ? (
+                                'None'
+                              ) : (
+                                portchannel.memberPorts.map((port, index) => (
+                                  <span key={port}>
+                                    {port.replace('Ethernet', '')}
+                                    {index < portchannel.memberPorts.length - 1 ? ', ' : ''}
+                                  </span>
+                                ))
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                      setTooltipPosition({
+                        x: rect.left + (rect.width / 2),
+                        y: rect.top // Remove scroll offset since we're using fixed positioning
+                      });
+                    }}
+                     onMouseLeave={() => {
+                       setTooltipContent(null);
+                       setTooltipPosition(null);
+                     }}
+                  >
+                    <div className="d-flex flex-column align-items-center justify-content-between">
+                      <div className="d-flex align-items-center justify-content-center">
+                        <img
+                          src={portchannel?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN}
+                          width={35}
+                          height={35}
+                          alt={`Port ${portchannel?.adminStatus}`}
+                        />
+                      </div>
+                      <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                                  <p className="mb-0">{(portchannel?.name)?.replace("PortChannel", "PC")}
+                                  </p>
+                                </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              </div>
+              );
+            })()}
+          </div>
+        </div>
+      ) : 
+      (
+        <div>Unsupported platform layout</div>
+      )}
+      </>
+
+)}
+
+</div>
+    </div>
+  </CardBody>
+</Card>
 
  <div className="mb-12">
             <>
@@ -502,7 +2140,9 @@ const chunk = (array, size) => {
      
       </div>
       <div>
+        <>
    
+        </>
 
         <>
       
@@ -515,11 +2155,17 @@ const chunk = (array, size) => {
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
           />
-        </> 
+        </>
       </div>
+
+      {tooltipContent && tooltipPosition && (
+  <CustomTooltip 
+    content={tooltipContent}
+    position={tooltipPosition}
+  />
+)}
     </React.Fragment>
   );
 };
 
 export default Interface;
-

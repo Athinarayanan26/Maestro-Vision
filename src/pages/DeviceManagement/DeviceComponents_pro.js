@@ -60,6 +60,8 @@ import HWDPDK from "./Pro/Interfaces/HWDPDK/HWDPDK";
 import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 import PacketBroker from "../DeviceManagement/Pro/PacketProker";
 import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
+import { DOMAIN, PORT_8081, PROTOCOL } from "../../helpers/url_helper";
+import axios from "axios";
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -76,10 +78,51 @@ const DeviceComponents_pro = (props) => {
   const [applicationSubTab, setApplicationSubTab] = useState("dns");
   const [managementSubTab, setManagementSubTab] = useState("users");
   const [troubleshootSubTab, setTroubleshootSubTab] = useState("logs");
+  const [deviceStatus, setDeviceStatus] = useState("unreachable");
 
   useEffect(() => {
     // fetchDevices();
   }, []);
+
+  useEffect(() => {
+    const fetchDeviceStatus = async () => {
+      try { 
+        const requestBody = {
+          pageNo: 1,
+          pageSize: 10,
+          sortBy: "deviceId",
+          sortOrder: "ASC",
+          deviceId: deviceId
+        };
+
+        const response = await axios.post(
+          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
+          requestBody
+        );
+
+        // Find the device in the response
+        const device = response?.deviceListResponseDTO?.find(
+          device => device.deviceId === deviceId
+        );
+        
+        setDeviceStatus(device?.status?.toLowerCase() || "unreachable");
+      } catch (error) {
+        console.error("Error fetching device status:", error);
+        setDeviceStatus("unreachable");
+      }
+    };
+
+    // Initial fetch
+    fetchDeviceStatus();
+
+    // Poll every 30 seconds
+    const intervalId = setInterval(fetchDeviceStatus, 30000);
+
+    return () => clearInterval(intervalId);
+  }, [deviceId]);
+
+  console.log("deviceStatus:", deviceStatus);
+  
 
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
@@ -171,7 +214,7 @@ const DeviceComponents_pro = (props) => {
                   width: "8px",
                   height: "8px",
                   borderRadius: "50%",
-                  backgroundColor: "#0ab39c",
+                  backgroundColor: deviceStatus === "reachable" ? "#0ab39c" : "#f06548",
                   display: "inline-block",
                   marginRight: "10px"
                 }}
@@ -440,7 +483,7 @@ const DeviceComponents_pro = (props) => {
                         color: "#333",
                         ...(arrowNavTab === "config" && {
                           backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
+                          borderBottom: "2px solid #0AB39C", 
                           borderRadius: 0
                         })
                       }}
@@ -453,6 +496,12 @@ const DeviceComponents_pro = (props) => {
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
+                  {/* Overview content */}
+                  <TabPane tabId="overview">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                    <Interface deviceId={deviceId} />
+                    </div>
+                    </TabPane>
                   {/* System content */}
                   <TabPane tabId="system">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
