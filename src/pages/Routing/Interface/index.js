@@ -927,7 +927,7 @@ const Interface = (props) => {
                   </div>
                 </div>
               </div>
-        7326-56x
+       
               {/* Third Row Container */}
               <div style={{ 
                 display: 'flex',
