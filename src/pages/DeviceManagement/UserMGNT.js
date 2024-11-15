@@ -160,13 +160,12 @@ const UserMGNT = (props) => {
 
   useEffect(() => {
     if(!cliuserLoading){
-      dispatch(getUserData());
+      //dispatch(getUserData());
       dispatch(cligetuser({
         "deviceId": deviceIpAddress
     }));
     }
   }, [!cliuserLoading]);
-
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
     setUserDataList(usersDataList);
@@ -364,7 +363,7 @@ const UserMGNT = (props) => {
                 </UncontrolledTooltip>
               </h4>             
             </div>
-          
+            {cliuserLoading ? <Loadersm /> : ""}
             <div className="mt-3 mt-lg-0">
               <form action="#">
                 <Row className="g-3 mb-0 align-items-center">

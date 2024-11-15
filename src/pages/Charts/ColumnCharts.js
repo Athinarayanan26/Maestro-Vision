@@ -1451,46 +1451,58 @@ const ColumnChart = ({mapid,filterdata,incount,outcount}) => {
   },
 ];
 
-  const options = {
-    chart: {
-      type: 'bar',
-      height: 380,
-      toolbar: {
-        show: true,
-        tools: {
-          download: false // This hides the download option
-        }
-      }
-    },
-    xaxis: {
-      type: 'category',
-      labels: {
-        formatter: function (val) {
-          return val;
-        }
+const options = {
+  chart: {
+    height: 350,
+    type: 'bar',
+  },
+  plotOptions: {
+    bar: {
+      dataLabels: {
+        position: 'top', // top, center, bottom
       },
-      group: {
-        style: {
-          fontSize: '10px',
-          fontWeight: 700
-        },
-        groups: [
-          { title: 'Packet In', cols: incount },
-          { title: 'Packet Out', cols: outcount}
-        ]
+    }
+  },
+  dataLabels: {
+    enabled: true,
+    formatter: function (val) {
+      return val;
+    },
+    offsetY: -20,
+    style: {
+      fontSize: '12px',
+      colors: ["#304758"]
+    }
+  },
+  xaxis: {
+    type: 'category',
+    labels: {
+      formatter: function (val) {
+        return val;
       }
     },
-    title: {
-      text: `Map ${mapid} Traffic Stats`,
-    },
-    tooltip: {
-      x: {
-        formatter: function (val) {
-          return val;
-        }
+    group: {
+      style: {
+        fontSize: '10px',
+        fontWeight: 700
+      },
+      groups: [
+        { title: 'Packet In', cols: incount },
+        { title: 'Packet Out', cols: outcount}
+      ]
+    }
+  },
+  title: {
+    text: `Map ${mapid} Traffic Stats`,
+  },
+  tooltip: {
+    x: {
+      formatter: function (val) {
+        return val;
       }
-    },
-  };
+    }
+  },
+};
 
   return (
     <ReactApexChart

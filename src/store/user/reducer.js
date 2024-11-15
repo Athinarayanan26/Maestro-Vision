@@ -127,7 +127,7 @@ const Users = (state = INIT_STATE, action) => {
       case CLI_ADD_USER_DATA_INIT:
         return {
           ...state,
-          cliuserLoading:false,
+          cliuserLoading:true,
         };
         case CLI_ADD_USER_DATA_SUCCESS:
           return {
