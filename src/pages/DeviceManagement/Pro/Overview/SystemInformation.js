@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getSystemInfoData } from "../../../../store/AdvancedPacketBroker/action";
@@ -18,19 +18,14 @@ const SystemInformation = (props) => {
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "PM-NMS"
       : "PM-NMS" + " | Overview";
-  const sysInfo = {};
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-  const deviceosVersion = useParams().osVersion;
   const piuInfo = [{ PRESENT: [], UNPLUGGED: [] }];
   const psuInfo = [{ RUNNING: [], UNPLUGGED: [] }];
 
   const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
   const devicesystemdata = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getsysteminfo
-  );
-  const getlicensedata = useSelector(
-    (state) => state.DevicesListData.getlicenselistdata
   );
   useEffect(() => {
     dispatch(getSystemInfoData(deviceIpAddress));
@@ -43,9 +38,6 @@ const SystemInformation = (props) => {
     dispatch(getDeviceCredentials({ deviceId: deviceIpAddress }));
   }, []);
 
-  const deviceUserDetails = useSelector(
-    (state) => state.DevicesListData.deviceCredentials
-  );
 
   if (devicesystemdata != undefined) {
     for (const keys in devicesystemdata) {
@@ -110,8 +102,6 @@ const SystemInformation = (props) => {
   );
 
   return (
-    <>
-      <div className="card border-2 p-2">
         <Table className="align-middle mb-0">
           <tbody>
             {groupedRows.length === 0 ? (
@@ -148,8 +138,6 @@ const SystemInformation = (props) => {
             )}
           </tbody>
         </Table>
-      </div>
-    </>
   );
 };
 

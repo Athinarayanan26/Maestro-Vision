@@ -58,12 +58,7 @@ const Sfcfg = () => {
             <Row>
                 <Col>
                     <Table responsive striped bordered hover>
-                        <thead>
-                            <tr>
-                                <th>Parameter</th>
-                                <th>Value</th>
-                            </tr>
-                        </thead>
+                       
                         <tbody>
                             {filteredData.map(({ key, value }, index) => (
                                 <tr key={index}>

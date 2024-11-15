@@ -5,6 +5,7 @@ import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
 import { GET_SYSTEM_SLOT_DATA , UPDATE_SYSTEM_SLOT_DATA } from "../../../../helpers/url_helper";
 import { toast } from 'react-toastify';
+import { buttonStyles } from '../CommonStyle';
 
 const SystemSlot = () => {
     const [slotData, setSlotData] = useState(null);
@@ -101,8 +102,7 @@ const SystemSlot = () => {
                 </div>
                 <div className="col-4 d-flex justify-content-end">
                     <Button 
-                        color="primary" 
-                        size="sm" 
+                        style={{...buttonStyles.base, ...buttonStyles.saveButton}}
                         onClick={handleSave}
                         disabled={!hasChanges || isSaving}
                     >

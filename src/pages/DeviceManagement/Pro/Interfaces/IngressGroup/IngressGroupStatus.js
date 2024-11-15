@@ -30,10 +30,6 @@ const IngressGroupStatus = () => {
       setStatusData(response);
       setLoading(false);
     } catch (error) {
-      toast.error("Failed to fetch status data", {
-        toastId: "fetch-status-error",
-        pauseOnFocusLoss: false
-      });
       setLoading(false);
     }
   };

@@ -1,0 +1,217 @@
+import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
+import { Table } from "react-bootstrap";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { Spinner } from "reactstrap";
+import { useParams } from "react-router-dom";
+import { GET_INTERFACE_STATS, CLEAR_ONE_INTERFACE_STATS, CLEAR_ALL_INTERFACE_STATS } from "../../../../helpers/url_helper";
+import UncontrolledTooltip from "reactstrap/lib/UncontrolledTooltip";
+
+const InterfaceStatistics = forwardRef((props, ref) => {
+  const [interfaceStats, setInterfaceStats] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
+  const [clearingInterface, setClearingInterface] = useState({});
+  const deviceId = useParams().id;
+
+  useEffect(() => {
+    // Initial fetch with loading indicator
+    fetchInterfaceStats(true);
+
+    // Set up interval for background fetches
+    const intervalId = setInterval(() => {
+      fetchInterfaceStats(false);
+    }, 10000);
+
+    // Cleanup interval on unmount
+    return () => clearInterval(intervalId);
+  }, []);
+
+  const fetchInterfaceStats = async (showLoader = false) => {
+    if (showLoader) {
+      setLoading(true);
+    }
+    try {
+      const response = await axios.post(GET_INTERFACE_STATS, {
+        deviceId: deviceId
+      });
+      
+      // Sort interfaces numerically
+      const sortedStats = Object.fromEntries(
+        Object.entries(response["Interface Id"] || {}).sort((a, b) => {
+          const aNum = parseInt(a[0].match(/\d+/)?.[0] || 0);
+          const bNum = parseInt(b[0].match(/\d+/)?.[0] || 0);
+          return aNum - bNum;
+        })
+      );
+      
+      setInterfaceStats(sortedStats);
+    } catch (error) {
+      console.error("Error fetching interface stats:", error);
+      if (showLoader) {
+        toast.error("Failed to fetch interface statistics");
+      }
+    } finally {
+      if (showLoader) {
+        setLoading(false);
+      }
+    }
+  };
+
+  const handleClearAll = async () => {
+    setClearingAll(true);
+    try {
+      await axios.post(CLEAR_ALL_INTERFACE_STATS, {
+        deviceId: deviceId
+      });
+      toast.success("All interface statistics cleared successfully");
+      fetchInterfaceStats(true);
+    } catch (error) {
+      toast.error("Failed to clear all interface statistics");
+    } finally {
+      setClearingAll(false);
+    }
+  };
+
+  const handleClearInterface = async (interfaceName) => {
+    setClearingInterface(prev => ({ ...prev, [interfaceName]: true }));
+    try {
+      const payload = {
+        deviceId: deviceId,
+        intfId: interfaceName
+      };
+      
+      await axios.post(CLEAR_ONE_INTERFACE_STATS, payload);
+      toast.success(`Interface ${interfaceName} statistics cleared successfully`);
+      fetchInterfaceStats(true);
+    } catch (error) {
+      toast.error(`Failed to clear interface ${interfaceName} statistics`);
+    } finally {
+      setClearingInterface(prev => ({ ...prev, [interfaceName]: false }));
+    }
+  };
+
+  // Expose the fetch method to parent
+  useImperativeHandle(ref, () => ({
+    fetchInterfaceStats: () => fetchInterfaceStats(true)
+  }));
+
+  return (
+    <div className="interface-stats-container">
+      {loading && (
+        <div className="text-center">
+          <Spinner size="sm" />
+        </div>
+      )}
+      <div style={{height: "calc(100vh - 200px)", overflowY: "auto"}}>
+        <Table striped bordered hover responsive>
+          <thead style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}}>
+            <tr>
+              <th style={{minWidth: "100px", position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 2}}>
+                Interface
+              </th>
+              <th>Drop Packets</th>
+              <th>In Octets</th>
+              <th>Out PPS</th>
+              <th>Out Packets</th>
+              <th>In BPS</th>
+              <th>In Packets</th>
+              <th>Rx Miss Packets</th>
+              <th>Rule Not Hit Packets</th>
+              <th>TX Error Packets</th>
+              <th>In PPS</th>
+              <th>Out BPS</th>
+              <th>Out Octets</th>
+              <th>Rx Broken Packets</th>
+              <th style={{minWidth: "50px"}}>
+                <button 
+                  id="clearAll"
+                  style={{
+                    width: '24px',
+                    height: '24px',
+                    padding: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '4px',
+                    background: '#fff7e6',
+                    border: '1px solid #f59e0b',
+                    color: '#f59e0b',
+                    opacity: clearingAll ? 0.6 : 1
+                  }}
+                  onClick={handleClearAll}
+                  disabled={clearingAll}
+                >
+                  {clearingAll ? (
+                    <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
+                  ) : (
+                    <i className="ri-delete-bin-line" style={{ fontSize: '12px' }} />
+                  )}
+                </button>
+                <UncontrolledTooltip placement="top" target="clearAll">
+                  Clear All Statistics
+                </UncontrolledTooltip>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(interfaceStats).map(([interfaceName, stats]) => (
+              <tr key={interfaceName}>
+                <td style={{position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1}}>
+                  {interfaceName}
+                </td>
+                <td>{stats["Drop Packets"]}</td>
+                <td>{stats["In Octets"]}</td>
+                <td>{stats["Out PPS"]}</td>
+                <td>{stats["Out Packets"]}</td>
+                <td>{stats["In BPS"]}</td>
+                <td>{stats["In Packets"]}</td>
+                <td>{stats["Rx Miss Packets"]}</td>
+                <td>{stats["Rule Not Hit Packets"]}</td>
+                <td>{stats["TX Error Packets"]}</td>
+                <td>{stats["In PPS"]}</td>
+                <td>{stats["Out BPS"]}</td>
+                <td>{stats["Out Octets"]}</td>
+                <td>{stats["Rx Broken Packets"]}</td>
+                <td>
+                  <button
+                    id={`clear-${interfaceName}`}
+                    style={{
+                      width: '24px',
+                      height: '24px',
+                      padding: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: '4px',
+                      background: '#fff7e6',
+                      border: '1px solid #f59e0b',
+                      color: '#f59e0b',
+                      opacity: clearingInterface[interfaceName] ? 0.6 : 1
+                    }}
+                    onClick={() => handleClearInterface(interfaceName)}
+                    disabled={clearingInterface[interfaceName]}
+                  >
+                    {clearingInterface[interfaceName] ? (
+                      <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
+                    ) : (
+                      <i className="ri-delete-bin-line" style={{ fontSize: '12px' }} />
+                    )}
+                  </button>
+                  <UncontrolledTooltip placement="top" target={`clear-${interfaceName}`}>
+                    Clear {interfaceName} Statistics
+                  </UncontrolledTooltip>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
+    </div>
+  );
+});
+
+// Add display name to the component
+InterfaceStatistics.displayName = 'InterfaceStatistics';
+
+export default InterfaceStatistics;

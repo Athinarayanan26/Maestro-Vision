@@ -1,734 +1,346 @@
-import { React, useEffect, useState } from "react";
+import { React, useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { useFormik } from "formik";
-import { IoReloadCircleOutline } from "react-icons/io5";
-import {  toast } from "react-toastify";
+import { useDispatch } from "react-redux";
+import { toast } from "react-toastify";
+import axios from "axios";
 import {
-  Card,
-  CardBody,
-  CardHeader,
   Table,
   UncontrolledTooltip,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
   Button,
+  Input,
+  Spinner,
+  FormFeedback,
+  Label
 } from "reactstrap";
+import { GET_SNMP_COMMUNITY, CREATE_SNMP_COMMUNITY_DATA, DELETE_ONE_SNMP_COMMUNITY, DELETE_ALL_SNMP_COMMUNITY } from "../../../../helpers/url_helper";
+import { buttonStyles, iconStyles, snmpInformsStyles } from "../CommonStyle";
 
-import {
-  getSNMPCOMMData,
-  createSNMPCOMMData,
-  deleteSNMPCOMM,
-  getSNMPTRAPData,
-  createSNMPTRAPData,
-  deleteSNMPTRAP,
-  putSNMPTRAPData,
-} from "../../../../store/PacketProker/action";
-import { Row, Container, Col } from "react-bootstrap";
-const SNMPCommunity = (props) => {
+
+const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
   document.title = "PM-NMS | SNMP Community";
-  const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-  const deviceOsVersion = useParams().osVersion;
-  const [modal_list, setmodal_list] = useState(false);
-  const tog_list = () => {
-    setmodal_list(!modal_list);
-  };
-  const { user, success, error } = useSelector((state) => ({
-    user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
-  }));
-  const getsnmpdatalist = useSelector(
-    (state) => state?.PacketProker_reducer?.getsnmpcomm
-  );
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state.Users.usersDataList,
-  }));
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [communities, setCommunities] = useState([]);
+
+  const [communityData, setCommunityData] = useState({
+    communityName: '',
+    communityMode: '',
+    ipSource: '',
+    viewName: ''
+  });
+
+  const [isAdding, setIsAdding] = useState(false);
+
   useEffect(() => {
-    dispatch(getSNMPCOMMData(deviceIpAddress));
-  }, [dispatch, deviceIpAddress]);
+    setIsAdding(showAddForm);
+  }, [showAddForm]);
 
-  const snmpAddData = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
-    enableReinitialize: false,
-    initialValues: {
-      deviceId: deviceIpAddress,
-      community: "",
-      type: "RW",
-    },
-    onSubmit: async (values) => {
-      dispatch(createSNMPCOMMData(values));
-      toast.success("SNMP Updated Successfully!");
-      dispatch(getSNMPCOMMData(deviceIpAddress));
-      setmodal_list(false);
-      setTimeout(() => {
-        dispatch(getSNMPCOMMData(deviceIpAddress));
-      }, 1000);
-    },
-  });
-
-  // Delete SNMP TRAP config
-  const deleteSNMPconfig_com = (community) => {
-    dispatch(
-      deleteSNMPCOMM({
-        deviceId: deviceIpAddress,
-        community: community,
-      })
-    );
-    toast.success("SNMP Community Deleted Successfully!");
-    dispatch(getSNMPCOMMData(deviceIpAddress));
-    setTimeout(() => {
-      dispatch(getSNMPCOMMData(deviceIpAddress));
-    }, 1000);
+  const fetchCommunities = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.post(GET_SNMP_COMMUNITY, {
+        deviceId: deviceIpAddress
+      });
+      // Ensure communities is always an array
+      setCommunities(Array.isArray(response?.communities) ? response.communities : []);
+    } catch (error) {
+      setCommunities([]);
+    } finally {
+      setLoading(false);
+    }
   };
-  const ReloadSNMPCommunity = () => {
-    dispatch(getSNMPCOMMData(deviceIpAddress));
-  };
-  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata?.id;
-  const sessionUsername = sessionstoragedata?.username;
 
-  const currentUser = usersDataList.find(
-    (user) => user.username === sessionUsername
-  );
-  const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
-
-
-  // SNMP Trap
-  const [modal_list_snmptrap, setmodal_list_snmptrap] = useState(false);
-  const tog_list_snmptrap = () => {
-    setmodal_list_snmptrap(!modal_list_snmptrap);
-  };
-  const [modal_edit_snmptrap, setmodal_edit_snmptrap] = useState(false);
-  const tog_edit_snmptrap = () => {
-    setmodal_edit_snmptrap(!modal_edit_snmptrap);
-  };
-  // version, destIpAddress, destPort, vrf, community
-  const [editversion, setEditversion] = useState("");
-  const [editdestIpAddress, setEditdestIpAddress] = useState("");
-  const [editdestPort, setEditdestPort] = useState("");
-  const [editvrf, setEditvrf] = useState("");
-  const [editcommunity, setEditcommunity] = useState("");
-  const [editengined, setEditengined] = useState("");
-  const [edituser_name, setEdituser_name] = useState("");
-  const [editauth_mode, setEditauth_mode] = useState("");
-  const [editpassword, setEditpassword] = useState("");
-  const [editpriv_auth_mode, setEditpriv_auth_mode] = useState("");
-  const [editpriv_password, setEditpriv_password] = useState("");
-
-  const editUserData = { username: "", email: ",", phoneNumber: "" };
-  const getsnmptrapdatalist = useSelector(
-    (state) => state?.PacketProker_reducer?.getsnmptrap
-  );
-  const deletesnmpdatalist = useSelector(
-    (state) => state?.PacketProker_reducer?.deletesnmptrap
-  );
   useEffect(() => {
-    dispatch(getSNMPTRAPData(deviceIpAddress));
-  }, [dispatch, deviceIpAddress]);
+    fetchCommunities();
+  }, [deviceIpAddress]);
 
-  const userAddDatasnmptrap = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
-    enableReinitialize: false,
-    initialValues: {
-      deviceId: deviceIpAddress,
-      version: "",
-      destIpAddress: "",
-      destPort: "",
-      vrf: "",
-      community: "",
-      engined: "",
-      user_name: "",
-      auth_mode: "",
-      password: "",
-      priv_auth_mode: "",
-      priv_password: "",
-    },
-    onSubmit: async (values) => {
-      dispatch(createSNMPTRAPData(values));
-      dispatch(getSNMPTRAPData(deviceIpAddress));
-    },
-  });
-
-  // Edit SNMP TRAP config
-  const editSNMPconfig = (version, destIpAddress, destPort, vrf, community, engined, user_name, auth_mode, password, priv_auth_mode, priv_password) => {
-    setEditversion(version);
-    setEditdestIpAddress(destIpAddress);
-    setEditdestPort(destPort);
-    setEditvrf(vrf);
-    setEditcommunity(community);
-    setEditengined(engined);
-    setEdituser_name(user_name);
-    setEditauth_mode(auth_mode);
-    setEditpassword(password);
-    setEditpriv_auth_mode(priv_auth_mode);
-    setEditpriv_password(priv_password);
-
-    setmodal_edit_snmptrap(!modal_edit_snmptrap);
+  const validateIPAddress = (ipAddress) => {
+    const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
+    return ipv4Regex.test(ipAddress);
   };
 
-  const snmpUpdateData = useFormik({
-    enableReinitialize: true,
-    initialValues: {
-      deviceId: deviceIpAddress,
-      version: editversion,
-      destIpAddress: editdestIpAddress,
-      destPort: editdestPort,
-      vrf: editvrf,
-      community: editcommunity,
-      engined: editengined,
-      user_name: edituser_name,
-      auth_mode: editauth_mode,
-      password: editpassword,
-      priv_auth_mode: editpriv_auth_mode,
-      priv_password: editpriv_password,
-    },
-    onSubmit: async (values) => {
-      dispatch(putSNMPTRAPData(values));
-      dispatch(getSNMPTRAPData(deviceIpAddress));
-      toast.success("SNMP Updated Successfully!");
-      setmodal_edit_snmptrap(!modal_edit_snmptrap);
-    },
-  });
+  const handleAddCommunity = async () => {
+    if (!validateIPAddress(communityData.ipSource)) {
+      toast.error("Invalid IP address format", {
+        toastId: 'ip-error',
+        pauseOnFocusLoss: false
+      });
+      return;
+    }
 
-  // Delete SNMP TRAP config
-  const deleteSNMPconfig = (version) => {
-    dispatch(
-      deleteSNMPTRAP({
-        deviceId: deviceIpAddress,
-        version: version,
-      })
-    );
+    setSaving(true);
+    const payload = {
+      deviceId: deviceIpAddress,
+      isUpdate: false,
+      community: {
+        [communityData.communityName]: {
+          "Community Mode": communityData.communityMode,
+          "Community Name": communityData.communityName,
+          "IP Source": communityData.ipSource,
+          "View Name": communityData.viewName
+        }
+      }
+    };
+
+    try {
+      const response = await axios.post(CREATE_SNMP_COMMUNITY_DATA, payload);
+      if (response?.statusCode === 200) {
+        toast.success("Community added successfully", {
+          toastId: 'add-success',
+          pauseOnFocusLoss: false
+        });
+        setIsAdding(false);
+        setCommunityData({
+          communityName: '',
+          communityMode: '',
+          ipSource: '',
+          viewName: ''
+        });
+        fetchCommunities();
+      } else {
+        toast.error(response?.message || "Failed to add community", {
+          toastId: 'add-error',
+          pauseOnFocusLoss: false
+        });
+      }
+    } catch (error) {
+      toast.error("Failed to add community", {
+        toastId: 'add-error',
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
+  const handleDeleteCommunity = async (communityId) => {
+    setDeleting(true);
+    try {
+      const response = await axios.delete(DELETE_ONE_SNMP_COMMUNITY, {
+        data: {
+          deviceId: deviceIpAddress,
+          id: communityId
+        }
+      });
+      if (response?.statusCode === 200) {
+        toast.success("Community deleted successfully", {
+          toastId: 'delete-success',
+          pauseOnFocusLoss: false
+        });
+        fetchCommunities();
+      } else {
+        toast.error(response?.message || "Failed to delete community", {
+          toastId: 'delete-error',
+          pauseOnFocusLoss: false
+        });
+      }
+    } catch (error) {
+      toast.error("Failed to delete community", {
+        toastId: 'delete-error',
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDeleteAll = async () => {
+    setDeleting(true);
+    try {
+      const response = await axios.delete(DELETE_ALL_SNMP_COMMUNITY, {
+        data: {
+          deviceId: deviceIpAddress
+        }
+      });
+      if (response?.statusCode === 200) {
+        toast.success("All communities deleted successfully", {
+          toastId: 'delete-all-success',
+          pauseOnFocusLoss: false
+        });
+        fetchCommunities();
+      } else {
+        toast.error(response?.message || "Failed to delete communities", {
+          toastId: 'delete-all-error',
+          pauseOnFocusLoss: false
+        });
+      }
+    } catch (error) {
+      toast.error("Failed to delete communities", {
+        toastId: 'delete-all-error',
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const isCommunityFormValid = () => {
+    return communityData.communityName?.trim() !== "" &&
+      communityData.communityMode?.trim() !== "" &&
+      communityData.ipSource?.trim() !== "" &&
+      communityData.viewName?.trim() !== "" &&
+      validateIPAddress(communityData.ipSource);
+  };
+
+  const hasUnsavedChanges = () => {
+    return isAdding && Object.values(communityData).some(value => value !== "");
+  };
+
+  const handleAddCancel = () => {
+    setIsAdding(false);
+    setCommunityData({
+      communityName: '',
+      communityMode: '',
+      ipSource: '',
+      viewName: ''
+    });
+  };
+
+  useImperativeHandle(ref, () => ({
+    handleAddClick: () => setIsAdding(true),
+    handleAddCancel,
+    handleAddCommunity,
+    handleDeleteAll,
+    fetchCommunities,
+    hasUnsavedChanges
+  }));
 
   return (
-    <>
+    <Table className="align-middle mb-0" bordered>
+      <thead>
+        <tr>
+          <th scope="col">Community Name</th>
+          <th scope="col">Mode</th>
+          <th scope="col">IP Source</th>
+          <th scope="col">View Name</th>
+          <th scope="col" style={{ width: "100px", display: 'flex', gap: '4px' }}>
+            <Button 
+              style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
+              size="sm" 
+              id="saveAllBtn" 
+              disabled={saving}
+            >
+              {saving ? <Spinner size="sm" /> : <i className="ri-save-line" style={iconStyles.base} />}
+            </Button>
+            <UncontrolledTooltip target="saveAllBtn">Save All</UncontrolledTooltip>
 
-      <Card>
-        <CardHeader>
-          <h4 className="card-title mb-0">SNMP Community</h4>
-          <div
-            className="col-auto"
-            style={{ right: "10px", position: "absolute" }}
-          >
-            <Row className="cols-xxl-5 cols-lg-3 cols-1">
-              <Col>
+            <Button 
+              style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}} 
+              size="sm"
+              id="deleteAllBtn" 
+              disabled={deleting}
+            >
+              {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+            </Button>
+            <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {isAdding && (
+          <tr>
+            <td>
+              <Input
+                type="text"
+                value={communityData.communityName}
+                onChange={e => setCommunityData({ ...communityData, communityName: e.target.value })}
+                placeholder="Enter Community Name"
+              />
+            </td>
+            <td>
+              <Input
+                type="select"
+                value={communityData.communityMode}
+                onChange={e => setCommunityData({ ...communityData, communityMode: e.target.value })}
+              >
+                <option value="">Select Mode</option>
+                <option value="rwcommunity">RW Community</option>
+                <option value="rocommunity">RO Community</option>
+              </Input>
+            </td>
+            <td>
+              <Input
+                type="text"
+                value={communityData.ipSource}
+                onChange={e => setCommunityData({ ...communityData, ipSource: e.target.value })}
+                placeholder="Enter IP Source"
+                invalid={communityData.ipSource && !validateIPAddress(communityData.ipSource)}
+              />
+              {communityData.ipSource && !validateIPAddress(communityData.ipSource) &&
+                <FormFeedback>Please enter a valid IPv4 address</FormFeedback>
+              }
+            </td>
+            <td>
+              <Input
+                type="select"
+                value={communityData.viewName}
+                onChange={e => setCommunityData({ ...communityData, viewName: e.target.value })}
+              >
+                <option value="">Select View Name</option>
+                <option value="specified_all">Specified All</option>
+                <option value="specified_sys">Specified System</option>
+                <option value="specified_stat">Specified Statistics</option>
+              </Input>
+            </td>
+            <td>
+              <Button
+                style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
+                size="sm"
+                onClick={handleAddCommunity}
+                disabled={saving || !isCommunityFormValid()}
+                id="saveBtn"
+              >
+                {saving ? <Spinner size="sm" /> : <i className="ri-save-line" style={iconStyles.base} />}
+              </Button>
+              <UncontrolledTooltip placement="top" target="saveBtn">
+                Save Community
+              </UncontrolledTooltip>
+            </td>
+          </tr>
+        )}
+        {loading ? (
+          <tr>
+            <td colSpan="5" className="text-center">
+              <Loader />
+            </td>
+          </tr>
+        ) : communities.length === 0 ? (
+          <tr>
+            <td colSpan="5" className="text-center">
+              No communities found
+            </td>
+          </tr>
+        ) : (
+          communities.map((community, index) => (
+            <tr key={index}>
+              <td>{community.communityName}</td>
+              <td>{community.communityMode}</td>
+              <td>{community.ipSource}</td>
+              <td>{community.viewName}</td>
+              <td>
                 <Button
-                  type="button"
-                  className="btn-success "
-                  onClick={() => tog_list()}
-                  id="addnewdevices"
-                  disabled={!isAdmin}
+                  style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}}
+                  size="sm"
+                  onClick={() => handleDeleteCommunity(community.id)}
+                  disabled={deleting}
+                  id={`deleteBtn-${index}`}
                 >
-                  Add
+                  {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
                 </Button>
-
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target="addnewdevices"
-                >
-                  Add SNMP Community
+                <UncontrolledTooltip placement="top" target={`deleteBtn-${index}`}>
+                  Delete Community
                 </UncontrolledTooltip>
-              </Col>
-            </Row>
-          </div>
-        </CardHeader>
-        <CardBody>
-          <div className="table-responsive">
-            <Table className="table-striped table-nowrap align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Community</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              {getsnmpdatalist != undefined &&
-                getsnmpdatalist.length != 0 ? (
-                <>
-                  <tbody>
-                    {getsnmpdatalist.map((data, index) => {
-                      return (
-                        <tr key={index}>
-                          <td>{data.community}</td>
-                          <td>{data.type}</td>
-                          <td>
-                            {isAdmin && (
-                              <div className="d-flex gap-2">
-                                <div className="remove">
-                                  <button
-                                    className="btn btn-sm btn-danger remove-item-btn"
-                                    onClick={() =>
-                                      deleteSNMPconfig_com(data.community)
-                                    }
-                                  >
-                                    Delete
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </>
-              ) : (
-                <>
-                  <tbody>
-                    <tr>
-                      <td>No data found.</td>
-                    </tr>
-                  </tbody>
-                </>
-              )}
-            </Table>
-          </div>
-        </CardBody>
-      </Card>
-      <Card>
-        <CardHeader>
-          <h4 className="card-title mb-0">SNMP Trap Information</h4>
-          <div
-            className="col-auto"
-            style={{ right: "10px", position: "absolute" }}
-          >
-            <button
-              type="button"
-              className="btn btn-success d-flex align-items-center gap-1"
-              onClick={() => tog_list_snmptrap()}
-              id="addnewdevices"
-            >
-              Add
-            </button>
-
-            <UncontrolledTooltip
-              placement="bottom"
-              target="addnewdevices"
-            >
-              Add New SNMP Trap
-            </UncontrolledTooltip>
-          </div>
-        </CardHeader>
-        <CardBody>
-          <div className="table-responsive">
-            <Table className="table-striped table-nowrap align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Version</th>
-                  <th scope="col">Destination IP</th>
-                  <th scope="col">Destination Port</th>
-                  <th scope="col">VRF</th>
-                  <th scope="col">Community</th>
-                  <th scope="col">Engine ID</th>
-                  <th scope="col">User Name</th>
-                  <th scope="col">Auth Mode</th>
-                  <th scope="col">Priv Auth Mode</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              {getsnmptrapdatalist.statusCode != 400 ? (
-                <>
-                  <tbody>
-                    {getsnmptrapdatalist.map((data, index) => {
-                      return (
-                        <tr key={index}>
-                          <td>{data.version}</td>
-                          <td>{data.destIpAddress}</td>
-                          <td>{data.destPort}</td>
-                          <td>{data.vrf}</td>
-                          <td>{data.community}</td>
-                          <td>{data.engined}</td>
-                          <td>{data.user_name}</td>
-                          <td>{data.auth_mode}</td>
-                          <td>{data.priv_auth_mode}</td>
-                          <td>
-                            <div className="d-flex gap-2">
-                              <div className="edit">
-                                <button
-                                  className="btn btn-sm btn-success edit-item-btn"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#showModal"
-                                  onClick={() => {
-                                    editSNMPconfig(
-                                      data.version,
-                                      data.destIpAddress,
-                                      data.destPort,
-                                      data.vrf,
-                                      data.community,
-                                      data.engined,
-                                      data.user_name,
-                                      data.auth_mode,
-                                      data.password,
-                                      data.priv_auth_mode,
-                                      data.priv_password
-                                    );
-                                  }}
-                                >
-                                  Edit
-                                </button>
-                              </div>
-                              <div className="remove">
-                                <button
-                                  className="btn btn-sm btn-danger remove-item-btn"
-                                  onClick={() =>
-                                    deleteSNMPconfig(data.version)
-                                  }
-                                >
-                                  Delete
-                                </button>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </>
-              ) : (
-                <>
-                  <tbody>
-                    <tr>
-                      <td>No data found.</td>
-                    </tr>
-                  </tbody>
-                </>
-              )}
-            </Table>
-          </div>
-        </CardBody>
-      </Card>
-      <Modal
-        isOpen={modal_list}
-        toggle={() => {
-          tog_list();
-        }}
-        centered
-      >
-        <ModalHeader
-          className="bg-light p-3"
-          toggle={() => {
-            tog_list();
-          }}
-        >
-          Add SNMP Community
-        </ModalHeader>
-        <form
-          className="tablelist-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            snmpAddData.handleSubmit();
-            return false;
-          }}
-          action="#"
-        >
-          <ModalBody>
-            <div className="mb-3" id="modal-id" style={{ display: "none" }}>
-              <label htmlFor="id-field" className="form-label">
-                deviceId
-              </label>
-              <input
-                type="text"
-                id="deviceId"
-                className="form-control"
-                placeholder="ID"
-                readOnly
-              />
-            </div>
-            <div>
-              <label htmlFor="role" className="form-label">
-                Community
-              </label>
-              <input
-                type="text"
-                id="community"
-                className="form-control"
-                onChange={snmpAddData.handleChange}
-                onBlur={snmpAddData.handleBlur}
-                placeholder="Enter community"
-              />
-            </div>
-            <div className="mb-3 mt-3">
-              <label htmlFor="phoneNumber" className="form-label">
-                Type
-              </label>
-
-              <select
-                className="form-select"
-                type="text"
-                id="type"
-                onChange={snmpAddData.handleChange}
-                onBlur={snmpAddData.handleBlur}
-                required
-              >
-                <option value="RW">RW</option>
-                <option value="RO">RO</option>
-              </select>
-            </div>
-          </ModalBody>
-          <ModalFooter>
-            <div className="hstack gap-2 justify-content-end">
-              <button
-                type="button"
-                className="btn btn-light"
-                onClick={() => setmodal_list(false)}
-              >
-                Close
-              </button>
-              <button type="submit" className="btn btn-success" id="add-btn">
-                Add
-              </button>
-              {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
-            </div>
-          </ModalFooter>
-        </form>
-      </Modal>
-      <Modal
-        isOpen={modal_list_snmptrap}
-        toggle={() => {
-          tog_list_snmptrap();
-        }}
-        centered
-      >
-        <ModalHeader
-          className="bg-light p-3"
-          toggle={() => {
-            tog_list_snmptrap();
-          }}
-        >
-          Add SNMP Trap
-        </ModalHeader>
-        <form
-          className="tablelist-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            userAddDatasnmptrap.handleSubmit();
-            return false;
-          }}
-          action="#"
-        >
-          <ModalBody>
-            <div className="mb-3" id="modal-id" style={{ display: "none" }}>
-              <label htmlFor="id-field" className="form-label">
-                deviceId
-              </label>
-              <input
-                type="text"
-                id="deviceId"
-                className="form-control"
-                placeholder="ID"
-                readOnly
-              />
-            </div>
-
-            <div className="mb-3">
-              <label htmlFor="username" className="form-label">
-                Version
-              </label>
-              <input
-                type="text"
-                id="version"
-                className="form-control"
-                onChange={userAddDatasnmptrap.handleChange}
-                onBlur={userAddDatasnmptrap.handleBlur}
-                placeholder="Enter Version"
-                required
-              />
-            </div>
-
-            <div className="mb-3">
-              <label htmlFor="email" className="form-label">
-                Destination IP
-              </label>
-              <input
-                type="text"
-                id="destIpAddress"
-                className="form-control"
-                onChange={userAddDatasnmptrap.handleChange}
-                onBlur={userAddDatasnmptrap.handleBlur}
-                placeholder="Enter Destination IP"
-                required
-              />
-            </div>
-
-            <div className="mb-3">
-              <label htmlFor="password" className="form-label">
-                Destination Port
-              </label>
-              <input
-                type="text"
-                id="destPort"
-                className="form-control"
-                onChange={userAddDatasnmptrap.handleChange}
-                onBlur={userAddDatasnmptrap.handleBlur}
-                placeholder="Enter Destination Port"
-              />
-            </div>
-
-            <div className="mb-3">
-              <label htmlFor="phoneNumber" className="form-label">
-                VRF
-              </label>
-              <input
-                type="text"
-                id="vrf"
-                className="form-control"
-                onChange={userAddDatasnmptrap.handleChange}
-                onBlur={userAddDatasnmptrap.handleBlur}
-                placeholder="Enter vrf"
-              />
-            </div>
-            <div>
-              <label htmlFor="role" className="form-label">
-                Community
-              </label>
-              <input
-                type="text"
-                id="community"
-                className="form-control"
-                onChange={userAddDatasnmptrap.handleChange}
-                onBlur={userAddDatasnmptrap.handleBlur}
-                placeholder="Enter community"
-              />
-            </div>
-          </ModalBody>
-          <ModalFooter>
-            <div className="hstack gap-2 justify-content-end">
-              <button
-                type="button"
-                className="btn btn-light"
-                onClick={() => setmodal_list_snmptrap(false)}
-              >
-                Close
-              </button>
-              <button type="submit" className="btn btn-success" id="add-btn">
-                Submit
-              </button>
-              {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
-            </div>
-          </ModalFooter>
-        </form>
-      </Modal>
-      {/* Edit Modal */}
-      <Modal
-        isOpen={modal_edit_snmptrap}
-        toggle={() => {
-          tog_edit_snmptrap();
-        }}
-        centered
-      >
-        <ModalHeader className="bg-light p-3" toggle={tog_edit_snmptrap}>
-          Edit SNMPTrap config
-        </ModalHeader>
-        <form
-          className="tablelist-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            snmpUpdateData.handleSubmit();
-            return false;
-          }}
-          action="#"
-        >
-          <ModalBody>
-            <div className="mb-3">
-              <label htmlFor="email" className="form-label">
-                Version
-              </label>
-              <input
-                type="number"
-                id="version"
-                name="version"
-                defaultValue={editversion}
-                onChange={snmpUpdateData.handleChange}
-                className="form-control"
-                onBlur={snmpUpdateData.handleBlur}
-                placeholder="Enter Version"
-              />
-            </div>
-            <div className="mb-3">
-              <label htmlFor="email" className="form-label">
-                Destination Ip Address
-              </label>
-              <input
-                type="text"
-                id="destIpAddress"
-                name="destIpAddress"
-                defaultValue={editdestIpAddress}
-                onChange={snmpUpdateData.handleChange}
-                className="form-control"
-                onBlur={snmpUpdateData.handleBlur}
-                placeholder="Enter Version"
-              />
-            </div>
-            <div className="mb-3">
-              <label htmlFor="email" className="form-label">
-                Destination Port
-              </label>
-              <input
-                type="text"
-                id="destPort"
-                name="destPort"
-                defaultValue={editdestPort}
-                onChange={snmpUpdateData.handleChange}
-                className="form-control"
-                onBlur={snmpUpdateData.handleBlur}
-                placeholder="Enter Version"
-              />
-            </div>
-            <div className="mb-3">
-              <label htmlFor="email" className="form-label">
-                VRF
-              </label>
-              <input
-                type="text"
-                id="vrf"
-                name="vrf"
-                defaultValue={editvrf}
-                onChange={snmpUpdateData.handleChange}
-                className="form-control"
-                onBlur={snmpUpdateData.handleBlur}
-                placeholder="Enter Version"
-              />
-            </div>
-            <div className="mb-3">
-              <label htmlFor="email" className="form-label">
-                Community
-              </label>
-              <input
-                type="text"
-                id="community"
-                name="community"
-                defaultValue={editcommunity}
-                onChange={snmpUpdateData.handleChange}
-                className="form-control"
-                onBlur={snmpUpdateData.handleBlur}
-                placeholder="Enter Version"
-              />
-            </div>
-          </ModalBody>
-          <ModalFooter>
-            <div className="hstack gap-2 justify-content-end">
-              <button
-                type="button"
-                className="btn btn-light"
-                onClick={() => setmodal_edit_snmptrap(false)}
-              >
-                Close
-              </button>
-              <button type="submit" className="btn btn-success" id="add-btn">
-                Update
-              </button>
-            </div>
-          </ModalFooter>
-        </form>
-      </Modal>
-    </>
+              </td>
+            </tr>
+          ))
+        )}
+      </tbody>
+    </Table>
   );
-};
+});
 
+SNMPCommunity.displayName = 'SNMPCommunity';
 export default SNMPCommunity;
