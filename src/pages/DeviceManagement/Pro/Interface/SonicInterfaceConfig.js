@@ -17,25 +17,6 @@ import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/
 
 import { Tabs, Tab, Box, Typography } from '@mui/material';
 
-function TabPanel(props) {
-  const { children, value, index, ...other } = props;
-
-  return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`tabpanel-${index}`}
-      aria-labelledby={`tab-${index}`}
-      {...other}
-    >
-      {value === index && (
-        <Box sx={{ p: 3 }}>
-          <Typography>{children}</Typography>
-        </Box>
-      )}
-    </div>
-  );
-}
 
 function SonicInterfaceConfig(props) {
   const deviceIpAddress = useParams().id;
@@ -321,7 +302,7 @@ return;
           fullscreen="true"
         >
           <Modal.Header closeButton>
-            <Modal.Title>OCTEONTX Device Configuration <label className="form-label fw-bold badge fs-4 bg-info">
+            <Modal.Title><label className="form-label fw-bold badge fs-4 bg-info">
               <span>{props.goldstonemodalProps?.name}</span>
             </label></Modal.Title>
           </Modal.Header>

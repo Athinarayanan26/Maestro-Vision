@@ -70,22 +70,9 @@ const Systemstatus = () => {
                         </Table>
                     </div>
                 ) : (
-                    <Chart
-                        options={{
-                            chart: {
-                                type: viewModes.CPU === "bar" ? 'bar' : 'line'
-                            },
-                            xaxis: {
-                                categories: [...cores.map(([core]) => core), 'Worker CPU']
-                            }
-                        }}
-                        series={[{
-                            name: 'Usage',
-                            data: [...cores.map(([_, usage]) => parseFloat(usage).toFixed(1)), parseFloat(workerCpu).toFixed(1)]
-                        }]}
-                        type={viewModes.CPU === "bar" ? "bar" : "line"}
-                        height={350}
-                    />
+                   <div>
+                    <h1>CPU</h1>
+                   </div>
                 )}
             </Card>
         );
@@ -126,26 +113,9 @@ const Systemstatus = () => {
                         </tbody>
                     </Table>
                 ) : (
-                    <Chart
-                        options={{
-                            chart: {
-                                type: viewModes.Disk === "bar" ? 'bar' : 'pie'
-                            },
-                            labels: viewModes.Disk === "pie" ? Object.keys(data) : undefined,
-                            xaxis: viewModes.Disk === "bar" ? {
-                                categories: Object.keys(data)
-                            } : undefined
-                        }}
-                        series={viewModes.Disk === "pie" 
-                            ? Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
-                            : [{
-                                name: 'Usage',
-                                data: Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
-                            }]
-                        }
-                        type={viewModes.Disk === "bar" ? "bar" : "pie"}
-                        height={350}
-                    />
+                    <div>
+                        <h1>Disk</h1>
+                    </div>
                 )}
             </Card>
         );
@@ -191,20 +161,9 @@ const Systemstatus = () => {
                         </tbody>
                     </Table>
                 ) : (
-                    <Chart
-                        options={{
-                            chart: {
-                                type: viewModes.Memory === "bar" ? 'bar' : 'donut'
-                            },
-                            labels: ['RAM', 'Swap'],
-                            xaxis: viewModes.Memory === "bar" ? {
-                                categories: ['RAM', 'Swap']
-                            } : undefined
-                        }}
-                        series={[parseFloat(data.Usage).toFixed(1), parseFloat(data.swap.Usage).toFixed(1)]}
-                        type={viewModes.Memory === "bar" ? "bar" : "donut"}
-                        height={350}
-                    />
+                    <div>
+                        <h1>Memory</h1>
+                    </div>
                 )}
             </Card>
         );

@@ -4,8 +4,9 @@ import React, { useCallback, useState, useRef, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 
 import { Card, CardBody, Col } from "reactstrap";
-import { getInterfaceData } from "../../../store/Interfaces/action";
-import { getDemoData } from "../../../store/demo/action";
+import { getInterfaceData } from "../../../../store/actions";
+import { getDemoData } from "../../../../helpers/backend_helper";
+
 const cyptoWidgets = [
   {
     id: 1,

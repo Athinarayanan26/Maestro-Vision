@@ -4,8 +4,9 @@ import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_SERVICE_CONFIG, UPDATE_TCP_ENCAP_SERVICE_CONFIG, DELETE_TCP_ENCAP_SERVICE_CONFIG } from '../../../../../../helpers/url_helper';
 import { Placeholder, Table, Button, Input, UncontrolledTooltip, FormFeedback, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
-
-const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
+import { buttonStyles, iconStyles } from '../../../CommonStyle';
+import { snmpInformsStyles } from '../../../CommonStyle';
+const TCP_ENCAP_ServiceConf = () => {
     const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -42,15 +43,35 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
         setEditedValues(initialValues);
     };
 
-    const validateField = (key, value) => {
-        switch(key) {
-            case 'DPort':
-                return value >= 0 && value <= 65535 ? '' : 'Port must be between 0-65535';
-            case 'Stream Cnt':
-                return value >= 0 && value <= 256 ? '' : 'Stream count must be between 0-256';
+    const getTotalStreamCount = (currentId, newValue) => {
+        let total = 0;
+        Object.keys(editedValues).forEach(id => {
+            if (id === currentId) {
+                total += parseInt(newValue) || 0;
+            } else {
+                total += parseInt(editedValues[id]['Stream Cnt']) || 0;
+            }
+        });
+        return total;
+    };
+
+    const validateField = (key, value, id) => {
+        let error = '';
+        switch (key) {
+            case 'DPort': {
+                error = value >= 0 && value <= 65535 ? '' : 'Port must be between 0-65535';
+                break;
+            }
+            case 'Stream Cnt': {
+                const totalStreams = getTotalStreamCount(id, value);
+                if (value < 0) error = 'Stream count must be greater than 0';
+                else if (totalStreams > 256) error = 'Total stream count across all servers cannot exceed 256';
+                break;
+            }
             default:
-                return '';
+                error = '';
         }
+        return error;
     }
 
     const handleInputChange = (id, key, value) => {
@@ -59,7 +80,7 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
             [id]: { ...(prev[id] || {}), [key]: value }
         }));
 
-        const error = validateField(key, value);
+        const error = validateField(key, value, id);
         setValidationErrors(prev => ({
             ...prev,
             [id]: { ...(prev[id] || {}), [key]: error }
@@ -78,7 +99,7 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
     };
 
     const handleDelete = async (id) => {
-        setDeletingRows(prev => ({...prev, [id]: true}));
+        setDeletingRows(prev => ({ ...prev, [id]: true }));
         try {
             const response = await axios.post(DELETE_TCP_ENCAP_SERVICE_CONFIG, {
                 deviceId,
@@ -103,7 +124,7 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
                 pauseOnFocusLoss: false
             });
         } finally {
-            setDeletingRows(prev => ({...prev, [id]: false}));
+            setDeletingRows(prev => ({ ...prev, [id]: false }));
         }
     };
 
@@ -111,18 +132,18 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
         setSavingRows(true);
         try {
             const updatedInterfaces = {};
-            
+
             Object.keys(editedValues).forEach(id => {
                 const originalValues = serviceData[id]?.[0] || {};
                 const updatedValues = editedValues[id];
-                
+
                 const changedFields = {};
                 for (const key in updatedValues) {
                     if (updatedValues[key] !== originalValues[key]) {
                         changedFields[key] = updatedValues[key];
                     }
                 }
-                
+
                 if (Object.keys(changedFields).length > 0) {
                     updatedInterfaces[id] = [changedFields];
                 }
@@ -143,7 +164,7 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
             };
 
             const response = await axios.post(UPDATE_TCP_ENCAP_SERVICE_CONFIG, payload);
-            
+
             if (response?.statusCode === 200) {
                 toast.success("All configurations updated successfully", {
                     toastId: "update-success-global",
@@ -174,31 +195,30 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
 
         return (
             <>
-                <div className="d-flex justify-content-end mb-3">
-                    <Button
-                        id="global-save"
-                        color="success"
-                        className="btn-sm"
-                        onClick={handleGlobalSave}
-                        disabled={savingRows || Object.values(validationErrors).some(errors => Object.keys(errors).length > 0)}
-                    >
-                        {savingRows ? (
-                            <Spinner size="sm" />
-                        ) : (
-                            <i className="ri-save-line me-1"></i>
-                        )}
-                        Save All Changes
-                    </Button>
-                    <UncontrolledTooltip target="global-save">
-                        Save all modified interfaces
-                    </UncontrolledTooltip>
-                </div>
                 <Table bordered hover responsive>
                     <thead>
                         <tr>
                             <th>ID</th>
                             {fields.map(field => <th key={field}>{field}</th>)}
-                            <th>Actions</th>
+                            <th>
+                                <div className="d-flex ">
+                                    <Button
+                                        style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
+                                        onClick={handleGlobalSave}
+                                        disabled={savingRows || Object.keys(validationErrors).length > 0}
+                                        id="global-save"
+                                    >
+                                        {savingRows ?
+                                            <Spinner size="sm" style={iconStyles.spinner} /> :
+                                            <i className="ri-save-line me-1" style={iconStyles.base} />
+                                        }
+
+                                    </Button>
+                                    <UncontrolledTooltip target="global-save">
+                                        Save all modified interfaces
+                                    </UncontrolledTooltip>
+                                </div>
+                            </th>
                         </tr>
                     </thead>
                     <tbody>
@@ -217,40 +237,39 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
                                                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                                                 invalid={!!validationErrors[key]?.[field]}
                                             />
-                                            {validationErrors[key]?.[field] && 
+                                            {validationErrors[key]?.[field] &&
                                                 <FormFeedback>{validationErrors[key][field]}</FormFeedback>
                                             }
                                         </td>
                                     ))}
                                     <td>
-                                        <Button
-                                            id={revertButtonId}
-                                            color="warning"
-                                            className="btn-sm me-2"
-                                            onClick={() => handleRevert(key)}
-                                        >
-                                            <i className="ri-refresh-line"></i>
-                                        </Button>
-                                        <UncontrolledTooltip target={revertButtonId}>
-                                            Revert changes
-                                        </UncontrolledTooltip>
-                                        
-                                        <Button
-                                            id={deleteButtonId}
-                                            color="danger"
-                                            className="btn-sm"
-                                            onClick={() => handleDelete(key)}
-                                            disabled={deletingRows[key]}
-                                        >
-                                            {deletingRows[key] ? (
-                                                <Spinner size="sm" />
-                                            ) : (
-                                                <i className="ri-delete-bin-line"></i>
-                                            )}
-                                        </Button>
-                                        <UncontrolledTooltip target={deleteButtonId}>
-                                            Delete
-                                        </UncontrolledTooltip>
+                                        <div className="d-flex gap-2">
+                                            <Button
+                                                style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
+                                                onClick={() => handleRevert(key)}
+                                                id={revertButtonId}
+                                            >
+                                                <i className="ri-refresh-line" style={iconStyles.base} />
+                                            </Button>
+                                            <UncontrolledTooltip target={revertButtonId}>
+                                                Revert changes
+                                            </UncontrolledTooltip>
+
+                                            <Button
+                                                style={{ ...buttonStyles.base, ...snmpInformsStyles.deleteButton }}
+                                                onClick={() => handleDelete(key)}
+                                                disabled={deletingRows[key]}
+                                                id={deleteButtonId}
+                                            >
+                                                {deletingRows[key] ?
+                                                    <Spinner size="sm" style={iconStyles.spinner} /> :
+                                                    <i className="ri-delete-bin-line" style={iconStyles.base} />
+                                                }
+                                            </Button>
+                                            <UncontrolledTooltip target={deleteButtonId}>
+                                                Delete
+                                            </UncontrolledTooltip>
+                                        </div>
                                     </td>
                                 </tr>
                             );
@@ -264,9 +283,9 @@ const TCP_ENCAP_ServiceConf = ({ searchTerm }) => {
     if (loading) return (
         <div className='d-flex flex-column'>
             <Placeholder animation="glow">
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
-                <Placeholder style={{width: '33%'}} />&nbsp;
+                <Placeholder style={{ width: '33%' }} />&nbsp;
+                <Placeholder style={{ width: '33%' }} />&nbsp;
+                <Placeholder style={{ width: '33%' }} />&nbsp;
             </Placeholder>
         </div>
     );

@@ -16,7 +16,7 @@ const License = () => {
         const response = await axios.post(GET_LICENSE_DATA, {
           deviceId: deviceId
         });
-        setLicenseData(response);
+        setLicenseData(response || {});
       } catch (error) {
         console.error("Error fetching license data:", error);
       }
@@ -36,7 +36,7 @@ const License = () => {
     return <div className="text-center"><Spinner /></div>;
   }
 
-  if (!licenseData) {
+  if (!licenseData || Object.keys(licenseData).length === 0) {
     return null;
   }
 
@@ -58,13 +58,13 @@ const License = () => {
                   <tr key={index}>
                     <td className="text-center">{capitalizeAndFormat(key)}</td>
                     <td className="text-center">
-                      {typeof value === 'object' 
+                      {typeof value === 'object' && value !== null
                         ? Object.entries(value).map(([k, v]) => (
                             <div key={k}>
                               <strong>{capitalizeAndFormat(k)}:</strong> {v}
                             </div>
                           ))
-                        : value.toString()}
+                        : String(value)}
                     </td>
                   </tr>
                 ))}
@@ -81,13 +81,13 @@ const License = () => {
                   <tr key={index}>
                     <td className="text-center">{capitalizeAndFormat(key)}</td>
                     <td className="text-center">
-                      {typeof value === 'object' 
+                      {typeof value === 'object' && value !== null
                         ? Object.entries(value).map(([k, v]) => (
                             <div key={k}>
                               <strong>{capitalizeAndFormat(k)}:</strong> {v}
                             </div>
                           ))
-                        : value.toString()}
+                        : String(value)}
                     </td>
                   </tr>
                 ))}
@@ -104,13 +104,13 @@ const License = () => {
                   <tr key={index}>
                     <td className="text-center">{capitalizeAndFormat(key)}</td>
                     <td className="text-center">
-                      {typeof value === 'object' 
+                      {typeof value === 'object' && value !== null
                         ? Object.entries(value).map(([k, v]) => (
                             <div key={k}>
                               <strong>{capitalizeAndFormat(k)}:</strong> {v}
                             </div>
                           ))
-                        : value.toString()}
+                        : String(value)}
                     </td>
                   </tr>
                 ))}

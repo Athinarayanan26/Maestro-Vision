@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -12,15 +12,35 @@ import {
   UncontrolledTooltip,
   Input,
   Button,
+  Spinner,
+  Row,
+  Col
 } from "reactstrap";
+import { GET_SNMP_USM_USERS, CREATE_SNMP_USM_USERS, DELETE_ONE_SNMP_USM_USERS, DELETE_ALL_SNMP_USM_USERS } from "../../../../helpers/url_helper";
+import { buttonStyles, iconStyles, snmpInformsStyles } from "../CommonStyle";
 
-const SNMPUsers = () => {
+const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
+  const [isAdding, setIsAdding] = useState(false);
+
+  useEffect(() => {
+    setIsAdding(showAddForm);
+  }, [showAddForm]);
+
   document.title = "PM-NMS | SNMP Users";
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
-  const [editingRow, setEditingRow] = useState(null);
-  const [isAdding, setIsAdding] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const [newUser, setNewUser] = useState({
+    userName: "",
+    userMode: "",
+    authMode: "",
+    password: "",
+    privAuthMode: "",
+    privPassword: ""
+  });
 
   useEffect(() => {
     fetchUsers();
@@ -29,320 +49,294 @@ const SNMPUsers = () => {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await axios.post("/api/getUsers", { deviceId });
-      setUsers(response);
+      const response = await axios.post(GET_SNMP_USM_USERS, { deviceId });
+      const formattedUsers = Object.entries(response?.user || {}).map(([id, data]) => ({
+        id,
+        userName: data["User Name"],
+        userMode: data["User Mode"], 
+        authMode: data["Auth Mode"],
+        password: data["Password"],
+        privAuthMode: data["Priv Auth Mode"],
+        privPassword: data["Priv Password"]
+      }));
+      setUsers(formattedUsers);
+    } catch (error) {
+      setUsers([]);
+    } finally {
       setLoading(false);
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      setLoading(false);
     }
   };
 
-  const handleEdit = (index) => {
-    setEditingRow(index);
-  };
-
-  const handleSave = async (index) => {
+  const handleAddUser = async () => {
+    setSaving(true);
     try {
-      await axios.put(`/api/updateUser/${users[index].id}`, users[index]);
-      setEditingRow(null);
-      toast.success("SNMP User Updated Successfully!");
+      const payload = {
+        deviceId,
+        isUpdate: false,
+        user: {
+          [newUser.userName]: {
+            "User Name": newUser.userName,
+            "User Mode": newUser.userMode,
+            "Auth Mode": newUser.authMode,
+            "Password": newUser.password,
+            "Priv Auth Mode": newUser.privAuthMode,
+            "Priv Password": newUser.privPassword
+          }
+        }
+      };
+
+      const response = await axios.post(CREATE_SNMP_USM_USERS, payload);
+      if(response?.statusCode === 200) {
+        toast.success("User added successfully", {
+          toastId: 'add-success',
+          pauseOnFocusLoss: false
+        });
+        setIsAdding(false);
+        setNewUser({
+          userName: "",
+          userMode: "",
+          authMode: "",
+          password: "",
+          privAuthMode: "",
+          privPassword: ""
+        });
+        fetchUsers();
+      } else {
+        toast.error(response?.message || "Failed to add user", {
+          toastId: 'add-error',
+          pauseOnFocusLoss: false
+        });
+      }
     } catch (error) {
-      console.error("Error updating SNMP user:", error);
+      toast.error("Failed to add user", {
+        toastId: 'add-error',
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDeleteUser = async (userId) => {
+    setDeleting(true);
     try {
-      await axios.delete(`/api/deleteUser/${id}`);
-      toast.success("SNMP User Deleted Successfully!");
-      fetchUsers();
+      const response = await axios.post(DELETE_ONE_SNMP_USM_USERS, {
+        deviceId,
+        id: userId
+      });
+      if(response?.statusCode === 200) {
+        toast.success("User deleted successfully", {
+          toastId: 'delete-success',
+          pauseOnFocusLoss: false
+        });
+        fetchUsers();
+      } else {
+        toast.error(response?.message || "Failed to delete user", {
+          toastId: 'delete-error',
+          pauseOnFocusLoss: false
+        });
+      }
     } catch (error) {
-      console.error('Error deleting SNMP user:', error);
-      toast.error('Failed to delete SNMP user');
+      toast.error("Failed to delete user", {
+        toastId: 'delete-error',
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setDeleting(false);
     }
   };
 
-  const handleInputChange = (e, index, field) => {
-    const updatedUsers = [...users];
-    updatedUsers[index][field] = e.target.value;
-    setUsers(updatedUsers);
-  };
-
-  const handleAddClick = () => {
-    setIsAdding(true);
-    setUsers([
-      {
-        deviceId: deviceId,
-        user_name: "",
-        user_mode: "",
-        auth_mode: "",
-        password: "",
-        priv_auth_mode: "",
-        priv_password: "",
-      },
-      // ...users,
-    ]);
-  };
-
-  const handleAddSave = async () => {
+  const handleDeleteAll = async () => {
+    setDeleting(true);
     try {
-      const newUser = users[0];
-      await axios.post("/api/createUser", newUser);
-      toast.success("SNMP User Added Successfully!");
-      setIsAdding(false);
-      fetchUsers();
+      const response = await axios.post(DELETE_ALL_SNMP_USM_USERS, { deviceId });
+      if(response?.statusCode === 200) {
+        toast.success("All users deleted successfully", {
+          toastId: 'delete-all-success',
+          pauseOnFocusLoss: false
+        });
+        fetchUsers();
+      } else {
+        toast.error(response?.message || "Failed to delete users", {
+          toastId: 'delete-all-error',
+          pauseOnFocusLoss: false
+        });
+      }
     } catch (error) {
-      console.error("Error submitting SNMP user:", error);
-      toast.error("Failed to submit SNMP user");
+      toast.error("Failed to delete users", {
+        toastId: 'delete-all-error',
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setDeleting(false);
     }
+  };
+
+  const isUserFormValid = () => {
+    const requiredFields = ['userName', 'userMode', 'authMode', 'password'];
+    return requiredFields.every(field => newUser[field]?.trim() !== "") &&
+           (newUser.privAuthMode === "" || 
+            (newUser.privAuthMode !== "" && newUser.privPassword?.trim() !== ""));
   };
 
   const handleAddCancel = () => {
     setIsAdding(false);
-    setUsers(users.slice(1));
+    setNewUser({
+      userName: "",
+      userMode: "",
+      authMode: "",
+      password: "",
+      privAuthMode: "",
+      privPassword: ""
+    });
   };
 
+  useImperativeHandle(ref, () => ({
+    handleAddClick: () => setIsAdding(true),
+    handleAddCancel,
+    handleAddUser,
+    handleDeleteAll,
+    fetchUsers
+  }));
+
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <h4 className="card-title mb-0">SNMP Users</h4>
-          <div className="col-auto" style={{ right: "10px", position: "absolute" }}>
-            <button
-              type="button"
-              className="btn btn-success d-flex align-items-center gap-1"
-              onClick={handleAddClick}
-              id="addnewuser"
-            >
-              Add
-            </button>
-            <UncontrolledTooltip placement="bottom" target="addnewuser">
-              Add New SNMP User
-            </UncontrolledTooltip>
-          </div>
-        </CardHeader>
-        <CardBody>
-          <div className="table-responsive">
-            <Table className="table-striped table-nowrap align-middle mb-0">
-              <tbody>
-                {isAdding && (
-                  <tr>
-                    <td>
-                      <div className="form-floating mb-3">
-                        <Input
-                          type="text"
-                          className="form-control"
-                          id="floatingUserName"
-                          placeholder="User Name"
-                          value={users[0].user_name}
-                          onChange={(e) => handleInputChange(e, 0, 'user_name')}
-                        />
-                        <label htmlFor="floatingUserName">User Name</label>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="form-floating mb-3">
-                        <Input
-                          type="select"
-                          className="form-select"
-                          id="floatingUserMode"
-                          value={users[0].user_mode}
-                          onChange={(e) => handleInputChange(e, 0, 'user_mode')}
-                        >
-                          <option value="">Select User Mode</option>
-                          <option value="rwuser">rwuser</option>
-                          <option value="rouser">rouser</option>
-                        </Input>
-                        <label htmlFor="floatingUserMode">User Mode</label>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="form-floating mb-3">
-                        <Input
-                          type="select"
-                          className="form-select"
-                          id="floatingAuthMode"
-                          value={users[0].auth_mode}
-                          onChange={(e) => handleInputChange(e, 0, 'auth_mode')}
-                        >
-                          <option value="">Select Auth Mode</option>
-                          <option value="MD5">MD5</option>
-                          <option value="SHA">SHA</option>
-                        </Input>
-                        <label htmlFor="floatingAuthMode">Auth Mode</label>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="form-floating mb-3">
-                        <Input
-                          type="password"
-                          className="form-control"
-                          id="floatingPassword"
-                          placeholder="Password"
-                          value={users[0].password}
-                          onChange={(e) => handleInputChange(e, 0, 'password')}
-                        />
-                        <label htmlFor="floatingPassword">Password</label>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="form-floating mb-3">
-                        <Input
-                          type="select"
-                          className="form-select"
-                          id="floatingPrivAuthMode"
-                          value={users[0].priv_auth_mode}
-                          onChange={(e) => handleInputChange(e, 0, 'priv_auth_mode')}
-                        >
-                          <option value="">Select Priv Auth Mode</option>
-                          <option value="DES">DES</option>
-                          <option value="AES">AES</option>
-                        </Input>
-                        <label htmlFor="floatingPrivAuthMode">Priv Auth Mode</label>
-                      </div>
-                    </td>
-                    <td>
-                      <div className="form-floating mb-3">
-                        <Input
-                          type="password"
-                          className="form-control"
-                          id="floatingPrivPassword"
-                          placeholder="Priv Password"
-                          value={users[0].priv_password}
-                          onChange={(e) => handleInputChange(e, 0, 'priv_password')}
-                        />
-                        <label htmlFor="floatingPrivPassword">Priv Password</label>
-                      </div>
-                    </td>
-                    <td style={{ position: 'sticky', right: 0, background: 'white' }}>
-                      <Button color="success" size="sm" onClick={handleAddSave}>Save</Button>
-                      <Button color="secondary" size="sm" className="ms-1" onClick={handleAddCancel}>Cancel</Button>
-                    </td>
-                  </tr>
-                )}
+        <Table className="align-middle mb-0" bordered>
+          <thead>
+            <tr>
+              <th>User Name</th>
+              <th>User Mode</th>
+              <th>Auth Mode</th>
+              <th>Password</th>
+              <th>Priv Auth Mode</th>
+              <th>Priv Password</th>
+              <th style={{ position: 'sticky', right: 0, background: 'white', display: 'flex', gap: '4px' }}>
+                <Button style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}} id="saveAllBtn" disabled={saving}>
+                  {saving ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-save-line" style={iconStyles.base} />}
+                </Button>
+                <UncontrolledTooltip target="saveAllBtn">Save All</UncontrolledTooltip>
 
-              </tbody>
-            </Table>
-          </div>
-          <div className="table-responsive">
-            <Table className="table-striped table-nowrap align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">User Name</th>
-                  <th scope="col">User Mode</th>
-                  <th scope="col">Auth Mode</th>
-                  <th scope="col">Password</th>
-                  <th scope="col">Priv Auth Mode</th>
-                  <th scope="col">Priv Password</th>
-                  <th scope="col" style={{ position: 'sticky', right: 0, background: 'white' }}>Action</th>
+                <Button style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}} id="deleteAllBtn" disabled={deleting} onClick={handleDeleteAll}>
+                  {deleting ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                </Button>
+                <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {isAdding && (
+              <tr>
+                <td>
+                  <Input
+                    placeholder="User Name"
+                    value={newUser.userName}
+                    onChange={e => setNewUser({...newUser, userName: e.target.value})}
+                  />
+                </td>
+                <td>
+                  <Input
+                    type="select"
+                    value={newUser.userMode}
+                    onChange={e => setNewUser({...newUser, userMode: e.target.value})}
+                  >
+                    <option value="">Select Mode</option>
+                    <option value="rwuser">RW User</option>
+                    <option value="rouser">RO User</option>
+                  </Input>
+                </td>
+                <td>
+                  <Input
+                    type="select"
+                    value={newUser.authMode}
+                    onChange={e => setNewUser({...newUser, authMode: e.target.value})}
+                  >
+                    <option value="">Select Auth Mode</option>
+                    <option value="MD5">MD5</option>
+                    <option value="SHA">SHA</option>
+                  </Input>
+                </td>
+                <td>
+                  <Input
+                    type="password"
+                    placeholder="Password"
+                    value={newUser.password}
+                    onChange={e => setNewUser({...newUser, password: e.target.value})}
+                  />
+                </td>
+                <td>
+                  <Input
+                    type="select"
+                    value={newUser.privAuthMode}
+                    onChange={e => setNewUser({...newUser, privAuthMode: e.target.value})}
+                  >
+                    <option value="">Select Priv Auth Mode</option>
+                    <option value="DES">DES</option>
+                    <option value="AES">AES</option>
+                  </Input>
+                </td>
+                <td>
+                  <Input
+                    type="password"
+                    placeholder="Priv Password"
+                    value={newUser.privPassword}
+                    onChange={e => setNewUser({...newUser, privPassword: e.target.value})}
+                  />
+                </td>
+                <td>
+                  <Button
+                    style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
+                    onClick={handleAddUser}
+                    disabled={saving || !isUserFormValid()}
+                    id="saveUserBtn"
+                  >
+                    {saving ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-save-line" style={iconStyles.base} />}
+                  </Button>
+                  <UncontrolledTooltip placement="top" target="saveUserBtn">
+                    Save User
+                  </UncontrolledTooltip>
+                </td>
+              </tr>
+            )}
+            {loading ? (
+              <tr>
+                <td colSpan="7" className="text-center">
+                  <Loader />
+                </td>
+              </tr>
+            ) : users.length === 0 ? (
+              <tr>
+                <td colSpan="7" className="text-center">
+                  No users found
+                </td>
+              </tr>
+            ) : (
+              users.map((user, index) => (
+                <tr key={index}>
+                  <td>{user.userName}</td>
+                  <td>{user.userMode}</td>
+                  <td>{user.authMode}</td>
+                  <td>{user.password}</td>
+                  <td>{user.privAuthMode}</td>
+                  <td>{user.privPassword}</td>
+                  <td>
+                    <Button
+                      style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}}
+                      onClick={() => handleDeleteUser(user.id)}
+                      disabled={deleting}
+                      id={`deleteBtn-${index}`}
+                    >
+                      {deleting ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                    </Button>
+                    <UncontrolledTooltip placement="top" target={`deleteBtn-${index}`}>
+                      Delete User
+                    </UncontrolledTooltip>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-
-                {loading ? (
-                  <tr>
-                    <td colSpan="7">
-                      <Loader />
-                    </td>
-                  </tr>
-                ) : (
-                  users.slice(isAdding ? 1 : 0).map((user, index) => (
-                    <tr key={index}>
-                      <td>
-                        {editingRow === index ? (
-                          <Input
-                            type="text"
-                            value={user.user_name}
-                            onChange={(e) => handleInputChange(e, index, 'user_name')}
-                          />
-                        ) : (
-                          user.user_name
-                        )}
-                      </td>
-                      <td>
-                        {editingRow === index ? (
-                          <Input
-                            type="select"
-                            value={user.user_mode}
-                            onChange={(e) => handleInputChange(e, index, 'user_mode')}
-                          >
-                            <option value="rwuser">rwuser</option>
-                            <option value="rouser">rouser</option>
-                          </Input>
-                        ) : (
-                          user.user_mode
-                        )}
-                      </td>
-                      <td>
-                        {editingRow === index ? (
-                          <Input
-                            type="select"
-                            value={user.auth_mode}
-                            onChange={(e) => handleInputChange(e, index, 'auth_mode')}
-                          >
-                            <option value="MD5">MD5</option>
-                            <option value="SHA">SHA</option>
-                          </Input>
-                        ) : (
-                          user.auth_mode
-                        )}
-                      </td>
-                      <td>
-                        {editingRow === index ? (
-                          <Input
-                            type="password"
-                            value={user.password}
-                            onChange={(e) => handleInputChange(e, index, 'password')}
-                          />
-                        ) : (
-                          user.password
-                        )}
-                      </td>
-                      <td>
-                        {editingRow === index ? (
-                          <Input
-                            type="select"
-                            value={user.priv_auth_mode}
-                            onChange={(e) => handleInputChange(e, index, 'priv_auth_mode')}
-                          >
-                            <option value="DES">DES</option>
-                            <option value="AES">AES</option>
-                          </Input>
-                        ) : (
-                          user.priv_auth_mode
-                        )}
-                      </td>
-                      <td>
-                        {editingRow === index ? (
-                          <Input
-                            type="password"
-                            value={user.priv_password}
-                            onChange={(e) => handleInputChange(e, index, 'priv_password')}
-                          />
-                        ) : (
-                          user.priv_password
-                        )}
-                      </td>
-                      <td style={{ position: 'sticky', right: 0, background: 'white' }}>
-                        {editingRow === index ? (
-                          <Button color="success" size="sm" onClick={() => handleSave(index)}>Save</Button>
-                        ) : (
-                          <Button color="primary" size="sm" onClick={() => handleEdit(index)}>Edit</Button>
-                        )}
-                        <Button color="danger" size="sm" className="ms-1" onClick={() => handleDelete(user.id)}>Delete</Button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </Table>
-          </div>
-        </CardBody>
-      </Card>
-
-    </>
+              ))
+            )}
+          </tbody>
+        </Table>
   );
-};
+});
 
+SNMPUsers.displayName = 'SNMPUsers';
 export default SNMPUsers;
