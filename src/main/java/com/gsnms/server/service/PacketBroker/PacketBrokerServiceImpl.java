@@ -361,8 +361,15 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         checkDeviceIsPresent(ruleStatsRequestDTO.getDeviceId());
         List<RuleResponseListDTO> ruleStatsResponseDTOList = new ArrayList<>();
         List<RuleEntity> ruleEntityList = new ArrayList<>();
-        if (ruleStatsRequestDTO.getRuleList() != null && !ruleStatsRequestDTO.getRuleList().isEmpty()) {
-            ruleEntityList = ruleRepository.findByDeviceIdAndRuleIdIn(ruleStatsRequestDTO.getDeviceId(), ruleStatsRequestDTO.getRuleList());
+
+        if (ruleStatsRequestDTO.getRuleList() != null && !ruleStatsRequestDTO.getRuleList().isEmpty()
+                && ruleStatsRequestDTO.getMapId() != null) {
+            // To find by deviceId, ruleList, and mapId
+            ruleEntityList = ruleRepository.findByDeviceIdAndMapIdAndRuleIdIn(
+                    ruleStatsRequestDTO.getDeviceId(),
+                    ruleStatsRequestDTO.getMapId(),
+                    ruleStatsRequestDTO.getRuleList()
+            );
         } else if (ruleStatsRequestDTO.getDeviceId() != null && ruleStatsRequestDTO.getMapId() != null) {
             ruleEntityList = ruleRepository.findByDeviceIdAndMapId(ruleStatsRequestDTO.getDeviceId(), ruleStatsRequestDTO.getMapId());
             ruleEntityList = ruleEntityList.stream()
