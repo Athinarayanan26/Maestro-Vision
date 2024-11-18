@@ -17,6 +17,7 @@ public class SftmCommonDTO {
     public SftmCommonDTO(Map<String, Object> stringObjectMap) {
         this.phy_port_cnt = stringObjectMap.getOrDefault("phy_port_cnt", "1");
         this.tm_grp_cnt = stringObjectMap.getOrDefault("tm_grp_cnt", "");
+        this.feature_on = stringObjectMap.getOrDefault("feature_on", "");
 
 
     }

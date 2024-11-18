@@ -15,7 +15,7 @@ import java.util.List;
 public class InterfaceResponseDTO {
 
     private String id;
-
+    private String hostname;
     private String _key;
 
     private String _id;
@@ -44,6 +44,7 @@ public class InterfaceResponseDTO {
         }
         this.id = "nodes/" + devicesEntity.getDeviceId();
         this._key = devicesEntity.getDeviceId();
+        this.hostname = devicesEntity.getHostname();
         this._id = "nodes/" + devicesEntity.getDeviceId();
         this.VendorName = devicesEntity.getOsVersion();
         this.image = "https://w7.pngwing.com/pngs/252/1006/png-transparent-computer-mouse-optical-mouse-computer-icons-gateway-business-computer-mouse-blue-computer-network-electronics.png";
