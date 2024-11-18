@@ -137,7 +137,8 @@ export const cligetuser = (data) => ({
 
 export const cliadduserInit = () => ({
   type: CLI_ADD_USER_DATA_INIT,
-});export const cliadduserSuccess = (data) => ({
+});
+export const cliadduserSuccess = (data) => ({
   type: CLI_ADD_USER_DATA_SUCCESS,
   payload: data,
 });

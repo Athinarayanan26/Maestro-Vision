@@ -141,8 +141,14 @@ function* onAddCliUser({ payload: data }) {
     yield put(cliadduserInit());
     const response = yield call(addcliuser, data);
     yield put(cliadduserSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(cliadduserFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error,{autoClose: 1000});
+    }
   }
 }
 function* onUpdateCliUser({ payload: data }) {

@@ -724,7 +724,7 @@ const InventoryManagementList = (props) => {
                         color: "#777777",
                       }}
                     >
-                      Network Devices running Packet Maestro{" "}
+                      Network Devices running MaestroVision{" "}
                       <RiInformationFill
                         color="danger"
                         size={24}
@@ -1339,7 +1339,7 @@ const InventoryManagementList = (props) => {
       <Modal isOpen={modalINS} toggle={toggle}>
         <ModalBody>
           <h2>Devices</h2>
-          <b>1.</b> Network Devices running <b>Packet Maestro</b>.
+          <b>1.</b> Network Devices running <b>MaestroVision</b>.
           <br></br>
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.

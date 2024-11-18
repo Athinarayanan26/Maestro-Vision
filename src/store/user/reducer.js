@@ -111,12 +111,12 @@ const Users = (state = INIT_STATE, action) => {
         ...state,
         //cliuserLoading: true,
       };
-      case CLI_GET_USER_DATA_SUCCESS:
-        return {
-          ...state,
-          //cliuserLoading: false,
-          cligetuserData: action.payload,
-        };
+    case CLI_GET_USER_DATA_SUCCESS:
+      return {
+        ...state,
+        //cliuserLoading: false,
+        cligetuserData: action.payload,
+      };
 
     case CLI_GET_USER_DATA_FAIL:
       return {
@@ -124,22 +124,22 @@ const Users = (state = INIT_STATE, action) => {
         //cliuserLoading: false,
         error: action.payload,
       };
-      case CLI_ADD_USER_DATA_INIT:
-        return {
-          ...state,
-          cliuserLoading:true,
-        };
-        case CLI_ADD_USER_DATA_SUCCESS:
-          return {
-            ...state,
-            cliuserLoading:false,
-            cliadduser: action.payload,
-          };
+    case CLI_ADD_USER_DATA_INIT:
+      return {
+        ...state,
+        cliuserLoading: true,
+      };
+    case CLI_ADD_USER_DATA_SUCCESS:
+      return {
+        ...state,
+        cliuserLoading: false,
+        cliadduser: action.payload,
+      };
 
     case CLI_ADD_USER_DATA_FAIL:
       return {
         ...state,
-        cliuserLoading:false,
+        cliuserLoading: false,
         error: action.payload,
       };
     case CLI_UPDATE_USER_DATA_SUCCESS:

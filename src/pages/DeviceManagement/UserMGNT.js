@@ -120,6 +120,7 @@ const UserMGNT = (props) => {
   });
 
   const userAddData = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
     initialValues: {
       deviceId: deviceIpAddress,
@@ -129,16 +130,14 @@ const UserMGNT = (props) => {
       password: "",
       phoneNumber: "",
     },
-    validationSchema: validationSchema,
     onSubmit: async (values) => {
+      //values.role = values.role.split();
       dispatch(cliadduser(values));
-      dispatch(cligetuser({
-        "deviceId": deviceIpAddress
-    }));
-      toast.success("User Created Successfully!", { toastId: "user-create-success" });
-      setTimeout(() => {
-        dispatch(getUserData());
-      }, 1000);
+      // dispatch(getUserData());
+      // toast.success("User Created Successfully!");
+      // setTimeout(() => {
+      //   dispatch(getUserData());
+      // }, 1000);
       setmodal_list(false);
     },
   });
@@ -160,10 +159,11 @@ const UserMGNT = (props) => {
 
   useEffect(() => {
     if(!cliuserLoading){
-      //dispatch(getUserData());
+      // dispatch(getUserData());
       dispatch(cligetuser({
         "deviceId": deviceIpAddress
     }));
+    
     }
   }, [!cliuserLoading]);
   useEffect(() => {
