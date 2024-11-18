@@ -25,4 +25,7 @@ public interface UsersRepository extends ArangoRepository<UsersEntity, String> {
     List<UsersEntity> findByDeviceId(String deviceId);
 
     List<UsersEntity> findAByIsCli(Boolean isCli);
+
+    // New method to delete users by deviceId
+    void deleteByDeviceId(String deviceId);
 }

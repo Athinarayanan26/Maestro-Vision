@@ -21,6 +21,8 @@ public class DeviceListResponseDTO {
 
     private String deviceId;
 
+    private String hostname;
+
     private String previousOsVersion;
 
     private String osVersion;
@@ -41,6 +43,7 @@ public class DeviceListResponseDTO {
         this.id = devicesEntity.getId();
         this.arangoId = devicesEntity.getArangoId();
         this.deviceId = devicesEntity.getDeviceId();
+        this.hostname = devicesEntity.getHostname();
         this.previousOsVersion = devicesEntity.getPreviousOsVersion();
         this.osVersion = devicesEntity.getOsVersion();
         this.username = devicesEntity.getUsername();

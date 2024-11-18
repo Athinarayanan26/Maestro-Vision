@@ -88,6 +88,9 @@ public class DeviceServiceImpl implements DeviceService {
     private RouteRepository routeRepository;
 
     @Autowired
+    private UsersRepository usersRepository;
+
+    @Autowired
     private InterfaceStatisticsRepository interfaceStatisticsRepository;
 
     public static String toJsonString(Map<String, String> map) {
@@ -240,6 +243,12 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
             alarmRepository.deleteAll(eventEntityList);
             deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
+            List<String> deviceIds = deviceListRequestDTO.getDeviceId(); // Assuming getDeviceId() returns a List<String>
+            if (deviceIds != null) {
+                for (String deviceId : deviceIds) {
+                    usersRepository.deleteByDeviceId(deviceId);
+                }
+            }
         }
 
         // capture Alarm
@@ -728,16 +737,24 @@ public class DeviceServiceImpl implements DeviceService {
             Page<MapEntity> mapEntityPage = mapRepository.findByDeviceIdAndMapId(paginationDTO.getDeviceId(), paginationDTO.getMapId(), paging);
 //            List<MapEntity> mapEntityList = mapEntityOptional.map(Collections::singletonList).orElse(Collections.emptyList());
             List<MapEntity> mapEntityList = mapEntityPage.getContent();
-                    totalItems += mapEntityPage.getTotalElements();
-            mapRuleResponseList = processMapEntities(mapEntityList, paginationDTO.getDeviceId(), paginationDTO.getMapId(), mapRuleResponseList);
+            totalItems += mapEntityPage.getTotalElements();
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(paginationDTO.getDeviceId());
+            if (devicesEntityOptional.isPresent()) {
+                DevicesEntity devicesEntity = devicesEntityOptional.get();
+                mapRuleResponseList = processMapEntities(mapEntityList, paginationDTO.getDeviceId(), paginationDTO.getMapId(), mapRuleResponseList, devicesEntity.getHostname());
+            }
         } else {
             // Process for all deviceIds
             List<String> deviceIds = deviceRepository.findAllDeviceIds();
             for (String deviceId : deviceIds) {
-                Page<MapEntity> mapEntityPage = mapRepository.findByDeviceId(deviceId, paging);
-                List<MapEntity> mapEntityList = mapEntityPage.getContent();
-                totalItems += mapEntityPage.getTotalElements();
-                mapRuleResponseList = processMapEntities(mapEntityList, deviceId, null, mapRuleResponseList);
+                Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
+                if (devicesEntityOptional.isPresent()) {
+                    DevicesEntity devicesEntity = devicesEntityOptional.get();
+                    Page<MapEntity> mapEntityPage = mapRepository.findByDeviceId(deviceId, paging);
+                    List<MapEntity> mapEntityList = mapEntityPage.getContent();
+                    totalItems += mapEntityPage.getTotalElements();
+                    mapRuleResponseList = processMapEntities(mapEntityList, deviceId, null, mapRuleResponseList, devicesEntity.getHostname());
+                }
             }
         }
         response.put("totalItems", totalItems);
@@ -746,10 +763,11 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(response);
     }
 
-    private List<MapRuleResponseListDTO> processMapEntities(List<MapEntity> mapEntityList, String deviceId, String mapId, List<MapRuleResponseListDTO> mapRuleResponseList) {
+    private List<MapRuleResponseListDTO> processMapEntities(List<MapEntity> mapEntityList, String deviceId, String mapId, List<MapRuleResponseListDTO> mapRuleResponseList, String hostname) {
         for (MapEntity mapEntity : mapEntityList) {
             MapRuleResponseListDTO mapRuleDTO = new MapRuleResponseListDTO();
             mapRuleDTO.setDeviceId(mapEntity.getDeviceId());
+            mapRuleDTO.setHostname(hostname);
             mapRuleDTO.setFrom(mapEntity.getFrom());
             mapRuleDTO.setTo(mapEntity.getTo());
             mapRuleDTO.setPushVlan(mapEntity.getPushVlan());
