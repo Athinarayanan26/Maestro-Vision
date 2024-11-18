@@ -1,6 +1,8 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
+import com.gsnms.server.dto.DeviceIfRequestDTO;
+import com.gsnms.server.dto.InterfaceStatisticsDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 
@@ -46,6 +48,7 @@ import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpCommonDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.sftm.SftmCommonDTO;
+import com.gsnms.server.entity.InterfaceStatisticsEntity;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
 import org.slf4j.Logger;
@@ -54,6 +57,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -141,6 +148,9 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Autowired
     SfrsyslogRepository sfrsyslogRepository;
+
+    @Autowired
+    InterfaceStatsRepository interfaceStatsRepository;
 
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
@@ -259,13 +269,39 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
             Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getStat();
-//            System.out.println("==================sflowMAP========= " + sflowMap);
+
             InterfaceStatDTO interfaceDTO = new InterfaceStatDTO(dynamicMap);
             return ResponseEntity.ok(interfaceDTO);
-//            System.out.println("==================sflowMAP========= " + sflowMap);
 
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+    @Override
+    public ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
+        try {
+            Iterable<InterfaceStatisticsEntity> interfaceStatisticsEntityIterable;
+            List<InterfaceStatDTO> interfaceStatDTOList = new ArrayList<>();
+            Instant instant = Instant.now();
+
+            // Fetch data based on filter
+            if (deviceIfRequestDTO.getFilterBy() != null) {
+                interfaceStatisticsEntityIterable = interfaceStatsRepository.findByDeviceIdAndTimestampBetween(
+                        deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.MINUTES));
+            } else {
+                interfaceStatisticsEntityIterable = interfaceStatsRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
+            }
+
+            for (InterfaceStatisticsEntity entity : interfaceStatisticsEntityIterable) {
+                Map<String, Object> dynamicMap = (Map<String, Object>) entity.getInterfaces();
+                interfaceStatDTOList.add(new InterfaceStatDTO(dynamicMap, entity.getTimestamp(), deviceIfRequestDTO.getName()));
+            }
+
+            return ResponseEntity.ok(interfaceStatDTOList);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting Interface Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }

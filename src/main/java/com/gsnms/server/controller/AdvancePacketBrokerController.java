@@ -123,6 +123,10 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getInterfaceStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceStat(baseDTO.getDeviceId());
     }
+    @PostMapping("/interface/historicaldata")
+    public ResponseEntity<Object> getInterfaceStatistics(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getInterfaceStatisticsWithFilter(deviceIfRequestDTO);
+    }
     @PostMapping("/interface/clearAllStat") //Checked  //INTERFACE MODULE
     public ResponseEntity<Object> clearAllStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
         return advanceService.clearAllStat(configListDTO);
@@ -854,7 +858,7 @@ public class AdvancePacketBrokerController {
         return advanceService.addSnmpTraps(baseDTO);
     }
 
-    @DeleteMapping("/snmp/Onetraps")
+    @DeleteMapping("/snmp/onetraps")
     public ResponseEntity<BaseResponseDTO> deleteSnmpTrapsOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteSnmpTrapsOne(baseDTO);
     }
@@ -869,7 +873,7 @@ public class AdvancePacketBrokerController {
         return advanceService.addSnmpInforms(baseDTO);
     }
 
-    @DeleteMapping("/snmp/Oneinforms")
+    @DeleteMapping("/snmp/oneinforms")
     public ResponseEntity<BaseResponseDTO> deleteSnmpInformsOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteSnmpInformsOne(baseDTO);
     }
@@ -884,7 +888,7 @@ public class AdvancePacketBrokerController {
         return advanceService.addSnmpCommunity(baseDTO);
     }
 
-    @DeleteMapping("/snmp/Onecommunity")
+    @DeleteMapping("/snmp/onecommunity")
     public ResponseEntity<BaseResponseDTO> deleteSnmpCommunityOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteSnmpCommunityOne(baseDTO);
     }
@@ -899,7 +903,7 @@ public class AdvancePacketBrokerController {
         return advanceService.addSnmpUser(baseDTO);
     }
 
-    @DeleteMapping("/snmp/Oneusmuser")
+    @DeleteMapping("/snmp/oneusmuser")
     public ResponseEntity<BaseResponseDTO> deleteSnmpUserOne(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteSnmpUserOne(baseDTO);
     }
