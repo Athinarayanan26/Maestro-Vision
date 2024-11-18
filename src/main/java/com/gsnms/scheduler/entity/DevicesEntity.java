@@ -25,6 +25,8 @@ public class DevicesEntity {
 
     private String deviceId;
 
+    private String hostname;
+
     private String previousOsVersion;
 
     private String osVersion;
