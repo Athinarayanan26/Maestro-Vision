@@ -31,4 +31,21 @@ public class InterfaceEgressDTO {
         }
         return map;
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesValue) {
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesValue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value: " + key + ", " + value);
+
+            // Update the resultMap based on keys
+            if (key.equals("Add Vlan Id")) {
+                System.out.println("Updating add_vlan_id");
+                resultMap.put("add_vlan_id", value);
+            }
+        }
+        return resultMap;
+    }
 }

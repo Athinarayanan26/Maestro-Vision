@@ -72,6 +72,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.SnmpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
@@ -524,6 +525,13 @@ public class MapPatchUtils {
      //   return createPatchOperations(dtoFields);
     }
 
+    public List<Map<String, Object>> getInterfaceConfig(InterfaceConfigDTO deviceBaseDTO) {
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        //  return createPatchOperationsAction(dtoFields);
+        return generateCommonPatchOperations(dtoFields);
+        //   return createPatchOperations(dtoFields);
+    }
+
 
     public List<Map<String, Object>> getActionConfig(ActionsConfigDTO deviceBaseDTO) {
         // Convert DTO to Map
@@ -573,5 +581,7 @@ public class MapPatchUtils {
     public List<Map<String, Object>> getSnmpConfig(SnmpConfigDTO deviceBaseDTO) {
         return generatePatchOperations(deviceBaseDTO.toMap());
     }
+
+
 }
 

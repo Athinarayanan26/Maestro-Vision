@@ -227,4 +227,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> clearAllStatHttp(AdvanceDeviceBaseDTO configListDTO);
 
     ResponseEntity<Object> updateSnmpConfig(SnmpConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateInterfacesConfig(InterfaceConfigDTO deviceBaseDTO);
 }

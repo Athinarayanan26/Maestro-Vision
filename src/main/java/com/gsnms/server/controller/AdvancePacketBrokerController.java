@@ -114,6 +114,11 @@ public class AdvancePacketBrokerController {
         return advanceService.setInterfaceConfig(interfaceConfigListDTO);
     }
 
+    @PostMapping("/interfaces/updateconfig") //Checked
+    public ResponseEntity<Object> updateInterfacesConfig(@RequestBody InterfaceConfigDTO deviceBaseDTO) {
+        return advanceService.updateInterfacesConfig(deviceBaseDTO);
+    }
+
     @PostMapping("/interface/setConfig") //Checked       //INTERFACE MODULE PUT
     public ResponseEntity<Object> setInterfaceConfigMode(@RequestBody InterfaceConfigDTO interfaceConfigListDTO) {
         return advanceService.setInterfaceConfigMode(interfaceConfigListDTO);
@@ -531,7 +536,7 @@ public class AdvancePacketBrokerController {
 
 
       @PostMapping("/ingress_group/updateconfig") //Checked
-    public ResponseEntity<Object> updateHttpConfig(@RequestBody IngressConfigDTO deviceBaseDTO) {
+    public ResponseEntity<Object> updateIngressConfig(@RequestBody IngressConfigDTO deviceBaseDTO) {
         return advanceService.updateIngressConfig(deviceBaseDTO);
     }
 

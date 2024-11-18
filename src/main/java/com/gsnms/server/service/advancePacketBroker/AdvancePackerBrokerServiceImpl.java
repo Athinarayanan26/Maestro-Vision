@@ -541,6 +541,81 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     @Override
+    public ResponseEntity<Object> updateInterfacesConfig(InterfaceConfigDTO deviceBaseDTO) {
+        Map<String, Object> sflowParams = deviceBaseDTO.getInterfaceParams();
+        ResponseEntity<String> response = null;
+        String prefix = null;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getInterfaceConfig(deviceBaseDTO);
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+            Map<String, Object> rootMap = new HashMap<>();
+
+            for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                // Remove the leading slash and split the key by "/"
+                String[] keys = entry.getKey().replaceFirst("/", "").split("/");
+
+                Map<String, Object> currentMap = rootMap;
+
+                // Iterate through keys, creating nested maps as needed
+                for (int i = 0; i < keys.length - 1; i++) {
+                    String key = keys[i];
+
+                    // Navigate or create a nested map
+                    if (!currentMap.containsKey(key) || !(currentMap.get(key) instanceof Map)) {
+                        currentMap.put(key, new HashMap<String, Object>());
+                    }
+
+                    currentMap = (Map<String, Object>) currentMap.get(key);
+                }
+
+                // Set the value at the final key in the nested structure
+                currentMap.put(keys[keys.length - 1], entry.getValue());
+            }
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
+
+            for (String key : sflowParams.keySet()) {
+                if (key.contains("/")) {
+                    // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
+                    prefix = key.split("/")[0]; // This gets the part before the first slash
+                    url += "/" + prefix; // Append the prefix to the URL
+                    break; // Exit after finding the first match
+                }
+            }
+            ObjectMapper objectMapper = new ObjectMapper();
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
+                response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    InterfaceEntity interfaceEntity;
+
+                    if (existingIngressOpt.isPresent()) {
+                        interfaceEntity = existingIngressOpt.get();
+                    } else {
+                        interfaceEntity = new InterfaceEntity();
+                        interfaceEntity.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapFromDb = (Map<String, Object>) interfaceEntity.getConfig();
+                    mapFromDb = dbPatchMapping(prefix, rootMap, mapFromDb);
+                    interfaceEntity.setConfig(mapFromDb);
+                    interfaceRepository.save(interfaceEntity);
+                    return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+                } else {
+                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
+                }
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    @Override
     public ResponseEntity<Object> updateIngressStat(IngressStatDTO deviceBaseDTO) {
         Map<String, Object> sflowParams = deviceBaseDTO.getIngressParams();
         ResponseEntity<String> response = null;

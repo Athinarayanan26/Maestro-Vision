@@ -56,4 +56,27 @@ public class InterfaceTcpIpStackConfigDTO {
 
         return map;
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesValue) {
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesValue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value: " + key + ", " + value);
+
+            // Update the resultMap based on keys
+            if (key.equals("Mac Addrress")) {
+                System.out.println("Updating mac_addr");
+                resultMap.put("mac_addr", value);
+            } else if (key.equals("Server Ip List")) {
+                System.out.println("Updating server_ip_list");
+                resultMap.put("server_ip_list", value);
+            } else if (key.equals("Tcpip Stack On")) {
+                System.out.println("Updating tcpip_stack_on");
+                resultMap.put("tcpip_stack_on", value);
+            }
+        }
+        return resultMap;
+    }
 }
