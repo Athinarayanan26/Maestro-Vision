@@ -1,5 +1,7 @@
 package com.gsnms.server.service.advancePacketBroker;
 
+import com.gsnms.server.dto.DeviceIfRequestDTO;
+import com.gsnms.server.dto.StatisticsDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import org.springframework.http.ResponseEntity;
 
@@ -19,6 +21,8 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getInterfaceConfig(String deviceId);
 
     ResponseEntity<Object> getInterfaceStat(String deviceId);
+
+    ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
 
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
 
