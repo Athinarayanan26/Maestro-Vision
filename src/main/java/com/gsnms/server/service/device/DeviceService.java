@@ -114,4 +114,5 @@ public interface DeviceService {
 
     ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
 
+    ResponseEntity<List<MapRuleResponseListDTO>> getMapRuleList(String deviceId);
 }

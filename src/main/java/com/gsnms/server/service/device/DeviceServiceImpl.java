@@ -1017,6 +1017,79 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(statisticsDTO);
     }
 
+
+
+
+    @Override
+    public ResponseEntity<List<MapRuleResponseListDTO>> getMapRuleList(String deviceId) {
+        //String jsonMapRule = null;
+        List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+        List<MapRuleResponseListDTO> mapRuleResponseList = new ArrayList<>();
+
+
+        for (MapEntity mapEntity : mapEntityList) {
+            MapRuleResponseListDTO mapRuleDTO = new MapRuleResponseListDTO();
+            mapRuleDTO.setDeviceId(mapEntity.getDeviceId());
+            mapRuleDTO.setFrom(mapEntity.getFrom());
+            mapRuleDTO.setTo(mapEntity.getTo());
+            mapRuleDTO.setPushVlan(mapEntity.getPushVlan());
+            mapRuleDTO.setDescription(mapEntity.getDescription());
+            mapRuleDTO.setIsCLI(mapEntity.getIsCLI());
+            mapRuleDTO.setMapId(mapEntity.getMapId());
+
+            List<RuleEntity> ruleEntities = ruleRepository.findByDeviceIdAndMapId(deviceId, mapEntity.getMapId());
+            List<RuleResponseDTO> ruleDTOList = new ArrayList<>();
+            Set<String> uniqueRuleIds = new HashSet<>();
+
+            for (RuleEntity ruleEntity : ruleEntities) {
+                String ruleId = String.valueOf(ruleEntity.getRuleId());
+                // Only add rule if it's not already in the list (avoid duplicates)
+                if (!uniqueRuleIds.contains(ruleId)) {
+                    RuleResponseDTO ruleDTO = new RuleResponseDTO();
+                    ruleDTO.setRuleId(String.valueOf(ruleEntity.getRuleId()));
+                    ruleDTO.setAction(ruleEntity.getAction());
+                    ruleDTO.setIpdst(ruleEntity.getIpdst());
+                    ruleDTO.setTtl(ruleEntity.getTtl());
+                    ruleDTO.setProtocol(ruleEntity.getProtocol());
+                    ruleDTO.setCounters(String.valueOf(ruleEntity.getCounters()));
+                    ruleDTO.setPriority(ruleEntity.getPriority());
+                    ruleDTO.setStats(ruleEntity.getStats());
+                    ruleDTO.setSrcmac(ruleEntity.getSrcmac());
+                    ruleDTO.setDestmac(ruleEntity.getDestmac());
+                    ruleDTO.setEthertype(ruleEntity.getEthertype());
+                    ruleDTO.setIpsrc(ruleEntity.getIpsrc());
+                    ruleDTO.setSrcipv6(ruleEntity.getSrcipv6());
+                    ruleDTO.setSmask(ruleEntity.getSmask());
+                    ruleDTO.setDstipv6(ruleEntity.getDstipv6());
+                    ruleDTO.setDmask(ruleEntity.getDmask());
+                    ruleDTO.setSrc_l4port(ruleEntity.getSrc_l4port());
+                    ruleDTO.setDst_l4port(ruleEntity.getDst_l4port());
+//                ruleDTO.setInnervlan(rule.getInnervlan());
+//                ruleDTO.setOutervlan(rule.getOutervlan());
+//                ruleDTO.setIsMatchAll(rule.getIsMatchAll());
+
+                    ruleDTOList.add(ruleDTO);
+                    uniqueRuleIds.add(ruleId); // Track this ruleId to prevent duplicates
+                }
+            }
+
+            mapRuleDTO.setRuleList(ruleDTOList);
+            mapRuleResponseList.add(mapRuleDTO);
+        }
+//        ObjectMapper objectMapper = new ObjectMapper();
+//        try {
+//             jsonMapRule = objectMapper.writeValueAsString(mapRuleResponseList);
+//            System.out.println(jsonMapRule);
+//        } catch (JsonProcessingException e) {
+//            e.printStackTrace();
+//        }
+
+        return ResponseEntity.ok(mapRuleResponseList);
+    }
+
+
+
+
     @Override
     public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
