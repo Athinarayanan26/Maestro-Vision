@@ -77,7 +77,7 @@ const DeviceComponents_pro = (props) => {
   const [clearConfigModal, setClearConfigModal] = useState(false);
   const [devices, setDevices] = useState([]);
   const [systemSubTab, setSystemSubTab] = useState("overview");
-  const [networkSubTab, setNetworkSubTab] = useState("interface");
+  const [networkSubTab, setNetworkSubTab] = useState("interfaceconfig");
   const [trafficSubTab, setTrafficSubTab] = useState("netflow");
   const [securitySubTab, setSecuritySubTab] = useState("ssltls");
   const [diagnosticsSubTab, setDiagnosticsSubTab] = useState("sfpcap");
@@ -516,7 +516,7 @@ const DeviceComponents_pro = (props) => {
                   <TabPane tabId="network">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
                       <Nav tabs>
-
+                 
                         <NavItem>
                           <NavLink
                             style={{
@@ -638,7 +638,6 @@ const DeviceComponents_pro = (props) => {
                           </NavLink>
                         </NavItem>
                       </Nav>
-                      {networkSubTab === "interface" && <Interface deviceId={deviceId} />}
                       {networkSubTab === "interfaceconfig" && <InterfaceIndex />}
                       {networkSubTab === "elag" && <ElagIndex />}
                       {networkSubTab === "tcpipstack" && <TCPIPIndex />}

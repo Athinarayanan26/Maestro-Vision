@@ -11,7 +11,7 @@ import {
     FormGroup,
     Label,
     Nav,
-    NavItem,
+    NavItem, 
     NavLink,
     TabContent,
     TabPane,
@@ -36,6 +36,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         fetchIngressGroupConfig();
     }, [deviceId]);
 
+    
+
     const fetchIngressGroupConfig = async () => {
         setLoading(true);
         try {
@@ -58,7 +60,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         } else {
             setSelectedInterfaces([...selectedInterfaces, interfaceId]);
             if (!activeTab) {
-                setActiveTab(interfaceId);
+                setActiveTab(interfaceId); 
             }
         }
     };
@@ -125,7 +127,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                     pauseOnFocusLoss: false
                 });
             }
-        }
+        },
+        fetchIngressGroupConfig
     }));
 
     const renderConfigSection = (title, data) => {
@@ -228,7 +231,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                                             onChange={(e) => handleInputChange(interfaceId, "Ignore L5 Node", e.target.value)}
                                         />
                                     </FormGroup>
-                                </Col>
+                                </Col> 
                                 <Col md={2}>
                                     <FormGroup className="p-0">
                                         <Label for="interfaceType" className="text-wrap mb-2">Interface Type</Label>
@@ -412,6 +415,14 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         );
     };
 
+    if (!loading && (!configData || Object.keys(configData).length === 0)) {
+        return (
+          <div className="text-center">
+            <NoDataFound/>
+          </div>
+        );
+      }
+
     const sortedInterfaces = Object.keys(configData).sort((a, b) => {
         if (a === activeTab) return -1;
         if (b === activeTab) return 1;
@@ -484,14 +495,21 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                                     )}
                                 </Nav>
                             </div>
-
-                            <TabContent activeTab={activeTab}>
-                                {selectedInterfaces.map((interfaceId) => (
-                                    <TabPane key={interfaceId} tabId={interfaceId}>
-                                        {renderInterfaceContent(interfaceId, configData[interfaceId])}
-                                    </TabPane>
-                                ))}
-                            </TabContent>
+                                <TabContent activeTab={activeTab}>
+                                    {selectedInterfaces.length > 0 ? (
+                                        selectedInterfaces.map((interfaceId) => (
+                                            <TabPane key={interfaceId} tabId={interfaceId}>
+                                                {renderInterfaceContent(interfaceId, configData[interfaceId])}
+                                            </TabPane>
+                                        ))
+                                    ) : (
+                                        <TabPane tabId="">
+                                            <div className="text-center mt-5 p-5">
+                                                <h4 className="text-muted">Your interface config will appear here</h4>
+                                            </div>
+                                        </TabPane>
+                                    )}
+                                </TabContent>
 
                           
                         </Col>

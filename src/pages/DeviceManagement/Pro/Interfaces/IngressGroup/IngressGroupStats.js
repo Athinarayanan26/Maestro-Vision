@@ -3,7 +3,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import {
   Table,
-  Spinner,
+  Spinner, 
   Input,
   Row,
   Col
@@ -12,12 +12,14 @@ import { GET_INGRESS_GROUP_STATS_DATA, CLEAR_INGRESS_GROUP_STATS } from "../../.
 import { useParams } from "react-router-dom";
 import NoDataFound from "../../NoData";
 
-const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
+const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionChange }, ref){
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(false);
   const [statsData, setStatsData] = useState({});
   const [selectedFields, setSelectedFields] = useState([]);
   const [clearing, setClearing] = useState(false);
+  const [hoveredInterface, setHoveredInterface] = useState(null);
+  const [hoveredRow, setHoveredRow] = useState(null);
 
   useEffect(() => {
     // Initial fetch
@@ -154,20 +156,33 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
   });
   const fields = getColumnHeaders();
 
-  if (!statsData || Object.keys(statsData).length === 0) {
-    return <NoDataFound />;
+  if (!loading && (!statsData || Object.keys(statsData).length === 0)) {
+    return (
+      <div className="text-center">
+        <NoDataFound/>
+      </div>
+    );
   }
 
   return (
     <div>
-      <div className="d-flex justify-content-end mb-3">
+      <div 
+        className="mb-3 select-all-container"
+        style={{ 
+          padding: '8px',
+          borderRadius: '4px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          cursor: 'pointer'
+        }}
+      >
         <Input
           type="checkbox"
           onChange={handleSelectAll}
           checked={selectedFields.length === interfaces.length * fields.length}
-          className="me-2"
+          className="me-2 "
         />
-        <label>Select All</label>
+        <label style={{marginTop:'12px'}}>Select All</label>
       </div>
 
       <Row>
@@ -176,44 +191,64 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
             <div className="table-responsive">
               <Table bordered hover>
                 <thead>
-                  <tr style={{ textAlign: "center" }}>
-                    <th style={{ textAlign: "center", width: "10%" }}>
-                      <Input
-                        type="checkbox"
-                        checked={fields.every(field =>
-                          selectedFields.includes(`${interfaceName}/${field}`)
-                        )}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedFields(prev => [
-                              ...prev,
-                              ...fields.map(field => `${interfaceName}/${field}`)
-                            ]);
-                          } else {
-                            setSelectedFields(prev =>
-                              prev.filter(field => !field.startsWith(`${interfaceName}/`))
-                            );
-                          }
-                        }}
-                      />
+                <tr 
+                    style={{ textAlign: "center" }}
+                    onMouseEnter={() => setHoveredInterface(interfaceName)}
+                    onMouseLeave={() => setHoveredInterface(null)}
+                  >
+                     <th style={{ textAlign: "center", width: "10%" }}>
+                      {(hoveredInterface === interfaceName || 
+                        fields.some(field => selectedFields.includes(`${interfaceName}/${field}`))) && (
+                        <Input
+                          type="checkbox"
+                          checked={fields.every(field =>
+                            selectedFields.includes(`${interfaceName}/${field}`)
+                          )}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setSelectedFields(prev => [
+                                ...prev,
+                                ...fields.map(field => `${interfaceName}/${field}`)
+                              ]);
+                            } else {
+                              setSelectedFields(prev =>
+                                prev.filter(field => !field.startsWith(`${interfaceName}/`))
+                              );
+                            }
+                          }}
+                        />
+                      )}
                     </th>
                     <th colSpan={2}>{interfaceName}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {fields.map((fieldName) => (
-                    <tr key={`${interfaceName}-${fieldName}`}>
-                      <td style={{ textAlign: "center" }}>
-                        <Input
-                          type="checkbox"
-                          checked={selectedFields.includes(`${interfaceName}/${fieldName}`)}
-                          onChange={() => handleCheckboxChange(interfaceName, fieldName)}
-                        />
-                      </td>
-                      <td style={{ textAlign: "center", width: "40%" }}>{fieldName}</td>
-                      <td style={{ textAlign: "center", width: "50%" }}>{statsData[interfaceName][fieldName]}</td>
-                    </tr>
-                  ))}
+                {fields.map((fieldName) => {
+                    const rowKey = `${interfaceName}-${fieldName}`;
+                    const isSelected = selectedFields.includes(`${interfaceName}/${fieldName}`);
+                    return (
+                      <tr 
+                        key={rowKey}
+                        onMouseEnter={() => setHoveredRow(rowKey)}
+                        onMouseLeave={() => setHoveredRow(null)}
+                      >
+                        <td style={{ textAlign: "center" }}>
+                          {(hoveredRow === rowKey || 
+                            isSelected || 
+                            hoveredInterface === interfaceName ||
+                            fields.some(field => selectedFields.includes(`${interfaceName}/${field}`))) && (
+                            <Input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => handleCheckboxChange(interfaceName, fieldName)}
+                            />
+                          )}
+                        </td>
+                        <td style={{ textAlign: "center", width: "40%" }}>{fieldName}</td>
+                        <td style={{ textAlign: "center", width: "50%" }}>{statsData[interfaceName][fieldName]}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </Table>
             </div>
@@ -224,6 +259,5 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
   );
 });
 
-IngressGroupStats.displayName = 'IngressGroupStats';
 
 export default IngressGroupStats;

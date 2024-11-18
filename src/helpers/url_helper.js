@@ -3,7 +3,7 @@ export const DOMAIN = process.env.REACT_APP_IP;
 export const PROTOCOL = "http";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
-//REGISTER
+//REGISTER 
 export const POST_FAKE_REGISTER = "/api/auth/signin-nms";
 
 //LOGIN
