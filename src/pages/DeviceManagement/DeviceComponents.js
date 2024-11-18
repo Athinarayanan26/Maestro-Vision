@@ -67,11 +67,15 @@ const DeviceComponents = (props) => {
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
   const [deviceStatus, setDeviceStatus] = useState("unreachable");
+
   const [troubleshootingSubTab, setTroubleshootSubTab] = useState("logs");
+
+
+  const [hostname, setHostname] = useState("");
 
   useEffect(() => {
     const fetchDeviceStatus = async () => {
-      try { 
+      try {
         const requestBody = {
           pageNo: 1,
           pageSize: 10,
@@ -90,6 +94,9 @@ const DeviceComponents = (props) => {
           device => device.deviceId === deviceId
         );
         
+
+        setHostname(device?.hostname);
+
         setDeviceStatus(device?.status?.toLowerCase() || "unreachable");
       } catch (error) {
         console.error("Error fetching device status:", error);
@@ -105,9 +112,6 @@ const DeviceComponents = (props) => {
 
     return () => clearInterval(intervalId);
   }, [deviceId]);
-
-  
-
 
   const getStatusColor = () => {
     return deviceStatus === "reachable" ? "#0ab39c" : "#f06548";
@@ -231,8 +235,15 @@ const DeviceComponents = (props) => {
                   marginRight: "10px"
                 }}
               />
-              <span className="fw-medium">{deviceId}</span>
-            </div>
+              <span className="fw-medium">
+                {deviceId}
+                {(hostname !== undefined && hostname !== null && hostname !== "") && 
+                  <span > 
+                    &nbsp;<span style={{ color: '#6c757d',fontWeight:200 }}> | </span>&nbsp;
+                    {hostname}</span>
+                }
+              </span> 
+           </div>
           </div>
         </div>
         <Row>

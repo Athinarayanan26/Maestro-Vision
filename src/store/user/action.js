@@ -23,12 +23,14 @@ import {
   CLI_GET_USER_DATA_SUCCESS,
   CLI_GET_USER_DATA_FAIL,
   CLI_GET_USER_DATA,
+  CLI_ADD_USER_DATA_INIT,
   CLI_ADD_USER_DATA_SUCCESS,
   CLI_ADD_USER_DATA_FAIL,
   CLI_ADD_USER_DATA,
   CLI_UPDATE_USER_DATA_SUCCESS,
   CLI_UPDATE_USER_DATA_FAIL,
   CLI_UPDATE_USER_DATA,
+  CLI_DELETE_USER_DATA_INIT,
   CLI_DELETE_USER_DATA_SUCCESS,
   CLI_DELETE_USER_DATA_FAIL,
   CLI_DELETE_USER_DATA,
@@ -133,7 +135,9 @@ export const cligetuser = (data) => ({
   payload: data,
 });
 
-export const cliadduserSuccess = (data) => ({
+export const cliadduserInit = () => ({
+  type: CLI_ADD_USER_DATA_INIT,
+});export const cliadduserSuccess = (data) => ({
   type: CLI_ADD_USER_DATA_SUCCESS,
   payload: data,
 });
@@ -157,6 +161,9 @@ export const cliupdateuserFail = (error) => ({
 export const cliupdateuser = (data) => ({
   type: CLI_UPDATE_USER_DATA,
   payload: data,
+});
+export const clideleteuserInit = () => ({
+  type: CLI_DELETE_USER_DATA_INIT,
 });
 export const clideleteuserSuccess = (data) => ({
   type: CLI_DELETE_USER_DATA_SUCCESS,

@@ -18,9 +18,11 @@ import {
   GET_USER_DATA_BY_ID_FAIL,
   GET_USER_DATA_BY_ID,
   CLI_GET_USER_DATA,
+  CLI_GET_USER_INIT,
   CLI_GET_USER_DATA_SUCCESS,
   CLI_GET_USER_DATA_FAIL,
   CLI_ADD_USER_DATA,
+  CLI_ADD_USER_DATA_INIT,
   CLI_ADD_USER_DATA_SUCCESS,
   CLI_ADD_USER_DATA_FAIL,
   CLI_UPDATE_USER_DATA,
@@ -29,6 +31,7 @@ import {
   CLI_DELETE_USER_DATA,
   CLI_DELETE_USER_DATA_SUCCESS,
   CLI_DELETE_USER_DATA_FAIL,
+  CLI_DELETE_USER_DATA_INIT,
 } from "./actionType";
 
 const INIT_STATE = {
@@ -103,26 +106,40 @@ const Users = (state = INIT_STATE, action) => {
         error: action.payload,
       };
     // cli user management
-    case CLI_GET_USER_DATA_SUCCESS:
+    case CLI_GET_USER_INIT:
       return {
         ...state,
-        cligetuserData: action.payload,
+        //cliuserLoading: true,
       };
+      case CLI_GET_USER_DATA_SUCCESS:
+        return {
+          ...state,
+          //cliuserLoading: false,
+          cligetuserData: action.payload,
+        };
 
     case CLI_GET_USER_DATA_FAIL:
       return {
         ...state,
+        //cliuserLoading: false,
         error: action.payload,
       };
-    case CLI_ADD_USER_DATA_SUCCESS:
-      return {
-        ...state,
-        cliadduser: action.payload,
-      };
+      case CLI_ADD_USER_DATA_INIT:
+        return {
+          ...state,
+          cliuserLoading:true,
+        };
+        case CLI_ADD_USER_DATA_SUCCESS:
+          return {
+            ...state,
+            cliuserLoading:false,
+            cliadduser: action.payload,
+          };
 
     case CLI_ADD_USER_DATA_FAIL:
       return {
         ...state,
+        cliuserLoading:false,
         error: action.payload,
       };
     case CLI_UPDATE_USER_DATA_SUCCESS:
@@ -137,26 +154,30 @@ const Users = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
-    case CLI_DELETE_USER_DATA:
+    case CLI_DELETE_USER_DATA_INIT:
       return {
         ...state,
-        clideleteuserLoading: false,
+        cliuserLoading: true,
       };
 
     case CLI_DELETE_USER_DATA_SUCCESS:
       return {
         ...state,
         clideleteuser: action.payload,
-        clideleteuserLoading: false,
+        cliuserLoading: false,
       };
     case CLI_DELETE_USER_DATA_FAIL:
       return {
         ...state,
         error: action.payload,
-        clideleteuserLoading: false,
+        cliuserLoading: false,
       };
     default:
-      return state;
+      return {
+        ...state,
+        cliuserLoading: undefined,
+        clideleteuserLoading: false,
+      };
   }
 };
 

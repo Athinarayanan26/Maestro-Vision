@@ -236,10 +236,7 @@ function ExistingFilter({ data, isConnectable }) {
               borderStyle: 'solid',
               borderColor: 'transparent transparent #d5cece'
             }}></div>
-            <div style={{
-              maxHeight: '150px',
-              overflowY: 'auto'
-            }}>
+            <div>
               {Object.entries(data.mapData)
                 .filter(([key]) => !['id', 'arangoId', 'deviceId', 'isCLI', 'pushVlan'].includes(key))
                 .map(([key, value]) => (

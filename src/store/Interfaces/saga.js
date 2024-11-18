@@ -48,13 +48,11 @@ function* updateInterfaceConfigData(interfaceConfigData) {
       interfaceConfigData.payload
     );
     yield put(updateInterfaceConfigDataSuccess(response));
-    if (response.statusCode == 200)
-      toast.success("Successfully applied interface configuration");
-    else
-      toast.error(JSON.parse(response.message).errval, {
-        position: toast.POSITION.TOP_RIGHT,
-        autoClose: 3000,
-      });
+    if(response.message != undefined && response.statusCode == 400){      
+      toast.error("Status: " + response.message,{autoClose: 1000});
+    }else{
+      toast.success("Interface updated successfully.")
+    }
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));
     toast.error("Something went wrong", {

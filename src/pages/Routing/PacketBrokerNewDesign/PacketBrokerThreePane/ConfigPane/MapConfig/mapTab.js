@@ -92,7 +92,7 @@ const MapConfiguration = () => {
                     </Nav>
                 </div>
             </div>
-            <CardBody className='p-2' style={{ height: '70vh' }}>
+            <CardBody className='p-2' style={{ minHeight: '70vh' }}>
                 <TabContent activeTab={ConfTab} className="text-muted">
                     {selectedDeviceOSVersion !== 'OCTEONTX' && (
                         <>

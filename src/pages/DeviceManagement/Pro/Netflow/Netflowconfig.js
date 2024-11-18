@@ -29,6 +29,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
   const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
   const isLoading = useSelector(state => state.AdvancedPP_reducer?.pro_getnetflowstatLoading);
 
+
   const validations = {
     "Version": { type: "int" },
     "Netflow Enable": { type: "int", range: "0-1", default: "0" },
@@ -49,6 +50,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     "Netflow Delay Timeout": { type: "int" },
     "Netflow Template Timeout": { type: "int" }
   };
+
 
   useEffect(() => {
     fetchData();
