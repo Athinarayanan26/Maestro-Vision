@@ -6,6 +6,7 @@ import { Spinner } from "reactstrap";
 import { useParams } from "react-router-dom";
 import { GET_INTERFACE_STATS, CLEAR_ONE_INTERFACE_STATS, CLEAR_ALL_INTERFACE_STATS } from "../../../../helpers/url_helper";
 import UncontrolledTooltip from "reactstrap/lib/UncontrolledTooltip";
+import NoData from "../NoData";
 
 const InterfaceStatistics = forwardRef((props, ref) => {
   const [interfaceStats, setInterfaceStats] = useState({});
@@ -48,9 +49,7 @@ const InterfaceStatistics = forwardRef((props, ref) => {
       setInterfaceStats(sortedStats);
     } catch (error) {
       console.error("Error fetching interface stats:", error);
-      if (showLoader) {
-        toast.error("Failed to fetch interface statistics");
-      }
+     
     } finally {
       if (showLoader) {
         setLoading(false);
@@ -103,79 +102,32 @@ const InterfaceStatistics = forwardRef((props, ref) => {
           <Spinner size="sm" />
         </div>
       )}
-      <div style={{height: "calc(100vh - 200px)", overflowY: "auto"}}>
-        <Table striped bordered hover responsive>
-          <thead style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}}>
-            <tr>
-              <th style={{minWidth: "100px", position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 2}}>
-                Interface
-              </th>
-              <th>Drop Packets</th>
-              <th>In Octets</th>
-              <th>Out PPS</th>
-              <th>Out Packets</th>
-              <th>In BPS</th>
-              <th>In Packets</th>
-              <th>Rx Miss Packets</th>
-              <th>Rule Not Hit Packets</th>
-              <th>TX Error Packets</th>
-              <th>In PPS</th>
-              <th>Out BPS</th>
-              <th>Out Octets</th>
-              <th>Rx Broken Packets</th>
-              <th style={{minWidth: "50px"}}>
-                <button 
-                  id="clearAll"
-                  style={{
-                    width: '24px',
-                    height: '24px',
-                    padding: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: '4px',
-                    background: '#fff7e6',
-                    border: '1px solid #f59e0b',
-                    color: '#f59e0b',
-                    opacity: clearingAll ? 0.6 : 1
-                  }}
-                  onClick={handleClearAll}
-                  disabled={clearingAll}
-                >
-                  {clearingAll ? (
-                    <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
-                  ) : (
-                    <i className="ri-delete-bin-line" style={{ fontSize: '12px' }} />
-                  )}
-                </button>
-                <UncontrolledTooltip placement="top" target="clearAll">
-                  Clear All Statistics
-                </UncontrolledTooltip>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(interfaceStats).map(([interfaceName, stats]) => (
-              <tr key={interfaceName}>
-                <td style={{position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1}}>
-                  {interfaceName}
-                </td>
-                <td>{stats["Drop Packets"]}</td>
-                <td>{stats["In Octets"]}</td>
-                <td>{stats["Out PPS"]}</td>
-                <td>{stats["Out Packets"]}</td>
-                <td>{stats["In BPS"]}</td>
-                <td>{stats["In Packets"]}</td>
-                <td>{stats["Rx Miss Packets"]}</td>
-                <td>{stats["Rule Not Hit Packets"]}</td>
-                <td>{stats["TX Error Packets"]}</td>
-                <td>{stats["In PPS"]}</td>
-                <td>{stats["Out BPS"]}</td>
-                <td>{stats["Out Octets"]}</td>
-                <td>{stats["Rx Broken Packets"]}</td>
-                <td>
-                  <button
-                    id={`clear-${interfaceName}`}
+      {!loading && Object.keys(interfaceStats).length === 0 ? (
+        <NoData />
+      ) : (
+        <div style={{height: "calc(100vh - 200px)", overflowY: "auto"}}>
+          <Table striped bordered hover responsive>
+            <thead style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}}>
+              <tr>
+                <th style={{minWidth: "100px", position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 2}}>
+                  Interface
+                </th>
+                <th>Drop Packets</th>
+                <th>In Octets</th>
+                <th>Out PPS</th>
+                <th>Out Packets</th>
+                <th>In BPS</th>
+                <th>In Packets</th>
+                <th>Rx Miss Packets</th>
+                <th>Rule Not Hit Packets</th>
+                <th>TX Error Packets</th>
+                <th>In PPS</th>
+                <th>Out BPS</th>
+                <th>Out Octets</th>
+                <th>Rx Broken Packets</th>
+                <th style={{minWidth: "50px"}}>
+                  <button 
+                    id="clearAll"
                     style={{
                       width: '24px',
                       height: '24px',
@@ -187,26 +139,77 @@ const InterfaceStatistics = forwardRef((props, ref) => {
                       background: '#fff7e6',
                       border: '1px solid #f59e0b',
                       color: '#f59e0b',
-                      opacity: clearingInterface[interfaceName] ? 0.6 : 1
+                      opacity: clearingAll ? 0.6 : 1
                     }}
-                    onClick={() => handleClearInterface(interfaceName)}
-                    disabled={clearingInterface[interfaceName]}
+                    onClick={handleClearAll}
+                    disabled={clearingAll}
                   >
-                    {clearingInterface[interfaceName] ? (
+                    {clearingAll ? (
                       <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
                     ) : (
                       <i className="ri-delete-bin-line" style={{ fontSize: '12px' }} />
                     )}
                   </button>
-                  <UncontrolledTooltip placement="top" target={`clear-${interfaceName}`}>
-                    Clear {interfaceName} Statistics
+                  <UncontrolledTooltip placement="top" target="clearAll">
+                    Clear All Statistics
                   </UncontrolledTooltip>
-                </td>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </Table>
-      </div>
+            </thead>
+            <tbody>
+              {Object.entries(interfaceStats).map(([interfaceName, stats]) => (
+                <tr key={interfaceName}>
+                  <td style={{position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1}}>
+                    {interfaceName}
+                  </td>
+                  <td>{stats["Drop Packets"]}</td>
+                  <td>{stats["In Octets"]}</td>
+                  <td>{stats["Out PPS"]}</td>
+                  <td>{stats["Out Packets"]}</td>
+                  <td>{stats["In BPS"]}</td>
+                  <td>{stats["In Packets"]}</td>
+                  <td>{stats["Rx Miss Packets"]}</td>
+                  <td>{stats["Rule Not Hit Packets"]}</td>
+                  <td>{stats["TX Error Packets"]}</td>
+                  <td>{stats["In PPS"]}</td>
+                  <td>{stats["Out BPS"]}</td>
+                  <td>{stats["Out Octets"]}</td>
+                  <td>{stats["Rx Broken Packets"]}</td>
+                  <td>
+                    <button
+                      id={`clear-${interfaceName}`}
+                      style={{
+                        width: '24px',
+                        height: '24px',
+                        padding: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '4px',
+                        background: '#fff7e6',
+                        border: '1px solid #f59e0b',
+                        color: '#f59e0b',
+                        opacity: clearingInterface[interfaceName] ? 0.6 : 1
+                      }}
+                      onClick={() => handleClearInterface(interfaceName)}
+                      disabled={clearingInterface[interfaceName]}
+                    >
+                      {clearingInterface[interfaceName] ? (
+                        <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
+                      ) : (
+                        <i className="ri-delete-bin-line" style={{ fontSize: '12px' }} />
+                      )}
+                    </button>
+                    <UncontrolledTooltip placement="top" target={`clear-${interfaceName}`}>
+                      Clear {interfaceName} Statistics
+                    </UncontrolledTooltip>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
+      )}
     </div>
   );
 });

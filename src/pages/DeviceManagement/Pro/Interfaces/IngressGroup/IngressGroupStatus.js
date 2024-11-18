@@ -11,6 +11,7 @@ import {
 } from "reactstrap";
 import { GET_INGRESS_GROUP_STATUS } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
+import NoDataFound from "../../NoData";
 
 const IngressGroupStatus = () => {
   const { id: deviceId } = useParams();
@@ -40,6 +41,11 @@ const IngressGroupStatus = () => {
         <Spinner color="primary" />
       </div>
     );
+  }
+
+  // Check if no data
+  if (!statusData || Object.keys(statusData).length === 0) {
+    return <NoDataFound />;
   }
 
   // Sort data alphabetically by interface ID

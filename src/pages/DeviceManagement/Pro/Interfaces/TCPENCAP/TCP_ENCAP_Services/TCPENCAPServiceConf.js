@@ -6,6 +6,8 @@ import { Placeholder, Table, Button, Input, UncontrolledTooltip, FormFeedback, S
 import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
+import NoDataFound from '../../../NoData';
+
 const TCP_ENCAP_ServiceConf = () => {
     const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -14,11 +16,24 @@ const TCP_ENCAP_ServiceConf = () => {
     const [savingRows, setSavingRows] = useState(false);
     const [deletingRows, setDeletingRows] = useState({});
     const [validationErrors, setValidationErrors] = useState({});
+    const [selectedRows, setSelectedRows] = useState({});
+    const [selectAll, setSelectAll] = useState(false);
     const deviceId = useParams().id;
 
     useEffect(() => {
         fetchData();
     }, [deviceId])
+
+    useEffect(() => {
+        if (serviceData) {
+            const allKeys = Object.keys(serviceData);
+            const newSelectedRows = {};
+            allKeys.forEach(key => {
+                newSelectedRows[key] = selectAll;
+            });
+            setSelectedRows(newSelectedRows);
+        }
+    }, [selectAll, serviceData]);
 
     const fetchData = async () => {
         try {
@@ -187,8 +202,21 @@ const TCP_ENCAP_ServiceConf = () => {
         }
     };
 
+    const handleRowSelect = (id) => {
+        setSelectedRows(prev => ({
+            ...prev,
+            [id]: !prev[id]
+        }));
+    };
+
+    const handleSelectAll = () => {
+        setSelectAll(!selectAll);
+    };
+
     const renderTable = () => {
-        if (!serviceData) return null;
+        if (!serviceData || Object.keys(serviceData).length === 0) {
+            return <NoDataFound />;
+        }
 
         const allKeys = Object.keys(serviceData);
         const fields = ["Intf ID", "DPort", "SIP", "DIP", "Gateway", "SMAC", "DMAC", "Stream Cnt"];
@@ -198,6 +226,13 @@ const TCP_ENCAP_ServiceConf = () => {
                 <Table bordered hover responsive>
                     <thead>
                         <tr>
+                            <th>
+                                <Input
+                                    type="checkbox"
+                                    checked={selectAll}
+                                    onChange={handleSelectAll}
+                                />
+                            </th>
                             <th>ID</th>
                             {fields.map(field => <th key={field}>{field}</th>)}
                             <th>
@@ -212,7 +247,6 @@ const TCP_ENCAP_ServiceConf = () => {
                                             <Spinner size="sm" style={iconStyles.spinner} /> :
                                             <i className="ri-save-line me-1" style={iconStyles.base} />
                                         }
-
                                     </Button>
                                     <UncontrolledTooltip target="global-save">
                                         Save all modified interfaces
@@ -227,34 +261,50 @@ const TCP_ENCAP_ServiceConf = () => {
                             const revertButtonId = `revert-button-${key}`;
                             return (
                                 <tr key={key}>
+                                    <td>
+                                        <Input
+                                            type="checkbox"
+                                            checked={selectedRows[key] || false}
+                                            onChange={() => handleRowSelect(key)}
+                                        />
+                                    </td>
                                     <td>{key}</td>
                                     {fields.map(field => (
                                         <td key={field}>
-                                            <Input
-                                                type={field === "DPort" || field === "Stream Cnt" ? "number" : "text"}
-                                                value={editedValues[key]?.[field] || ''}
-                                                onChange={(e) => handleInputChange(key, field, e.target.value)}
-                                                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                                invalid={!!validationErrors[key]?.[field]}
-                                            />
-                                            {validationErrors[key]?.[field] &&
-                                                <FormFeedback>{validationErrors[key][field]}</FormFeedback>
-                                            }
+                                            {selectedRows[key] ? (
+                                                <>
+                                                    <Input
+                                                        type={field === "DPort" || field === "Stream Cnt" ? "number" : "text"}
+                                                        value={editedValues[key]?.[field] || ''}
+                                                        onChange={(e) => handleInputChange(key, field, e.target.value)}
+                                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                                        invalid={!!validationErrors[key]?.[field]}
+                                                    />
+                                                    {validationErrors[key]?.[field] &&
+                                                        <FormFeedback>{validationErrors[key][field]}</FormFeedback>
+                                                    }
+                                                </>
+                                            ) : (
+                                                editedValues[key]?.[field] || ''
+                                            )}
                                         </td>
                                     ))}
                                     <td>
                                         <div className="d-flex gap-2">
-                                            <Button
-                                                style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
-                                                onClick={() => handleRevert(key)}
-                                                id={revertButtonId}
-                                            >
-                                                <i className="ri-refresh-line" style={iconStyles.base} />
-                                            </Button>
-                                            <UncontrolledTooltip target={revertButtonId}>
-                                                Revert changes
-                                            </UncontrolledTooltip>
-
+                                            {selectedRows[key] && (
+                                                <>
+                                                    <Button
+                                                        style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
+                                                        onClick={() => handleRevert(key)}
+                                                        id={revertButtonId}
+                                                    >
+                                                        <i className="ri-refresh-line" style={iconStyles.base} />
+                                                    </Button>
+                                                    <UncontrolledTooltip target={revertButtonId}>
+                                                        Revert changes
+                                                    </UncontrolledTooltip>
+                                                </>
+                                            )}
                                             <Button
                                                 style={{ ...buttonStyles.base, ...snmpInformsStyles.deleteButton }}
                                                 onClick={() => handleDelete(key)}

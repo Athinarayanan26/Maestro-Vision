@@ -22,6 +22,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { GET_INGRESS_GROUP_CONFIG_DATA, UPDATE_INGRESS_GROUP_CONFIG_DATA } from "../../../../../helpers/url_helper";
 import classnames from "classnames";
+import NoDataFound from "../../NoData";
 
 const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     const { id: deviceId } = useParams();
@@ -426,6 +427,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 <div className="text-center">
                     <Spinner color="primary" />
                 </div>
+            ) : Object.keys(configData).length === 0 ? (
+                <NoDataFound />
             ) : (
                 <>
                     <Row>

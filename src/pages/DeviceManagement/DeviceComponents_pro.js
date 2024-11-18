@@ -65,7 +65,8 @@ import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
 import { DOMAIN, PORT_8081, PROTOCOL, CLEAR_ALL_SYSTEM_CONFIG } from "../../helpers/url_helper";
 import axios from "axios";
 import { deviceComponentStyles, buttonStyles } from "./Pro/CommonStyle";
-
+import SystemLogs from "./Pro/Overview/SystemLogs";
+import DNSIndex from "./Pro/DNS/DNSIndex";
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -108,7 +109,7 @@ const DeviceComponents_pro = (props) => {
       } else {
         toast.update(toastId, {
           render: response?.message || "Failed to clear configurations",
-          type: "error", 
+          type: "error",
           isLoading: false,
           autoClose: 3000,
           pauseOnFocusLoss: false
@@ -134,7 +135,7 @@ const DeviceComponents_pro = (props) => {
 
   useEffect(() => {
     const fetchDeviceStatus = async () => {
-      try { 
+      try {
         const requestBody = {
           pageNo: 1,
           pageSize: 10,
@@ -152,7 +153,7 @@ const DeviceComponents_pro = (props) => {
         const device = response?.deviceListResponseDTO?.find(
           device => device.deviceId === deviceId
         );
-        
+
         setDeviceStatus(device?.status?.toLowerCase() || "unreachable");
       } catch (error) {
         console.error("Error fetching device status:", error);
@@ -169,9 +170,6 @@ const DeviceComponents_pro = (props) => {
     return () => clearInterval(intervalId);
   }, [deviceId]);
 
-  console.log("deviceStatus:", deviceStatus);
-  
-
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
       setarrowNavTab(tab);
@@ -186,7 +184,7 @@ const DeviceComponents_pro = (props) => {
     user: state.Profile.user,
   }));
 
-  useEffect(() => { 
+  useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
 
@@ -210,7 +208,7 @@ const DeviceComponents_pro = (props) => {
     currentDevice && currentDevice.osVersion === "goldstone";
   return (
     <>
-    <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
+      <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
       <Container fluid style={deviceComponentStyles.container}>
         <div style={deviceComponentStyles.tabContainer}>
           <div style={deviceComponentStyles.tabWrapper}>
@@ -390,9 +388,9 @@ const DeviceComponents_pro = (props) => {
                   {/* Overview content */}
                   <TabPane tabId="overview">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
-                    <Interface deviceId={deviceId} />
+                      <Interface deviceId={deviceId} />
                     </div>
-                    </TabPane>
+                  </TabPane>
                   {/* System content */}
                   <TabPane tabId="system">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
@@ -512,26 +510,13 @@ const DeviceComponents_pro = (props) => {
                     {systemSubTab === "syslog" && <SyslogyLogs_logs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
                     {systemSubTab === "sysdebug" && <SysDebug />}
+                    {systemSubTab === "logs" && <SystemLogs />}
                   </TabPane>
                   {/* Network content */}
                   <TabPane tabId="network">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
                       <Nav tabs>
-                        <NavItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
-                              borderBottom: networkSubTab === "interface" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
-                            }}
-                            onClick={() => setNetworkSubTab("interface")}
-                          >
-                            Interface
-                          </NavLink>
-                        </NavItem>
+
                         <NavItem>
                           <NavLink
                             style={{
@@ -544,7 +529,7 @@ const DeviceComponents_pro = (props) => {
                             }}
                             onClick={() => setNetworkSubTab("interfaceconfig")}
                           >
-                            Interface Config
+                            Interface
                           </NavLink>
                         </NavItem>
                         <NavItem>
@@ -661,7 +646,7 @@ const DeviceComponents_pro = (props) => {
                       {networkSubTab === "ingressgroup" && <IngressGroupIndex />}
                       {networkSubTab === "gtp" && <GTPV2Index />}
                       {networkSubTab === "sip" && <SIP />}
-                      {networkSubTab === "gre" && <GRE/>}
+                      {networkSubTab === "gre" && <GRE />}
                     </div>
                   </TabPane>
 
@@ -1038,7 +1023,9 @@ const DeviceComponents_pro = (props) => {
                       </Nav>
                       {/* {diagnosticsSubTab === "sfpcap" && <Diagnostics />}
                         {diagnosticsSubTab === "VPP" && <SNMPCommunity />} */}
-                      {applicationSubTab === "http" && <HTTPIndex isActive={arrowNavTab === "application" && applicationSubTab === "http"} />}                    </div>
+                      {applicationSubTab === "dns" && <DNSIndex />}
+                      {applicationSubTab === "http" && <HTTPIndex isActive={arrowNavTab === "application" && applicationSubTab === "http"} />}
+                    </div>
                   </TabPane>
 
                   <TabPane tabId="2" id="arrow-overview">
@@ -1144,7 +1131,7 @@ const DeviceComponents_pro = (props) => {
           margin: '1.75rem auto'
         }}
       >
-        <ModalHeader 
+        <ModalHeader
           toggle={() => !clearingConfig && setClearConfigModal(false)}
           className="border-bottom"
         >
@@ -1166,7 +1153,7 @@ const DeviceComponents_pro = (props) => {
             onClick={() => setClearConfigModal(false)}
             disabled={clearingConfig}
           >
-            <i className="ri-close-line me-1" /> 
+            <i className="ri-close-line me-1" />
             Cancel
           </Button>
           <Button
@@ -1184,12 +1171,12 @@ const DeviceComponents_pro = (props) => {
           >
             {clearingConfig ? (
               <>
-                <i className="ri-loader-4-line me-1 animate-spin" /> 
+                <i className="ri-loader-4-line me-1 animate-spin" />
                 Clearing...
               </>
             ) : (
               <>
-                <i className="ri-delete-bin-line me-1" /> 
+                <i className="ri-delete-bin-line me-1" />
                 Clear All
               </>
             )}

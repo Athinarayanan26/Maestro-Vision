@@ -31,7 +31,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
 
   const validations = {
-    "Version": { type: "int" },
+    "Version": { type: "int", range: "1-10" },
     "Netflow Enable": { type: "int", range: "0-1", default: "0" },
     "Netflow Packet Enable": { type: "int", range: "0-1", default: "0" },
     "Ingress Interface": { type: "string", default: "X1" },

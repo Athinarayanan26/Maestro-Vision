@@ -6,6 +6,8 @@ import { Placeholder, Table, Button, UncontrolledTooltip, Spinner } from 'reacts
 import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
+import NoDataFound from '../../../NoData';
+
 const TCP_ENCAP_PanelStats = () => {
     const [panelData, setPanelData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -76,6 +78,10 @@ const TCP_ENCAP_PanelStats = () => {
             <Spinner color="primary" />
         </div>
     );
+
+    if (!panelData || Object.keys(panelData).length === 0) {
+        return <NoDataFound />;
+    }
 
     return (
         <div className="table-responsive">
@@ -179,13 +185,11 @@ const TCP_ENCAP_PanelStats = () => {
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr >
-                                                                    <td colSpan="6" className="text-center" >No streams available</td>
-                                                                </tr>
-
-                                                            </tbody>
+                                                            <tr>
+                                                                <td colSpan="6" style={{ textAlign: 'center' }}>No Streams Available</td>
+                                                            </tr>
+                                                        </tbody>
                                                         </Table>
-
                                                     </div>
                                                 )}
                                             </div>
@@ -195,11 +199,6 @@ const TCP_ENCAP_PanelStats = () => {
                             )}
                         </React.Fragment>
                     ))}
-                    {(!panelData || Object.keys(panelData).length === 0) && (
-                        <tr>
-                            <td colSpan="8" className="text-center">No data available</td>
-                        </tr>
-                    )}
                 </tbody>
             </Table>
         </div>

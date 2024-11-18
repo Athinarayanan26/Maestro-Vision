@@ -10,6 +10,7 @@ import {
 } from "reactstrap";
 import { GET_INGRESS_GROUP_STATS_DATA, CLEAR_INGRESS_GROUP_STATS } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
+import NoDataFound from "../../NoData";
 
 const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
   const { id: deviceId } = useParams();
@@ -152,6 +153,10 @@ const IngressGroupStats = forwardRef(({ onSelectionChange }, ref) => {
     return numA - numB;
   });
   const fields = getColumnHeaders();
+
+  if (!statsData || Object.keys(statsData).length === 0) {
+    return <NoDataFound />;
+  }
 
   return (
     <div>

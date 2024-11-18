@@ -15,6 +15,7 @@ import { useParams } from 'react-router-dom';
 import { GET_IP_REASSEMBLY_STATS, CLEAR_IP_REASSEMBLY_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
+import { ipReassemblyStyles } from '../../CommonStyle';
 
 const IPReass = () => {
     const [data, setData] = useState(null);
@@ -33,18 +34,6 @@ const IPReass = () => {
     });
     
     const deviceId = useParams().id;
-
-    const styles = {
-        filterButton: {
-            background: 'transparent',
-            border: 'none',
-            padding: '2px',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-        }
-    };
 
     const fetchData = async () => {
         setLoading(true);
@@ -139,12 +128,12 @@ const IPReass = () => {
         return <div className="text-center"><Spinner color="primary" /></div>;
     }
 
-    if (error) {
-        return <div>Error: {error.message}</div>;
+    if (error || !data) {
+        return <div className="text-center p-4"><NoDataFound/></div>;
     }
 
-    if (!data || Object.keys(data).length === 0) {
-        return <div> <NoDataFound/></div>;
+    if (Object.keys(data).length === 0) {
+        return <div className="text-center p-4"><NoDataFound/></div>;
     }
 
     const filteredData = Object.entries(data)
@@ -164,107 +153,78 @@ const IPReass = () => {
         <div>
             <Row className="mb-3 mt-2">
                 <Col className="text-end">
-                <div style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'flex-end',
-                    gap: '4px',
-                    padding: '4px 8px',
-                    background: '#fff',
-                    borderRadius: '6px',
-                    height: '40px'
-                }}>
-                    {/* Refresh Button */}
-                    <Button 
-                        id="refreshButton"
-                        onClick={fetchData}
-                        disabled={refreshing}
-                        style={{
-                            width: '28px',
-                            height: '28px',
-                            padding: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '4px',
-                            background: '#e6f3ff',
-                            border: '1px solid #0d6efd',
-                            color: '#0d6efd'
-                        }}
-                    >
-                        {refreshing ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                        ) : (
-                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
-                        )}
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="refreshButton">
-                        Refresh Stats
-                    </UncontrolledTooltip>
+                    <div style={ipReassemblyStyles.toolbar}>
+                        {/* Refresh Button */}
+                        <Button 
+                            id="refreshButton"
+                            onClick={fetchData}
+                            disabled={refreshing}
+                            style={ipReassemblyStyles.refreshButton}
+                        >
+                            {refreshing ? (
+                                <Spinner size="sm" style={ipReassemblyStyles.spinner} />
+                            ) : (
+                                <i className="ri-refresh-line" style={ipReassemblyStyles.icon}></i>
+                            )}
+                        </Button>
+                        <UncontrolledTooltip placement="bottom" target="refreshButton">
+                            Refresh Stats
+                        </UncontrolledTooltip>
 
-                    {/* Clear Stats Button */}
-                    <Button 
-                        id="clearStatsBtn"
-                        onClick={clearStats}
-                        disabled={selectedRows.length === 0 || clearingStats}
-                        style={{
-                            width: '28px',
-                            height: '28px',
-                            padding: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '4px',
-                            background: '#fff7e6',
-                            border: '1px solid #f59e0b',
-                            color: '#f59e0b',
-                            opacity: clearingStats ? 0.6 : 1
-                        }}
-                    >
-                        {clearingStats ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                        ) : (
-                            <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
-                        )}
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
-                        Clear Selected Stats
-                    </UncontrolledTooltip>
-                </div>
-            </Col>
+                        {/* Clear Stats Button */}
+                        <Button 
+                            id="clearStatsBtn"
+                            onClick={clearStats}
+                            disabled={selectedRows.length === 0 || clearingStats}
+                            style={{
+                                ...ipReassemblyStyles.clearButton,
+                                opacity: clearingStats ? 0.6 : 1
+                            }}
+                        >
+                            {clearingStats ? (
+                                <Spinner size="sm" style={ipReassemblyStyles.spinner} />
+                            ) : (
+                                <i className="ri-delete-bin-line" style={ipReassemblyStyles.icon}></i>
+                            )}
+                        </Button>
+                        <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
+                            Clear Selected Stats
+                        </UncontrolledTooltip>
+                    </div>
+                </Col>
             </Row>
 
-            <div style={{ height: '390px', overflowY: 'auto' }}>
+            <div style={ipReassemblyStyles.container}>
                 <Table bordered hover>
                     <thead>
-                    <tr
-        onMouseEnter={() => setIsHeaderHovered(true)}
-        onMouseLeave={() => setIsHeaderHovered(false)}
-    >
-        <th style={{width: '50px'}} className="text-center">
-            <Input
-                type="checkbox"
-                onChange={handleSelectAll}
-                checked={selectedRows.length === filteredData.length && filteredData.length > 0}
-                indeterminate={selectedRows.length > 0 && selectedRows.length < filteredData.length}
-                style={{
-                    opacity: isHeaderHovered || selectedRows.length > 0 ? 1 : 0,
-                    transition: 'opacity 0.2s ease'
-                }}
-            />
-        </th>
+                        <tr
+                            onMouseEnter={() => setIsHeaderHovered(true)}
+                            onMouseLeave={() => setIsHeaderHovered(false)}
+                        >
+                            <th style={ipReassemblyStyles.headerCheckbox} className="text-center">
+                                <Input
+                                    type="checkbox"
+                                    onChange={handleSelectAll}
+                                    checked={selectedRows.length === filteredData.length && filteredData.length > 0}
+                                    indeterminate={selectedRows.length > 0 && selectedRows.length < filteredData.length}
+                                    style={{
+                                        opacity: isHeaderHovered || selectedRows.length > 0 ? 1 : 0,
+                                        ...ipReassemblyStyles.checkboxTransition
+                                    }}
+                                />
+                            </th>
                             <th>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
                                     <span>Field</span>
                                     <button
                                         id="filter-field"
                                         style={{
-                                            ...styles.filterButton,
+                                            ...ipReassemblyStyles.filterButton,
                                             color: columnFilters.field ? '#0d6efd' : '#666'
                                         }}
                                         onClick={() => setActiveFilter(prev => prev === 'field' ? null : 'field')}
                                     >
-                                        <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                                        <i className="ri-filter-line" style={ipReassemblyStyles.icon}></i>
                                     </button>
                                     <UncontrolledPopover
                                         placement="right"
@@ -283,12 +243,12 @@ const IPReass = () => {
                                     <button
                                         id="filter-value"
                                         style={{
-                                            ...styles.filterButton,
+                                            ...ipReassemblyStyles.filterButton,
                                             color: columnFilters.value ? '#0d6efd' : '#666'
                                         }}
                                         onClick={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
                                     >
-                                        <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                                        <i className="ri-filter-line" style={ipReassemblyStyles.icon}></i>
                                     </button>
                                     <UncontrolledPopover
                                         placement="right"

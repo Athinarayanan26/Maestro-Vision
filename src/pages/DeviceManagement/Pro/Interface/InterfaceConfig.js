@@ -7,6 +7,7 @@ import { Spinner, FormFeedback, UncontrolledTooltip } from "reactstrap";
 import { useParams } from "react-router-dom";
 import { GET_INTERFACE_CONFIG, UPDATE_INTERFACE_CONFIG } from "../../../../helpers/url_helper";
 import { interfaceConfigStyles, iconStyles } from "../CommonStyle";
+import NoData from "../NoData";
 
 const InterfaceConfig = forwardRef((props, ref) => {
   const dispatch = useDispatch();
@@ -16,6 +17,9 @@ const InterfaceConfig = forwardRef((props, ref) => {
   const [savingInterfaces, setSavingInterfaces] = useState({});
   const [originalData, setOriginalData] = useState({});
   const [validationErrors, setValidationErrors] = useState({});
+  const [error, setError] = useState(false);
+  const [selectedInterfaces, setSelectedInterfaces] = useState({});
+  const [selectAll, setSelectAll] = useState(false);
 
   const mainHeaders = {
     "Basic": [
@@ -101,13 +105,41 @@ const InterfaceConfig = forwardRef((props, ref) => {
     fetchInterfaceConfig();
   }, []);
 
+  const handleSelectAll = (checked) => {
+    setSelectAll(checked);
+    const newSelectedInterfaces = {};
+    Object.keys(interfaceData).forEach(interfaceName => {
+      newSelectedInterfaces[interfaceName] = checked;
+    });
+    setSelectedInterfaces(newSelectedInterfaces);
+  };
+
+  const handleSelectInterface = (interfaceName, checked) => {
+    setSelectedInterfaces(prev => ({
+      ...prev,
+      [interfaceName]: checked
+    }));
+    
+    // Check if all interfaces are selected
+    const allSelected = Object.keys(interfaceData).every(name => 
+      name === interfaceName ? checked : selectedInterfaces[name]
+    );
+    setSelectAll(allSelected);
+  };
+
   const fetchInterfaceConfig = async () => {
     setLoading(true);
+    setError(false);
     try {
       const response = await axios.post(GET_INTERFACE_CONFIG, {
         deviceId: deviceId
       });
       
+      if (!response["Interface Id"] || Object.keys(response["Interface Id"]).length === 0) {
+        setError(true);
+        return;
+      }
+
       const enhancedData = {};
       const sortedInterfaces = Object.keys(response["Interface Id"] || {}).sort((a, b) => {
         const numA = parseInt(a.replace(/\D/g, ''));
@@ -144,7 +176,7 @@ const InterfaceConfig = forwardRef((props, ref) => {
       setOriginalData(enhancedData);
     } catch (error) {
       console.error("Error fetching interface config:", error);
-      toast.error("Failed to fetch interface configuration", { toastId: "fetch-error", pauseOnFocusLoss: false });
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -199,19 +231,15 @@ const InterfaceConfig = forwardRef((props, ref) => {
     try {
       const values = interfaceData[interfaceName];
       const originalValues = originalData[interfaceName];
-      const modifiedFields = {};
-      const configGroups = {
-        "Ingress Config": {},
-        "IP Reass Config": {},
-        "Tcp Encap Config": {},
-        "Tcp Reass Config": {},
-        "Tcpip Stack Config": {},
-        "Deduplication Config": {},
-        "Egress Config": {}
+      const payload = {
+        deviceId: deviceId,
+        isUpdate: true,
+        "Interface Id": {
+          [interfaceName]: {}
+        }
       };
-      
-      let defaultValuesUsed = false;
 
+      // Handle basic fields
       Object.entries(values).forEach(([key, value]) => {
         if (value !== originalValues[key]) {
           const field = allPossibleFields.find(f => f.key === key);
@@ -219,51 +247,36 @@ const InterfaceConfig = forwardRef((props, ref) => {
 
           if ((!value || value === '') && field?.default) {
             processedValue = field.default;
-            defaultValuesUsed = true;
           }
 
           // Find which config group this field belongs to
-          let foundGroup = false;
+          let foundInConfigGroup = false;
           for (const [groupName, fields] of Object.entries(mainHeaders)) {
             if (fields.some(f => f.key === key)) {
               if (groupName !== "Basic") {
-                configGroups[groupName][key] = processedValue;
-              } else {
-                modifiedFields[key] = processedValue;
+                // Initialize config group if not exists
+                if (!payload["Interface Id"][interfaceName][groupName]) {
+                  payload["Interface Id"][interfaceName][groupName] = {};
+                }
+                payload["Interface Id"][interfaceName][groupName][key] = processedValue;
+                foundInConfigGroup = true;
+                break;
               }
-              foundGroup = true;
-              break;
             }
           }
 
-          if (!foundGroup) {
-            modifiedFields[key] = processedValue;
+          if (!foundInConfigGroup) {
+            // Basic field
+            payload["Interface Id"][interfaceName][key] = processedValue;
           }
         }
       });
 
-      // Add non-empty config groups to payload
-      Object.entries(configGroups).forEach(([groupName, groupFields]) => {
-        if (Object.keys(groupFields).length > 0) {
-          modifiedFields[groupName] = groupFields;
-        }
-      });
-
-      if (Object.keys(modifiedFields).length > 0) {
-        const payload = {
-          isUpdate: true,
-          deviceId: deviceId,
-          interfaceId: interfaceName,
-          ...modifiedFields
-        };
-
+      if (Object.keys(payload["Interface Id"][interfaceName]).length > 0) {
         const response = await axios.post(UPDATE_INTERFACE_CONFIG, payload);
         
         if (response?.statusCode === 200) {
           toast.success("Operation successful", { toastId: "success-toast", pauseOnFocusLoss: false });
-          if (defaultValuesUsed) {
-            toast.info("Empty fields were updated with default values", { toastId: "default-values-toast", pauseOnFocusLoss: false });
-          }
         } else {
           const errorMessage = JSON.parse(response?.message)?.errval || "Operation failed";
           toast.error(errorMessage, { toastId: "error-toast", pauseOnFocusLoss: false });
@@ -282,19 +295,42 @@ const InterfaceConfig = forwardRef((props, ref) => {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="text-center">
+        <Spinner size="sm" />
+      </div>
+    );
+  }
+
+  if (error || Object.keys(interfaceData).length === 0) {
+    return <NoData />;
+  }
+
   return (
     <div className="interface-config-container">
-      {loading && (
-        <div className="text-center">
-          <Spinner size="sm" />
-        </div>
-      )}
       <div style={interfaceConfigStyles.container}>
         <Table bordered scrollable>
           <thead style={interfaceConfigStyles.stickyHeader}>
             <tr>
+              <th rowSpan={2} style={interfaceConfigStyles.stickyLeftCellCheckbox}>
+                <div className="form-check">
+                  <input
+                    type="checkbox"
+                    className="form-check-input"
+                    checked={selectAll}
+                    onChange={(e) => handleSelectAll(e.target.checked)}
+                  />
+                </div>
+              </th>
               <th rowSpan={2} style={interfaceConfigStyles.stickyLeftCell}>
-                Interface Name
+                <div className="form-check">
+
+                  Interface
+                </div>
+              </th>
+              <th rowSpan={2} style={interfaceConfigStyles.stickyLeftCellActions}>
+                
               </th>
               {Object.entries(mainHeaders).map(([header, fields]) => (
                 <th key={header} colSpan={fields.length} style={interfaceConfigStyles.headerCell}>
@@ -317,45 +353,66 @@ const InterfaceConfig = forwardRef((props, ref) => {
           <tbody>
             {Object.entries(interfaceData).map(([interfaceName, interfaceValues]) => (
               <tr key={interfaceName}>
+                <td style={interfaceConfigStyles.stickyLeftCellCheckbox}>
+                  <div className="form-check">
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      checked={selectedInterfaces[interfaceName] || false}
+                      onChange={(e) => handleSelectInterface(interfaceName, e.target.checked)}
+                    />
+                   
+                  </div>
+                </td>
                 <td style={interfaceConfigStyles.stickyBodyCell}>
-                  <div>
-                    {interfaceName}
-                    <div style={interfaceConfigStyles.buttonContainer}>
-                      <button 
-                        id={`save-${interfaceName}`}
-                        style={{
-                          ...interfaceConfigStyles.actionButton,
-                          ...interfaceConfigStyles.saveButton,
-                          opacity: (!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]) ? 0.6 : 1
-                        }}
-                        onClick={() => handleSaveInterface(interfaceName)}
-                        disabled={!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName] || Object.keys(validationErrors).some(key => key.startsWith(interfaceName))}
-                      >
-                        {savingInterfaces[interfaceName] ? (
-                          <Spinner size="sm" style={interfaceConfigStyles.spinner} />
-                        ) : (
-                          <i className="ri-save-line" style={iconStyles.base} />
-                        )}
-                      </button>
-                      <UncontrolledTooltip placement="top" target={`save-${interfaceName}`}>
-                        Save Changes
-                      </UncontrolledTooltip>
+                  <div className="form-check">
+                    <div>
+                      {interfaceName}
+                    
+                    </div>
+                  </div>
+                </td>
+                <td style={interfaceConfigStyles.stickyLeftCellActions}>
+                  <div className="form-check">
+                   
+                    <div>
+                      <div style={interfaceConfigStyles.buttonContainer}>
+                        <button 
+                          id={`save-${interfaceName}`}
+                          style={{
+                            ...interfaceConfigStyles.actionButton,
+                            ...interfaceConfigStyles.saveButton,
+                            opacity: (!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]) ? 0.6 : 1
+                          }}
+                          onClick={() => handleSaveInterface(interfaceName)}
+                          disabled={!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName] || Object.keys(validationErrors).some(key => key.startsWith(interfaceName))}
+                        >
+                          {savingInterfaces[interfaceName] ? (
+                            <Spinner size="sm" style={interfaceConfigStyles.spinner} />
+                          ) : (
+                            <i className="ri-save-line" style={iconStyles.base} />
+                          )}
+                        </button>
+                        <UncontrolledTooltip placement="top" target={`save-${interfaceName}`}>
+                          Save Changes
+                        </UncontrolledTooltip>
 
-                      <button 
-                        id={`reset-${interfaceName}`}
-                        style={{
-                          ...interfaceConfigStyles.actionButton,
-                          ...interfaceConfigStyles.resetButton,
-                          opacity: (!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]) ? 0.6 : 1
-                        }}
-                        onClick={() => handleReset(interfaceName)}
-                        disabled={!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]}
-                      >
-                        <i className="ri-refresh-line" style={iconStyles.base} />
-                      </button>
-                      <UncontrolledTooltip placement="top" target={`reset-${interfaceName}`}>
-                        Reset Changes
-                      </UncontrolledTooltip>
+                        <button 
+                          id={`reset-${interfaceName}`}
+                          style={{
+                            ...interfaceConfigStyles.actionButton,
+                            ...interfaceConfigStyles.resetButton,
+                            opacity: (!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]) ? 0.6 : 1
+                          }}
+                          onClick={() => handleReset(interfaceName)}
+                          disabled={!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]}
+                        >
+                          <i className="ri-refresh-line" style={iconStyles.base} />
+                        </button>
+                        <UncontrolledTooltip placement="top" target={`reset-${interfaceName}`}>
+                          Reset Changes
+                        </UncontrolledTooltip>
+                      </div>
                     </div>
                   </div>
                 </td>
@@ -363,57 +420,61 @@ const InterfaceConfig = forwardRef((props, ref) => {
                   <td key={`${interfaceName}-${field.key}`} style={{
                     width: field.type === "toggle" || field.type === "checkbox" ? "100px" : "auto"
                   }}>
-                    {(field.key === "Vlan Access List" || field.key === "Server Ip List" || field.key === "Port List" || field.key === "Decode Vxlan Port" || field.key === "Rule To Action") ? (
-                      <div>
-                        <textarea
-                          className={`form-control ${validationErrors[`${interfaceName}-${field.key}`] ? 'is-invalid' : ''}`}
+                    {selectedInterfaces[interfaceName] ? (
+                      (field.key === "Vlan Access List" || field.key === "Server Ip List" || field.key === "Port List" || field.key === "Decode Vxlan Port" || field.key === "Rule To Action") ? (
+                        <div>
+                          <textarea
+                            className={`form-control ${validationErrors[`${interfaceName}-${field.key}`] ? 'is-invalid' : ''}`}
+                            value={interfaceValues[field.key] || ''}
+                            onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
+                            placeholder={field.default && !["[]", "", "null"].includes(field.default) ? `Default: ${field.default}` : ''}
+                            rows={3}
+                          />
+                          {validationErrors[`${interfaceName}-${field.key}`] && (
+                            <FormFeedback>{validationErrors[`${interfaceName}-${field.key}`]}</FormFeedback>
+                          )}
+                        </div>
+                      ) : field.type === "toggle" || field.type === "checkbox" ? (
+                        <div className="form-check form-switch">
+                          <input
+                            type="checkbox"
+                            className="form-check-input"
+                            checked={interfaceValues[field.key] || false}
+                            onChange={(e) => handleValueChange(interfaceName, field.key, e.target.checked)}
+                          />
+                        </div>
+                      ) : field.type === "select" ? (
+                        <select 
+                          className="form-control"
                           value={interfaceValues[field.key] || ''}
                           onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
-                          placeholder={field.default && !["[]", "", "null"].includes(field.default) ? `Default: ${field.default}` : ''}
-                          rows={3}
-                        />
-                        {validationErrors[`${interfaceName}-${field.key}`] && (
-                          <FormFeedback>{validationErrors[`${interfaceName}-${field.key}`]}</FormFeedback>
-                        )}
-                      </div>
-                    ) : field.type === "toggle" || field.type === "checkbox" ? (
-                      <div className="form-check form-switch">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          checked={interfaceValues[field.key] || false}
-                          onChange={(e) => handleValueChange(interfaceName, field.key, e.target.checked)}
-                        />
-                      </div>
-                    ) : field.type === "select" ? (
-                      <select 
-                        className="form-control"
-                        value={interfaceValues[field.key] || ''}
-                        onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
-                      >
-                        <option value="">{`Select ${field.label}`}</option>
-                        {field.options.map(opt => (
-                          <option key={opt} value={opt}>{opt}</option>
-                        ))}
-                      </select>
+                        >
+                          <option value="">{`Select ${field.label}`}</option>
+                          {field.options.map(opt => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <div>
+                          <input
+                            type={field.type}
+                            className={`form-control ${validationErrors[`${interfaceName}-${field.key}`] ? 'is-invalid' : ''}`}
+                            value={interfaceValues[field.key] || ''}
+                            onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
+                            placeholder={field.default && !["[]", "", "null"].includes(field.default) ? `Default: ${field.default}` : ''}
+                            onFocus={(e) => {
+                              if (field.type === 'number') {
+                                e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false });
+                              }
+                            }}
+                          />
+                          {validationErrors[`${interfaceName}-${field.key}`] && (
+                            <FormFeedback>{validationErrors[`${interfaceName}-${field.key}`]}</FormFeedback>
+                          )}
+                        </div>
+                      )
                     ) : (
-                      <div>
-                        <input
-                          type={field.type}
-                          className={`form-control ${validationErrors[`${interfaceName}-${field.key}`] ? 'is-invalid' : ''}`}
-                          value={interfaceValues[field.key] || ''}
-                          onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
-                          placeholder={field.default && !["[]", "", "null"].includes(field.default) ? `Default: ${field.default}` : ''}
-                          onFocus={(e) => {
-                            if (field.type === 'number') {
-                              e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false });
-                            }
-                          }}
-                        />
-                        {validationErrors[`${interfaceName}-${field.key}`] && (
-                          <FormFeedback>{validationErrors[`${interfaceName}-${field.key}`]}</FormFeedback>
-                        )}
-                      </div>
+                      <span>{interfaceValues[field.key] || ''}</span>
                     )}
                   </td>
                 ))}

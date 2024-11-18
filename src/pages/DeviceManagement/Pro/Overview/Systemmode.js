@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Button, Spinner } from 'reactstrap';
+import { Button, Spinner , UncontrolledTooltip } from 'reactstrap';
 import { Form } from 'react-bootstrap';
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import UncontrolledTooltip from 'reactstrap/lib/UncontrolledTooltip';
+import NoDataFound from "../NoData";
 
 const SystemMode = () => {
     const [modeData, setModeData] = useState(null);
     const [selectedMode, setSelectedMode] = useState('');
     const [currentMode, setCurrentMode] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const deviceIpAddress = useParams().id;
 
     const systemModeOptions = ['license', 'single', 'cluster'];
@@ -21,6 +22,7 @@ const SystemMode = () => {
     }, [deviceIpAddress]);
 
     const fetchModeData = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/mode`, {
                 deviceId: deviceIpAddress
@@ -31,6 +33,7 @@ const SystemMode = () => {
         } catch (error) {
             console.error("Error fetching mode data:", error);
         }
+        setLoading(false);
     };
 
     const handleSave = async () => {
@@ -64,8 +67,16 @@ const SystemMode = () => {
         setIsLoading(false);
     };
 
+    if (loading) {
+        return (
+            <div className="text-center">
+                <Spinner color="primary" />
+            </div>
+        );
+    }
+
     if (!modeData) {
-        return <div>Loading...</div>;
+        return <NoDataFound />;
     }
 
     return (

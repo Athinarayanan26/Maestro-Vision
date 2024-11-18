@@ -48,6 +48,20 @@ export const tableStyles = {
     backgroundColor: '#fff',
     zIndex: 1000
   },
+  stickyLeftCellCheckbox: {
+    position: 'sticky',
+    left: 0,
+    backgroundColor: '#fff',
+    zIndex: 1001,
+    minWidth: '40px'
+  },
+  stickyLeftCellActions: {
+    position: 'sticky',
+    left: 0,
+    backgroundColor: '#fff',
+    zIndex: 1001,
+    minWidth: '80px'
+  },
   stickyLeftCell: {
     position: 'sticky',
     left: 0,
@@ -436,4 +450,141 @@ export const getSyslogTabStyle = (isActive) => ({
   color: isActive ? '#0d6efd' : '#666',
   fontWeight: isActive ? '500' : '400'
 });
+
+export const flowStyles = {
+  container: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: '4px',
+    padding: '4px 8px',
+    background: '#fff',
+    borderRadius: '6px',
+    height: '40px',
+    marginBottom: '1rem',
+    marginTop: '0.5rem'
+  },
+  switchContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2px',
+    marginRight: '100px'
+  },
+  switchInput: {
+    width: '40px',
+    height: '20px',
+    cursor: 'pointer'
+  },
+  label: {
+    minWidth: 'max-content'
+  },
+  contentWrapper: {
+    padding: '1rem'
+  },
+  switchesWrapper: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '5',
+    columnGap: '218rem'
+  },
+  buttonContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: '4px',
+    padding: '4px 8px',
+    background: '#fff',
+    borderRadius: '6px',
+    height: '40px',
+    marginBottom: '1rem',
+    marginTop: '0.5rem'
+  },
+  button: {
+    height: '28px',
+    padding: '0 10px',
+    display: 'flex',
+    alignItems: 'center', 
+    justifyContent: 'center',
+    gap: '6px',
+    borderRadius: '4px',
+    fontSize: '13px'
+  },
+  refreshButton: {
+    background: '#f0f7ff',
+    border: '1px solid #0d6efd',
+    color: '#0d6efd'
+  },
+  saveButton: {
+    background: '#e6fff0', 
+    border: '1px solid #10b981',
+    color: '#10b981'
+  },
+  disabledSaveButton: {
+    opacity: 0.6
+  },
+  buttonIcon: {
+    fontSize: '14px'
+  },
+  spinner: {
+    width: '14px',
+    height: '14px'
+  },
+  switchInput: {
+    width: '40px',
+    height: '20px',
+    cursor: 'pointer'
+  },
+  switchLabel: {
+    minWidth: 'max-content'
+  }
+};
+
+export const ipReassemblyStyles = {
+  container: {
+    height: '390px', 
+    overflowY: 'auto'
+  },
+  toolbar: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: '4px',
+    padding: '4px 8px',
+    background: '#fff',
+    borderRadius: '6px',
+    height: '40px'
+  },
+  filterButton: {
+    background: 'transparent',
+    border: 'none',
+    padding: '2px',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  headerCheckbox: {
+    width: '50px'
+  },
+  checkboxTransition: {
+    transition: 'opacity 0.2s ease'
+  },
+  refreshButton: {
+    ...buttonStyles.iconButton,
+    ...buttonStyles.refreshButton
+  },
+  clearButton: {
+    ...buttonStyles.iconButton,
+    background: '#fff7e6',
+    border: '1px solid #f59e0b',
+    color: '#f59e0b'
+  },
+  icon: {
+    fontSize: '14px'
+  },
+  spinner: {
+    width: '14px',
+    height: '14px'
+  }
+};
 

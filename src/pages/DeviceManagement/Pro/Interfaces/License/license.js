@@ -3,6 +3,7 @@ import { Card, CardBody, Container, Row, Col, Table, Spinner } from "reactstrap"
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { GET_LICENSE_DATA } from "../../../../../helpers/url_helper";
+import NoDataFound from "../../NoData";
 
 const License = () => {
   const [licenseData, setLicenseData] = useState(null);
@@ -37,7 +38,7 @@ const License = () => {
   }
 
   if (!licenseData || Object.keys(licenseData).length === 0) {
-    return null;
+    return <NoDataFound />;
   }
 
   // Split data into three arrays for three tables
