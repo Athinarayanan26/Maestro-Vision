@@ -53,7 +53,12 @@ import {
   // Add ACL Rule
   PRO_ADD_ACL_RULE_INIT,
   PRO_ADD_ACL_RULE_SUCCESS,
-  PRO_ADD_ACL_RULE_FAIL,
+  PRO_ADD_ACL_RULE_FAIL, 
+  // Get ACL Rule
+  PRO_GET_ACL_RULE_INIT,
+  PRO_GET_ACL_RULE_SUCCESS,
+  PRO_GET_ACL_RULE_FAIL,
+
   PRO_GET_NETFLOW_CONFIG_DATA,
 
 } from "./actionTypes";
@@ -77,6 +82,7 @@ const INIT_STATE = {
   pro_getnetflowstatLoading: false,
   pro_getacldata: [],
   pro_addaclruledata:[],
+  pro_getaclruledata: [],
   error: {}
 };
 
@@ -281,19 +287,19 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
     case PRO_GET_ACL_CONFIG_INIT:
       return {
         ...state,
-        pro_aclLoading: true,
+        //pro_aclLoading: true,
       };
 
     case PRO_GET_ACL_CONFIG_SUCCESS:
       return {
         ...state,
-        pro_aclLoading: false,
+        //pro_aclLoading: false,
         pro_getacldata: action.payload,
       };
     case PRO_GET_ACL_CONFIG_FAIL:
       return {
         ...state,
-        pro_aclLoading: false,
+        //pro_aclLoading: false,
         error: action.payload,
       };
 
@@ -315,6 +321,27 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_aclLoading: false,
+        error: action.payload,
+      };
+
+    // ACL get rule by group id
+
+    case PRO_GET_ACL_RULE_INIT:
+      return {
+        ...state,
+        //pro_aclLoading: true,
+      };
+
+    case PRO_GET_ACL_RULE_SUCCESS:
+      return {
+        ...state,
+        //pro_aclLoading: false,
+        pro_getaclruledata: action.payload,
+      };
+    case PRO_GET_ACL_RULE_FAIL:
+      return {
+        ...state,
+        //pro_aclLoading: false,
         error: action.payload,
       };
 

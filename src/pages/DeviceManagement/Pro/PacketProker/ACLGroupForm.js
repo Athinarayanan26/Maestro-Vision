@@ -9,7 +9,7 @@ import { toast } from "react-toastify";
 import "./table.css"
 import { useFormik } from "formik";
 import Loadersm from "../../../../Components/Common/Loadersm"
-import { getAclConfigData,addAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
+import { getAclConfigData,addAclRuleData,getAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
 import {
     UncontrolledTooltip, Modal,
     ModalBody,
@@ -31,15 +31,33 @@ const ACLGroupForm = ({ groupid }) => {
         setmodal_list(!modal_list);
     };
 
-    useEffect(() => {
-        dispatch(getAclConfigData(deviceIpAddress));
-    }, [dispatch, deviceIpAddress]);
 
-
-    const { pro_aclLoading, pro_getacldata } = useSelector((state) => ({
+    const { pro_aclLoading, pro_getacldata ,pro_getaclruledata} = useSelector((state) => ({
         pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
         pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
+        pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
     }));
+    useEffect(() => {
+        dispatch(getAclConfigData(deviceIpAddress));
+        dispatch(getAclRuleData({
+            "deviceId": deviceIpAddress,
+            "group": groupid
+        }));
+                
+    }, [dispatch, deviceIpAddress]);
+
+    useEffect(() => {
+        if(!pro_aclLoading){
+            dispatch(getAclRuleData({
+                "deviceId": deviceIpAddress,
+                "group": groupid
+            }));
+        }
+      }, [!pro_aclLoading]);
+
+
+
+    const ruleEntries = Object.entries(pro_getaclruledata);
 
     // Tabs
     const toggle = (tab) => {
@@ -49,7 +67,7 @@ const ACLGroupForm = ({ groupid }) => {
     };
 
     // Sample data
-    const data = [
+    const rulelistdata = [
         {
             id: 1, name: 'John Doe', rule_config: {
                 "Dip": "192.168.1.0",
@@ -1088,23 +1106,22 @@ const ACLGroupForm = ({ groupid }) => {
                                         <thead>
                                             <tr>
                                                 <th className="fixed-col">Rule Id</th>
-
-                                                <th>Rule Configuration</th>
                                                 <th>Rule Type</th>
+                                                <th>Rule Configuration</th>
                                                 <th className="fixed-col">Action</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {data.map((item) => (
-                                                <tr key={item.id}>
-                                                    <td className="fixed-col">{item.id}</td>
-
+                                            {Object.entries(pro_getaclruledata).map(([ruleId, ruleData]) => (
+                                                <tr key={ruleId}>
+                                                    <td className="fixed-col">{ruleId}</td>
+                                                    <td>{ruleData.rule_type}</td>
                                                     <td>
-                                                        {Object.entries(item.rule_config).map(([key, value]) => (
+                                                    {Object.entries(ruleData.rule_cfg).map(([key, value]) => (
                                                             <span key={key}><b>{key}:</b> {value} </span>
                                                         ))}
                                                     </td>
-                                                    <td>{item.age}</td>
+                                                    
                                                     <td className="vstack gap-2 p-2 fixed-col" style={{ display: '-webkit-box' }}>
                                                         <div className="edit" id='editrule001' style={{ display: '-webkit-box' }}>
                                                             <button

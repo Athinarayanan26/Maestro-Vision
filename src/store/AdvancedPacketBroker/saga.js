@@ -17,7 +17,8 @@ import {
   PRO_GET_FLOWREGEX_CONFIG_DATA,
   PRO_GET_FLOWREGEX_STAT_DATA,
   PRO_GET_ACL_CONFIG_DATA,
-  PRO_ADD_ACL_RULE_DATA
+  PRO_ADD_ACL_RULE_DATA,
+  PRO_GET_ACL_RULE_DATA
 } from "./actionTypes";
 import {
   // Device list
@@ -69,7 +70,11 @@ import {
   // ADD ACL
   addAclRuleInit,
   addAclRuleSuccess,
-  addAclRuleFail,
+  addAclRuleFail, 
+  // GET ACL RULE
+  getAclRuleInit,
+  getAclRuleSuccess,
+  getAclRuleFail,
 } from "./action";
 
 import {
@@ -88,6 +93,7 @@ import {
   pro_get_interface_phy,
   PRO_GET_ACL_DATA,
   PRO_ADD_ACL,
+  pro_get_acl_rule
 } from "../../helpers/backend_helper";
 // Device list
 function* fetchDeviceList() {
@@ -296,6 +302,25 @@ function* onProAddACLRule({ payload: data }) {
 export function* watchProAclRuleData() {
   yield takeEvery(PRO_ADD_ACL_RULE_DATA, onProAddACLRule);
 }
+// GET ACL RULE
+function* onProGetACLRule({ payload: data }) {
+  try {
+    yield put(getAclRuleInit());
+    const response = yield call(pro_get_acl_rule, data);
+    yield put(getAclRuleSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message, { autoClose: 1000 });
+    }
+  } catch (error) {
+    yield put(getAclRuleFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error, { autoClose: 1000 });
+    }
+  }
+}
+export function* watchProGetAclRuleData() {
+  yield takeEvery(PRO_GET_ACL_RULE_DATA, onProGetACLRule);
+}
 function* AdvancedPacketBrokerSaga() {
   yield all([fork(fetchDeviceList)]);
   yield all([fork(watchProSystemInfo)]);
@@ -312,6 +337,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProInterfacePhy)]);
   yield all([fork(watchProAclConfig)]);
   yield all([fork(watchProAclRuleData)]);
+  yield all([fork(watchProGetAclRuleData)]);
 }
 
 export default AdvancedPacketBrokerSaga;
