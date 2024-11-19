@@ -1,8 +1,8 @@
-import React, { useEffect } from "react";
+/* eslint-disable no-loss-of-precision */
+import React, { useEffect, useState, useMemo, useImperativeHandle, forwardRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-
-import {  toast } from "react-toastify";
+import { toast } from "react-toastify";
 import Loadersm from "../../Components/Common/Loadersm";
 import {
   getDeviceStatsInfoAction,
@@ -13,6 +13,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  CardTitle,
   Col,
   Container,
   Row,
@@ -20,7 +21,9 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import Loader from "../../Components/Common/Loader";
-const TrafficStats = (props) => {
+
+
+const TrafficStats = forwardRef(function TrafficStats(props, ref) {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "PM-NMS"
@@ -29,10 +32,11 @@ const TrafficStats = (props) => {
   const deviceName = useParams().osVersion;
   const deviceIpAddress = useParams().id;
   const MINUTE_MS = 15000;
+
   useEffect(() => {
     dispatch(getDeviceStatsInfoAction(deviceIpAddress));
     let interval = setInterval(() => {
-      dispatch(dispatch(getDeviceStatsInfoAction(deviceIpAddress)));
+      dispatch(getDeviceStatsInfoAction(deviceIpAddress));
     }, MINUTE_MS);
     return () => {
       clearInterval(interval);
@@ -52,14 +56,7 @@ const TrafficStats = (props) => {
     }
   }, [systemtrafficLoading]);
 
-  const buttonStyle = {
-    width: "40px",
-    height: "40px",
-    borderRadius: "50%",
-  };
   const interfaceStatisticsInfo = [];
-  const xconnectStatisticsInfo = [];
-
 
   if (devicestatsdata != undefined) {
     for (const keys in devicestatsdata) {
@@ -68,157 +65,88 @@ const TrafficStats = (props) => {
           interfaceStatisticsInfo.push(devicestatsdata[keys][key]);
         });
       }
-      // if (keys === "xconnectStatistics") {
-      //   //xconnectStatisticsInfo.push(devicestatsdata[keys]);
-      //   Object.keys(devicestatsdata[keys]).map((key) => {
-      //     Object.keys(devicestatsdata[keys][key]).map((key2, index) => {
-      //       if (key2 != "mode") {
-      //         if (devicestatsdata[keys][key][key2] != null) {
-      //           xconnectStatisticsInfo.push({
-      //             xconnect: key,
-      //             ports: key2,
-      //             interfaceName:
-      //               devicestatsdata[keys][key][key2]["interfaceName"],
-      //             packetIn:
-      //               devicestatsdata[keys][key][key2]["counter"]["packetIn"],
-      //             packetInError:
-      //               devicestatsdata[keys][key][key2]["counter"][
-      //                 "packetInError"
-      //               ],
-      //             packetInDiscard:
-      //               devicestatsdata[keys][key][key2]["counter"][
-      //                 "packetInDiscard"
-      //               ],
-      //             packetOut:
-      //               devicestatsdata[keys][key][key2]["counter"]["packetOut"],
-      //             packetOutError:
-      //               devicestatsdata[keys][key][key2]["counter"][
-      //                 "packetOutError"
-      //               ],
-      //             packetOutDiscard:
-      //               devicestatsdata[keys][key][key2]["counter"][
-      //                 "packetOutDiscard"
-      //               ],
-      //           });
-      //         }
-      //       }
-      //     });
-      //   });
-      // }
     }
   }
 
+  const handleRefresh = () => {
+    dispatch(getDeviceStatsInfoAction(deviceIpAddress));
+  };
+
+  const handleClearStats = () => {
+    dispatch(deleteDeviceStatsInfoAction(deviceIpAddress));
+  };
+
+  useImperativeHandle(ref, () => ({
+    handleRefresh,
+    handleClearStats
+  }));
+
+  
+ 
   return (
-    <>
-      {" "}
-      <Container fluid>
-        <Row>
-          <Col lg={12}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">Interface Counter Stats</h4>
-                {systemtrafficLoading ? <Loadersm /> : <></>}
-                <div style={{ marginLeft: "auto" }}>
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                    style={{
-                      width: "auto",
-                      minWidth: "100px",
-                      marginRight: "10px",
-                    }}
-                    id="clearstats"
-                    onClick={() =>
-                      dispatch(deleteDeviceStatsInfoAction(deviceIpAddress))
-                    }
-                  >
-                    Clear Stats
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-success btn-icon waves-effect waves-light layout-rightside-btn"
-                    id="refreshstats"
-                    onClick={() =>
-                      dispatch(getDeviceStatsInfoAction(deviceIpAddress))
-                    }
-                  // style={{ backgroundColor: "white", borderColor: "white", color: "green" }}
-                  >
-                    <i className="ri-refresh-line"></i>
-                  </button>
+    <Container fluid>
+    
 
-                  <UncontrolledTooltip placement="bottom" target="refreshstats">
-                    Refresh Stats
-                  </UncontrolledTooltip>
-                  <UncontrolledTooltip placement="bottom" target="clearstats">
-                    Clear Traffic Stats
-                  </UncontrolledTooltip>
-                </div>
-              </CardHeader>
-              <CardBody>
-                <div className="table-responsive">
-                  {/* {interfaceStatisticsInfo.length <= 0 ? (
-                        <> </>
-                        ) : (
-                          <>
-                          </>
-                        )
-                        } */}
-                  <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
+      <Row>
+        <Col lg={12}>
+          <Card>
+          
+            <CardBody>
+              <div className="table-responsive">
+                <Table className="table-striped table-nowrap align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">ID</th>
+                      <th scope="col">Interface Name</th>
+                      <th scope="col">packetIn</th>
+                      <th scope="col">packetInError</th>
+                      <th scope="col">packetInDiscard</th>
+                      <th scope="col">packetOut</th>
+                      <th scope="col">packetOutError</th>
+                      <th scope="col">packetOutDiscard</th>
+                    </tr>
+                  </thead>
+
+                  {interfaceStatisticsInfo.length <= 0 ? (
+                    <tbody>
                       <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">Interface Name</th>
-                        <th scope="col">packetIn</th>
-                        <th scope="col">packetInError</th>
-                        <th scope="col">packetInDiscard</th>
-                        <th scope="col">packetOut</th>
-                        <th scope="col">packetOutError</th>
-                        <th scope="col">packetOutDiscard</th>
-                      </tr>
-                    </thead>
-
-                    {interfaceStatisticsInfo.length <= 0 ? (
-                      <>
-                        <div className="col-12 text-center">
-                          <div className="col-12 text-center">
+                        <td colSpan="8">
+                          <div className="text-center">
                             <Loader />
                           </div>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <tbody>
-                          {interfaceStatisticsInfo.map((item, index) => (
-                            item.isLicensed === true ? <>
-                              <tr key={index}>
-                                <td>{index}</td>
-                                <td className="fw-medium">
-                                  <span className="badge fs-14 bg-success">
-                                    {item.interfaceName}
-                                  </span>
-                                </td>
-                                <td>{item.counter.packetIn}</td>
-                                <td>{item.counter.packetInError}</td>
-                                <td>{item.counter.packetInDiscard}</td>
-                                <td>{item.counter.packetOut}</td>
-                                <td>{item.counter.packetOutError}</td>
-                                <td>{item.counter.packetOutDiscard}</td>
-                              </tr>
-                            </> : <></>
-
-                          ))}
-                        </tbody>
-                      </>
-                    )}
-                  </Table>
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
-    </>
+                        </td>
+                      </tr>
+                    </tbody>
+                  ) : (
+                    <tbody>
+                      {interfaceStatisticsInfo.map((item, index) => (
+                        item.isLicensed === true && (
+                          <tr key={index}>
+                            <td>{index}</td>
+                            <td >
+                              
+                                {item.interfaceName}
+                            
+                            </td>
+                            <td>{item.counter.packetIn}</td>
+                            <td>{item.counter.packetInError}</td>
+                            <td>{item.counter.packetInDiscard}</td>
+                            <td>{item.counter.packetOut}</td>
+                            <td>{item.counter.packetOutError}</td>
+                            <td>{item.counter.packetOutDiscard}</td>
+                          </tr>
+                        )
+                      ))}
+                    </tbody>
+                  )}
+                </Table>
+              </div>
+            </CardBody>
+          </Card>
+        </Col>
+      </Row>
+    </Container>
   );
-};
+});
 
 export default TrafficStats;

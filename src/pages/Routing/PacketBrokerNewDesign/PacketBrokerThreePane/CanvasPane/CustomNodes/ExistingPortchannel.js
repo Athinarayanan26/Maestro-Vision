@@ -46,7 +46,7 @@ export function ExistingPortchannel({ data, isConnectable, targetPosition = Posi
         </div>
       </div>
         {isHovered && matchingInterface?.memberPorts && (
-          <div className="mt-2">
+          <div className="mt-2" style={{position:'absolute',top:'-5px',left:'-120px',background:'#f2f2f2',padding:'10px'}}>
             <strong>Member Ports:</strong>
             <ul className="list-unstyled">
               {matchingInterface.memberPorts.map((port, index) => (

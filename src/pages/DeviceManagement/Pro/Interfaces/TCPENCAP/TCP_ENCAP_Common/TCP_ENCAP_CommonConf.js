@@ -3,6 +3,7 @@ import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_COMMON } from '../../../../../../helpers/url_helper';
 import { Spinner, Table } from 'reactstrap';
+import NoDataFound from '../../../NoData';
 
 const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
     const [commonData, setCommonData] = useState(null);
@@ -34,12 +35,7 @@ const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
         </div>
     );
     
-    if (!commonData) return (
-        <div className="text-center p-4">
-            <i className="ri-file-warning-line text-warning display-4 mb-3"></i>
-            <p className="text-muted">No data available</p>
-        </div>
-    );
+    if (!commonData) return <NoDataFound />;
 
     return (
         <Table bordered>

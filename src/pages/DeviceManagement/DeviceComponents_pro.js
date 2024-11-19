@@ -15,8 +15,10 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Button,
+  UncontrolledTooltip
 } from "reactstrap";
-import { ToastContainer } from "react-toastify";
+import { ToastContainer, toast } from "react-toastify";
 import classnames from "classnames";
 import Peripherals from "./Pro/Peripherals/Peripherals";
 import OpticalMonitoring from "./Pro/opticalMonitoring";
@@ -45,7 +47,7 @@ import Interfaces from "../DeviceManagement/Pro/Interfaces";
 import Flowregex from "../DeviceManagement/Pro/Flowregex"
 import Flow from "./Pro/Interfaces/Flow/flow";
 import IngressGroupIndex from "./Pro/Interfaces/IngressGroup/IngressGroupIndex";
-
+import InterfaceIndex from "./Pro/Interface/InterfaceIndex";
 import { useNavigate } from "react-router-dom";
 import SystemInformation from "./Pro/Overview/SystemInformation";
 import License_slot_mode from "./Pro/Overview/license_slot_mode";
@@ -60,6 +62,11 @@ import HWDPDK from "./Pro/Interfaces/HWDPDK/HWDPDK";
 import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 import PacketBroker from "../DeviceManagement/Pro/PacketProker";
 import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
+import { DOMAIN, PORT_8081, PROTOCOL, CLEAR_ALL_SYSTEM_CONFIG } from "../../helpers/url_helper";
+import axios from "axios";
+import { deviceComponentStyles, buttonStyles } from "./Pro/CommonStyle";
+import SystemLogs from "./Pro/Overview/SystemLogs";
+import DNSIndex from "./Pro/DNS/DNSIndex";
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -67,19 +74,101 @@ const DeviceComponents_pro = (props) => {
   const history = useNavigate();
   const [arrowNavTab, setarrowNavTab] = useState("overview");
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
+  const [clearConfigModal, setClearConfigModal] = useState(false);
   const [devices, setDevices] = useState([]);
   const [systemSubTab, setSystemSubTab] = useState("overview");
-  const [networkSubTab, setNetworkSubTab] = useState("interface");
+  const [networkSubTab, setNetworkSubTab] = useState("interfaceconfig");
   const [trafficSubTab, setTrafficSubTab] = useState("netflow");
   const [securitySubTab, setSecuritySubTab] = useState("ssltls");
   const [diagnosticsSubTab, setDiagnosticsSubTab] = useState("sfpcap");
   const [applicationSubTab, setApplicationSubTab] = useState("dns");
   const [managementSubTab, setManagementSubTab] = useState("users");
   const [troubleshootSubTab, setTroubleshootSubTab] = useState("logs");
+  const [deviceStatus, setDeviceStatus] = useState("unreachable");
+  const [clearingConfig, setClearingConfig] = useState(false);
+
+  const handleClearConfig = async () => {
+    const toastId = toast.loading("Clearing all configurations...", {
+      pauseOnFocusLoss: false
+    });
+    setClearingConfig(true);
+
+    try {
+      const response = await axios.post(CLEAR_ALL_SYSTEM_CONFIG, {
+        deviceId: deviceId
+      });
+
+      if (response?.statusCode === 200) {
+        toast.update(toastId, {
+          render: "Successfully cleared all configurations",
+          type: "success",
+          isLoading: false,
+          autoClose: 3000,
+          pauseOnFocusLoss: false
+        });
+      } else {
+        toast.update(toastId, {
+          render: response?.message || "Failed to clear configurations",
+          type: "error",
+          isLoading: false,
+          autoClose: 3000,
+          pauseOnFocusLoss: false
+        });
+      }
+    } catch (error) {
+      toast.update(toastId, {
+        render: "Error clearing configurations",
+        type: "error",
+        isLoading: false,
+        autoClose: 3000,
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setClearingConfig(false);
+      setClearConfigModal(false);
+    }
+  };
 
   useEffect(() => {
     // fetchDevices();
   }, []);
+
+  useEffect(() => {
+    const fetchDeviceStatus = async () => {
+      try {
+        const requestBody = {
+          pageNo: 1,
+          pageSize: 10,
+          sortBy: "deviceId",
+          sortOrder: "ASC",
+          deviceId: deviceId
+        };
+
+        const response = await axios.post(
+          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
+          requestBody
+        );
+
+        // Find the device in the response
+        const device = response?.deviceListResponseDTO?.find(
+          device => device.deviceId === deviceId
+        );
+
+        setDeviceStatus(device?.status?.toLowerCase() || "unreachable");
+      } catch (error) {
+        console.error("Error fetching device status:", error);
+        setDeviceStatus("unreachable");
+      }
+    };
+
+    // Initial fetch
+    fetchDeviceStatus();
+
+    // Poll every 30 seconds
+    const intervalId = setInterval(fetchDeviceStatus, 30000);
+
+    return () => clearInterval(intervalId);
+  }, [deviceId]);
 
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
@@ -95,7 +184,7 @@ const DeviceComponents_pro = (props) => {
     user: state.Profile.user,
   }));
 
-  useEffect(() => { 
+  useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
 
@@ -113,95 +202,54 @@ const DeviceComponents_pro = (props) => {
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUsername = sessionstoragedata.username;
 
-  const currentUser = usersDataList.find(
-    (user) => user.username === sessionUsername
-  );
-
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
   const hidePacketBroker =
     currentDevice && currentDevice.osVersion === "goldstone";
   return (
     <>
-    <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
-      <Container fluid style={{marginTop:'55px'}}>
-        <div
-          className="position-relative"
-          style={{
-            marginBottom: "-1px",
-            zIndex: 1
-          }}
-        >
-          <div
-            className="position-relative"
-            style={{
-              marginBottom: "-1px",
-              zIndex: 1,
-              display: "inline-block",
-              padding: "0.5em 1em",
-              border: "1px solid #e9ebec",
-              borderBottom: "none",
-              borderRadius: "0.8em 1rem 0 0",
-              // Curved effect using mask
-              borderRight: "0.8em solid transparent",
-              WebkitMask: `
-            radial-gradient(0.8em at 0.8em 0, transparent 98%, black 101%)
-            calc(-0.8em) 100%/100% 0.8em repeat-x,
-            linear-gradient(black, black) padding-box
-        `,
-              mask: `
-            radial-gradient(0.8em at 0.8em 0, transparent 98%, black 101%)
-            calc(-0.8em) 100%/100% 0.8em repeat-x,
-            linear-gradient(black, black) padding-box
-        `,
-              // Remove left curve for left tab
-              borderLeft: "none",
-              marginLeft: '-11.4px',
-
-
-              backgroundColor: "#fff"
-            }}
-          >
-            <div
-              className="d-inline-flex align-items-center"
-            >
-              <span
-                id="statusDot"
-                style={{
-                  width: "8px",
-                  height: "8px",
-                  borderRadius: "50%",
-                  backgroundColor: "#0ab39c",
-                  display: "inline-block",
-                  marginRight: "10px"
-                }}
-              />
-              <span className="fw-medium">{deviceId}</span>
+      <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
+      <Container fluid style={deviceComponentStyles.container}>
+        <div style={deviceComponentStyles.tabContainer}>
+          <div style={deviceComponentStyles.tabWrapper}>
+            <div className="d-flex align-items-center justify-content-between">
+              <div className="d-inline-flex align-items-center">
+                <span
+                  id="statusDot"
+                  style={{
+                    ...deviceComponentStyles.statusDot,
+                    backgroundColor: deviceStatus === "reachable" ? "#0ab39c" : "#f06548"
+                  }}
+                />
+                <span className="fw-medium">{deviceId}</span>
+              </div>
+              <div className="ms-3">
+                <Button
+                  id="settingsBtn"
+                  color="link"
+                  className="p-0"
+                  onClick={() => setClearConfigModal(true)}
+                >
+                  <i className="ri-settings-3-line" style={deviceComponentStyles.settingsIcon} />
+                </Button>
+                <UncontrolledTooltip target="settingsBtn">
+                  Clear All Configurations
+                </UncontrolledTooltip>
+              </div>
             </div>
           </div>
         </div>
         <Row>
-
-          <Col xxl={12} style={{ padding: "0px", paddingRight: '0px' }}>
-
-            {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
+          <Col xxl={12} style={deviceComponentStyles.mainColumn}>
             <Card>
               <CardBody>
-                <Nav className="nav nav-pills arrow-navtabs nav-success bg-light mb-3"
-                >
-                  {/* Overview tab */}
+                <Nav className="nav nav-pills arrow-navtabs nav-success bg-light mb-3">
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "overview" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "overview" && deviceComponentStyles.activeNavLink)
                       }}
-                      className="nav-link"
                       onClick={() => arrowNavToggle("overview")}
                     >
                       Overview
@@ -212,13 +260,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "system" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "system" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("system")}
@@ -230,13 +273,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "network" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "network" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("network")}
@@ -248,13 +286,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "traffic" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "traffic" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("traffic")}
@@ -267,13 +300,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "security" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "security" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("security")}
@@ -286,13 +314,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "diagnostics" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "diagnostics" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("diagnostics")}
@@ -305,13 +328,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "application" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "application" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("application")}
@@ -324,13 +342,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "monitoring" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "monitoring" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("monitoring")}
@@ -342,13 +355,8 @@ const DeviceComponents_pro = (props) => {
                   <NavItem>
                     <NavLink
                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "management" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
+                        ...deviceComponentStyles.navLink,
+                        ...(arrowNavTab === "management" && deviceComponentStyles.activeNavLink)
                       }}
                       className="nav-link"
                       onClick={() => arrowNavToggle("management")}
@@ -374,85 +382,15 @@ const DeviceComponents_pro = (props) => {
                     ""
                   )}
 
-
-
-                  {/* <NavItem>
-                    <NavLink
-                       style={{ 
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "snmp" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("snmp")}
-                    >
-                      SNMP
-                    </NavLink>
-                  </NavItem>
-
-               
-                 <NavItem>
-                    <NavLink
-                       style={{ 
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "troubleshoot" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("troubleshoot")}
-                    >
-                      Troubleshoot
-                    </NavLink>
-                  </NavItem>
-
-
-        
-                 <NavItem>
-                    <NavLink
-                       style={{ 
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "flowregex" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("flowregex")}
-                    >
-                      Flow Regex
-                    </NavLink>
-                  </NavItem>
-               
-                    <NavItem>
-                    <NavLink
-                       style={{ 
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "config" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("config")}
-                    >
-                      Config
-                    </NavLink>
-                  </NavItem> */}
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
+                  {/* Overview content */}
+                  <TabPane tabId="overview">
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Interface deviceId={deviceId} />
+                    </div>
+                  </TabPane>
                   {/* System content */}
                   <TabPane tabId="system">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
@@ -514,7 +452,7 @@ const DeviceComponents_pro = (props) => {
                             }}
                             onClick={() => setSystemSubTab("syslog")}
                           >
-                            System Logs
+                            SysLogs
                           </NavLink>
                         </NavItem>
                         <NavItem>
@@ -572,22 +510,24 @@ const DeviceComponents_pro = (props) => {
                     {systemSubTab === "syslog" && <SyslogyLogs_logs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
                     {systemSubTab === "sysdebug" && <SysDebug />}
+                    {systemSubTab === "logs" && <SystemLogs />}
                   </TabPane>
                   {/* Network content */}
                   <TabPane tabId="network">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
                       <Nav tabs>
+                 
                         <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: networkSubTab === "interface" ? "2px solid #0AB39C" : "none",
+                              borderBottom: networkSubTab === "interfaceconfig" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
                             }}
-                            onClick={() => setNetworkSubTab("interface")}
+                            onClick={() => setNetworkSubTab("interfaceconfig")}
                           >
                             Interface
                           </NavLink>
@@ -698,30 +638,26 @@ const DeviceComponents_pro = (props) => {
                           </NavLink>
                         </NavItem>
                       </Nav>
-                      {networkSubTab === "interface" && <Interface deviceId={deviceId} />}
+                      {networkSubTab === "interfaceconfig" && <InterfaceIndex />}
                       {networkSubTab === "elag" && <ElagIndex />}
                       {networkSubTab === "tcpipstack" && <TCPIPIndex />}
                       {networkSubTab === "ipreassembly" && <IPReass />}
                       {networkSubTab === "ingressgroup" && <IngressGroupIndex />}
                       {networkSubTab === "gtp" && <GTPV2Index />}
                       {networkSubTab === "sip" && <SIP />}
-                      {networkSubTab === "gre" && <GRE/>}
+                      {networkSubTab === "gre" && <GRE />}
                     </div>
                   </TabPane>
 
                   {/* Traffic content */}
                   <TabPane tabId="traffic">
-                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                    <div style={deviceComponentStyles.subTabContainer}>
                       <Nav tabs>
                         <NavItem>
                           <NavLink
                             style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
-                              borderBottom: trafficSubTab === "netflow" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
+                              ...deviceComponentStyles.subTabLink,
+                              ...(trafficSubTab === "netflow" && deviceComponentStyles.activeSubTabLink)
                             }}
                             onClick={() => setTrafficSubTab("netflow")}
                           >
@@ -862,17 +798,13 @@ const DeviceComponents_pro = (props) => {
 
                   {/* Security content */}
                   <TabPane tabId="security">
-                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                    <div style={deviceComponentStyles.subTabContainer}>
                       <Nav tabs>
                         <NavItem>
                           <NavLink
                             style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
-                              borderBottom: securitySubTab === "ssltls" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
+                              ...deviceComponentStyles.subTabLink,
+                              ...(securitySubTab === "ssltls" && deviceComponentStyles.activeSubTabLink)
                             }}
                             onClick={() => setSecuritySubTab("ssltls")}
                           >
@@ -882,12 +814,8 @@ const DeviceComponents_pro = (props) => {
                         <NavItem>
                           <NavLink
                             style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
-                              borderBottom: securitySubTab === "tcpencap" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
+                              ...deviceComponentStyles.subTabLink,
+                              ...(securitySubTab === "tcpencap" && deviceComponentStyles.activeSubTabLink)
                             }}
                             onClick={() => setSecuritySubTab("tcpencap")}
                           >
@@ -1094,7 +1022,9 @@ const DeviceComponents_pro = (props) => {
                       </Nav>
                       {/* {diagnosticsSubTab === "sfpcap" && <Diagnostics />}
                         {diagnosticsSubTab === "VPP" && <SNMPCommunity />} */}
-                      {applicationSubTab === "http" && <HTTPIndex isActive={arrowNavTab === "application" && applicationSubTab === "http"} />}                    </div>
+                      {applicationSubTab === "dns" && <DNSIndex />}
+                      {applicationSubTab === "http" && <HTTPIndex isActive={arrowNavTab === "application" && applicationSubTab === "http"} />}
+                    </div>
                   </TabPane>
 
                   <TabPane tabId="2" id="arrow-overview">
@@ -1167,6 +1097,9 @@ const DeviceComponents_pro = (props) => {
                   <TabPane tabId="config" id="arrow-contact">
                     {arrowNavTab == 'config' ? <Interfaces /> : ""}
                   </TabPane>
+                  <TabPane tabId="interfaceconfig" id="arrow-contact">
+                    {arrowNavTab == 'interfaceconfig' ? <InterfaceIndex /> : ""}
+                  </TabPane>
                 </TabContent>
               </CardBody>
             </Card>
@@ -1187,6 +1120,67 @@ const DeviceComponents_pro = (props) => {
           />
         </ModalBody>
         <ModalFooter></ModalFooter>
+      </Modal>
+      <Modal
+        isOpen={clearConfigModal}
+        toggle={() => !clearingConfig && setClearConfigModal(false)}
+        centered
+        style={{
+          maxWidth: '400px',
+          margin: '1.75rem auto'
+        }}
+      >
+        <ModalHeader
+          toggle={() => !clearingConfig && setClearConfigModal(false)}
+          className="border-bottom"
+        >
+          <div className="d-flex align-items-center">
+            <i className="ri-error-warning-line text-warning me-2 fs-4" />
+            Clear All Configurations
+          </div>
+        </ModalHeader>
+        <ModalBody className="text-center py-4">
+          <p className="mb-0">Are you sure you want to clear all configurations? This action cannot be undone.</p>
+        </ModalBody>
+        <ModalFooter className="border-top">
+          <Button
+            style={{
+              ...buttonStyles.base,
+              ...buttonStyles.resetButton,
+              width: '100px'
+            }}
+            onClick={() => setClearConfigModal(false)}
+            disabled={clearingConfig}
+          >
+            <i className="ri-close-line me-1" />
+            Cancel
+          </Button>
+          <Button
+            style={{
+              ...buttonStyles.base,
+              ...{
+                background: '#ffe6e6',
+                border: '1px solid #ef4444',
+                color: '#ef4444',
+                width: '100px'
+              }
+            }}
+            onClick={handleClearConfig}
+            disabled={clearingConfig}
+          >
+            {clearingConfig ? (
+              <>
+                <i className="ri-loader-4-line me-1 animate-spin" />
+                Clearing...
+              </>
+            ) : (
+              <>
+                <i className="ri-delete-bin-line me-1" />
+                Clear All
+              </>
+            )}
+          </Button>
+        </ModalFooter>
       </Modal>
     </>
   );

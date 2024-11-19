@@ -258,6 +258,8 @@ const MapSearch = () => {
             switch (searchKeyLower) {
                 case 'device':
                     return device.deviceId && device.deviceId.toLowerCase() === searchValueLower;
+                case 'hostname':  // Add hostname case
+                    return device.hostname && device.hostname.toLowerCase() === searchValueLower;
                 case 'from':
                 case 'to':
                 case 'description':
@@ -318,6 +320,7 @@ const MapSearch = () => {
                                                         <div className="d-flex flex-wrap align-items-center">
                                                             <span>{highlightText('Map:', searchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, searchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
                                                             <span>{highlightText('Device:', searchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, searchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
+                                                            <span>{highlightText('Hostname:', searchKey)} <strong>{shouldHighlight('hostname', device.hostname) ? highlightText(device.hostname, searchValue) : device.hostname}</strong></span>&nbsp;&nbsp;
                                                             <span>{highlightText('From:', searchKey)} <strong>{shouldHighlight('from', device.from) ? highlightText(device.from, searchValue) : device.from}</strong></span>&nbsp;&nbsp;
                                                             <span>{highlightText('To:', searchKey)} <strong>{shouldHighlight('to', device.to) ? highlightText(device.to, searchValue) : device.to}</strong></span>&nbsp;&nbsp;
                                                             {/* <span>{highlightText('Push VLAN:', searchKey)} <strong>{shouldHighlight('pushVlan', device.pushVlan) ? highlightText(device.pushVlan, searchValue) : (device.pushVlan)}</strong></span>&nbsp;&nbsp; */}
@@ -448,7 +451,7 @@ const MapSearch = () => {
                 <Input
                     className="form-control me-auto d-flex"
                     type="text"
-                    placeholder="Search Device ID, Map ID, or Rule ID..."
+                    placeholder="Search Device ,Hostname , Map ID, or Rule ID..."
                     id="search-allDevice__maps"
                     style={{
                         borderRadius: '25px',

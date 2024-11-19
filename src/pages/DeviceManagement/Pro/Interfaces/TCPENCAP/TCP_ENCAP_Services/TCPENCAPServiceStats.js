@@ -3,6 +3,7 @@ import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_SERVICE_STATS } from '../../../../../../helpers/url_helper';
 import { Table, Spinner, UncontrolledTooltip } from 'reactstrap';
+import NoDataFound from '../../../NoData';
 
 const TCP_ENCAP_ServiceStats = () => {
     const [serviceData, setServiceData] = useState(null);
@@ -34,16 +35,15 @@ const TCP_ENCAP_ServiceStats = () => {
         }));
     };
 
-    const splitArrayInHalf = (arr) => {
-        const half = Math.ceil(arr.length / 2);
-        return [arr.slice(0, half), arr.slice(half)];
-    };
-
     if (loading) return (
         <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
             <Spinner color="primary" />
         </div>
     );
+
+    if (!serviceData || Object.keys(serviceData).length === 0) {
+        return <NoDataFound />;
+    }
 
     return (
         <div>
@@ -58,6 +58,7 @@ const TCP_ENCAP_ServiceStats = () => {
                             <th scope="col">Pre Status</th>
                             <th scope="col">Total Stream Cnt</th>
                             <th scope="col">Working Stream Cnt</th>
+                            <th scope="col">Streams</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -66,65 +67,65 @@ const TCP_ENCAP_ServiceStats = () => {
                                 <tr onClick={() => toggleRow(id)} style={{ cursor: 'pointer' }} id={`row-${id}`}>
                                     <td>
                                         <div className="d-flex align-items-center">
-                                            <i className={`ri-arrow-${expandedRows[id] ? 'down' : 'right'}-s-line me-2`}></i>
                                             {id}
                                         </div>
                                     </td>
-                                    <td>{data[0]["Pkt Drop"]}</td>
-                                    <td>{data[0]["Pkt Trans"]}</td>
-                                    <td>{data[0]["Pkt Trans Bytes"]}</td>
-                                    <td>{data[0]["Pre Status"]}</td>
-                                    <td>{data[0]["Total Stream Cnt"]}</td>
-                                    <td>{data[0]["Working Stream Cnt"]}</td>
+                                    <td>{data["Pkt Drop"]}</td>
+                                    <td>{data["Pkt Trans"]}</td>
+                                    <td>{data["Pkt Trans Bytes"]}</td>
+                                    <td>{data["Pre Status"]}</td>
+                                    <td>{data["Total Stream Cnt"]}</td>
+                                    <td>{data["Working Stream Cnt"]}</td>
+                                    <td>
+                                        <i className={`ri-arrow-${expandedRows[id] ? 'down' : 'right'}-s-line me-2`}></i>
+                                        {data.Streams && Object.keys(data.Streams).length > 0 ? 'View Streams' : 'No Streams'}
+                                    </td>
                                 </tr>
                                 <UncontrolledTooltip target={`row-${id}`}>
                                     Click to {expandedRows[id] ? 'collapse' : 'expand'} details
                                 </UncontrolledTooltip>
-                                {expandedRows[id] && data[0].Streams?.Streams && Object.keys(data[0].Streams.Streams).length > 0 && (
+                                {expandedRows[id] && (
                                     <tr>
-                                        <td colSpan="7">
+                                        <td colSpan="8">
                                             <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
-                                                <div className="row">
-                                                    {splitArrayInHalf(Object.entries(data[0].Streams.Streams)).map((columnData, colIndex) => (
-                                                        <div key={colIndex} className="col-md-6">
-                                                            <Table className="table-sm table-bordered mb-0">
-                                                                <thead>
-                                                                    <tr>
-                                                                        <th style={{width: '80px'}}>Stream ID</th>
-                                                                        <th>Bytes</th>
-                                                                        <th>Pkt</th>
-                                                                        <th>Sport</th>
-                                                                        <th>State</th>
-                                                                        <th>Time</th>
-                                                                    </tr>
-                                                                </thead>
-                                                                <tbody>
-                                                                    {columnData.map(([streamId, stream]) => (
-                                                                        <tr key={streamId}>
-                                                                            <td style={{width: '80px'}}>{streamId}</td>
-                                                                            <td>{stream.Bytes}</td>
-                                                                            <td>{stream.Pkt}</td>
-                                                                            <td>{stream.Sport}</td>
-                                                                            <td>{stream.State}</td>
-                                                                            <td>{stream.Time}</td>
-                                                                        </tr>
-                                                                    ))}
-                                                                </tbody>
-                                                            </Table>
-                                                        </div>
-                                                    ))}
-                                                </div>
+                                                <Table className="table-sm table-bordered mb-0">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Stream ID</th>
+                                                            <th>Bytes</th>
+                                                            <th>Pkt</th>
+                                                            <th>Sport</th>
+                                                            <th>State</th>
+                                                            <th>Time</th>
+                                                        </tr>
+                                                    </thead>
+                                                    {data.Streams && Object.keys(data.Streams).length > 0 ? (
+                                                        <tbody>
+                                                            {Object.entries(data.Streams).map(([streamId, stream]) => (
+                                                                <tr key={streamId}>
+                                                                    <td>{streamId}</td>
+                                                                    <td>{stream.Bytes}</td>
+                                                                    <td>{stream.Pkt}</td>
+                                                                    <td>{stream.Sport}</td>
+                                                                    <td>{stream.State}</td>
+                                                                    <td>{stream.Time}</td>
+                                                                </tr>
+                                                            ))}
+                                                        </tbody>
+                                                    ) : (
+                                                        <tbody>
+                                                            <tr>
+                                                                <td colSpan="6" style={{ textAlign: 'center' }}>No Streams Available</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    )}
+                                                </Table>
                                             </div>
                                         </td>
                                     </tr>
                                 )}
                             </React.Fragment>
                         ))}
-                        {(!serviceData || Object.keys(serviceData).length === 0) && (
-                            <tr>
-                                <td colSpan="7" className="text-center">No data available</td>
-                            </tr>
-                        )}
                     </tbody>
                 </Table>
             </div>

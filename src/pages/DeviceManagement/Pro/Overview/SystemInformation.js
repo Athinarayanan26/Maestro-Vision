@@ -1,106 +1,34 @@
-import React, { useState, useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import React from "react";
+import { useSelector } from "react-redux";
+import { Table, Spinner } from "reactstrap";
+import NoDataFound from "../NoData";
+import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getSystemInfoData } from "../../../../store/AdvancedPacketBroker/action";
-import {
-  getDeviceCredentials,
-} from "../../../../store/actions";
-
-import {
-  Table,
-} from "reactstrap";
-import {
-  getLicenseListAction,
-} from "../../../../store/DevicesList/action";
-
-const SystemInformation = (props) => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | Overview";
-  const sysInfo = {};
-  const dispatch = useDispatch();
-  const deviceIpAddress = useParams().id;
-  const deviceosVersion = useParams().osVersion;
-  const piuInfo = [{ PRESENT: [], UNPLUGGED: [] }];
-  const psuInfo = [{ RUNNING: [], UNPLUGGED: [] }];
-
-  const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
+const SystemInformation = () => {
   const devicesystemdata = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getsysteminfo
   );
-  const getlicensedata = useSelector(
-    (state) => state.DevicesListData.getlicenselistdata
-  );
+  const dispatch = useDispatch();
+  const deviceIpAddress = useParams().id;
   useEffect(() => {
     dispatch(getSystemInfoData(deviceIpAddress));
-    dispatch(getLicenseListAction({
-      deviceId: deviceIpAddress
-    }))
-  }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(getDeviceCredentials({ deviceId: deviceIpAddress }));
-  }, []);
-
-  const deviceUserDetails = useSelector(
-    (state) => state.DevicesListData.deviceCredentials
-  );
-
-  if (devicesystemdata != undefined) {
-    for (const keys in devicesystemdata) {
-      if (keys === "transceiverList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
-          const presence = values?.presence;
-          const name = values?.name;
-          if (presence === "PRESENT") {
-            transeiverInfo[0]["PRESENT"].push(name);
-          } else if (presence === "UNPLUGGED") {
-            transeiverInfo[0]["UNPLUGGED"].push(name);
-          }
-        });
-      }
-
-      if (keys === "piuList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
-          const status = values?.piuStatus;
-          const name = values?.name;
-          if (status === true) {
-            piuInfo[0]["PRESENT"].push(name);
-          } else if (status === false) {
-            piuInfo[0]["UNPLUGGED"].push(name);
-          }
-        });
-      }
-      if (keys === "psuList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
-          const status = values?.status === "true";
-          const name = values?.name;
-          if (status === true) {
-            psuInfo[0]["RUNNING"].push(name);
-          } else if (status === false) {
-            psuInfo[0]["UNPLUGGED"].push(name);
-          }
-        });
-      }
+  }, [dispatch, deviceIpAddress]);
+  const formatValue = (value) => {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'object') {
+      return JSON.stringify(value);
     }
-  }
-
-  const capitalizeAndSplit = (str) => {
-    const words = str.split(/(?=[A-Z])/);
-    return words
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
+    return value.toString();
   };
 
-  let SystemInfoTableRow = [];
-
-  if (devicesystemdata) {
-    SystemInfoTableRow = Object.entries(devicesystemdata).map(([key, value]) => ({
-      label: capitalizeAndSplit(key),
-      value: value !== null && value !== undefined ? value.toString() : '',
-    }));
-  }
+  const SystemInfoTableRow = devicesystemdata ? 
+    Object.entries(devicesystemdata)
+      .map(([key, value]) => ({
+        label: key,
+        value: formatValue(value)
+      })) : [];
 
   const columnSize = 2;
   const groupedRows = Array.from(
@@ -110,46 +38,40 @@ const SystemInformation = (props) => {
   );
 
   return (
-    <>
-      <div className="card border-2 p-2">
-        <Table className="align-middle mb-0">
-          <tbody>
-            {groupedRows.length === 0 ? (
-              <tr>
-                <td colSpan={columnSize * 2} className="text-center">
-                  <span>
-                    <h4>No device Information Found</h4>
-                  </span>
-                </td>
-              </tr>
-            ) : (
-              groupedRows.map((rowGroup, index) => (
-                <tr key={index}>
-                  {rowGroup.map((row, rowIndex) => (
-                    <React.Fragment key={rowIndex}>
-                      <td>
-                        <strong>{row.label}</strong>
-                      </td>
-                      <td>{row.value}</td>
+    <Table className="align-middle mb-0" hover responsive>
+      <tbody>
+        {!devicesystemdata ? (
+          <tr>
+            <td colSpan={columnSize * 2} className="text-center">
+              <NoDataFound />
+            </td>
+          </tr>
+        ) : (
+          groupedRows.map((rowGroup, index) => (
+            <tr key={index}>
+              {rowGroup.map((row, rowIndex) => (
+                <React.Fragment key={rowIndex}>
+                  <td>
+                    <strong>{row.label}</strong>
+                  </td>
+                  <td>{row.value}</td>
+                </React.Fragment>
+              ))}
+              {rowGroup.length < columnSize &&
+                Array.from(
+                  { length: columnSize - rowGroup.length },
+                  (_, emptyIndex) => (
+                    <React.Fragment key={`empty-${emptyIndex}`}>
+                      <td></td>
+                      <td></td>
                     </React.Fragment>
-                  ))}
-                  {rowGroup.length < columnSize &&
-                    Array.from(
-                      { length: columnSize - rowGroup.length },
-                      (_, emptyIndex) => (
-                        <React.Fragment key={`empty-${emptyIndex}`}>
-                          <td></td>
-                          <td></td>
-                        </React.Fragment>
-                      )
-                    )}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </Table>
-      </div>
-    </>
+                  )
+                )}
+            </tr>
+          ))
+        )}
+      </tbody>
+    </Table>
   );
 };
 

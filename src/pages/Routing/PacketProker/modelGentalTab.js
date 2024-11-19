@@ -4,7 +4,8 @@ import { Formik, Form, Field } from 'formik';
 import Select from 'react-select';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
 import * as Yup from 'yup'; // Import Yup for validation
-import { getInterfaceData } from "../../../store/Interfaces/action";
+import { getInterfaceData} from "../../../store/Interfaces/action";
+import { setMapData } from '../../../store/actions';
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../helpers/url_helper';
@@ -114,49 +115,53 @@ const GeneralTab = (props) => {
     const mapIdValidationData = useSelector((state) => state?.PacketProker_reducer?.coOrdinateDataSet.map((mapid) => (mapid.mapId)));
     const InputMapId = createMapformData?.mapId
     const isMapIdValid = mapIdValidationData.includes(InputMapId);
-
-    const handleCreateMap = async (event) => {
-        const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
-        if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
-            return;
-        } else {
-            try {
-                const response = await axios.post(apiUrl, createMapformData);
-                if (response.statusCode === 200) {
-                    setTimeout(() => {
-                        props.onCloseModal();
-                    }, 700);
-                    toast.success(response.message, {
-                        autoClose: 3000,
-                        toastId: "createMap",
-                    });
-                } else {
-                    toast.error(JSON.parse(response.message).errval , {
-                        position: toast.POSITION.TOP_RIGHT,
-                        autoClose: 3000,
-                        toastId: "createMapError",
-                    });
-                }
-                setCreateMapFormData({
-                    mapId: '',
-                    from: '',
-                    to: '',
-                    description: '',
-                    isUpdate: false
-                });
-
-
-            } catch (error) {
-                toast.error("Something went wrong.", {
-                    position: toast.POSITION.TOP_RIGHT,
-                    autoClose: 3000,
-                    toastId: "createMapError",
-                });
-            }
+    const handleCreateMap = () => {
+        if(createMapformData.from != undefined || createMapformData.to != undefined || createMapformData.from != "" || createMapformData.to != "" || createMapformData.mapId !=""){        
+            dispatch(setMapData(createMapformData))
         }
-
-
     };
+    // const handleCreateMap = async (event) => {
+    //     const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
+    //     if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
+    //         return;
+    //     } else {
+    //         try {
+    //             const response = await axios.post(apiUrl, createMapformData);
+    //             if (response.statusCode === 200) {
+    //                 setTimeout(() => {
+    //                     props.onCloseModal();
+    //                 }, 700);
+    //                 toast.success(response.message, {
+    //                     autoClose: 3000,
+    //                     toastId: "createMap",
+    //                 });
+    //             } else {
+    //                 toast.error(JSON.parse(response.message).errval , {
+    //                     position: toast.POSITION.TOP_RIGHT,
+    //                     autoClose: 3000,
+    //                     toastId: "createMapError",
+    //                 });
+    //             }
+    //             setCreateMapFormData({
+    //                 mapId: '',
+    //                 from: '',
+    //                 to: '',
+    //                 description: '',
+    //                 isUpdate: false
+    //             });
+
+
+    //         } catch (error) {
+    //             toast.error("Something went wrong.", {
+    //                 position: toast.POSITION.TOP_RIGHT,
+    //                 autoClose: 3000,
+    //                 toastId: "createMapError",
+    //             });
+    //         }
+    //     }
+
+
+    // };
 
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),

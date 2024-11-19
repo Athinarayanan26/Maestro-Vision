@@ -8,7 +8,7 @@ import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBr
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge, Spinner } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
-
+import { GoDotFill } from "react-icons/go";
 const InterfaceList = React.memo(function InterfaceList() {
     const { EditMap, setEditMap,selectedDevice, setSelectedDevice, setDeviceId, allNodes,  removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
@@ -21,6 +21,15 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [isLoading, setIsLoading] = useState(true);
 
     const dispatch = useDispatch();
+
+    // Find interface status
+    const InterfaceStatus = (ethernet) => {
+        const ethernetcheck = interfaceData?.find(iface => iface.name === ethernet);
+        if(ethernetcheck){
+            return ethernetcheck.operationStatus;
+        }
+        
+    }
 
     const { interfaceData, portChannelData, InterfaceDataLoading } = useSelector((state) => ({
         interfaceData: state.Interface_reducer.interfaceData?.interfaceList,
@@ -216,7 +225,7 @@ const InterfaceList = React.memo(function InterfaceList() {
             >
                 <div className="row">
                     <div className="col d-flex p-2 ml-1">
-                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName}</span>
+                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName} {InterfaceStatus(displayName) === "up" ? <GoDotFill style={{color:'green'}} /> : <GoDotFill style={{color:'orange'}} /> }</span>
                     </div>
                 </div>
                 

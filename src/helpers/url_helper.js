@@ -3,7 +3,7 @@ export const DOMAIN = process.env.REACT_APP_IP;
 export const PROTOCOL = "http";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
-//REGISTER
+//REGISTER 
 export const POST_FAKE_REGISTER = "/api/auth/signin-nms";
 
 //LOGIN
@@ -403,6 +403,7 @@ export const OCNOS_ISIS_GET_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/o
 // CLI USER MANAGEMENT
 
 export const GET_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
+export const GET_CLI_USER_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/deviceId`;
 export const UPDATE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const ADD_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const DELETE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/delete`;
@@ -612,18 +613,55 @@ export const GET_LICENSE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/li
 export const CREATE_SNMP_COMMUNITY_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/communityconfignew`;
 export const CREATE_SNMP_INFORMS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/informsconfignew`;
 export const CREATE_SNMP_TRAPS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/trapsconfignew`;
+export const CREATE_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/usmuserconfignew`;
 
 //delete
 export const DELETE_ONE_SNMP_TRAP = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/onetraps`;
 export const DELETE_ALL_SNMP_TRAPS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/traps`;
-export const DELETE_ONE_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/Oneinforms`;
+export const DELETE_ONE_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/oneinforms`;
 export const DELETE_ALL_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/informs`;
-export const DELETE_ONE_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/Onecommunity`;
+export const DELETE_ONE_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/onecommunity`;
 export const DELETE_ALL_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;
-
+export const DELETE_ONE_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/oneusmuser`;
+export const DELETE_ALL_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/usmserver`;
 
 //get
 export const GET_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;
-export const GET_SNMP_TRAPS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/traps`;
+export const GET_SNMP_TRAPS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/trap`;
 export const GET_SNMP_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/config`;
-export const GET_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/informs`;
+export const GET_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/inform`;
+export const GET_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/usm`;
+
+//update
+export const UPDATE_SNMP_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/updateconfig`;
+
+//interface config
+export const GET_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
+export const UPDATE_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setConfig`;
+export const GET_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
+export const CLEAR_ALL_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearAllStat`;
+export const CLEAR_ONE_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearOneStat`;
+export const GET_INTERFACE_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
+export const GET_INTERFACE_PHY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`;
+//system
+export const CLEAR_ALL_SYSTEM_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/clearallconfig`;
+
+//syslog
+export const GET_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/config`;
+export const UPDATE_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/setconfig`;
+
+//Logs
+export const GET_SYSTEM_LOGS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/logs`;
+
+//vpp
+export const GET_VPP_CLI = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/rest/v1/vpp/cli`;
+//sftm
+export const GET_SFTM_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sf_tm/common`;
+
+//DNS
+export const GET_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/sync`;
+export const GET_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configage`;
+export const GET_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configdomain`;
+export const UPDATE_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigdomain`;
+export const UPDATE_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfig`;
+export const UPDATE_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;

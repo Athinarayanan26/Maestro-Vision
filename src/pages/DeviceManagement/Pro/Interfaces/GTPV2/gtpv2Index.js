@@ -53,7 +53,6 @@ const GTPV2Combined = () => {
             setGtpv2Config(response);
         } catch (error) {
             console.error('Error fetching GTPV2 config:', error);
-            toast.error('Failed to fetch configuration');
         } finally {
             setIsLoading(false);
         }
@@ -67,7 +66,6 @@ const GTPV2Combined = () => {
         } catch (error) {
             console.error('Error fetching GTPV2 stats:', error);
             setGtpv2Stats({});
-            toast.error('Failed to fetch statistics');
         } finally {
             setRefreshing(false);
         }

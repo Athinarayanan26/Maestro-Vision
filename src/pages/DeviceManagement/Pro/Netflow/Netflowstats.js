@@ -31,7 +31,16 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
   const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstatLoading);
 
   useEffect(() => {
+    // Initial fetch
     dispatch(getNetflowStatData(deviceId));
+
+    // Set up interval for fetching every 10 seconds
+    const interval = setInterval(() => {
+      dispatch(getNetflowStatData(deviceId));
+    }, 10000);
+
+    // Cleanup interval on component unmount
+    return () => clearInterval(interval);
   }, [dispatch, deviceId]);
 
   useEffect(() => {

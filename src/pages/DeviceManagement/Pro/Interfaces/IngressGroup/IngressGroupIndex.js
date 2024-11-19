@@ -11,7 +11,8 @@ import {
     NavLink,
     TabContent,
     TabPane,
-    Spinner
+    Spinner,
+    UncontrolledTooltip
 } from "reactstrap";
 
 import classnames from "classnames";
@@ -28,6 +29,7 @@ const IngressGroupIndex = () => {
     const [selectedInterfaces, setSelectedInterfaces] = useState([]);
     const statsRef = useRef();
     const configRef = useRef();
+    const statusRef = useRef();
 
     const toggleTab = (tab) => {
         setActiveTab(tab);
@@ -50,84 +52,223 @@ const IngressGroupIndex = () => {
         }
     };
 
+    const handleRefresh = () => {
+        setIsRefreshing(true);
+        try {
+            if (activeTab === 'status' && statusRef.current) {
+                statusRef.current.fetchStatus();
+            } else if (activeTab === 'stats' && statsRef.current) {
+                statsRef.current.fetchStats(); // Assuming there's a fetchStats method
+            } else if (activeTab === 'config' && configRef.current) {
+                configRef.current.fetchIngressGroupConfig(); // Assuming there's a fetchConfig method
+            }
+        } finally {
+            setIsRefreshing(false);
+        }
+    };
+
     return (
         <React.Fragment>
-            <div className="d-flex justify-content-between align-items-start">
-                <div className="d-flex align-items-center">
-                    <Nav tabs className="me-2">
-                        <NavItem>
-                            <Button
-                                color={activeTab === "config" ? "primary" : "secondary"}
-                                className="me-2"
-                                onClick={() => toggleTab("config")}
-                            >
-                                Configuration
-                            </Button>
-                        </NavItem>
-                        <NavItem>
-                            <Button
-                                color={activeTab === "stats" ? "primary" : "secondary"}
-                                className="me-2"
-                                onClick={() => toggleTab("stats")}
-                            >
-                                Statistics
-                            </Button>
-                        </NavItem>
-                        <NavItem>
-                            <Button
-                                color={activeTab === "status" ? "primary" : "secondary"}
-                                className="me-2"
-                                onClick={() => toggleTab("status")}
-                            >
-                                Status
-                            </Button>
-                        </NavItem>
-                    </Nav>
+            <Col style={{ marginTop: "10px" }} xl={12}>
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'flex-end',
+                    gap: '4px',
+                    padding: '4px 8px',
+                    background: '#fff',
+                    borderRadius: '6px',
+                    height: '40px'
+                }}>
+                    {/* Config Button */}
+                    <Button
+                        id="configTab"
+                        onClick={() => toggleTab('config')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'config' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'config' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'config' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'config' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-settings-3-line" style={{ fontSize: '14px' }}></i>
+                        <span>Config</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="configTab">
+                        Config
+                    </UncontrolledTooltip>
 
-                    {activeTab === "stats" ? (
-                        <>
-                            <Button
-                                color="primary"
-                                className="me-2"
-                                disabled={isRefreshing || isClearing}
-                                onClick={() => statsRef.current && statsRef.current.fetchStats()}
-                            >
-                                {isRefreshing ? <Spinner size="sm" /> : "Refresh"}
-                            </Button>
-                            <Button
-                                color="danger"
-                                disabled={isRefreshing || isClearing || selectedInterfaces.length === 0}
-                                onClick={handleClearStats}
-                            >
-                                {isClearing ? <Spinner size="sm" /> : "Clear"}
-                            </Button>
-                        </>
-                    ) : activeTab === "config" ? (
-                        <Button
-                            color="primary"
-                            disabled={isSaving}
-                            onClick={handleSave}
-                        >
-                            {isSaving ? <Spinner size="sm" /> : "Save"}
-                        </Button>
-                    ) : null}
+                    {/* Stats Button */}
+                    <Button
+                        id="statsTab"
+                        onClick={() => toggleTab('stats')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'stats' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'stats' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'stats' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'stats' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-bar-chart-line" style={{ fontSize: '14px' }}></i>
+                        <span>Stats</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="statsTab">
+                        Stats
+                    </UncontrolledTooltip>
+
+                     {/* Status Button */}
+            <Button
+                id="statusTab"
+                onClick={() => toggleTab('status')}
+                style={{
+                    height: '28px',
+                    padding: '0 10px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '6px',
+                    borderRadius: '4px',
+                    background: activeTab === 'status' ? '#f0f7ff' : 'transparent',
+                    border: `1px solid ${activeTab === 'status' ? '#0d6efd' : '#e0e0e0'}`,
+                    color: activeTab === 'status' ? '#0d6efd' : '#666',
+                    fontSize: '13px',
+                    fontWeight: activeTab === 'status' ? '500' : '400'
+                }}
+            >
+                <i className="ri-information-line" style={{ fontSize: '14px' }}></i>
+                <span>Status</span>
+            </Button>
+            <UncontrolledTooltip placement="bottom" target="statusTab">
+                Status
+            </UncontrolledTooltip>
+
+
+                    {/* Divider */}
+                    <div style={{
+                        width: '1px',
+                        height: '20px',
+                        background: '#e0e0e0',
+                        margin: '0 4px'
+                    }}></div>
+
+                    {/* Refresh Button */}
+                    <Button
+                        id="refreshButton"
+                        onClick={handleRefresh}
+                        disabled={isRefreshing || isClearing}
+                        style={{
+                            width: '28px',
+                            height: '28px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '4px',
+                            background: '#e6f3ff',
+                            border: '1px solid #0d6efd',
+                            color: '#0d6efd'
+                        }}
+                    >
+                        {isRefreshing ? (
+                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        ) : (
+                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                        )}
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="refreshButton">
+                        Refresh Stats
+                    </UncontrolledTooltip>
+
+                   {/* Conditional Buttons */}
+            {activeTab === 'config' && (
+                <Button
+                    id="saveButton" 
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    style={{
+                        width: '28px',
+                        height: '28px',
+                        padding: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '4px',
+                        background: '#e6fff0',
+                        border: '1px solid #10b981',
+                        color: '#10b981'
+                    }}
+                >
+                    {isSaving ? (
+                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                        <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                    )}
+                </Button>
+            )}
+            {activeTab === 'stats' && (
+                <Button
+                    id="clearStatsBtn"
+                    onClick={handleClearStats}
+                    disabled={isClearing || selectedInterfaces.length === 0}
+                    style={{
+                        width: '28px',
+                        height: '28px',
+                        padding: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '4px',
+                        background: '#fff7e6',
+                        border: '1px solid #f59e0b',
+                        color: '#f59e0b',
+                        opacity: isClearing ? 0.6 : 1
+                    }}
+                >
+                    {isClearing ? (
+                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                    ) : (
+                        <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                    )}
+                </Button>
+            )}
                 </div>
-            </div>
 
-            <TabContent activeTab={activeTab}>
-                <TabPane tabId="config">
-                    <IngressGroupConfig ref={configRef} />
-                </TabPane>
-                <TabPane tabId="stats">
-                    <IngressGroupStats 
-                        ref={statsRef} 
-                        onSelectionChange={setSelectedInterfaces}
-                    />
-                </TabPane>
-                <TabPane tabId="status">
-                    <IngressGroupStatus />
-                </TabPane>
-            </TabContent>
+                {/* Content Components */}
+                <div style={{ marginTop: '12px' }}>
+                    <TabContent activeTab={activeTab}>
+                        <TabPane tabId="config">
+                            <IngressGroupConfig ref={configRef} />
+                        </TabPane>
+                        <TabPane tabId="stats">
+                            <IngressGroupStats
+                                ref={statsRef}
+                                onSelectionChange={setSelectedInterfaces}
+                            />
+                        </TabPane>
+                        <TabPane tabId="status">
+                            <IngressGroupStatus
+                             ref={statusRef}
+                            />
+                        </TabPane>
+                    </TabContent>
+                </div>
+            </Col>
         </React.Fragment>
     );
 };

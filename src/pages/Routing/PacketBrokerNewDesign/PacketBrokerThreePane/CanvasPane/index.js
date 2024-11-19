@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useAdvancedPacketBroker } from "../Context/Context";
-import { ReactFlow, useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, Panel, useStore, getIncomers, getOutgoers, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
+import { ReactFlow, Panel,useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, getIncomers, getOutgoers, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
 import { Row, CardBody, Card, Spinner } from "reactstrap";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
@@ -497,7 +497,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
         },
         position: { x: -80, y: -30 },
       };
-      fitView();
+     // fitView();
       setNodes([noDataNode]);
       setEdges([]);
     }
@@ -626,7 +626,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
 
   const handleFitView = useCallback(() => {
     setViewport({ x: 10, y: 60, zoom: 0.7 }, { duration: 800 });
-    onFitViewComplete();
+   // onFitViewComplete();
   }, [useReactFlow, onFitViewComplete]);
 
   const handleIncreaseWidth = useCallback(() => {
@@ -647,11 +647,11 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     onDecreaseWidthComplete();
   }, [setNodeWidth, setNodes, nodeWidth, onDecreaseWidthComplete]);
 
-  useEffect(() => {
-    if (shouldFitView) {
-      handleFitView();
-    }
-  }, [shouldFitView, handleFitView]);
+  // useEffect(() => {
+  //   if (shouldFitView) {
+  //     handleFitView();
+  //   }
+  // }, [shouldFitView, handleFitView]);
 
   useEffect(() => {
     if (shouldIncreaseWidth) {
@@ -670,10 +670,10 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
       const screenWidth = window.innerWidth;
       if (screenWidth < 1220) {
         setNodeWidth(300);
-        handleFitView();
+       // handleFitView();
       } else if (screenWidth > 1220) {
         setNodeWidth(420);
-        handleFitView();
+       // handleFitView();
       }
     };
 
@@ -684,9 +684,9 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     };
   }, [handleFitView, setNodeWidth]);
 
-  useEffect(() => {
-    fitView({ padding: 0.2, includeHiddenNodes: false });
-  }, [nodeWidth, fitView]);
+  // useEffect(() => {
+  //   fitView({ padding: 0.2, includeHiddenNodes: false });
+  // }, [nodeWidth, fitView]);
 
   useEffect(() => {
     if (refreshDND && deviceId) {
@@ -760,7 +760,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
           }}
           connectionLineComponent={ConnectionLine}
           connectionMode={ConnectionMode.Loose}
-          fitView
+          //fitView
         >
           {selectedDeviceOSVersion !== 'OCTEONTX' && (
             <>

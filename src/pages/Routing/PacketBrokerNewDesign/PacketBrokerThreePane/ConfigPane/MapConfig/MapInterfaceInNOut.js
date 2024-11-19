@@ -6,6 +6,7 @@ import { useAdvancedPacketBroker } from "../../Context/Context";
 import { getDeviceStatsInfoAction } from "../../../../../../store/actions";
 const MapInterfaceStats = (props) => {
   const { EditMap, deviceId} = useAdvancedPacketBroker();
+  const portChannelData = useSelector((state) => state?.Interface_reducer?.interfaceData?.portChannelDTOList);
   const dispatch = useDispatch();
 
 useEffect(() => {
@@ -18,14 +19,35 @@ const devicestatsdata = useSelector(
   (state) => state.DevicesListData.devicestatsdata
 );
 
+
+const updateInterfaceListWithMemberPorts = (toInterfaces,portChannelData) => {
+  const updatedInterfaces = toInterfaces.map((iface) => {
+    // Check if the interface name matches a port channel
+    const matchingPortChannel = portChannelData?.find(
+      (pc) => pc.name === iface
+    );
+    // If a matching port channel is found, replace interface with memberPorts
+    if (matchingPortChannel) {
+      return matchingPortChannel.memberPorts;
+    }
+    // Otherwise, return the original interface (no changes)
+    return iface;
+  });
+  // Flatten the updated interface list to ensure it doesn't have nested arrays
+  return updatedInterfaces.flat();
+};
+
 // Count interfaces in "from" and "to"
 const fromCount = EditMap && EditMap.from ? EditMap.from.split(',') : [];
-const toCount = EditMap && EditMap.to ? EditMap.to.split(',') : [];
+const toCount = updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [],portChannelData)
 const mapid = EditMap?.mapId;
 
 function getInterfaceStats(EditMap, devicestatsdata) {
   const fromInterfaces = EditMap && EditMap.from ? EditMap.from.split(',') : [];
-  const toInterfaces = EditMap && EditMap.to ? EditMap.to.split(',') : [];
+  const toPortChannelInterface = portChannelData && portChannelData != undefined ? portChannelData.map((portChannel)=>{return portChannel.memberPorts }) : [];
+  
+  //const toInterfaces = EditMap && EditMap.to ? EditMap.to.split(',') : [];
+  const toInterfaces = updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [],portChannelData)
   const allInterfaces = [...fromInterfaces, ...toInterfaces];
 
   const stats = devicestatsdata?.interfaceStatistics?.filter(stat =>

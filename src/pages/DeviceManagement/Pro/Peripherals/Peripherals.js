@@ -1,14 +1,16 @@
 import React from "react";
-import {  Row, Col, Card, CardHeader, Table, Button, ButtonGroup } from "reactstrap";
+import {  Row, Col, Card, CardHeader, Table, Button, ButtonGroup, Spinner } from "reactstrap";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import Chart from "react-apexcharts";
+import NoDataFound from "../NoData";
 
 const Systemstatus = () => {
     const deviceIpAddress = useParams().id;
     const [systemStatus, setSystemStatus] = useState(null);
+    const [loading, setLoading] = useState(true);
     const [viewModes, setViewModes] = useState({
         CPU: "table",
         Disk: "table",
@@ -24,6 +26,9 @@ const Systemstatus = () => {
         })
         .catch(error => {
             console.error("There was an error fetching the system status!", error);
+        })
+        .finally(() => {
+            setLoading(false);
         });
     }, [deviceIpAddress]);
 
@@ -70,22 +75,9 @@ const Systemstatus = () => {
                         </Table>
                     </div>
                 ) : (
-                    <Chart
-                        options={{
-                            chart: {
-                                type: viewModes.CPU === "bar" ? 'bar' : 'line'
-                            },
-                            xaxis: {
-                                categories: [...cores.map(([core]) => core), 'Worker CPU']
-                            }
-                        }}
-                        series={[{
-                            name: 'Usage',
-                            data: [...cores.map(([_, usage]) => parseFloat(usage).toFixed(1)), parseFloat(workerCpu).toFixed(1)]
-                        }]}
-                        type={viewModes.CPU === "bar" ? "bar" : "line"}
-                        height={350}
-                    />
+                   <div>
+                    <h1>CPU</h1>
+                   </div>
                 )}
             </Card>
         );
@@ -126,26 +118,9 @@ const Systemstatus = () => {
                         </tbody>
                     </Table>
                 ) : (
-                    <Chart
-                        options={{
-                            chart: {
-                                type: viewModes.Disk === "bar" ? 'bar' : 'pie'
-                            },
-                            labels: viewModes.Disk === "pie" ? Object.keys(data) : undefined,
-                            xaxis: viewModes.Disk === "bar" ? {
-                                categories: Object.keys(data)
-                            } : undefined
-                        }}
-                        series={viewModes.Disk === "pie" 
-                            ? Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
-                            : [{
-                                name: 'Usage',
-                                data: Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
-                            }]
-                        }
-                        type={viewModes.Disk === "bar" ? "bar" : "pie"}
-                        height={350}
-                    />
+                    <div>
+                        <h1>Disk</h1>
+                    </div>
                 )}
             </Card>
         );
@@ -191,48 +166,34 @@ const Systemstatus = () => {
                         </tbody>
                     </Table>
                 ) : (
-                    <Chart
-                        options={{
-                            chart: {
-                                type: viewModes.Memory === "bar" ? 'bar' : 'donut'
-                            },
-                            labels: ['RAM', 'Swap'],
-                            xaxis: viewModes.Memory === "bar" ? {
-                                categories: ['RAM', 'Swap']
-                            } : undefined
-                        }}
-                        series={[parseFloat(data.Usage).toFixed(1), parseFloat(data.swap.Usage).toFixed(1)]}
-                        type={viewModes.Memory === "bar" ? "bar" : "donut"}
-                        height={350}
-                    />
+                    <div>
+                        <h1>Memory</h1>
+                    </div>
                 )}
             </Card>
         );
     };
 
+    if (loading) {
+        return <div className="text-center"><Spinner /></div>;
+    }
+
     if (!systemStatus) {
-        return <div>Loading...</div>;
+        return <NoDataFound />;
     }
 
     return ( 
             <Row>
                 <Col lg={12}>
-                {/* {systemStatus["Display Type"] && (
-                   
-                        <Row className="align-items-center">
-                            <Col>
-                                <strong className="d-flex">
-                                    <h5>Display Type:</h5>
-                                    <h5 className="ml-2">{systemStatus["Display Type"]}</h5>
-                                </strong>
-                            </Col>
-                        </Row>
-                    
-                )} */}
-                    {systemStatus?.CPU && renderCPUTable(systemStatus?.CPU)}
-                    {systemStatus?.Disk && renderDiskTable(systemStatus?.Disk)}
-                    {systemStatus?.Memory && renderMemoryTable(systemStatus?.Memory)}
-                  
+                    {systemStatus?.CPU && systemStatus?.Disk && systemStatus?.Memory ? (
+                        <>
+                            {renderCPUTable(systemStatus.CPU)}
+                            {renderDiskTable(systemStatus.Disk)}
+                            {renderMemoryTable(systemStatus.Memory)}
+                        </>
+                    ) : (
+                        <NoDataFound />
+                    )}
                 </Col>
             </Row>
     );

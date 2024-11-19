@@ -52,7 +52,6 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             initializeFilters(response?.tcpip || {});
         } catch (error) {
             console.error('Error fetching data:', error);
-            toast.error('Failed to fetch TCPIP configuration');
         } finally {
             setLoading(false);
         }

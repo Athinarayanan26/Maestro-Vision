@@ -82,7 +82,6 @@ const InventoryManagementList = (props) => {
   const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
   const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
   const [devicName,setDeviceName]=useState('SONIC');
-  console.log(devicName)
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
@@ -99,6 +98,7 @@ const InventoryManagementList = (props) => {
       const options = {
         valueNames: [
           "device_ip",
+          "hostname",
           "vendor",
           "os_version",
           "mac_address",
@@ -840,35 +840,36 @@ const InventoryManagementList = (props) => {
                     className="table align-middle table-nowrap"
                     ref={tableRef}
                   >
-                    <thead className="table-light">
-                      <tr>
-
-                        <th className="sort" data-sort="device_ip">
-                          Node IP
-                        </th>
-                        <th className="sort" data-sort="vendor">
-                          Vendor
-                        </th>
-                        <th className="sort" data-sort="os_version">
-                          OS
-                        </th>
-                        <th className="sort" data-sort="mac_address">
-                          MAC Address
-                        </th>
-                        <th className="sort" data-sort="model">
-                          Model
-                        </th>
-                        <th className="sort" data-sort="os_version">
-                          System Info &nbsp;
-                        </th>
-                        <th className="sort" data-sort="state">
-                          State
-                        </th>
-
-                        <th className="action"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="list form-check-all">
+                   <thead className="table-light">
+    <tr>
+      <th className="sort" data-sort="device_ip" style={{ minWidth: '120px', padding: '12px 16px' }}>
+        Node IP
+      </th>
+      <th className="sort" data-sort="hostname" style={{ minWidth: '120px', padding: '12px 16px' }}>
+        Hostname
+      </th>
+      <th className="sort" data-sort="vendor" style={{ minWidth: '100px', padding: '12px 16px' }}>
+        Vendor
+      </th>
+      <th className="sort" data-sort="os_version" style={{ minWidth: '80px', padding: '12px 16px' }}>
+        OS
+      </th>
+      <th className="sort" data-sort="mac_address" style={{ minWidth: '140px', padding: '12px 16px' }}>
+        MAC Address
+      </th>
+      <th className="sort" data-sort="model" style={{ minWidth: '100px', padding: '12px 16px' }}>
+        Model
+      </th>
+      <th className="sort" data-sort="os_version" style={{ minWidth: '120px', padding: '12px 16px' }}>
+        System Info
+      </th>
+      <th className="sort" data-sort="state" style={{ minWidth: '100px', padding: '12px 16px' }}>
+        State
+      </th>
+      <th className="action" style={{ minWidth: '150px', padding: '12px 16px' }}></th>
+    </tr>
+  </thead>
+                    <tbody style={{fontSize:'11.5px'}} className="list form-check-all">
                       {isLoading ? ( // Check if isLoading is true
                         <tr>
                           <td colSpan="8" className="text-center">
@@ -885,7 +886,8 @@ const InventoryManagementList = (props) => {
                             return (
                               <tr key={index}>
 
-                                <td className="device_ip">{item?.deviceId}</td>
+                                <td  className="device_ip">{item?.deviceId}</td>
+                                <td className="hostname">{item?.hostname}</td>
                                 <td className="vendor">
                                   {item.osVersion === "sonic" ? (
                                     <>{item?.systemInfo?.vendorName}</>
@@ -917,7 +919,7 @@ const InventoryManagementList = (props) => {
                                       <Badge
                                         color="success"
                                         id="reachabledevice_1234"
-                                        style={{ fontSize: "10px" }}
+                                        style={{ fontSize: "9px" }}
                                       >
                                         <i className="ri-arrow-up-line"></i> {item?.status}
                                       </Badge>
@@ -928,7 +930,7 @@ const InventoryManagementList = (props) => {
                                       <Badge
                                         color="danger"
                                         id="unreachabledevice_1234"
-                                        style={{ fontSize: "10px" }}
+                                        style={{ fontSize: "9px" }}
                                       >
                                         <i className="ri-arrow-down-line"></i>{item?.status}
                                       </Badge>
@@ -949,6 +951,7 @@ const InventoryManagementList = (props) => {
                                             `/device/${item?.deviceId}/${item?.osVersion}`
                                           );
                                         }}
+                                        style={{fontSize:'9px'}} 
                                       >
                                         Manage
                                       </button>
@@ -990,8 +993,8 @@ const InventoryManagementList = (props) => {
                                               <VscDebugConsole
                                                 style={{
                                                   color: "white",
-                                                  width: 20,
-                                                  height: 20,
+                                                  width: 15,
+                                                  height: 15,
                                                 }}
                                               />
                                             </button>
@@ -1021,8 +1024,8 @@ const InventoryManagementList = (props) => {
                                                 <RiRestartLine
                                                   style={{
                                                     color: "white",
-                                                    width: 20,
-                                                    height: 20,
+                                                    width: 15,
+                                                    height: 15,
                                                   }}
                                                 />
                                               </button>
@@ -1062,8 +1065,8 @@ const InventoryManagementList = (props) => {
                                                 <RiDeleteBin5Fill
                                                   style={{
                                                     color: "white",
-                                                    width: 20,
-                                                    height: 20,
+                                                    width: 15,
+                                                    height: 15,
                                                   }}
                                                 />
                                               </button>
@@ -1366,5 +1369,4 @@ const InventoryManagementList = (props) => {
 };
 
 export default InventoryManagementList;
-
 

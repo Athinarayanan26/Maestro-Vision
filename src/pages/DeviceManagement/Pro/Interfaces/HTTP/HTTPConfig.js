@@ -30,10 +30,7 @@ const HTTPConfig = forwardRef((props, ref) => {
             }
         } catch (error) {
             console.error('Error fetching HTTP config:', error);
-            toast.error("Error fetching HTTP config", {
-                toastId: "fetch-error",
-                pauseOnFocusLoss: false
-            });
+            
         }
         setIsLoading(false);
     };

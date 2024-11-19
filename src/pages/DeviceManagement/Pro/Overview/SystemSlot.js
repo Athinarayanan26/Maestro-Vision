@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Container, Row, Col, Button, Input } from 'reactstrap';
-import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
+import { Button, Input , Spinner} from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_SYSTEM_SLOT_DATA , UPDATE_SYSTEM_SLOT_DATA } from "../../../../helpers/url_helper";
 import { toast } from 'react-toastify';
+import { buttonStyles } from '../CommonStyle';
+import NoDataFound from '../NoData';
 
 const SystemSlot = () => {
     const [slotData, setSlotData] = useState(null);
     const [editedSlotId, setEditedSlotId] = useState('');
     const [editedControlBoardIp, setEditedControlBoardIp] = useState('');
     const [isSaving, setIsSaving] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const deviceIpAddress = useParams().id;
 
     const fetchSlotData = async () => {
@@ -23,10 +25,8 @@ const SystemSlot = () => {
             setEditedControlBoardIp(response["Control Board Ip"]);
         } catch (error) {
             console.error("Error fetching slot data:", error);
-            toast.error("Failed to fetch slot data", {
-                toastId: "slot-fetch-error",
-                pauseOnFocusLoss: false
-            });
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -67,8 +67,12 @@ const SystemSlot = () => {
         }
     };
 
+    if (isLoading) {
+        return <Spinner />;
+    }
+
     if (!slotData) {
-        return <div>Loading...</div>;
+        return <NoDataFound />;
     }
 
     const hasChanges = editedSlotId !== slotData["Slot Id"] || editedControlBoardIp !== slotData["Control Board Ip"];
@@ -101,8 +105,7 @@ const SystemSlot = () => {
                 </div>
                 <div className="col-4 d-flex justify-content-end">
                     <Button 
-                        color="primary" 
-                        size="sm" 
+                        style={{...buttonStyles.base, ...buttonStyles.saveButton}}
                         onClick={handleSave}
                         disabled={!hasChanges || isSaving}
                     >

@@ -4,6 +4,9 @@ import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_PANEL_STATS, CLEAR_TCP_ENCAP_PANEL_STATS } from '../../../../../../helpers/url_helper';
 import { Placeholder, Table, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
+import { buttonStyles, iconStyles } from '../../../CommonStyle';
+import { snmpInformsStyles } from '../../../CommonStyle';
+import NoDataFound from '../../../NoData';
 
 const TCP_ENCAP_PanelStats = () => {
     const [panelData, setPanelData] = useState(null);
@@ -76,6 +79,10 @@ const TCP_ENCAP_PanelStats = () => {
         </div>
     );
 
+    if (!panelData || Object.keys(panelData).length === 0) {
+        return <NoDataFound />;
+    }
+
     return (
         <div className="table-responsive">
             <Table className="table-striped table-nowrap align-middle mb-0">
@@ -109,8 +116,7 @@ const TCP_ENCAP_PanelStats = () => {
                                 <td>{data[0]["Working Stream Cnt"]}</td>
                                 <td>
                                     <Button
-                                        color="danger"
-                                        size="sm"
+                                        style={{...buttonStyles.base, ...snmpInformsStyles.deleteButton}}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             clearStats(id);
@@ -118,7 +124,10 @@ const TCP_ENCAP_PanelStats = () => {
                                         disabled={clearingStats[id]}
                                         id={`clearBtn-${id}`}
                                     >
-                                        {clearingStats[id] ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
+                                        {clearingStats[id] ? 
+                                            <Spinner size="sm" style={iconStyles.spinner} /> : 
+                                            <i className="ri-delete-bin-line" style={iconStyles.base} />
+                                        }
                                     </Button>
                                     <UncontrolledTooltip target={`clearBtn-${id}`}>
                                         Clear stats for interface {id}
@@ -176,13 +185,11 @@ const TCP_ENCAP_PanelStats = () => {
                                                                 </tr>
                                                             </thead>
                                                             <tbody>
-                                                                <tr >
-                                                                    <td colSpan="6" className="text-center" >No streams available</td>
-                                                                </tr>
-
-                                                            </tbody>
+                                                            <tr>
+                                                                <td colSpan="6" style={{ textAlign: 'center' }}>No Streams Available</td>
+                                                            </tr>
+                                                        </tbody>
                                                         </Table>
-
                                                     </div>
                                                 )}
                                             </div>
@@ -192,11 +199,6 @@ const TCP_ENCAP_PanelStats = () => {
                             )}
                         </React.Fragment>
                     ))}
-                    {(!panelData || Object.keys(panelData).length === 0) && (
-                        <tr>
-                            <td colSpan="8" className="text-center">No data available</td>
-                        </tr>
-                    )}
                 </tbody>
             </Table>
         </div>
