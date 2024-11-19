@@ -1717,43 +1717,107 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+//    @Override
+//    public ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO) {
+//        ResponseEntity<String> response;
+//        try {
+//            Map<String, Object> mapRequest = mapPostUtils.getAclNewData(configDTO);
+//            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
+//            response = newConfigConnect(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
+//            String status = response.getBody();
+//            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+//                Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(configDTO.getDeviceId());
+//                AclEntity acl;
+//                if (existingAclOpt.isPresent()) {
+//                    acl = existingAclOpt.get();
+//                } else {
+//                    acl = new AclEntity();
+//                    acl.setDeviceId(configDTO.getDeviceId());
+//                }
+//                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getConfig();
+//                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+//                    Object innerMap = mapFromDb.get(entry.getKey());
+//                    Object map = entry.getValue();
+//                    innerMap = dbMappings((Map<String, Object>) map, (Map<String, Object>) innerMap);
+//                    mapFromDb.put(entry.getKey(), innerMap);
+//                }
+//                acl.setConfig(mapFromDb);
+//                aclRepository.save(acl);
+//                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+//            }
+//            return ResponseEntity.ok(status);
+//        } catch (HttpClientErrorException e) {
+//            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+//            throw e;
+//        } catch (Exception e) {
+//            System.err.println("Unexpected Error: " + e.getMessage());
+//            throw e;
+//        }
+//    }
+
     @Override
     public ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO) {
         ResponseEntity<String> response;
         try {
+            // Generate request data
             Map<String, Object> mapRequest = mapPostUtils.getAclNewData(configDTO);
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
+
+            // Connect to the external service
             response = newConfigConnect(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
             String status = response.getBody();
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+
+            // Handle successful response
+            if (response.getStatusCode() == HttpStatus.OK ||
+                    response.getStatusCode() == HttpStatus.NO_CONTENT ||
+                    response.getStatusCode() == HttpStatus.CREATED) {
+
                 Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(configDTO.getDeviceId());
-                AclEntity acl;
-                if (existingAclOpt.isPresent()) {
-                    acl = existingAclOpt.get();
-                } else {
-                    acl = new AclEntity();
-                    acl.setDeviceId(configDTO.getDeviceId());
-                }
+                AclEntity acl = existingAclOpt.orElseGet(() -> {
+                    AclEntity newAcl = new AclEntity();
+                    newAcl.setDeviceId(configDTO.getDeviceId());
+                    return newAcl;
+                });
+
+                // Safely retrieve or initialize config map
                 Map<String, Object> mapFromDb = (Map<String, Object>) acl.getConfig();
+                if (mapFromDb == null) {
+                    mapFromDb = new HashMap<>();
+                }
+
+                // Merge the request data into the existing configuration
                 for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
                     Object innerMap = mapFromDb.get(entry.getKey());
                     Object map = entry.getValue();
+
+                    // Handle potential null values in the inner maps
+                    if (innerMap == null) {
+                        innerMap = new HashMap<>();
+                    }
+
                     innerMap = dbMappings((Map<String, Object>) map, (Map<String, Object>) innerMap);
                     mapFromDb.put(entry.getKey(), innerMap);
                 }
+
+                // Save updated configuration to the database
                 acl.setConfig(mapFromDb);
                 aclRepository.save(acl);
+
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
+
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
+            // Handle HTTP errors
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
         } catch (Exception e) {
+            // Handle unexpected errors
             System.err.println("Unexpected Error: " + e.getMessage());
             throw e;
         }
     }
+
 
     @Override
     public ResponseEntity<Object> addElagConfig(ElagConfigDTO elagConfigDTO) {
@@ -2570,11 +2634,14 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowConfig(deviceBaseDTO);
 
             ObjectMapper objectMapper = new ObjectMapper();
+            System.out.println("mapPatchRequest=========="+mapPatchRequest);
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("patch payload"+patchPayload);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                     Optional<SflowEntity> existingElagOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     SflowEntity sflow;
                     if (existingElagOpt.isPresent()) {
@@ -2696,10 +2763,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("url===="+url);
+            System.out.println("patchPayload===="+patchPayload);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+                System.out.println("respose val"+response.getStatusCode());
 
-                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                     Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     ElagEntity elag;
                     if (existingElagOpt.isPresent()) {

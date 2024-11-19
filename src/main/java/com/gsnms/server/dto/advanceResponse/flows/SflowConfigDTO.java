@@ -107,7 +107,7 @@ public class SflowConfigDTO {
     }
 
 
-    public Map<String, Object> toMap() {
+ /*   public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         System.out.println("Converting DTO to Map:" + map);
 
@@ -153,6 +153,8 @@ public class SflowConfigDTO {
                 // Split the key by "/" to determine the dynamic prefix
                 String[] keyParts = key.split("/");
                 if (keyParts.length > 1) {
+
+                    System.out.println("values in part 0"+keyParts[0]);
                     // Construct the new key without the prefix
                     String part2 = keyParts[1]; // Take the part after the prefix
 
@@ -181,10 +183,74 @@ public class SflowConfigDTO {
             System.out.println("====sflow map====" + map);
             return map;
 
+    }*/
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        System.out.println("Converting DTO to Map:" + map);
+
+        // Static fields mapping
+        if (this.version != null && !this.version.isEmpty()) {
+            map.put("version", this.version);
+        }
+        if (this.sflow_enable != null) {
+            map.put("sflow_enable", this.sflow_enable);
+        }
+        if (this.sflow_flow_drop_enable != null) {
+            map.put("sflow_flow_drop_enable", this.sflow_flow_drop_enable);
+        }
+        if (this.src_ip != null && !this.src_ip.isEmpty()) {
+            map.put("src_ip", this.src_ip);
+        }
+        if (this.dst_ip != null && !this.dst_ip.isEmpty()) {
+            System.out.println("dst_ip: " + this.dst_ip);
+            map.put("dst_ip", this.dst_ip);
+        }
+        if (this.src_port != null) {
+            System.out.println("src_port: " + this.src_port);
+            map.put("src_port", this.src_port);
+        }
+        if (this.dst_port != null) {
+            map.put("dst_port", this.dst_port);
+        }
+        if (this.smac != null && !this.smac.isEmpty()) {
+            map.put("smac", this.smac);
+        }
+        if (this.dmac != null && !this.dmac.isEmpty()) {
+            map.put("dmac", this.dmac);
+        }
+
+        Map<String, Object> modifiedSflowParams = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : sflowParams.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+
+            // Split the key by "/" to determine the dynamic prefix
+            String[] keyParts = key.split("/");
+            if (keyParts.length > 1) {
+                String part1 = keyParts[0]; // Prefix
+                String part2 = keyParts[1]; // Suffix
+
+                // Reconstruct the full key with the prefix
+                String reconstructedKey = part1 + "/" + part2;
+
+                // Add the reconstructed key and value to the modified map
+                modifiedSflowParams.put(reconstructedKey, value);
+            } else {
+                modifiedSflowParams.put(key, value);
+            }
+        }
+
+        map.putAll(modifiedSflowParams);
+
+        System.out.println("====sflow map====" + map);
+        return map;
     }
 
 
-        @JsonAnySetter
+
+    @JsonAnySetter
     public void setSflowParams(String key, Object value) {
         sflowParams.put(key, value);
     }
