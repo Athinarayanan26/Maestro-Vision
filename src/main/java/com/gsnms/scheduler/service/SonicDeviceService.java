@@ -152,12 +152,12 @@ public class SonicDeviceService {
         try {
             List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
             List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceListList = new ArrayList<>();
-                List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
+            List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
             PlatformDTO platformDTO = new PlatformDTO();
-               JSONArray lldpList = new JSONArray();
+            JSONArray lldpList = new JSONArray();
 
             String interfaceStr = getInterfaceData(device.getDeviceId());
-                String lldpStr = getLldpData(device.getDeviceId());
+            String lldpStr = getLldpData(device.getDeviceId());
             String platformStr = getPlatformData(device.getDeviceId());
             String versionStr = getVersionData(device.getDeviceId());
 
@@ -222,6 +222,8 @@ public class SonicDeviceService {
                 if (versionObj.has("syseeprom") && versionObj.has("version_detail")) {
                     String uptime = versionObj.optString("uptime", "");
                     String buildVersion = versionObj.getJSONObject("version_detail").has("build_version") ? versionObj.getJSONObject("version_detail").get("build_version").toString() : null;
+                    String hostname = versionObj.getJSONObject("version_detail").has("hostname") ? versionObj.getJSONObject("version_detail").get("hostname").toString() : null;
+                    device.setHostname(hostname);
                     platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom"), buildVersion, uptime));
                 }
             }
@@ -568,7 +570,7 @@ public class SonicDeviceService {
                 }
             });
             ruleRepository.saveAll(ruleEntityUpdatedList);
-              LOGGER.info("Rule Info Saved for Device: " + deviceId);
+            LOGGER.info("Rule Info Saved for Device: " + deviceId);
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
@@ -836,8 +838,9 @@ public class SonicDeviceService {
     }
 
     public void updateAdminUserDetail(String deviceId) {
-        try {
+        /*try {
             String userListStr = restTemplate.getForObject("http://" + deviceId + ":9898/user", String.class);
+            System.out.println("users info from device "+ userListStr);
             if (userListStr != null && !userListStr.contains("errval")) {
                 JSONArray userArray = new JSONArray(userListStr);
                 List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
@@ -870,6 +873,64 @@ public class SonicDeviceService {
                 entitiesToDelete.removeIf(userEntity -> userEntity.getIsCli() != null && Boolean.TRUE.equals(userEntity.getIsCli()));
                 if (!entitiesToDelete.isEmpty())
                     usersRepository.deleteAll(entitiesToDelete);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }*/
+        try {
+            // Fetch user data from device
+            String userListStr = restTemplate.getForObject("http://" + deviceId + ":9898/user", String.class);
+            System.out.println("Users info from device: " + userListStr);
+
+            if (userListStr != null && !userListStr.contains("errval")) {
+                JSONArray userArray = new JSONArray(userListStr);
+                List<UserResponseDTO> fetchedUsers = new ArrayList<>();
+
+                // Parse the JSON response into UserResponseDTO list
+                for (int i = 0; i < userArray.length(); i++) {
+                    fetchedUsers.add(new UserResponseDTO(userArray.getJSONObject(i), deviceId));
+                }
+
+                // Retrieve existing users for this deviceId from the database
+                List<UsersEntity> existingUsers = usersRepository.findByDeviceId(deviceId);
+
+                // Convert both lists to maps for quick lookup by username
+                Map<String, UsersEntity> existingUserMap = existingUsers.stream()
+                        .collect(Collectors.toMap(UsersEntity::getUsername, user -> user));
+                Map<String, UserResponseDTO> fetchedUserMap = fetchedUsers.stream()
+                        .collect(Collectors.toMap(UserResponseDTO::getUsername, dto -> dto));
+
+                // Prepare lists for adding, updating, and deleting
+                List<UsersEntity> usersToSave = new ArrayList<>();
+                List<UsersEntity> usersToDelete = new ArrayList<>(existingUsers);
+
+                // Process each fetched user
+                for (UserResponseDTO fetchedUser : fetchedUsers) {
+                    UsersEntity existingUser = existingUserMap.get(fetchedUser.getUsername());
+                    if (existingUser == null) {
+                        // New user, add to usersToSave
+                        usersToSave.add(new UsersEntity(fetchedUser));
+                    } else {
+                        // Existing user, update fields if needed and add to usersToSave
+                        existingUser.updateFromDTO(fetchedUser);
+                        usersToSave.add(existingUser);
+                    }
+                    // Remove processed user from usersToDelete, as they are up-to-date
+                    usersToDelete.removeIf(user -> user.getUsername().equals(fetchedUser.getUsername()) && user.getDeviceId().equals(deviceId));
+                }
+
+                // Exclude "admin" and CLI users from deletion
+                usersToDelete.removeIf(user -> user.getUsername().equalsIgnoreCase(AppUtils.ADMIN));
+                usersToDelete.removeIf(user -> user.getIsCli() != null && Boolean.TRUE.equals(user.getIsCli()));
+
+                // Save new and updated users, and delete obsolete users
+                if (!usersToSave.isEmpty()) {
+                    usersRepository.saveAll(usersToSave);
+                }
+                if (!usersToDelete.isEmpty()) {
+                    usersRepository.deleteAll(usersToDelete);
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();

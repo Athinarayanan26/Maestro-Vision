@@ -43,4 +43,13 @@ public class UsersEntity {
         this.roles = Arrays.asList(userResponseDTO.getRole().equalsIgnoreCase("read-write") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
         this.deviceId = userResponseDTO.getDeviceId();
     }
+    public void updateFromDTO(UserResponseDTO dto) {
+        if (dto != null) {
+            this.username = dto.getUsername();
+            this.deviceId = dto.getDeviceId();
+            // Update other fields as necessary
+            // For example:
+            // this.someField = dto.getSomeField();
+        }
+    }
 }

@@ -19,6 +19,8 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.zip.GZIPInputStream;
@@ -115,6 +117,9 @@ public class AdvancePacketBrokerService {
 
     @Autowired
     private LogRepository logRepository;
+
+    @Autowired
+    private InterfaceStatsRepository interfaceStatisticsRepository;
 
     @Async
     public void updateDeviceStatistic(String deviceId) {
@@ -630,6 +635,7 @@ public class AdvancePacketBrokerService {
 
             JSONObject interfacesStatNode = deviceGetCall.invokeREST(deviceId, "interfaces/stat");
             interfaces.setStat(interfacesStatNode.toMap());
+            updateInterfaceStat(deviceId, interfacesStatNode.toMap());
 
             JSONObject interfacesStatusNode = deviceGetCall.invokeREST(deviceId, "interfaces/status");
             interfaces.setInterfacestatus(interfacesStatusNode.toMap());
@@ -641,6 +647,20 @@ public class AdvancePacketBrokerService {
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
+    }
+
+    public void updateInterfaceStat(String deviceId, Map<String, Object> interfaceStats) {
+
+        InterfaceStatisticsEntity stat = new InterfaceStatisticsEntity();
+        Instant now = Instant.now(); // Get the current timestamp
+
+        stat.setDeviceId(deviceId);
+        stat.setInterfaces(interfaceStats);
+        stat.setTimestamp(now);
+
+        interfaceStatisticsRepository.save(stat);
+        interfaceStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
+
     }
 
     // Function to add "/rest/v1/" prefix to link values in the JSON object
