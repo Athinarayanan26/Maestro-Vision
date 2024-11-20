@@ -15,16 +15,16 @@ public class ActionConfigTenantListDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "tenant_vni")
-    private Object tenantVni;
+    @JsonProperty(value = "TenantVni")
+    private Object tenant_vni ;
 
-    @JsonProperty(value = "tenant_id")
-    private Object tenantId;
+    @JsonProperty(value = "TenantId")
+    private Object tenant_id ;
 
     public ActionConfigTenantListDTO(Map<String, Object> obj) {
         this.switchField = obj.getOrDefault("switch", "");
-        this.tenantVni = obj.getOrDefault("tenant_vni", "");
-        this.tenantId = obj.getOrDefault("tenant_id", "");
+        this.tenant_vni = obj.getOrDefault("TenantVni", "");
+        this.tenant_id = obj.getOrDefault("TenantId", "");
 
     }
 
@@ -42,10 +42,10 @@ public class ActionConfigTenantListDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("tenantVni")) {
+            if (key.equals("TenantVni")) {
                 System.out.println("sample_output_mode");
                 resultMap.put("tenant_vni", value);
-            } else if (key.equals("tenantId")) {
+            } else if (key.equals("TenantId")) {
                 resultMap.put("tenant_id", value);
             }
 
@@ -55,9 +55,9 @@ public class ActionConfigTenantListDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.tenantVni != null) map.put("tenant_vni", this.tenantVni);
-        if (this.tenantId != null) map.put("tenant_id", this.tenantId);
+        if (this.switchField != null) map.put("Switch", this.switchField);
+        if (this.tenant_vni != null) map.put("TenantVni", this.tenant_vni);
+        if (this.tenant_id != null) map.put("TenantId", this.tenant_id);
         return map;
     }
 

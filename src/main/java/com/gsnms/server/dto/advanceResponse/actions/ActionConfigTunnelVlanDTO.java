@@ -15,11 +15,11 @@ public class ActionConfigTunnelVlanDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "vlan_layes")
-    private Object vlanLayes;
+    @JsonProperty(value = "VlanLayers")
+    private Object vlan_layes;
     public ActionConfigTunnelVlanDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
-        this.vlanLayes = obj.getOrDefault("vlan_layes", "");
+        this.switchField = obj.getOrDefault("Switch", "");
+        this.vlan_layes = obj.getOrDefault("VlanLayers", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -36,7 +36,7 @@ public class ActionConfigTunnelVlanDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("Vlan Layes")) {
+            if (key.equals("VlanLayers")) {
                 System.out.println("vlan_layes");
                 resultMap.put("vlan_layes", value);
             }
@@ -48,7 +48,7 @@ public class ActionConfigTunnelVlanDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.vlanLayes != null) map.put("vlan_layes", this.vlanLayes);
+        if (this.vlan_layes  != null) map.put("VlanLayers", this.vlan_layes);
         return map;
     }
 

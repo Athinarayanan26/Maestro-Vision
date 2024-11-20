@@ -16,20 +16,20 @@ public class ActionConfigTunnelGreEncapsDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "gre_dmac")
-    private String greDmac;
+    @JsonProperty(value = "greDmac")
+    private String gre_dmac;
 
-    @JsonProperty(value = "gre_dip")
-    private String greDip;
+    @JsonProperty(value = "greDip")
+    private String gre_dip ;
 
-    @JsonProperty(value = "gre_dscp")
-    private Object greDscp;
+    @JsonProperty(value = "greDscp ")
+    private Object gre_dscp;
     public ActionConfigTunnelGreEncapsDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", "");
-        this.greDmac = obj.containsKey("greDmac") ? advanceCommonUtils.convertToString(obj.get("greDmac")) : "";
-        this.greDip = obj.containsKey("greDip") ? advanceCommonUtils.convertToString(obj.get("greDip")) : "";
-        this.greDscp = obj.getOrDefault("gre_dscp", "");
+        this.gre_dmac = obj.containsKey("greDmac") ? advanceCommonUtils.convertToString(obj.get("greDmac")) : "";
+        this.gre_dip = obj.containsKey("greDip") ? advanceCommonUtils.convertToString(obj.get("greDip")) : "";
+        this.gre_dscp = obj.getOrDefault("greDscp", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -67,10 +67,10 @@ public class ActionConfigTunnelGreEncapsDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.greDmac != null) map.put("gre_dmac", this.greDmac);
-        if (this.greDip != null) map.put("gre_dip", this.greDip);
-        if (this.greDscp != null) map.put("gre_dscp", this.greDscp);
+        if (this.switchField != null) map.put("Switch", this.switchField);
+        if (this.gre_dmac  != null) map.put("greDmac", this.gre_dmac);
+        if (this.gre_dip  != null) map.put("greDip", this.gre_dip);
+        if (this.gre_dscp != null) map.put("greDscp", this.gre_dscp);
         return map;
     }
 }

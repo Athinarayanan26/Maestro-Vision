@@ -16,20 +16,20 @@ public class ActionConfigsliceDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "slice_bytes")
-    private Object sliceBytes;
+    @JsonProperty(value = "sliceBytes")
+    private Object slice_bytes;
 
-    @JsonProperty(value = "slice_type")
-    private String sliceType;
+    @JsonProperty(value = "sliceType")
+    private String slice_type;
 
-    @JsonProperty(value = "slice_flag_update")
-    private Object sliceFlagUpdate;
+    @JsonProperty(value = "sliceFlagUpdate")
+    private Object slice_flag_update;
     public ActionConfigsliceDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", "");
-        this.sliceBytes = obj.getOrDefault("slice_bytes", "");
-        this.sliceType = obj.containsKey("sliceType") ? advanceCommonUtils.convertToString(obj.get("sliceType")) : "";
-        this.sliceFlagUpdate = obj.getOrDefault("slice_flag_update", "");
+        this.slice_bytes = obj.getOrDefault("sliceBytes", "");
+        this.slice_type = obj.containsKey("sliceType") ? advanceCommonUtils.convertToString(obj.get("sliceType")) : "";
+        this.slice_flag_update = obj.getOrDefault("sliceFlagUpdate", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -64,8 +64,8 @@ public class ActionConfigsliceDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.sliceBytes != null) map.put("slice_bytes", this.sliceBytes);
-        if (this.sliceType != null) map.put("slice_type", this.sliceType);
+        if (this.slice_bytes != null) map.put("sliceBytes", this.slice_bytes);
+        if (this.slice_type != null) map.put("sliceType", this.slice_type);
         return map;
     }
 }

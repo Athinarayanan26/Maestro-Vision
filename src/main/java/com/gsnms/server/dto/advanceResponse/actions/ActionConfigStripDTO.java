@@ -16,21 +16,21 @@ public class ActionConfigStripDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "strip_type_of_offset")
-    private String stripTypeOfOffset;
+    @JsonProperty(value = "stripTypeOfOffset")
+    private String strip_type_of_offset ;
 
-    @JsonProperty(value = "strip_offset")
-    private String stripOffset;
+    @JsonProperty(value = "stripOffset")
+    private String strip_offset ;
 
-    @JsonProperty(value = "strip_length")
-    private String stripLength;
+    @JsonProperty(value = "stripLength")
+    private String strip_length;
 
     public ActionConfigStripDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", "");
-        this.stripTypeOfOffset = obj.containsKey("stripTypeOfOffset") ? advanceCommonUtils.convertToString(obj.get("stripTypeOfOffset")) : "";
-        this.stripOffset = obj.containsKey("stripOffset") ? advanceCommonUtils.convertToString(obj.get("stripOffset")) : "";
-        this.stripLength = obj.containsKey("stripLength") ? advanceCommonUtils.convertToString(obj.get("stripLength")) : "";
+        this.strip_type_of_offset = obj.containsKey("stripTypeOfOffset") ? advanceCommonUtils.convertToString(obj.get("stripTypeOfOffset")) : "";
+        this.strip_offset = obj.containsKey("stripOffset") ? advanceCommonUtils.convertToString(obj.get("stripOffset")) : "";
+        this.strip_length = obj.containsKey("stripLength") ? advanceCommonUtils.convertToString(obj.get("stripLength")) : "";
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -65,9 +65,9 @@ public class ActionConfigStripDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.stripTypeOfOffset != null) map.put("strip_type_of_offset", this.stripTypeOfOffset);
-        if (this.stripOffset != null) map.put("strip_offset", this.stripOffset);
-        if (this.stripLength != null) map.put("strip_length", this.stripLength);
+        if (this.strip_type_of_offset != null) map.put("stripTypeOfOffset", this.strip_type_of_offset);
+        if (this.strip_offset != null) map.put("stripOffset", this.strip_offset);
+        if (this.strip_length != null) map.put("stripLength", this.strip_length);
         return map;
     }
 
