@@ -42,5 +42,7 @@ public class SystemEntity {
     private Object sysmode;
 
     private Object config;
+
+    private Object systemConfigStatus;
 }
 

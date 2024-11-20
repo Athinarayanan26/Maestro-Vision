@@ -30,4 +30,6 @@ public class LicenseEntity {
     private String status;
 
     private Object list;
+
+    private Object rawLicense;
 }

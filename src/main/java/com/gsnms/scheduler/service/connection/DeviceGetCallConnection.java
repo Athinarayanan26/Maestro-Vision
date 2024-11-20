@@ -60,6 +60,17 @@ public class DeviceGetCallConnection {
             return null;
         }
     }
+
+    public String invokeRESTRaw(String device, String node) {
+        try {
+            // Fetch the raw response as a plain String
+            String rawText = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
+            return rawText;
+        } catch (Exception e) {
+            LOGGER.error("Error while getting raw text from " + node + " for device: " + device, e);
+            return null;
+        }
+    }
 }
 
 
