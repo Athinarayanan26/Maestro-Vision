@@ -41,4 +41,24 @@ public class InterfaceTcpReassConfigDTO {
         }
         return map;
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesValue) {
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesValue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value: " + key + ", " + value);
+
+            // Update the resultMap based on keys
+            if (key.equals("Inner Enable")) {
+                System.out.println("Updating inner_enable");
+                resultMap.put("inner_enable", value);
+            } else if (key.equals("Outer Enable")) {
+                System.out.println("Updating outer_enable");
+                resultMap.put("outer_enable", value);
+            }
+        }
+        return resultMap;
+    }
 }

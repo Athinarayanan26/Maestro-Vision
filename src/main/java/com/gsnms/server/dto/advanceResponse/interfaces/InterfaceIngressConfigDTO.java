@@ -100,4 +100,46 @@ public class InterfaceIngressConfigDTO {
 
         return map;
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+
+        System.out.println("attributesssssss"+dynamicAttributesvalue);
+
+        Map<String, Object> resultMap = new HashMap<>();
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value" + key + "," + value);
+            //    System.out.println("valueeeeeeedynamicAttributes"+dynamicAttributes);
+            resultMap = new HashMap<>();
+            if (key.equals("Acl Rule Group")) {
+                System.out.println("acl_rule_group");
+                resultMap.put("acl_rule_group", value);
+            } else if (key.equals("Decode Vxlan Port")) {
+                System.out.println("decode_vxlan_port");
+                resultMap.put("decode_vxlan_port", value);
+            } else if (key.equals("Default Action Id")) {
+                System.out.println("default_action_id");
+                resultMap.put("default_action_id", value);
+            } else if (key.equals("Tuple Mode")) {
+                System.out.println("tuple_mode");
+                resultMap.put("tuple_mode", value);
+            } else if (key.equals("Vlan Access List")) {
+                System.out.println("vlan_access_list");
+                resultMap.put("vlan_access_list", value);
+            }else if (key.equals("Rule Group")) {
+                System.out.println("rule_group");
+                resultMap.put("rule_group", value);
+            }else if (key.equals("Rule To Action")) {
+                System.out.println("rule_to_action");
+                resultMap.put("rule_to_action", value);
+            }else if (key.equals("Accept No Vlan")) {
+                System.out.println("accept_no_vlan");
+                resultMap.put("accept_no_vlan", value);
+            }
+        }
+        System.out.println("mapping resut"+resultMap);
+        return resultMap;
+    }
+
 }

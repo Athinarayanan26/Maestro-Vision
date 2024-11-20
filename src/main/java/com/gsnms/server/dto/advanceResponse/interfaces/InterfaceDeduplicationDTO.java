@@ -224,4 +224,39 @@ public class InterfaceDeduplicationDTO {
 
         return map;
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        Map<String, String> fieldMapping = new HashMap<>();
+        fieldMapping.put("Depth Offset", "depth_offset");
+        fieldMapping.put("Deduplication No Care DSCP", "deduplication_no_care_dscp");
+        fieldMapping.put("Deduplication No Care Interface", "deduplication_no_care_interface");
+        fieldMapping.put("Deduplication No Care L2", "deduplication_no_care_l2");
+        fieldMapping.put("Deduplication No Care MAC", "deduplication_no_care_mac");
+        fieldMapping.put("Deduplication No Care TCP Flag", "deduplication_no_care_tcp_flag");
+        fieldMapping.put("Deduplication No Care FCS", "deduplication_no_care_fcs");
+        fieldMapping.put("Deduplication No Care TTL", "deduplication_no_care_ttl");
+        fieldMapping.put("Deduplication No Care IPID", "deduplication_no_care_ipid");
+        fieldMapping.put("Deduplication No Care IP", "deduplication_no_care_ip");
+        fieldMapping.put("Deduplication No Care SMAC", "deduplication_no_care_smac");
+        fieldMapping.put("Deduplication No Care DMAC", "deduplication_no_care_dmac");
+        fieldMapping.put("Deduplication No Care SIP", "deduplication_no_care_sip");
+        fieldMapping.put("Deduplication No Care DIP", "deduplication_no_care_dip");
+        fieldMapping.put("Deduplication No Care Sport", "deduplication_no_care_sport");
+        fieldMapping.put("Deduplication No Care Dport", "deduplication_no_care_dport");
+        fieldMapping.put("Deduplication No Care L4", "deduplication_no_care_l4");
+        fieldMapping.put("Deduplication Max Timer Out", "deduplication_max_timer_out");
+        fieldMapping.put("Deduplication Pool Size", "deduplication_pool_size");
+        fieldMapping.put("Deduplication Hash Table Size", "deduplication_hash_table_size");
+        fieldMapping.put("Deduplication Max Node Num", "deduplication_max_node_num");
+
+        Map<String, Object> resultMap = new HashMap<>();
+        dynamicAttributesvalue.forEach((key, value) -> {
+            if (fieldMapping.containsKey(key)) {
+                resultMap.put(fieldMapping.get(key), value);
+            }
+        });
+
+        return resultMap;
+    }
+
 }

@@ -66,4 +66,31 @@ public class InterfaceTcpEncapConfigDTO {
         return map;
 
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesValue) {
+        System.out.println("dto dynamic"+dynamicAttributesValue);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesValue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value: " + key + ", " + value);
+
+            // Update the resultMap based on keys
+            if (key.equals("Listen Port")) {
+                System.out.println("Updating listen_port");
+                resultMap.put("listen_port", value);
+            } else if (key.equals("Passthrough Intf")) {
+                System.out.println("Updating passthrough_intf");
+                resultMap.put("passthrough_intf", value);
+            } else if (key.equals("Passthrough Server Id")) {
+                System.out.println("Updating passthrough_server_id");
+                resultMap.put("passthrough_server_id", value);
+            } else if (key.equals("Server On")) {
+                System.out.println("Updating server_on");
+                resultMap.put("server_on", value);
+            }
+        }
+        return resultMap;
+    }
 }

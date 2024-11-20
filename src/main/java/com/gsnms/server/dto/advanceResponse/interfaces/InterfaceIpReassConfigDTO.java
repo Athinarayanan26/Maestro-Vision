@@ -48,4 +48,26 @@ public class InterfaceIpReassConfigDTO {
         return map;
 
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        System.out.println("ip reass sowmi"+dynamicAttributesvalue);
+        Map<String, Object> resultMap = new HashMap<>();
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value: " + key + ", " + value);
+            if (key.equals("Ip Reass Cosourcing Drop")) {
+                System.out.println("ip_reass_cosourcing_drop");
+                resultMap.put("ip_reass_cosourcing_drop", value);
+            } else if (key.equals("Ip Reass Output Enable")) {
+                System.out.println("ip_reass_output_enable");
+                resultMap.put("ip_reass_output_enable", value);
+            } else if (key.equals("Ip Reass Layers")) {
+                System.out.println("ip_reass_layers");
+                resultMap.put("ip_reass_layers", value);
+            }
+        }
+        return resultMap;
+    }
+
 }
