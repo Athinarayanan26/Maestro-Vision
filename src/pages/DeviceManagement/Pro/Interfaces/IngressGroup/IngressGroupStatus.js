@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useImperativeHandle, forwardRef } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import {
@@ -11,8 +11,9 @@ import {
 } from "reactstrap";
 import { GET_INGRESS_GROUP_STATUS } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
+import NoDataFound from "../../NoData";
 
-const IngressGroupStatus = () => {
+const IngressGroupStatus = forwardRef(function IngressGroupStats(props,ref) {
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(false);
   const [statusData, setStatusData] = useState({});
@@ -34,12 +35,22 @@ const IngressGroupStatus = () => {
     }
   };
 
+  useImperativeHandle(ref, () => ({
+    fetchStatus
+  }));
+
+
   if (loading) {
     return (
       <div className="text-center">
         <Spinner color="primary" />
       </div>
     );
+  }
+
+  // Check if no data
+  if (!statusData || Object.keys(statusData).length === 0) {
+    return <NoDataFound />;
   }
 
   // Sort data alphabetically by interface ID
@@ -53,6 +64,7 @@ const IngressGroupStatus = () => {
   const midpoint = Math.ceil(sortedEntries.length / 2);
   const firstHalf = sortedEntries.slice(0, midpoint);
   const secondHalf = sortedEntries.slice(midpoint);
+
 
   const renderTable = (data, index) => (
     <div className="table-responsive">
@@ -85,6 +97,14 @@ const IngressGroupStatus = () => {
     </div>
   );
 
+  if (!loading && (!statusData || Object.keys(statusData).length === 0)) {
+    return (
+      <div className="text-center">
+        <NoDataFound/>
+      </div>
+    );
+  }
+
   return (
     <Row>
       <Col md={6}>
@@ -95,6 +115,6 @@ const IngressGroupStatus = () => {
       </Col>
     </Row>
   );
-};
+});
 
 export default IngressGroupStatus;

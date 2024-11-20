@@ -3,7 +3,7 @@ export const DOMAIN = process.env.REACT_APP_IP;
 export const PROTOCOL = "http";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
-//REGISTER
+//REGISTER 
 export const POST_FAKE_REGISTER = "/api/auth/signin-nms";
 
 //LOGIN
@@ -544,6 +544,7 @@ export const UPDATE_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/h
 //ACL 
 export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
+export const PRO_GET_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/configgroup`;
 
 
 //MAP RULE SEARCH
@@ -648,9 +649,19 @@ export const CLEAR_ALL_SYSTEM_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 //syslog
 export const GET_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/config`;
 export const UPDATE_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/setconfig`;
-export const UPDATE_SFR_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sfrsyslog/config`;
+
+//Logs
+export const GET_SYSTEM_LOGS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/logs`;
 
 //vpp
 export const GET_VPP_CLI = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/rest/v1/vpp/cli`;
 //sftm
 export const GET_SFTM_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sf_tm/common`;
+
+//DNS
+export const GET_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/sync`;
+export const GET_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configage`;
+export const GET_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configdomain`;
+export const UPDATE_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigdomain`;
+export const UPDATE_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfig`;
+export const UPDATE_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;

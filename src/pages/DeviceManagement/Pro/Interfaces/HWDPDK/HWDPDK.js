@@ -3,10 +3,11 @@ import axios from 'axios';
 import { Table, Form, InputGroup, Spinner } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { GET_HWDPDK_STATS } from '../../../../../helpers/url_helper';
-import { buttonStyles } from '../../CommonStyle';
-import { RiDeleteBin6Line } from 'react-icons/ri';
+import { buttonStyles, syslogStyles } from '../../CommonStyle';
+import { RiDeleteBin6Line, RiRefreshLine } from 'react-icons/ri';
 import { UncontrolledTooltip } from 'reactstrap';
 import { toast } from 'react-toastify';
+import NoDataFound from '../../NoData';
 
 const HWDPDK = () => {
     const [data, setData] = useState(null);
@@ -15,6 +16,7 @@ const HWDPDK = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
     const [clearLoading, setClearLoading] = useState(false);
+    const [refreshLoading, setRefreshLoading] = useState(false);
     const { id: deviceId } = useParams();
 
     useEffect(() => {
@@ -23,6 +25,7 @@ const HWDPDK = () => {
 
     const fetchData = async () => {
         try {
+            setRefreshLoading(true);
             const response = await axios.post(GET_HWDPDK_STATS, {
                 deviceId: deviceId
             });
@@ -31,6 +34,8 @@ const HWDPDK = () => {
         } catch (err) {
             setError('Error fetching data');
             setLoading(false);
+        } finally {
+            setRefreshLoading(false);
         }
     };
 
@@ -91,6 +96,8 @@ const HWDPDK = () => {
     };
 
     const renderTable = (title, data) => {
+        if (!data || Object.keys(data).length === 0) return null;
+
         const filteredData = Object.entries(data).filter(([key]) =>
             key.toLowerCase().includes(searchTerm.toLowerCase())
         );
@@ -119,7 +126,7 @@ const HWDPDK = () => {
     };
 
     const renderDpdkPortStat = (data) => {
-        if (!data?.Id) return null;
+        if (!data?.Id || Object.keys(data.Id).length === 0) return null;
 
         const headers = Object.keys(Object.values(data.Id)[0]);
 
@@ -169,12 +176,37 @@ const HWDPDK = () => {
 
     if (loading) return <Spinner animation="border" />;
     if (error) return <div>Error: {error}</div>;
-    if (!data) return <div>No data available</div>;
 
     return (
-        <div>
-            {renderTable('Core Rss Stat', data['Core Rss Stat'])}
-            {renderDpdkPortStat(data['Dpdk Port Stat'])}
+        <div style={syslogStyles.container}>
+            <div style={syslogStyles.toolbar}>
+                <button
+                    id="refreshBtn"
+                    style={syslogStyles.refreshButton}
+                    onClick={fetchData}
+                    disabled={refreshLoading}
+                >
+                    {refreshLoading ? (
+                        <div style={syslogStyles.spinner} className="spinner-border" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    ) : (
+                        <RiRefreshLine style={syslogStyles.icon} />
+                    )}
+                </button>
+                <UncontrolledTooltip placement="top" target="refreshBtn">
+                    Refresh
+                </UncontrolledTooltip>
+            </div>
+
+            {(!data || (Object.keys(data).length === 0)) ? (
+                <NoDataFound />
+            ) : (
+                <>
+                    {renderTable('Core Rss Stat', data['Core Rss Stat'])}
+                    {renderDpdkPortStat(data['Dpdk Port Stat'])}
+                </>
+            )}
         </div>
     );
 };

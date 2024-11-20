@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import {
-    Table,
     Button,
     Input,
     Spinner,
@@ -12,6 +11,7 @@ import { GET_FLOW_CONFIG_DATA, UPDATE_FLOW_CONFIG_DATA } from "../../../../../he
 import Loader from "../../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import NoDataFound from "../../NoData";
+import { flowStyles } from "../../CommonStyle";
 
 const Flow = () => {
     const deviceId = useParams().id;
@@ -39,10 +39,7 @@ const Flow = () => {
 
         } catch (error) {
             console.error("Error fetching flow config:", error);
-            toast.error("Failed to fetch configuration", {
-                toastId: "fetch-error",
-                pauseOnFocusLoss: false
-            });
+           
         } finally {
             setIsLoading(false);
             setIsRefreshing(false);
@@ -120,49 +117,22 @@ const Flow = () => {
 
     const hasChanges = Object.keys(modifiedFields).length > 0;
 
-    const commonButtonStyle = {
-        height: '28px',
-        padding: '0 10px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '6px',
-        borderRadius: '4px',
-        fontSize: '13px',
-    };
-
     return (
         <React.Fragment>
-            <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                gap: '4px',
-                padding: '4px 8px',
-                background: '#fff',
-                borderRadius: '6px',
-                height: '40px',
-                marginBottom: '1rem',
-                marginTop: '0.5rem',
-            }}>
+            <div style={flowStyles.buttonContainer}>
                 <Button
                     id="refreshButton"
                     onClick={fetchFlowConfig}
                     disabled={isRefreshing}
                     style={{
-                        ...commonButtonStyle,
-                        background: '#f0f7ff',
-                        border: '1px solid #0d6efd',
-                        color: '#0d6efd',
+                        ...flowStyles.button,
+                        ...flowStyles.refreshButton
                     }}
                 >
                     {isRefreshing ? (
-                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        <Spinner size="sm" style={flowStyles.spinner} />
                     ) : (
-                        <>
-                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
-                        
-                        </>
+                        <i className="ri-refresh-line" style={flowStyles.buttonIcon}></i>
                     )}
                 </Button>
                 <UncontrolledTooltip placement="bottom" target="refreshButton">
@@ -174,53 +144,48 @@ const Flow = () => {
                     onClick={handleSubmitAll}
                     disabled={isSaving || !hasChanges}
                     style={{
-                        ...commonButtonStyle,
-                        background: '#e6fff0',
-                        border: '1px solid #10b981',
-                        color: '#10b981',
-                        opacity: (isSaving || !hasChanges) ? 0.6 : 1
+                        ...flowStyles.button,
+                        ...flowStyles.saveButton,
+                        ...(isSaving || !hasChanges ? flowStyles.disabledSaveButton : {})
                     }}
                 >
                     {isSaving ? (
-                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        <Spinner size="sm" style={flowStyles.spinner} />
                     ) : (
-                        <>
-                            <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
-                        
-                        </>
+                        <i className="ri-save-line" style={flowStyles.buttonIcon}></i>
                     )}
                 </Button>
                 <UncontrolledTooltip placement="bottom" target="saveButton">
                     Save 
                 </UncontrolledTooltip>
             </div>
-            <div className=" p-4">
-            <div className="d-flex align-items-center gap-5" style={{ columnGap: "218rem" }}>
-                {Object.entries(flowConfig).sort((a, b) => a[0].localeCompare(b[0])).map(([key]) => (
-                    <div key={key} className="d-flex align-items-center gap-2" style={{ marginRight: '100px' }}>
-                        <label className="form-label mb-0" style={{ minWidth: 'max-content' }}>
-                            {key}:
-                        </label>
-                        <div className="form-check form-switch">
-                            <Input
-                                type="switch"
-                                className="form-check-input"
-                                checked={editedValues[key] !== undefined ? 
-                                    parseInt(editedValues[key]) === 1 : 
-                                    parseInt(flowConfig[key]) === 1}
-                                onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
-                                disabled={isSaving}
-                                style={{ 
-                                    width: '40px', 
-                                    height: '20px',
-                                    cursor: 'pointer'
-                                }}
-                            />
+            <div className="p-4">
+                <div className="d-flex align-items-center gap-5" style={flowStyles.switchesWrapper}>
+                    {Object.entries(flowConfig).sort((a, b) => a[0].localeCompare(b[0])).map(([key]) => (
+                        <div key={key} style={flowStyles.switchContainer}>
+                            <label className="form-label mb-0" style={flowStyles.switchLabel}>
+                                {key}:
+                            </label>
+                            <div className="form-check form-switch">
+                                {isLoading || isRefreshing ? (
+                                    <Spinner size="sm" />
+                                ) : (
+                                    <Input
+                                        type="switch"
+                                        className="form-check-input"
+                                        checked={editedValues[key] !== undefined ? 
+                                            parseInt(editedValues[key]) === 1 : 
+                                            parseInt(flowConfig[key]) === 1}
+                                        onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+                                        disabled={isSaving}
+                                       
+                                    />
+                                )}
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    ))}
+                </div>
             </div>
-        </div>
         </React.Fragment>
     );
 };

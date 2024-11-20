@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-
 import {
   Card,
   CardBody,
@@ -49,6 +48,8 @@ import RouteEMS from "./RouteEMS";
 import MgmtIP from "./MgmtIP";
 import SoftwareLicense from "./SoftwareLicense";
 import axios from "axios";
+import TrafficChart from "./TrafficChart";
+import InterfaceIndex from "./InterfaceIndex";
 
 
 
@@ -273,6 +274,25 @@ const DeviceComponents = (props) => {
                       Overview
                     </NavLink>
                   </NavItem>
+
+                    {/* Sysytem tab */}
+                    <NavItem>
+                    <NavLink
+                      style={{
+                        cursor: "pointer",
+                        color: "#333",
+                        ...(arrowNavTab === "system" && {
+                          backgroundColor: "transparent",
+                          borderBottom: "2px solid #0AB39C",
+                          borderRadius: 0
+                        })
+                      }}
+                      className="nav-link"
+                      onClick={() => arrowNavToggle("system")}
+                    >
+                      System
+                    </NavLink>
+                  </NavItem>
                   {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -359,26 +379,7 @@ const DeviceComponents = (props) => {
                         </NavItem>
                       )} */}
 
-                      {/* Traffic tab */}
-                      <NavItem>
-                        <NavLink
-                           style={{
-                            cursor: "pointer",
-                            color: "#333",
-                            ...(arrowNavTab === "trafficstats" && {
-                              backgroundColor: "transparent",
-                              borderBottom: "2px solid #0AB39C",
-                              borderRadius: 0
-                            })
-                          }}
-                          className="nav-link"
-                          onClick={() => {
-                            arrowNavToggle("trafficstats");
-                          }}
-                        >
-                          Traffic Stats
-                        </NavLink>
-                      </NavItem>
+                 
                       {!hidePacketBroker && (
                         
                         <NavItem>
@@ -673,7 +674,17 @@ const DeviceComponents = (props) => {
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
                   <TabPane tabId="overview" id="arrow-overview">
-                    {arrowNavTab == 'overview' ? <DeviceOverview /> : ""}
+                    {arrowNavTab === 'overview' && (
+                      <>
+                        <Interface deviceId={deviceId} />
+                        <TrafficChart deviceId={deviceId} />
+
+
+                      </>
+                    )}
+                  </TabPane>
+                  <TabPane tabId="system" id="arrow-system">
+                    {arrowNavTab == 'system' ? <DeviceOverview /> : ""}
                   </TabPane>
                   <TabPane tabId="peripherals" id="arrow-overview">
                     {arrowNavTab == 'peripherals' ? (
@@ -687,7 +698,7 @@ const DeviceComponents = (props) => {
                   </TabPane>
                   <TabPane tabId="interface" id="arrow-profile">
                     {/* <DeviceInterface /> */}
-                    {arrowNavTab == "interface" ? <Interface deviceId={deviceId} /> : ""}
+                    {arrowNavTab == "interface" ? <InterfaceIndex /> : ""}
                   </TabPane>
                   <TabPane tabId="4" id="arrow-contact">
                     {/* <DeviceXconnect /> */}
@@ -823,3 +834,4 @@ const DeviceComponents = (props) => {
 };
 
 export default DeviceComponents;
+

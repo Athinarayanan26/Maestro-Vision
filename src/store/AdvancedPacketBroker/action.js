@@ -98,7 +98,11 @@ import {
   PRO_ADD_ACL_RULE_DATA,
   PRO_ADD_ACL_RULE_SUCCESS,
   PRO_ADD_ACL_RULE_FAIL,
-
+  // GET ACL Rule
+  PRO_GET_ACL_RULE_INIT,
+  PRO_GET_ACL_RULE_DATA,
+  PRO_GET_ACL_RULE_SUCCESS,
+  PRO_GET_ACL_RULE_FAIL,
   // Get ACL stats
   PRO_GET_ACL_STATS_DATA,
   PRO_GET_ACL_STATS_SUCCESS,
@@ -381,5 +385,27 @@ import {
 
   export const addAclRuleData = (ruleparams) => ({
     type: PRO_ADD_ACL_RULE_DATA,
+    payload: ruleparams,
+  });
+
+  
+  // GET ACL RULE 
+
+  export const getAclRuleInit = () => ({
+    type: PRO_GET_ACL_RULE_INIT
+  });
+  
+  export const getAclRuleSuccess = (data) => ({
+    type: PRO_GET_ACL_RULE_SUCCESS,
+    payload: data,
+  });
+  
+  export const getAclRuleFail = (error) => ({
+    type: PRO_GET_ACL_RULE_FAIL,
+    payload: error,
+  });
+
+  export const getAclRuleData = (ruleparams) => ({
+    type: PRO_GET_ACL_RULE_DATA,
     payload: ruleparams,
   });

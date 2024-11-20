@@ -42,10 +42,6 @@ function HTTPStats({ isActive }, ref) {
             setHttpStats(response);
         } catch (error) {
             console.error('Error fetching HTTP stats:', error);
-            toast.error("Failed to fetch HTTP stats", {
-                toastId: "fetch-error",
-                pauseOnFocusLoss: false
-            });
         }
         if (showLoader) setIsLoading(false);
     };

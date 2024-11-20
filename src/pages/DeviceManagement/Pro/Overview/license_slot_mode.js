@@ -28,7 +28,7 @@ const License_slot_mode = () => {
                     <SystemSlot />
                 </div>
                 <div className="col-md-12"> 
-                    <SectionHeader title="Sfcfg" style={{ marginBottom: '20px' }} />
+                    <SectionHeader title="System Configuration" style={{ marginBottom: '20px' }} />
                     <Sfcfg />
                 </div>
                 <div className="col-md-12"> 

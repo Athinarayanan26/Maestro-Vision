@@ -1036,3 +1036,6 @@ export const PRO_GET_ACL_DATA = (data) => {
 export const PRO_ADD_ACL = (data) => {
   return api.create(url.PRO_ADD_ACL_RULE_URL, data);
 };
+export const pro_get_acl_rule = (data) => {
+  return api.create(url.PRO_GET_ACL_RULE_URL, data);
+};

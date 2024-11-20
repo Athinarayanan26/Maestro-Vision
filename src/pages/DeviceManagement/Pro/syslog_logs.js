@@ -3,7 +3,7 @@ import { Col, Input, Button, Row, Nav, NavItem, NavLink, UncontrolledTooltip, Sp
 import { toast } from 'react-toastify';
 import { useParams } from "react-router-dom";
 import Loader from "../../../Components/Common/Loader";
-import { GET_SYSLOG_CONFIG, UPDATE_SYSLOG_CONFIG, UPDATE_SFR_SYSLOG_CONFIG } from "../../../helpers/url_helper";
+import { GET_SYSLOG_CONFIG, UPDATE_SYSLOG_CONFIG } from "../../../helpers/url_helper";
 import { syslogStyles, getSyslogTabStyle } from './CommonStyle';
 import axios from "axios";
 
@@ -218,20 +218,20 @@ const SyslogyLogs_logs = () => {
         setUpdateLoading(true);
 
         try {
-            let response;
+            const payload = {
+                deviceId: deviceId,
+                isUpdate: true
+            };
+
             if (activeTab === "remote") {
-                response = await axios.post(UPDATE_SFR_SYSLOG_CONFIG, {
-                    deviceId: deviceId,
-                    isUpdate: true,
-                    ...syslogConfig.Remote[0]
-                });
+                payload.Remote = [syslogConfig.Remote[0]];
+                payload["Rsyslog Config"] = "null";
             } else {
-                response = await axios.post(UPDATE_SYSLOG_CONFIG, {
-                    isUpdate: true,
-                    deviceId: deviceId,
-                    "Rsyslog Config": syslogConfig["Rsyslog Config"]
-                });
+                payload.Remote = [];
+                payload["Rsyslog Config"] = syslogConfig["Rsyslog Config"];
             }
+
+            const response = await axios.post(UPDATE_SYSLOG_CONFIG, payload);
 
             if (response?.statusCode === 200) {
                 toast.update(toastId, {

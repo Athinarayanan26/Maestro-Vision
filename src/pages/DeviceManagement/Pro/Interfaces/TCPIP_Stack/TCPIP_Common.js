@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_COMMON_CONFIG } from '../../../../../helpers/url_helper';
-import { Placeholder, Spinner } from 'reactstrap';
+import {  Spinner } from 'reactstrap';
 import NoDataFound from '../../NoData';
 
 const TCPIP_Common = ({ searchTerm }) => {

@@ -5,6 +5,7 @@ import ACLMaplist from "./ACLMaplist";
 import ACLGroupForm from "./ACLGroupForm";
 import { FaEdit, FaEye } from "react-icons/fa";
 import { IoMdClose } from "react-icons/io";
+import { getAclConfigData,addAclRuleData,getAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
 
 import "react-toastify/dist/ReactToastify.css";
 import { toast } from "react-toastify";
@@ -17,8 +18,9 @@ const ACLConfiguration = () => {
   const openModal = () => setIsOpen(true);
   const closeModal = () => setIsOpen(false);
 
-  const { pro_aclLoading } = useSelector((state) => ({
+  const { pro_aclLoading,pro_getaclruledata } = useSelector((state) => ({
     pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
+    pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
   }));
 
   const handleGroup = (groupid) => {
@@ -98,9 +100,7 @@ const ACLConfiguration = () => {
     key3: "value3"
 };
 
-Object.keys(obj).forEach(key => {
-  console.log("");
-});
+
   return (
     <React.Fragment>
       <div style={{ padding: '10px' }}>
