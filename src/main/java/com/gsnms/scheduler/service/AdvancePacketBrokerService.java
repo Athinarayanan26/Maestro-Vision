@@ -800,6 +800,55 @@ public class AdvancePacketBrokerService {
                 JSONObject aclSyncNode = deviceGetCall.invokeREST(deviceId, "acl/sync");
                 acl.setSync(aclSyncNode.toMap());
 
+                JSONObject aclRuleGroupObj = deviceGetCall.invokeREST(deviceId, "acl/config");
+                Set<String> processedKeys = new HashSet<>();
+                Map<String, Map<String, Object>> ruleGroupMap = new HashMap<>();
+
+                for (String groupKey : aclRuleGroupObj.keySet()) {
+                    if (processedKeys.contains(groupKey)) {
+                        continue; // Skip already processed groups
+                    }
+
+                    processedKeys.add(groupKey); // Mark group as processed
+
+                    try {
+                        String groupNumber = groupKey.replaceAll("\\D+", "");
+
+                        if (groupNumber.isEmpty()) {
+                            continue;
+                        }
+
+                        // Construct URLs for fetching group details
+                        String aclPriorityUrl = "acl/config?group=" + groupNumber + "&depth=1&keys=priority";
+                        String aclMatchUrl = "acl/config?group=" + groupNumber + "&depth=1&keys=match_mode";
+
+                        // Fetch ACL configuration for the specific group
+                        JSONObject aclPriorityIntf = deviceGetCall.invokeRESTnew(deviceId, aclPriorityUrl);
+                        JSONObject aclMatchIntf = deviceGetCall.invokeRESTnew(deviceId, aclMatchUrl);
+
+                        // Create a map to hold both priority and match_mode under the same group key
+                        Map<String, Object> groupData = new HashMap<>();
+
+                        if (aclPriorityIntf != null && !aclPriorityIntf.isEmpty()) {
+                            Map<String, Object> priorityMap = aclPriorityIntf.toMap();
+                            groupData.put("priority", priorityMap.get(groupKey)); // Extract priority data
+                        }
+
+                        if (aclMatchIntf != null && !aclMatchIntf.isEmpty()) {
+                            Map<String, Object> matchModeMap = aclMatchIntf.toMap();
+                            groupData.put("match_mode", matchModeMap.get(groupKey)); // Extract match_mode data
+                        }
+
+                        // Store the group data using the group key
+                        ruleGroupMap.put(groupKey, groupData);
+
+                    } catch (Exception e) {
+                        LOGGER.error("Error while getting acl/config?group=" + groupKey + " for device: " + deviceId, e);
+                    }
+                }
+
+                // Set the accumulated rule groups to the ACL entity
+                acl.setRuleGroup(ruleGroupMap);
                 aclRepository.save(acl);
             } catch (Exception e) {
                 LOGGER.error(e.getMessage(), e);
@@ -824,7 +873,7 @@ public class AdvancePacketBrokerService {
                     return newAcl;
                 });
 
-                JSONObject aclConfigObj = deviceGetCall.invokeRESTnew(deviceId, "acl/config");
+            JSONObject aclConfigObj = deviceGetCall.invokeRESTnew(deviceId, "acl/config");
                 String substring = "/acl/config/";
                 Set<String> processedKeys = new HashSet<>();
 
