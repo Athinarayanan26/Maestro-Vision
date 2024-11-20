@@ -15,19 +15,19 @@ public class ActionConfigDmacDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "hash_modulus")
-    private Object hashModulus;
+    @JsonProperty(value = "HashModulus")
+    private Object hash_modulus;
 
-    @JsonProperty(value = "ip_len")
-    private Object ipLen;
+    @JsonProperty(value = "IpLen")
+    private Object ip_len;
 
-    @JsonProperty(value = "fill_zero_enable")
-    private Object fillZeroEnable;
+    @JsonProperty(value = "FillZeroEnable")
+    private Object fill_zero_enable;
     public ActionConfigDmacDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
-        this.hashModulus = obj.getOrDefault("hash_modulus", "");
-        this.ipLen = obj.getOrDefault("ip_len", "");
-        this.fillZeroEnable = obj.getOrDefault("fill_zero_enable", "");
+        this.switchField = obj.getOrDefault("Switch", "");
+        this.hash_modulus = obj.getOrDefault("hashModulus", "");
+        this.ip_len = obj.getOrDefault("ipLen", "");
+        this.fill_zero_enable  = obj.getOrDefault("FillZeroEnable", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -64,10 +64,10 @@ public class ActionConfigDmacDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.hashModulus != null) map.put("hash_modulus", this.hashModulus);
-        if (this.ipLen != null) map.put("ip_len", this.ipLen);
-        if (this.fillZeroEnable != null) map.put("fill_zero_enable", this.fillZeroEnable);
+        if (this.switchField != null) map.put("Switch", this.switchField);
+        if (this.hash_modulus != null) map.put("HashModulus", this.hash_modulus);
+        if (this.ip_len  != null) map.put("IpLen", this.ip_len);
+        if (this.fill_zero_enable != null) map.put("FillZeroEnable", this.fill_zero_enable);
         return map;
     }
 }
