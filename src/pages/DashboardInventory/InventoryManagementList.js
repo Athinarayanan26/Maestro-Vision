@@ -13,6 +13,11 @@ import {
   Label,
   Input,
   UncontrolledTooltip,
+  Button,
+  Popover, PopoverBody,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu
 } from "reactstrap";
 
 import add_device from "../../assets/images/docs/add_device.PNG";
@@ -21,7 +26,7 @@ import device_terminal from "../../assets/images/docs/device_terminal.PNG";
 import device_status from "../../assets/images/docs/device_status.PNG";
 import single_device_delete from "../../assets/images/docs/Single_Device_Delete_Button.png";
 import multiple_device_delete from "../../assets/images/docs/selected_devices_delete_button.png";
-
+import { MdOutlineSettings } from "react-icons/md";
 import { ToastContainer, toast } from "react-toastify";
 import { verifyLicenseKeyAction } from "../../store/actions";
 import { AiTwotoneStar } from "react-icons/ai";
@@ -30,6 +35,7 @@ import {
   RiDeleteBin5Fill,
   RiRestartLine,
   RiInformationFill,
+  RiSettings2Fill,
 } from "react-icons/ri";
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -48,6 +54,7 @@ import {
   registerDeviceaction,
 } from "../../store/DevicesList/action";
 import { Form } from "react-bootstrap";
+
 import Table from "react-bootstrap/Table";
 import { getUserData } from "../../store/user/action";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
@@ -55,6 +62,8 @@ import axios from "axios";
 import Pagination from "react-bootstrap/Pagination";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import Loader from "../../Components/Common/Loader";
+import { BsThreeDotsVertical } from 'react-icons/bs';
+
 
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
@@ -91,6 +100,54 @@ const InventoryManagementList = (props) => {
   useEffect(() => {
     dispatch(getUserData());
   }, []);
+  const [filters, setFilters] = useState({
+    deviceId: '',
+    hostname: '',
+    osVersion: '',
+    vendor: '',
+    macAddress: '',
+    model: ''
+  });
+  const [openPopover, setOpenPopover] = useState('');
+  const filterRefs = useRef({});
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [hoveredRow, setHoveredRow] = useState(null);
+  const [selectAll, setSelectAll] = useState(false);
+const [showActionMenu, setShowActionMenu] = useState(false);
+const [actionMenuPosition, setActionMenuPosition] = useState({ top: 0, left: 0 });
+const [sonicTotalCount, setSonicTotalCount] = useState(0);
+const [sonicUpCount, setSonicUpCount] = useState(0);
+const [sonicDownCount, setSonicDownCount] = useState(0);
+const [octeontxTotalCount, setOcteontxTotalCount] = useState(0);
+const [octeontxUpCount, setOcteontxUpCount] = useState(0);
+const [octeontxDownCount, setOcteontxDownCount] = useState(0);
+const [deleteWarningModal, setDeleteWarningModal] = useState(false);
+const [devicesToDelete, setDevicesToDelete] = useState([]);
+
+  // Add these handler functions
+  const handleFilterChange = (field, value) => {
+    setFilters(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+  
+  const togglePopover = (field) => {
+    setOpenPopover(openPopover === field ? '' : field);
+  };
+  
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (openPopover && 
+          !event.target.closest('.popover') && 
+          !event.target.closest('button')) {
+        setOpenPopover('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openPopover]);
   
 
   useEffect(() => {
@@ -282,9 +339,12 @@ const InventoryManagementList = (props) => {
       );
 
       setDeviceList(response?.deviceListResponseDTO);
-      setTotalCount(response?.totalSize);
-      setTotalKnownUpCount(response?.reachableCount);
-      setTotalKnownDownCount(response?.unreachableCount);
+      setSonicTotalCount(response?.totalSize || 0);
+      setSonicUpCount(response?.reachableCount || 0);
+      setSonicDownCount(response?.unreachableCount || 0);
+  
+      // Update combined totals
+      updateTotalCounts();
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
@@ -308,10 +368,39 @@ const InventoryManagementList = (props) => {
       Object.values(responseocteontx.deviceListResponseDTO).map((values, index) => {
         setDeviceList(deviceList => [...deviceList, values])
       })
+      
+         // Update OCTEONTX counts
+    setOcteontxTotalCount(responseocteontx.deviceListResponseDTO.length || 0);
+    const reachableDevices = responseocteontx.deviceListResponseDTO.filter(
+      device => device.status === "Reachable"
+    ).length;
+    const unreachableDevices = responseocteontx.deviceListResponseDTO.filter(
+      device => device.status === "Not Reachable"
+    ).length;
+    setOcteontxUpCount(reachableDevices);
+    setOcteontxDownCount(unreachableDevices);
+
+    // Update combined totals
+    updateTotalCounts();
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
   };
+
+
+  
+
+  const updateTotalCounts = () => {
+    setTotalCount(sonicTotalCount + octeontxTotalCount);
+    setTotalKnownUpCount(sonicUpCount + octeontxUpCount);
+    setTotalKnownDownCount(sonicDownCount + octeontxDownCount);
+  };
+  
+  // Add this useEffect to update totals whenever individual counts change
+  useEffect(() => {
+    updateTotalCounts();
+  }, [sonicTotalCount, sonicUpCount, sonicDownCount, octeontxTotalCount, octeontxUpCount, octeontxDownCount]);
+
   const fetchUnknownDevices = async () => {
     setIsLoading(true);
     try {
@@ -360,8 +449,21 @@ const InventoryManagementList = (props) => {
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
 
+  const handleRefresh = async () => {
+    setIsLoading(true);
+    try {
+      await fetchDevices(); // Fetch SONIC devices
+      await fetchDevices_pro(); // Fetch OCTEONTX devices
+    } catch (error) {
+      console.error("Error refreshing devices:", error);
+      toast.error("Error refreshing devices");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const deleteDevices = async (deviceId) => {
-    setTotalCount(10);
+    setTotalCount(0);
     setIsLoading(true);
 
     setUnknownDeviceList([]);
@@ -402,6 +504,45 @@ const InventoryManagementList = (props) => {
 
     // Perform async tasks after dispatches
     setTimeout(fetchAndReset, 4000);
+  };
+
+  const handleBulkAction = async (action) => {
+    setShowActionMenu(false);
+    
+    switch(action) {
+      case 'reboot':
+        selectedRows.forEach(deviceId => handleRebootButton(deviceId));
+        break;
+      case 'delete':
+        setDevicesToDelete(selectedRows);
+        setDeleteWarningModal(true);
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    try {
+      await Promise.all(devicesToDelete.map(deviceId => deleteDevices(deviceId)));
+      if(devicesToDelete.length === 1) {
+        toast.success("Device deleted successfully");
+      } else {
+        toast.success("Devices deleted successfully");
+      }
+      setSelectedRows([]); // Clear selection after successful deletion
+      setSelectAll(false); // Reset select all checkbox
+    } catch (error) {
+      console.error("Error deleting devices:", error);
+      if(devicesToDelete.length === 1) {
+        toast.error("Error deleting device");
+      } else {
+        toast.error("Error deleting devices");
+      }
+    } finally {
+      setDeleteWarningModal(false);
+      setDevicesToDelete([]);
+    }
   };
 
   const filteredDevicesList = useSelector(
@@ -545,6 +686,28 @@ const InventoryManagementList = (props) => {
       }
     }
   }, [user]);
+
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Check if the click is on the delete button or its parent elements
+      const isDeleteAction = event.target.closest('.dropdown-item') || 
+                            event.target.closest('.dropdown-menu');
+      
+      // If it's a delete action, don't close the menu
+      if (isDeleteAction) {
+        return;
+      }
+  
+      // If click is outside the action menu, close it
+      if (showActionMenu && !event.target.closest('.position-relative')) {
+        setShowActionMenu(false);
+      }
+    };
+  
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showActionMenu]);
 
   function isEmpty(obj) {
     return obj == null || Object.keys(obj).length === 0;
@@ -714,74 +877,72 @@ const InventoryManagementList = (props) => {
             <Col xs={12}>
               <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                 <div className="flex-grow-1">
-                  <div className="fs-18 mb-1">
-                    <span
-                      style={{
-                        position: "absolute",
-                        marginTop: "28px",
-                        fontSize: "14px", // Increased font size to 14px
-                        fontWeight: "bold", // Added font weight to make it bold
-                        color: "#777777",
-                      }}
-                    >
-                      Network Devices running Packet Maestro{" "}
-                      <RiInformationFill
-                        color="danger"
-                        size={24}
-                        onClick={toggle}
-                      />
-                    </span>
-                    Total Devices ({totalCount})
-                    <Badge color="success" id="reachabledevice">
-                      {totalKnownUpCount} <i className="ri-arrow-up-line"></i>
-                    </Badge>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="reachabledevice"
-                    >
-                      Reachable Devices
-                    </UncontrolledTooltip>
-                    &nbsp;
-                    <Badge color="danger" id="unreachabledevices">
-                      {totalKnownDownCount}{" "}
-                      <i className="ri-arrow-down-line"></i>
-                    </Badge>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="unreachabledevices"
-                    >
-                      Unreachable Devices
-                    </UncontrolledTooltip>{" "}
-                  </div>
+              <div className="fs-18 mb-1" style={{ display: 'flex', alignItems: 'center' }}>
+                <span>Inventory ({totalCount})</span>
+
+                <span
+                  id="reachabledevice"
+                  style={{
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '50%',
+                    backgroundColor: '#0ab39c',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginLeft: '10px',
+                    marginRight: '10px'
+                  }}
+                >
+                  <span style={{
+                    color: 'white',
+                    fontSize: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}>
+                    {totalKnownUpCount}
+                    <i className="ri-arrow-up-line" />
+                  </span>
+                </span>
+
+                <UncontrolledTooltip placement="bottom" target="reachabledevice">
+                  Reachable Devices
+                </UncontrolledTooltip>
+
+                <span
+                  id="unreachabledevices"
+                  style={{
+                    width: '30px',
+                    height: '30px',
+                    borderRadius: '50%',
+                    backgroundColor: '#f06548',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginRight: '10px'
+                  }}
+                >
+                  <span style={{
+                    color: 'white',
+                    fontSize: '12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}>
+                    {totalKnownDownCount}
+                    <i className="ri-arrow-down-line" />
+                  </span>
+                </span>
+
+                <UncontrolledTooltip placement="bottom" target="unreachabledevices">
+                  Unreachable Devices
+                </UncontrolledTooltip>
+              </div>
                 </div>
 
                 <div className="mt-3 mt-lg-0">
                   <form action="#">
-                    <Row className="g-3 mb-0 align-items-center">
-                      <div className="col-auto">
-                        <Col className="col-sm">
-                          <div className="d-flex justify-content-sm-end">
-                            <div className="search-box ms-2">
-                              <input
-                                type="text"
-                                className="form-control search"
-                                placeholder="Search..."
-                                id="searchdevicelist"
-                                value={knownSearchQuery}
-                                onKeyDown={handleKnownEnterKey}
-                                onChange={handleknownInputChange}
-                              />
-                              <i className="ri-search-line search-icon"></i>
-                            </div>
-                          </div>
-                          <UncontrolledTooltip
-                            placement="bottom"
-                            target="searchdevicelist"
-                          >
-                            Search Device IP Address
-                          </UncontrolledTooltip>
-                        </Col>
-                      </div>
+                    <Row className="g-2 mb-0 align-items-center">
+           
                       <>
                         {isAdmin && (
                           <div className="col-auto">
@@ -811,7 +972,7 @@ const InventoryManagementList = (props) => {
                         <button
                           type="button"
                           className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                          onClick={() => fetchDevices()}
+                          onClick={handleRefresh}
                           id="tooltipBottom"
                         >
                           <i className="ri-refresh-line"></i>
@@ -823,6 +984,23 @@ const InventoryManagementList = (props) => {
                           Refresh
                         </UncontrolledTooltip>
                       </div>
+                      <div className="col-auto">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                          onClick={toggle}
+                          id="questionMark"
+                        >
+                         <i class="ri-question-line" style={{fontSize:"15px"}} ></i>
+                         </button>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="questionMark"
+                        >
+                          Information
+                        </UncontrolledTooltip>
+                      </div>
+                     
                     </Row>
                   </form>
                 </div>
@@ -836,257 +1014,499 @@ const InventoryManagementList = (props) => {
             <CardBody>
               <div id="deviceList">
                 <div className="table-responsive table-card p-2 mb-1">
+           
                   <Table
                     className="table align-middle table-nowrap"
                     ref={tableRef}
                   >
-                   <thead className="table-light">
-    <tr>
-      <th className="sort" data-sort="device_ip" style={{ minWidth: '120px', padding: '12px 16px' }}>
-        Node IP
-      </th>
-      <th className="sort" data-sort="hostname" style={{ minWidth: '120px', padding: '12px 16px' }}>
-        Hostname
-      </th>
-      <th className="sort" data-sort="vendor" style={{ minWidth: '100px', padding: '12px 16px' }}>
-        Vendor
-      </th>
-      <th className="sort" data-sort="os_version" style={{ minWidth: '80px', padding: '12px 16px' }}>
-        OS
-      </th>
-      <th className="sort" data-sort="mac_address" style={{ minWidth: '140px', padding: '12px 16px' }}>
-        MAC Address
-      </th>
-      <th className="sort" data-sort="model" style={{ minWidth: '100px', padding: '12px 16px' }}>
-        Model
-      </th>
-      <th className="sort" data-sort="os_version" style={{ minWidth: '120px', padding: '12px 16px' }}>
-        System Info
-      </th>
-      <th className="sort" data-sort="state" style={{ minWidth: '100px', padding: '12px 16px' }}>
-        State
-      </th>
-      <th className="action" style={{ minWidth: '150px', padding: '12px 16px' }}></th>
-    </tr>
-  </thead>
-                    <tbody style={{fontSize:'11.5px'}} className="list form-check-all">
-                      {isLoading ? ( // Check if isLoading is true
+                    <thead className="table-light">
+                      <tr
+                        onMouseEnter={() => setHoveredRow('header')}
+                        onMouseLeave={() => setHoveredRow(null)}
+                      >
+                        <th style={{ width: '40px', minWidth: '40px' }}>
+                            <Input
+                              type="checkbox"
+                              checked={selectAll}
+                              onChange={(e) => {
+                                setSelectAll(e.target.checked);
+                                if (e.target.checked) {
+                                  setSelectedRows(uniqueDeviceList.map(item => item.deviceId));
+                                } else {
+                                  setSelectedRows([]);
+                                }
+                              }}
+                            />
+                  
+                        </th>
+                       
+                        <th data-sort="device_ip" style={{ minWidth: '120px', padding: '12px 16px' }}>
+                          <div className="d-flex align-items-center">
+                            Node IP
+                            <button
+                              ref={el => filterRefs.current['deviceId'] = el}
+                              className="btn btn-sm p-0 ms-2"
+                              onClick={() => togglePopover('deviceId')}
+                            >
+                              <i className="ri-filter-line"></i>
+                            </button>
+                            <Popover
+                              isOpen={openPopover === 'deviceId'}
+                              target={() => filterRefs.current['deviceId']}
+                              toggle={() => togglePopover('deviceId')}
+                              trigger="legacy"
+                              placement="right"
+                            >
+                              <PopoverBody>
+                                <Input
+                                  type="text"
+                                  placeholder="Filter IP..."
+                                  value={filters.deviceId}
+                                  onChange={(e) => handleFilterChange('deviceId', e.target.value)}
+                                  autoFocus
+                                />
+                              </PopoverBody>
+                            </Popover>
+                          </div>
+                        </th>
+                        <th data-sort="hostname" style={{ minWidth: '120px', padding: '12px 16px' }}>
+                          <div className="d-flex align-items-center">
+                            Hostname
+                            <button
+                              ref={el => filterRefs.current['hostname'] = el}
+                              className="btn btn-sm p-0 ms-2"
+                              onClick={() => togglePopover('hostname')}
+                            >
+                              <i className="ri-filter-line"></i>
+                            </button>
+                            <Popover
+                              isOpen={openPopover === 'hostname'}
+                              target={() => filterRefs.current['hostname']}
+                              toggle={() => togglePopover('hostname')}
+                              trigger="legacy"
+                              placement="right"
+                            >
+                              <PopoverBody>
+                                <Input
+                                  type="text"
+                                  placeholder="Filter Hostname..."
+                                  value={filters.hostname}
+                                  onChange={(e) => handleFilterChange('hostname', e.target.value)}
+                                  autoFocus
+                                />
+                              </PopoverBody>
+                            </Popover>
+                          </div>
+                        </th>
+                        <th data-sort="os_version" style={{ minWidth: '80px', padding: '12px 16px' }}>
+                          <div className="d-flex align-items-center">
+                            OS
+                            <button
+                              ref={el => filterRefs.current['osVersion'] = el}
+                              className="btn btn-sm p-0 ms-2"
+                              onClick={() => togglePopover('osVersion')}
+                            >
+                              <i className="ri-filter-line"></i>
+                            </button>
+                            <Popover
+                              isOpen={openPopover === 'osVersion'}
+                              target={() => filterRefs.current['osVersion']}
+                              toggle={() => togglePopover('osVersion')}
+                              trigger="legacy"
+                              placement="right"
+                            >
+                              <PopoverBody>
+                                <Input
+                                  type="text"
+                                  placeholder="Filter OS..."
+                                  value={filters.osVersion}
+                                  onChange={(e) => handleFilterChange('osVersion', e.target.value)}
+                                  autoFocus
+                                />
+                              </PopoverBody>
+                            </Popover>
+                          </div>
+                        </th>
+                        <th data-sort="vendor" style={{ minWidth: '100px', padding: '12px 16px' }}>
+                          <div className="d-flex align-items-center">
+                            Vendor
+                            <button
+                              ref={el => filterRefs.current['vendor'] = el}
+                              className="btn btn-sm p-0 ms-2"
+                              onClick={() => togglePopover('vendor')}
+                            >
+                              <i className="ri-filter-line"></i>
+                            </button>
+                            <Popover
+                              isOpen={openPopover === 'vendor'}
+                              target={() => filterRefs.current['vendor']}
+                              toggle={() => togglePopover('vendor')}
+                              trigger="legacy"
+                              placement="right"
+                            >
+                              <PopoverBody>
+                                <Input
+                                  type="text"
+                                  placeholder="Filter Vendor..."
+                                  value={filters.vendor}
+                                  onChange={(e) => handleFilterChange('vendor', e.target.value)}
+                                  autoFocus
+                                />
+                              </PopoverBody>
+                            </Popover>
+                          </div>
+                        </th>
+                        <th data-sort="mac_address" style={{ minWidth: '140px', padding: '12px 16px' }}>
+                          <div className="d-flex align-items-center">
+                            MAC Address
+                            <button
+                              ref={el => filterRefs.current['macAddress'] = el}
+                              className="btn btn-sm p-0 ms-2"
+                              onClick={() => togglePopover('macAddress')}
+                            >
+                              <i className="ri-filter-line"></i>
+                            </button>
+                            <Popover
+                              isOpen={openPopover === 'macAddress'}
+                              target={() => filterRefs.current['macAddress']}
+                              toggle={() => togglePopover('macAddress')}
+                              trigger="legacy"
+                              placement="right"
+                            >
+                              <PopoverBody>
+                                <Input
+                                  type="text"
+                                  placeholder="Filter MAC Address..."
+                                  value={filters.macAddress}
+                                  onChange={(e) => handleFilterChange('macAddress', e.target.value)}
+                                  autoFocus
+                                />
+                              </PopoverBody>
+                            </Popover>
+                          </div>
+                        </th>
+                        <th data-sort="model" style={{ minWidth: '100px', padding: '12px 16px' }}>
+                          <div className="d-flex align-items-center">
+                            Model
+                            <button
+                              ref={el => filterRefs.current['model'] = el}
+                              className="btn btn-sm p-0 ms-2"
+                              onClick={() => togglePopover('model')}
+                            >
+                              <i className="ri-filter-line"></i>
+                            </button>
+                            <Popover
+                              isOpen={openPopover === 'model'}
+                              target={() => filterRefs.current['model']}
+                              toggle={() => togglePopover('model')}
+                              trigger="legacy"
+                              placement="right"
+                            >
+                              <PopoverBody>
+                                <Input
+                                  type="text"
+                                  placeholder="Filter Model..."
+                                  value={filters.model}
+                                  onChange={(e) => handleFilterChange('model', e.target.value)}
+                                  autoFocus
+                                />
+                              </PopoverBody>
+                            </Popover>
+                          </div>
+                        </th>
+                        
+                        <th className="action" style={{ minWidth: '150px', padding: '12px 16px', marginLeft: '20px' }}>
+                     
+                            <div style={{ position: 'relative', display: 'inline-block' }}>
+                              <button
+                                className="btn btn-sm btn-icon p-0"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowActionMenu(!showActionMenu);
+                                }}
+                                style={{
+                                  border: 'none',
+                                  background: 'none',
+                                  cursor: 'pointer'
+                                }}
+                              >
+                                <BsThreeDotsVertical />
+                              </button>
+
+                              {showActionMenu && (
+                                <div>
+                                  <Dropdown
+                                    isOpen={showActionMenu}
+                                    toggle={() => setShowActionMenu(!showActionMenu)}
+                                    className="ms-sm-3"
+                                    style={{
+                                      position: "absolute",
+                                      top: '30px',
+                                      right: 20,
+                                      zIndex: 1000,
+                                    }}
+                                  >
+                                    <DropdownMenu className="dropdown-menu-end">
+                                      <DropdownItem 
+                                      onClick={() => handleBulkAction('reboot')}
+                                      disabled={selectedRows.length === 0}
+                                      style={{ 
+                                        cursor: selectedRows.length > 0 ? 'pointer' : 'not-allowed',
+                                        opacity: selectedRows.length > 0 ? 1 : 0.5
+                                      }}
+                                      >
+
+                                        <RiRestartLine className="text-muted fs-16 align-middle me-1" />
+                                        <span className="align-middle">&nbsp;&nbsp;Reboot</span>
+                                      </DropdownItem>
+                                      <DropdownItem
+                                        onClick={() => handleBulkAction('delete')}
+                                        className="text-danger"
+                                        disabled={selectedRows.length === 0}
+                                        style={{ 
+                                          cursor: selectedRows.length > 0 ? 'pointer' : 'not-allowed',
+                                          opacity: selectedRows.length > 0 ? 1 : 0.5
+                                        }}
+                                      >
+                                        <RiDeleteBin5Fill className="text-danger fs-16 align-middle me-1" />
+                                        <span className="align-middle">&nbsp;&nbsp;Delete </span>
+                                      </DropdownItem>
+                                    </DropdownMenu>
+                                  </Dropdown>
+                                </div>
+                              )}
+                            </div>
+                     
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody style={{ fontSize: '11.5px' }} className="list form-check-all">
+                      {isLoading ? (
                         <tr>
                           <td colSpan="8" className="text-center">
                             <Loader />
                           </td>
                         </tr>
                       ) : (
-                        uniqueDeviceList?.map((item, index) => {
-                          if (
-                            item?.osVersion &&
-                            item.osVersion.toString().toLowerCase() !==
-                            "unknown"
-                          ) {
-                            return (
-                              <tr key={index}>
+                        uniqueDeviceList
+                          ?.filter(item => {
+                            if (!item?.osVersion || item.osVersion.toString().toLowerCase() === "unknown") {
+                              return false;
+                            }
 
-                                <td  className="device_ip">{item?.deviceId}</td>
-                                <td className="hostname">{item?.hostname}</td>
-                                <td className="vendor">
-                                  {item.osVersion === "sonic" ? (
-                                    <>{item?.systemInfo?.vendorName}</>
-                                  ) : (
-                                    item?.systemInfo?.vendor
-                                  )}
-                                </td>
-                                <td className="os_version">
-                                  {item?.osVersion}
-                                </td>
-                                <td className="mac_address">
-                                  {item.osVersion === "sonic" ? (
-                                    <>
-                                      {item?.systemInfo?.baseMacAddress}{" "}
-                                      {item?.macAddress}
-                                    </>
-                                  ) : (
-                                    item?.systemInfo?.mac
-                                  )}
-                                </td>
-                                <td className="model">
-                                  {item?.systemInfo?.["platformName"]}
-                                </td>
-                                <td className="sys_info">{item?.osVersion}</td>
-                                <td className="state">
-                                  {item?.status.toLowerCase() ===
-                                    "reachable" ? (
-                                    <>
-                                      <Badge
-                                        color="success"
-                                        id="reachabledevice_1234"
-                                        style={{ fontSize: "9px" }}
-                                      >
-                                        <i className="ri-arrow-up-line"></i> {item?.status}
-                                      </Badge>
+                            return Object.entries(filters).every(([field, filterValue]) => {
+                              if (!filterValue) return true;
+
+                              let itemValue = '';
+                              switch (field) {
+                                case 'deviceId':
+                                  itemValue = item.deviceId;
+                                  break;
+                                case 'hostname':
+                                  itemValue = item.osVersion === "sonic" ? item.hostname :
+                                    item.osVersion === "OCTEONTX" ? item.systemInfo?.host_name : '';
+                                  break;
+                                case 'osVersion':
+                                  itemValue = item.osVersion;
+                                  break;
+                                case 'vendor':
+                                  itemValue = item.osVersion === "sonic" ? item.systemInfo?.vendorName :
+                                    item.osVersion === "OCTEONTX" ? item.systemInfo?.vendor_name : '';
+                                  break;
+                                case 'macAddress':
+                                  itemValue = item.osVersion === "sonic" ? item.systemInfo?.baseMacAddress :
+                                    item.osVersion === "OCTEONTX" ? item.systemInfo?.base_mac_address : '';
+                                  break;
+                                case 'model':
+                                  itemValue = item.osVersion === "sonic" ? item.systemInfo?.platformName :
+                                    item.osVersion === "OCTEONTX" ? item.systemInfo?.platform_name : '';
+                                  break;
+                                default:
+                                  itemValue = '';
+                              }
+
+                              return itemValue?.toString().toLowerCase().includes(filterValue.toLowerCase());
+                            });
+                          })
+                          .map((item, index) => (
+                            <tr
+          key={index}
+          onMouseEnter={() => setHoveredRow(item.deviceId)}
+          onMouseLeave={() => setHoveredRow(null)}
+        >
+             <td style={{ width: '40px', minWidth: '40px' }}>
+            {(hoveredRow === item.deviceId || selectedRows.length > 0) && (
+              <Input
+                type="checkbox"
+                checked={selectedRows.includes(item.deviceId)}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelectedRows([...selectedRows, item.deviceId]);
+                  } else {
+                    setSelectedRows(selectedRows.filter(id => id !== item.deviceId));
+                    setSelectAll(false);
+                  }
+                }}
+              />
+            )}
+          </td>
+                            
+                              <td className="device_ip">
+                              {item?.status.toLowerCase() === "reachable" ? (
+                                  <>
+                                    <span
+                                      id={`reachabledevice_${index}`}
+                                      style={{
+                                        width: '10px',
+                                        height: '10px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#0ab39c',
+                                        display: 'inline-block',
+                                        marginRight: '10px',
+                                       
+                                      }}
+                                    />
+                               
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target={`reachabledevice_${index}`}
+                                    >
+                                      Device Reachable
+                                    </UncontrolledTooltip>
+                                  </>
+                                ) : (
+                                  <>
+                                        <span
+                                      id={`unreachabledevice_${index}`}
+                                      style={{
+                                        width: '10px',
+                                        height: '10px',
+                                        borderRadius: '50%',
                                    
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Badge
-                                        color="danger"
-                                        id="unreachabledevice_1234"
-                                        style={{ fontSize: "9px" }}
-                                      >
-                                        <i className="ri-arrow-down-line"></i>{item?.status}
-                                      </Badge>
-                                      
+                                        display: 'inline-block',
+                                        marginRight: '10px',
+                                        backgroundColor: '#f06548',
+                                      }}
+                                    />
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target={`unreachabledevice_${index}`}
+                                    >
+                                      Device Unreachable
+                                    </UncontrolledTooltip>
+                                  </>
+                                )}&nbsp;
+                                {item?.deviceId}</td>
+                              <td className="hostname">
+                                {item?.osVersion === "sonic"
+                                  ? item?.hostname
+                                  : item?.osVersion === "OCTEONTX"
+                                    ? item?.systemInfo?.host_name
+                                    : null}
+                              </td>
+                              <td className="os_version">{item?.osVersion}</td>
+                              <td className="vendor">
+                                {item.osVersion === "sonic"
+                                  ? item?.systemInfo?.vendorName
+                                  : item?.osVersion === "OCTEONTX"
+                                    ? item?.systemInfo?.vendor_name
+                                    : null}
+                              </td>
+                              <td className="mac_address">
+                                {item.osVersion === "sonic"
+                                  ? item?.systemInfo?.baseMacAddress
+                                  : item?.osVersion === "OCTEONTX"
+                                    ? item?.systemInfo?.base_mac_address
+                                    : null}
+                              </td>
+                              <td className="model">
+                                {item?.osVersion === "sonic"
+                                  ? item?.systemInfo?.platformName
+                                  : item?.osVersion === "OCTEONTX"
+                                    ? item?.systemInfo?.platform_name
+                                    : null}
+                              </td>
+                              <td>
+                                <div className="d-flex gap-2">
+                                  <div className="edit">
+                                    <button
+                                      className="btn btn-sm btn-success edit-item-btn"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#showModal"
+                                      id={`viewdeviceinfo_${index}`}
+                                      onClick={() => {
+                                        history(`/device/${item?.deviceId}/${item?.osVersion}`);
+                                      }}
+                                      style={{ 
+                                        fontSize: '10px',
+                                        opacity: item?.status.toLowerCase() === "reachable" ? 1 : 0.5,
+                                        cursor: item?.status.toLowerCase() === "reachable" ? "pointer" : "not-allowed"
+                                      }}
+                                      // disabled={item?.status.toLowerCase() !== "reachable"}
+                                    >
+                                      Manage
+                                    </button>
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target={`viewdeviceinfo_${index}`}
+                                    >
+                                      {item?.status.toLowerCase() === "reachable"
+                                        ? "Manage Device"
+                                        : "Device is unreachable"}
+                                    </UncontrolledTooltip>
+                                  </div>
+
+                        
+              {isAdmin &&  (
+                <>
+                  <div className="console" id={`console_${index}`}>
+                    <Link
+                      onClick={() => {
+                        document.cookie.split(";").forEach((c) => {
+                          document.cookie = c
+                            .replace(/^ +/, "")
+                            .replace(
+                              /=.*/,
+                              "=;expires=" + new Date().toUTCString() + ";path=/"
+                            );
+                        });
+                      }}
+                      to={consoleurl + item?.deviceId}
+                      target="_blank"
+                    >
+                      <button
+                        className="btn btn-sm btn-warning open-item-btn"
+                        disabled={item?.status.toLowerCase() !== "reachable"}
+                        style={{
+                          opacity: item?.status.toLowerCase() === "reachable" ? 1 : 0.5,
+                          cursor: item?.status.toLowerCase() === "reachable" ? "pointer" : "not-allowed"
+                        }}
+                      >
+                        <VscDebugConsole
+                          style={{ color: "white", width: 15, height: 15 }}
+                        />
+                      </button>
+                    </Link>
+                 <UncontrolledTooltip
+                   placement="bottom"
+                   target={`console_${index}`}
+                 >
+                   {item?.status.toLowerCase() === "reachable"
+                     ? "Open console"
+                     : "Console unavailable - Device is unreachable"}
+                 </UncontrolledTooltip>
+                  </div>
+
                                     </>
                                   )}
-                                </td>
-                                <td>
-                                  <div className="d-flex gap-2">
-                                    <div className="edit">
-                                      <button
-                                        className="btn btn-sm btn-success edit-item-btn"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#showModal"
-                                        id="viewdeviceinfo343"
-                                        onClick={() => {
-                                          history(
-                                            `/device/${item?.deviceId}/${item?.osVersion}`
-                                          );
-                                        }}
-                                        style={{fontSize:'9px'}} 
-                                      >
-                                        Manage
-                                      </button>
-                                      <UncontrolledTooltip
-                                        placement="bottom"
-                                        target="viewdeviceinfo343"
-                                      >
-                                        Manage Device
-                                      </UncontrolledTooltip>
-                                    </div>
-                                    <>
-                                      {isAdmin && (
-                                        <div
-                                          className="console"
-                                          id="console897"
-                                        >
-                                          <Link
-                                            onClick={() => {
-                                              document.cookie
-                                                .split(";")
-                                                .forEach((c) => {
-                                                  document.cookie = c
-                                                    .replace(/^ +/, "")
-                                                    .replace(
-                                                      /=.*/,
-                                                      "=;expires=" +
-                                                      new Date().toUTCString() +
-                                                      ";path=/"
-                                                    );
-                                                });
-                                            }}
-                                            to={consoleurl + item?.deviceId}
-                                            target="_blank"
-                                          >
-                                            <button
-                                              className="btn btn-sm btn-warning open-item-btn"
-                                            //onClick={openConsoleTab}
-                                            >
-                                              <VscDebugConsole
-                                                style={{
-                                                  color: "white",
-                                                  width: 15,
-                                                  height: 15,
-                                                }}
-                                              />
-                                            </button>
-                                          </Link>
-                                          <UncontrolledTooltip
-                                            placement="bottom"
-                                            target="console897"
-                                          >
-                                            Open console
-                                          </UncontrolledTooltip>
-                                        </div>
-                                      )}
-                                    </>
-                                    <>
-                                      {isAdmin && (
-                                        <div>
-                                          {item.osVersion === "sonic" && (
-                                            <div
-                                              className="reboot"
-                                              id="reboot-div"
-                                            >
-                                              <button
-                                                type="button"
-                                                className="btn btn-sm btn-info open-item-btn"
-                                                onClick={() => handleRebootButton(item.deviceId)}
-                                              >
-                                                <RiRestartLine
-                                                  style={{
-                                                    color: "white",
-                                                    width: 15,
-                                                    height: 15,
-                                                  }}
-                                                />
-                                              </button>
-                                              <UncontrolledTooltip
-                                                placement="bottom"
-                                                target="reboot-div"
-                                              >
-                                                Reboot Device
-                                              </UncontrolledTooltip>
-                                            </div>
-                                          )}
-                                          {rebootModalOpen && (
-                                            <RebootModal
-                                              onClose={handleRebootCloseModal}
-                                              rebootingDevice={
-                                                rebootingDeviceId
-                                              }
-                                            />
-                                          )}
-                                        </div>
-                                      )}
-                                    </>
-                                    <>
-                                      {process.env.REACT_APP_NMS ==
-                                        "DPB_MODE_NMS" ? (
-                                        <>
-                                          {isAdmin && (
-                                            <div className="remove">
-                                              <button
-                                                className="btn btn-sm btn-danger remove-item-btn"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deleteRecordModal"
-                                                onClick={() =>
-                                                  deleteDevices(item.deviceId)
-                                                }
-                                              >
-                                                <RiDeleteBin5Fill
-                                                  style={{
-                                                    color: "white",
-                                                    width: 15,
-                                                    height: 15,
-                                                  }}
-                                                />
-                                              </button>
-                                            </div>
-                                          )}
-                                        </>
-                                      ) : (
-                                        <></>
-                                      )}
-                                    </>
-                                  </div>
-                                </td>
-                              </tr>
-                            );
-                          }
-                          return null;
-                        })
+                                </div>
+                              </td>
+                            </tr>
+                          ))
                       )}
                     </tbody>
                   </Table>
+
                   <div className="d-flex justify-content-end">
                     <Pagination>
                       <Pagination.Prev
@@ -1111,6 +1531,7 @@ const InventoryManagementList = (props) => {
           </Card>
         </Col>
       </Row>
+      
       <ToastContainer />
       {/* Add Modal */}
       <Modal
@@ -1359,14 +1780,294 @@ const InventoryManagementList = (props) => {
           <b>7.</b> Click on delete{" "}
           <img src={single_device_delete} height={40} /> in device tray to
           delete that device from NMS
-          <h2>Unknown Devices</h2>
-          <b>1.</b> Devices containing unknown OS.
+    
           <br></br>
         </ModalBody>
       </Modal>
+      {/* Delete Warning Modal */}
+{/* Delete Warning Modal */}
+<Modal 
+  isOpen={deleteWarningModal} 
+  toggle={() => setDeleteWarningModal(false)}
+  style={{ maxWidth: '500px' }}  // Add specific width
+>
+  <ModalBody className="text-center">
+    <div className="mt-2">
+      <lord-icon
+        src="https://cdn.lordicon.com/gsqxdxog.json"
+        trigger="loop"
+        colors="primary:#f7b84b,secondary:#f06548"
+        style={{ width: "100px", height: "100px" }}
+      ></lord-icon>
+      <div className="mt-4 pt-2 fs-15">
+       
+        <p className="text-muted mb-4">
+          {devicesToDelete.length === 1
+            ? "Are you sure you want to delete this device?"
+            : `Are you sure you want to delete these ${devicesToDelete.length} devices?`}
+        </p>
+        <div className="hstack gap-2 justify-content-center">
+          <Button
+            className="btn-light"
+            onClick={() => setDeleteWarningModal(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            className="btn-danger"
+            onClick={handleConfirmDelete}
+          >
+            Yes, Delete
+          </Button>
+        </div>
+      </div>
+    </div>
+  </ModalBody>
+</Modal>
     </React.Fragment>
   );
 };
 
 export default InventoryManagementList;
 
+
+
+//<Table
+//className="table align-middle table-nowrap"
+//ref={tableRef}
+//>
+//<thead className="table-light">
+//<tr>
+//<th  data-sort="state" style={{ minWidth: '100px', padding: '12px 16px' }}>
+//State
+//</th>
+//<th  data-sort="device_ip" style={{ minWidth: '120px', padding: '12px 16px' }}>
+//Node IP
+//</th>
+//<th  data-sort="hostname" style={{ minWidth: '120px', padding: '12px 16px' }}>
+//Hostname
+//</th>
+//<th  data-sort="os_version" style={{ minWidth: '80px', padding: '12px 16px' }}>
+//OS
+//</th>
+//<th  data-sort="vendor" style={{ minWidth: '100px', padding: '12px 16px' }}>
+//Vendor
+//</th>
+//
+//<th  data-sort="mac_address" style={{ minWidth: '140px', padding: '12px 16px' }}>
+//MAC Address
+//</th>
+//<th  data-sort="model" style={{ minWidth: '100px', padding: '12px 16px' }}>
+//Model
+//</th>
+//
+//
+//<th className="action" style={{ minWidth: '150px', padding: '12px 16px' }}></th>
+//</tr>
+//</thead>
+//<tbody style={{fontSize:'11.5px'}} className="list form-check-all">
+//  {isLoading ? ( // Check if isLoading is true
+//    <tr>
+//      <td colSpan="8" className="text-center">
+//        <Loader />
+//      </td>
+//    </tr>
+//  ) : (
+//    uniqueDeviceList?.map((item, index) => {
+//      if (
+//        item?.osVersion &&
+//        item.osVersion.toString().toLowerCase() !==
+//        "unknown"
+//      ) {
+//        return (
+//          <tr key={index}>
+//<td className="state">
+//<div>
+//<Button
+//id={`status-${item?.deviceId?.replace(/\./g, '-') || index}`}
+//color="" 
+//className="status-button"
+//style={{
+//width: '28px',
+//height: '28px',
+//padding: 0,
+//display: 'flex',
+//alignItems: 'center',
+//justifyContent: 'center',
+//borderRadius: '4px',
+//background: item?.status?.toLowerCase() === "reachable" 
+//? '#f6ffed'
+//: '#fff1f0',
+//border: `1px solid ${
+//item?.status?.toLowerCase() === "reachable" 
+//? '#52c41a'
+//: '#f5222d'
+//}`,
+//color: item?.status?.toLowerCase() === "reachable" 
+//? '#52c41a'
+//: '#f5222d'
+//}}
+//>
+//<i 
+//className={`ri-arrow-${
+//item?.status?.toLowerCase() === "reachable" ? "up" : "down"
+//}-line`}
+//style={{ fontSize: '14px' }}
+///>
+//</Button>
+//{item?.deviceId && (
+//<UncontrolledTooltip
+//placement="right"
+//target={`status-${item?.deviceId?.replace(/\./g, '-')}`}
+//>
+//{item?.status?.toLowerCase() === "reachable" ? "Device Online" : "Device Offline"}
+//</UncontrolledTooltip>
+//)}
+//</div>
+//</td>
+//            <td  className="device_ip">{item?.deviceId}</td>
+//            <td className="hostname">
+//              {item?.osVersion === "sonic"
+//                ? item?.hostname
+//                : item?.osVersion === "OCTEONTX"
+//                  ? item?.systemInfo?.host_name
+//                  : null}
+//            </td>
+//            <td className="os_version">
+//              {item?.osVersion}
+//            </td>
+//            <td className="vendor">
+//              {item.osVersion === "sonic" ? 
+//               item?.systemInfo?.vendorName :
+//                item?.osVersion === "OCTEONTX" ?
+//                  item?.systemInfo?.vendor_name :
+//                  null
+//              }
+//       
+//            </td>
+//       
+//            <td className="mac_address">
+//              {item.osVersion === "sonic" ? 
+//                
+//                item?.systemInfo?.baseMacAddress                                 
+//               : item?.osVersion === "OCTEONTX" ? 
+//                item?.systemInfo?.base_mac_address:
+//                null
+//              }
+//            </td>
+//            <td className="model">
+//              {item?.osVersion === "sonic" ? 
+//                item?.systemInfo?.platformName :
+//                item?.osVersion === "OCTEONTX" ? 
+//                  item?.systemInfo?.platform_name:
+//                  null
+//              }
+//            
+//            </td>
+//          
+//            <td>
+//<div className="d-flex gap-2">
+//{/* Manage Device Button */}
+//<Button
+//id={`manage_${item.deviceId}`}
+//onClick={() => history(`/device/${item?.deviceId}/${item?.osVersion}`)}
+//style={{
+//  width: '28px',
+//  height: '28px',
+//  padding: 0,
+//  display: 'flex',
+//  alignItems: 'center',
+//  justifyContent: 'center',
+//  borderRadius: '4px',
+//  background: '#e6f4ff',
+//  border: '1px solid #1890ff',
+//  color: '#1890ff'
+//}}
+//>
+//<i className="ri-settings-2-line" style={{ fontSize: '14px' }}></i>
+//</Button>
+//
+//{/* Console Button - Only for Admin */}
+//{isAdmin && (
+//<Button
+//  id={`console_${item.deviceId}`}
+//  tag={Link}
+//  to={consoleurl + item?.deviceId}
+//  target="_blank"
+//  onClick={() => {
+//    document.cookie.split(";").forEach((c) => {
+//      document.cookie = c
+//        .replace(/^ +/, "")
+//        .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+//    });
+//  }}
+//  style={{
+//    width: '28px',
+//    height: '28px',
+//    padding: 0,
+//    display: 'flex',
+//    alignItems: 'center',
+//    justifyContent: 'center',
+//    borderRadius: '4px',
+//    background: '#fff7e6',
+//    border: '1px solid #f59e0b',
+//    color: '#f59e0b'
+//  }}
+//>
+//  <VscDebugConsole style={{ fontSize: '14px' }} />
+//</Button>
+//)}
+//
+//{/* Reboot Button - Only for Admin */}
+//{isAdmin && item.osVersion === "sonic" && (
+//<Button
+//  id={`reboot_${item.deviceId}`}
+//  onClick={() => handleRebootButton(item.deviceId)}
+//  style={{
+//    width: '28px',
+//    height: '28px',
+//    padding: 0,
+//    display: 'flex',
+//    alignItems: 'center',
+//    justifyContent: 'center',
+//    borderRadius: '4px',
+//    background: '#e6fffb',
+//    border: '1px solid #13c2c2',
+//    color: '#13c2c2'
+//  }}
+//>
+//  <RiRestartLine style={{ fontSize: '14px' }} />
+//</Button>
+//)}
+//
+//{/* Delete Button - Only for Admin in DPB_MODE_NMS */}
+//{isAdmin && process.env.REACT_APP_NMS === "DPB_MODE_NMS" && (
+//<Button
+//  id={`delete_${item.deviceId}`}
+//  onClick={() => deleteDevices(item.deviceId)}
+//  style={{
+//    width: '28px',
+//    height: '28px',
+//    padding: 0,
+//    display: 'flex',
+//    alignItems: 'center',
+//    justifyContent: 'center',
+//    borderRadius: '4px',
+//    background: '#fff1f0',
+//    border: '1px solid #f5222d',
+//    color: '#f5222d'
+//  }}
+//>
+//  <RiDeleteBin5Fill style={{ fontSize: '14px' }} />
+//</Button>
+//)}
+//</div>
+//</td>
+//</tr>
+//);
+//}
+//return null;
+//})
+//)}
+//</tbody>
+//</Table>

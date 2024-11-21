@@ -21,6 +21,7 @@ import { useParams } from "react-router-dom";
 import { SimplePie } from "../../../Charts/PieCharts";
 import { toast } from 'react-toastify';
 import { AiOutlineConsoleSql } from "react-icons/ai";
+import HistoricalGraph from "./interfaceTrafficChartPro";
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
@@ -1054,7 +1055,7 @@ const searchByDeviceId = (val) => {
         <div >
             {renderPortLayout()}
         </div>
-
+        <HistoricalGraph deviceId={deviceIpAddress} />
         <div className="mb-12">
             <>
               {!NoInterface && (

@@ -20,6 +20,7 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
   const [clearing, setClearing] = useState(false);
   const [hoveredInterface, setHoveredInterface] = useState(null);
   const [hoveredRow, setHoveredRow] = useState(null);
+  const [hoveredHeader, setHoveredHeader] = useState(false);
 
   useEffect(() => {
     // Initial fetch
@@ -166,95 +167,71 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
 
   return (
     <div>
-      <div 
-        className="mb-3 select-all-container"
-        style={{ 
-          padding: '8px',
-          borderRadius: '4px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          cursor: 'pointer'
-        }}
-      >
-        <Input
-          type="checkbox"
-          onChange={handleSelectAll}
-          checked={selectedFields.length === interfaces.length * fields.length}
-          className="me-2 "
-        />
-        <label style={{marginTop:'12px'}}>Select All</label>
-      </div>
-
-      <Row>
-        {interfaces.map((interfaceName, idx) => (
-          <Col md={3} key={interfaceName} className="mb-4">
-            <div className="table-responsive">
-              <Table bordered hover>
-                <thead>
-                <tr 
-                    style={{ textAlign: "center" }}
-                    onMouseEnter={() => setHoveredInterface(interfaceName)}
-                    onMouseLeave={() => setHoveredInterface(null)}
-                  >
-                     <th style={{ textAlign: "center", width: "10%" }}>
-                      {(hoveredInterface === interfaceName || 
-                        fields.some(field => selectedFields.includes(`${interfaceName}/${field}`))) && (
-                        <Input
-                          type="checkbox"
-                          checked={fields.every(field =>
-                            selectedFields.includes(`${interfaceName}/${field}`)
-                          )}
-                          onChange={(e) => {
-                            if (e.target.checked) {
-                              setSelectedFields(prev => [
-                                ...prev,
-                                ...fields.map(field => `${interfaceName}/${field}`)
-                              ]);
-                            } else {
-                              setSelectedFields(prev =>
-                                prev.filter(field => !field.startsWith(`${interfaceName}/`))
-                              );
-                            }
-                          }}
-                        />
+      <div className="table-responsive">
+        <Table bordered hover>
+          <thead>
+            <tr 
+              onMouseEnter={() => setHoveredHeader(true)}
+              onMouseLeave={() => setHoveredHeader(false)}
+            >
+              <th style={{ textAlign: "center" }}>
+                {(hoveredHeader || selectedFields.length > 0) && (
+                  <Input
+                    type="checkbox"
+                    onChange={handleSelectAll}
+                    checked={selectedFields.length === interfaces.length * fields.length}
+                  />
+                )}
+              </th>
+              <th style={{ textAlign: "center" }}>Interface</th>
+              {fields.map(fieldName => (
+                <th key={fieldName} style={{ textAlign: "center" }}>{fieldName}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {interfaces.map((interfaceName) => (
+              <tr 
+                key={interfaceName}
+                onMouseEnter={() => setHoveredRow(interfaceName)}
+                onMouseLeave={() => setHoveredRow(null)}
+              >
+                <td style={{ textAlign: "center" }}>
+                  {(hoveredRow === interfaceName || selectedFields.length > 0) && (
+                    <Input
+                      type="checkbox"
+                      checked={fields.every(field =>
+                        selectedFields.includes(`${interfaceName}/${field}`)
                       )}
-                    </th>
-                    <th colSpan={2}>{interfaceName}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                {fields.map((fieldName) => {
-                    const rowKey = `${interfaceName}-${fieldName}`;
-                    const isSelected = selectedFields.includes(`${interfaceName}/${fieldName}`);
-                    return (
-                      <tr 
-                        key={rowKey}
-                        onMouseEnter={() => setHoveredRow(rowKey)}
-                        onMouseLeave={() => setHoveredRow(null)}
-                      >
-                        <td style={{ textAlign: "center" }}>
-                          {(hoveredRow === rowKey || 
-                            isSelected || 
-                            hoveredInterface === interfaceName ||
-                            fields.some(field => selectedFields.includes(`${interfaceName}/${field}`))) && (
-                            <Input
-                              type="checkbox"
-                              checked={isSelected}
-                              onChange={() => handleCheckboxChange(interfaceName, fieldName)}
-                            />
-                          )}
-                        </td>
-                        <td style={{ textAlign: "center", width: "40%" }}>{fieldName}</td>
-                        <td style={{ textAlign: "center", width: "50%" }}>{statsData[interfaceName][fieldName]}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </Table>
-            </div>
-          </Col>
-        ))}
-      </Row>
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedFields(prev => [
+                            ...prev,
+                            ...fields.map(field => `${interfaceName}/${field}`)
+                          ]);
+                        } else {
+                          setSelectedFields(prev =>
+                            prev.filter(field => !field.startsWith(`${interfaceName}/`))
+                          );
+                        }
+                      }}
+                    />
+                  )}
+                </td>
+                <td style={{ textAlign: "center" }}>{interfaceName}</td>
+                {fields.map(fieldName => (
+                  <td 
+                    key={`${interfaceName}-${fieldName}`} 
+                    style={{ textAlign: "center" }}
+                  >
+                    {statsData[interfaceName][fieldName]}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
     </div>
   );
 });

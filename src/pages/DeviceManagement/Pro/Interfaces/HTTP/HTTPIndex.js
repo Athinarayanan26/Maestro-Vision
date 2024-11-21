@@ -6,7 +6,7 @@ import HTTPStats from './HTTPStats';
 import Loader from '../../../../../Components/Common/Loader';
 
 function HTTPIndex({ isActive }) {
-    const [activeTab, setActiveTab] = useState('config');
+    const [activeTab, setActiveTab] = useState('config'); 
     const configRef = useRef(null);
     const statsRef = useRef(null);
     const [isSaving, setIsSaving] = useState(false);
