@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.HashMap;
@@ -15,6 +16,7 @@ public class IngressIpReassConfigDTO {
 
    // public IngressIpReassConfigDTO() {}
 
+    @JsonCreator
     public IngressIpReassConfigDTO(Map<String, Object> jsonObject) {
         this.ip_reass_cosourcing_drop = getStringFromMap(jsonObject, "ip_reass_cosourcing_drop");
         this.ip_reass_output_enable = getStringFromMap(jsonObject, "ip_reass_output_enable");
