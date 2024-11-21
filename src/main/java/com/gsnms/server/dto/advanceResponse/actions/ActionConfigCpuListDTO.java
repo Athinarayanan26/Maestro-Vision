@@ -15,7 +15,7 @@ public class ActionConfigCpuListDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;  // Using switchField instead of switch (as switch is a reserved keyword)
 
-    @JsonProperty(value = "Cpu Vlan Interfaces")
+        @JsonProperty(value = "Cpu Vlan Interfaces")
     private Object cpu_vlan_interfaces;
 
     @JsonProperty(value = "Cpu Vlan Load Balance Mode")

@@ -17,31 +17,25 @@ public class ActionConfigMacListDTO {
     @JsonProperty(value = "Switch")
     private Object switchField; // Renamed 'switch' to 'switchField' to avoid conflict with Java keyword
 
-    @JsonProperty(value = "Sample Output Mode")
-    private String sample_output_mode;
+    @JsonProperty(value = "Mac Tag Port Type")
+    private Object mac_tag_port_type;
 
-    @JsonProperty(value = "Sample Output Layer Type")
-    private String sample_output_layer_type;
+    @JsonProperty(value = "Mac Tag Region")
+    private Object mac_tag_region;
 
-    @JsonProperty(value = "Sample Output Interval Start")
-    private Object sample_output_interval_start;
+    @JsonProperty(value = "Mac Tag Small Province")
+    private Object mac_tag_small_province;
 
-    @JsonProperty(value = "Sample Output Interval End")
-    private Object sample_output_interval_end;
-
-    @JsonProperty(value = "Sample Output Interval Base")
-    private Object sample_output_interval_base;
+    @JsonProperty(value = "Mac Tag Big Province")
+    private Object mac_tag_big_province;
 
     public ActionConfigMacListDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", "");  // using 'switchField' instead of 'switch'
-        this.sample_output_mode = obj.containsKey("sample_output_mode") ? advanceCommonUtils.convertToString(obj.get("sample_output_mode")) : "";
-
-        this.sample_output_layer_type = obj.containsKey("sample_output_layer_type") ? advanceCommonUtils.convertToString(obj.get("sample_output_layer_type")) : "";
-
-        this.sample_output_interval_start = obj.getOrDefault("sample_output_interval_start", "");
-        this.sample_output_interval_end = obj.getOrDefault("sample_output_interval_end", "");
-        this.sample_output_interval_base = obj.getOrDefault("sample_output_interval_base", "");
+        this.mac_tag_port_type = obj.getOrDefault("Mac Tag Port Type", "");
+        this.mac_tag_region = obj.getOrDefault("Mac Tag Region", "");
+        this.mac_tag_small_province = obj.getOrDefault("Mac Tag Small Province", "");
+        this.mac_tag_big_province = obj.getOrDefault("Mac Tag Big Province", "");
 
     }
 
@@ -59,17 +53,15 @@ public class ActionConfigMacListDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("Sample Output Mode")) {
+            if (key.equals("Mac Tag Port Type")) {
                 System.out.println("sample_output_mode");
-                resultMap.put("sample_output_mode", value);
-            } else if (key.equals("Sample Output Layer Type")) {
-                resultMap.put("sample_output_layer_mode", value);
-            } else if (key.equals("Sample Output Interval End")) {
-                resultMap.put("sample_output_interval_end", value);
-            }else if (key.equals("Sample Output Interval Base")) {
-                resultMap.put("sample_output_interval_Base", value);
-            }else if (key.equals("Sample Output Interval Start")) {
-                resultMap.put("sample_output_interval_start", value);
+                resultMap.put("mac_tag_port_type", value);
+            } else if (key.equals("Mac Tag Region")) {
+                resultMap.put("mac_tag_region", value);
+            } else if (key.equals("Mac Tag Small Province")) {
+                resultMap.put("mac_tag_small_province", value);
+            }else if (key.equals("Mac Tag Big Province")) {
+                resultMap.put("mac_tag_big_province", value);
             }
 
         }
@@ -81,14 +73,12 @@ public class ActionConfigMacListDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.sample_output_mode != null) map.put("sample_output_mode", this.sample_output_mode);
-        if (this.sample_output_layer_type != null) map.put("sample_output_layer_type", this.sample_output_layer_type);
-        if (this.sample_output_interval_start != null)
-            map.put("sample_output_interval_start", this.sample_output_interval_start);
-        if (this.sample_output_interval_end != null)
-            map.put("sample_output_interval_end", this.sample_output_interval_end);
-        if (this.sample_output_interval_base != null)
-            map.put("sample_output_interval_base", this.sample_output_interval_base);
+        if (this.mac_tag_port_type != null) map.put("Mac Tag Port Type", this.mac_tag_port_type);
+        if (this.mac_tag_region != null) map.put("Mac Tag Region", this.mac_tag_region);
+        if (this.mac_tag_small_province != null)
+            map.put("Mac Tag Small Province", this.mac_tag_small_province);
+        if (this.mac_tag_big_province != null)
+            map.put("Mac Tag Big Province", this.mac_tag_big_province);
         return map;
     }
 }

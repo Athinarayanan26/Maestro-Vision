@@ -15,11 +15,11 @@ public class ActionConfigTunnelGreDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "remove_tunnel_header_gre_update_crc")
-    private Object removeTunnelHeaderGreUpdateCrc;
+    @JsonProperty(value = "RemoveTunnelHeaderGreUpdateCrc")
+    private Object remove_tunnel_header_gre_update_crc;
     public ActionConfigTunnelGreDTO(Map<String, Object> obj) {
         this.switchField = obj.getOrDefault("switch", "");
-        this.removeTunnelHeaderGreUpdateCrc = obj.getOrDefault("remove_tunnel_header_gre_update_crc", "");
+        this.remove_tunnel_header_gre_update_crc = obj.getOrDefault("RemoveTunnelHeaderGreUpdateCrc", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -48,7 +48,7 @@ public class ActionConfigTunnelGreDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.removeTunnelHeaderGreUpdateCrc != null) map.put("remove_tunnel_header_gre_update_crc", this.removeTunnelHeaderGreUpdateCrc);
+        if (this.remove_tunnel_header_gre_update_crc != null) map.put("RemoveTunnelHeaderGreUpdateCrc", this.remove_tunnel_header_gre_update_crc);
         return map;
     }
 

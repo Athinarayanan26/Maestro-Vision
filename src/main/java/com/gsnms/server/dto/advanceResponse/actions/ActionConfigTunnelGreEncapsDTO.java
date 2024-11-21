@@ -16,20 +16,20 @@ public class ActionConfigTunnelGreEncapsDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "gre_dmac")
-    private String greDmac;
+    @JsonProperty(value = "GreDmac")
+    private String gre_dmac;
 
-    @JsonProperty(value = "gre_dip")
-    private String greDip;
+    @JsonProperty(value = "GreDip")
+    private String gre_dip ;
 
-    @JsonProperty(value = "gre_dscp")
-    private Object greDscp;
+    @JsonProperty(value = "GreDscp ")
+    private Object gre_dscp;
     public ActionConfigTunnelGreEncapsDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("switch", "");
-        this.greDmac = obj.containsKey("greDmac") ? advanceCommonUtils.convertToString(obj.get("greDmac")) : "";
-        this.greDip = obj.containsKey("greDip") ? advanceCommonUtils.convertToString(obj.get("greDip")) : "";
-        this.greDscp = obj.getOrDefault("gre_dscp", "");
+        this.switchField = obj.getOrDefault("Switch", "");
+        this.gre_dmac = obj.containsKey("greDmac") ? advanceCommonUtils.convertToString(obj.get("greDmac")) : "";
+        this.gre_dip = obj.containsKey("greDip") ? advanceCommonUtils.convertToString(obj.get("greDip")) : "";
+        this.gre_dscp = obj.getOrDefault("greDscp", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -46,16 +46,16 @@ public class ActionConfigTunnelGreEncapsDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("Gre Dmac")) {
+            if (key.equals("GreDmac")) {
                 System.out.println("gre_dmac");
                 resultMap.put("gre_dmac", value);
             }
-            if (key.equals("Gre Dip")) {
+            if (key.equals("GreDip")) {
                 System.out.println("gre_dip");
                 resultMap.put("gre_dip", value);
             }
 
-            if (key.equals("Gre Dscp")) {
+            if (key.equals("GreDscp")) {
                 System.out.println("gre_dscp");
                 resultMap.put("gre_dscp", value);
             }
@@ -67,10 +67,10 @@ public class ActionConfigTunnelGreEncapsDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.greDmac != null) map.put("gre_dmac", this.greDmac);
-        if (this.greDip != null) map.put("gre_dip", this.greDip);
-        if (this.greDscp != null) map.put("gre_dscp", this.greDscp);
+        if (this.switchField != null) map.put("Switch", this.switchField);
+        if (this.gre_dmac  != null) map.put("GreDmac", this.gre_dmac);
+        if (this.gre_dip  != null) map.put("GreDip", this.gre_dip);
+        if (this.gre_dscp != null) map.put("GreDscp", this.gre_dscp);
         return map;
     }
 }

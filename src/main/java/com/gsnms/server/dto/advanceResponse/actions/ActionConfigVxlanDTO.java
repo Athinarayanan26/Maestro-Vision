@@ -16,29 +16,29 @@ public class ActionConfigVxlanDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "vxlan_dmac")
-    private String vxlanDmac;
+    @JsonProperty(value = "vxlanDmac")
+    private String vxlan_dmac;
 
-    @JsonProperty(value = "vxlan_dip")
-    private String vxlanDip;
+    @JsonProperty(value = "vxlanDip")
+    private String vxlan_dip ;
 
-    @JsonProperty(value = "vxlan_dport")
-    private String vxlanDport;
+    @JsonProperty(value = "vxlanDport")
+    private String vxlan_dport ;
 
-    @JsonProperty(value = "vxlan_vni")
-    private Object vxlanVni;
+    @JsonProperty(value = "vxlanVni")
+    private Object vxlan_vni;
 
-    @JsonProperty(value = "vxlan_dscp")
-    private Object vxlanDscp;
+    @JsonProperty(value = "vxlanDscp")
+    private Object vxlan_dscp;
 
     public ActionConfigVxlanDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", "");
-        this.vxlanDmac = obj.containsKey("vxlanDmac") ? advanceCommonUtils.convertToString(obj.get("vxlanDmac")) : "";
-        this.vxlanDip = obj.containsKey("vxlanDip") ? advanceCommonUtils.convertToString(obj.get("vxlanDip")) : "";
-        this.vxlanDport = obj.containsKey("vxlanDport") ? advanceCommonUtils.convertToString(obj.get("vxlanDport")) : "";
-        this.vxlanVni = obj.getOrDefault("vxlan_vni", "");
-        this.vxlanDscp = obj.getOrDefault("vxlan_dscp", "");
+        this.vxlan_dmac = obj.containsKey("vxlanDmac") ? advanceCommonUtils.convertToString(obj.get("vxlanDmac")) : "";
+        this.vxlan_dip = obj.containsKey("vxlanDip") ? advanceCommonUtils.convertToString(obj.get("vxlanDip")) : "";
+        this.vxlan_dport = obj.containsKey("vxlanDport") ? advanceCommonUtils.convertToString(obj.get("vxlanDport")) : "";
+        this.vxlan_vni = obj.getOrDefault("vxlan_vni", "");
+        this.vxlan_dscp = obj.getOrDefault("vxlan_dscp", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -75,12 +75,12 @@ public class ActionConfigVxlanDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.vxlanDmac != null) map.put("vxlan_dmac", this.vxlanDmac);
-        if (this.vxlanDip != null) map.put("vxlan_dip", this.vxlanDip);
-        if (this.vxlanDport != null) map.put("vxlan_dport", this.vxlanDport);
-        if (this.vxlanVni != null) map.put("vxlan_vni", this.vxlanVni);
-        if (this.vxlanDscp != null) map.put("vxlan_dscp", this.vxlanDscp);
+        if (this.switchField != null) map.put("Switch", this.switchField);
+        if (this.vxlan_dmac != null) map.put("vxlanDmac", this.vxlan_dmac);
+            if (this.vxlan_dip != null) map.put("vxlanDip", this.vxlan_dip);
+        if (this.vxlan_dport != null) map.put("vxlanDport", this.vxlan_dport);
+        if (this.vxlan_vni != null) map.put("vxlanVni", this.vxlan_vni);
+        if (this.vxlan_dscp != null) map.put("vxlanDscp", this.vxlan_dscp);
         return map;
     }
 }
