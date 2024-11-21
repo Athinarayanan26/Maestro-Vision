@@ -5,7 +5,7 @@ import ElagConf from './ElagConf';
 import ElagStats from './ElagStats';
 
 const ElagIndex = () => {
-    const [activeTab, setActiveTab] = useState('config');
+    const [activeTab, setActiveTab] = useState('stats');
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewElagForm, setShowNewElagForm] = useState(false);
     const [clearingSelected, setClearingSelected] = useState(false);
@@ -96,6 +96,33 @@ const ElagIndex = () => {
                     borderRadius: '6px',
                     height: '40px'
                 }}>
+
+                        {/* Stats Button */}
+                        <Button
+                        id="statsTab"
+                        onClick={() => setActiveTab('stats')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'stats' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'stats' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'stats' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'stats' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-bar-chart-line" style={{ fontSize: '14px' }}></i>
+                        <span>Stats</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="statsTab">
+                         Stats
+                    </UncontrolledTooltip>
+                    
                     {/* Config Button */}
                     <Button
                         id="configTab"
@@ -122,31 +149,7 @@ const ElagIndex = () => {
                        Config
                     </UncontrolledTooltip>
     
-                    {/* Stats Button */}
-                    <Button
-                        id="statsTab"
-                        onClick={() => setActiveTab('stats')}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: activeTab === 'stats' ? '#f0f7ff' : 'transparent',
-                            border: `1px solid ${activeTab === 'stats' ? '#0d6efd' : '#e0e0e0'}`,
-                            color: activeTab === 'stats' ? '#0d6efd' : '#666',
-                            fontSize: '13px',
-                            fontWeight: activeTab === 'stats' ? '500' : '400'
-                        }}
-                    >
-                        <i className="ri-bar-chart-line" style={{ fontSize: '14px' }}></i>
-                        <span>Stats</span>
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="statsTab">
-                         Stats
-                    </UncontrolledTooltip>
+                
     
                     {/* Divider */}
                     <div style={{

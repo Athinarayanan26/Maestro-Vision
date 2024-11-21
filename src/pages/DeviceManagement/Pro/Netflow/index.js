@@ -5,7 +5,7 @@ import Netflowconfig from './Netflowconfig';
 import Netflowstats from './Netflowstats';
 
 const Netflow = () => {
-    const [activeTab, setActiveTab] = useState('config');
+    const [activeTab, setActiveTab] = useState('stats');
     const configRef = useRef();
     const statsRef = useRef();
     const [isSaving, setIsSaving] = useState(false);
@@ -72,31 +72,7 @@ const Netflow = () => {
                     borderRadius: '6px',
                     height: '40px'
                 }}>
-                    {/* Config Button */}
-                    <Button
-                        id="configTab"
-                        onClick={() => setActiveTab('config')}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: activeTab === 'config' ? '#f0f7ff' : 'transparent',
-                            border: `1px solid ${activeTab === 'config' ? '#0d6efd' : '#e0e0e0'}`,
-                            color: activeTab === 'config' ? '#0d6efd' : '#666',
-                            fontSize: '13px',
-                            fontWeight: activeTab === 'config' ? '500' : '400'
-                        }}
-                    >
-                        <i className="ri-settings-3-line" style={{ fontSize: '14px' }}></i>
-                        <span>Config</span>
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="configTab">
-                        Configuration
-                    </UncontrolledTooltip>
+                   
 
                     {/* Stats Button */}
                     <Button
@@ -122,6 +98,32 @@ const Netflow = () => {
                     </Button>
                     <UncontrolledTooltip placement="bottom" target="statsTab">
                         Statistics
+                    </UncontrolledTooltip>
+
+                     {/* Config Button */}
+                     <Button
+                        id="configTab"
+                        onClick={() => setActiveTab('config')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'config' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'config' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'config' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'config' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-settings-3-line" style={{ fontSize: '14px' }}></i>
+                        <span>Config</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="configTab">
+                        Configuration
                     </UncontrolledTooltip>
 
                     {/* Divider */}

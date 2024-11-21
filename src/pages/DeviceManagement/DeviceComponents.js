@@ -669,7 +669,7 @@ const DeviceComponents = (props) => {
                     >
                       Settings
                     </NavLink>
-                  </NavItem>
+                  </NavItem> 
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
