@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Card, CardHeader, CardBody, Nav, NavItem, NavLink, TabContent, TabPane, Row, Col, Divider } from 'reactstrap';
-import classnames from 'classnames';
+import {  Nav, NavItem, NavLink, TabContent, TabPane, Row, Col } from 'reactstrap';
 import TCP_ENCAP_CommonConf from './TCP_ENCAP_Common/TCP_ENCAP_CommonConf';
 import TCP_ENCAP_ServiceConf from './TCP_ENCAP_Services/TCPENCAPServiceConf';
 import TCP_ENCAP_ServiceStats from './TCP_ENCAP_Services/TCPENCAPServiceStats';
 import TCP_ENCAP_PanelConf from './TCP_ENCAP_Panel/TCPENCAPPanelConf';
 import TCP_ENCAP_PanelStats from './TCP_ENCAP_Panel/TCPENCAPPanelStats';
-import { deviceComponentStyles, layoutStyles, getActiveTabStyle, iconStyles } from '../../CommonStyle';
+import {getActiveTabStyle, iconStyles } from '../../CommonStyle';
 
 const TCP_ENCPindex = () => {
     const [activeTab, setActiveTab] = useState('common');

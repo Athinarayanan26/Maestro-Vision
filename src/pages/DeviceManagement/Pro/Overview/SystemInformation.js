@@ -8,7 +8,7 @@ import { useParams } from "react-router-dom";
 import { getSystemInfoData } from "../../../../store/AdvancedPacketBroker/action";
 const SystemInformation = () => {
   const devicesystemdata = useSelector(
-    (state) => state.AdvancedPP_reducer.pro_getsysteminfo
+    (state) => state.AdvancedPP_reducer.pro_getsysteminfo?.data
   );
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;

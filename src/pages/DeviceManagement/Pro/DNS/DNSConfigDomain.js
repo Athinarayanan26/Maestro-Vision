@@ -2,8 +2,7 @@ import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'rea
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { GET_DNS_CONFIG_DOMAIN, UPDATE_DNS_CONFIG_DOMAIN } from '../../../../helpers/url_helper';
-import NoDataFound from '../NoData';
-import { Spinner, FormGroup, Label, Input, FormFeedback } from 'reactstrap';
+import { Spinner, Input, FormFeedback } from 'reactstrap';
 import { toast } from 'react-toastify';
 
 const DNSConfigDomain = forwardRef((props, ref) => {
@@ -21,10 +20,10 @@ const DNSConfigDomain = forwardRef((props, ref) => {
     try {
       const response = await axios.post(GET_DNS_CONFIG_DOMAIN, { deviceId });
       setData(response);
-      setLoading(false);
     } catch (error) {
       console.error('Error fetching DNS config domain data:', error);
       setData({ "Domain Name": "" });
+    } finally {
       setLoading(false);
     }
   };
@@ -71,22 +70,49 @@ const DNSConfigDomain = forwardRef((props, ref) => {
   }
 
   return (
-    <div className="p-3">
-      <FormGroup>
-        <Label for="domainName">Domain Name</Label>
-        <Input
-          id="domainName"
-          type="text"
-          value={data["Domain Name"]}
-          onChange={(e) => setData({ ...data, "Domain Name": e.target.value })}
-          placeholder="Enter domain name"
-        />
-      </FormGroup>
+    <div className="row g-3 mb-4">
+      <div className="col-12">
+        <div style={{
+          padding: '8px 16px',
+          background: '#fff',
+          borderRadius: '6px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          height: '100%',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+          }}>
+            <span style={{
+              fontSize: '14px',
+              color: '#333',
+              fontWeight: '500'
+            }}>
+              Domain Name
+            </span>
+            <Input
+              type="text"
+              value={data["Domain Name"]}
+              onChange={(e) => setData({ ...data, "Domain Name": e.target.value })}
+              style={{
+                flex: 1,
+                height: '40px',
+                padding: '4px 8px',
+                fontSize: '14px'
+              }}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 });
 
-// Add display name
 DNSConfigDomain.displayName = 'DNSConfigDomain';
 
-export default DNSConfigDomain; 
+export default DNSConfigDomain;

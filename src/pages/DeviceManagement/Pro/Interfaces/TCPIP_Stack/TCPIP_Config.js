@@ -23,11 +23,20 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
     const filterRefs = useRef({});
     const deviceId = useParams().id;
 
+    const tableHeaders = [
+        'Interface',
+        'Server Ip List',
+        'Promiscuous',
+        'Tcpip Stack On',
+        'Mac Addr',
+        'Tcp Ulp Name',
+        'Tcp Ulp Listen Port'
+    ];
+
     useEffect(() => {
         fetchData();
     }, [deviceId]);
 
-    // Add click outside handler
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (openPopover && 
@@ -49,21 +58,22 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             });
             setServiceData(response?.tcpip || {});
             setOriginalData(response?.tcpip || {});
-            initializeFilters(response?.tcpip || {});
+            initializeFilters();
         } catch (error) {
             console.error('Error fetching data:', error);
+           
         } finally {
             setLoading(false);
         }
     };
 
-    const initializeFilters = (data) => {
-        if (!data || Object.keys(data).length === 0) return;
-        const firstInterface = Object.values(data)[0];
-        const filterFields = Object.keys(firstInterface);
+    const initializeFilters = () => {
         const newFilters = {
-            interfaceId: '',
-            ...filterFields.reduce((acc, field) => ({ ...acc, [field]: '' }), {})
+            interface: '',
+            serverIpList: '',
+            macAddr: '',
+            tcpUlpName: '',
+            tcpUlpListenPort: ''
         };
         setFilters(newFilters);
     };
@@ -127,16 +137,16 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             });
 
             if (response?.statusCode === 200) {
-                toast.success('Changes saved successfully');
+                toast.success('Changes saved successfully', { id: "tcpip-save-success", pauseOnFocusLoss: false });
                 await fetchData();
                 setSelectedRows([]);
                 setEditedValues({});
             } else {
-                toast.error(response.message, { id: "tcpip-save-error", pauseOnFocusLoss: false });
+                toast.error(response?.message || 'Failed to save changes', { id: "tcpip-save-error", pauseOnFocusLoss: false });
             }
         } catch (error) {
             console.error('Error saving changes:', error);
-            toast.error(error.message || 'Failed to save changes');
+            toast.error('Failed to save changes', { id: "tcpip-save-error", pauseOnFocusLoss: false });
         } finally {
             setIsSaving(false);
         }
@@ -148,8 +158,6 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             direction: prev.key === key && prev.direction === 'ascending' ? 'descending' : 'ascending'
         }));
     };
-
-
 
     React.useImperativeHandle(ref, () => ({
         handleSaveAll,
@@ -165,12 +173,9 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
         }
 
         let ipList;
-        let options;
-
         switch (field) {
             case 'Server Ip List':
-                ipList = Array.isArray(currentValue) ? currentValue : 
-                    (currentValue ? JSON.parse(currentValue.replace(/'/g, '"')) : []);
+                ipList = Array.isArray(currentValue) ? currentValue : [];
                 return (
                     <CreatableSelect
                         isMulti
@@ -187,13 +192,12 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
 
             case 'Promiscuous':
             case 'Tcpip Stack On':
-                options = [
-                    { value: true, label: 'True' },
-                    { value: false, label: 'False' }
-                ];
                 return (
                     <Select
-                        options={options}
+                        options={[
+                            { value: true, label: 'True' },
+                            { value: false, label: 'False' }
+                        ]}
                         value={{ value: currentValue, label: currentValue.toString() }}
                         onChange={(option) => handleInputChange(interfaceId, field, option.value)}
                         isDisabled={isSaving}
@@ -231,33 +235,25 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
         }
 
         if (field === 'Server Ip List') {
-            try {
-                const ipList = Array.isArray(value) ? value : JSON.parse(value.replace(/'/g, '"'));
-                return (
-                    <ul className="list-unstyled mb-0">
-                        {ipList.map((ip, index) => (
-                            <li key={index}>{ip}</li>
-                        ))}
-                    </ul>
-                );
-            } catch (error) {
-                return <span>{value.toString()}</span>;
-            }
+            return Array.isArray(value) ? (
+                <ul className="list-unstyled mb-0">
+                    {value.map((ip, index) => (
+                        <li key={index}>{ip}</li>
+                    ))}
+                </ul>
+            ) : <span>N/A</span>;
         }
 
         return <span>{value.toString()}</span>;
     };
 
     const getFilteredAndSortedData = () => {
-        let filteredData = Object.entries(serviceData || {}).filter(([interfaceId, data]) => {
-            // Check interface ID filter
-            if (filters.interfaceId && !interfaceId.toLowerCase().includes(filters.interfaceId.toLowerCase())) {
-                return false;
-            }
+        if (!serviceData) return [];
 
-            // Check all other filters
+        let filteredData = Object.entries(serviceData).filter(([interfaceId, data]) => {
             return Object.entries(filters).every(([field, filterValue]) => {
-                if (field === 'interfaceId' || !filterValue) return true;
+                if (!filterValue) return true;
+                if (field === 'interface') return interfaceId.toLowerCase().includes(filterValue.toLowerCase());
                 const value = data[field];
                 return value && value.toString().toLowerCase().includes(filterValue.toLowerCase());
             });
@@ -265,8 +261,8 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
 
         if (sortConfig.key) {
             filteredData.sort(([aId, aData], [bId, bData]) => {
-                const aValue = sortConfig.key === 'interfaceId' ? aId : aData[sortConfig.key];
-                const bValue = sortConfig.key === 'interfaceId' ? bId : bData[sortConfig.key];
+                const aValue = sortConfig.key === 'interface' ? aId : aData[sortConfig.key];
+                const bValue = sortConfig.key === 'interface' ? bId : bData[sortConfig.key];
                 
                 if (aValue < bValue) return sortConfig.direction === 'ascending' ? -1 : 1;
                 if (aValue > bValue) return sortConfig.direction === 'ascending' ? 1 : -1;
@@ -278,110 +274,46 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
     };
 
 
-    if (loading) {
-        return (
-            <div className="d-flex justify-content-center p-4">
-                <Spinner color="primary" />
-            </div>
-        );
-    }
-
-    if (!serviceData || Object.keys(serviceData).length === 0) {
-        return <NoDataFound />;
-    }
-
-    
-   
-
-
     return (
         <div className="table-responsive">
             <Table bordered striped className="mb-0">
                 <thead>
-                    <tr
-                        onMouseEnter={() => setHoveredRow('header')}
-                        onMouseLeave={() => setHoveredRow(null)}
-                        style={{
-                            backgroundColor: hoveredRow === 'header' ? 'rgba(0, 0, 0, 0.02)' : 'transparent',
-                            transition: 'background-color 0.2s ease'
-                        }}
-                    >
+                    <tr>
                         <th style={{ width: '40px', minWidth: '40px' }}>
                             <Input
                                 type="checkbox"
                                 checked={selectAll}
                                 onChange={handleSelectAll}
-                                style={{
-                                    opacity: hoveredRow === 'header' || selectedRows.length > 0 ? 1 : 0,
-                                    transition: 'opacity 0.2s ease'
-                                }}
                             />
                         </th>
-                        <th>
-                            <div className="d-flex align-items-center justify-content-center">
-                                <span onClick={() => handleSort('interfaceId')} style={{ cursor: 'pointer' }}>
-                                    Interface {sortConfig.key === 'interfaceId' && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
-                                </span>
-                                <button
-                                    ref={el => filterRefs.current['interfaceId'] = el}
-                                    className="btn btn-sm p-0 ms-2"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        togglePopover('interfaceId');
-                                    }}
-                                >
-                                    <i className="ri-filter-line"></i>
-                                </button>
-                                <Popover
-                                    isOpen={openPopover === 'interfaceId'}
-                                    target={() => filterRefs.current['interfaceId']}
-                                    toggle={() => togglePopover('interfaceId')}
-                                    trigger="legacy"
-                                    placement="right"
-                                >
-                                    <PopoverBody>
-                                        <Input
-                                            type="text"
-                                            placeholder="Filter Interface..."
-                                            value={filters.interfaceId || ''}
-                                            onChange={(e) => handleFilterChange('interfaceId', e.target.value)}
-                                            autoFocus
-                                        />
-                                    </PopoverBody>
-                                </Popover>
-                            </div>
-                        </th>
-                        {Object.entries(serviceData[Object.keys(serviceData)[0]] || {}).map(([field]) => (
-                            <th key={field}>
+                        {tableHeaders.map((header, index) => (
+                            <th key={index} className="text-center">
                                 <div className="d-flex align-items-center justify-content-center">
-                                    <span onClick={() => handleSort(field)} style={{ cursor: 'pointer' }}>
-                                        {field} {sortConfig.key === field && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
+                                    <span onClick={() => handleSort(header)} style={{ cursor: 'pointer' }}>
+                                        {header} {sortConfig.key === header && (sortConfig.direction === 'ascending' ? '▲' : '▼')}
                                     </span>
-                                    {!['Promiscuous', 'Tcpip Stack On'].includes(field) && (
+                                    {!['Promiscuous', 'Tcpip Stack On'].includes(header) && (
                                         <>
                                             <button
-                                                ref={el => filterRefs.current[field] = el}
+                                                ref={el => filterRefs.current[header] = el}
                                                 className="btn btn-sm p-0 ms-2"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    togglePopover(field);
-                                                }}
+                                                onClick={() => togglePopover(header)}
                                             >
                                                 <i className="ri-filter-line"></i>
                                             </button>
                                             <Popover
-                                                isOpen={openPopover === field}
-                                                target={() => filterRefs.current[field]}
-                                                toggle={() => togglePopover(field)}
+                                                isOpen={openPopover === header}
+                                                target={() => filterRefs.current[header]}
+                                                toggle={() => togglePopover(header)}
                                                 trigger="legacy"
                                                 placement="right"
                                             >
                                                 <PopoverBody>
                                                     <Input
                                                         type="text"
-                                                        placeholder={`Filter ${field}...`}
-                                                        value={filters[field] || ''}
-                                                        onChange={(e) => handleFilterChange(field, e.target.value)}
+                                                        placeholder={`Filter ${header}...`}
+                                                        value={filters[header.toLowerCase()] || ''}
+                                                        onChange={(e) => handleFilterChange(header.toLowerCase(), e.target.value)}
                                                         autoFocus
                                                     />
                                                 </PopoverBody>
@@ -394,33 +326,47 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {getFilteredAndSortedData().map(([interfaceId, data]) => (
-                        <tr
-                            key={interfaceId}
-                            onMouseEnter={() => setHoveredRow(interfaceId)}
-                            onMouseLeave={() => setHoveredRow(null)}
-                            style={{
-                                backgroundColor: hoveredRow === interfaceId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
-                            }}
-                        >
-                            <td style={{ width: '40px', minWidth: '40px' }} className="align-middle">
-                                {(hoveredRow === interfaceId || selectedRows.length > 0) && (
-                                    <Input
-                                        type="checkbox"
-                                        checked={selectedRows.includes(interfaceId)}
-                                        onChange={() => handleRowSelect(interfaceId)}
-                                    />
-                                )}
+                    {loading && (
+                        <tr>
+                            <td colSpan={tableHeaders.length + 1} className="text-center">
+                                <Spinner color="primary" />
                             </td>
-                            <td className="align-middle">{interfaceId}</td>
-                            {Object.entries(data).map(([field, value]) => (
-                                <td key={field} className="align-middle">
-                                    {renderInputField(interfaceId, field, value)}
-                                </td>
-                            ))}
-                            <td className="align-middle"></td>
                         </tr>
-                    ))}
+                    )}
+                    {!serviceData || Object.keys(serviceData).length === 0 ? (
+                        <tr>
+                            <td colSpan={tableHeaders.length + 1}>
+                                <NoDataFound />
+                            </td>
+                        </tr>
+                    ) : (
+                        getFilteredAndSortedData().map(([interfaceId, data]) => (
+                            <tr
+                                key={interfaceId}
+                                onMouseEnter={() => setHoveredRow(interfaceId)}
+                                onMouseLeave={() => setHoveredRow(null)}
+                                style={{
+                                    backgroundColor: hoveredRow === interfaceId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
+                                }}
+                            >
+                                <td style={{ width: '40px', minWidth: '40px' }} className="align-middle">
+                                    {(hoveredRow === interfaceId || selectedRows.length > 0) && (
+                                        <Input
+                                            type="checkbox"
+                                            checked={selectedRows.includes(interfaceId)}
+                                            onChange={() => handleRowSelect(interfaceId)}
+                                        />
+                                    )}
+                                </td>
+                                <td className="align-middle">{interfaceId}</td>
+                                {Object.entries(data).map(([field, value]) => (
+                                    <td key={field} className="align-middle">
+                                        {renderInputField(interfaceId, field, value)}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))
+                    )}
                 </tbody>
             </Table>
         </div>

@@ -351,44 +351,6 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
         </tr>
     );
 
-    if (loading) {
-        return (
-            <div>
-                <Table bordered striped>
-                    <thead>
-                        {renderTableHeader()}
-                    </thead>
-                    <tbody>
-                        {[...Array(20)].map((_, item) => (
-                            <tr key={item} className="table-row">
-                                <td className="checkbox-cell" style={{
-                                    ...styles.checkboxCell,
-                                    opacity: 0
-                                }}>
-                                    <Input type="checkbox" disabled />
-                                </td>
-                                <td style={{ position: 'sticky', left: 0, background: 'white', zIndex: 1, textAlign: 'center' }}>
-                                    <div className="placeholder-glow">
-                                        <span className="placeholder col-6"></span>
-                                    </div>
-                                </td>
-                                {columns.map(column => (
-                                    <td key={column} style={{textAlign: 'center'}}>
-                                        <div className="placeholder-glow">
-                                            <span className="placeholder col-6"></span>
-                                        </div>
-                                    </td>
-                                ))}
-                            </tr>
-                        ))}
-                    </tbody>
-                </Table>
-            </div>
-        );
-    }
-
-
-
     const sortedStats = getFilteredStats().sort((a, b) => {
         if (sortColumn === 'elagId') {
             const aId = parseInt(a[0].replace('ELAG', ''));
@@ -403,11 +365,6 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
         return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
     });
 
-    if (!loading && sortedStats.length === 0) {
-        return <NoDataFound />;
-      }
-    
-
     return (
         <div>
             <Table bordered striped>
@@ -415,56 +372,70 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                     {renderTableHeader()}
                 </thead>
                 <tbody>
-                    {sortedStats.map(([elagId, stats]) => (
-                        <tr 
-                            key={elagId}
-                            className="table-row"
-                            onMouseEnter={(e) => {
-                                if (selectedElags.length === 0) {
-                                    const checkbox = e.currentTarget.querySelector('.checkbox-cell');
-                                    if (checkbox) {
-                                        checkbox.style.opacity = '1';
+                    {loading ? (
+                        <tr>
+                            <td colSpan={columns.length + 2} className="text-center">
+                                <Spinner  color="primary" />
+                            </td>
+                        </tr>
+                    ) : sortedStats.length === 0 ? (
+                        <tr>
+                            <td colSpan={columns.length + 2}>
+                                <NoDataFound />
+                            </td>
+                        </tr>
+                    ) : (
+                        sortedStats.map(([elagId, stats]) => (
+                            <tr 
+                                key={elagId}
+                                className="table-row"
+                                onMouseEnter={(e) => {
+                                    if (selectedElags.length === 0) {
+                                        const checkbox = e.currentTarget.querySelector('.checkbox-cell');
+                                        if (checkbox) {
+                                            checkbox.style.opacity = '1';
+                                        }
                                     }
-                                }
-                            }}
-                            onMouseLeave={(e) => {
-                                if (selectedElags.length === 0) {
-                                    const checkbox = e.currentTarget.querySelector('.checkbox-cell');
-                                    if (checkbox) {
-                                        checkbox.style.opacity = '0';
+                                }}
+                                onMouseLeave={(e) => {
+                                    if (selectedElags.length === 0) {
+                                        const checkbox = e.currentTarget.querySelector('.checkbox-cell');
+                                        if (checkbox) {
+                                            checkbox.style.opacity = '0';
+                                        }
                                     }
-                                }
-                            }}
-                        >
-                            <td 
-                                className="checkbox-cell"
-                                style={{
-                                    ...styles.checkboxCell,
-                                    opacity: selectedElags.length > 0 ? 1 : 0
                                 }}
                             >
-                                <Input 
-                                    type="checkbox"
-                                    checked={selectedElags.includes(elagId)}
-                                    onChange={() => handleCheckboxChange(elagId)}
-                                />
-                            </td>
-                            <td style={{ 
-                                position: 'sticky', 
-                                left: 0, 
-                                background: 'white', 
-                                zIndex: 1, 
-                                textAlign: 'center' 
-                            }}>
-                                {elagId}
-                            </td>
-                            {columns.map(column => (
-                                <td key={column} style={{textAlign: 'center'}}>
-                                    {stats[column]}
+                                <td 
+                                    className="checkbox-cell"
+                                    style={{
+                                        ...styles.checkboxCell,
+                                        opacity: selectedElags.length > 0 ? 1 : 0
+                                    }}
+                                >
+                                    <Input 
+                                        type="checkbox"
+                                        checked={selectedElags.includes(elagId)}
+                                        onChange={() => handleCheckboxChange(elagId)}
+                                    />
                                 </td>
-                            ))}
-                        </tr>
-                    ))}
+                                <td style={{ 
+                                    position: 'sticky', 
+                                    left: 0, 
+                                    background: 'white', 
+                                    zIndex: 1, 
+                                    textAlign: 'center' 
+                                }}>
+                                    {elagId}
+                                </td>
+                                {columns.map(column => (
+                                    <td key={column} style={{textAlign: 'center'}}>
+                                        {stats[column]}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))
+                    )}
                 </tbody>
             </Table>
         </div>

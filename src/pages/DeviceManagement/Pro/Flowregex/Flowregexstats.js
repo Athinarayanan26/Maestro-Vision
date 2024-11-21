@@ -15,12 +15,24 @@ function Flowregexstats({ handleClearStats }) {
     const [isClearing, setIsClearing] = useState(false);
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    
+
     const flowregexstatdata = useSelector(
         (state) => state.AdvancedPP_reducer.pro_getflowregexstat
     );
 
     const hasSelectedRows = Object.values(selectedRows).some(Boolean);
+
+    const staticFields = [
+        "Flow Regex Cache Node Alloc",
+        "Flow Regex Cache Node Alloc Fail", 
+        "Flow Regex Cache Node Release",
+        "Flow Regex Pkt Node Alloc Fail",
+        "Flow Regex Timer Delete",
+        "Flow Regex Timer Submit",
+        "Flow Regex Timer Submit Fail",
+        "Online Session Num",
+        "Total Cache Num"
+    ];
 
     useEffect(() => {
         dispatch(getFlowregexStatData(deviceIpAddress));
@@ -34,9 +46,9 @@ function Flowregexstats({ handleClearStats }) {
             };
             
             const selectedFields = {};
-            Object.keys(newSelection).forEach(key => {
+            staticFields.forEach(key => {
                 if (newSelection[key]) {
-                    selectedFields[key] = flowregexstatdata[key];
+                    selectedFields[key] = flowregexstatdata?.[key] || 0;
                 }
             });
 
@@ -49,8 +61,8 @@ function Flowregexstats({ handleClearStats }) {
         try {
             let payload;
             let url;
-            const allFieldsSelected = Object.keys(flowregexstatdata || {}).length > 0 && 
-                Object.keys(flowregexstatdata).every(key => selectedRows[key]);
+            const allFieldsSelected = staticFields.length > 0 && 
+                staticFields.every(key => selectedRows[key]);
 
             if (allFieldsSelected) {
                 payload = { deviceId: deviceIpAddress };
@@ -96,7 +108,6 @@ function Flowregexstats({ handleClearStats }) {
         }
     };
 
-    // Expose necessary data and functions to parent
     React.useEffect(() => {
         if (handleClearStats) {
             handleClearStats({
@@ -108,48 +119,40 @@ function Flowregexstats({ handleClearStats }) {
     }, [hasSelectedRows, isClearing]);
 
     return (
-        <div className="card border-2 p-2">
             <Table hover bordered striped>
                 <thead>
                     <tr onMouseEnter={() => setHoveredRow('header')} onMouseLeave={() => setHoveredRow(null)}>
-                        <th style={{ width: '50px', padding: '8px' }}>
+                        <th className="align-middle text-center" style={{ width: '50px', padding: '8px' }}>
                             <Input
                                 type="checkbox"
                                 style={{ 
                                     visibility: (hoveredRow === 'header' || hasSelectedRows) ? 'visible' : 'hidden',
                                     margin: 0
                                 }}
-                                checked={Object.keys(flowregexstatdata || {}).length > 0 && 
-                                    Object.keys(flowregexstatdata).every(key => selectedRows[key])}
+                                checked={staticFields.length > 0 && 
+                                    staticFields.every(key => selectedRows[key])}
                                 onChange={() => {
-                                    const allSelected = Object.keys(flowregexstatdata || {}).every(key => selectedRows[key]);
+                                    const allSelected = staticFields.every(key => selectedRows[key]);
                                     const newSelection = {};
-                                    Object.keys(flowregexstatdata || {}).forEach(key => {
+                                    staticFields.forEach(key => {
                                         newSelection[key] = !allSelected;
                                     });
                                     setSelectedRows(newSelection);
-
-                                    const selectedFields = {};
-                                    if (!allSelected) {
-                                        Object.keys(flowregexstatdata || {}).forEach(key => {
-                                            selectedFields[key] = flowregexstatdata[key];
-                                        });
-                                    }
                                 }}
                             />
                         </th>
-                        <th style={{ padding: '8px' }}>Field</th>
-                        <th style={{ padding: '8px' }}>Value</th>
+                        <th className="align-middle text-center" style={{ padding: '8px' }}>Field</th>
+                        <th className="align-middle text-center" style={{ padding: '8px' }}>Value</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {Object.entries(flowregexstatdata || {}).map(([field, value], index) => (
+                    {staticFields.map((field, index) => (
                         <tr 
                             key={index}
                             onMouseEnter={() => setHoveredRow(index)}
                             onMouseLeave={() => setHoveredRow(null)}
                         >
-                            <td style={{ width: '50px', padding: '8px' }}>
+                            <td className="align-middle text-center" style={{ width: '50px', padding: '8px' }}>
                                 <Input
                                     type="checkbox"
                                     style={{ 
@@ -160,14 +163,19 @@ function Flowregexstats({ handleClearStats }) {
                                     onChange={() => handleCheckboxChange(field)}
                                 />
                             </td>
-                            <td style={{ padding: '8px' }}>{field}</td>
-                            <td style={{ padding: '8px' }}>{value || 0}</td>
+                            <td className="align-middle text-center" style={{ padding: '8px' }}>{field}</td>
+                            <td className="align-middle text-center" style={{ padding: '8px' }}>
+                                {!flowregexstatdata ? (
+                                    <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                                ) : (
+                                    flowregexstatdata[field] || 0
+                                )}
+                            </td>
                         </tr>
                     ))}
                 </tbody>
             </Table>
-        </div>
-    );
+        );
 }
 
 export default Flowregexstats;

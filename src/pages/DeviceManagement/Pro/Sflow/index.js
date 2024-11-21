@@ -3,42 +3,28 @@ import { Col, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
 import Sflowconfig from './Sflowconfig';
 import Sflowstats from './Sflowstats';
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 
 const Statistics = () => {
+    const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
-    const [refreshing, setRefreshing] = useState(false);
-    const [refreshingConfig, setRefreshingConfig] = useState(false);
-    const [saving, setSaving] = useState(false);
     const [clearing, setClearing] = useState(false);
+    const [saving, setSaving] = useState(false);
     const sflowConfigRef = useRef();
     const sflowStatsRef = useRef();
 
-    const handleRefreshConfig = async () => {
-        if (sflowConfigRef.current) {
-            setRefreshingConfig(true);
-            try {
-                await sflowConfigRef.current.handleRefresh();
-               
-            } catch (error) {
-                console.error("Error refreshing Sflow config:", error);
-            
-            } finally {
-                setRefreshingConfig(false);
-            }
-        }
-    };
-
     const handleRefresh = async () => {
-        if (sflowStatsRef.current) {
-            setRefreshing(true);
+        if (activeTab === 'stats' && sflowStatsRef.current) {
             try {
                 await sflowStatsRef.current.handleRefresh();
-           
             } catch (error) {
                 console.error("Error refreshing Sflow stats:", error);
-               
-            } finally {
-                setRefreshing(false);
+            }
+        } else if (activeTab === 'config' && sflowConfigRef.current) {
+            try {
+                await sflowConfigRef.current.handleRefresh();
+            } catch (error) {
+                console.error("Error refreshing Sflow config:", error);
             }
         }
     };
@@ -47,26 +33,11 @@ const Statistics = () => {
         if (sflowConfigRef.current) {
             setSaving(true);
             try {
-                const response = await sflowConfigRef.current.handleSubmit();
-                if (response?.statusCode === 200) {
-                    toast.success("Configuration updated successfully", {
-                        toastId: "save-success",
-                        pauseOnFocusLoss: false,
-                        autoClose: 3000
-                    });
-                } else {
-                    toast.error(response?.message || "Failed to update configuration", {
-                        toastId: "save-error",
-                        pauseOnFocusLoss: false,
-                        autoClose: 3000
-                    });
-                }
+             await sflowConfigRef.current.handleSubmit();
+               
             } catch (error) {
                 console.error("Error saving config:", error);
-                toast.error("Failed to save configuration", {
-                    toastId: "save-error-toast",
-                    pauseOnFocusLoss: false
-                });
+              
             } finally {
                 setSaving(false);
             }
@@ -77,26 +48,9 @@ const Statistics = () => {
         if (sflowStatsRef.current) {
             setClearing(true);
             try {
-                const response = await sflowStatsRef.current.handleClearStats();
-                if (response?.statusCode === 200) {
-                    toast.success("Stats cleared successfully", {
-                        toastId: "clear-success",
-                        pauseOnFocusLoss: false,
-                        autoClose: 3000
-                    });
-                } else {
-                    toast.error(response?.message || "Failed to clear stats", {
-                        toastId: "clear-error",
-                        pauseOnFocusLoss: false,
-                        autoClose: 3000
-                    });
-                }
+                await sflowStatsRef.current.handleClearSelectedStats();
             } catch (error) {
                 console.error("Error clearing stats:", error);
-                toast.error("Failed to clear stats", {
-                    toastId: "clear-error-toast",
-                    pauseOnFocusLoss: false
-                });
             } finally {
                 setClearing(false);
             }
@@ -117,8 +71,6 @@ const Statistics = () => {
                     borderRadius: '6px',
                     height: '40px'
                 }}>
-                   
-
                     {/* Stats Button */}
                     <Button
                         id="statsTab"
@@ -145,8 +97,8 @@ const Statistics = () => {
                         Stats
                     </UncontrolledTooltip>
 
-                     {/* Config Button */}
-                     <Button
+                    {/* Config Button */}
+                    <Button
                         id="configTab"
                         onClick={() => setActiveTab('config')}
                         style={{
@@ -182,8 +134,10 @@ const Statistics = () => {
                     {/* Refresh Button */}
                     <Button 
                         id="refreshButton"
-                        onClick={activeTab === 'stats' ? handleRefresh : handleRefreshConfig}
-                        disabled={activeTab === 'stats' ? refreshing : refreshingConfig}
+                        onClick={handleRefresh}
+                        disabled={activeTab === 'stats' ? 
+                            sflowStatsRef.current?.isLoading : 
+                            sflowConfigRef.current?.isLoading}
                         style={{
                             width: '28px',
                             height: '28px',
@@ -197,7 +151,9 @@ const Statistics = () => {
                             color: '#0d6efd'
                         }}
                     >
-                        {(activeTab === 'stats' ? refreshing : refreshingConfig) ? (
+                        {(activeTab === 'stats' ? 
+                            sflowStatsRef.current?.isLoading : 
+                            sflowConfigRef.current?.isLoading) ? (
                             <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
                         ) : (
                             <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
@@ -207,67 +163,71 @@ const Statistics = () => {
                         Refresh {activeTab === 'stats' ? 'Stats' : 'Config'}
                     </UncontrolledTooltip>
 
-                    {/* Config Save Button */}
-                    {activeTab === 'config' && (
+                    {isAdmin && (
                         <>
-                            <Button
-                                id="saveButton"
-                                onClick={handleSave}
-                                disabled={saving}
-                                style={{
-                                    width: '28px',
-                                    height: '28px',
-                                    padding: 0,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '4px',
-                                    background: '#e6fff0',
-                                    border: '1px solid #10b981',
-                                    color: '#10b981'
-                                }}
-                            >
-                                {saving ? (
-                                    <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                                ) : (
-                                    <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
-                                )}
-                            </Button>
-                            <UncontrolledTooltip placement="bottom" target="saveButton">
-                                Save Config
-                            </UncontrolledTooltip>
-                        </>
-                    )}
+                            {/* Config Save Button */}
+                            {activeTab === 'config' && (
+                                <>
+                                    <Button
+                                        id="saveButton"
+                                        onClick={handleSave}
+                                        disabled={saving}
+                                        style={{
+                                            width: '28px',
+                                            height: '28px',
+                                            padding: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: '4px',
+                                            background: '#e6ffe6',
+                                            border: '1px solid #28a745',
+                                            color: '#28a745'
+                                        }}
+                                    >
+                                        {saving ? (
+                                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                                        ) : (
+                                            <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                                        )}
+                                    </Button>
+                                    <UncontrolledTooltip placement="bottom" target="saveButton">
+                                        Save Configuration
+                                    </UncontrolledTooltip>
+                                </>
+                            )}
 
-                    {/* Stats Clear Button */}
-                    {activeTab === 'stats' && (
-                        <>
-                            <Button
-                                id="clearButton"
-                                onClick={handleClearStats}
-                                disabled={clearing}
-                                style={{
-                                    width: '28px',
-                                    height: '28px',
-                                    padding: 0,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '4px',
-                                    background: '#fff7e6',
-                                    border: '1px solid #f59e0b',
-                                    color: '#f59e0b'
-                                }}
-                            >
-                                {clearing ? (
-                                    <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                                ) : (
-                                    <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
-                                )}
-                            </Button>
-                            <UncontrolledTooltip placement="bottom" target="clearButton">
-                                Clear  Stats
-                            </UncontrolledTooltip>
+                            {/* Stats Clear Button */}
+                            {activeTab === 'stats' && (
+                                <>
+                                    <Button
+                                        id="clearButton"
+                                        onClick={handleClearStats}
+                                        disabled={clearing}
+                                        style={{
+                                            width: '28px',
+                                            height: '28px',
+                                            padding: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: '4px',
+                                            background: '#fff7e6',
+                                            border: '1px solid #f59e0b',
+                                            color: '#f59e0b'
+                                        }}
+                                    >
+                                        {clearing ? (
+                                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                                        ) : (
+                                            <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                                        )}
+                                    </Button>
+                                    <UncontrolledTooltip placement="bottom" target="clearButton">
+                                        Clear Stats
+                                    </UncontrolledTooltip>
+                                </>
+                            )}
                         </>
                     )}
                 </div>

@@ -54,6 +54,7 @@ export const tableStyles = {
     backgroundColor: '#fff',
     zIndex: 1001,
     minWidth: '40px'
+    
   },
   stickyLeftCellActions: {
     position: 'sticky',

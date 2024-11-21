@@ -1,13 +1,14 @@
-import React, { useState, useEffect,forwardRef,useImperativeHandle } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Input, FormFeedback, Spinner,Popover,PopoverBody } from 'reactstrap';
+import { Card, CardBody, Table, Input, FormFeedback, Spinner, Popover, PopoverBody } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import { AiOutlineClear } from "react-icons/ai";
 import NoDataFound from '../../NoData';
-
+import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewElagForm }, ref) {
+  const { isAdmin } = useDeviceManagement();
   const [elagInfo, setElagInfo] = useState({});
   const [originalElagInfo, setOriginalElagInfo] = useState({}); // Store original data
   const [editingIds, setEditingIds] = useState([]);
@@ -24,7 +25,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
   const [updatingIds, setUpdatingIds] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const [hoveredRow, setHoveredRow] = useState(null);
- const [isSaving , setIsSaving] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [filters, setFilters] = useState({
     elagId: '',
     adminStatus: '',
@@ -75,7 +76,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
         setOpenPopover('');
       }
     };
-  
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [openPopover]);
@@ -87,8 +88,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
         deviceId: deviceIpAddress
       });
       setElagInfo(response?.interfaceId || {});
-      
-      setOriginalElagInfo(response?.interfaceId || {}); // Store original data
+      setOriginalElagInfo(response?.interfaceId || {});
     } catch (error) {
       console.error('Error fetching ELAG info:', error);
       setElagInfo({});
@@ -317,18 +317,18 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
             errors[key] = `${key} is required`;
           }
         });
-  
+
         const elagIdValue = parseInt(formData.elagId);
         if (isNaN(elagIdValue) || elagIdValue < 0 || elagIdValue > 64) {
           errors.elagId = 'ELAG ID must be between 0 and 64';
         }
-  
+
         if (Object.keys(errors).length > 0) {
           setFormErrors(errors);
           setIsSaving(false);
           return;
         }
-  
+
         requestBody.isUpdate = false;
         requestBody[formData.elagId] = {
           "Interfaces": formData.interfaces,
@@ -338,7 +338,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
         };
       }
 
-      
+
       selectedRows.forEach(elagId => {
         const elagData = {
           "Interfaces": elagInfo[elagId]['Interfaces'],
@@ -374,12 +374,13 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
   };
 
   const filteredElagInfo = Object.entries(elagInfo).filter(([elagId, info]) => {
-    const matchesElagId = elagId.toLowerCase().includes(filters.elagId.toLowerCase());
-    const matchesAdminStatus = info["Admin Status"]?.toLowerCase().includes(filters.adminStatus.toLowerCase());
-    const matchesInterfaces = Array.isArray(info.Interfaces) && 
-      info.Interfaces.join(', ').toLowerCase().includes(filters.interfaces.toLowerCase());
-    const matchesWeight = info["Load Balance Weight"]?.toString().toLowerCase().includes(filters.loadBalanceWeight.toLowerCase());
-    const matchesMode = info["Load Balance Mode"]?.toLowerCase().includes(filters.loadBalanceMode.toLowerCase());
+    const matchesElagId = elagId.toString().toLowerCase().includes(filters.elagId.toLowerCase());
+    const matchesAdminStatus = (info["Admin Status"]?.toString() || '').toLowerCase().includes(filters.adminStatus.toLowerCase());
+    const matchesInterfaces = Array.isArray(info.Interfaces) 
+      ? info.Interfaces.join(', ').toLowerCase().includes(filters.interfaces.toLowerCase())
+      : filters.interfaces === ''; // Show rows with null interfaces when no filter
+    const matchesWeight = (info["Load Balance Weight"]?.toString() || '').toLowerCase().includes(filters.loadBalanceWeight.toLowerCase());
+    const matchesMode = (info["Load Balance Mode"]?.toString() || '').toLowerCase().includes(filters.loadBalanceMode.toLowerCase());
 
     return matchesElagId && matchesAdminStatus && matchesInterfaces && matchesWeight && matchesMode;
   });
@@ -394,68 +395,48 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
   });
 
   const handleRefresh = async () => {
-       await fetchElagInfo();
+    await fetchElagInfo();
   };
 
   useImperativeHandle(ref, () => ({
     handleRefresh
   }));
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardBody>
-          <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
-            <Spinner color="primary" />
-          </div>
-        </CardBody>
-      </Card>
-    );
-  }
-
-  if (!isLoading && Object.keys(elagInfo).length === 0) {
-    return (
-      
-          <NoDataFound />
-   
-    );
-  }
-
   return (
     <React.Fragment>
       <div className="table-responsive">
         <Table bordered striped className="mb-0">
           <thead>
-          <tr
-    onMouseEnter={() => setHoveredRow('header')}
-    onMouseLeave={() => setHoveredRow(null)}
-    style={{
-      backgroundColor: hoveredRow === 'header' ? 'rgba(0, 0, 0, 0.02)' : 'transparent',
-      transition: 'background-color 0.2s ease'
-    }}
-  >
-    <th style={{ 
-      width: '40px', 
-      minWidth: '40px',
-    }}>
-      <Input 
-        type="checkbox" 
-        checked={selectAll}
-        onChange={handleSelectAll}
-        style={{
-          opacity: hoveredRow === 'header' || selectedRows.length > 0 ? 1 : 0,
-          transition: 'opacity 0.2s ease'
-        }}
-      />
-    </th>
+            <tr
+              onMouseEnter={() => setHoveredRow('header')}
+              onMouseLeave={() => setHoveredRow(null)}
+              style={{
+                backgroundColor: hoveredRow === 'header' ? 'rgba(0, 0, 0, 0.02)' : 'transparent',
+                transition: 'background-color 0.2s ease'
+              }}
+            >
+              <th style={{
+                width: '40px',
+                minWidth: '40px',
+              }}>
+                <Input
+                  type="checkbox"
+                  checked={selectAll}
+                  onChange={handleSelectAll}
+                  style={{
+                    opacity: hoveredRow === 'header' || selectedRows.length > 0 ? 1 : 0,
+                    transition: 'opacity 0.2s ease'
+                  }}
+                />
+              </th>
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('elagId')}>
                     ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
-                  <button 
-                    className="ms-2 btn btn-sm" 
-                    id="elagIdFilter" 
+                  <button
+                    className="ms-2 btn btn-sm"
+                    id="elagIdFilter"
                     onClick={(e) => {
                       e.stopPropagation();
                       togglePopover('elagId');
@@ -481,20 +462,20 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                 </Popover>
               </th>
               <th style={{ cursor: 'pointer' }}>
-      <div className="d-flex align-items-center mb-1">
-        <span onClick={() => handleSort('Admin Status')}>
-          Admin Status {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}
-        </span>
-      </div>
-    </th>
+                <div className="d-flex align-items-center mb-1">
+                  <span onClick={() => handleSort('Admin Status')}>
+                    Admin Status {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}
+                  </span>
+                </div>
+              </th>
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Interfaces')}>
                     Interfaces {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
-                  <button 
-                    className="ms-2 btn btn-sm" 
-                    id="interfacesFilter" 
+                  <button
+                    className="ms-2 btn btn-sm"
+                    id="interfacesFilter"
                     onClick={(e) => {
                       e.stopPropagation();
                       togglePopover('interfaces');
@@ -524,9 +505,9 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   <span onClick={() => handleSort('Load Balance Weight')}>
                     Load Balance Weight {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
-                  <button 
-                    className="ms-2 btn btn-sm" 
-                    id="weightFilter" 
+                  <button
+                    className="ms-2 btn btn-sm"
+                    id="weightFilter"
                     onClick={(e) => {
                       e.stopPropagation();
                       togglePopover('loadBalanceWeight');
@@ -556,9 +537,9 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   <span onClick={() => handleSort('Load Balance Mode')}>
                     Load Balance Mode {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
-                  <button 
-                    className="ms-2 btn btn-sm" 
-                    id="modeFilter" 
+                  <button
+                    className="ms-2 btn btn-sm"
+                    id="modeFilter"
                     onClick={(e) => {
                       e.stopPropagation();
                       togglePopover('loadBalanceMode');
@@ -584,8 +565,8 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                 </Popover>
               </th>
               <th>
-              {(selectedRows.length > 0 || showNewElagForm) && (
-                  <button color="primary" onClick={handleBulkEdit} className="mt-3" style={{ border: 'none'  }}     disabled={isSaving}
+                {(selectedRows.length > 0 || showNewElagForm) && (
+                  <button color="primary" onClick={handleBulkEdit} className="mt-3" style={{ border: 'none' }} disabled={isSaving}
                   >
                     {isSaving ? (
                       <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
@@ -594,7 +575,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                     )}
                   </button>
                 )}
-                </th>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -602,10 +583,10 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
               <tr>
                 <td className="align-middle">
                   <Input type="checkbox"
-                      checked={true}  // Always checked since it's new
-                      
-                      style={{display: 'none'}}
-               />
+                    checked={true}  // Always checked since it's new
+
+                    style={{ display: 'none' }}
+                  />
                 </td>
                 <td className="align-middle">
                   <Input
@@ -677,27 +658,34 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                     <option value="inner_dst_ip">Inner Dst IP</option>
                   </Input>
                 </td>
-             
+
               </tr>
             )}
-            {sortedElagInfo.map(([elagId, info]) => (
-              <tr key={elagId}
-              onMouseEnter={() => setHoveredRow(elagId)}
-              onMouseLeave={() => setHoveredRow(null)}
-              style={{ 
-                backgroundColor: hoveredRow === elagId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
-              }}
+            {isLoading ? (
+              <tr>
+                <td colSpan="7" className="text-center">
+                  <Spinner />
+                </td>
+              </tr>
+            ) : sortedElagInfo.length > 0 ? (
+              sortedElagInfo.map(([elagId, info]) => (
+                <tr key={elagId}
+                onMouseEnter={() => setHoveredRow(elagId)}
+                onMouseLeave={() => setHoveredRow(null)}
+                style={{
+                  backgroundColor: hoveredRow === elagId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
+                }}
               >
-               <td style={{ width: '40px', minWidth: '40px', position: 'relative' }} className="align-middle">
-        {/* Show checkbox only on hover OR if any row is selected */}
-        {(hoveredRow === elagId || selectedRows.length > 0) && (
-          <Input 
-            type="checkbox" 
-            checked={selectedRows.includes(elagId)}
-            onChange={() => handleRowSelect(elagId)}
-          />
-        )}
-      </td>
+                <td style={{ width: '40px', minWidth: '40px', position: 'relative' }} className="align-middle">
+                  {/* Show checkbox only on hover OR if any row is selected */}
+                  {(hoveredRow === elagId || selectedRows.length > 0) && (
+                    <Input
+                      type="checkbox"
+                      checked={selectedRows.includes(elagId)}
+                      onChange={() => handleRowSelect(elagId)}
+                    />
+                  )}
+                </td>
                 <td className="align-middle">{elagId}</td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (
@@ -708,9 +696,9 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                       onChange={(e) => handleInputChange(e, elagId)}
                       onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                     />
-                  ) : ( 
+                  ) : (
                     elagInfo[elagId]["Admin Status"] || ''
-                   
+
                   )}
                 </td>
                 <td className="align-middle">
@@ -747,6 +735,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                       value={elagInfo[elagId]["Load Balance Mode"] || ''}
                       onChange={(e) => handleInputChange(e, elagId)}
                     >
+                      <option value=""></option>
                       <option value="unoccupied">Unoccupied</option>
                       <option value="round_robin">Round Robin</option>
                       <option value="wrr">WRR</option>
@@ -762,27 +751,36 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   )}
                 </td>
                 <td className="align-middle">
-      <div className="d-flex">
-        {selectedRows.includes(elagId) ? (
-          // Show only delete button when row is selected
-          <button 
-            color="danger" 
-            size="sm" 
-            onClick={() => handleDelete(elagId)} 
-            disabled={deletingIds.includes(elagId)} 
-            style={{ border: 'none' }}
-          >
-            {deletingIds.includes(elagId) ? (
-              <Spinner size="sm" /> 
-            ) : (
-              <i className="ri-delete-bin-line" style={{ color: 'red' }}></i>
-            )}
-          </button>
-        ) : null}
-      </div>
-    </td>
+                  {isAdmin && (
+                  <div className="d-flex">
+                    {selectedRows.includes(elagId) ? (
+                      // Show only delete button when row is selected
+                      <button
+                        color="danger"
+                        size="sm"
+                        onClick={() => handleDelete(elagId)}
+                        disabled={deletingIds.includes(elagId)}
+                        style={{ border: 'none' }}
+                      >
+                        {deletingIds.includes(elagId) ? (
+                          <Spinner size="sm" />
+                        ) : (
+                          <i className="ri-delete-bin-line" style={{ color: 'red' }}></i>
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
+                  )}
+                </td>
               </tr>
-            ))}
+              ))
+            ) : (
+              <tr>
+                <td colSpan={7}>
+                  <NoDataFound />
+                </td>
+              </tr>
+            )}
           </tbody>
         </Table>
       </div>

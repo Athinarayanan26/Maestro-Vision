@@ -48,54 +48,63 @@ const InterfaceStatus = forwardRef((props, ref) => {
     // Extract numbers from interface names
     const aMatch = a.match(/\d+/g);
     const bMatch = b.match(/\d+/g);
-    
+
     if (!aMatch || !bMatch) return a.localeCompare(b);
-    
+
     // Compare each number group
     const aNumbers = aMatch.map(Number);
     const bNumbers = bMatch.map(Number);
-    
+
     for (let i = 0; i < Math.min(aNumbers.length, bNumbers.length); i++) {
       if (aNumbers[i] !== bNumbers[i]) {
         return aNumbers[i] - bNumbers[i];
       }
     }
-    
+
     return a.localeCompare(b);
   };
 
   return (
     <div className="interface-status-container">
-      {loading && (
-        <div className="text-center">
-          <Spinner size="sm" />
-        </div>
-      )}
-      {!loading && Object.keys(interfaceStatus).length === 0 ? (
-        <NoData />
-      ) : (
-        <div style={{height: "calc(100vh - 200px)", overflowY: "auto"}}>
-          <Table striped bordered hover responsive>
-            <thead style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}}>
+      <div style={{ height: "calc(100vh - 200px)", overflowY: "auto" }}>
+        <Table striped bordered hover responsive>
+          <thead style={{ position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1 }}>
+            <tr>
+              <th style={{ minWidth: "150px", position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 2 }}>
+                Interface Name
+              </th>
+              <th>Admin Status</th>
+              <th>Duplex</th>
+              <th>Link Status</th>
+              <th>MTU</th>
+              <th>Service Link Status</th>
+              <th>Speed</th>
+              <th>Port Type</th>
+            </tr>
+          </thead>
+          {loading ? (
+            <tbody>
               <tr>
-                <th style={{minWidth: "150px", position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 2}}>
-                  Interface Name
-                </th>
-                <th>Admin Status</th>
-                <th>Duplex</th>
-                <th>Link Status</th>
-                <th>MTU</th>
-                <th>Service Link Status</th>
-                <th>Speed</th>
-                <th>Port Type</th>
+                <td colSpan="8" className="text-center">
+                  <Spinner  />
+                </td>
               </tr>
-            </thead>
+            </tbody>
+          ) : Object.keys(interfaceStatus).length === 0 ? (
+            <tbody>
+              <tr>
+                <td colSpan="8" className="text-center">
+                  <NoData />
+                </td>
+              </tr>
+            </tbody>
+          ) : (
             <tbody>
               {Object.entries(interfaceStatus)
                 .sort(([a], [b]) => sortInterfaces(a, b))
                 .map(([interfaceName, status]) => (
                   <tr key={interfaceName}>
-                    <td style={{position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1}}>
+                    <td style={{ position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1 }}>
                       {interfaceName}
                     </td>
                     <td>{status["Admin Status"]}</td>
@@ -108,9 +117,9 @@ const InterfaceStatus = forwardRef((props, ref) => {
                   </tr>
                 ))}
             </tbody>
-          </Table>
-        </div>
-      )}
+          )}
+        </Table>
+      </div>
     </div>
   );
 });

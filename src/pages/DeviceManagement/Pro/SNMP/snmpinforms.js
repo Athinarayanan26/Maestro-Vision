@@ -1,7 +1,7 @@
 import React, { useEffect, useState, forwardRef, useImperativeHandle } from "react";
 import Loader from "../../../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
-import { useDispatch} from "react-redux";
+import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import axios from "axios";
 import {
@@ -14,20 +14,31 @@ import {
 } from "reactstrap";
 import { GET_SNMP_INFORMS, CREATE_SNMP_INFORMS_DATA, DELETE_ONE_SNMP_INFORMS, DELETE_ALL_SNMP_INFORMS } from "../../../../helpers/url_helper";
 import { buttonStyles, snmpInformsStyles } from "../CommonStyle";
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
+import NoDataFound from "../NoData";
+// Add validation helper functions
+const validateIPv4 = (ip) => {
+  const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
+  if (!ipv4Regex.test(ip)) return false;
+  return ip.split('.').every(part => {
+    const num = parseInt(part);
+    return num >= 0 && num <= 255;
+  });
+};
 
 const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
   document.title = "PM-NMS | SNMP Informs";
-  const dispatch = useDispatch();
   const { id: deviceId } = useParams();
+  const { isAdmin } = useDeviceManagement();
   const [loading, setLoading] = useState(true);
   const [informs, setInforms] = useState([]);
-  const [editingRow, setEditingRow] = useState(null);
+  const [originalInforms, setOriginalInforms] = useState([]);
   const [isAdding, setIsAdding] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState({});
   const [deletingAll, setDeletingAll] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
   const [newInform, setNewInform] = useState({
     informId: "",
     Address: "",
@@ -39,9 +50,73 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
     "Priv Password": ""
   });
 
+  // Add validation state
+  const [validationErrors, setValidationErrors] = useState({});
+
+  // Validation function
+  const validateField = (name, value) => {
+    switch (name) {
+      case 'Address': {
+        if (!value) return 'Address is required';
+        if (!validateIPv4(value)) return 'Invalid IPv4 address';
+        return '';
+      }
+      case 'Port': {
+        if (!value) return 'Port is required';
+        const port = parseInt(value);
+        if (isNaN(port) || port < 0 || port > 65535) {
+          return 'Port must be between 0 and 65535';
+        }
+        return '';
+      }
+      case 'Version': {
+        if (!value) return 'Version is required';
+        if (!['v2c', 'V1'].includes(value)) {
+          return 'Version must be v2c or V1';
+        }
+        return '';
+      }
+      case 'Community': {
+        if (newInform.Version === 'v2c' && !value) {
+          return 'Community string is required for v2c';
+        }
+        return '';
+      }
+      case 'User Name': {
+        if (newInform.Version === 'V1' && !value) {
+          return 'Username is required for V1';
+        }
+        return '';
+      }
+      case 'Priv Auth Mode': {
+        if (newInform.Version === 'V1') {
+          if (!value) return 'Auth mode is required for V1';
+          if (!['DES', 'AES'].includes(value)) {
+            return 'Auth mode must be DES or AES';
+          }
+        }
+        return '';
+      }
+      case 'Priv Password': {
+        if (newInform.Version === 'V1' && !value) {
+          return 'Password is required for V1';
+        }
+        return '';
+      }
+      default:
+        return '';
+    }
+  };
+
   useEffect(() => {
     fetchInforms();
   }, [deviceId]);
+
+  useEffect(() => {
+    // Check for changes by comparing current informs with original informs
+    const hasDataChanged = JSON.stringify(informs) !== JSON.stringify(originalInforms);
+    setHasChanges(hasDataChanged);
+  }, [informs, originalInforms]);
 
   const fetchInforms = async () => {
     try {
@@ -51,15 +126,17 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
         const informsArray = Object.entries(response.informs || {}).map(([id, inform]) => ({
           id,
           ...inform,
-          // additionalProperties: inform.additionalProperties || {}
         }));
         setInforms(informsArray);
+        setOriginalInforms(informsArray); // Store original data for comparison
       } else {
         setInforms([]);
+        setOriginalInforms([]);
       }
     } catch (error) {
       console.error("Error fetching informs:", error);
       setInforms([]);
+      setOriginalInforms([]);
     } finally {
       setLoading(false);
     }
@@ -132,29 +209,78 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
     }
   };
 
+
   const handleInputChange = (e, field) => {
-    setNewInform(prev => ({
-      ...prev,
-      [field]: e.target.value
-    }));
+    const value = e.target.value;
+
+    // Clear V1-specific fields when switching to v2c and vice versa
+    if (field === 'Version') {
+      const newFields = {
+        ...newInform,
+        [field]: value,
+        ...(value === 'v2c' ? {
+          "User Name": "",
+          "Priv Auth Mode": "",
+          "Priv Password": "",
+        } : {
+          "Community": "",
+        })
+      };
+      setNewInform(newFields);
+
+      // Validate all fields after version change
+      const errors = {};
+      Object.keys(newFields).forEach(key => {
+        const error = validateField(key, newFields[key]);
+        if (error) errors[key] = error;
+      });
+      setValidationErrors(errors);
+    } else {
+      setNewInform(prev => ({ ...prev, [field]: value }));
+      const error = validateField(field, value);
+      setValidationErrors(prev => ({
+        ...prev,
+        [field]: error
+      }));
+    }
   };
 
+  // Modified handleAddSave
   const handleAddSave = async () => {
-    setSaving(true);
-    setSaveLoading(true);
     try {
+      setSaveLoading(true); // Start loading
+
+      // Validate all fields before submission
+      const errors = {};
+      Object.keys(newInform).forEach(key => {
+        const error = validateField(key, newInform[key]);
+        if (error) errors[key] = error;
+      });
+
+      if (Object.keys(errors).length > 0) {
+        setValidationErrors(errors);
+        toast.error("Please fix validation errors", {
+          toastId: "validation-error",
+          pauseOnFocusLoss: false
+        });
+        return;
+      }
+
       const payload = {
         deviceId,
         isUpdate: false,
         informs: {
           [newInform.informId]: {
             Address: newInform.Address,
-            Community: newInform.Community,
             Port: parseInt(newInform.Port, 10),
             Version: newInform.Version,
-            "User Name": newInform["User Name"],
-            "Priv Auth Mode": newInform["Priv Auth Mode"],
-            "Priv Password": newInform["Priv Password"]
+            ...(newInform.Version === 'v2c' ? {
+              Community: newInform.Community
+            } : {
+              "User Name": newInform["User Name"],
+              "Priv Auth Mode": newInform["Priv Auth Mode"],
+              "Priv Password": newInform["Priv Password"]
+            })
           }
         }
       };
@@ -163,26 +289,41 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
 
       if (response?.statusCode === 200) {
         toast.success("SNMP Inform created successfully", {
-          toastId: 'create-success',
+          toastId: "create-success",
           pauseOnFocusLoss: false
         });
-        setIsAdding(false);
         fetchInforms();
+        resetForm();
       } else {
-        toast.error(response?.message || "Creation failed", {
-          toastId: 'create-error',
+        toast.error(response?.message || "Failed to create SNMP Inform", {
+          toastId: "create-error",
           pauseOnFocusLoss: false
         });
       }
     } catch (error) {
-      toast.error("Failed to create SNMP inform", {
-        toastId: 'create-error',
+      console.error("Error creating SNMP inform:", error);
+      toast.error("Failed to create SNMP Inform", {
+        toastId: "create-error",
         pauseOnFocusLoss: false
       });
     } finally {
-      setSaving(false);
-      setSaveLoading(false);
+      setSaveLoading(false); // Stop loading regardless of outcome
     }
+  };
+
+  // Add form reset function
+  const resetForm = () => {
+    setNewInform({
+      informId: "",
+      Address: "",
+      Community: "",
+      Port: "",
+      Version: "",
+      "User Name": "",
+      "Priv Auth Mode": "",
+      "Priv Password": ""
+    });
+    setValidationErrors({});
   };
 
   const handleAddCancel = () => {
@@ -199,10 +340,24 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
     });
   };
 
+  // Modified isInformFormValid
   const isInformFormValid = () => {
+    const hasNoErrors = !Object.values(validationErrors).some(error => error);
     const requiredFields = ['informId', 'Address', 'Port', 'Version'];
-    return requiredFields.every(field => newInform[field]?.trim() !== "") &&
-      Object.values(newInform).some(value => value !== "");
+    const isRequiredFieldsFilled = requiredFields.every(field =>
+      newInform[field]?.toString().trim() !== ""
+    );
+
+    // Version-specific validation
+    const isVersionValid = newInform.Version === 'v2c' ?
+      newInform.Community?.trim() !== "" :
+      newInform.Version === 'V1' ?
+        newInform["User Name"]?.trim() !== "" &&
+        newInform["Priv Auth Mode"]?.trim() !== "" &&
+        newInform["Priv Password"]?.trim() !== "" :
+        false;
+
+    return hasNoErrors && isRequiredFieldsFilled && isVersionValid;
   };
 
   useImperativeHandle(ref, () => ({
@@ -217,33 +372,36 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
     <Table className={snmpInformsStyles.table.alignMiddle} bordered>
       <thead>
         <tr>
-          <th scope="col" style={snmpInformsStyles.header.cell}>ID</th>
-          <th scope="col" style={snmpInformsStyles.header.cell}>Address</th>
-          <th scope="col" style={snmpInformsStyles.header.cell}>Port (0-65535)</th>
-          <th scope="col" style={snmpInformsStyles.header.cell}>Version (v2c/V1)</th>
-          <th scope="col" style={snmpInformsStyles.header.cell}>Community</th>
-          <th scope="col" style={snmpInformsStyles.header.cell}>User Name</th>
-          <th scope="col" style={snmpInformsStyles.header.cell}>Priv Auth Mode (DES/AES)</th>
-          <th scope="col" style={snmpInformsStyles.header.cell}>Priv Password</th>
-          <th scope="col" style={{...snmpInformsStyles.header.actionCell, display: 'flex', gap: '4px'}}>
-            <Button 
-              style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
-              id="saveAllBtn" 
-              disabled={saving}
-            >
-              {saveLoading ? <Spinner size="sm" /> : <i className="ri-save-line" />}
-            </Button>
-            <UncontrolledTooltip target="saveAllBtn">Save All</UncontrolledTooltip>
-
-            <Button 
-              style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}}
-              id="deleteAllBtn" 
-              onClick={handleDeleteAll}
-              disabled={deletingAll || informs.length === 0}
-            >
-              {deleteLoading ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
-            </Button>
-            <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
+          <th scope="col" style={snmpInformsStyles.header.cell}>ID {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>Address {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>Port (0-65535) {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>Version {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>
+            Community {isAdding && newInform.Version === 'v2c' && <span className="text-danger">*</span>}
+          </th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>
+            User Name {isAdding && newInform.Version === 'V1' && <span className="text-danger">*</span>}
+          </th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>
+            Priv Auth Mode {isAdding && newInform.Version === 'V1' && <span className="text-danger">*</span>}
+          </th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>
+            Priv Password {isAdding && newInform.Version === 'V1' && <span className="text-danger">*</span>}
+          </th>
+          <th scope="col" style={{ ...snmpInformsStyles.header.actionCell, display: 'flex', gap: '4px' }}>
+            {isAdmin && (
+              <div>
+                <Button
+                  style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
+                  id="deleteAllBtn"
+                  onClick={handleDeleteAll}
+                  disabled={deletingAll || informs.length === 0}
+                >
+                  {deleteLoading ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
+                </Button>
+                <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
+              </div>
+            )}
           </th>
         </tr>
       </thead>
@@ -263,20 +421,23 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 type="text"
                 value={newInform.Address}
                 onChange={(e) => handleInputChange(e, "Address")}
-                placeholder="Address"
+                placeholder="IPv4 Address"
+                invalid={!!validationErrors.Address}
               />
+              <FormFeedback>{validationErrors.Address}</FormFeedback>
             </td>
             <td>
               <Input
                 type="number"
                 value={newInform.Port}
                 onChange={(e) => handleInputChange(e, "Port")}
-                placeholder="Port"
+                placeholder="Port (0-65535)"
                 min={0}
                 max={65535}
+                invalid={!!validationErrors.Port}
                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
               />
-              <FormFeedback>Value must be between 0 and 65535</FormFeedback>
+              <FormFeedback>{validationErrors.Port}</FormFeedback>
             </td>
             <td>
               <Input
@@ -295,6 +456,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 value={newInform.Community}
                 onChange={(e) => handleInputChange(e, "Community")}
                 placeholder="Community"
+                disabled={newInform.Version !== 'v2c'}
               />
             </td>
             <td>
@@ -303,6 +465,10 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 value={newInform["User Name"]}
                 onChange={(e) => handleInputChange(e, "User Name")}
                 placeholder="User Name"
+                disabled={newInform.Version !== 'V1'}
+                autoComplete="new-username"
+                autoFill="off"
+                data-form-type="other"
               />
             </td>
             <td>
@@ -310,6 +476,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 type="select"
                 value={newInform["Priv Auth Mode"]}
                 onChange={(e) => handleInputChange(e, "Priv Auth Mode")}
+                disabled={newInform.Version !== 'V1'}
               >
                 <option value="">Select Auth Mode</option>
                 <option value="DES">DES</option>
@@ -322,31 +489,32 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 value={newInform["Priv Password"]}
                 onChange={(e) => handleInputChange(e, "Priv Password")}
                 placeholder="Priv Password"
+                disabled={newInform.Version !== 'V1'}
+                autoComplete="new-password"
+                autoFill="off"
+                data-form-type="other"
               />
             </td>
-            <td style={{...snmpInformsStyles.cell.sticky, display: 'flex', gap: '4px'}}>
-              <Button
-                style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
-                onClick={handleAddSave}
-                disabled={saving || !isInformFormValid()}
-                id="saveBtn"
-              >
-                {saveLoading ? <Spinner size="sm" /> : <i className="ri-save-line" />}
-              </Button>
-              <UncontrolledTooltip target="saveBtn">
-                Save SNMP Inform
-              </UncontrolledTooltip>
-              <Button
-                style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}}
-                onClick={handleAddCancel}
-                disabled={saving}
-                id="cancelBtn"
-              >
-                <i className="ri-close-line" />
-              </Button>
-              <UncontrolledTooltip target="cancelBtn">
-                Cancel
-              </UncontrolledTooltip>
+            <td style={{ ...snmpInformsStyles.cell.sticky, display: 'flex', gap: '4px' }}>
+              {isAdmin && (
+                <div>
+                  <Button
+                    style={{ ...buttonStyles.iconButton, ...buttonStyles.saveButton }}
+                    onClick={handleAddSave}
+                    disabled={saveLoading || !isInformFormValid()}
+                    id="saveBtn"
+                  >
+                    {saveLoading ? (
+                      <Spinner size="sm" />
+                    ) : (
+                      <i className="ri-save-line" />
+                    )}
+                  </Button>
+                  <UncontrolledTooltip target="saveBtn">
+                    Save SNMP Inform
+                  </UncontrolledTooltip>
+                </div>
+              )}
             </td>
           </tr>
         )}
@@ -354,6 +522,12 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
           <tr>
             <td colSpan="9" className="text-center">
               <Loader />
+            </td>
+          </tr>
+        ) : informs.length === 0 ? (
+          <tr>
+            <td colSpan="9" className="text-center">
+             <NoDataFound/>
             </td>
           </tr>
         ) : (
@@ -369,7 +543,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
               <td>{inform["Priv Password"]}</td>
               <td style={snmpInformsStyles.cell.sticky}>
                 <Button
-                  style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}}
+                  style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
                   onClick={() => handleDelete(inform.id)}
                   disabled={deleting[inform.id]}
                   id={`delete-${inform.id}`}
