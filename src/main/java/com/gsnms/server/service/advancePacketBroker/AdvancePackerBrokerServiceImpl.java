@@ -389,7 +389,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
 
                 // Ensure mapFromDb is initialized, avoiding null
-                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getConfig();
+                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getRuleGroup();
                 if (mapFromDb == null) {
                     mapFromDb = new HashMap<>();
                 }
@@ -400,7 +400,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 System.out.println("map request: " + mapRequest);
 
                 // Save the updated config to the database
-                acl.setConfig(mapFromDb);
+                acl.setRuleGroup(mapFromDb);
                 aclRepository.save(acl);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
