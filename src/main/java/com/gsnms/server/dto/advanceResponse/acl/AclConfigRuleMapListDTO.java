@@ -17,38 +17,23 @@ public class AclConfigRuleMapListDTO {
     @JsonProperty(value = "Match Mode")
     private String match_mode;
 
-//    public AclConfigRuleMapListDTO(Map<String, Object> aclMap) {
-//        System.out.println("entering acl");
-//        if (aclMap.containsKey("priority")) {
-//            System.out.println("priority");
-//            this.priority = (List<String>) aclMap.get("Priority");
-//        }
-//        if (aclMap.containsKey("match_mode")) {
-//            System.out.println("match_mode");
-//            this.match_mode = (String) aclMap.get("Match Mode");
-//        }
-//    }
-//
-//    // Method to update existing fields dynamically
-//    public void updateAclConfigRuleMap(Map<String, Object> aclMap) {
-//        System.out.println("entering acl update");
-//        if (aclMap.containsKey("priority")) {
-//            this.priority = (List<String>) aclMap.get("Priority");
-//        }
-//        if (aclMap.containsKey("match_mode")) {
-//            this.match_mode = (String) aclMap.get("Match Mode");
-//        }
-//    }
-
-
     public AclConfigRuleMapListDTO(Map<String, Object> aclMap) {
         if (aclMap.containsKey("priority")) {
-            Map<String, List<String>> priorityMap = (Map<String, List<String>>) aclMap.get("priority");
-            this.priority = priorityMap.get("priority"); // Extracting the list of priority values
+            this.priority = (List<String>) aclMap.get("priority");
+          //  this.priority = priorityMap.get("priority"); // Extracting the list of priority values
         }
         if (aclMap.containsKey("match_mode")) {
-            Map<String, String> matchModeMap = (Map<String, String>) aclMap.get("match_mode");
-            this.match_mode = matchModeMap.get("match_mode"); // Extracting the match_mode value
+            this.match_mode = (String) aclMap.get("match_mode");
+           // this.match_mode = matchModeMap.get("match_mode"); // Extracting the match_mode value
+        }
+
+        if (aclMap.containsKey("Priority")) {
+            this.priority = (List<String>) aclMap.get("Priority");
+           // this.priority = priorityMap.get("Priority"); // Extracting the list of priority values
+        }
+
+        if (aclMap.containsKey("Match Mode")) {
+            this.match_mode = (String) aclMap.get("Match Mode");
         }
     }
 
@@ -56,16 +41,16 @@ public class AclConfigRuleMapListDTO {
         return priority;
     }
 
-    public void setPriority(List<String> priority) {
-        this.priority = priority;
+    public void setPriority(List<String> Priority) {
+        this.priority = Priority;
     }
 
     public String getMatch_mode() {
         return match_mode;
     }
 
-    public void setMatch_mode(String match_mode) {
-        this.match_mode = match_mode;
+    public void setMatch_mode(String MatchMode) {
+        this.match_mode = MatchMode;
     }
 
     public void updateAclConfigRuleMap(Map<String, Object> aclMap) {

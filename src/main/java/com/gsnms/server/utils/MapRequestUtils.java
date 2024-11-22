@@ -183,7 +183,6 @@ public class MapRequestUtils {
 
 
     public void saveElagConfig(ElagConfigListDTO configDTO) {
-        System.out.println("saveelagconfig");
         // Create ArangoDB instance and connect to the database
         ArangoDB arangoDB = new ArangoDB.Builder().build();
         String dbName = "restconf-db"; // Change to your database name
@@ -199,7 +198,6 @@ public class MapRequestUtils {
         // Insert the document into ArangoDB collection
         arangoDB.db(dbName).collection(collectionName).insertDocument(document, new DocumentCreateOptions());
 
-        System.out.println("Document saved with key: " + document.getKey());
 
         // Close ArangoDB connection
         arangoDB.shutdown();
@@ -351,8 +349,6 @@ public class MapRequestUtils {
         if (configDTO.getCache_max_num() != null) {
             mapRequest.put("cache_max_num", configDTO.getCache_max_num());
         }
-
-        System.out.println("map request: " + mapRequest + ", FlowRegexConfigDTO: " + configDTO);
         return mapRequest;
     }
 

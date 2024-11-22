@@ -396,8 +396,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
                 // Merge or update mapFromDb with mapRequest values
                 mapFromDb = dbMappings(mapRequest, mapFromDb);
-                System.out.println("after mapping the values: " + mapFromDb);
-                System.out.println("map request: " + mapRequest);
 
                 // Save the updated config to the database
                 acl.setRuleGroup(mapFromDb);
@@ -2377,6 +2375,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/netflow/config";
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("patch payload"+patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
