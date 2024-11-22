@@ -156,79 +156,90 @@ const HTTPConfig = forwardRef((props, ref) => {
                 <Loader />
             ) : (
                 <Form>
-                    {["Decode Http2 Enable", "Decode Http Enable"].map((key) => (
-                        <div key={key} style={{
-                            padding: '8px 0',
+                    <div style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '20px',
+                        justifyContent: 'center'
+                    }}>
+                        {["Decode Http2 Enable", "Decode Http Enable"].map((key) => (
+                            <div key={key} style={{
+                                padding: '8px 16px',
+                                background: '#fff',
+                                borderRadius: '6px',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                gap: '20px',
+                                height: '40px',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                                flex: '1',
+                                minWidth: '300px',
+                                maxWidth: '400px'
+                            }}>
+                                <span style={{
+                                    fontSize: '14px',
+                                    color: '#333',
+                                    fontWeight: '500'
+                                }}>
+                                    {key}
+                                </span>
+                                <div className="form-check form-switch">
+                                    <Input
+                                        type="switch"
+                                        className="form-check-input"
+                                        checked={httpConfig[key] ? httpConfig[key] === "1" : false}
+                                        onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+                                        disabled={isSaving}
+                                        style={{
+                                            width: '40px',
+                                            height: '20px',
+                                            cursor: isSaving ? 'not-allowed' : 'pointer',
+                                            margin: 0
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        ))}
+    
+                        <div style={{
+                            padding: '8px 16px',
                             background: '#fff',
                             borderRadius: '6px',
                             display: 'flex',
-                            justifyContent: 'center',
+                            justifyContent: 'space-between',
                             alignItems: 'center',
                             gap: '20px',
                             height: '40px',
                             boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                            marginBottom: '12px'
+                            flex: '1',
+                            minWidth: '300px',
+                            maxWidth: '400px'
                         }}>
                             <span style={{
                                 fontSize: '14px',
                                 color: '#333',
                                 fontWeight: '500'
                             }}>
-                                {key}
+                                Http Body Slice Bytes
                             </span>
-                            <div className="form-check form-switch">
+                            <div>
                                 <Input
-                                    type="switch"
-                                    className="form-check-input"
-                                    checked={httpConfig[key] ? httpConfig[key] === "1" : false}
-                                    onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+                                    type="number"
+                                    className={`form-control ${errors["Http Body Slice Bytes"] ? 'is-invalid' : ''}`}
+                                    value={httpConfig["Http Body Slice Bytes"]}
+                                    placeholder={`Default: ${defaultValues["Http Body Slice Bytes"]}`}
+                                    onChange={(e) => handleInputChange("Http Body Slice Bytes", e.target.value)}
+                                    onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
                                     disabled={isSaving}
-                                    style={{
-                                        width: '40px',
-                                        height: '20px',
-                                        cursor: isSaving ? 'not-allowed' : 'pointer',
-                                        margin: 0
-                                    }}
+                                    min={0}
+                                    max={Math.pow(2, 32) - 1}
+                                    style={{ width: '150px' }}
                                 />
+                                {errors["Http Body Slice Bytes"] && (
+                                    <FormFeedback>{errors["Http Body Slice Bytes"]}</FormFeedback>
+                                )}
                             </div>
-                        </div>
-                    ))}
-
-                    <div style={{
-                        padding: '8px 0',
-                        background: '#fff',
-                        borderRadius: '6px',
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        gap: '20px',
-                        minHeight: '40px',
-                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                        marginBottom: '12px'
-                    }}>
-                        <span style={{
-                            fontSize: '14px',
-                            color: '#333',
-                            fontWeight: '500'
-                        }}>
-                            Http Body Slice Bytes
-                        </span>
-                        <div>
-                            <Input
-                                type="number"
-                                className={`form-control ${errors["Http Body Slice Bytes"] ? 'is-invalid' : ''}`}
-                                value={httpConfig["Http Body Slice Bytes"]}
-                                placeholder={`Default: ${defaultValues["Http Body Slice Bytes"]}`}
-                                onChange={(e) => handleInputChange("Http Body Slice Bytes", e.target.value)}
-                                onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-                                disabled={isSaving}
-                                min={0}
-                                max={Math.pow(2, 32) - 1}
-                                style={{ maxWidth: '150px' }}
-                            />
-                            {errors["Http Body Slice Bytes"] && (
-                                <FormFeedback>{errors["Http Body Slice Bytes"]}</FormFeedback>
-                            )}
                         </div>
                     </div>
                 </Form>

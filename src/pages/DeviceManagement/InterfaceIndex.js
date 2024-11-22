@@ -177,13 +177,13 @@ const InterfaceIndex = ({ deviceId }) => {
                   justifyContent: 'center',
                   gap: '6px',
                   borderRadius: '4px',
-                  background: '#ffe6e6',
-                  border: '1px solid #dc3545',
-                  color: '#dc3545',
+                  background: '#fff7e6',
+                  border: '1px solid #f59e0b',
+                  color: '#f59e0b',
                   
                 }}
               >
-                <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                <i className="ri-eraser-line" style={{ fontSize: '14px' }}></i>
               </Button>
               <UncontrolledTooltip placement="bottom" target="clearStatsButton">
                 Clear Traffic Stats
@@ -213,4 +213,4 @@ const InterfaceIndex = ({ deviceId }) => {
     );
 };
 
-export default InterfaceIndex;
+export default InterfaceIndex; 

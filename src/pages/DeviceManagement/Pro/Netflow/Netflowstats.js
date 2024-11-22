@@ -149,7 +149,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
   return (
     <div>
       <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-        <Table bordered hover>
+        <Table bordered striped hover>
           <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 1 }}>
             <tr
               onMouseEnter={() => setIsHeaderHovered(true)}

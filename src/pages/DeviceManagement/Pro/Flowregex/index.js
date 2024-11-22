@@ -81,9 +81,9 @@ function Flowregex() {
                         color="warning"
                         style={{
                             ...commonButtonStyle,
-                            background: '#fff',
-                            border: '1px solid #ff9800',
-                            color: '#ff9800',
+                            background: '#fff7e6',
+                            border: '1px solid #f59e0b',
+                            color: '#f59e0b',
                         }}
                         onClick={() => clearStatsHandler?.clearStats()}
                         disabled={!clearStatsHandler?.hasSelectedRows || clearStatsHandler?.isClearing}

@@ -32,7 +32,7 @@ import {
   resetLoginFlag,
 } from "../../store/actions";
 
-import logoLight from "../../assets/images/logo-sm-ECI-Networks.png";
+import logoLight from "../../assets/images/ECI_LOGO-transformed.png";
 //Import config
 import { facebook, google } from "../../config";
 
@@ -151,7 +151,7 @@ const Login = (props) => {
                         <div className="text-left mb-4 text-white-50 text-center">
                           <div>
                             <Link to="/" className="d-inline-block auth-logo">
-                              <img src={logoLight} alt="" height="80" />
+                              <img src={logoLight} alt="" height="120" />
                             </Link>
                           </div>
                         </div>

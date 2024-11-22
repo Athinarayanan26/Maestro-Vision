@@ -67,7 +67,6 @@ import axios from "axios";
 import { deviceComponentStyles, buttonStyles } from "./Pro/CommonStyle";
 import SystemLogs from "./Pro/Overview/SystemLogs";
 import DNSIndex from "./Pro/DNS/DNSIndex";
-import HistoricalGraph from "./Pro/Interface/interfaceTrafficChartPro";
 const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -233,7 +232,7 @@ const DeviceComponents_pro = (props) => {
                 }
                   </span>
               </div>
-              <div className="ms-3">
+              {/* <div className="ms-3">
                 <Button
                   id="settingsBtn"
                   color="link"
@@ -245,7 +244,7 @@ const DeviceComponents_pro = (props) => {
                 <UncontrolledTooltip target="settingsBtn">
                   Clear All Configurations
                 </UncontrolledTooltip>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -756,7 +755,7 @@ const DeviceComponents_pro = (props) => {
                             }}
                             onClick={() => setTrafficSubTab("sfreshment")}
                           >
-                            Sfreshment
+                            sfrestmem
                           </NavLink>
                         </NavItem>
                         <NavItem>

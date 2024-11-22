@@ -6,7 +6,7 @@ import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux"; 
 import { updateInterfaceConfigData } from "../../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../../store/Interfaces/action";
 import { setInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";

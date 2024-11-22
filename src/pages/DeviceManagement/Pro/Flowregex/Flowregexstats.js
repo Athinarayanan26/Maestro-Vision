@@ -163,7 +163,7 @@ function Flowregexstats({ handleClearStats }) {
                                     onChange={() => handleCheckboxChange(field)}
                                 />
                             </td>
-                            <td className="align-middle text-center" style={{ padding: '8px' }}>{field}</td>
+                            <td className="r" style={{ padding: '8px' }}>{field}</td>
                             <td className="align-middle text-center" style={{ padding: '8px' }}>
                                 {!flowregexstatdata ? (
                                     <Spinner size="sm" style={{ width: '20px', height: '20px' }} />

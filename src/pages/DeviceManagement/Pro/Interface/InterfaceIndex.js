@@ -53,7 +53,7 @@ function InterfaceIndex() {
             style={getInterfaceTabStyle(activeTab === 'stats')}
           >
             <i className="ri-bar-chart-line" style={iconStyles.base}></i>
-            <span>Statistics</span>
+            <span>Stats</span>
           </Button>
           <UncontrolledTooltip placement="bottom" target="statsTab">
             Statistics

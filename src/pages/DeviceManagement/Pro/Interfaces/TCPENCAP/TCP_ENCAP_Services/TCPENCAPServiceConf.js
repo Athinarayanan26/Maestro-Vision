@@ -219,7 +219,7 @@ const TCP_ENCAP_ServiceConf = () => {
 
         return (
             <>
-                <Table bordered hover responsive>
+                <Table bordered striped hover responsive>
                     <thead>
                         <tr>
                             <th>

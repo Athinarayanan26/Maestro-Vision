@@ -35,8 +35,9 @@ const TCPIP_Common = React.forwardRef(function TCPIP_Common(props, ref) {
     ];
 
     return (
-        <div >
+        <div className="p-3">
             <div style={{
+                padding: '16px',
                 background: '#fff',
                 borderRadius: '6px',
                 boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
@@ -48,30 +49,26 @@ const TCPIP_Common = React.forwardRef(function TCPIP_Common(props, ref) {
                 }}>
                     Common Configuration
                 </h6>
-                <div className="row g-3">
+                <div className="d-flex flex-column gap-3">
                     {commonFields.map(({ key, type }) => (
-                        <div key={key} className="col-md-6">
-                            <div className="d-flex align-items-center" style={{
-                                padding: '8px 16px',
-                                borderRadius: '6px',
+                        <div key={key} className="d-flex align-items-center">
+                            <span style={{ 
+                                fontSize: '14px', 
+                                color: '#333',
+                                fontWeight: '500',
+                                minWidth: '120px'
                             }}>
-                                <span style={{ 
-                                    fontSize: '14px', 
-                                    color: '#333',
-                                    fontWeight: '500',
-                                    minWidth: '200px'
-                                }}>
-                                    {key}
-                                </span>
-                                <span style={{ 
-                                    fontSize: '14px',
-                                    color: '#666'
-                                }}>
-                                    {!serviceData || serviceData[key] === undefined || serviceData[key] === null ? 'N/A' : 
-                                     type === 'array' ? (Array.isArray(serviceData[key]) ? serviceData[key].join(', ') : 'N/A') : 
-                                     serviceData[key].toString()}
-                                </span>
-                            </div>
+                                {key}
+                            </span>
+                            <span style={{ 
+                                fontSize: '14px',
+                                color: '#666',
+                                marginLeft: '12px'
+                            }}>
+                                {!serviceData || serviceData[key] === undefined || serviceData[key] === null ? 'N/A' : 
+                                 type === 'array' ? (Array.isArray(serviceData[key]) ? serviceData[key].join(', ') : 'N/A') : 
+                                 serviceData[key].toString()}
+                            </span>
                         </div>
                     ))}
                 </div>

@@ -31,7 +31,7 @@ const IPReass = () => {
     const [isHeaderHovered, setIsHeaderHovered] = useState(false);
 
     const [columnFilters, setColumnFilters] = useState({
-        value: ''
+        field: ''
     });
 
     const deviceId = useParams().id;
@@ -143,10 +143,10 @@ const IPReass = () => {
 
 
     const filteredData = staticFields.filter(field => {
-        const valueMatch = columnFilters.value ?
-            (data[field]?.toString() || '').toLowerCase().includes(columnFilters.value.toLowerCase()) :
+        const fieldMatch = columnFilters.field ?
+            field.toLowerCase().includes(columnFilters.field.toLowerCase()) :
             true;
-        return valueMatch;
+        return fieldMatch;
     });
 
     return (
@@ -185,7 +185,7 @@ const IPReass = () => {
                                     {clearingStats ? (
                                         <Spinner size="sm" style={ipReassemblyStyles.spinner} />
                                     ) : (
-                                        <i className="ri-delete-bin-line" style={ipReassemblyStyles.icon}></i>
+                                        <i className="ri-eraser-line" style={ipReassemblyStyles.icon}></i>
                                     )}
                                 </Button>
                                 <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
@@ -216,31 +216,31 @@ const IPReass = () => {
                                     }}
                                 />
                             </th>
-                            <th>Field</th>
-                            <th>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                                    <span>Value</span>
+                            <th style={{textAlign:"center"}}>
+                                <div style={{ display: 'flex', alignItems: 'center',justifyContent:'center', gap: '4px' }}>
+                                    <span>Field</span>
                                     <button
-                                        id="filter-value"
+                                        id="filter-field"
                                         style={{
                                             ...ipReassemblyStyles.filterButton,
-                                            color: columnFilters.value ? '#0d6efd' : '#666'
+                                            color: columnFilters.field ? '#0d6efd' : '#666'
                                         }}
-                                        onClick={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
+                                        onClick={() => setActiveFilter(prev => prev === 'field' ? null : 'field')}
                                     >
                                         <i className="ri-filter-line" style={ipReassemblyStyles.icon}></i>
                                     </button>
                                     <UncontrolledPopover
                                         placement="right"
-                                        target="filter-value"
-                                        isOpen={activeFilter === 'value'}
-                                        toggle={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
+                                        target="filter-field"
+                                        isOpen={activeFilter === 'field'}
+                                        toggle={() => setActiveFilter(prev => prev === 'field' ? null : 'field')}
                                         trigger="legacy"
                                     >
-                                        {renderFilterPopover('value')}
+                                        {renderFilterPopover('field')}
                                     </UncontrolledPopover>
                                 </div>
                             </th>
+                            <th style={{textAlign:'center'}}>Value</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -263,7 +263,7 @@ const IPReass = () => {
                                 {loading ? (
                                     <td><Spinner style={ipReassemblyStyles.spinner} /></td>
                                 ) : (
-                                    <td>{data[field] || 0}</td>
+                                    <td style={{textAlign:'center'}}>{data[field] || 0}</td>
                                 )}
                             </tr>
                         ))}

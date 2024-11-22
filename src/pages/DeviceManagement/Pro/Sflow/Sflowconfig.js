@@ -13,7 +13,9 @@ import {
   Row,
   Spinner,
   FormFeedback,
-  UncontrolledTooltip
+  UncontrolledTooltip,
+  UncontrolledPopover,
+  PopoverBody
 } from "reactstrap";
 import { toast } from "react-toastify";
 import NoDataFound from "../NoData";
@@ -31,6 +33,11 @@ const Sflowconfig = forwardRef((props, ref) => {
   const [isInterfaceLoading, setIsInterfaceLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [selectedInterfaces, setSelectedInterfaces] = useState([]);
+  const [interfaceFilter, setInterfaceFilter] = useState('');
+  const [isFilterActive, setIsFilterActive] = useState(false);
+  const [hoveredRow, setHoveredRow] = useState(null);
+  const [isHeaderHovered, setIsHeaderHovered] = useState(false);
+
 
   // Static basic config fields
   const basicConfigFields = [
@@ -260,6 +267,10 @@ const Sflowconfig = forwardRef((props, ref) => {
     handleRefresh: fetchData
   }));
 
+  const filteredInterfaces = interfaceData.filter(iface => 
+    iface.name.toLowerCase().includes(interfaceFilter.toLowerCase())
+  );
+
   return (
     <div>
       <Col lg={12}>
@@ -302,17 +313,53 @@ const Sflowconfig = forwardRef((props, ref) => {
             <div style={{maxHeight: "400px", overflowY: "auto"}}>
               <Table className="table-nowrap align-middle mb-0" hover bordered>
                 <thead>
-                  <tr>
-                    <th style={{position: "sticky", top: 0, left: 0, backgroundColor: "#fff", zIndex: 2}}>
-                      <Input
-                        type="checkbox"
-                        onChange={(e) => handleSelectAll(e.target.checked)}
-                        checked={selectedInterfaces.length === interfaceData.length}
-                      />
-                    </th>
-                    <th style={{position: "sticky", top: 0, left: "40px", backgroundColor: "#fff", zIndex: 2}}>
-                      Interface
-                    </th>
+                <tr onMouseEnter={() => setIsHeaderHovered(true)}
+        onMouseLeave={() => setIsHeaderHovered(false)}>
+                        <th style={{position: "sticky", top: 0, left: 0, backgroundColor: "#fff", zIndex: 2}}>
+        {(isHeaderHovered || selectedInterfaces.length > 0) && (
+          <Input
+            type="checkbox"
+            onChange={(e) => handleSelectAll(e.target.checked)}
+            checked={selectedInterfaces.length === filteredInterfaces.length && filteredInterfaces.length > 0}
+            indeterminate={selectedInterfaces.length > 0 && selectedInterfaces.length < filteredInterfaces.length}
+          />
+        )}
+      </th>
+      <th style={{position: "sticky", top: 0, left: "30px", backgroundColor: "#fff", zIndex: 2}}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <span>Interface</span>
+          <button
+            id="interface-filter-btn"
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: '2px',
+              cursor: 'pointer',
+              color: interfaceFilter ? '#0d6efd' : '#666'
+            }}
+            onClick={() => setIsFilterActive(!isFilterActive)}
+          >
+            <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+          </button>
+          <UncontrolledPopover
+            placement="bottom"
+            target="interface-filter-btn"
+            isOpen={isFilterActive}
+            toggle={() => setIsFilterActive(false)}
+            trigger="legacy"
+          >
+            <PopoverBody>
+              <Input
+                type="text"
+                placeholder="Filter interface..."
+                value={interfaceFilter}
+                onChange={(e) => setInterfaceFilter(e.target.value)}
+                autoFocus
+              />
+            </PopoverBody>
+          </UncontrolledPopover>
+        </div>
+      </th>
                     {interfaceConfigHeaders.map((header, index) => (
                       <th style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}} key={index}>
                         {header.key}
@@ -333,15 +380,19 @@ const Sflowconfig = forwardRef((props, ref) => {
                         <Spinner color="primary" />
                       </td>
                     </tr>
-                  ) : interfaceData.length > 0 ? (
-                    interfaceData.map((iface, index) => (
-                      <tr key={index}>
+                  ) : filteredInterfaces.length > 0 ? (
+                    filteredInterfaces.map((iface, index) => (
+                      <tr key={index}
+                          onMouseEnter={() => setHoveredRow(iface.name)}
+                          onMouseLeave={() => setHoveredRow(null)}>
                         <td style={{position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1}}>
-                          <Input
-                            type="checkbox"
-                            checked={selectedInterfaces.includes(iface.name)}
-                            onChange={(e) => handleSelectInterface(iface.name, e.target.checked)}
-                          />
+                          {(hoveredRow === iface.name || selectedInterfaces.length > 0) && (
+                            <Input
+                              type="checkbox"
+                              checked={selectedInterfaces.includes(iface.name)}
+                              onChange={(e) => handleSelectInterface(iface.name, e.target.checked)}
+                            />
+                          )}
                         </td>
                         <td style={{position: "sticky", left: "40px", backgroundColor: "#fff", zIndex: 1}}>
                           {iface.name}

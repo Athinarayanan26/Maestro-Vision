@@ -23,6 +23,9 @@ function HTTPStats({ isActive }, ref) {
     const [selectedFields, setSelectedFields] = useState([]);
     const [selectAll, setSelectAll] = useState(false);
     const [isClearingStats, setIsClearingStats] = useState(false);
+    const [hoveredRow, setHoveredRow] = useState(null);
+    const [isHeaderHovered, setIsHeaderHovered] = useState(false);
+
 
     useEffect(() => {
         fetchHttpStats(true);
@@ -164,32 +167,39 @@ function HTTPStats({ isActive }, ref) {
 
     return (
         <>
-            <Table bordered hover>
+            <Table bordered striped hover>
                 <thead>
-                    <tr>
-                        <th className="align-middle text-center">
+                <tr onMouseEnter={() => setIsHeaderHovered(true)}
+                    onMouseLeave={() => setIsHeaderHovered(false)}>
+                    <th className="text-center">
+                        {(isHeaderHovered || selectedFields.length > 0) && (
                             <Form.Check
                                 type="checkbox"
                                 checked={selectAll}
                                 onChange={handleSelectAll}
                             />
-                        </th>
+                        )}
+                    </th>
                         <th className="align-middle text-center">Field</th>
                         <th className="align-middle text-center">Value</th>
                     </tr>
                 </thead>
                 <tbody>
                     {Object.entries(httpStats).map(([key, value], index) => (
-                        <tr key={index}>
-                            <td className="align-middle text-center">
+                        <tr key={index}
+                        onMouseEnter={() => setHoveredRow(key)}
+                        onMouseLeave={() => setHoveredRow(null)}>
+                        <td className="align-middle text-center">
+                            {(hoveredRow === key || selectedFields.length > 0) && (
                                 <Form.Check
                                     type="checkbox"
                                     checked={selectedFields.includes(key)}
                                     onChange={() => handleFieldSelect(key)}
                                 />
-                            </td>
-                            <td className="align-middle text-center">{key}</td>
-                            <td className="align-middle text-center">{isLoading ? <Loader /> : value}</td>
+                            )}
+                        </td>
+                        <td className="align-middle" style={{ paddingLeft: '15px' }}>{key}</td>
+                        <td className="align-middle text-center">{isLoading ? <Loader /> : value}</td>
                         </tr>
                     ))}
                 </tbody>

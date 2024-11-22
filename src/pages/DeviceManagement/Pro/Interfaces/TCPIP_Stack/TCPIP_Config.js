@@ -7,7 +7,7 @@ import { toast } from 'react-toastify';
 import CreatableSelect from 'react-select/creatable';
 import Select from 'react-select';
 import NoDataFound from '../../NoData';
-
+ 
 const TCPIP_Config = React.forwardRef((props, ref) => {
     const [serviceData, setServiceData] = useState(null);
     const [originalData, setOriginalData] = useState(null);
@@ -22,6 +22,7 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
     const [isSaving, setIsSaving] = useState(false);
     const filterRefs = useRef({});
     const deviceId = useParams().id;
+    const [headerHovered, setHeaderHovered] = useState(false);  // Add this new state
 
     const tableHeaders = [
         'Interface',
@@ -279,12 +280,18 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             <Table bordered striped className="mb-0">
                 <thead>
                     <tr>
-                        <th style={{ width: '40px', minWidth: '40px' }}>
-                            <Input
-                                type="checkbox"
-                                checked={selectAll}
-                                onChange={handleSelectAll}
-                            />
+                    <th 
+                            style={{ width: '40px', minWidth: '40px' }}
+                            onMouseEnter={() => setHeaderHovered(true)}
+                            onMouseLeave={() => setHeaderHovered(false)}
+                        >
+                            {(headerHovered || selectedRows.length > 0) && (
+                                <Input
+                                    type="checkbox"
+                                    checked={selectAll}
+                                    onChange={handleSelectAll}
+                                />
+                            )}
                         </th>
                         {tableHeaders.map((header, index) => (
                             <th key={index} className="text-center">

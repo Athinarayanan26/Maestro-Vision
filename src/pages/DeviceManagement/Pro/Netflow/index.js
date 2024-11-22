@@ -221,7 +221,7 @@ const Netflow = () => {
                                 {isClearing ? (
                                     <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
                                 ) : (
-                                    <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                                    <i className="ri-eraser-line" style={{ fontSize: '14px' }}></i>
                                 )}
                             </Button>
                             <UncontrolledTooltip placement="bottom" target="clearStats">

@@ -200,7 +200,7 @@ const TCP_ENCAP_PanelConf = () => {
 
     return (
         <div>
-            <Table bordered responsive>
+            <Table bordered striped responsive>
                 <thead>
                     <tr>
                         <th>

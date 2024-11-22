@@ -2,7 +2,7 @@ import React, { forwardRef, useImperativeHandle, useState, useEffect } from "rea
 import { Table } from "react-bootstrap";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { Spinner } from "reactstrap";
+import { Spinner , Input , UncontrolledPopover , PopoverBody } from "reactstrap";
 import { useParams } from "react-router-dom";
 import { GET_INTERFACE_STATS, CLEAR_ONE_INTERFACE_STATS, CLEAR_ALL_INTERFACE_STATS } from "../../../../helpers/url_helper";
 import UncontrolledTooltip from "reactstrap/lib/UncontrolledTooltip";
@@ -16,6 +16,9 @@ const InterfaceStatistics = forwardRef((props, ref) => {
   const [clearingAll, setClearingAll] = useState(false);
   const [clearingInterface, setClearingInterface] = useState({});
   const deviceId = useParams().id;
+  const [interfaceFilter, setInterfaceFilter] = useState('');
+  const [isFilterActive, setIsFilterActive] = useState(false);
+
 
   useEffect(() => {
     // Initial fetch with loading indicator
@@ -97,14 +100,51 @@ const InterfaceStatistics = forwardRef((props, ref) => {
     fetchInterfaceStats: () => fetchInterfaceStats(true)
   }));
 
+  const filteredInterfaces = Object.entries(interfaceStats).filter(([interfaceName]) => 
+    interfaceName.toLowerCase().includes(interfaceFilter.toLowerCase())
+  );
+
   return (
     <div className="interface-stats-container">
       <div style={{ height: "calc(100vh - 200px)", overflowY: "auto" }}>
         <Table striped bordered hover responsive>
           <thead style={{ position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1 }}>
             <tr>
-              <th style={{ minWidth: "100px", position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 2 }}>
-                Interface
+            <th style={{ minWidth: "100px", position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 2 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span>Interface</span>
+                  <button
+                    id="interface-filter"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: '2px',
+                      cursor: 'pointer',
+                      color: interfaceFilter ? '#0d6efd' : '#666'
+                    }}
+                    onClick={() => setIsFilterActive(!isFilterActive)}
+                  >
+                    <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                  </button>
+                  <UncontrolledPopover
+                    placement="right"
+                    target="interface-filter"
+                    isOpen={isFilterActive}
+                    toggle={() => setIsFilterActive(!isFilterActive)}
+                    trigger="legacy"
+
+                  >
+                    <PopoverBody>
+                      <Input
+                        type="text"
+                        placeholder="Filter interface..."
+                        value={interfaceFilter}
+                        onChange={(e) => setInterfaceFilter(e.target.value)}
+                        autoFocus
+                      />
+                    </PopoverBody>
+                  </UncontrolledPopover>
+                </div>
               </th>
               <th>Drop Packets</th>
               <th>In Octets</th>
@@ -143,7 +183,7 @@ const InterfaceStatistics = forwardRef((props, ref) => {
                       {clearingAll ? (
                         <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
                       ) : (
-                        <i className="ri-delete-bin-line" style={{ fontSize: '12px' }} />
+                        <i className="ri-eraser-line" style={{ fontSize: '12px' }} />
                       )}
                     </button>
                     <UncontrolledTooltip placement="top" target="clearAll">
@@ -173,60 +213,60 @@ const InterfaceStatistics = forwardRef((props, ref) => {
           
           ) : (
             <tbody>
-              {Object.entries(interfaceStats).map(([interfaceName, stats]) => (
-                <tr key={interfaceName}>
-                  <td style={{ position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1 }}>
-                    {interfaceName}
-                  </td>
-                  <td>{stats["Drop Packets"]}</td>
-                  <td>{stats["In Octets"]}</td>
-                  <td>{stats["Out PPS"]}</td>
-                  <td>{stats["Out Packets"]}</td>
-                  <td>{stats["In BPS"]}</td>
-                  <td>{stats["In Packets"]}</td>
-                  <td>{stats["Rx Miss Packets"]}</td>
-                  <td>{stats["Rule Not Hit Packets"]}</td>
-                  <td>{stats["TX Error Packets"]}</td>
-                  <td>{stats["In PPS"]}</td>
-                  <td>{stats["Out BPS"]}</td>
-                  <td>{stats["Out Octets"]}</td>
-                  <td>{stats["Rx Broken Packets"]}</td>
-                  <td>
-                    {isAdmin && (
-                      <div>
-                        <button
-                          id={`clear-${interfaceName}`}
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                        padding: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderRadius: '4px',
-                        background: '#fff7e6',
-                        border: '1px solid #f59e0b',
-                        color: '#f59e0b',
-                        opacity: clearingInterface[interfaceName] ? 0.6 : 1
-                      }}
-                      onClick={() => handleClearInterface(interfaceName)}
-                      disabled={clearingInterface[interfaceName]}
-                    >
-                      {clearingInterface[interfaceName] ? (
-                        <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
-                      ) : (
-                        <i className="ri-delete-bin-line" style={{ fontSize: '12px' }} />
-                      )}
-                    </button>
-                    <UncontrolledTooltip placement="top" target={`clear-${interfaceName}`}>
-                      Clear {interfaceName} Statistics
+            {filteredInterfaces.map(([interfaceName, stats]) => (
+              <tr key={interfaceName}>
+                <td style={{ position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1 }}>
+                  {interfaceName}
+                </td>
+                <td>{stats["Drop Packets"]}</td>
+                <td>{stats["In Octets"]}</td>
+                <td>{stats["Out PPS"]}</td>
+                <td>{stats["Out Packets"]}</td>
+                <td>{stats["In BPS"]}</td>
+                <td>{stats["In Packets"]}</td>
+                <td>{stats["Rx Miss Packets"]}</td>
+                <td>{stats["Rule Not Hit Packets"]}</td>
+                <td>{stats["TX Error Packets"]}</td>
+                <td>{stats["In PPS"]}</td>
+                <td>{stats["Out BPS"]}</td>
+                <td>{stats["Out Octets"]}</td>
+                <td>{stats["Rx Broken Packets"]}</td>
+                <td>
+                  {isAdmin && (
+                    <div>
+                      <button
+                        id={`clear-${interfaceName}`}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          padding: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: '4px',
+                          background: '#fff7e6',
+                          border: '1px solid #f59e0b',
+                          color: '#f59e0b',
+                          opacity: clearingInterface[interfaceName] ? 0.6 : 1
+                        }}
+                        onClick={() => handleClearInterface(interfaceName)}
+                        disabled={clearingInterface[interfaceName]}
+                      >
+                        {clearingInterface[interfaceName] ? (
+                          <Spinner size="sm" style={{ width: '12px', height: '12px' }} />
+                        ) : (
+                          <i className="ri-eraser-line" style={{ fontSize: '12px' }} />
+                        )}
+                      </button>
+                      <UncontrolledTooltip placement="top" target={`clear-${interfaceName}`}>
+                        Clear {interfaceName} Statistics
                       </UncontrolledTooltip>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
           )}
         </Table>
       </div>
@@ -239,3 +279,5 @@ const InterfaceStatistics = forwardRef((props, ref) => {
 InterfaceStatistics.displayName = 'InterfaceStatistics';
 
 export default InterfaceStatistics;
+
+

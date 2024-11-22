@@ -8,6 +8,8 @@ import {
     Spinner,
     Input,
     UncontrolledTooltip,
+    PopoverBody,
+    UncontrolledPopover,
 } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_GTPV2_CONFIG_DATA, UPDATE_GTPV2_CONFIG_DATA, GET_GTPV2_STATS_DATA, CLEAR_GTPV2_STATS } from '../../../../../helpers/url_helper';
@@ -56,6 +58,9 @@ const GTPV2Combined = () => {
     const [isTableLoading, setIsTableLoading] = useState(true);
     const [hasData, setHasData] = useState(false);
     const [isComponentActive, setIsComponentActive] = useState(true);
+    const [statsFilter, setStatsFilter] = useState('');
+    const [isFilterActive, setIsFilterActive] = useState(false);
+
 
     useEffect(() => {
         // Set component as active when mounted
@@ -225,6 +230,10 @@ const GTPV2Combined = () => {
 
     const hasSelectedStats = Object.values(selectedStats).some(value => value);
 
+    const filteredStats = STATS_FIELDS.filter(field => 
+        field.toLowerCase().includes(statsFilter.toLowerCase())
+      );
+      
 
     return (
         <React.Fragment>
@@ -292,7 +301,7 @@ const GTPV2Combined = () => {
                                     {isClearing ? (
                                         <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
                                     ) : (
-                                        <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                                        <i className="ri-eraser-line" style={{ fontSize: '14px' }}></i>
                                     )}
                                 </Button>
                                 <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
@@ -434,13 +443,46 @@ const GTPV2Combined = () => {
                                             }}
                                         />
                                     </th>
-                                    <th>Statistic Name</th>
-                                    <th>Value</th>
+                                    <th>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px',justifyContent:'center' }}>
+                    <span>Statistic Name</span>
+                    <button
+                        id="stats-filter-btn"
+                        style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: '2px',
+                            cursor: 'pointer',
+                            color: statsFilter ? '#0d6efd' : '#666'
+                        }}
+                        onClick={() => setIsFilterActive(!isFilterActive)}
+                    >
+                        <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                    </button>
+                    <UncontrolledPopover
+                        placement="right"
+                        target="stats-filter-btn"
+                        isOpen={isFilterActive}
+                        toggle={() => setIsFilterActive(false)}
+                        trigger="legacy"
+                    >
+                        <PopoverBody>
+                            <Input
+                                type="text"
+                                placeholder="Filter statistics..."
+                                value={statsFilter}
+                                onChange={(e) => setStatsFilter(e.target.value)}
+                                autoFocus
+                            />
+                        </PopoverBody>
+                    </UncontrolledPopover>
+                </div>
+            </th>
+            <th style={{textAlign:'center'}}>Value</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {STATS_FIELDS.map((field, index) => (
-                                    <tr
+                            {filteredStats.map((field, index) => (                                    <tr
                                         key={index}
                                         onMouseEnter={() => setHoveredRow(field)}
                                         onMouseLeave={() => setHoveredRow(null)}
