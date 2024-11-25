@@ -1,6 +1,3 @@
-
-
-
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 import {
     Card,
@@ -30,6 +27,7 @@ import { useParams } from "react-router-dom";
 import classnames from "classnames";
 import { GET_INTERFACE_CONFIG, UPDATE_INTERFACE_CONFIG } from "../../../../helpers/url_helper";
 import NoData from "../NoData";
+import NoDataFound from "../NoData";
 
 // Main component structure
 const InterfaceConfig = forwardRef((props, ref) => {
@@ -659,7 +657,7 @@ const renderTabs = () => (
           <NavItem className="interface-dropdown">
               <UncontrolledDropdown>
                   <DropdownToggle tag="span" className="nav-link" style={{ cursor: 'pointer' }}>
-                      <i className="fas fa-plus"></i>
+                  <i className="ri-add-line" style={{ fontSize: '16px' }}></i>                  
                   </DropdownToggle>
                   <DropdownMenu>
                       {Object.keys(interfaceData)
@@ -738,7 +736,7 @@ return (
               <Spinner color="primary" />
           </div>
       ) : error || Object.keys(interfaceData).length === 0 ? (
-          <NoData />
+          <NoDataFound />
       ) : (
           <>
               {renderTabs()}

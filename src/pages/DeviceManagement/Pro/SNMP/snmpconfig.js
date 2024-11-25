@@ -16,7 +16,7 @@ import { GET_SNMP_CONFIG, UPDATE_SNMP_CONFIG } from "../../../../helpers/url_hel
 import { buttonStyles, iconStyles } from "../CommonStyle";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const SNMPConfiguration = forwardRef((props, ref) => {
-  document.title = "PM-NMS | SNMP Configuration";
+  document.title = "MV-NMS | SNMP Configuration";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [isLoading, setIsLoading] = useState(false);

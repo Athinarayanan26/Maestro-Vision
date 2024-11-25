@@ -22,10 +22,13 @@ import { SimplePie } from "../../../Charts/PieCharts";
 import { toast } from 'react-toastify';
 import { AiOutlineConsoleSql } from "react-icons/ai";
 import HistoricalGraph from "./interfaceTrafficChartPro";
+import NoDataFound from "../NoData";
+
+
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
+      ? "MV-NMS"
       : "DPB-NMS" + " | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
@@ -660,6 +663,8 @@ const Interface = (props) => {
       return acc;
     
 }, { activeCount: 0, inactiveCount: 0 });
+
+
 const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  interfaceDataAdvance : [{}]).map(([name, details]) => ({
   name,
   alias:details["Alias"],
@@ -701,6 +706,7 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
   Add_Vlan_Id:details?.["Egress Config"]?.["Add Vlan Id"] || null
 
 }));
+
 
 
   const speeds2 = Object.values(interfacephy["Interface Id"]).map(interfacephy => interfacephy["Port Info"]["Speed"] != "Unknown" ? (interfacephy["Port Info"]["Speed"]/1000)+"G" : "Unknown");
@@ -812,6 +818,17 @@ const searchByDeviceId = (val) => {
             port.name.toLowerCase().includes(searchTerm.toLowerCase())
           );
 
+          if (!filteredInterfaces || filteredInterfaces.length === 0) {
+            return (
+              <div className="text-center p-5" style={{ width: '100%' }}>
+               
+                    <div className="d-flex flex-column align-items-center">
+                   <NoDataFound/>
+                    </div>
+           
+              </div>
+            );
+          }
           
         const createGroups = (interfaces) => {
           const groups = [];

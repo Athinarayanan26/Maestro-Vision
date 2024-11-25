@@ -26,8 +26,8 @@ import Loader from "../../Components/Common/Loader";
 const TrafficStats = forwardRef(function TrafficStats(props, ref) {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | Traffic Status";
+      ? "MV-NMS"
+      : "MV-NMS" + " | Traffic Status";
   const dispatch = useDispatch();
   const deviceName = useParams().osVersion;
   const deviceIpAddress = useParams().id;

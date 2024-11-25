@@ -153,7 +153,7 @@ const TrafficChart = ({ deviceId }) => {
 
   const chartOptions = {
     chart: {
-      type: 'area',
+      type: 'line',
       height: 350,
       toolbar: { show: false },
       zoom: { enabled: true },
@@ -329,7 +329,7 @@ const TrafficChart = ({ deviceId }) => {
           <ReactApexChart
             options={chartOptions}
             series={chartData.series}
-            type="area"
+            type="line"
             height={350}
           />
         )}

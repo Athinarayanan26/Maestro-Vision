@@ -8,6 +8,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../helpers/url_helper';
 import Loadersm from '../../../../Components/Common/Loadersm';
+
 const HistoricalGraph = ({ deviceId }) => {
   const [timeRange, setTimeRange] = useState('60');
   const [historicalData, setHistoricalData] = useState([]);
@@ -243,7 +244,7 @@ const HistoricalGraph = ({ deviceId }) => {
 
   const chartOptions = {
     chart: {
-      type: 'area',
+      type: 'line',
       height: 500,
       toolbar: { show: false },
       zoom: { enabled: false }
@@ -359,7 +360,7 @@ const HistoricalGraph = ({ deviceId }) => {
           <ReactApexChart
             options={chartOptions}
             series={chartData.series}
-            type="area"
+            type="line"
             height={500}
           />
         )}

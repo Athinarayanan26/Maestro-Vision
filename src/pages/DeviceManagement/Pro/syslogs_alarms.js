@@ -19,8 +19,8 @@ import {
 const SyslogyLogs_alarms = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | Alarms";
+      ? "MV-NMS"
+      : "MV-NMS" + " | Alarms";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = [

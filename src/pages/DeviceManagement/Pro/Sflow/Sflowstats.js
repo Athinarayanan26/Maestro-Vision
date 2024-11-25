@@ -31,7 +31,7 @@ const STATIC_FIELDS = [
 ];
 
 const Sflowstats = forwardRef((props, ref) => {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | SFLOW Information";
   const { id: deviceId } = useParams();
   const [selectedInterfaces, setSelectedInterfaces] = useState([]);
   const [isLoading, setIsLoading] = useState(false);

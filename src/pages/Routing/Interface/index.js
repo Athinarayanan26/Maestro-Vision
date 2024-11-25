@@ -29,7 +29,7 @@ import NoDataFound from "../../DeviceManagement/Pro/NoData";
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
+      ? "MV-NMS"
       : "DPB-NMS" + " | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;

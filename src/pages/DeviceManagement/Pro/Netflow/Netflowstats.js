@@ -31,7 +31,7 @@ const STATS_FIELDS = [
 ];
 
 const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isReloading }, ref) {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | NetFlow Information";
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | NetFlow Information";
 
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();

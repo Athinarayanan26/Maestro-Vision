@@ -49,7 +49,7 @@ import {
 import { updatecliuser } from "../../../helpers/backend_helper";
 
 const UserMGNT = (props) => {
-  document.title = "PM-NMS | User Management";
+  document.title = "MV-NMS | User Management";
   const dispatch = useDispatch();
   const [showPassword, setShowPassword] = useState(false);
   const deviceIpAddress = useParams().id;

@@ -70,7 +70,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
 };
 
 const SyslogyLogs_logs = () => {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SysLogs";
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | SysLogs";
 
   const [activeTab, setActiveTab] = useState('remote');
   const [loading, setLoading] = useState(false);
@@ -97,21 +97,21 @@ const SyslogyLogs_logs = () => {
       key: 'Ip',
       label: 'IP Address',
       type: 'text',
-      placeholder: 'Please enter IP address',
+      placeholder: 'Enter IP address',
       isButtonGroup: false
     },
     {
       key: 'Port',
       label: 'Port',
       type: 'number',
-      placeholder: 'Please enter port number',
+      placeholder: 'Enter port number',
       isButtonGroup: false
     },
     {
       key: 'Proto',
       label: 'Protocol',
       type: 'select',
-      placeholder: 'Please select protocol',
+      placeholder: 'Select protocol',
       options: [
         { value: 'udp', label: 'UDP' },
         { value: 'tcp', label: 'TCP' }
@@ -122,7 +122,7 @@ const SyslogyLogs_logs = () => {
       key: 'Facility',
       label: 'Facility',
       type: 'text',
-      placeholder: 'Please enter facility',
+      placeholder: 'Enter facility',
       info: {
         "all": "all programs",
         "AUTH": "Authentication module",
@@ -142,7 +142,7 @@ const SyslogyLogs_logs = () => {
       key: 'Level',
       label: 'Level',
       type: 'text',
-      placeholder: 'Please enter level',
+      placeholder: 'Enter level',
       info: {
         "all": "all levels",
         "INFO": "INFO and above",
@@ -378,7 +378,7 @@ const SyslogyLogs_logs = () => {
               type="textarea"
               value={syslogConfig["Rsyslog Config"]}
               onChange={(e) => handleFieldChange("Rsyslog Config", e.target.value)}
-              placeholder="Please enter Rsyslog configuration"
+              placeholder="Enter Rsyslog configuration"
             />
           </TabPane>
         </TabContent>

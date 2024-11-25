@@ -22,7 +22,7 @@ import NoDataFound from "../NoData";
 import { RiRefreshLine } from "react-icons/ri";
 
 const Sflowconfig = forwardRef((props, ref) => {
-  document.title = "" + process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
+  document.title = "" + process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | SFLOW Information";
   
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
@@ -325,7 +325,7 @@ const Sflowconfig = forwardRef((props, ref) => {
           />
         )}
       </th>
-      <th style={{position: "sticky", top: 0, left: "30px", backgroundColor: "#fff", zIndex: 2}}>
+      <th style={{position: "sticky", top: 0, left: "0px", backgroundColor: "#fff", zIndex: 2}}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <span>Interface</span>
           <button
@@ -394,7 +394,7 @@ const Sflowconfig = forwardRef((props, ref) => {
                             />
                           )}
                         </td>
-                        <td style={{position: "sticky", left: "40px", backgroundColor: "#fff", zIndex: 1}}>
+                        <td style={{position: "sticky", backgroundColor: "#fff", zIndex: 1}}>
                           {iface.name}
                         </td>
                         {interfaceConfigHeaders.map((header, colIndex) => (

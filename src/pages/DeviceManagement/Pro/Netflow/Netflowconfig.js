@@ -17,7 +17,7 @@ import {
 import NoDataFound from "../NoData";
 
 const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isReloading }, ref) {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | Netflow Information";
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | Netflow Information";
 
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();

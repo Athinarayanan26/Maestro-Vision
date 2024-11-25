@@ -171,7 +171,7 @@ function HTTPStats({ isActive }, ref) {
                 <thead>
                 <tr onMouseEnter={() => setIsHeaderHovered(true)}
                     onMouseLeave={() => setIsHeaderHovered(false)}>
-                    <th className="text-center">
+                    <th className="text-center" style={{width:'100px'}}>
                         {(isHeaderHovered || selectedFields.length > 0) && (
                             <Form.Check
                                 type="checkbox"
@@ -189,7 +189,7 @@ function HTTPStats({ isActive }, ref) {
                         <tr key={index}
                         onMouseEnter={() => setHoveredRow(key)}
                         onMouseLeave={() => setHoveredRow(null)}>
-                        <td className="align-middle text-center">
+                        <td className="align-middle text-center" style={{width:'100px'}}>
                             {(hoveredRow === key || selectedFields.length > 0) && (
                                 <Form.Check
                                     type="checkbox"

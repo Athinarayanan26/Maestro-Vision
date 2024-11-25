@@ -74,7 +74,7 @@ const SNMPTrapInput = ({ type, value, onChange, placeholder, field, min, max, pa
 };
 
 const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
-  document.title = "PM-NMS | SNMP Trap";
+  document.title = "MV-NMS | SNMP Trap";
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(true);
   const [traps, setTraps] = useState([]);

@@ -21,8 +21,8 @@ import {
 function InterfaceConfigs(props) {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | SFLOW Information";
+      ? "MV-NMS"
+      : "MV-NMS" + " | SFLOW Information";
       const sysInfo = {};
       const dispatch = useDispatch();
       const deviceIpAddress = useParams().id;
