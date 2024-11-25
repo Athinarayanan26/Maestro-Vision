@@ -183,7 +183,6 @@ public class MapRequestUtils {
 
 
     public void saveElagConfig(ElagConfigListDTO configDTO) {
-        System.out.println("saveelagconfig");
         // Create ArangoDB instance and connect to the database
         ArangoDB arangoDB = new ArangoDB.Builder().build();
         String dbName = "restconf-db"; // Change to your database name
@@ -199,7 +198,6 @@ public class MapRequestUtils {
         // Insert the document into ArangoDB collection
         arangoDB.db(dbName).collection(collectionName).insertDocument(document, new DocumentCreateOptions());
 
-        System.out.println("Document saved with key: " + document.getKey());
 
         // Close ArangoDB connection
         arangoDB.shutdown();
@@ -351,8 +349,6 @@ public class MapRequestUtils {
         if (configDTO.getCache_max_num() != null) {
             mapRequest.put("cache_max_num", configDTO.getCache_max_num());
         }
-
-        System.out.println("map request: " + mapRequest + ", FlowRegexConfigDTO: " + configDTO);
         return mapRequest;
     }
 
@@ -384,41 +380,75 @@ public class MapRequestUtils {
 
 
 
+//    public Map<String, Object> getAclConfigRuleMap(AclConfigRuleMapDTO configDTO) {
+//        // Create the map to store the request data
+//        Map<String, Object> mapRequest = new HashMap<>();
+//
+//        // Add dynamic ACL group configuration
+//        Map<String, AclConfigRuleMapListDTO> aclGroups = configDTO.getAclGroups();
+//        Map<String, Object> aclGroupMap = new HashMap<>();
+//
+//        // Iterate over the dynamic ACL groups and add them to the request map
+//        for (Map.Entry<String, AclConfigRuleMapListDTO> entry : aclGroups.entrySet()) {
+//            String groupName = entry.getKey();
+//            AclConfigRuleMapListDTO aclGroupDTO = entry.getValue();
+//
+//            // Convert AclConfigRuleMapListDTO into a map
+//            Map<String, Object> groupDetails = aclGroupDTO.getGroupDetails();
+//
+//            // Rename "Priority" to "priority" in the group details
+//            if (groupDetails.containsKey("Priority")) {
+//                List<String> priorities = (List<String>) groupDetails.get("Priority");
+//                groupDetails.remove("Priority");
+//                groupDetails.put("priority", priorities);
+//            }
+//
+//            // Add match_mode to the group details (assuming you have it set somewhere in the DTO)
+//            String matchMode = aclGroupDTO.getMatchMode(); // Make sure to create a getMatchMode() method
+//            if (matchMode != null) {
+//                groupDetails.put("match_mode", matchMode);
+//            }
+//
+//            // Add the updated group details to the aclGroupMap
+//            aclGroupMap.put(groupName, groupDetails);
+//        }
+//
+//        // Add the dynamic groups to the main map request
+//        mapRequest.putAll(aclGroupMap);
+//
+//        return mapRequest;
+//    }
+
+
+
     public Map<String, Object> getAclConfigRuleMap(AclConfigRuleMapDTO configDTO) {
         // Create the map to store the request data
         Map<String, Object> mapRequest = new HashMap<>();
 
         // Add dynamic ACL group configuration
         Map<String, AclConfigRuleMapListDTO> aclGroups = configDTO.getAclGroups();
-        Map<String, Object> aclGroupMap = new HashMap<>();
 
         // Iterate over the dynamic ACL groups and add them to the request map
         for (Map.Entry<String, AclConfigRuleMapListDTO> entry : aclGroups.entrySet()) {
             String groupName = entry.getKey();
             AclConfigRuleMapListDTO aclGroupDTO = entry.getValue();
 
-            // Convert AclConfigRuleMapListDTO into a map
-            Map<String, Object> groupDetails = aclGroupDTO.getGroupDetails();
+            // Create a new map to hold transformed group details
+            Map<String, Object> transformedGroupDetails = new HashMap<>();
 
-            // Rename "Priority" to "priority" in the group details
-            if (groupDetails.containsKey("Priority")) {
-                List<String> priorities = (List<String>) groupDetails.get("Priority");
-                groupDetails.remove("Priority");
-                groupDetails.put("priority", priorities);
+            // Handle priority
+            if (aclGroupDTO.getPriority() != null) {
+                transformedGroupDetails.put("priority", aclGroupDTO.getPriority());
             }
 
-            // Add match_mode to the group details (assuming you have it set somewhere in the DTO)
-            String matchMode = aclGroupDTO.getMatchMode(); // Make sure to create a getMatchMode() method
-            if (matchMode != null) {
-                groupDetails.put("match_mode", matchMode);
+            // Handle match mode
+            if (aclGroupDTO.getMatch_mode() != null) {
+                transformedGroupDetails.put("match_mode", aclGroupDTO.getMatch_mode());
             }
 
-            // Add the updated group details to the aclGroupMap
-            aclGroupMap.put(groupName, groupDetails);
+            // Add the transformed details to the main request map
+            mapRequest.put(groupName, transformedGroupDetails);
         }
-
-        // Add the dynamic groups to the main map request
-        mapRequest.putAll(aclGroupMap);
 
         return mapRequest;
     }

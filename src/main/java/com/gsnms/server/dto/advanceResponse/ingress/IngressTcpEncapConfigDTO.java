@@ -12,10 +12,10 @@ public class IngressTcpEncapConfigDTO {
     @JsonProperty(value = "Passthrough Intf")
     private String passthrough_intf;
     @JsonProperty(value = "Passthrough Server Id")
-    private String passthrough_server_id;
+    private Object passthrough_server_id;
 
     @JsonProperty(value = "Server On")
-    private String server_on;
+    private Object server_on;
 
     public IngressTcpEncapConfigDTO() {}
 
@@ -73,7 +73,7 @@ public class IngressTcpEncapConfigDTO {
                     this.passthrough_intf = String.valueOf(value);
                     break;
                 case "Passthrough Server Id":
-                    this.passthrough_server_id = String.valueOf(value);
+                    this.passthrough_server_id = Integer.valueOf(String.valueOf(Integer.valueOf(String.valueOf(value))));
                     break;
                 case "Server On":
                     this.server_on = String.valueOf(value);

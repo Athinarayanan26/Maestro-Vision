@@ -389,18 +389,16 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
 
                 // Ensure mapFromDb is initialized, avoiding null
-                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getConfig();
+                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getRuleGroup();
                 if (mapFromDb == null) {
                     mapFromDb = new HashMap<>();
                 }
 
                 // Merge or update mapFromDb with mapRequest values
                 mapFromDb = dbMappings(mapRequest, mapFromDb);
-                System.out.println("after mapping the values: " + mapFromDb);
-                System.out.println("map request: " + mapRequest);
 
                 // Save the updated config to the database
-                acl.setConfig(mapFromDb);
+                acl.setRuleGroup(mapFromDb);
                 aclRepository.save(acl);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
@@ -2377,6 +2375,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/netflow/config";
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("patch payload"+patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
