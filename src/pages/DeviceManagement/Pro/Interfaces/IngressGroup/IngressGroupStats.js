@@ -6,7 +6,9 @@ import {
   Spinner, 
   Input,
   Row,
-  Col
+  Col,
+  UncontrolledPopover,
+  PopoverBody
 } from "reactstrap";
 import { GET_INGRESS_GROUP_STATS_DATA, CLEAR_INGRESS_GROUP_STATS } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
@@ -21,6 +23,9 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
   const [hoveredInterface, setHoveredInterface] = useState(null);
   const [hoveredRow, setHoveredRow] = useState(null);
   const [hoveredHeader, setHoveredHeader] = useState(false);
+  const [interfaceFilter, setInterfaceFilter] = useState('');
+const [isFilterActive, setIsFilterActive] = useState(false);
+
 
   useEffect(() => {
     // Initial fetch
@@ -157,6 +162,10 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
   });
   const fields = getColumnHeaders();
 
+  const filteredInterfaces = interfaces.filter(interfaceName =>
+    interfaceName.toLowerCase().includes(interfaceFilter.toLowerCase())
+  );
+
   if (!loading && (!statsData || Object.keys(statsData).length === 0)) {
     return (
       <div className="text-center">
@@ -168,7 +177,7 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
   return (
     <div>
       <div className="table-responsive">
-        <Table bordered hover>
+        <Table bordered striped hover>
           <thead>
             <tr 
               onMouseEnter={() => setHoveredHeader(true)}
@@ -183,14 +192,49 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
                   />
                 )}
               </th>
-              <th style={{ textAlign: "center" }}>Interface</th>
+              <th style={{ textAlign: "center" }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                <span>Interface</span>
+                <button
+                  id="interface-filter"
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: '2px',
+                    cursor: 'pointer',
+                    color: interfaceFilter ? '#0d6efd' : '#666'
+                  }}
+                  onClick={() => setIsFilterActive(!isFilterActive)}
+                >
+                  <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                </button>
+                <UncontrolledPopover
+                  placement="right"
+                  target="interface-filter"
+                  isOpen={isFilterActive}
+                  toggle={() => setIsFilterActive(false)}
+                  trigger="legacy"
+                >
+                  <PopoverBody>
+                    <Input
+                      type="text"
+                      placeholder="Filter interface..."
+                      value={interfaceFilter}
+                      onChange={(e) => setInterfaceFilter(e.target.value)}
+                      autoFocus
+                    />
+                  </PopoverBody>
+                </UncontrolledPopover>
+              </div>
+            </th>
               {fields.map(fieldName => (
                 <th key={fieldName} style={{ textAlign: "center" }}>{fieldName}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {interfaces.map((interfaceName) => (
+          {filteredInterfaces.map((interfaceName) => (
+
               <tr 
                 key={interfaceName}
                 onMouseEnter={() => setHoveredRow(interfaceName)}

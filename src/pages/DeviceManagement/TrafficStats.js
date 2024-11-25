@@ -87,13 +87,9 @@ const TrafficStats = forwardRef(function TrafficStats(props, ref) {
     <Container fluid>
     
 
-      <Row>
-        <Col lg={12}>
-          <Card>
-          
-            <CardBody>
+
               <div className="table-responsive">
-                <Table className="table-striped table-nowrap align-middle mb-0">
+                <Table className="table-striped table-bordered table-nowrap align-middle mb-0">
                   <thead>
                     <tr>
                       <th scope="col">ID</th>
@@ -141,10 +137,7 @@ const TrafficStats = forwardRef(function TrafficStats(props, ref) {
                   )}
                 </Table>
               </div>
-            </CardBody>
-          </Card>
-        </Col>
-      </Row>
+            
     </Container>
   );
 });

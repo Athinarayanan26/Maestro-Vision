@@ -1,6 +1,6 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
-import { Table, Form, Button } from 'react-bootstrap';
+import { Table, Form } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import Loader from '../../../../../Components/Common/Loader';
 import { GET_HTTP_STATS_DATA, CLEAR_HTTP_STATS, UPDATE_HTTP_STATS } from '../../../../../helpers/url_helper';
@@ -9,11 +9,23 @@ import { toast } from 'react-toastify';
 
 function HTTPStats({ isActive }, ref) {
     const deviceId = useParams().id;
-    const [httpStats, setHttpStats] = useState({});
+    const [httpStats, setHttpStats] = useState({
+        "Delete Timer Group": 0,
+        "No Buffer Count": 0,
+        "Request Count": 0,
+        "Session Delete": 0,
+        "Session Sumbit": 0,
+        "Submit Timer Group": 0,
+        "Submit Timer Group Fail": 0,
+        "Response Count": 0
+    });
     const [isLoading, setIsLoading] = useState(true);
     const [selectedFields, setSelectedFields] = useState([]);
     const [selectAll, setSelectAll] = useState(false);
     const [isClearingStats, setIsClearingStats] = useState(false);
+    const [hoveredRow, setHoveredRow] = useState(null);
+    const [isHeaderHovered, setIsHeaderHovered] = useState(false);
+
 
     useEffect(() => {
         fetchHttpStats(true);
@@ -39,9 +51,30 @@ function HTTPStats({ isActive }, ref) {
             const response = await axios.post(GET_HTTP_STATS_DATA, {
                 deviceId: deviceId
             });
-            setHttpStats(response);
+            
+            const updatedStats = {
+                "Delete Timer Group": response?.["Delete Timer Group"] || 0,
+                "No Buffer Count": response?.["No Buffer Count"] || 0,
+                "Request Count": response?.["Request Count"] || 0,
+                "Session Delete": response?.["Session Delete"] || 0,
+                "Session Sumbit": response?.["Session Sumbit"] || 0,
+                "Submit Timer Group": response?.["Submit Timer Group"] || 0,
+                "Submit Timer Group Fail": response?.["Submit Timer Group Fail"] || 0,
+                "Response Count": response?.["Response Count"] || 0
+            };
+            setHttpStats(updatedStats);
         } catch (error) {
             console.error('Error fetching HTTP stats:', error);
+            setHttpStats({
+                "Delete Timer Group": 0,
+                "No Buffer Count": 0,
+                "Request Count": 0,
+                "Session Delete": 0,
+                "Session Sumbit": 0,
+                "Submit Timer Group": 0,
+                "Submit Timer Group Fail": 0,
+                "Response Count": 0
+            });
         }
         if (showLoader) setIsLoading(false);
     };
@@ -132,38 +165,41 @@ function HTTPStats({ isActive }, ref) {
         clearSelectedStats
     }));
 
-    if (isLoading) {
-        return <Loader />;
-    }
-
     return (
         <>
-            <Table bordered hover>
+            <Table bordered striped hover>
                 <thead>
-                    <tr>
-                        <th>
+                <tr onMouseEnter={() => setIsHeaderHovered(true)}
+                    onMouseLeave={() => setIsHeaderHovered(false)}>
+                    <th className="text-center">
+                        {(isHeaderHovered || selectedFields.length > 0) && (
                             <Form.Check
                                 type="checkbox"
                                 checked={selectAll}
                                 onChange={handleSelectAll}
                             />
-                        </th>
-                        <th>Field</th>
-                        <th>Value</th>
+                        )}
+                    </th>
+                        <th className="align-middle text-center">Field</th>
+                        <th className="align-middle text-center">Value</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {Object.entries(httpStats).sort().map(([key, value], index) => (
-                        <tr key={index}>
-                            <td>
+                    {Object.entries(httpStats).map(([key, value], index) => (
+                        <tr key={index}
+                        onMouseEnter={() => setHoveredRow(key)}
+                        onMouseLeave={() => setHoveredRow(null)}>
+                        <td className="align-middle text-center">
+                            {(hoveredRow === key || selectedFields.length > 0) && (
                                 <Form.Check
                                     type="checkbox"
                                     checked={selectedFields.includes(key)}
                                     onChange={() => handleFieldSelect(key)}
                                 />
-                            </td>
-                            <td>{key}</td>
-                            <td>{value}</td>
+                            )}
+                        </td>
+                        <td className="align-middle" style={{ paddingLeft: '15px' }}>{key}</td>
+                        <td className="align-middle text-center">{isLoading ? <Loader /> : value}</td>
                         </tr>
                     ))}
                 </tbody>

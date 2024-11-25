@@ -106,7 +106,7 @@ const HWDPDK = () => {
 
         return (
             <div className="mb-4">
-                <h3>{title}</h3>
+                <h4>{title}</h4>
                 <Table striped bordered hover responsive>
                     <tbody>
                         <tr>
@@ -132,7 +132,7 @@ const HWDPDK = () => {
 
         return (
             <div className="mb-4">
-                <h3>DPDK Port Statistics</h3>
+                <h4>DPDK Port Statistics</h4>
                 <Table striped bordered hover responsive>
                     <thead>
                         <tr>
@@ -157,7 +157,7 @@ const HWDPDK = () => {
                                         onClick={() => handleClear(id, stats)}
                                         disabled={clearLoading}
                                     >
-                                        {clearLoading ? <Spinner size="sm" /> : <RiDeleteBin6Line />}
+                                        {clearLoading ? <Spinner size="sm" /> : <i className="ri-eraser-line" />}   
                                     </button>
                                     <UncontrolledTooltip
                                         placement="top"

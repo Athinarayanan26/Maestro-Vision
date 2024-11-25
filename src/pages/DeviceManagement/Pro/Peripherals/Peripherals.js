@@ -1,5 +1,5 @@
 import React from "react";
-import {  Row, Col, Card, CardHeader, Table, Button, ButtonGroup, Spinner } from "reactstrap";
+import { Row, Col, Card, CardHeader, Table, Button, ButtonGroup, Spinner } from "reactstrap";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -10,12 +10,23 @@ import NoDataFound from "../NoData";
 const Systemstatus = () => {
     const deviceIpAddress = useParams().id;
     const [systemStatus, setSystemStatus] = useState(null);
+    const [historicalData, setHistoricalData] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [timeFilter, setTimeFilter] = useState(60);
     const [viewModes, setViewModes] = useState({
         CPU: "table",
         Disk: "table",
         Memory: "table"
     });
+
+    const timeFilterOptions = [
+        {value: null, label: 'All time'},
+        { value: 5, label: '5 min' },
+        { value: 10, label: '10 min' },
+        { value: 15, label: '15 min' },
+        { value: 30, label: '30 min' },
+        { value: 60, label: '60 min' },
+    ];
 
     useEffect(() => {
         axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/status`, {
@@ -32,11 +43,433 @@ const Systemstatus = () => {
         });
     }, [deviceIpAddress]);
 
+    useEffect(() => {
+        const fetchHistoricalData = () => {
+            axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/status/historicaldata`, {
+                deviceId: deviceIpAddress,
+                filterBy: timeFilter
+            })
+            .then(response => {
+                setHistoricalData(response);
+            })
+            .catch(error => {
+                console.error("Error fetching historical data:", error);
+            });
+        };
+
+        fetchHistoricalData();
+        const interval = setInterval(fetchHistoricalData, 60000);
+        return () => clearInterval(interval);
+    }, [deviceIpAddress, timeFilter]);
+
     const setViewMode = (section, mode) => {
         setViewModes(prevModes => ({
             ...prevModes,
             [section]: mode
         }));
+    };
+
+    const TimeFilterDropdown = () => (
+        <div className="d-flex justify-content-end mb-3">
+            <select 
+                className="form-select" 
+                style={{ width: 'auto' }}
+                value={timeFilter}
+                onChange={(e) => setTimeFilter(Number(e.target.value))}
+            >
+                {timeFilterOptions.map(option => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
+
+    // const renderCPUChart = () => {
+  
+    //     // Calculate average usage for groups of cores to reduce data points
+    //     const groupSize = 4; // Group cores in sets of 4
+    //     const groupedSeries = [];
+        
+    //     for (let i = 0; i < 24; i += groupSize) {
+    //         const groupName = `Cores ${i}-${Math.min(i + groupSize - 1, 23)}`;
+    //         const groupData = historicalData.map(item => {
+    //             const coreValues = [];
+    //             for (let j = i; j < Math.min(i + groupSize, 24); j++) {
+    //                 coreValues.push(parseFloat(item.CPU[j.toString()]));
+    //             }
+    //             return (coreValues.reduce((a, b) => a + b, 0) / coreValues.length);
+    //         });
+            
+    //         groupedSeries.push({
+    //             name: groupName,
+    //             data: groupData
+    //         });
+    //     }
+    
+    //     const options = {
+    //         chart: {
+    //             type: 'bar',
+    //             height: 450, // Increased height
+    //             stacked: false, // Changed to false for better visibility
+    //             toolbar: { show: false },
+    //         },
+    //         plotOptions: {
+    //             bar: {
+    //                 horizontal: true, // Make bars horizontal
+    //                 columnWidth: '70%',
+    //                 distributed: false,
+    //             }
+    //         },
+    //         xaxis: {
+    //             categories: historicalData.map(item => 
+    //                 new Date(item.Timestamp * 1000).toLocaleTimeString()
+    //             ),
+    //             title: {
+    //                 text: 'CPU Usage (%)'
+    //             }
+    //         },
+    //         yaxis: {
+    //             max: 100,
+            
+    //         },
+    //         legend: {
+    //             position: 'right',
+    //             fontSize: '12px',
+    //             height: 230,
+    //             offsetY: 50,
+    //             markers: {
+    //                 width: 12,
+    //                 height: 12,
+    //             }
+    //         },
+    //         dataLabels: {
+    //             enabled: false // Disable data labels for cleaner look
+    //         },
+    //         noData: {
+    //             text: 'No Data Available',
+    //             align: 'center',
+    //             verticalAlign: 'middle',
+    //             style: {
+    //                 fontSize: '20px'
+    //             }
+    //         },
+            
+            
+    //         tooltip: {
+    //             shared: true,
+    //             intersect: false,
+    //             y: {
+    //                 formatter: function (val) {
+    //                     return val.toFixed(1) + '%';
+    //                 }
+    //             }
+    //         },
+    //         colors: [
+    //             '#008FFB', '#00E396', '#FEB019', '#FF4560', 
+    //             '#775DD0', '#3F51B5'
+    //         ]
+    //     };
+
+    //     const series = !historicalData.length ? [] : // Empty series if no data
+    //     // Your existing series calculation
+    //     Array.from({ length: 6 }, (_, i) => {
+    //         const start = i * 4;
+    //         return {
+    //             name: `Cores ${start}-${Math.min(start + 3, 23)}`,
+    //             data: historicalData.map(item => {
+    //                 const coreValues = [];
+    //                 for (let j = start; j < Math.min(start + 4, 24); j++) {
+    //                     coreValues.push(parseFloat(item.CPU[j.toString()]));
+    //                 }
+    //                 return (coreValues.reduce((a, b) => a + b, 0) / coreValues.length);
+    //             })
+    //         };
+    //     });
+    
+    //     return (
+    //         <div className="p-3">
+    //             <TimeFilterDropdown />
+    //             <Chart 
+    //                 options={options} 
+    //                 series={groupedSeries} 
+    //                 type="bar" 
+    //                 height={450} 
+    //             />
+    //         </div>
+    //     );
+
+        
+    // };
+
+    const renderCPUChart = () => {
+        const options = {
+            chart: {
+                type: 'bar',
+                height: 450,
+                stacked: false,
+                toolbar: { show: false },
+                animations: {
+                    enabled: true
+                }
+            },
+            plotOptions: {
+                bar: {
+                    horizontal: true,
+                    columnWidth: '70%',
+                    distributed: false,
+                }
+            },
+            xaxis: {
+                // Use actual timestamps when data exists, otherwise use empty category
+                categories: historicalData.length > 0 
+                    ? historicalData.map(item => new Date(item.Timestamp * 1000).toLocaleTimeString())
+                    : [''],
+                title: {
+                    text: 'CPU Usage (%)'
+                },
+                min: 0,
+                max: 100,
+                tickAmount: 10,
+                labels: {
+                    show: true,
+                    rotate: -45,
+                    rotateAlways: false,
+                    hideOverlappingLabels: true,
+                    trim: false
+                },
+            },
+            yaxis: {
+                max: 100,
+                labels: {
+                    show: true,
+                },
+            },
+            grid: {
+                show: true,        // Show grid lines
+                xaxis: {
+                    lines: {
+                        show: true
+                    }
+                },
+                yaxis: {
+                    lines: {
+                        show: true
+                    }
+                }
+            },
+            legend: {
+                position: 'right',
+                fontSize: '12px',
+                height: 230,
+                offsetY: 50,
+                markers: {
+                    width: 12,
+                    height: 12,
+                }
+            },
+            dataLabels: {
+                enabled: false
+            },
+            noData: {
+                text: 'No Data Available',
+                align: 'center',
+                verticalAlign: 'middle',
+                style: {
+                    fontSize: '20px',
+                    color: '#666'
+                }
+            },
+            colors: [
+                '#008FFB', '#00E396', '#FEB019', '#FF4560', 
+                '#775DD0', '#3F51B5', '#E91E63'
+            ]
+        };
+    
+        const series = historicalData.length > 0
+        ? [
+            // Core groups
+            ...Array.from({ length: 6 }, (_, i) => {
+                const start = i * 4;
+                return {
+                    name: `Cores ${start}-${Math.min(start + 3, 23)}`,
+                    data: historicalData.map(item => {
+                        const coreValues = [];
+                        for (let j = start; j < Math.min(start + 4, 24); j++) {
+                            coreValues.push(parseFloat(item.CPU[j.toString()]));
+                        }
+                        return (coreValues.reduce((a, b) => a + b, 0) / coreValues.length);
+                    })
+                };
+            }),
+            // Worker CPU
+            {
+                name: 'Worker CPU',
+                data: historicalData.map(item => parseFloat(item.CPU['Worker Cpu']))
+            }
+        ]
+        : [{ name: 'CPU', data: [] }];
+    
+        return (
+            <div className="p-3">
+                <TimeFilterDropdown />
+                <Chart 
+                    options={options} 
+                    series={series} 
+                    type="bar" 
+                    height={450} 
+                />
+            </div>
+        );
+    };
+    
+
+    const renderDiskChart = () => {
+        const options = {
+            chart: {
+                type: 'bar',
+                height: 350,
+                toolbar: { show: false },
+                animations: {
+                    enabled: true
+                }
+            },
+            xaxis: {
+                categories: historicalData.length > 0 
+                    ? historicalData.map(item => new Date(item.Timestamp * 1000).toLocaleTimeString())
+                    : [''],
+                labels: {
+                    show: true,
+                    rotate: -45,
+                    rotateAlways: false,
+                    hideOverlappingLabels: true,
+                    trim: false
+                }
+            },
+            yaxis: {
+                title: {
+                    text: 'Disk Usage (%)'
+                },
+                labels: {
+                    show: true,
+                }
+            },
+            grid: {
+                show: true,
+                xaxis: {
+                    lines: {
+                        show: true
+                    }
+                },
+                yaxis: {
+                    lines: {
+                        show: true
+                    }
+                }
+            },
+            legend: {
+                position: 'right'
+            },
+            noData: {
+                text: 'No Data Available',
+                align: 'center',
+                verticalAlign: 'middle',
+                style: {
+                    fontSize: '20px',
+                    color: '#666'
+                }
+            }
+        };
+    
+        const series = !historicalData.length ? [{ name: 'Disk', data: [] }] :
+            Object.keys(historicalData[0]?.Disk || {}).map(device => ({
+                name: device,
+                data: historicalData.map(item => parseFloat(item.Disk[device].Usage))
+            }));
+    
+        return (
+            <div className="p-3">
+                <TimeFilterDropdown />
+                <Chart options={options} series={series} type="bar" height={350} />
+            </div>
+        );
+    };
+    
+    const renderMemoryChart = () => {
+        const options = {
+            chart: {
+                type: 'bar',
+                height: 350,
+                toolbar: { show: false },
+                animations: {
+                    enabled: true
+                }
+            },
+            xaxis: {
+                categories: historicalData.length > 0 
+                    ? historicalData.map(item => new Date(item.Timestamp * 1000).toLocaleTimeString())
+                    : [''],
+                labels: {
+                    show: true,
+                    rotate: -45,
+                    rotateAlways: false,
+                    hideOverlappingLabels: true,
+                    trim: false
+                }
+            },
+            yaxis: {
+                title: {
+                    text: 'Memory Usage (%)'
+                },
+                labels: {
+                    show: true,
+                }
+            },
+            grid: {
+                show: true,
+                xaxis: {
+                    lines: {
+                        show: true
+                    }
+                },
+                yaxis: {
+                    lines: {
+                        show: true
+                    }
+                }
+            },
+            legend: {
+                position: 'right'
+            },
+            noData: {
+                text: 'No Data Available',
+                align: 'center',
+                verticalAlign: 'middle',
+                style: {
+                    fontSize: '20px',
+                    color: '#666'
+                }
+            }
+        };
+    
+        const series = !historicalData.length ? [{ name: 'Memory', data: [] }] : [
+            {
+                name: 'RAM',
+                data: historicalData.map(item => parseFloat(item.Memory.Usage))
+            },
+            {
+                name: 'Swap',
+                data: historicalData.map(item => parseFloat(item.Memory.swap.Usage))
+            }
+        ];
+    
+        return (
+            <div className="p-3">
+                <TimeFilterDropdown />
+                <Chart options={options} series={series} type="bar" height={350} />
+            </div>
+        );
     };
 
     const renderCPUTable = (data) => {
@@ -50,7 +483,6 @@ const Systemstatus = () => {
                     <ButtonGroup size="sm" className="btn-group-toggle">
                         <Button color={viewModes.CPU === "table" ? "primary" : "light"} onClick={() => setViewMode("CPU", "table")}><i className="ri-table-line"></i></Button>
                         <Button color={viewModes.CPU === "bar" ? "primary" : "light"} onClick={() => setViewMode("CPU", "bar")}><i className="ri-bar-chart-line"></i></Button>
-                        <Button color={viewModes.CPU === "line" ? "primary" : "light"} onClick={() => setViewMode("CPU", "line")}><i className="ri-line-chart-line"></i></Button>
                     </ButtonGroup>
                 </CardHeader>
                 {viewModes.CPU === "table" ? (
@@ -75,9 +507,7 @@ const Systemstatus = () => {
                         </Table>
                     </div>
                 ) : (
-                   <div>
-                    <h1>CPU</h1>
-                   </div>
+                    renderCPUChart()
                 )}
             </Card>
         );
@@ -91,7 +521,6 @@ const Systemstatus = () => {
                     <ButtonGroup size="sm" className="ml-2 btn-group-toggle align-items-end">
                         <Button color={viewModes.Disk === "table" ? "primary" : "light"} onClick={() => setViewMode("Disk", "table")}><i className="ri-table-line"></i></Button>
                         <Button color={viewModes.Disk === "bar" ? "primary" : "light"} onClick={() => setViewMode("Disk", "bar")}><i className="ri-bar-chart-line"></i></Button>
-                        <Button color={viewModes.Disk === "pie" ? "primary" : "light"} onClick={() => setViewMode("Disk", "pie")}><i className="ri-pie-chart-line"></i></Button>
                     </ButtonGroup>
                 </CardHeader>
                 {viewModes.Disk === "table" ? (
@@ -118,9 +547,7 @@ const Systemstatus = () => {
                         </tbody>
                     </Table>
                 ) : (
-                    <div>
-                        <h1>Disk</h1>
-                    </div>
+                    renderDiskChart()
                 )}
             </Card>
         );
@@ -134,7 +561,6 @@ const Systemstatus = () => {
                     <ButtonGroup size="sm" className="ml-2 btn-group-toggle align-items-end">
                         <Button color={viewModes.Memory === "table" ? "primary" : "light"} onClick={() => setViewMode("Memory", "table")}><i className="ri-table-line"/></Button>
                         <Button color={viewModes.Memory === "bar" ? "primary" : "light"} onClick={() => setViewMode("Memory", "bar")}><i className="ri-bar-chart-line"/></Button>
-                        <Button color={viewModes.Memory === "donut" ? "primary" : "light"} onClick={() => setViewMode("Memory", "donut")}><i className="ri-pie-chart-line"/></Button>
                     </ButtonGroup>
                 </CardHeader>
                 {viewModes.Memory === "table" ? (
@@ -166,9 +592,7 @@ const Systemstatus = () => {
                         </tbody>
                     </Table>
                 ) : (
-                    <div>
-                        <h1>Memory</h1>
-                    </div>
+                     renderMemoryChart()
                 )}
             </Card>
         );
@@ -183,19 +607,19 @@ const Systemstatus = () => {
     }
 
     return ( 
-            <Row>
-                <Col lg={12}>
-                    {systemStatus?.CPU && systemStatus?.Disk && systemStatus?.Memory ? (
-                        <>
-                            {renderCPUTable(systemStatus.CPU)}
-                            {renderDiskTable(systemStatus.Disk)}
-                            {renderMemoryTable(systemStatus.Memory)}
-                        </>
-                    ) : (
-                        <NoDataFound />
-                    )}
-                </Col>
-            </Row>
+        <Row>
+            <Col lg={12}>
+                {systemStatus?.CPU && systemStatus?.Disk && systemStatus?.Memory ? (
+                    <>
+                        {renderCPUTable(systemStatus.CPU)}
+                        {renderDiskTable(systemStatus.Disk)}
+                        {renderMemoryTable(systemStatus.Memory)}
+                    </>
+                ) : (
+                    <NoDataFound />
+                )}
+            </Col>
+        </Row>
     );
 };
 

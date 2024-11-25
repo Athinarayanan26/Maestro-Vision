@@ -5,11 +5,12 @@ import { UncontrolledTooltip } from 'reactstrap';
 import NoDataFound from '../NoData';
 import { syslogStyles } from '../CommonStyle';
 import { GET_SYSTEM_LOGS } from '../../../../helpers/url_helper';
+import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext';
 import axios from 'axios';
 const SystemLogs = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(false);
-
+  const { isAdmin } = useDeviceManagement();
   const fetchLogs = async () => {
     try {
       setLoading(true);

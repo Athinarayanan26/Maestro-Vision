@@ -1,11 +1,11 @@
 import React, { useState, useRef } from 'react';
-import classnames from 'classnames';
-import { Col, Input, Button, Row, Nav, NavItem, NavLink, Spinner,UncontrolledTooltip } from 'reactstrap';
+import { Col, Button, Spinner, UncontrolledTooltip } from 'reactstrap';
 import TCPReassConf from './TCPReassConfig';
 import TCPReassStats from './TCPReassStats';
 import { toast } from 'react-toastify';
-
-const TCPReassIndex = () => { 
+import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
+const TCPReassIndex = () => {
+    const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewTCPReassForm, setShowNewTCPReassForm] = useState(false);
@@ -26,15 +26,15 @@ const TCPReassIndex = () => {
                 await tcpReassConfigRef.current.fetchTcpReassConfig();
             } catch (error) {
                 console.error("Error refreshing TCP Reassembly config:", error);
-                toast.error("Failed to refresh config", { 
-                    toastId: "refresh-config-error-toast", 
-                    pauseOnFocusLoss: false 
+                toast.error("Failed to refresh config", {
+                    toastId: "refresh-config-error-toast",
+                    pauseOnFocusLoss: false
                 });
             } finally {
                 setRefreshingConfig(false);
             }
         }
-    
+
     };
 
     const handleRefreshStats = async () => {
@@ -44,18 +44,14 @@ const TCPReassIndex = () => {
                 await tcpReassStatsRef.current.fetchTcpReassStats();
             } catch (error) {
                 console.error("Error refreshing TCP Reassembly stats:", error);
-                toast.error("Failed to refresh stats", { 
-                    toastId: "refresh-stats-error-toast", 
-                    pauseOnFocusLoss: false 
+                toast.error("Failed to refresh stats", {
+                    toastId: "refresh-stats-error-toast",
+                    pauseOnFocusLoss: false
                 });
             } finally {
                 setRefreshing(false);
             }
         }
-    };
-
-    const handleSearch = (e) => {
-        setSearchTerm(e.target.value);
     };
 
     const handleClearCounter = async () => {
@@ -77,9 +73,9 @@ const TCPReassIndex = () => {
                 await tcpReassConfigRef.current.handleSubmitAll();
             } catch (error) {
                 console.error("Error saving TCP Reassembly config:", error);
-                toast.error("Failed to save config", { 
-                    toastId: "save-config-error-toast", 
-                    pauseOnFocusLoss: false 
+                toast.error("Failed to save config", {
+                    toastId: "save-config-error-toast",
+                    pauseOnFocusLoss: false
                 });
             } finally {
                 setIsSaving(false);
@@ -89,20 +85,20 @@ const TCPReassIndex = () => {
 
     return (
         <React.Fragment>
-            <Col style={{marginTop:"10px"}} xl={12}>
+            <Col style={{ marginTop: "10px" }} xl={12}>
                 <div style={{
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent:'flex-end',
+                    justifyContent: 'flex-end',
                     gap: '4px',
                     padding: '4px 8px',
                     background: '#fff',
-                    right:'0',
+                    right: '0',
                     borderRadius: '6px',
                     height: '40px'
                 }}>
-                   
-    
+
+
                     {/* Stats Button */}
                     <Button
                         id="statsTab"
@@ -129,8 +125,8 @@ const TCPReassIndex = () => {
                         Stats
                     </UncontrolledTooltip>
 
-                     {/* Config Button */}
-                     <Button
+                    {/* Config Button */}
+                    <Button
                         id="configTab"
                         onClick={() => setActiveTab('config')}
                         style={{
@@ -154,7 +150,7 @@ const TCPReassIndex = () => {
                     <UncontrolledTooltip placement="bottom" target="configTab">
                         Config
                     </UncontrolledTooltip>
-    
+
                     {/* Divider */}
                     <div style={{
                         width: '1px',
@@ -162,102 +158,111 @@ const TCPReassIndex = () => {
                         background: '#e0e0e0',
                         margin: '0 4px'
                     }}></div>
-    
-    <Button 
-            id="refreshButton"
-            onClick={activeTab === 'stats' ? handleRefreshStats : handleRefreshConfig}
-            disabled={activeTab === 'stats' ? refreshing : refreshingConfig}
-            style={{
-                width: '28px',
-                height: '28px',
-                padding: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '4px',
-                background: '#e6f3ff',
-                border: '1px solid #0d6efd',
-                color: '#0d6efd'
-            }}
-        >
-            {(activeTab === 'stats' ? refreshing : refreshingConfig) ? (
-                <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-            ) : (
-                <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
-            )}
-        </Button>
-        <UncontrolledTooltip placement="bottom" target="refreshButton">
-            Refresh {activeTab === 'stats' ? 'Stats' : 'Config'}
-        </UncontrolledTooltip>
-           {activeTab === 'config' && (
-            <>
-        <Button 
-                id="saveConfigBtn"
-                onClick={handleSaveConfig}
-                disabled={isSaving}
-                style={{
-                    width: '28px',
-                    height: '28px',
-                    padding: 0,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: '4px',
-                    background: '#e6fff0',
-                    border: '1px solid #10b981',
-                    color: '#10b981'
-                }}
-            >
-                {isSaving ? (
-                    <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                ) : (
-                    <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
-                )}
-            </Button>
-            <UncontrolledTooltip placement="bottom" target="saveConfigBtn">
-                Save Changes
-            </UncontrolledTooltip>
-            </>
-           )}
 
-        {/* Clear Counter Button - Only show for Stats tab */}
-        {activeTab === 'stats' && (
-            <>
-                <Button 
-                    id="clearStatsBtn" 
-                    onClick={handleClearCounter}
-                    disabled={isClearing}
-                    style={{
-                        width: '28px',
-                        height: '28px',
-                        padding: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderRadius: '4px',
-                        background: '#fff7e6',
-                        border: '1px solid #f59e0b',
-                        color: '#f59e0b'
-                    }}
-                >
-                    {isClearing ? (
-                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                    ) : (
-                        <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                    <Button
+                        id="refreshButton"
+                        onClick={activeTab === 'stats' ? handleRefreshStats : handleRefreshConfig}
+                        disabled={activeTab === 'stats' ? refreshing : refreshingConfig}
+                        style={{
+                            width: '28px',
+                            height: '28px',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            borderRadius: '4px',
+                            background: '#e6f3ff',
+                            border: '1px solid #0d6efd',
+                            color: '#0d6efd'
+                        }}
+                    >
+                        {(activeTab === 'stats' ? refreshing : refreshingConfig) ? (
+                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        ) : (
+                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                        )}
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="refreshButton">
+                        Refresh {activeTab === 'stats' ? 'Stats' : 'Config'}
+                    </UncontrolledTooltip>
+
+                    {isAdmin && (
+                        <>
+                            {activeTab === 'config' && (
+                                <>
+                                    <Button
+                                        id="saveConfigBtn"
+                                        onClick={handleSaveConfig}
+                                        disabled={isSaving}
+                                        style={{
+                                            width: '28px',
+                                            height: '28px',
+                                            padding: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: '4px',
+                                            background: '#e6fff0',
+                                            border: '1px solid #10b981',
+                                            color: '#10b981'
+                                        }}
+                                    >
+                                        {isSaving ? (
+                                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                                        ) : (
+                                            <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+                                        )}
+                                    </Button>
+                                    <UncontrolledTooltip placement="bottom" target="saveConfigBtn">
+                                        Save Changes
+                                    </UncontrolledTooltip>
+                                </>
+                            )}
+                        </>
                     )}
-                </Button>
-                <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
-                    Clear Counter
-                </UncontrolledTooltip>
-            </>
-        )}
+
+                    {isAdmin && (
+                        <>
+                            {/* Clear Counter Button - Only show for Stats tab */}
+                            {activeTab === 'stats' && (
+                                <>
+                                    <Button
+                                        id="clearStatsBtn"
+                                        onClick={handleClearCounter}
+                                        disabled={isClearing}
+                                        style={{
+                                            width: '28px',
+                                            height: '28px',
+                                            padding: 0,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: '4px',
+                                            background: '#fff7e6',
+                                            border: '1px solid #f59e0b',
+                                            color: '#f59e0b'
+                                        }}
+                                    >
+                                        {isClearing ? (
+                                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                                        ) : (
+                                            <i className="ri-eraser-line" style={{ fontSize: '14px' }}></i>
+                                        )}
+                                    </Button>
+                                    <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
+                                        Clear Counter
+                                    </UncontrolledTooltip>
+                                </>
+                            )}
+                        </>
+                    )}
                 </div>
-    
+
                 {/* Content Components */}
                 <div style={{ marginTop: '12px' }}>
                     {activeTab === 'config' && (
                         <TCPReassConf
-                        ref={tcpReassConfigRef}
+                            ref={tcpReassConfigRef}
                             searchTerm={searchTerm}
                             showNewTCPReassForm={showNewTCPReassForm}
                             setShowNewTCPReassForm={setShowNewTCPReassForm}

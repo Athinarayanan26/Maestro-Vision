@@ -111,7 +111,7 @@ const TrafficChart = ({ deviceId }) => {
       );
 
       setHistoricalData(response);
-      toast.success("Data refreshed successfully");
+    
     } catch (error) {
       console.error("Error fetching device status:", error);
       toast.error("Failed to refresh data");
@@ -148,7 +148,7 @@ const TrafficChart = ({ deviceId }) => {
       data.packetOutDiscard.push(stat.counter.packetOutDiscard || 0);
     });
   
-    return Object.fromEntries(interfaceMap);
+    return Object.fromEntries(interfaceMap); 
   }, [historicalData]);
 
   const chartOptions = {
@@ -156,7 +156,8 @@ const TrafficChart = ({ deviceId }) => {
       type: 'area',
       height: 350,
       toolbar: { show: false },
-      zoom: { enabled: true }
+      zoom: { enabled: true },
+      
     },
     dataLabels: { enabled: false },
     stroke: {
@@ -174,7 +175,9 @@ const TrafficChart = ({ deviceId }) => {
     yaxis: {
       title: { text: 'Packets' },
       labels: {
-        formatter: (value) => value.toFixed(0)
+        formatter: (value) => {
+          return value != null ? value.toFixed(0) : '0'
+        }
       }
     },
     tooltip: {
@@ -184,9 +187,19 @@ const TrafficChart = ({ deviceId }) => {
     },
     colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0', '#4CAF50'],
     legend: {
-      position: 'top',
-      horizontalAlign: 'right'
-    }
+      position: 'bottom',
+      horizontalAlign: 'center'
+    },
+    noData: {
+      text: 'No Data Found',
+      align: 'center',
+      verticalAlign: 'middle',
+      offsetY: -50,  // This will move the message up by 50 pixels
+      style: {
+        fontSize: '16px',
+        color: '#666'
+      }
+    },
   };
 
   const chartData = useMemo(() => {
@@ -204,8 +217,10 @@ const TrafficChart = ({ deviceId }) => {
       packetOutDiscard: data.packetOutDiscard[index]
     })).sort((a, b) => a.timestamp - b.timestamp);
   
+    const hasData = sortedData.length > 0;
+
     return {
-      series: [
+      series: hasData ? [
         {
           name: 'Packets In',
           data: sortedData.map(point => ({
@@ -248,7 +263,7 @@ const TrafficChart = ({ deviceId }) => {
             y: point.packetOutDiscard
           }))
         }
-      ]
+      ] : []
     };
   }, [selectedInterface, processedData]);
 

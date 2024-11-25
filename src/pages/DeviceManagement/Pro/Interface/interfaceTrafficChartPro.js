@@ -38,6 +38,7 @@ const HistoricalGraph = ({ deviceId }) => {
 
   // Fetch historical data
   useEffect(() => {
+    
     const fetchHistoricalData = async () => {
       if (!selectedInterface) return;
       
@@ -129,7 +130,17 @@ const HistoricalGraph = ({ deviceId }) => {
   
   const chartData = useMemo(() => {
     
-    if (!processedData.length) {
+    if (!processedData || processedData.length === 0)  {
+      return { series: [] };
+    }
+
+    const hasNonZeroData = processedData.some(point => 
+      Object.values(point).some(value => 
+        typeof value === 'number' && value !== 0 && !isNaN(value)
+      )
+    );
+  
+    if (!hasNonZeroData) {
       return { series: [] };
     }
   
@@ -213,7 +224,7 @@ const HistoricalGraph = ({ deviceId }) => {
       },
       {
         name: 'Out Octets',
-        data: processedData.map(point => ({
+        data: processedData.map(point => ({ 
           x: point.timestamp,
           y: point.outOctets
         }))
@@ -233,7 +244,7 @@ const HistoricalGraph = ({ deviceId }) => {
   const chartOptions = {
     chart: {
       type: 'area',
-      height: 350,
+      height: 500,
       toolbar: { show: false },
       zoom: { enabled: false }
     },
@@ -274,7 +285,17 @@ const HistoricalGraph = ({ deviceId }) => {
     legend: {
       position: 'bottom',
       horizontalAlign: 'center'
-    }
+    },
+    noData: {
+      text: 'No Data Found',
+      align: 'center',
+      verticalAlign: 'middle',
+      offsetY: -50,  // This will move the message up by 50 pixels
+      style: {
+        fontSize: '16px',
+        color: '#666'
+      }
+    },
   };
 
   return (
@@ -339,7 +360,7 @@ const HistoricalGraph = ({ deviceId }) => {
             options={chartOptions}
             series={chartData.series}
             type="area"
-            height={350}
+            height={500}
           />
         )}
       </CardBody>

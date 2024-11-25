@@ -676,8 +676,9 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="overview" id="arrow-overview">
                     {arrowNavTab === 'overview' && (
                       <>
+      
                         <Interface deviceId={deviceId} />
-                        <TrafficChart deviceId={deviceId} />
+                    
 
 
                       </>
