@@ -2239,8 +2239,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/interface/config";
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/config";
+            System.out.println("url name "+ url);
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
+            System.out.println("response body"+response);
             String status = response.getBody();
 
             // Check response status to proceed with database update
