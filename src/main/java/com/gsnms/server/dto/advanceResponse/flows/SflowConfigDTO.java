@@ -107,7 +107,7 @@ public class SflowConfigDTO {
     }
 
 
- /*   public Map<String, Object> toMap() {
+    public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         System.out.println("Converting DTO to Map:" + map);
 
@@ -171,9 +171,10 @@ public class SflowConfigDTO {
                     combMap = interfaceDTO.setSimpleValue(dynamicAttributes);
                     System.out.println("=====DYNAMIC=====" + dynamicAttributes);
                     System.out.println("combMap=========" + combMap);
+                    modifiedSflowParams.put(keyParts[0],combMap);
 
 
-                    modifiedSflowParams.putAll(combMap);
+                 //   modifiedSflowParams.putAll(combMap);
                 } else {
                     modifiedSflowParams.put(key, value);
                 }
@@ -183,8 +184,9 @@ public class SflowConfigDTO {
             System.out.println("====sflow map====" + map);
             return map;
 
-    }*/
+    }
 
+/*
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         System.out.println("Converting DTO to Map:" + map);
@@ -247,7 +249,7 @@ public class SflowConfigDTO {
         System.out.println("====sflow map====" + map);
         return map;
     }
-
+*/
 
 
     @JsonAnySetter
