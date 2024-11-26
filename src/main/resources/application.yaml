@@ -3,7 +3,7 @@ arangodb:
     data:
       database: restconf-db
       hosts: 127.0.0.1:8529
-      password: Admin@123
+      password: 123
       user: root
 spring:
   main:
