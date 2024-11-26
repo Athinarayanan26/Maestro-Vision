@@ -22,7 +22,8 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
   const deviceIpAddress = useParams().id;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [deletingAll, setDeletingAll] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [communities, setCommunities] = useState([]);
   const [hasData, setHasData] = useState(false);
   const { isAdmin } = useDeviceManagement();
@@ -45,10 +46,21 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
       const response = await axios.post(GET_SNMP_COMMUNITY, {
         deviceId: deviceIpAddress
       });
-      // Ensure communities is always an array
-      const communitiesData = Array.isArray(response?.communities) ? response.communities : [];
-      setCommunities(communitiesData);
-      setHasData(communitiesData.length > 0);
+
+      if (response?.community) {
+        const communitiesArray = Object.entries(response.community).map(([key, value]) => ({
+          id: key,
+          communityName: value["Community Name"],
+          communityMode: value["Community Mode"],
+          ipSource: value["IP Source"] || "default",
+          viewName: value["View Name"]
+        }));
+        setCommunities(communitiesArray);
+        setHasData(communitiesArray.length > 0);
+      } else {
+        setCommunities([]);
+        setHasData(false);
+      }
     } catch (error) {
       setCommunities([]);
       setHasData(false);
@@ -62,12 +74,13 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
   }, [deviceIpAddress]);
 
   const validateIPAddress = (ipAddress) => {
+    if (ipAddress === "default") return true;
     const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
     return ipv4Regex.test(ipAddress);
   };
 
   const handleAddCommunity = async () => {
-    if (!validateIPAddress(communityData.ipSource)) {
+    if (communityData.ipSource && !validateIPAddress(communityData.ipSource)) {
       toast.error("Invalid IP address format", {
         toastId: 'ip-error',
         pauseOnFocusLoss: false
@@ -83,8 +96,9 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         [communityData.communityName]: {
           "Community Mode": communityData.communityMode,
           "Community Name": communityData.communityName,
-          "IP Source": communityData.ipSource,
-          "View Name": communityData.viewName
+          "IP Source": communityData.ipSource || "",
+          "View Name": communityData.viewName,
+          "additionalProperties": {}
         }
       }
     };
@@ -121,7 +135,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
   };
 
   const handleDeleteCommunity = async (communityId) => {
-    setDeleting(true);
+    setDeletingId(communityId);
     try {
       const response = await axios.delete(DELETE_ONE_SNMP_COMMUNITY, {
         data: {
@@ -147,12 +161,12 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         pauseOnFocusLoss: false
       });
     } finally {
-      setDeleting(false);
+      setDeletingId(null);
     }
   };
 
   const handleDeleteAll = async () => {
-    setDeleting(true);
+    setDeletingAll(true);
     try {
       const response = await axios.delete(DELETE_ALL_SNMP_COMMUNITY, {
         data: {
@@ -177,16 +191,15 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         pauseOnFocusLoss: false
       });
     } finally {
-      setDeleting(false);
+      setDeletingAll(false);
     }
   };
 
   const isCommunityFormValid = () => {
     return communityData.communityName?.trim() !== "" &&
       communityData.communityMode?.trim() !== "" &&
-      communityData.ipSource?.trim() !== "" &&
       communityData.viewName?.trim() !== "" &&
-      validateIPAddress(communityData.ipSource);
+      (!communityData.ipSource || validateIPAddress(communityData.ipSource));
   };
 
   const hasUnsavedChanges = () => {
@@ -218,7 +231,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         <tr>
           <th scope="col">Community Name {isAdding && <span className="text-danger">*</span>}</th>
           <th scope="col">Mode {isAdding && <span className="text-danger">*</span>}</th>
-          <th scope="col">IP Source {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col">IP Source</th>
           <th scope="col">View Name {isAdding && <span className="text-danger">*</span>}</th>
           <th scope="col" className="hstack gap-2" >
             {isAdmin && (
@@ -228,9 +241,9 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                   size="sm"
                   id="deleteAllBtn"
                   onClick={handleDeleteAll}
-                  disabled={deleting || !hasData}
+                  disabled={deletingAll || !hasData}
                 >
-                  {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                  {deletingAll ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
                 </Button>
 
                 <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
@@ -266,7 +279,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                 type="text"
                 value={communityData.ipSource}
                 onChange={e => setCommunityData({ ...communityData, ipSource: e.target.value })}
-                placeholder="Enter IP Source"
+                placeholder="Enter IP Source (Optional)"
                 autoComplete="off"
                 name={`ip-source-${Math.random()}`}
                 data-form-type="other"
@@ -275,7 +288,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                 invalid={communityData.ipSource && !validateIPAddress(communityData.ipSource)}
               />
               {communityData.ipSource && !validateIPAddress(communityData.ipSource) &&
-                <FormFeedback>Please enter a valid IPv4 address</FormFeedback>
+                <FormFeedback>Please enter a valid IPv4 address or "default"</FormFeedback>
               }
             </td>
             <td>
@@ -336,10 +349,9 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                       style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
                       size="sm"
                       onClick={() => handleDeleteCommunity(community.id)}
-                      disabled={deleting}
                       id={`deleteBtn-${index}`}
                     >
-                      {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                      {deletingId === community.id ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
                     </Button>
                     <UncontrolledTooltip placement="top" target={`deleteBtn-${index}`}>
                       Delete Community

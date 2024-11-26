@@ -1,3 +1,4 @@
+
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 import { Table } from "react-bootstrap";
 import axios from "axios";
@@ -10,7 +11,7 @@ import NoData from "../NoData";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 
 const InterfaceStatistics = forwardRef((props, ref) => {
-  const { isAdmin } = useDeviceManagement();
+  const { isAdmin, networkSubTab, arrowNavTab } = useDeviceManagement();
   const [interfaceStats, setInterfaceStats] = useState({});
   const [loading, setLoading] = useState(false);
   const [clearingAll, setClearingAll] = useState(false);
@@ -21,17 +22,21 @@ const InterfaceStatistics = forwardRef((props, ref) => {
 
 
   useEffect(() => {
-    // Initial fetch with loading indicator
     fetchInterfaceStats(true);
 
-    // Set up interval for background fetches
-    const intervalId = setInterval(() => {
-      fetchInterfaceStats(false);
-    }, 10000);
+    let intervalId;
+    if (arrowNavTab === "network" && networkSubTab === "interfaceconfig") {
+      intervalId = setInterval(() => {
+        fetchInterfaceStats(false);
+      }, 10000);
+    }
 
-    // Cleanup interval on unmount
-    return () => clearInterval(intervalId);
-  }, []);
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [networkSubTab, arrowNavTab]);
 
   const fetchInterfaceStats = async (showLoader = false) => {
     if (showLoader) {
@@ -279,5 +284,3 @@ const InterfaceStatistics = forwardRef((props, ref) => {
 InterfaceStatistics.displayName = 'InterfaceStatistics';
 
 export default InterfaceStatistics;
-
-

@@ -37,7 +37,6 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
   const [deleting, setDeleting] = useState({});
   const [deletingAll, setDeletingAll] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
-  const [deleteLoading, setDeleteLoading] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const [newInform, setNewInform] = useState({
     informId: "",
@@ -144,7 +143,6 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
 
   const handleDelete = async (id) => {
     setDeleting(prev => ({ ...prev, [id]: true }));
-    setDeleteLoading(true);
     try {
       const response = await axios.delete(DELETE_ONE_SNMP_INFORMS, {
         data: {
@@ -172,13 +170,11 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
       });
     } finally {
       setDeleting(prev => ({ ...prev, [id]: false }));
-      setDeleteLoading(false);
     }
   };
 
   const handleDeleteAll = async () => {
     setDeletingAll(true);
-    setDeleteLoading(true);
     try {
       const response = await axios.delete(DELETE_ALL_SNMP_INFORMS, {
         data: {
@@ -205,7 +201,6 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
       });
     } finally {
       setDeletingAll(false);
-      setDeleteLoading(false);
     }
   };
 
@@ -397,7 +392,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                   onClick={handleDeleteAll}
                   disabled={deletingAll || informs.length === 0}
                 >
-                  {deleteLoading ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
+                  {deletingAll ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" />}
                 </Button>
                 <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
               </div>
@@ -548,7 +543,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                   disabled={deleting[inform.id]}
                   id={`delete-${inform.id}`}
                 >
-                  {deleteLoading ? (
+                  {deleting[inform.id] ? (
                     <Spinner size="sm" />
                   ) : (
                     <i className="ri-delete-bin-line" />
