@@ -25,7 +25,7 @@ import {
 } from "../../../store/PacketProker/action";
 import { Row, Container, Col } from "react-bootstrap";
 const SoftwareLicense = (props) => {
-  document.title = "PM-NMS | Add Management IP";
+  document.title = "MV-NMS | Add Management IP";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
@@ -116,7 +116,6 @@ const SoftwareLicense = (props) => {
           </Col>
         </Row>
 
-        <ToastContainer />
         <Modal
           isOpen={modal_list_licens}
           toggle={() => {

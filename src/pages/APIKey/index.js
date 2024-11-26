@@ -30,8 +30,8 @@ import { getAPIKey } from "../../store/actions";
 const APIKey = () => {
   document.title =
     "API Key | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " -  Admin & Dashboard Template";
+      ? "MV-NMS"
+      : "MV-NMS" + " -  Admin & Dashboard Template";
   const dispatch = useDispatch();
   const [show, setShow] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);

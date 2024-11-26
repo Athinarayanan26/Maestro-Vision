@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle , useEffect , useState } from "react";
+import React, { forwardRef, useImperativeHandle, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
@@ -14,15 +14,22 @@ import {
 } from "reactstrap";
 import { GET_SNMP_CONFIG, UPDATE_SNMP_CONFIG } from "../../../../helpers/url_helper";
 import { buttonStyles, iconStyles } from "../CommonStyle";
-
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const SNMPConfiguration = forwardRef((props, ref) => {
-  document.title = "PM-NMS | SNMP Configuration";
+  document.title = "MV-NMS | SNMP Configuration";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [isLoading, setIsLoading] = useState(false);
   const [loading, setLoading] = useState(true);
-
+  const { isAdmin } = useDeviceManagement();
   const defaultValues = {
+    snmp_open: '',
+    cpu_threshold: '',
+    port_threshold: '',
+    ram_threshold: ''
+  };
+
+  const placeholderValues = {
     snmp_open: 0,
     cpu_threshold: 80,
     port_threshold: 0,
@@ -38,10 +45,10 @@ const SNMPConfiguration = forwardRef((props, ref) => {
         deviceId: deviceIpAddress
       });
       const newValues = {
-        snmp_open: response["SNMP Open"] || defaultValues.snmp_open,
-        cpu_threshold: response["CPU Threshold"] || defaultValues.cpu_threshold,
-        port_threshold: response["Port Threshold"] || defaultValues.port_threshold,
-        ram_threshold: response["RAM Threshold"] || defaultValues.ram_threshold,
+        snmp_open: response["SNMP Open"] || '',
+        cpu_threshold: response["CPU Threshold"] || '',
+        port_threshold: response["Port Threshold"] || '',
+        ram_threshold: response["RAM Threshold"] || '',
       };
       setInitialValues(newValues);
       snmpAddData.resetForm({ values: newValues }); // Reset form with new values
@@ -62,7 +69,7 @@ const SNMPConfiguration = forwardRef((props, ref) => {
     onSubmit: async (values) => {
       // Check if any values have changed
       const hasChanges = Object.keys(values).some(key => values[key] !== initialValues[key]);
-      
+
       if (!hasChanges) {
         toast.info("No changes to save", {
           toastId: "no-changes",
@@ -131,105 +138,109 @@ const SNMPConfiguration = forwardRef((props, ref) => {
   }));
 
   return (
-            <Table className="table-striped table-nowrap align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>SNMP Open</th>
-                  <th>CPU Threshold</th>
-                  <th>Port Threshold</th>
-                  <th>RAM Threshold</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan="5" className="text-center">
-                      <Spinner />
-                    </td>
-                  </tr>
-                ) : (
-                  <tr>
-                    <td>
-                      <input
-                        type="number"
-                        name="snmp_open"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        value={snmpAddData?.values.snmp_open}
-                        onChange={snmpAddData.handleChange}
-                        className="form-control"
-                        placeholder={defaultValues.snmp_open}
-                        min={0}
-                        max={100}
-                      />
-                      <FormFeedback>Value must be between 0 and 100</FormFeedback>
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        name="cpu_threshold"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        value={snmpAddData?.values.cpu_threshold}
-                        onChange={snmpAddData.handleChange}
-                        className="form-control"
-                        placeholder={defaultValues.cpu_threshold}
-                        min={0}
-                        max={100}
-                      />
-                      <FormFeedback>Value must be between 0 and 100</FormFeedback>
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        name="port_threshold"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        value={snmpAddData?.values.port_threshold}
-                        onChange={snmpAddData.handleChange}
-                        className="form-control"
-                        placeholder={defaultValues.port_threshold}
-                        min={0}
-                        max={100}
-                      />
-                      <FormFeedback>Value must be between 0 and 100</FormFeedback>
-                    </td>
-                    <td>
-                      <input
-                        type="number"
-                        name="ram_threshold"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        value={snmpAddData?.values.ram_threshold}
-                        onChange={snmpAddData.handleChange}
-                        className="form-control"
-                        placeholder={defaultValues.ram_threshold}
-                        min={0}
-                        max={100}
-                      />
-                      <FormFeedback>Value must be between 0 and 100</FormFeedback>
-                    </td>
-                    <td>
-                      <Button
-                        style={{
-                          ...buttonStyles.iconButton,
-                          ...buttonStyles.saveButton
-                        }}
-                        onClick={handleSave}
-                        disabled={isLoading || !isFormChanged()}
-                        id="saveBtn"
-                      >
-                        {isLoading ? (
-                          <Spinner size="sm" style={iconStyles.spinner} />
-                        ) : (
-                          <i className="ri-save-line" style={iconStyles.base} />
-                        )}
-                      </Button>
-                      <UncontrolledTooltip target="saveBtn">
-                        Save SNMP Configuration
-                      </UncontrolledTooltip>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </Table>
+    <Table className="table-striped table-nowrap align-middle mb-0">
+      <thead>
+        <tr>
+          <th>SNMP Open</th>
+          <th>CPU Threshold</th>
+          <th>Port Threshold</th>
+          <th>RAM Threshold</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {loading ? (
+          <tr>
+            <td colSpan="5" className="text-center">
+              <Spinner />
+            </td>
+          </tr>
+        ) : (
+          <tr>
+            <td>
+              <input
+                type="number"
+                name="snmp_open"
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                value={snmpAddData?.values.snmp_open}
+                onChange={snmpAddData.handleChange}
+                className="form-control"
+                placeholder={placeholderValues.snmp_open}
+                min={0}
+                max={100}
+              />
+              <FormFeedback>Value must be between 0 and 100</FormFeedback>
+            </td>
+            <td>
+              <input
+                type="number"
+                name="cpu_threshold"
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                value={snmpAddData?.values.cpu_threshold}
+                onChange={snmpAddData.handleChange}
+                className="form-control"
+                placeholder={placeholderValues.cpu_threshold}
+                min={0}
+                max={100}
+              />
+              <FormFeedback>Value must be between 0 and 100</FormFeedback>
+            </td>
+            <td>
+              <input
+                type="number"
+                name="port_threshold"
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                value={snmpAddData?.values.port_threshold}
+                onChange={snmpAddData.handleChange}
+                className="form-control"
+                placeholder={placeholderValues.port_threshold}
+                min={0}
+                max={100}
+              />
+              <FormFeedback>Value must be between 0 and 100</FormFeedback>
+            </td>
+            <td>
+              <input
+                type="number"
+                name="ram_threshold"
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                value={snmpAddData?.values.ram_threshold}
+                onChange={snmpAddData.handleChange}
+                className="form-control"
+                placeholder={placeholderValues.ram_threshold}
+                min={0}
+                max={100}
+              />
+              <FormFeedback>Value must be between 0 and 100</FormFeedback>
+            </td>
+            <td>
+              {isAdmin && (
+                <div>
+                  <Button
+                    style={{
+                      ...buttonStyles.iconButton,
+                      ...buttonStyles.saveButton
+                    }}
+                    onClick={handleSave}
+                    disabled={isLoading || !isFormChanged()}
+                    id="saveBtn"
+                  >
+                    {isLoading ? (
+                      <Spinner size="sm" style={iconStyles.spinner} />
+                    ) : (
+                      <i className="ri-save-line" style={iconStyles.base} />
+                    )}
+                  </Button>
+                  <UncontrolledTooltip target="saveBtn">
+                    Save SNMP Configuration
+                  </UncontrolledTooltip>
+                </div>
+              )}
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </Table>
   );
 });
 

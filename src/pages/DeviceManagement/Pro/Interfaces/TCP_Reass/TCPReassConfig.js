@@ -1,47 +1,33 @@
-import React, { useState, useEffect,useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Input, Table, Spinner, Button, FormFeedback,Popover,PopoverBody,UncontrolledTooltip } from 'reactstrap';
+import { Card, CardBody, Input, Spinner} from 'reactstrap';
 import { useParams } from 'react-router-dom';
-import { GET_TCP_REASSEMBLY_CONFIG, DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
+import { GET_TCP_REASSEMBLY_CONFIG, UPDATE_TCP_REASSEMBLY_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
-import NoDataFound from '../../NoData';
 
-const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)  {
-  const [tcpReassInfo, setTcpReassInfo] = useState({});
+const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref) {
+  const [tcpReassInfo, setTcpReassInfo] = useState({
+    max_pkt_num: '',
+    tcp_session_timeout: '',
+    tcp_stream_timeout: '', 
+    bidirect_reass_enable: 0,
+    find_in_adjust_cache_enable: 0,
+    first_cache_num: ''
+  });
   const [editingFields, setEditingFields] = useState({});
   const [validationErrors, setValidationErrors] = useState({});
   const { id: deviceIpAddress } = useParams();
-  const [isLoading, setIsLoading] = useState(true); 
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
 
-  const [filters, setFilters] = useState({
-    field: '',
-    value: ''
-  });
   const [openPopover, setOpenPopover] = useState('');
-  
-  // Add refs for filter buttons
-  const fieldFilterRef = useRef(null);
-  const valueFilterRef = useRef(null);
 
-  // Add filter handling functions
-  const handleFilterChange = (field, value) => {
-    setFilters(prev => ({
-      ...prev,
-      [field]: value
-    }));
-  };
-
-  const togglePopover = (field) => {
-    setOpenPopover(openPopover === field ? '' : field);
-  };
-
-  // Add click outside handler
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (openPopover && 
-          !event.target.closest('.popover') && 
-          !event.target.closest('button')) {
+      if (openPopover &&
+        !event.target.closest('.popover') &&
+        !event.target.closest('button')) {
         setOpenPopover('');
       }
     };
@@ -69,20 +55,33 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
       const response = await axios.post(GET_TCP_REASSEMBLY_CONFIG, {
         deviceId: deviceIpAddress
       });
-      
+
+      setEditingFields({});
+      setHasChanges(false);
+
       const mappedData = {
-        max_pkt_num: parseInt(response["Max Pkt Num"] || validationRules.max_pkt_num.defaultValue),
-        tcp_session_timeout: parseInt(response["Tcp Session Timeout"] || validationRules.tcp_session_timeout.defaultValue),
-        tcp_stream_timeout: parseInt(response["Tcp Stream Timeout"] || validationRules.tcp_stream_timeout.defaultValue),
-        bidirect_reass_enable: parseInt(response["Bidirect Reass Enable"] || validationRules.bidirect_reass_enable.defaultValue),
-        find_in_adjust_cache_enable: parseInt(response["Find In Adjust Cache Enable"] || validationRules.find_in_adjust_cache_enable.defaultValue),
-        first_cache_num: parseInt(response["First Cache Num"] || validationRules.first_cache_num.defaultValue)
+        max_pkt_num: '',
+        tcp_session_timeout: '',
+        tcp_stream_timeout: '',
+        bidirect_reass_enable: response["Bidirect Reass Enable"] === 1 ? 1 : 0,
+        find_in_adjust_cache_enable: response["Find In Adjust Cache Enable"] === 1 ? 1 : 0,
+        first_cache_num: ''
       };
 
       setTcpReassInfo(mappedData);
+      setValidationErrors({});
     } catch (error) {
       console.error('Error fetching TCP Reass info:', error);
-      setTcpReassInfo({});
+      setTcpReassInfo({
+        max_pkt_num: '',
+        tcp_session_timeout: '',
+        tcp_stream_timeout: '',
+        bidirect_reass_enable: 0,
+        find_in_adjust_cache_enable: 0,
+        first_cache_num: ''
+      });
+      setEditingFields({});
+      setValidationErrors({});
     } finally {
       setIsLoading(false);
     }
@@ -110,6 +109,8 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
       ...prevState,
       [key]: !validateField(key, value)
     }));
+
+    setHasChanges(true);
   };
 
   const handleSubmitAll = async () => {
@@ -121,19 +122,37 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
         return;
       }
 
-      // Only process fields that are being edited
-      const finalFields = {};
-      Object.keys(editingFields).forEach(key => {
-        finalFields[key] = parseInt(editingFields[key] || validationRules[key].defaultValue);
+      const mappedFields = {};
+      Object.entries(editingFields).forEach(([key, value]) => {
+        if (value !== tcpReassInfo[key]) {
+          switch(key) {
+            case 'max_pkt_num':
+              mappedFields["Max Pkt Num"] = parseInt(value);
+              break;
+            case 'tcp_session_timeout':
+              mappedFields["Tcp Session Timeout"] = parseInt(value);
+              break;
+            case 'tcp_stream_timeout':
+              mappedFields["Tcp Stream Timeout"] = parseInt(value);
+              break;
+            case 'bidirect_reass_enable':
+              mappedFields["Bidirect Reass Enable"] = parseInt(value);
+              break;
+            case 'find_in_adjust_cache_enable':
+              mappedFields["Find In Adjust Cache Enable"] = parseInt(value);
+              break;
+            case 'first_cache_num':
+              mappedFields["First Cache Num"] = parseInt(value);
+              break;
+          }
+        }
       });
 
-      const mappedFields = {};
-      if (finalFields.max_pkt_num !== undefined) mappedFields["Max Pkt Num"] = finalFields.max_pkt_num;
-      if (finalFields.tcp_session_timeout !== undefined) mappedFields["Tcp Session Timeout"] = finalFields.tcp_session_timeout;
-      if (finalFields.tcp_stream_timeout !== undefined) mappedFields["Tcp Stream Timeout"] = finalFields.tcp_stream_timeout;
-      if (finalFields.bidirect_reass_enable !== undefined) mappedFields["Bidirect Reass Enable"] = finalFields.bidirect_reass_enable;
-      if (finalFields.find_in_adjust_cache_enable !== undefined) mappedFields["Find In Adjust Cache Enable"] = finalFields.find_in_adjust_cache_enable;
-      if (finalFields.first_cache_num !== undefined) mappedFields["First Cache Num"] = finalFields.first_cache_num;
+      if (Object.keys(mappedFields).length === 0) {
+        toast.info("No changes to save", { toastId: "no-changes", pauseOnFocusLoss: false });
+        setIsSaving(false);
+        return;
+      }
 
       const payload = {
         deviceId: deviceIpAddress,
@@ -141,63 +160,29 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
         ...mappedFields
       };
 
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/updateconfig`, payload);
+      const response = await axios.post(UPDATE_TCP_REASSEMBLY_CONFIG, payload);
       if (response?.statusCode === 200) {
-        // Show toast only for updated fields
-        Object.entries(finalFields).forEach(([key, value]) => {
-          if (value === parseInt(validationRules[key].defaultValue) && !editingFields[key]) {
-            toast.success(`${validationRules[key].label} updated with default value: ${value}`, 
-              { toastId: `update-${key}`, pauseOnFocusLoss: false });
-          }
-        });
+        toast.success("Configuration updated successfully", { toastId: "update-success", pauseOnFocusLoss: false });
         setEditingFields({});
-        setTcpReassInfo(prev => ({ ...prev, ...finalFields }));
+        setHasChanges(false);
         fetchTCPReassInfo();
       } else {
-        const errorMessage = JSON.parse(response?.message)?.errval || "Failed to update fields";
-        toast.error(errorMessage, { toastId: "update-error-all", pauseOnFocusLoss: false });
+        const errorMessage = response?.message || "Failed to update configuration";
+        toast.error(errorMessage, { toastId: "update-error", pauseOnFocusLoss: false });
       }
     } catch (error) {
       console.error("Error updating fields:", error);
-      toast.error("Failed to update fields", { toastId: "update-error-all", pauseOnFocusLoss: false });
+      toast.error("Failed to update configuration", { toastId: "update-error", pauseOnFocusLoss: false });
     } finally {
       setIsSaving(false);
     }
   };
 
-  // Rest of the component remains the same...
-  // (keeping all the render functions, handlers and JSX unchanged since they work correctly with the updated logic)
-
-  const handleEdit = (key) => {
-    setEditingFields(prevState => ({
-      ...prevState,
-      [key]: tcpReassInfo[key] || ''
-    }));
-  };
-
-  const handleCancel = (key) => {
-    setEditingFields(prev => {
-      const newFields = { ...prev };
-      delete newFields[key];
-      return newFields;
-    });
-    setValidationErrors(prev => {
-      const newErrors = { ...prev };
-      delete newErrors[key];
-      return newErrors;
-    });
-  };
-
-  const handleCancelAll = () => {
-    setEditingFields({});
-    setValidationErrors({});
-  };
-
   React.useImperativeHandle(ref, () => ({
     handleSubmitAll,
-    hasEditingFields: Object.keys(editingFields).length > 0,
+    hasEditingFields: hasChanges,
     fetchTcpReassConfig: fetchTCPReassInfo
-}));
+  }));
 
   if (isLoading) {
     return (
@@ -209,187 +194,44 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
     );
   }
 
-  const renderBidirectReassInput = () => {
-    const key = 'bidirect_reass_enable';
-    return key in editingFields ? (
-      <div>
-        <Input
-          type="number"
-          name={key}
-          placeholder="default: 0"
-          value={editingFields[key] ?? tcpReassInfo[key]}
-          onChange={(e) => handleInputChange(key, e.target.value)}
-          disabled={isSaving}
-          min={0}
-          max={1}
-          onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-          invalid={validationErrors[key]}
-        />
-        {validationErrors[key] && (
-          <FormFeedback>Value must be 0 or 1</FormFeedback>
-        )}
-      </div>
-    ) : (
-      <span>{tcpReassInfo[key]?.toString()}</span>
+  const renderField = (key) => {
+    const toggleFields = ['bidirect_reass_enable', 'find_in_adjust_cache_enable'];
+
+    if (toggleFields.includes(key)) {
+      return (
+        <div className="form-check form-switch">
+          <Input
+            type="switch"
+            className="form-check-input"
+            checked={editingFields[key] !== undefined ? 
+              parseInt(editingFields[key]) === 1 : 
+              parseInt(tcpReassInfo[key]) === 1}
+            onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+            disabled={isSaving}
+            style={{
+              width: '40px',
+              height: '20px',
+              cursor: 'pointer'
+            }}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <Input
+        type="number"
+        value={editingFields[key] ?? tcpReassInfo[key]}
+        onChange={(e) => handleInputChange(key, e.target.value)}
+        disabled={isSaving}
+        placeholder={`default: ${validationRules[key]?.defaultValue}`}
+        min={validationRules[key]?.min}
+        max={validationRules[key]?.max}
+        invalid={validationErrors[key]}
+        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+        style={inputStyle}
+      />
     );
-  };
-
-  const renderFindInAdjustCacheInput = () => {
-    const key = 'find_in_adjust_cache_enable';
-    return key in editingFields ? (
-      <div>
-        <Input
-          type="number"
-          name={key}
-          placeholder="default: 0"
-          value={editingFields[key] ?? tcpReassInfo[key]}
-          onChange={(e) => handleInputChange(key, e.target.value)}
-          disabled={isSaving}
-          min={0}
-          max={1}
-          onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-          invalid={validationErrors[key]}
-        />
-        {validationErrors[key] && (
-          <FormFeedback>Value must be 0 or 1</FormFeedback>
-        )}
-      </div>
-    ) : (
-      <span>{tcpReassInfo[key]?.toString()}</span>
-    );
-  };
-
-  const renderFirstCacheNumInput = () => {
-    const key = 'first_cache_num';
-    return key in editingFields ? (
-      <div>
-        <Input
-          type="number"
-          name={key}
-          value={editingFields[key] ?? tcpReassInfo[key]}
-          onChange={(e) => handleInputChange(key, e.target.value)}
-          disabled={isSaving}
-          onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-        />
-      </div>
-    ) : (
-      <span>{tcpReassInfo[key]?.toString()}</span>
-    );
-  };
-
-  const renderMaxPktNumInput = () => {
-    const key = 'max_pkt_num';
-    return key in editingFields ? (
-      <div>
-        <Input
-          type="number"
-          name={key}
-          placeholder="default: 50"
-          value={editingFields[key] ?? tcpReassInfo[key]}
-          onChange={(e) => handleInputChange(key, e.target.value)}
-          disabled={isSaving}
-          min={0}
-          max={100}
-          onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-          invalid={validationErrors[key]}
-        />
-        {validationErrors[key] && (
-          <FormFeedback>Value must be between 0 and 100</FormFeedback>
-        )}
-      </div>
-    ) : (
-      <span>{tcpReassInfo[key]?.toString()}</span>
-    );
-  };
-
-  const renderTcpSessionTimeoutInput = () => {
-    const key = 'tcp_session_timeout';
-    return key in editingFields ? (
-      <div>
-        <Input
-          type="number"
-          name={key}
-          placeholder="default: 20"
-          value={editingFields[key] ?? tcpReassInfo[key]}
-          onChange={(e) => handleInputChange(key, e.target.value)}
-          disabled={isSaving}
-          min={0}
-          max={120}
-          onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-          invalid={validationErrors[key]}
-        />
-        {validationErrors[key] && (
-          <FormFeedback>Value must be between 0 and 120</FormFeedback>
-        )}
-      </div>
-    ) : (
-      <span>{tcpReassInfo[key]?.toString()}</span>
-    );
-  };
-
-  const renderTcpStreamTimeoutInput = () => {
-    const key = 'tcp_stream_timeout';
-    return key in editingFields ? (
-      <div>
-        <Input
-          type="number"
-          name={key}
-          placeholder="default: 20"
-          value={editingFields[key] ?? tcpReassInfo[key]}
-          onChange={(e) => handleInputChange(key, e.target.value)}
-          disabled={isSaving}
-          min={0}
-          max={120}
-          onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-          invalid={validationErrors[key]}
-        />
-        {validationErrors[key] && (
-          <FormFeedback>Value must be between 0 and 120</FormFeedback>
-        )}
-      </div>
-    ) : (
-      <span>{tcpReassInfo[key]?.toString()}</span>
-    );
-  };
-
-  const filteredEntries = Object.entries(tcpReassInfo)
-  .filter(([key, value]) => {
-    // Check if matches field filter
-    const fieldMatch = filters.field ? 
-      (validationRules[key]?.label || key).toLowerCase().includes(filters.field.toLowerCase()) : 
-      true;
-
-    // Check if matches value filter
-    const valueMatch = filters.value ? 
-      value.toString().toLowerCase().includes(filters.value.toLowerCase()) : 
-      true;
-
-    // Check if matches search term
-    const searchMatch = searchTerm ? 
-      key.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      value.toString().toLowerCase().includes(searchTerm.toLowerCase()) : 
-      true;
-
-    return fieldMatch && valueMatch && searchMatch;
-  })
-  .sort((a, b) => {
-    const order = [
-      'bidirect_reass_enable',
-      'find_in_adjust_cache_enable',
-      'first_cache_num',
-      'max_pkt_num',
-      'tcp_session_timeout',
-      'tcp_stream_timeout'
-    ];
-    return order.indexOf(a[0]) - order.indexOf(b[0]);
-  });
-
-  const hasEditingFields = Object.keys(editingFields).length > 0;
-
-  const cardStyle = {
-    boxShadow: '0 2px 6px rgba(0,0,0,0.08)',
-    borderRadius: '8px',
-    border: 'none'
   };
 
   const inputStyle = {
@@ -409,96 +251,29 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
     marginBottom: '8px'
   };
 
-  const searchInputStyle = {
-    maxWidth: '300px',
-    marginBottom: '20px',
-    borderRadius: '6px',
-    backgroundColor: '#f8f9fa',
-    border: '1px solid #dee2e6'
-  };
-
-  const buttonStyle = {
-    borderRadius: '6px',
-    padding: '6px 16px',
-    fontWeight: '500',
-    boxShadow: '0 2px 4px rgba(0,0,0,0.05)' 
-  };
-
-  const renderField = (key) => {
-    const toggleFields = ['bidirect_reass_enable', 'find_in_adjust_cache_enable'];
-    
-    if (toggleFields.includes(key)) {
-      return (
-        <div className="form-check form-switch">
-          <Input
-            type="switch"
-            className="form-check-input"
-            checked={editingFields[key] !== undefined ? 
-              parseInt(editingFields[key]) === 1 : 
-              parseInt(tcpReassInfo[key]) === 1}
-            onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
-            disabled={isSaving}
-            style={{ 
-              width: '40px', 
-              height: '20px',
-              cursor: 'pointer'
-            }}
-          />
-        </div>
-      );
-    }
-
-    return (
-      <Input
-        type="number"
-        value={editingFields[key] ?? tcpReassInfo[key]}
-        onChange={(e) => handleInputChange(key, e.target.value)}
-        disabled={isSaving}
-        placeholder={`default: ${validationRules[key]?.defaultValue}`}
-        min={validationRules[key]?.min}
-        max={validationRules[key]?.max}
-        invalid={validationErrors[key]}
-        onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-        style={inputStyle}
-      />
-    );
-  };
-
-  if(tcpReassInfo && Object.keys(tcpReassInfo).length === 0) {
-    return (
-       <NoDataFound/>
-    );
-}
-
   return (
     <div className="p-3">
-     
-        <div className="mb-4">
-    
-          
-          <div className="row g-4">
-            {filteredEntries.map(([key, value]) => (
-              <div key={key} className="col-md-4">
-                <div className="d-flex flex-column">
-                  <label className="form-label" style={labelStyle}>
-                    {validationRules[key]?.label || key}
-                  </label>
-                  <div className="d-flex align-items-center gap-2">
-                    {renderField(key)}
-                    {validationErrors[key] && (
-                      <small className="text-danger" style={{ fontSize: '0.75rem' }}>
-                        ({validationRules[key]?.min}-{validationRules[key]?.max})
-                      </small>
-                    )}
-                  </div>
+      <div className="mb-4">
+        <div className="row g-4">
+          {Object.keys(validationRules).map((key) => (
+            <div key={key} className="col-md-4">
+              <div className="d-flex flex-column">
+                <label className="form-label" style={labelStyle}>
+                  {validationRules[key]?.label || key}
+                </label>
+                <div className="d-flex align-items-center gap-2">
+                  {isLoading ? <Spinner size="sm" color="primary" /> : renderField(key)}
+                  {validationErrors[key] && (
+                    <small className="text-danger" style={{ fontSize: '0.75rem' }}>
+                      ({validationRules[key]?.min}-{validationRules[key]?.max})
+                    </small>
+                  )}
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
-
-    
-
+      </div>
     </div>
   );
 });

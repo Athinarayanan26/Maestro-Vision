@@ -11,12 +11,27 @@ import {
   Input,
   UncontrolledPopover,
   PopoverBody,
+  Spinner
 } from "reactstrap";
 import { CLEAR_ALL_NETFLOW_STATS, CLEAR_NETFLOW_STAT } from "../../../../helpers/url_helper";
 import NoDataFound from "../NoData";
 
+const STATS_FIELDS = [
+  "Netflow Send Template Pkts",
+  "Netflow Send Data Pkts", 
+  "Netflow Data Delete Timer",
+  "Package Sequence",
+  "Reserved",
+  "Collected Pkt Cnt",
+  "Netflow Data Submit Timer Fail",
+  "Collected Bytes Cnt",
+  "Netflow Session Create",
+  "Netflow Session Delete",
+  "Netflow Data Submit Timer"
+];
+
 const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isReloading }, ref) {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | NetFlow Information";
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | NetFlow Information";
 
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
@@ -58,7 +73,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
 
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      setSelectedFields(Object.keys(netflowStats || {}));
+      setSelectedFields(STATS_FIELDS);
     } else {
       setSelectedFields([]);
     }
@@ -77,16 +92,16 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
   );
 
   const getFilteredData = () => {
-    return Object.entries(netflowStats || {}).filter(([key]) => 
-      key.toLowerCase().includes(metricFilter.toLowerCase())
-    );
+    return STATS_FIELDS.filter(field =>
+      field.toLowerCase().includes(metricFilter.toLowerCase())
+    ).map(field => [field, netflowStats?.[field] || 0]);
   };
 
   useImperativeHandle(ref, () => ({
     handleClearStats: async () => {
       setIsClearing(true);
       try {
-        const isAllSelected = selectedFields.length === Object.keys(netflowStats).length;
+        const isAllSelected = selectedFields.length === STATS_FIELDS.length;
         
         let response;
         if (isAllSelected) {
@@ -131,16 +146,10 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
     }
   }));
 
-  if (isLoading ) return <Loader />;
-
-  if (!netflowStats || Object.keys(netflowStats).length === 0) {
-    return <NoDataFound />;
-  }
-
   return (
     <div>
       <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
-        <Table bordered hover>
+        <Table bordered striped hover>
           <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 1 }}>
             <tr
               onMouseEnter={() => setIsHeaderHovered(true)}
@@ -150,7 +159,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
                 <Input
                   type="checkbox"
                   onChange={handleSelectAll}
-                  checked={selectedFields.length === Object.keys(netflowStats || {}).length}
+                  checked={selectedFields.length === STATS_FIELDS.length}
                   style={{ 
                     opacity: isHeaderHovered || selectedFields.length > 0 ? 1 : 0,
                     transition: 'opacity 0.2s ease'
@@ -215,7 +224,19 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
                   />
                 </td>
                 <td>{key}</td>
-                <td style={{ textAlign: 'center' }}>{value}</td>
+                <td style={{ textAlign: 'center' }}>
+                  {isLoading ? (
+                    <Spinner 
+                      size="sm" 
+                      style={{ 
+                        width: '20px', 
+                        height: '20px' 
+                      }}
+                    />
+                  ) : (
+                    value
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

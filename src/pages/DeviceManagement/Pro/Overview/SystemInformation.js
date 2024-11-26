@@ -1,20 +1,46 @@
-import React from "react";
-import { useSelector } from "react-redux";
-import { Table, Spinner } from "reactstrap";
+import React, { useState, useEffect } from "react";
+import { Table, Spinner, Row, Col, Button, UncontrolledTooltip } from "reactstrap";
 import NoDataFound from "../NoData";
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { getSystemInfoData } from "../../../../store/AdvancedPacketBroker/action";
+import axios from "axios";
+import { PRO_GET_SYSTEM_INFO_URL } from "../../../../helpers/url_helper";
+import { systemInfoStyles } from "../CommonStyle";
+
 const SystemInformation = () => {
-  const devicesystemdata = useSelector(
-    (state) => state.AdvancedPP_reducer.pro_getsysteminfo
-  );
-  const dispatch = useDispatch();
+  const [systemData, setSystemData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const deviceIpAddress = useParams().id;
+
+  const fetchSystemInfo = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post(PRO_GET_SYSTEM_INFO_URL, {
+        deviceId: deviceIpAddress
+      });
+      setSystemData(response);
+    } catch (error) {
+      console.error("Error fetching system info:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    dispatch(getSystemInfoData(deviceIpAddress));
-  }, [dispatch, deviceIpAddress]);
+    fetchSystemInfo();
+  }, [deviceIpAddress]);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await fetchSystemInfo();
+    } catch (error) {
+      console.error('Error refreshing system info:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   const formatValue = (value) => {
     if (value === null || value === undefined) return '';
     if (typeof value === 'object') {
@@ -23,55 +49,81 @@ const SystemInformation = () => {
     return value.toString();
   };
 
-  const SystemInfoTableRow = devicesystemdata ? 
-    Object.entries(devicesystemdata)
-      .map(([key, value]) => ({
-        label: key,
-        value: formatValue(value)
-      })) : [];
+  // Split data into two tables
+  const splitData = (data) => {
+    if (!data) return [[], []];
+    const entries = Object.entries(data);
+    const midpoint = Math.ceil(entries.length / 2);
+    return [
+      entries.slice(0, midpoint).map(([key, value]) => ({ label: key, value: formatValue(value) })),
+      entries.slice(midpoint).map(([key, value]) => ({ label: key, value: formatValue(value) }))
+    ];
+  };
 
-  const columnSize = 2;
-  const groupedRows = Array.from(
-    { length: Math.ceil(SystemInfoTableRow.length / columnSize) },
-    (_, index) =>
-      SystemInfoTableRow.slice(index * columnSize, (index + 1) * columnSize)
+  const [leftTableData, rightTableData] = splitData(systemData);
+
+  const renderTable = (data) => (
+    <Table className={systemInfoStyles.table} hover responsive bordered>
+      <tbody>
+        {data.map((row, index) => (
+          <tr key={index}>
+            <td>
+              <strong>{row.label}</strong>
+            </td>
+            <td>{row.value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
   );
 
   return (
-    <Table className="align-middle mb-0" hover responsive>
-      <tbody>
-        {!devicesystemdata ? (
-          <tr>
-            <td colSpan={columnSize * 2} className="text-center">
+    <div style={systemInfoStyles.container}>
+      <div style={systemInfoStyles.toolbar}>
+        <Button
+          id="refreshBtn"
+          onClick={handleRefresh}
+          disabled={isRefreshing}
+          style={systemInfoStyles.refreshButton}
+        >
+          {isRefreshing ? (
+            <Spinner size="sm" style={systemInfoStyles.spinner} />
+          ) : (
+            <i className="ri-refresh-line" style={systemInfoStyles.icon}></i>
+          )}
+        </Button>
+        <UncontrolledTooltip placement="bottom" target="refreshBtn">
+          Refresh System Information
+        </UncontrolledTooltip>
+      </div>
+
+      {loading ? (
+        <div className="text-center">
+          <Spinner color="primary" />
+        </div>
+      ) : (
+        <Row className="g-3 mb-4">
+          {!systemData ? (
+            <Col xs={12} className="text-center">
               <NoDataFound />
-            </td>
-          </tr>
-        ) : (
-          groupedRows.map((rowGroup, index) => (
-            <tr key={index}>
-              {rowGroup.map((row, rowIndex) => (
-                <React.Fragment key={rowIndex}>
-                  <td>
-                    <strong>{row.label}</strong>
-                  </td>
-                  <td>{row.value}</td>
-                </React.Fragment>
-              ))}
-              {rowGroup.length < columnSize &&
-                Array.from(
-                  { length: columnSize - rowGroup.length },
-                  (_, emptyIndex) => (
-                    <React.Fragment key={`empty-${emptyIndex}`}>
-                      <td></td>
-                      <td></td>
-                    </React.Fragment>
-                  )
-                )}
-            </tr>
-          ))
-        )}
-      </tbody>
-    </Table>
+            </Col>
+          ) : (
+            <>
+              <Col md={6} style={systemInfoStyles.column}>
+                <div style={systemInfoStyles.tableContainer}>
+                  {renderTable(leftTableData)}
+                </div>
+              </Col>
+              <Col md={6} style={systemInfoStyles.column}>
+                <div style={systemInfoStyles.rightTableContainer}>
+                  {renderTable(rightTableData)}
+                </div>
+              </Col>
+            </>
+          )}
+        </Row>
+      )}
+    </div>
   );
 };
 

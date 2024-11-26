@@ -2,30 +2,27 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_GLOBAL_CONFIG, UPDATE_TCPIP_STACK_GLOBAL_CONFIG } from '../../../../../helpers/url_helper';
-import { Placeholder, Button, Input, Spinner, UncontrolledTooltip } from 'reactstrap';
+import { Input, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
-import NoDataFound from '../../NoData';
 
 const TCPIP_Global = React.forwardRef((props, ref) => {
-    const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [editedValue, setEditedValue] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const deviceId = useParams().id;
 
     const fetchData = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(GET_TCPIP_STACK_GLOBAL_CONFIG, {
                 deviceId: deviceId 
             });
-            setServiceData(response);
             setEditedValue(response["Tcp Default Mss"]);
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching data:', error);
-            setError(error);
+          
+        } finally {
             setLoading(false);
         }
     };
@@ -39,10 +36,6 @@ const TCPIP_Global = React.forwardRef((props, ref) => {
         if (!isEditing) setIsEditing(true);
     };
 
-    const handleCancel = () => {
-        setIsEditing(false);
-        setEditedValue(serviceData["Tcp Default Mss"]);
-    };
 
     const handleSave = async () => {
         setIsSaving(true);
@@ -90,11 +83,6 @@ const TCPIP_Global = React.forwardRef((props, ref) => {
         </div>
     );
 
-    if (!serviceData) return (
-        <div className="text-center p-4">
-           <NoDataFound/>
-        </div>
-    );
 
 
     return (

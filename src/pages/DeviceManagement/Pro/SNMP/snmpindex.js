@@ -8,13 +8,12 @@ import SNMPUsers from "./snmpuser";
 import SNMPInforms from "./snmpinforms";
 import { TabContent, TabPane, Col, Button, UncontrolledTooltip, Spinner } from "reactstrap";
 import { buttonStyles, layoutStyles, iconStyles, getActiveTabStyle } from "../CommonStyle";
-
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const SNMPIndex = () => {
-    const { SNMPData } = useSNMPContext;
     const [activeTab, setActiveTab] = useState("1");
     const [loading, setLoading] = useState(false);
     const [showAddForm, setShowAddForm] = useState(false);
-
+    const { isAdmin } = useDeviceManagement();
     // References to child component methods
     const configRef = React.useRef();
     const informsRef = React.useRef();
@@ -197,7 +196,7 @@ const SNMPIndex = () => {
                     <div style={layoutStyles.divider}></div>
 
                     {/* Action Buttons */}
-                    {activeTab !== "1" && (
+                    {activeTab !== "1" && isAdmin && (
                         <>
                             <Button
                                 id="addNewBtn"

@@ -48,7 +48,6 @@ import Flowregex from "../DeviceManagement/Pro/Flowregex"
 import Flow from "./Pro/Interfaces/Flow/flow";
 import IngressGroupIndex from "./Pro/Interfaces/IngressGroup/IngressGroupIndex";
 import InterfaceIndex from "./Pro/Interface/InterfaceIndex";
-import { useNavigate } from "react-router-dom";
 import SystemInformation from "./Pro/Overview/SystemInformation";
 import License_slot_mode from "./Pro/Overview/license_slot_mode";
 import TCPIPIndex from "./Pro/Interfaces/TCPIP_Stack/TCPIPIndex";
@@ -68,26 +67,48 @@ import axios from "axios";
 import { deviceComponentStyles, buttonStyles } from "./Pro/CommonStyle";
 import SystemLogs from "./Pro/Overview/SystemLogs";
 import DNSIndex from "./Pro/DNS/DNSIndex";
+import SystemSlot from "./Pro/Overview/SystemSlot";
+import SystemMode from "./Pro/Overview/Systemmode";
+import License from "./Pro/Interfaces/License/license";
+import Sfcfg from "./Pro/Overview/sfcfg";
+import NOSInformation from "./Pro/Overview/NOSInformation";
+import VppBasetime from "./Pro/Overview/Vppbasetime";
+import { useDeviceManagement } from "./Context/DeviceManagementContext";
 const DeviceComponents_pro = (props) => {
-  const dispatch = useDispatch();
+  const { 
+    arrowNavTab,
+    setarrowNavTab,
+    deviceSettingModal,
+    setDeviceSettingModal,
+    clearConfigModal,
+    setClearConfigModal,
+    devices,
+    setDevices,
+    systemSubTab,
+    setSystemSubTab,
+    networkSubTab,
+    setNetworkSubTab,
+    trafficSubTab,
+    setTrafficSubTab,
+    securitySubTab,
+    setSecuritySubTab,
+    diagnosticsSubTab,
+    setDiagnosticsSubTab,
+    troubleshootSubTab,
+    setTroubleshootSubTab,
+    deviceStatus,
+    setDeviceStatus,
+    clearingConfig,
+    setClearingConfig,
+    hostname,
+    setHostname,
+    isAdmin,
+    applicationSubTab,
+    setApplicationSubTab
+  } = useDeviceManagement();
+const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
-  const history = useNavigate();
-  const [arrowNavTab, setarrowNavTab] = useState("overview");
-  const [deviceSettingModal, setDeviceSettingModal] = useState(false);
-  const [clearConfigModal, setClearConfigModal] = useState(false);
-  const [devices, setDevices] = useState([]);
-  const [systemSubTab, setSystemSubTab] = useState("overview");
-  const [networkSubTab, setNetworkSubTab] = useState("interfaceconfig");
-  const [trafficSubTab, setTrafficSubTab] = useState("netflow");
-  const [securitySubTab, setSecuritySubTab] = useState("ssltls");
-  const [diagnosticsSubTab, setDiagnosticsSubTab] = useState("sfpcap");
-  const [applicationSubTab, setApplicationSubTab] = useState("dns");
-  const [managementSubTab, setManagementSubTab] = useState("users");
-  const [troubleshootSubTab, setTroubleshootSubTab] = useState("logs");
-  const [deviceStatus, setDeviceStatus] = useState("unreachable");
-  const [clearingConfig, setClearingConfig] = useState(false);
-
   const handleClearConfig = async () => {
     const toastId = toast.loading("Clearing all configurations...", {
       pauseOnFocusLoss: false
@@ -154,7 +175,7 @@ const DeviceComponents_pro = (props) => {
         const device = response?.deviceListResponseDTO?.find(
           device => device.deviceId === deviceId
         );
-
+        setHostname(device?.systemInfo?.host_name || "");
         setDeviceStatus(device?.status?.toLowerCase() || "unreachable");
       } catch (error) {
         console.error("Error fetching device status:", error);
@@ -215,16 +236,23 @@ const DeviceComponents_pro = (props) => {
           <div style={deviceComponentStyles.tabWrapper}>
             <div className="d-flex align-items-center justify-content-between">
               <div className="d-inline-flex align-items-center">
-                <span
+                <span 
                   id="statusDot"
                   style={{
                     ...deviceComponentStyles.statusDot,
                     backgroundColor: deviceStatus === "reachable" ? "#0ab39c" : "#f06548"
                   }}
                 />
-                <span className="fw-medium">{deviceId}</span>
+                <span className="fw-medium">
+                  {deviceId}
+                  {(hostname !== undefined && hostname !== null && hostname !== "") && 
+                  <span > 
+                    &nbsp;<span style={{ color: '#6c757d',fontWeight:200 }}> | </span>&nbsp;
+                    {hostname}</span>
+                }
+                  </span>
               </div>
-              <div className="ms-3">
+              {/* <div className="ms-3">
                 <Button
                   id="settingsBtn"
                   color="link"
@@ -236,7 +264,7 @@ const DeviceComponents_pro = (props) => {
                 <UncontrolledTooltip target="settingsBtn">
                   Clear All Configurations
                 </UncontrolledTooltip>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -339,32 +367,7 @@ const DeviceComponents_pro = (props) => {
                     </NavLink>
                   </NavItem>
 
-                  {/* Monitoring tab */}
-                  <NavItem>
-                    <NavLink
-                      style={{
-                        ...deviceComponentStyles.navLink,
-                        ...(arrowNavTab === "monitoring" && deviceComponentStyles.activeNavLink)
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("monitoring")}
-                    >
-                      Monitoring
-                    </NavLink>
-                  </NavItem>
-                  {/* Management tab */}
-                  <NavItem>
-                    <NavLink
-                      style={{
-                        ...deviceComponentStyles.navLink,
-                        ...(arrowNavTab === "management" && deviceComponentStyles.activeNavLink)
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("management")}
-                    >
-                      Management
-                    </NavLink>
-                  </NavItem>
+               
                   {deviceName.includes(["goldstone"]) ? (
                     <NavItem>
                       <NavLink
@@ -389,7 +392,10 @@ const DeviceComponents_pro = (props) => {
                   {/* Overview content */}
                   <TabPane tabId="overview">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <>
                       <Interface deviceId={deviceId} />
+                  
+                      </>
                     </div>
                   </TabPane>
                   {/* System content */}
@@ -447,6 +453,81 @@ const DeviceComponents_pro = (props) => {
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "slot" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("slot")}
+                          >
+                            Slot
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "mode" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("mode")}
+                          >
+                            Mode
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "sfcfg" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("sfcfg")}
+                          >
+                            sfcfg
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "nosinformation" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("nosinformation")}
+                          >
+                            NOS Information
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "vppbasetime" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("vppbasetime")}
+                          >
+                            VPP Base Time
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
                               borderBottom: systemSubTab === "syslog" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
@@ -471,6 +552,7 @@ const DeviceComponents_pro = (props) => {
                             SNMP
                           </NavLink>
                         </NavItem>
+
                         <NavItem>
                           <NavLink
                             style={{
@@ -501,17 +583,54 @@ const DeviceComponents_pro = (props) => {
                             Logs
                           </NavLink>
                         </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "users" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("users")}
+                          >
+                            Users
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "settings" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("settings")}
+                          >
+                            Settings
+                          </NavLink>
+                        </NavItem>
                       </Nav>
                     </div>
 
                     {/* System sub-tab content */}
                     {systemSubTab === "overview" && <SystemInformation />}
                     {systemSubTab === "peripherals" && <Peripherals deviceId={deviceId} />}
-                    {systemSubTab === "license" && <License_slot_mode />}
+                    {systemSubTab === "license" && <License />}
+                    {systemSubTab === "slot" && <SystemSlot />}
+                    {systemSubTab === "mode" && <SystemMode />}
+                    {systemSubTab === "sfcfg" && <Sfcfg />}
                     {systemSubTab === "syslog" && <SyslogyLogs_logs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
                     {systemSubTab === "sysdebug" && <SysDebug />}
                     {systemSubTab === "logs" && <SystemLogs />}
+                    {systemSubTab === "users" && <UserMGNT/>}
+                    {systemSubTab === "settings" && <Upgrade/>}
+                    {systemSubTab === "nosinformation" && <NOSInformation />}
+                    {systemSubTab === "vppbasetime" && <VppBasetime />}
                   </TabPane>
                   {/* Network content */}
                   <TabPane tabId="network">
@@ -737,7 +856,7 @@ const DeviceComponents_pro = (props) => {
                             }}
                             onClick={() => setTrafficSubTab("sfreshment")}
                           >
-                            Sfreshment
+                            sfrestmem
                           </NavLink>
                         </NavItem>
                         <NavItem>
@@ -848,47 +967,7 @@ const DeviceComponents_pro = (props) => {
                     </div>
                   </TabPane>
 
-                  {/* Management content */}
-                  <TabPane tabId="management">
-                    <div style={{ marginTop: '-16px' }} className="mb-3">
-                      <Nav tabs>
-                        <NavItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
-                              borderBottom: managementSubTab === "users" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
-                            }}
-                            onClick={() => setManagementSubTab("users")}
-                          >
-                            Users
-                          </NavLink>
-                        </NavItem>
-                        <NavItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
-                              borderBottom: managementSubTab === "settings" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
-                            }}
-                            onClick={() => setManagementSubTab("settings")}
-                          >
-                            Settings
-                          </NavLink>
-                        </NavItem>
-
-                      </Nav>
-                      {managementSubTab === "users" && <UserMGNT />}
-                      {managementSubTab === "settings" && <Upgrade />}
-
-                    </div>
-                  </TabPane>
+           
 
                   {/* Troubleshoot content */}
                   <TabPane tabId="troubleshoot">

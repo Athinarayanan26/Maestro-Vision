@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { 
-    Table, 
-    Spinner, 
-    Input, 
-    Button, 
-    Row, 
-    Col, 
-    UncontrolledPopover, 
-    PopoverBody, 
+import {
+    Table,
+    Spinner,
+    Input,
+    Button,
+    Row,
+    Col,
+    UncontrolledPopover,
+    PopoverBody,
     UncontrolledTooltip
 } from 'reactstrap';
 import { useParams } from 'react-router-dom';
@@ -16,9 +16,11 @@ import { GET_IP_REASSEMBLY_STATS, CLEAR_IP_REASSEMBLY_STATS } from '../../../../
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
 import { ipReassemblyStyles } from '../../CommonStyle';
+import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const IPReass = () => {
-    const [data, setData] = useState(null);
+    const { isAdmin } = useDeviceManagement();
+    const [data, setData] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [selectedRows, setSelectedRows] = useState([]);
@@ -29,11 +31,25 @@ const IPReass = () => {
     const [isHeaderHovered, setIsHeaderHovered] = useState(false);
 
     const [columnFilters, setColumnFilters] = useState({
-        field: '',
-        value: ''
+        field: ''
     });
-    
+
     const deviceId = useParams().id;
+
+    const staticFields = [
+        'Ip Reass Fail',
+        'Ip Reass Fail Too Large',
+        'Ip Reass Fail Too Many',
+        'Ip Reass Peak Size',
+        'Ip Reass Pkt Fail',
+        'Ip Reass Pkt Success',
+        'Ip Reass Pkts Inner',
+        'Ip Reass Pkts Outer',
+        'Ip Reass Success',
+        'Ip Reass Timer Submit',
+        'Ip Reass Timer Delete',
+        'Ip Reass Timer Timeout'
+    ];
 
     const fetchData = async () => {
         setLoading(true);
@@ -41,7 +57,7 @@ const IPReass = () => {
             const response = await axios.post(GET_IP_REASSEMBLY_STATS, {
                 deviceId: deviceId
             });
-            setData(response);
+            setData(response || {});
             setLoading(false);
         } catch (err) {
             setError(err);
@@ -74,7 +90,7 @@ const IPReass = () => {
 
     const handleSelectAll = (e) => {
         if (e.target.checked) {
-            const allKeys = filteredData.map(([key]) => key);
+            const allKeys = filteredData.map(field => field);
             setSelectedRows(allKeys);
         } else {
             setSelectedRows([]);
@@ -94,7 +110,7 @@ const IPReass = () => {
 
             const response = await axios.post(CLEAR_IP_REASSEMBLY_STATS, payload);
             if (response?.statusCode === 200) {
-                if (selectedRows.length === Object.keys(data).length) {
+                if (selectedRows.length === staticFields.length) {
                     toast.success('All stats cleared successfully', { toastId: 'clear-all-success', pauseOnFocusLoss: false });
                 } else {
                     toast.success(`Stats cleared for: ${selectedRows.join(', ')}`, { toastId: 'clear-selected-success', pauseOnFocusLoss: false });
@@ -124,30 +140,14 @@ const IPReass = () => {
         </PopoverBody>
     );
 
-    if (loading) {
-        return <div className="text-center"><Spinner color="primary" /></div>;
-    }
 
-    if (error || !data) {
-        return <div className="text-center p-4"><NoDataFound/></div>;
-    }
 
-    if (Object.keys(data).length === 0) {
-        return <div className="text-center p-4"><NoDataFound/></div>;
-    }
-
-    const filteredData = Object.entries(data)
-        .filter(([key, value]) => {
-            const fieldMatch = columnFilters.field ? 
-                key.toLowerCase().includes(columnFilters.field.toLowerCase()) : 
-                true;
-
-            const valueMatch = columnFilters.value ? 
-                value.toString().toLowerCase().includes(columnFilters.value.toLowerCase()) : 
-                true;
-
-            return fieldMatch && valueMatch;
-        });
+    const filteredData = staticFields.filter(field => {
+        const fieldMatch = columnFilters.field ?
+            field.toLowerCase().includes(columnFilters.field.toLowerCase()) :
+            true;
+        return fieldMatch;
+    });
 
     return (
         <div>
@@ -155,7 +155,7 @@ const IPReass = () => {
                 <Col className="text-end">
                     <div style={ipReassemblyStyles.toolbar}>
                         {/* Refresh Button */}
-                        <Button 
+                        <Button
                             id="refreshButton"
                             onClick={fetchData}
                             disabled={refreshing}
@@ -170,26 +170,29 @@ const IPReass = () => {
                         <UncontrolledTooltip placement="bottom" target="refreshButton">
                             Refresh Stats
                         </UncontrolledTooltip>
-
-                        {/* Clear Stats Button */}
-                        <Button 
-                            id="clearStatsBtn"
-                            onClick={clearStats}
-                            disabled={selectedRows.length === 0 || clearingStats}
-                            style={{
-                                ...ipReassemblyStyles.clearButton,
-                                opacity: clearingStats ? 0.6 : 1
-                            }}
-                        >
-                            {clearingStats ? (
-                                <Spinner size="sm" style={ipReassemblyStyles.spinner} />
-                            ) : (
-                                <i className="ri-delete-bin-line" style={ipReassemblyStyles.icon}></i>
-                            )}
-                        </Button>
-                        <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
-                            Clear Selected Stats
-                        </UncontrolledTooltip>
+                        {isAdmin && (
+                            <>
+                                {/* Clear Stats Button */}
+                                <Button
+                                    id="clearStatsBtn"
+                                    onClick={clearStats}
+                                    disabled={selectedRows.length === 0 || clearingStats}
+                                    style={{
+                                        ...ipReassemblyStyles.clearButton,
+                                        opacity: clearingStats ? 0.6 : 1
+                                    }}
+                                >
+                                    {clearingStats ? (
+                                        <Spinner size="sm" style={ipReassemblyStyles.spinner} />
+                                    ) : (
+                                        <i className="ri-eraser-line" style={ipReassemblyStyles.icon}></i>
+                                    )}
+                                </Button>
+                                <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
+                                    Clear Selected Stats
+                                </UncontrolledTooltip>
+                            </>
+                        )}
                     </div>
                 </Col>
             </Row>
@@ -213,8 +216,8 @@ const IPReass = () => {
                                     }}
                                 />
                             </th>
-                            <th>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                            <th style={{textAlign:"center"}}>
+                                <div style={{ display: 'flex', alignItems: 'center',justifyContent:'center', gap: '4px' }}>
                                     <span>Field</span>
                                     <button
                                         id="filter-field"
@@ -237,50 +240,31 @@ const IPReass = () => {
                                     </UncontrolledPopover>
                                 </div>
                             </th>
-                            <th>
-                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                                    <span>Value</span>
-                                    <button
-                                        id="filter-value"
-                                        style={{
-                                            ...ipReassemblyStyles.filterButton,
-                                            color: columnFilters.value ? '#0d6efd' : '#666'
-                                        }}
-                                        onClick={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
-                                    >
-                                        <i className="ri-filter-line" style={ipReassemblyStyles.icon}></i>
-                                    </button>
-                                    <UncontrolledPopover
-                                        placement="right"
-                                        target="filter-value"
-                                        isOpen={activeFilter === 'value'}
-                                        toggle={() => setActiveFilter(prev => prev === 'value' ? null : 'value')}
-                                        trigger="legacy"
-                                    >
-                                        {renderFilterPopover('value')}
-                                    </UncontrolledPopover>
-                                </div>
-                            </th>
+                            <th style={{textAlign:'center'}}>Value</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {filteredData.map(([key, value]) => (
-                            <tr 
-                                key={key}
-                                onMouseEnter={() => setHoveredRow(key)}
+                        {filteredData.map((field) => (
+                            <tr
+                                key={field}
+                                onMouseEnter={() => setHoveredRow(field)}
                                 onMouseLeave={() => setHoveredRow(null)}
                             >
                                 <td className="text-center">
-                                    {(hoveredRow === key || selectedRows.length > 0) && (
+                                    {(hoveredRow === field || selectedRows.length > 0) && (
                                         <Input
                                             type="checkbox"
-                                            checked={selectedRows.includes(key)}
-                                            onChange={() => handleRowSelect(key)}
+                                            checked={selectedRows.includes(field)}
+                                            onChange={() => handleRowSelect(field)}
                                         />
                                     )}
                                 </td>
-                                <td>{key}</td>
-                                <td>{value}</td>
+                                <td>{field}</td>
+                                {loading ? (
+                                    <td><Spinner style={ipReassemblyStyles.spinner} /></td>
+                                ) : (
+                                    <td style={{textAlign:'center'}}>{data[field] || 0}</td>
+                                )}
                             </tr>
                         ))}
                     </tbody>

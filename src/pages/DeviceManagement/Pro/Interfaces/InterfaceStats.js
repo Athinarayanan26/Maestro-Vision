@@ -18,8 +18,8 @@ import Loader from "../../../../Components/Common/Loader";
 const TrafficStats = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | Interface Statistics";
+      ? "MV-NMS"
+      : "MV-NMS" + " | Interface Statistics";
   const dispatch = useDispatch();
   const deviceName = useParams().osVersion;
   const deviceIpAddress = useParams().id;

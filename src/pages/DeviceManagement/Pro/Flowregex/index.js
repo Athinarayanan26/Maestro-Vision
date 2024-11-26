@@ -6,11 +6,12 @@ import { getFlowregexConfigData } from "../../../../store/AdvancedPacketBroker/a
 import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/action";
 import FlowregexConfig from "./FlowregexConfig";
 import Flowregexstats from "./Flowregexstats";
-
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 function Flowregex() {
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    const [activeTab, setActiveTab] = useState('config');
+    const { isAdmin } = useDeviceManagement();
+    const [activeTab, setActiveTab] = useState('stats');
     const [isSaving, setIsSaving] = useState(false);
     const [isReloading, setIsReloading] = useState(false);
     const configRef = useRef(null);
@@ -46,6 +47,7 @@ function Flowregex() {
     const renderActionButton = () => {
         if (activeTab === 'config') {
             return (
+                isAdmin && (
                 <>
                     <Button
                         id="saveButton"
@@ -66,20 +68,22 @@ function Flowregex() {
                     </Button>
                     <UncontrolledTooltip placement="bottom" target="saveButton">
                         {isSaving ? 'Saving...' : 'Save Changes'}
-                    </UncontrolledTooltip>
-                </>
+                        </UncontrolledTooltip>
+                    </>
+                )
             );
         } else {
             return (
+                isAdmin && (
                 <>
                     <Button
                         id="clearStatsButton"
                         color="warning"
                         style={{
                             ...commonButtonStyle,
-                            background: '#fff',
-                            border: '1px solid #ff9800',
-                            color: '#ff9800',
+                            background: '#fff7e6',
+                            border: '1px solid #f59e0b',
+                            color: '#f59e0b',
                         }}
                         onClick={() => clearStatsHandler?.clearStats()}
                         disabled={!clearStatsHandler?.hasSelectedRows || clearStatsHandler?.isClearing}
@@ -94,6 +98,7 @@ function Flowregex() {
                         {clearStatsHandler?.isClearing ? 'Clearing...' : 'Clear Statistics'}
                     </UncontrolledTooltip>
                 </>
+                )
             );
         }
     };
@@ -129,6 +134,18 @@ function Flowregex() {
                     borderRadius: '6px',
                     height: '40px'
                 }}>
+                           {/* Stats Button */}
+                           <Button
+                        id="statsTab"
+                        onClick={() => setActiveTab('stats')}
+                        style={getActiveStyle(activeTab === 'stats')}
+                    >
+                        <i className="ri-bar-chart-line" style={{ fontSize: '14px' }}></i>
+                        <span>Stats</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="statsTab">
+                        Statistics
+                    </UncontrolledTooltip>
                     {/* Config Button */}
                     <Button
                         id="configTab"
@@ -141,18 +158,7 @@ function Flowregex() {
                     <UncontrolledTooltip placement="bottom" target="configTab">
                         Configuration
                     </UncontrolledTooltip>
-                    {/* Stats Button */}
-                    <Button
-                        id="statsTab"
-                        onClick={() => setActiveTab('stats')}
-                        style={getActiveStyle(activeTab === 'stats')}
-                    >
-                        <i className="ri-bar-chart-line" style={{ fontSize: '14px' }}></i>
-                        <span>Stats</span>
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="statsTab">
-                        Statistics
-                    </UncontrolledTooltip>
+             
                     {/* Divider */}
                     <div style={{
                         width: '1px',

@@ -6,8 +6,8 @@ import { getAlarmsData } from "../../store/TopologyLogs/action";
 const TopologyLogs = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | Events";
+      ? "MV-NMS"
+      : "MV-NMS" + " | Events";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const [popupVisible, setPopupVisible] = useState(false);

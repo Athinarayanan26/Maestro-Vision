@@ -25,7 +25,7 @@ import {
 } from "../../store/PacketProker/action";
 import { Row, Container, Col } from "react-bootstrap";
 const MgmtIP = (props) => {
-  document.title = "PM-NMS | Add Management IP";
+  document.title = "MV-NMS | Add Management IP";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

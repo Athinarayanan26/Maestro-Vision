@@ -21,26 +21,22 @@ import { useParams } from "react-router-dom";
 import { SimplePie } from "../../../Charts/PieCharts";
 import { toast } from 'react-toastify';
 import { AiOutlineConsoleSql } from "react-icons/ai";
+import HistoricalGraph from "./interfaceTrafficChartPro";
+import NoDataFound from "../NoData";
+
+
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
+      ? "MV-NMS"
       : "DPB-NMS" + " | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-  //const deviceVersion = useParams().osVersion;
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
   const [modalProps, setModalProps] = useState({ section: "" }); 
-  const [interfaceData, setInterfaceData] = useState([]);
-  const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
-  const [portChannelData, setportChannelData] = useState([]);
-  const [portchannelSearch, setPortchannelDataSearch] = useState([]);
-  const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [deviceInfo, setDeviceInfo] = useState({});
   const [deviceID, setDeviceID] = useState(deviceIpAddress);
-  const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [tooltipContent, setTooltipContent] = useState(null);
   const [tooltipPosition, setTooltipPosition] = useState(null);
@@ -659,6 +655,8 @@ const Interface = (props) => {
       return acc;
     
 }, { activeCount: 0, inactiveCount: 0 });
+
+
 const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  interfaceDataAdvance : [{}]).map(([name, details]) => ({
   name,
   alias:details["Alias"],
@@ -702,8 +700,8 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
 }));
 
 
+
   const speeds2 = Object.values(interfacephy["Interface Id"]).map(interfacephy => interfacephy["Port Info"]["Speed"] != "Unknown" ? (interfacephy["Port Info"]["Speed"]/1000)+"G" : "Unknown");
-  const linkstatus = Object.values(interfacephy["Interface Id"]).map(interfacephy =>  interfacephy["Port Info"]["link_status"]) ;
 
   
 
@@ -712,12 +710,6 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
     return acc;
   }, {});
 
-  
-
-  const speeds = interfaceDataSet?.interfaceList?.map((interfaces) =>
-    interfaces?.speed?.toLowerCase()
-  );
-
 
 
   useEffect(() => {
@@ -725,34 +717,9 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
   }, [deviceIpAddress, showModal]);
 
 
-  const [interfaceNodes, ups, downs] = [
-    interfaceDataSet?.interfaceList?.length + interfaceDataSet?.piuList?.length,
-    interfaceDataSet?.interfaceList?.filter(
-      (interfaces) => interfaces.operation_status?.toLowerCase() === "up"
-    ),
-    interfaceDataSet?.interfaceList?.filter(
-      (interfaces) => interfaces.operation_status?.toLowerCase() === "down"
-    ),
-  ];
-
-
-const searchByDeviceId = (val) => {
-    setSearchTerm(val);
-  };
-
   const NoInterface =
     !interfaceStatus ||
     interfaceStatus.length === 0;
-
-    // New helper function added at component level
-    const splitInterfaces = (interfaces) => {
-        const totalInterfaces = interfaces?.length || 0;
-        const midPoint = Math.ceil(totalInterfaces / 2);
-        return {
-          firstHalf: interfaces?.slice(0, midPoint) || [],
-          secondHalf: interfaces?.slice(midPoint) || []
-        };
-      };
 
       const StatusLED = ({ status, label }) => {
         const isUp = status?.toLowerCase() === 'up';
@@ -811,6 +778,17 @@ const searchByDeviceId = (val) => {
             port.name.toLowerCase().includes(searchTerm.toLowerCase())
           );
 
+          if (!filteredInterfaces || filteredInterfaces.length === 0) {
+            return (
+              <div className="text-center p-5" style={{ width: '100%' }}>
+               
+                    <div className="d-flex flex-column align-items-center">
+                   <NoDataFound/>
+                    </div>
+           
+              </div>
+            );
+          }
           
         const createGroups = (interfaces) => {
           const groups = [];
@@ -933,16 +911,6 @@ const searchByDeviceId = (val) => {
                       fontWeight: 'bold'
                     }}>
                       {port.name} &nbsp;&nbsp;
-                      {/* <span style={{
-                        backgroundColor: "#737373",
-                        color: "#fafafa",
-                        padding: '2px 6px',
-                        borderRadius: '4px',
-                        fontSize: '10px',
-                        fontWeight: 'bold',
-                      }}>
-                        {port.Interface_Type}
-                      </span> */}
                     </div>
                     <div style={{ 
                       display: 'flex', 
@@ -994,11 +962,6 @@ const searchByDeviceId = (val) => {
   return (
     <React.Fragment>
       <div style={{marginTop:"50px"}}>
-   
-        {/* ) : (
-          ""
-        )} */}
-        {/* {interfaceDataSet?.interfaceList?.length > 0 && !showDeviceSelection ? ( */}
         <>
           {deviceVersion === "goldstone" && (
             <>
@@ -1019,13 +982,6 @@ const searchByDeviceId = (val) => {
                     <div
                       key={piu?.name}
                       className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
-                      // style={{
-                      //   backgroundColor: '#ffffff',
-                      //   transition: 'background-color 0.3s ease',
-                      //   ':hover': {
-                      //     backgroundColor: 'red',
-                      //   }
-                      // }}
                       onClick={() => {
                         setGoldstoneModalProps(piu);
                         setModalProps({ section: deviceVersion });
@@ -1054,7 +1010,7 @@ const searchByDeviceId = (val) => {
         <div >
             {renderPortLayout()}
         </div>
-
+        <HistoricalGraph deviceId={deviceIpAddress} />
         <div className="mb-12">
             <>
               {!NoInterface && (
@@ -1129,10 +1085,7 @@ const searchByDeviceId = (val) => {
             setShowModal={setShowModal}
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
-            deviceID={deviceID}
-            // configuringMap={configuringMap}
-            // configuringRule={configuringRule}
-          />
+            deviceID={deviceID}          />
         </>
  
       </div>

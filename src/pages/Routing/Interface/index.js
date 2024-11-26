@@ -23,11 +23,13 @@ import { SimplePie } from "../../Charts/PieCharts";
 import { toast } from 'react-toastify';
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
 import axios from "axios";
+import TrafficChart from "../../DeviceManagement/TrafficChart";
+import NoDataFound from "../../DeviceManagement/Pro/NoData";
 
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
+      ? "MV-NMS"
       : "DPB-NMS" + " | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
@@ -85,6 +87,10 @@ const Interface = (props) => {
     const intervalId = setInterval(fetchDeviceStatus, 30000);
     return () => clearInterval(intervalId);
   }, [deviceIpAddress]);
+
+
+
+  
   
 
  
@@ -239,6 +245,8 @@ const Interface = (props) => {
     );
   };
 
+  
+
   return (
     <React.Fragment>
       <ToastContainer />
@@ -316,8 +324,19 @@ const Interface = (props) => {
     }}>
       {/* Add a minimum width container to prevent layout collapse */}
       <div style={{ minWidth: '1000px' }}>
-         
-         
+      {(!interfaceData || interfaceData.length === 0) ? (
+          <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '200px',
+            flexDirection: 'column',
+            gap: '12px'
+          }}>
+        <NoDataFound/>
+          </div>
+        ) : (
+       <>  
          {interfaceData && (
             <>
     {(platformName.includes('as7712_32x') || platformName.includes('b6510-32c')) ? (
@@ -2034,11 +2053,15 @@ const Interface = (props) => {
       </>
 
 )}
+</>
+)}
 
 </div>
     </div>
   </CardBody>
 </Card>
+
+<TrafficChart deviceId={deviceIpAddress} />
 
  <div className="mb-12">
             <>

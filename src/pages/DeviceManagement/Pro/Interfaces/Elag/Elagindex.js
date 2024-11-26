@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { Col, Input, Button, Row, Nav, NavItem, NavLink, UncontrolledTooltip, Spinner } from 'reactstrap';
-import {  toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import ElagConf from './ElagConf';
 import ElagStats from './ElagStats';
-
+import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 const ElagIndex = () => {
-    const [activeTab, setActiveTab] = useState('config');
+    const { isAdmin } = useDeviceManagement();
+    const [activeTab, setActiveTab] = useState('stats');
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewElagForm, setShowNewElagForm] = useState(false);
     const [clearingSelected, setClearingSelected] = useState(false);
@@ -14,16 +15,16 @@ const ElagIndex = () => {
     const elagConfigRef = useRef();
     const elagStatsRef = useRef();
 
-    const handleRefreshConfig = async () => { 
+    const handleRefreshConfig = async () => {
         if (elagConfigRef.current) {
             setRefreshingConfig(true);
             try {
                 await elagConfigRef.current.handleRefresh();
             } catch (error) {
                 console.error("Error refreshing ELAG config:", error);
-                toast.error("Failed to refresh ELAG config", { 
-                    toastId: "refresh-config-error-toast", 
-                    pauseOnFocusLoss: false 
+                toast.error("Failed to refresh ELAG config", {
+                    toastId: "refresh-config-error-toast",
+                    pauseOnFocusLoss: false
                 });
             } finally {
                 setRefreshingConfig(false);
@@ -63,9 +64,9 @@ const ElagIndex = () => {
                 await elagStatsRef.current.handleRefresh();
             } catch (error) {
                 console.error("Error refreshing ELAG stats:", error);
-                toast.error("Failed to refresh ELAG stats", { 
-                    toastId: "refresh-error-toast", 
-                    pauseOnFocusLoss: false 
+                toast.error("Failed to refresh ELAG stats", {
+                    toastId: "refresh-error-toast",
+                    pauseOnFocusLoss: false
                 });
             } finally {
                 setRefreshing(false);
@@ -84,18 +85,45 @@ const ElagIndex = () => {
 
     return (
         <React.Fragment>
-            <Col style={{marginTop:"10px"}} xl={12}>
+            <Col style={{ marginTop: "10px" }} xl={12}>
                 <div style={{
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent:'flex-end',
+                    justifyContent: 'flex-end',
                     gap: '4px',
                     padding: '4px 8px',
                     background: '#fff',
-                    right:'0',
+                    right: '0',
                     borderRadius: '6px',
                     height: '40px'
                 }}>
+
+                        {/* Stats Button */}
+                        <Button
+                        id="statsTab"
+                        onClick={() => setActiveTab('stats')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'stats' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'stats' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'stats' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'stats' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-bar-chart-line" style={{ fontSize: '14px' }}></i>
+                        <span>Stats</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="statsTab">
+                        Stats
+                    </UncontrolledTooltip>
+                    
                     {/* Config Button */}
                     <Button
                         id="configTab"
@@ -122,31 +150,7 @@ const ElagIndex = () => {
                        Config
                     </UncontrolledTooltip>
     
-                    {/* Stats Button */}
-                    <Button
-                        id="statsTab"
-                        onClick={() => setActiveTab('stats')}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: activeTab === 'stats' ? '#f0f7ff' : 'transparent',
-                            border: `1px solid ${activeTab === 'stats' ? '#0d6efd' : '#e0e0e0'}`,
-                            color: activeTab === 'stats' ? '#0d6efd' : '#666',
-                            fontSize: '13px',
-                            fontWeight: activeTab === 'stats' ? '500' : '400'
-                        }}
-                    >
-                        <i className="ri-bar-chart-line" style={{ fontSize: '14px' }}></i>
-                        <span>Stats</span>
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="statsTab">
-                         Stats
-                    </UncontrolledTooltip>
+                
     
                     {/* Divider */}
                     <div style={{
@@ -155,41 +159,14 @@ const ElagIndex = () => {
                         background: '#e0e0e0',
                         margin: '0 4px'
                     }}></div>
-    
+
                     {/* Refresh Button */}
-                    <Button 
-                        id="refreshButton"
-                        onClick={activeTab === 'stats' ? handleRefresh : handleRefreshConfig}
-                        disabled={activeTab === 'stats' ? refreshing : refreshingConfig}
-                        style={{
-                            width: '28px',
-                            height: '28px',
-                            padding: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '4px',
-                            background: '#e6f3ff',
-                            border: '1px solid #0d6efd',
-                            color: '#0d6efd'
-                        }}
-                    >
-                        {(activeTab === 'stats' ? refreshing : refreshingConfig) ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                        ) : (
-                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
-                        )}
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="refreshButton">
-                        Refresh {activeTab === 'stats' ? 'Stats' : 'Config'}
-                    </UncontrolledTooltip>
-    
-                    {/* Config view button */}
-                    {activeTab === 'config' && (
-                        <>
-                            <Button 
-                                id="configActionBtn"
-                                onClick={!showNewElagForm ? handleAddElag : handleCancelAddElag}
+                   
+                        <div>
+                            <Button
+                                id="refreshButton"
+                                onClick={activeTab === 'stats' ? handleRefresh : handleRefreshConfig}
+                                disabled={activeTab === 'stats' ? refreshing : refreshingConfig}
                                 style={{
                                     width: '28px',
                                     height: '28px',
@@ -198,26 +175,63 @@ const ElagIndex = () => {
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     borderRadius: '4px',
-                                    background: !showNewElagForm ? '#e6fff0' : '#ffe6e6',
-                                    border: `1px solid ${!showNewElagForm ? '#10b981' : '#ef4444'}`,
-                                    color: !showNewElagForm ? '#10b981' : '#ef4444'
+                                    background: '#e6f3ff',
+                                    border: '1px solid #0d6efd',
+                                    color: '#0d6efd'
                                 }}
                             >
-                                <i className={!showNewElagForm ? "ri-add-circle-line" : "ri-close-circle-line"} 
-                                   style={{ fontSize: '14px' }}></i>
+                                {(activeTab === 'stats' ? refreshing : refreshingConfig) ? (
+                                    <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                                ) : (
+                                    <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+                                )}
                             </Button>
-                            <UncontrolledTooltip placement="bottom" target="configActionBtn">
-                                {!showNewElagForm ? 'Add Config' : 'Cancel '}
+                            <UncontrolledTooltip placement="bottom" target="refreshButton">
+                                Refresh {activeTab === 'stats' ? 'Stats' : 'Config'}
                             </UncontrolledTooltip>
-                        </>
+                        </div>
+                   
+
+
+                    {/* Config view button */}
+                    {activeTab === 'config' && (
+                        isAdmin && (
+                            <>
+                                <Button
+                                    id="configActionBtn"
+                                    onClick={!showNewElagForm ? handleAddElag : handleCancelAddElag}
+                                    style={{
+                                        width: '28px',
+                                        height: '28px',
+                                        padding: 0,
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        borderRadius: '4px',
+                                        background: !showNewElagForm ? '#e6fff0' : '#ffe6e6',
+                                        border: `1px solid ${!showNewElagForm ? '#10b981' : '#ef4444'}`,
+                                        color: !showNewElagForm ? '#10b981' : '#ef4444'
+                                    }}
+                                >
+                                    <i className={!showNewElagForm ? "ri-add-circle-line" : "ri-close-circle-line"}
+                                        style={{ fontSize: '14px' }}></i>
+                                </Button>
+                                <UncontrolledTooltip placement="bottom" target="configActionBtn">
+                                    {!showNewElagForm ? 'Add Config' : 'Cancel '}
+                                </UncontrolledTooltip>
+
+                            </>
+                        )
                     )}
-    
+
+
                     {/* Stats view button */}
                     {activeTab === 'stats' && (
-                        <>
-                            <Button 
-                                id="clearStatsBtn" 
-                                onClick={handleClearSelected} 
+                        isAdmin && (
+                            <>
+                                <Button
+                                id="clearStatsBtn"
+                                onClick={handleClearSelected}
                                 disabled={clearingSelected}
                                 style={{
                                     width: '28px',
@@ -236,36 +250,37 @@ const ElagIndex = () => {
                                 {clearingSelected ? (
                                     <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
                                 ) : (
-                                    <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                                    <i className="ri-eraser-line"  style={{ fontSize: '14px' }} />
                                 )}
                             </Button>
                             <UncontrolledTooltip placement="bottom" target="clearStatsBtn">
                                 Clear Stats
                             </UncontrolledTooltip>
                         </>
+                        )
                     )}
                 </div>
-    
-    
-               {/* Content Components */}
-            <div style={{ marginTop: '12px' }}>
-                {activeTab === 'config' && (
-                    <ElagConf
-                        ref={elagConfigRef}
-                        searchTerm={searchTerm}
-                        showNewElagForm={showNewElagForm}
-                        setShowNewElagForm={setShowNewElagForm}
-                        showToast={showToast}
-                    />
-                )}
-                {activeTab === 'stats' && (
-                    <ElagStats
-                        ref={elagStatsRef}
-                        searchTerm={searchTerm}
-                        showToast={showToast}
-                    />
-                )}
-            </div>
+
+
+                {/* Content Components */}
+                <div style={{ marginTop: '12px' }}>
+                    {activeTab === 'config' && (
+                        <ElagConf
+                            ref={elagConfigRef}
+                            searchTerm={searchTerm}
+                            showNewElagForm={showNewElagForm}
+                            setShowNewElagForm={setShowNewElagForm}
+                            showToast={showToast}
+                        />
+                    )}
+                    {activeTab === 'stats' && (
+                        <ElagStats
+                            ref={elagStatsRef}
+                            searchTerm={searchTerm}
+                            showToast={showToast}
+                        />
+                    )}
+                </div>
             </Col>
         </React.Fragment>
     );

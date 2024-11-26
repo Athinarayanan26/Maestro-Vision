@@ -15,16 +15,18 @@ import {
 } from "reactstrap";
 import { GET_SNMP_COMMUNITY, CREATE_SNMP_COMMUNITY_DATA, DELETE_ONE_SNMP_COMMUNITY, DELETE_ALL_SNMP_COMMUNITY } from "../../../../helpers/url_helper";
 import { buttonStyles, iconStyles, snmpInformsStyles } from "../CommonStyle";
-
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
+import NoDataFound from "../NoData";
 
 const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
-  document.title = "PM-NMS | SNMP Community";
+  document.title = "MV-NMS | SNMP Community";
   const deviceIpAddress = useParams().id;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [communities, setCommunities] = useState([]);
-
+  const [hasData, setHasData] = useState(false);
+  const { isAdmin } = useDeviceManagement();
   const [communityData, setCommunityData] = useState({
     communityName: '',
     communityMode: '',
@@ -45,9 +47,12 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         deviceId: deviceIpAddress
       });
       // Ensure communities is always an array
-      setCommunities(Array.isArray(response?.communities) ? response.communities : []);
+      const communitiesData = Array.isArray(response?.communities) ? response.communities : [];
+      setCommunities(communitiesData);
+      setHasData(communitiesData.length > 0);
     } catch (error) {
       setCommunities([]);
+      setHasData(false);
     } finally {
       setLoading(false);
     }
@@ -212,30 +217,26 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
     <Table className="align-middle mb-0" bordered>
       <thead>
         <tr>
-          <th scope="col">Community Name</th>
-          <th scope="col">Mode</th>
-          <th scope="col">IP Source</th>
-          <th scope="col">View Name</th>
-          <th scope="col" style={{ width: "100px", display: 'flex', gap: '4px' }}>
-            <Button 
-              style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
-              size="sm" 
-              id="saveAllBtn" 
-              disabled={saving}
-            >
-              {saving ? <Spinner size="sm" /> : <i className="ri-save-line" style={iconStyles.base} />}
-            </Button>
-            <UncontrolledTooltip target="saveAllBtn">Save All</UncontrolledTooltip>
+          <th scope="col">Community Name {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col">Mode {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col">IP Source {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col">View Name {isAdding && <span className="text-danger">*</span>}</th>
+          <th scope="col" className="hstack gap-2" >
+            {isAdmin && (
+              <div>
+                <Button
+                  style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
+                  size="sm"
+                  id="deleteAllBtn"
+                  onClick={handleDeleteAll}
+                  disabled={deleting || !hasData}
+                >
+                  {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                </Button>
 
-            <Button 
-              style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}} 
-              size="sm"
-              id="deleteAllBtn" 
-              disabled={deleting}
-            >
-              {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
-            </Button>
-            <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
+                <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
+              </div>
+            )}
           </th>
         </tr>
       </thead>
@@ -267,6 +268,11 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                 value={communityData.ipSource}
                 onChange={e => setCommunityData({ ...communityData, ipSource: e.target.value })}
                 placeholder="Enter IP Source"
+                autoComplete="off"
+                name={`ip-source-${Math.random()}`}
+                data-form-type="other"
+                autoFill="off"
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                 invalid={communityData.ipSource && !validateIPAddress(communityData.ipSource)}
               />
               {communityData.ipSource && !validateIPAddress(communityData.ipSource) &&
@@ -286,18 +292,22 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
               </Input>
             </td>
             <td>
-              <Button
-                style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
-                size="sm"
-                onClick={handleAddCommunity}
-                disabled={saving || !isCommunityFormValid()}
-                id="saveBtn"
-              >
-                {saving ? <Spinner size="sm" /> : <i className="ri-save-line" style={iconStyles.base} />}
-              </Button>
-              <UncontrolledTooltip placement="top" target="saveBtn">
-                Save Community
-              </UncontrolledTooltip>
+              {isAdmin && (
+                <div>
+                  <Button
+                    style={{ ...buttonStyles.iconButton, ...buttonStyles.saveButton }}
+                    size="sm"
+                    onClick={handleAddCommunity}
+                    disabled={saving || !isCommunityFormValid()}
+                    id="saveBtn"
+                  >
+                    {saving ? <Spinner size="sm" /> : <i className="ri-save-line" style={iconStyles.base} />}
+                  </Button>
+                  <UncontrolledTooltip placement="top" target="saveBtn">
+                    Save Community
+                  </UncontrolledTooltip>
+                </div>
+              )}
             </td>
           </tr>
         )}
@@ -310,7 +320,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         ) : communities.length === 0 ? (
           <tr>
             <td colSpan="5" className="text-center">
-              No communities found
+              <NoDataFound />
             </td>
           </tr>
         ) : (
@@ -321,18 +331,22 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
               <td>{community.ipSource}</td>
               <td>{community.viewName}</td>
               <td>
-                <Button
-                  style={{...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton}}
-                  size="sm"
-                  onClick={() => handleDeleteCommunity(community.id)}
-                  disabled={deleting}
-                  id={`deleteBtn-${index}`}
-                >
-                  {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
-                </Button>
-                <UncontrolledTooltip placement="top" target={`deleteBtn-${index}`}>
-                  Delete Community
-                </UncontrolledTooltip>
+                {isAdmin && (
+                  <div>
+                    <Button
+                      style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
+                      size="sm"
+                      onClick={() => handleDeleteCommunity(community.id)}
+                      disabled={deleting}
+                      id={`deleteBtn-${index}`}
+                    >
+                      {deleting ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                    </Button>
+                    <UncontrolledTooltip placement="top" target={`deleteBtn-${index}`}>
+                      Delete Community
+                    </UncontrolledTooltip>
+                  </div>
+                )}
               </td>
             </tr>
           ))

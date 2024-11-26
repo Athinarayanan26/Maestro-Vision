@@ -1,211 +1,239 @@
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
+
+import React, { useState, useEffect, forwardRef, useImperativeHandle, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { getSflowStatData } from "../../../../store/AdvancedPacketBroker/action";
 import axios from "axios";
 import {
-  Col,
   Input,
   Table,
   Row,
   Card,
-  CardBody
+  CardBody,
+  Popover,
+  PopoverBody,
+  Spinner,
+  UncontrolledPopover
 } from "reactstrap";
-import { PRO_UPDATE_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
-import Loader from "../../../../Components/Common/Loader";
+import { PRO_GET_SFLOW_STAT_URL, PRO_UPDATE_SFLOW_STAT_URL } from "../../../../helpers/url_helper";
 import NoDataFound from "../NoData";
 import { toast } from "react-toastify";
+import { tableStyles, snmpInformsStyles } from "../CommonStyle";
+
+const STATIC_FIELDS = [
+  "Package Sequence",
+  "Package Sequence Counter", 
+  "Package Sequence Flow",
+  "Sflow Append Queue Failed",
+  "Sflow Buffer Create",
+  "Sflow Buffer Delete",
+  "Sflow Counters Sample Send",
+  "Sflow Flow Sample Send"
+];
 
 const Sflowstats = forwardRef((props, ref) => {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SFLOW Information";
-
-  const dispatch = useDispatch();
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | SFLOW Information";
   const { id: deviceId } = useParams();
-  const [selectedFields, setSelectedFields] = useState([]);
+  const [selectedInterfaces, setSelectedInterfaces] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [sflowStats, setSflowStats] = useState(null);
   const [isClearing, setIsClearing] = useState(false);
-  const [hoveredInterface, setHoveredInterface] = useState(null);
-  const [hoveredRow, setHoveredRow] = useState(null);
+  const [interfaceFilter, setInterfaceFilter] = useState('');
+const [isFilterActive, setIsFilterActive] = useState(false);
+const [hoveredRow, setHoveredRow] = useState(null);
+const [isHeaderHovered, setIsHeaderHovered] = useState(false);
 
-  const sflowStat = useSelector(state => state.AdvancedPP_reducer.pro_getsflowstat);
-  const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getsflowstatLoading);
-
-  useEffect(() => {
-    dispatch(getSflowStatData(deviceId));
-  }, [dispatch, deviceId]);
-
-  const handleCheckboxChange = (interfaceName, fieldName) => {
-    const key = `${interfaceName}/${fieldName}`;
-    setSelectedFields(prev => {
-      if (prev.includes(key)) {
-        return prev.filter(f => f !== key);
-      }
-      return [...prev, key];
-    });
-  };
-
-  const handleSelectAll = (e) => {
-    if (e.target.checked) {
-      const allFields = [];
-      Object.entries(sflowStat?.['Interface Id'] || {}).forEach(([interfaceName, fields]) => {
-        Object.keys(fields).forEach(fieldName => {
-          allFields.push(`${interfaceName}/${fieldName}`);
-        });
+  const fetchStats = async () => {
+    setIsLoading(true);
+    try {
+      const response = await axios.post(PRO_GET_SFLOW_STAT_URL, {
+        deviceId
       });
-      setSelectedFields(allFields);
-    } else {
-      setSelectedFields([]);
+      setSflowStats(response);
+      return response;
+    } catch (error) {
+      console.error("Error fetching stats:", error);
+      throw error;
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  // Expose methods to parent component
-  useImperativeHandle(ref, () => ({
-    handleClearStats: async () => {
-      if (selectedFields.length === 0) {
-        toast.error("No fields selected", { id: "sflow-clear-error", pauseOnFocusLoss: false });
-      }
+  useEffect(() => {
+    fetchStats();
+  }, [deviceId]);
 
+  const handleInterfaceSelect = (interfaceName) => {
+    setSelectedInterfaces(prev => {
+      if (prev.includes(interfaceName)) {
+        return prev.filter(name => name !== interfaceName);
+      }
+      return [...prev, interfaceName];
+    });
+  };
+
+  const handleClearSelectedStats = async () => {
+    if (selectedInterfaces.length === 0) {
+      toast.warning("Please select interfaces to clear", { 
+        toastId: "select-warning", 
+        pauseOnFocusLoss: false 
+      });
+      return false;
+    }
+
+    try {
       const payload = {
         deviceId,
-        isUpdate: "true",
-        ...selectedFields.reduce((acc, field) => ({
-          ...acc,
-          [field]: 0
-        }), {})
+        isUpdate: "true"
       };
+
+      // Add all fields for selected interfaces to payload
+      selectedInterfaces.forEach(interfaceName => {
+        STATIC_FIELDS.forEach(field => {
+          payload[`${interfaceName}/${field}`] = 0;
+        });
+      });
 
       const response = await axios.post(PRO_UPDATE_SFLOW_STAT_URL, payload);
       
       if (response?.statusCode === 200) {
-        await dispatch(getSflowStatData(deviceId));
-        setSelectedFields([]);
+        toast.success("Stats cleared successfully", { 
+          toastId: "clear-success", 
+          pauseOnFocusLoss: false 
+        });
+        setSelectedInterfaces([]);
+        await fetchStats();
+        return true;
+      } else {
+        toast.error(response?.message || "Failed to clear stats", { 
+          toastId: "clear-error", 
+          pauseOnFocusLoss: false 
+        });
+        return false;
       }
-      return response;
-    },
-    handleRefresh: async () => {
-      await dispatch(getSflowStatData(deviceId));
+    } catch (error) {
+      console.error("Error clearing stats:", error);
+      toast.error("Failed to clear stats", { 
+        toastId: "clear-error", 
+        pauseOnFocusLoss: false 
+      });
+      return false;
     }
-  }));
-
-
- 
-  const interfaces = sflowStat?.['Interface Id'] || {};
-  const interfaceEntries = Object.entries(interfaces);
-  
-  // Group interfaces into sets of three for the grid layout
-  const interfaceGroups = [];
-  for (let i = 0; i < interfaceEntries.length; i += 3) {
-    interfaceGroups.push(interfaceEntries.slice(i, i + 3));
-  }
-
-  // Helper function to check if any row in the interface is selected
-  const hasSelectedRows = (interfaceName) => {
-    return selectedFields.some(field => field.startsWith(`${interfaceName}/`));
   };
 
-  if (isLoading || !sflowStat) return <Loader />;
+  useImperativeHandle(ref, () => ({
+    handleRefresh: fetchStats,
+    handleClearSelectedStats,
+    isLoading,
+    isClearing
+  }));
 
-  if (!sflowStat || !sflowStat['Interface Id'] || interfaceEntries.length === 0) {
-  return <NoDataFound />;
-}
+  const filteredInterfaces = Object.entries(sflowStats?.['Interface Id'] || {})
+  .filter(([interfaceName]) => 
+    interfaceName.toLowerCase().includes(interfaceFilter.toLowerCase())
+  );
+
+// Add select all handler
+const handleSelectAll = (e) => {
+  if (e.target.checked) {
+    const allInterfaces = filteredInterfaces.map(([interfaceName]) => interfaceName);
+    setSelectedInterfaces(allInterfaces);
+  } else {
+    setSelectedInterfaces([]);
+  }
+};
+
 
   return (
-    <div>
-      <div 
-        className="mb-3 select-all-container"
-        style={{ 
-          padding: '8px',
-          borderRadius: '4px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          cursor: 'pointer'
-        }}
-      >
-        <Input
-          type="checkbox"
-          onChange={handleSelectAll}
-          checked={selectedFields.length === Object.keys(interfaces).length * Object.keys(Object.values(interfaces)[0] || {}).length}
-          id="selectAllCheckbox"
-          className="me-2"
-          
-        />
-        <label htmlFor="selectAllCheckbox" className="form-check-label">
-          Select All
-        </label>
-      </div>
-
-      {interfaceGroups.map((group, groupIndex) => (
-        <Row key={groupIndex} className="mb-1">
-          {group.map(([interfaceName, interfaceData]) => (
-            <Col md={4} key={interfaceName}>
-                  <Table bordered hover className="sflow-table">
-                    <thead>
-                      <tr
-                        onMouseEnter={() => setHoveredInterface(interfaceName)}
-                        onMouseLeave={() => setHoveredInterface(null)}
-                        className="interface-header"
-                      >
-                        <th style={{width: "50px"}}>
-                          {(hoveredInterface === interfaceName || hasSelectedRows(interfaceName)) && (
-                            <Input
-                              type="checkbox"
-                              checked={Object.keys(interfaceData).every(field =>
-                                selectedFields.includes(`${interfaceName}/${field}`)
-                              )}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setSelectedFields(prev => [
-                                    ...prev,
-                                    ...Object.keys(interfaceData).map(field => `${interfaceName}/${field}`)
-                                  ]);
-                                } else {
-                                  setSelectedFields(prev =>
-                                    prev.filter(field => !field.startsWith(`${interfaceName}/`))
-                                  );
-                                }
-                              }}
-                            />
-                          )}
-                        </th>
-                        <th colSpan="2" className="text-center">{interfaceName}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {Object.entries(interfaceData).map(([fieldName, value]) => {
-                        const rowKey = `${interfaceName}-${fieldName}`;
-                        const isSelected = selectedFields.includes(`${interfaceName}/${fieldName}`);
-                        return (
-                          <tr 
-                            key={rowKey}
-                            onMouseEnter={() => setHoveredRow(rowKey)}
-                            onMouseLeave={() => setHoveredRow(null)}
-                            className={isSelected ? 'selected-row' : ''}
-                          >
-                            <td>
-                              {(hoveredRow === rowKey || 
-                                isSelected || 
-                                hasSelectedRows(interfaceName) || 
-                                hoveredInterface === interfaceName) && (
-                                <Input
-                                  type="checkbox"
-                                  checked={isSelected}
-                                  onChange={() => handleCheckboxChange(interfaceName, fieldName)}
-                                />
-                              )}
-                            </td>
-                            <td>{fieldName}</td>
-                            <td>{value}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </Table>
-            </Col>
-          ))}
-        </Row>
-      ))}
-
-     
-    </div>
+        <Table bordered hover responsive className={snmpInformsStyles.table.alignMiddle}>
+          <thead>
+          <tr onMouseEnter={() => setIsHeaderHovered(true)} 
+          onMouseLeave={() => setIsHeaderHovered(false)}>
+            <th style={{...tableStyles.stickyLeftCellCheckbox}}>
+          {(isHeaderHovered || selectedInterfaces.length > 0) && (
+            <Input
+              type="checkbox"
+              onChange={handleSelectAll}
+              checked={selectedInterfaces.length === filteredInterfaces.length && filteredInterfaces.length > 0}
+              indeterminate={selectedInterfaces.length > 0 && selectedInterfaces.length < filteredInterfaces.length}
+            />
+          )}
+        </th>
+        <th style={{...tableStyles.stickyLeftCell}}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+            <span>Interface</span>
+            <button
+              id="interface-filter-btn"
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: '2px',
+                cursor: 'pointer',
+                color: interfaceFilter ? '#0d6efd' : '#666'
+              }}
+              onClick={() => setIsFilterActive(!isFilterActive)}
+            >
+              <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+            </button>
+            <UncontrolledPopover
+              placement="bottom"
+              target="interface-filter-btn"
+              isOpen={isFilterActive}
+              toggle={() => setIsFilterActive(false)}
+              trigger="legacy"
+            >
+              <PopoverBody>
+                <Input
+                  type="text"
+                  placeholder="Filter interface..."
+                  value={interfaceFilter}
+                  onChange={(e) => setInterfaceFilter(e.target.value)}
+                  autoFocus
+                />
+              </PopoverBody>
+            </UncontrolledPopover>
+          </div>
+        </th>
+              {STATIC_FIELDS.map((field, index) => (
+                <th key={index} style={{...tableStyles.headerCell}}>{field}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={STATIC_FIELDS.length + 2} className="text-center">
+                  <Spinner color="primary" className="m-2" />
+                </td>
+              </tr>
+            ) : !sflowStats?.['Interface Id'] || Object.keys(sflowStats['Interface Id']).length === 0 ? (
+              <tr>
+                <td colSpan={STATIC_FIELDS.length + 2}>
+                  <NoDataFound />
+                </td>
+              </tr>
+            ) : (
+              filteredInterfaces.map(([interfaceName, data]) => (
+                <tr key={interfaceName}
+                    onMouseEnter={() => setHoveredRow(interfaceName)}
+                    onMouseLeave={() => setHoveredRow(null)}>
+                  <td style={{...tableStyles.stickyLeftCellCheckbox}}>
+                    {(hoveredRow === interfaceName || selectedInterfaces.length > 0) && (
+                      <Input
+                        type="checkbox"
+                        checked={selectedInterfaces.includes(interfaceName)}
+                        onChange={() => handleInterfaceSelect(interfaceName)}
+                      />
+                    )}
+                  </td>
+                  <td style={{...tableStyles.stickyLeftCell}}>{interfaceName}</td>
+                  {STATIC_FIELDS.map((field, index) => (
+                    <td key={index}>{data[field] || 0}</td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
   );
 });
 

@@ -5,8 +5,8 @@ import BreadCrumb from "../../../Components/Common/BreadCrumb";
 const PacketProker = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | Layer";
+      ? "MV-NMS"
+      : "MV-NMS" + " | Layer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

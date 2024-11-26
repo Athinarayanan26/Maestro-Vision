@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Card, CardHeader, CardBody, Nav, NavItem, NavLink, TabContent, TabPane, Row, Col, Divider } from 'reactstrap';
-import classnames from 'classnames';
+import {  Nav, NavItem, NavLink, TabContent, TabPane, Row, Col } from 'reactstrap';
 import TCP_ENCAP_CommonConf from './TCP_ENCAP_Common/TCP_ENCAP_CommonConf';
 import TCP_ENCAP_ServiceConf from './TCP_ENCAP_Services/TCPENCAPServiceConf';
 import TCP_ENCAP_ServiceStats from './TCP_ENCAP_Services/TCPENCAPServiceStats';
 import TCP_ENCAP_PanelConf from './TCP_ENCAP_Panel/TCPENCAPPanelConf';
 import TCP_ENCAP_PanelStats from './TCP_ENCAP_Panel/TCPENCAPPanelStats';
-import { deviceComponentStyles, layoutStyles, getActiveTabStyle, iconStyles } from '../../CommonStyle';
+import {getActiveTabStyle, iconStyles } from '../../CommonStyle';
 
 const TCP_ENCPindex = () => {
     const [activeTab, setActiveTab] = useState('common');
@@ -21,7 +20,7 @@ const TCP_ENCPindex = () => {
                 <Col md={12}>
                     <div className="d-flex align-items-center justify-content-end mb-2">
 
-                        <Nav pills className="nav-custom-outline nav-primary d-flex flex-row gap-3">
+                        <Nav pills className="nav-custom-outline nav-primary d-flex flex-row gap-3 cursor-pointer">
                             <NavItem>
                                 <NavLink
                                     style={getActiveTabStyle(activeTab === 'common')}
@@ -36,16 +35,8 @@ const TCP_ENCPindex = () => {
 
                             <div className="d-flex align-items-center">
                                 <span className="me-2">Service:</span>
+                           
                                 <NavItem className="me-2">
-                                    <NavLink
-                                        style={getActiveTabStyle(activeTab === 'serviceconfig')}
-                                        onClick={() => toggle('serviceconfig')}
-                                    >
-                                        <i className="ri-settings-4-line me-1" style={iconStyles.base}></i>
-                                        Config
-                                    </NavLink>
-                                </NavItem>
-                                <NavItem>
                                     <NavLink
                                         style={getActiveTabStyle(activeTab === 'servicestatistics')}
                                         onClick={() => toggle('servicestatistics')}
@@ -54,28 +45,38 @@ const TCP_ENCPindex = () => {
                                         Stats
                                     </NavLink>
                                 </NavItem>
+                                <NavItem >
+                                    <NavLink
+                                        style={getActiveTabStyle(activeTab === 'serviceconfig')}
+                                        onClick={() => toggle('serviceconfig')}
+                                    >
+                                        <i className="ri-settings-4-line me-1" style={iconStyles.base}></i>
+                                        Config
+                                    </NavLink>
+                                </NavItem>
                             </div>
 
                             <div className="border-end mx-2"></div>
 
                             <div className="d-flex align-items-center">
                                 <span className="me-2">Panel:</span>
+                          
                                 <NavItem className="me-2">
-                                    <NavLink
-                                        style={getActiveTabStyle(activeTab === 'panelconf')}
-                                        onClick={() => toggle('panelconf')}
-                                    >
-                                        <i className="ri-settings-4-line me-1" style={iconStyles.base}></i>
-                                        Config
-                                    </NavLink>
-                                </NavItem>
-                                <NavItem>
                                     <NavLink
                                         style={getActiveTabStyle(activeTab === 'panelstats')}
                                         onClick={() => toggle('panelstats')}
                                     >
                                         <i className="ri-bar-chart-line me-1" style={iconStyles.base}></i>
                                         Stats
+                                    </NavLink>
+                                </NavItem>
+                                      <NavItem >
+                                    <NavLink
+                                        style={getActiveTabStyle(activeTab === 'panelconf')}
+                                        onClick={() => toggle('panelconf')}
+                                    >
+                                        <i className="ri-settings-4-line me-1" style={iconStyles.base}></i>
+                                        Config
                                     </NavLink>
                                 </NavItem>
                             </div>

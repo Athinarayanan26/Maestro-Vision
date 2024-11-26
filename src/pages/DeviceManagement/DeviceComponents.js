@@ -669,15 +669,16 @@ const DeviceComponents = (props) => {
                     >
                       Settings
                     </NavLink>
-                  </NavItem>
+                  </NavItem> 
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
                   <TabPane tabId="overview" id="arrow-overview">
                     {arrowNavTab === 'overview' && (
                       <>
+      
                         <Interface deviceId={deviceId} />
-                        <TrafficChart deviceId={deviceId} />
+                    
 
 
                       </>

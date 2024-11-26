@@ -2,25 +2,25 @@ import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getFlowregexConfigData } from "../../../../store/AdvancedPacketBroker/action";
-import NoDataFound from "../NoData";
 import { toast } from "react-toastify";
-import { Button, Input, FormFeedback } from "reactstrap";
+import { Input, FormFeedback, Spinner, Button, UncontrolledTooltip } from "reactstrap";
 import { UPDATE_FLOWREGEX_CONFIG_DATA } from "../../../../helpers/url_helper";
 
 const FlowregexConfig = React.forwardRef((props, ref) => {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | FLOWREGEX Information";
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | FLOWREGEX Information";
 
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [formData, setFormData] = useState({
-    flowTimeout: "",
-    cacheMaxNum: ""
+    "Flow Timeout": "",
+    "Cache Max Num": ""
   });
   const [initialData, setInitialData] = useState({
-    flowTimeout: "",
-    cacheMaxNum: ""
+    "Flow Timeout": "",
+    "Cache Max Num": ""
   });
   const [validationErrors, setValidationErrors] = useState({});
+  const [isLoading, setIsLoading] = useState(true);
 
   const flowregexconfigdata = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getflowregexconfig
@@ -32,29 +32,29 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
 
   useEffect(() => {
     if (flowregexconfigdata) {
-      const newData = {
-        flowTimeout: flowregexconfigdata["Flow Timeout"] || "",
-        cacheMaxNum: flowregexconfigdata["Cache Max Num"] || ""
-      };
-      setFormData(newData);
-      setInitialData(newData);
+      setFormData({
+        "Flow Timeout": flowregexconfigdata["Flow Timeout"] || "",
+        "Cache Max Num": flowregexconfigdata["Cache Max Num"] || ""
+      });
+      setInitialData({
+        "Flow Timeout": flowregexconfigdata["Flow Timeout"] || "",
+        "Cache Max Num": flowregexconfigdata["Cache Max Num"] || ""
+      });
+      setIsLoading(false);
     }
   }, [flowregexconfigdata]);
 
   const getModifiedFields = () => {
     const modified = {};
     
-    const currentTimeout = formData.flowTimeout?.toString().trim();
-    const initialTimeout = initialData.flowTimeout?.toString().trim();
-    const currentCache = formData.cacheMaxNum?.toString().trim();
-    const initialCache = initialData.cacheMaxNum?.toString().trim();
-
-    if (currentTimeout !== initialTimeout && currentTimeout !== "") {
-      modified["Flow Timeout"] = parseInt(currentTimeout);
-    }
-    if (currentCache !== initialCache && currentCache !== "") {
-      modified["Cache Max Num"] = parseInt(currentCache);
-    }
+    Object.keys(formData).forEach(key => {
+      const currentValue = formData[key]?.toString().trim();
+      const initialValue = initialData[key]?.toString().trim();
+      
+      if (currentValue !== initialValue && currentValue !== "") {
+        modified[key] = parseInt(currentValue);
+      }
+    });
 
     return modified;
   };
@@ -63,8 +63,8 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
     if (!value || value.trim() === "") return true;
 
     const rules = {
-      flowTimeout: { min: 1, max: 60, defaultValue: 5 },
-      cacheMaxNum: { min: 0, max: 50, defaultValue: 0 }
+      "Flow Timeout": { min: 1, max: 60 },
+      "Cache Max Num": { min: 0, max: 50 }
     };
     
     const rule = rules[key];
@@ -74,18 +74,16 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
     return !isNaN(numValue) && numValue >= rule.min && numValue <= rule.max;
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    
+  const handleInputChange = (key, value) => {
     setFormData(prev => ({
       ...prev,
-      [name]: value
+      [key]: value
     }));
 
-    const isValid = validateField(name, value);
+    const isValid = validateField(key, value);
     setValidationErrors(prev => ({
       ...prev,
-      [name]: !isValid
+      [key]: !isValid
     }));
   };
 
@@ -113,8 +111,7 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
       const data = await response.json();
 
       if (data.statusCode === 200) {
-        const modifiedFieldNames = Object.keys(modifiedFields).join(", ");
-        toast.success(`Successfully updated: ${modifiedFieldNames}`, {
+        toast.success("Successfully updated configuration", {
           toastId: "update-flowregex-success",
           pauseOnFocusLoss: false
         });
@@ -147,49 +144,71 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
     }
   }));
 
-  if (flowregexconfigdata && Object.keys(flowregexconfigdata).length === 0) {
-    return <NoDataFound />;
-  }
-
   return (
     <div className="p-3">
-      {flowregexconfigdata ? (
-        <form onSubmit={(e) => e.preventDefault()}>
-          <div className="row justify-content-center">
-            <div className="col-12 col-sm-10 col-md-8 col-lg-6 mb-3">
-              <label className="form-label">Flow Timeout (1-60)</label>
-              <Input
-                type="text"
-                name="flowTimeout"
-                value={formData.flowTimeout}
-                onChange={handleInputChange}
-                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                className="form-control"
-                placeholder="default : 5"
-                invalid={validationErrors.flowTimeout}
-              />
-              {validationErrors.flowTimeout && <FormFeedback>Value must be between 1 and 60</FormFeedback>}
-            </div>
-
-            <div className="col-12 col-sm-10 col-md-8 col-lg-6 mb-3">
-              <label className="form-label">Cache Max Num (0-50)</label>
-              <Input
-                type="text"
-                name="cacheMaxNum"
-                value={formData.cacheMaxNum}
-                onChange={handleInputChange}
-                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                className="form-control"
-                placeholder="default : 0"
-                invalid={validationErrors.cacheMaxNum}
-              />
-              {validationErrors.cacheMaxNum && <FormFeedback>Value must be between 0 and 50</FormFeedback>}
+      <div className="row g-3 mb-4" style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center'
+      }}>
+        {["Flow Timeout", "Cache Max Num"].map((key, index) => (
+          <div key={key} className="col-md-6" style={{
+            maxWidth: '500px'
+          }}>
+            <div style={{
+              padding: '8px 16px',
+              background: '#fff',
+              borderRadius: '6px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              height: '100%',
+              borderLeft: index === 1 ? '1px solid #dee2e6' : 'none',
+              boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+            }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%'
+              }}>
+                <span style={{
+                  fontSize: '14px',
+                  color: '#333',
+                  fontWeight: '500'
+                }}>
+                  {key} ({key === "Flow Timeout" ? "1-60" : "0-50"})
+                </span>
+                <div className="d-flex align-items-center" style={{ margin: 0 }}>
+                  {isLoading ? (
+                    <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                  ) : (
+                    <Input
+                      type="text"
+                      value={formData[key]}
+                      onChange={(e) => handleInputChange(key, e.target.value)}
+                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                      placeholder={`default : ${key === "Flow Timeout" ? "5" : "0"}`}
+                      invalid={validationErrors[key]}
+                      style={{
+                        width: '120px',
+                        height: '32px',
+                        fontSize: '14px',
+                        padding: '4px 8px'
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+              {validationErrors[key] && 
+                <div className="w-100">
+                  <FormFeedback style={{display: 'block'}}>Value must be between {key === "Flow Timeout" ? "1 and 60" : "0 and 50"}</FormFeedback>
+                </div>
+              }
             </div>
           </div>
-        </form>
-      ) : (
-        <h2>No Flowregex configuration found.</h2>
-      )}
+        ))}
+      </div>
     </div>
   );
 });

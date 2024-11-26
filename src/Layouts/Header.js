@@ -7,9 +7,9 @@ import {
   Form,
 } from "reactstrap";
 
-import logoSm from "../assets/images/logo-sm-ECI-Networks.png";
-import logoDark from "../assets/images/logo-sm-ECI-Networks.png";
-import logoLight from "../assets/images/logo-sm-ECI-Networks.png";
+import logoSm from "../assets/images/ECI_LOGO-transformed.png";
+import logoDark from "../assets/images/ECI_LOGO-transformed.png";
+import logoLight from "../assets/images/ECI_LOGO-transformed.png";
 
 //import Components
 import MyCartDropdown from "../Components/Common/MyCartDropdown";
@@ -95,7 +95,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     <img src={logoSm} alt="" height="22" />
                   </span>
                   <span className="logo-lg">
-                    <img src={logoDark} alt="" height="50" />
+                    <img src={logoDark} alt="" height="70" />
                   </span>
                 </Link>
 
@@ -115,6 +115,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                 style={{
                   width: "auto !important",
                   position: "relative !important",
+                  marginTop: '10px'
                 }}
               >
                 <div id="scrollbar">

@@ -16,8 +16,8 @@ import RestartDocker from './Restartdocker';
 const OverviewIndex = (props) => {
     document.title =
         "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-            ? "PM-NMS"
-            : "PM-NMS" + " | Overview";
+            ? "MV-NMS"
+            : "MV-NMS" + " | Overview";
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
 

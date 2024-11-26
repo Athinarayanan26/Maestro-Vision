@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
 import { IoReloadCircleOutline } from "react-icons/io5";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import {
   Card,
   CardBody,
@@ -29,7 +29,7 @@ import {
 } from "../../../store/PacketProker/action";
 import { Row, Container, Col } from "react-bootstrap";
 const SNMPCommunity = (props) => {
-  document.title = "PM-NMS | SNMP Community";
+  document.title = "MV-NMS | SNMP Community";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
@@ -389,7 +389,6 @@ const SNMPCommunity = (props) => {
           </Col> 
         </Row>
 
-        <ToastContainer />
         <Modal
           isOpen={modal_list}
           toggle={() => {

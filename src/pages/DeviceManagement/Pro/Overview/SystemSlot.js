@@ -1,38 +1,58 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Button, Input , Spinner} from 'reactstrap';
+import { Button, Input , Spinner, FormFeedback, UncontrolledTooltip} from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_SYSTEM_SLOT_DATA , UPDATE_SYSTEM_SLOT_DATA } from "../../../../helpers/url_helper";
 import { toast } from 'react-toastify';
 import { buttonStyles } from '../CommonStyle';
-import NoDataFound from '../NoData';
-
+import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext';
 const SystemSlot = () => {
-    const [slotData, setSlotData] = useState(null);
+    const [slotData, setSlotData] = useState({
+        "Slot Id": '',
+        "Control Board Ip": ''
+    });
     const [editedSlotId, setEditedSlotId] = useState('');
     const [editedControlBoardIp, setEditedControlBoardIp] = useState('');
     const [isSaving, setIsSaving] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
     const deviceIpAddress = useParams().id;
+    const { isAdmin } = useDeviceManagement();
+    const [formFeedback, setFormFeedback] = useState({
+        slotId: '',
+        controlBoardIp: ''
+    });
 
     const fetchSlotData = async () => {
+        setIsLoading(true);
+        setIsRefreshing(false);
         try {
             const response = await axios.post(GET_SYSTEM_SLOT_DATA, {
                 deviceId: deviceIpAddress
             });
-            setSlotData(response);
-            setEditedSlotId(response["Slot Id"]);
-            setEditedControlBoardIp(response["Control Board Ip"]);
+            if (response) {
+                setSlotData(response);
+                setEditedSlotId(response["Slot Id"]?.toString() || '');
+                setEditedControlBoardIp(response["Control Board Ip"] || '');
+            }
         } catch (error) {
+            setIsLoading(false);
+            setIsRefreshing(false);
             console.error("Error fetching slot data:", error);
         } finally {
             setIsLoading(false);
+            setIsRefreshing(false);
         }
     };
 
     useEffect(() => {
         fetchSlotData();
     }, [deviceIpAddress]);
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true);
+        await fetchSlotData();
+    };
 
     const handleSave = async () => {
         setIsSaving(true);
@@ -67,51 +87,126 @@ const SystemSlot = () => {
         }
     };
 
-    if (isLoading) {
-        return <Spinner />;
-    }
+    const validateInput = (value, type) => {
+        if (type === 'slotId') {
+            if (value < 0 || value > 100) {
+                setFormFeedback(prev => ({
+                    ...prev,
+                    slotId: 'Slot ID must be between 0 and 100'
+                }));
+                return false;
+            }
+        }
+        if (type === 'controlBoardIp') {
+            const ipRegex = /^(\d{1,3}\.){3}\d{1,3}$/;
+            if (!ipRegex.test(value)) {
+                setFormFeedback(prev => ({
+                    ...prev,
+                    controlBoardIp: 'Please enter a valid IP address'
+                }));
+                return false;
+            }
+        }
+        setFormFeedback(prev => ({...prev, [type]: ''}));
+        return true;
+    };
 
-    if (!slotData) {
-        return <NoDataFound />;
-    }
+    const handleInputChange = (e, type) => {
+        const value = e.target.value;
+        if (type === 'slotId') {
+            setEditedSlotId(value);
+            validateInput(value, 'slotId');
+        } else {
+            setEditedControlBoardIp(value);
+            validateInput(value, 'controlBoardIp'); 
+        }
+    };
 
-    const hasChanges = editedSlotId !== slotData["Slot Id"] || editedControlBoardIp !== slotData["Control Board Ip"];
+    const hasChanges = editedSlotId !== slotData["Slot Id"]?.toString() || editedControlBoardIp !== slotData["Control Board Ip"];
 
     return (
-        <div className="card border-2 p-2">
-            <div className="row mb-2">
-                <div className="col-4">
-                    <span>Control Board IP:</span>
-                </div>
-                <div className="col-4">
-                    <Input
-                        type="text"
-                        value={editedControlBoardIp}
-                        onChange={(e) => setEditedControlBoardIp(e.target.value)}
-                    />
-                </div>
-            </div>
-            <div className="row">
-                <div className="col-4">
-                    <span>Slot ID:</span>
-                </div>
-                <div className="col-4">
-                    <Input
-                        type="number"
-                        value={editedSlotId}
-                        onChange={(e) => setEditedSlotId(e.target.value)}
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                    />
-                </div>
-                <div className="col-4 d-flex justify-content-end">
-                    <Button 
-                        style={{...buttonStyles.base, ...buttonStyles.saveButton}}
-                        onClick={handleSave}
-                        disabled={!hasChanges || isSaving}
-                    >
-                        {isSaving ? <span className="spinner-border spinner-border-sm" /> : <i className="ri-save-line"></i>}
-                    </Button>
-                </div>
+        <div className="p-2">
+            <div className="row g-3" style={{
+                display: 'flex',
+                alignItems: 'center',
+                width: '100%'
+            }}>
+                {[
+                    { key: "Control Board Ip", value: editedControlBoardIp, type: 'controlBoardIp' },
+                    { key: "Slot Id", value: editedSlotId, type: 'slotId' }
+                ].map((item, index) => (
+                    <div key={item.key} className="col-md-5" style={{flex: 1}}>
+                        <div style={{
+                            padding: '8px 16px',
+                            background: '#fff',
+                            borderRadius: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            height: '100%',
+                            borderLeft: index === 1 ? '1px solid #dee2e6' : 'none',
+                            boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                        }}>
+                            <span style={{
+                                fontSize: '14px',
+                                color: '#333',
+                                fontWeight: '500'
+                            }}>
+                                {item.key}:
+                            </span>
+                            <div style={{ width: '200px' }}>
+                                {isLoading ? (
+                                    <div className="d-flex align-items-center justify-content-center" style={{height: '32px'}}>
+                                        <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                                    </div>
+                                ) : (
+                                    <>
+                                        <Input
+                                            type={item.type === 'slotId' ? 'number' : 'text'}
+                                            value={isSaving ? <Spinner size="sm" style={{ width: '20px', height: '20px' }} /> : item.value}
+                                            onChange={(e) => handleInputChange(e, item.type)}
+                                            onFocus={item.type === 'slotId' ? (e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false }) : undefined}
+                                            invalid={!!formFeedback[item.type]}
+                                            style={{
+                                                height: '32px',
+                                                fontSize: '14px'
+                                            }}
+                                            disabled={isSaving}
+                                        />
+                                        <FormFeedback>{formFeedback[item.type]}</FormFeedback>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                ))}
+                {isAdmin && (
+                    <div className="col-md-2 d-flex justify-content-end gap-2">
+                        <Button
+                            id="refreshButton"
+                            style={{...buttonStyles.base, ...buttonStyles.refreshButton}}
+                            onClick={handleRefresh}
+                            disabled={isRefreshing}
+                        >
+                        <i className="ri-refresh-line" />
+                        </Button>
+                        <UncontrolledTooltip placement="top" target="refreshButton">
+                            Refresh data
+                        </UncontrolledTooltip>
+                        <Button
+                            id="saveButton"
+                            style={{...buttonStyles.base, ...buttonStyles.saveButton}}
+                            onClick={handleSave}
+                            disabled={!hasChanges || isSaving || !!formFeedback.slotId || !!formFeedback.controlBoardIp}
+                        >
+                            {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                        </Button>
+                        <UncontrolledTooltip placement="top" target="saveButton">
+                            Save changes
+                        </UncontrolledTooltip>
+                    </div>
+                )}
             </div>
         </div>
     );

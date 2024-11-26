@@ -1,490 +1,771 @@
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
-import { Table } from "react-bootstrap";
+import {
+    Card,
+    CardBody,
+    Spinner,
+    Input,
+    FormGroup,
+    Label,
+    Nav,
+    NavItem,
+    NavLink,
+    TabContent,
+    TabPane,
+    Button,
+    UncontrolledDropdown,
+    DropdownToggle,
+    DropdownMenu,
+    DropdownItem,
+    Row,
+    Col,
+    UncontrolledTooltip
+} from "reactstrap";
 import { useDispatch } from "react-redux";
 import axios from "axios";
-import { toast } from "react-toastify";
-import { Spinner, FormFeedback, UncontrolledTooltip } from "reactstrap";
 import { useParams } from "react-router-dom";
+import classnames from "classnames";
+import { toast } from "react-toastify";
 import { GET_INTERFACE_CONFIG, UPDATE_INTERFACE_CONFIG } from "../../../../helpers/url_helper";
-import { interfaceConfigStyles, iconStyles } from "../CommonStyle";
 import NoData from "../NoData";
+import NoDataFound from "../NoData";
 
+// Main component structure
 const InterfaceConfig = forwardRef((props, ref) => {
-  const dispatch = useDispatch();
-  const deviceId = useParams().id;
-  const [interfaceData, setInterfaceData] = useState({});
-  const [loading, setLoading] = useState(false);
-  const [savingInterfaces, setSavingInterfaces] = useState({});
-  const [originalData, setOriginalData] = useState({});
-  const [validationErrors, setValidationErrors] = useState({});
-  const [error, setError] = useState(false);
-  const [selectedInterfaces, setSelectedInterfaces] = useState({});
-  const [selectAll, setSelectAll] = useState(false);
+    const dispatch = useDispatch();
+    const deviceId = useParams().id;
+    const [interfaceData, setInterfaceData] = useState({});
+    const [loading, setLoading] = useState(false);
+    const [savingInterfaces, setSavingInterfaces] = useState({});
+    const [originalData, setOriginalData] = useState({});
+    const [validationErrors, setValidationErrors] = useState({});
+    const [error, setError] = useState(false);
+    const [selectedInterfaces, setSelectedInterfaces] = useState([]);
+    const [activeTab, setActiveTab] = useState("");
+    const [editedData, setEditedData] = useState({});
 
-  const mainHeaders = {
-    "Basic": [
-      { key: "Admin Status", label: "Admin Status", type: "toggle", range: "0-1", default: "1" },
-      { key: "Alias", label: "Interface Alias", type: "text", maxLength: 10 },
-      { key: "Interface Type", label: "Interface Type", type: "select", options: ["normal", "loopback", "force_tx", "normal_and_check", "tunnel"] },
-      { key: "Mac", label: "MAC Address", type: "text" },
-      { key: "Port List", label: "Port List", type: "textarea" },
-      { key: "Ipv4 Addr", label: "IPv4 Address", type: "text" },
-      { key: "Ipv6 Addr", label: "IPv6 Address", type: "text" },
-      { key: "Ipv4 Gateway", label: "IPv4 Gateway", type: "text" },
-      { key: "Ipv6 Gateway", label: "IPv6 Gateway", type: "text" },
-      { key: "Ipaddr Mask", label: "IP Address Mask", type: "text" },
-      { key: "Arp Send Flag", label: "ARP Send Flag", type: "toggle", range: "0-1", default: "0" },
-      { key: "Neighbor Discover Flag", label: "Neighbor Discovery Flag", type: "toggle", range: "0-1", default: "0" },
-      { key: "Port Id", label: "Port ID", type: "number" },
-      { key: "Ignore L5 Node", label: "Ignore L5 Node", type: "number" },
-      { key: "Vid Traf Identification Enable", label: "VID Traffic Identification", type: "toggle", range: "0-1", default: "0" },
-      { key: "Deduplication Enable", label: "Deduplication Enable", type: "toggle", range: "0-1", default: "0" }
-    ],
-    "Ingress Config": [
-      { key: "Vlan Access List", label: "VLAN Access List", type: "textarea", range: "1-4095" },
-      { key: "Acl Rule Group", label: "ACL Rule Group", type: "number" },
-      { key: "Decode Vxlan Port", label: "Decode VXLAN Port", type: "textarea" },
-      { key: "Default Action ID", label: "Default Action ID", type: "number", range: "0-255", default: "0" },
-      { key: "Rule Group", label: "Rule Group", type: "number", default: "1" },
-      { key: "Rule To Action", label: "Rule to Action Mapping", type: "textarea" },
-      { key: "Tuple Mode", label: "Tuple Mode", type: "toggle", range: "0-1", default: "0" },
-      { key: "Accept No Vlan", label: "Accept No VLAN", type: "toggle", range: "0-1", default: "1" }
-    ],
-    "IP Reass Config": [
-      { key: "Ip Reass Layers", label: "Layers", type: "number", range: "0-2", default: "2" },
-      { key: "Ip Reass Output Enable", label: "Output", type: "toggle", range: "0-1", default: "0" },
-      { key: "Ip Reass Cosourcing Drop", label: "Cosourcing Drop", type: "toggle", range: "0-1", default: "0" }
-    ],
-    "Tcp Encap Config": [
-      { key: "Passthrough Server Id", label: "Passthrough Server ID", type: "number", range: "0-4", default: "0" },
-      { key: "Passthrough Intf", label: "Passthrough Interface", type: "text", default: "null" },
-      { key: "Server On", label: "Server Status", type: "checkbox", default: false },
-      { key: "Listen Port", label: "Listen Port", type: "number", range: "0-65535", default: "0" }
-    ],
-    "Tcp Reass Config": [
-      { key: "Outer Enable", label: "Outer Enable", type: "toggle", range: "0-1", default: "0" },
-      { key: "Inner Enable", label: "Inner Enable", type: "toggle", range: "0-1", default: "0" }
-    ],
-    "Tcpip Stack Config": [
-      { key: "Mac Addrress", label: "MAC Address", type: "text", default: "00:00:00:00:00:00" },
-      { key: "Server Ip List", label: "Server IP List", type: "textarea", range: "0-8", default: "[]" },
-      { key: "Tcpip Stack On", label: "Status", type: "checkbox", default: false }
-    ],
-    "Deduplication Config": [
-      { key: "Depth Bytes", label: "Depth Bytes", type: "number", range: "0-128", default: "0" },
-      { key: "Depth Offset", label: "Depth Offset", type: "number", range: "0-9000", default: "0" },
-      { key: "Deduplication No Care DSCP", label: "No Care DSCP", type: "checkbox", default: false },
-      { key: "Deduplication No Care Interface", label: "No Care Interface", type: "checkbox", default: false },
-      { key: "Deduplication No Care L2", label: "No Care L2", type: "checkbox", default: false },
-      { key: "Deduplication No Care MAC", label: "No Care MAC", type: "checkbox", default: false },
-      { key: "Deduplication No Care TCP Flag", label: "No Care TCP Flag", type: "checkbox", default: false },
-      { key: "Deduplication No Care FCS", label: "No Care FCS", type: "checkbox", default: false },
-      { key: "Deduplication No Care TTL", label: "No Care TTL", type: "checkbox", default: false },
-      { key: "Deduplication No Care IPID", label: "No Care IP ID", type: "checkbox", default: false },
-      { key: "Deduplication No Care IP", label: "No Care IP", type: "checkbox", default: false },
-      { key: "Deduplication No Care SMAC", label: "No Care Source MAC", type: "checkbox", default: false },
-      { key: "Deduplication No Care DMAC", label: "No Care Destination MAC", type: "checkbox", default: false },
-      { key: "Deduplication No Care SIP", label: "No Care Source IP", type: "checkbox", default: false },
-      { key: "Deduplication No Care DIP", label: "No Care Destination IP", type: "checkbox", default: false },
-      { key: "Deduplication No Care Sport", label: "No Care Source Port", type: "checkbox", default: false },
-      { key: "Deduplication No Care Dport", label: "No Care Destination Port", type: "checkbox", default: false },
-      { key: "Deduplication No Care L4", label: "No Care L4", type: "checkbox", default: false },
-      { key: "Deduplication Max Timer Out", label: "Max Timeout", type: "number", range: "0-200" },
-      { key: "Deduplication Pool Size", label: "Pool Size", type: "number", range: "1-4000000", default: "4000000" },
-      { key: "Deduplication Hash Table Size", label: "Hash Table Size", type: "number", range: "1-8388608", default: "8388608" },
-      { key: "Deduplication Max Node Num", label: "Max Node Number", type: "number", range: "1-33554431", default: "33554431" }
-    ],
-    "Egress Config": [
-      { key: "Add Vlan Id", label: "Add VLAN ID", type: "number", range: "0-4095", default: "0" }
-    ]
-  };
+    const mainHeaders = {
+      "Basic": [
+        { key: "Admin Status", label: "Admin Status", type: "toggle", range: "0-1", default: "1" },
+        { key: "Alias", label: "Interface Alias", type: "text", maxLength: 10 },
+        { key: "Interface Type", label: "Interface Type", type: "select", options: ["normal", "loopback", "force_tx", "normal_and_check", "tunnel"] },
+        { key: "Mac", label: "MAC Address", type: "text" },
+        { key: "Port List", label: "Port List", type: "textarea" },
+        { key: "Ipv4 Addr", label: "IPv4 Address", type: "text" },
+        { key: "Ipv6 Addr", label: "IPv6 Address", type: "text" },
+        { key: "Ipv4 Gateway", label: "IPv4 Gateway", type: "text" },
+        { key: "Ipv6 Gateway", label: "IPv6 Gateway", type: "text" },
+        { key: "Ipaddr Mask", label: "IP Address Mask", type: "text" },
+        { key: "Arp Send Flag", label: "ARP Send Flag", type: "toggle", range: "0-1", default: "0" },
+        { key: "Neighbor Discover Flag", label: "Neighbor Discovery Flag", type: "toggle", range: "0-1", default: "0" },
+        { key: "Port Id", label: "Port ID", type: "number" },
+        { key: "Ignore L5 Node", label: "Ignore L5 Node", type: "number" },
+        { key: "Vid Traf Identification Enable", label: "VID Traffic Identification", type: "toggle", range: "0-1", default: "0" },
+      ],
+      "Ingress Config": [
+        { key: "Vlan Access List", label: "VLAN Access List", type: "textarea", range: "1-4095" },
+        { key: "Acl Rule Group", label: "ACL Rule Group", type: "number" },
+        { key: "Decode Vxlan Port", label: "Decode VXLAN Port", type: "textarea" },
+        { key: "Default Action ID", label: "Default Action ID", type: "number", range: "0-255", default: "0" },
+        { key: "Rule Group", label: "Rule Group", type: "number", default: "1" },
+        { key: "Rule To Action", label: "Rule to Action Mapping", type: "textarea" },
+        { key: "Tuple Mode", label: "Tuple Mode", type: "toggle", range: "0-1", default: "0" },
+        { key: "Accept No Vlan", label: "Accept No VLAN", type: "toggle", range: "0-1", default: "1" }
+      ],
+      "IP Reass Config": [
+        { key: "Ip Reass Layers", label: "Layers", type: "number", range: "0-2", default: "2" },
+        { key: "Ip Reass Output Enable", label: "Output", type: "toggle", range: "0-1", default: "0" },
+        { key: "Ip Reass Cosourcing Drop", label: "Cosourcing Drop", type: "toggle", range: "0-1", default: "0" }
+      ],
+      "Tcp Encap Config": [
+        { key: "Passthrough Server Id", label: "Passthrough Server ID", type: "number", range: "0-4", default: "0" },
+        { key: "Passthrough Intf", label: "Passthrough Interface", type: "text", default: "null" },
+        { key: "Server On", label: "Server Status", type: "checkbox", default: false },
+        { key: "Listen Port", label: "Listen Port", type: "number", range: "0-65535", default: "0" }
+      ],
+      "Tcp Reass Config": [
+        { key: "Outer Enable", label: "Outer Enable", type: "toggle", range: "0-1", default: "0" },
+        { key: "Inner Enable", label: "Inner Enable", type: "toggle", range: "0-1", default: "0" }
+      ],
+      "Tcpip Stack Config": [
+        { key: "Mac Addrress", label: "MAC Address", type: "text", default: "00:00:00:00:00:00" },
+        { key: "Server Ip List", label: "Server IP List", type: "textarea", range: "0-8", default: "[]" },
+        { key: "Tcpip Stack On", label: "Status", type: "checkbox", default: false }
+      ],
+      "Deduplication Config": [
+        { key: "Deduplication Enable", label: "Deduplication Enable", type: "toggle", range: "0-1", default: "0" },
+        { key: "Depth Bytes", label: "Depth Bytes", type: "number", range: "0-128", default: "0" },
+        { key: "Depth Offset", label: "Depth Offset", type: "number", range: "0-9000", default: "0" },
+        { key: "Deduplication No Care DSCP", label: "No Care DSCP", type: "checkbox", default: false },
+        { key: "Deduplication No Care Interface", label: "No Care Interface", type: "checkbox", default: false },
+        { key: "Deduplication No Care L2", label: "No Care L2", type: "checkbox", default: false },
+        { key: "Deduplication No Care MAC", label: "No Care MAC", type: "checkbox", default: false },
+        { key: "Deduplication No Care TCP Flag", label: "No Care TCP Flag", type: "checkbox", default: false },
+        { key: "Deduplication No Care FCS", label: "No Care FCS", type: "checkbox", default: false },
+        { key: "Deduplication No Care TTL", label: "No Care TTL", type: "checkbox", default: false },
+        { key: "Deduplication No Care IPID", label: "No Care IP ID", type: "checkbox", default: false },
+        { key: "Deduplication No Care IP", label: "No Care IP", type: "checkbox", default: false },
+        { key: "Deduplication No Care SMAC", label: "No Care Source MAC", type: "checkbox", default: false },
+        { key: "Deduplication No Care DMAC", label: "No Care Destination MAC", type: "checkbox", default: false },
+        { key: "Deduplication No Care SIP", label: "No Care Source IP", type: "checkbox", default: false },
+        { key: "Deduplication No Care DIP", label: "No Care Destination IP", type: "checkbox", default: false },
+        { key: "Deduplication No Care Sport", label: "No Care Source Port", type: "checkbox", default: false },
+        { key: "Deduplication No Care Dport", label: "No Care Destination Port", type: "checkbox", default: false },
+        { key: "Deduplication No Care L4", label: "No Care L4", type: "checkbox", default: false },
+        { key: "Deduplication Max Timer Out", label: "Max Timeout", type: "number", range: "0-200" },
+        { key: "Deduplication Pool Size", label: "Pool Size", type: "number", range: "1-4000000", default: "4000000" },
+        { key: "Deduplication Hash Table Size", label: "Hash Table Size", type: "number", range: "1-8388608", default: "8388608" },
+        { key: "Deduplication Max Node Num", label: "Max Node Number", type: "number", range: "1-33554431", default: "33554431" }
+      ],
+      "Egress Config": [
+        { key: "Add Vlan Id", label: "Add VLAN ID", type: "number", range: "0-4095", default: "0" }
+      ]
+    };
 
-  const allPossibleFields = Object.values(mainHeaders).flat();
+    const allPossibleFields = Object.values(mainHeaders).flat();
 
-  useEffect(() => {
+useEffect(() => {
     fetchInterfaceConfig();
-  }, []);
+}, []);
 
-  const handleSelectAll = (checked) => {
-    setSelectAll(checked);
-    const newSelectedInterfaces = {};
-    Object.keys(interfaceData).forEach(interfaceName => {
-      newSelectedInterfaces[interfaceName] = checked;
-    });
-    setSelectedInterfaces(newSelectedInterfaces);
-  };
-
-  const handleSelectInterface = (interfaceName, checked) => {
-    setSelectedInterfaces(prev => ({
-      ...prev,
-      [interfaceName]: checked
-    }));
-    
-    // Check if all interfaces are selected
-    const allSelected = Object.keys(interfaceData).every(name => 
-      name === interfaceName ? checked : selectedInterfaces[name]
-    );
-    setSelectAll(allSelected);
-  };
-
-  const fetchInterfaceConfig = async () => {
+const fetchInterfaceConfig = async () => {
     setLoading(true);
     setError(false);
     try {
-      const response = await axios.post(GET_INTERFACE_CONFIG, {
-        deviceId: deviceId
-      });
-      
-      if (!response["Interface Id"] || Object.keys(response["Interface Id"]).length === 0) {
-        setError(true);
-        return;
-      }
-
-      const enhancedData = {};
-      const sortedInterfaces = Object.keys(response["Interface Id"] || {}).sort((a, b) => {
-        const numA = parseInt(a.replace(/\D/g, ''));
-        const numB = parseInt(b.replace(/\D/g, ''));
-        return numA - numB;
-      });
-      
-      sortedInterfaces.forEach(interfaceId => {
-        const values = response["Interface Id"][interfaceId];
-        const processedValues = {};
-        
-        Object.entries(values).forEach(([key, value]) => {
-          if (!key.includes('Config')) {
-            processedValues[key] = value;
-          }
+        const response = await axios.post(GET_INTERFACE_CONFIG, {
+            deviceId: deviceId
         });
         
-        ['Ingress Config', 'IP Reass Config', 'Tcp Encap Config', 'Tcp Reass Config', 
-         'Tcpip Stack Config', 'Deduplication Config', 'Egress Config'].forEach(configKey => {
-          if (values[configKey]) {
-            Object.entries(values[configKey]).forEach(([key, value]) => {
-              processedValues[key] = value;
+        if (!response["Interface Id"] || Object.keys(response["Interface Id"]).length === 0) {
+            setError(true);
+            return;
+        }
+
+        const enhancedData = {};
+        const sortedInterfaces = Object.keys(response["Interface Id"] || {}).sort((a, b) => {
+            const numA = parseInt(a.replace(/\D/g, ''));
+            const numB = parseInt(b.replace(/\D/g, ''));
+            return numA - numB;
+        });
+        
+        sortedInterfaces.forEach(interfaceId => {
+            const values = response["Interface Id"][interfaceId];
+            const processedValues = {};
+            
+            Object.entries(values).forEach(([key, value]) => {
+                if (!key.includes('Config')) {
+                    processedValues[key] = value;
+                }
             });
-          }
+            
+            ['Ingress Config', 'IP Reass Config', 'Tcp Encap Config', 'Tcp Reass Config', 
+             'Tcpip Stack Config', 'Deduplication Config', 'Egress Config'].forEach(configKey => {
+                if (values[configKey]) {
+                    Object.entries(values[configKey]).forEach(([key, value]) => {
+                        processedValues[key] = value;
+                    });
+                }
+            });
+            
+            enhancedData[interfaceId] = {
+                ...Object.fromEntries(allPossibleFields.map(field => [field.key, ""])),
+                ...processedValues
+            };
         });
         
-        enhancedData[interfaceId] = {
-          ...Object.fromEntries(allPossibleFields.map(field => [field.key, ""])),
-          ...processedValues
-        };
-      });
-      
-      setInterfaceData(enhancedData);
-      setOriginalData(enhancedData);
+        setInterfaceData(enhancedData);
+        setOriginalData(enhancedData);
+        
+        // Set initial active interface
+        if (sortedInterfaces.length > 0 && !activeTab) {
+            const firstInterface = sortedInterfaces[0];
+            setSelectedInterfaces([firstInterface]);
+            setActiveTab(firstInterface);
+        }
     } catch (error) {
-      console.error("Error fetching interface config:", error);
-      setError(true);
+        console.error("Error fetching interface config:", error);
+        setError(true);
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+};
 
-  useImperativeHandle(ref, () => ({
+useImperativeHandle(ref, () => ({
     fetchInterfaceConfig
-  }));
+}));
 
-  const handleValueChange = (interfaceName, key, value) => {
-    const field = allPossibleFields.find(f => f.key === key);
-    if (field?.range) {
+const handleSelectInterface = (interfaceId) => {
+  if (!selectedInterfaces.includes(interfaceId)) {
+      setSelectedInterfaces([...selectedInterfaces, interfaceId]);
+      if (!activeTab) {
+          setActiveTab(interfaceId);
+      }
+  }
+};
+
+const handleInterfaceSwitch = (oldId, newId) => {
+  setSelectedInterfaces(prev => [...prev.filter(id => id !== oldId), newId]);
+  setActiveTab(newId);
+};
+
+const toggleTab = (tab) => {
+  if (activeTab !== tab) {
+      setActiveTab(tab);
+  }
+};
+
+const handleCloseTab = (interfaceId, e) => {
+  e.stopPropagation();
+  setSelectedInterfaces(selectedInterfaces.filter(id => id !== interfaceId));
+  if (activeTab === interfaceId) {
+      setActiveTab(selectedInterfaces.find(id => id !== interfaceId) || "");
+  }
+};
+
+const handleValueChange = (interfaceId, key, value) => {
+  const field = allPossibleFields.find(f => f.key === key);
+  if (field?.range) {
       const [min, max] = field.range.split('-').map(Number);
       if (value < min || value > max) {
-        setValidationErrors(prev => ({
-          ...prev,
-          [`${interfaceName}-${key}`]: `Value must be between ${min} and ${max}`
-        }));
+          setValidationErrors(prev => ({
+              ...prev,
+              [`${interfaceId}-${key}`]: `Value must be between ${min} and ${max}`
+          }));
       } else {
-        setValidationErrors(prev => {
-          const newErrors = { ...prev };
-          delete newErrors[`${interfaceName}-${key}`];
-          return newErrors;
-        });
+          setValidationErrors(prev => {
+              const newErrors = { ...prev };
+              delete newErrors[`${interfaceId}-${key}`];
+              return newErrors;
+          });
       }
-    }
+  }
 
-    setInterfaceData(prev => ({
+  setEditedData(prev => ({
       ...prev,
-      [interfaceName]: {
-        ...prev[interfaceName],
-        [key]: value
+      [interfaceId]: {
+          ...prev[interfaceId],
+          [key]: value
       }
-    }));
-  };
+  }));
+};
 
-  const isInterfaceModified = (interfaceName) => {
-    const currentValues = interfaceData[interfaceName];
-    const originalValues = originalData[interfaceName];
-    return Object.keys(currentValues).some(key => currentValues[key] !== originalValues[key]);
-  };
+const handleReset = (interfaceId) => {
+  setEditedData(prev => {
+      const newData = { ...prev };
+      delete newData[interfaceId];
+      return newData;
+  });
+};
 
-  const handleReset = (interfaceName) => {
-    setInterfaceData(prev => ({
-      ...prev,
-      [interfaceName]: originalData[interfaceName]
-    }));
-  };
+const isInterfaceModified = (interfaceId) => {
+  return editedData[interfaceId] && Object.keys(editedData[interfaceId]).length > 0;
+};
 
-  const handleSaveInterface = async (interfaceName) => {
-    setSavingInterfaces(prev => ({ ...prev, [interfaceName]: true }));
-    try {
-      const values = interfaceData[interfaceName];
-      const originalValues = originalData[interfaceName];
+const handleSaveInterface = async (interfaceId) => {
+  setSavingInterfaces(prev => ({ ...prev, [interfaceId]: true }));
+  try {
       const payload = {
-        deviceId: deviceId,
-        isUpdate: true,
-        "Interface Id": {
-          [interfaceName]: {}
-        }
+          deviceId: deviceId,
+          isUpdate: true,
+          "Interface Id": {
+              [interfaceId]: {}
+          }
       };
+
+      let hasModifiedFields = false;
+      const values = editedData[interfaceId] || {};
+      const originalValues = interfaceData[interfaceId] || {};
 
       // Handle basic fields
       Object.entries(values).forEach(([key, value]) => {
-        if (value !== originalValues[key]) {
-          const field = allPossibleFields.find(f => f.key === key);
-          let processedValue = value;
+          if (value !== originalValues[key]) {
+              hasModifiedFields = true;
+              const field = allPossibleFields.find(f => f.key === key);
+              let processedValue = value;
 
-          if ((!value || value === '') && field?.default) {
-            processedValue = field.default;
-          }
-
-          // Find which config group this field belongs to
-          let foundInConfigGroup = false;
-          for (const [groupName, fields] of Object.entries(mainHeaders)) {
-            if (fields.some(f => f.key === key)) {
-              if (groupName !== "Basic") {
-                // Initialize config group if not exists
-                if (!payload["Interface Id"][interfaceName][groupName]) {
-                  payload["Interface Id"][interfaceName][groupName] = {};
-                }
-                payload["Interface Id"][interfaceName][groupName][key] = processedValue;
-                foundInConfigGroup = true;
-                break;
+              if ((!value || value === '') && field?.default) {
+                  processedValue = field.default;
               }
-            }
-          }
 
-          if (!foundInConfigGroup) {
-            // Basic field
-            payload["Interface Id"][interfaceName][key] = processedValue;
+              // Find which config group this field belongs to
+              let foundInConfigGroup = false;
+              for (const [groupName, fields] of Object.entries(mainHeaders)) {
+                  if (fields.some(f => f.key === key)) {
+                      if (groupName !== "Basic") {
+                          // Initialize config group if not exists
+                          if (!payload["Interface Id"][interfaceId][groupName]) {
+                              payload["Interface Id"][interfaceId][groupName] = {};
+                          }
+                          payload["Interface Id"][interfaceId][groupName][key] = processedValue;
+                          foundInConfigGroup = true;
+                          break;
+                      }
+                  }
+              }
+
+              if (!foundInConfigGroup) {
+                  // Basic field
+                  payload["Interface Id"][interfaceId][key] = processedValue;
+              }
           }
-        }
       });
 
-      if (Object.keys(payload["Interface Id"][interfaceName]).length > 0) {
-        const response = await axios.post(UPDATE_INTERFACE_CONFIG, payload);
-        
-        if (response?.statusCode === 200) {
-          toast.success("Operation successful", { toastId: "success-toast", pauseOnFocusLoss: false });
-        } else {
-          const errorMessage = JSON.parse(response?.message)?.errval || "Operation failed";
-          toast.error(errorMessage, { toastId: "error-toast", pauseOnFocusLoss: false });
-        }
-        
-        setOriginalData(prev => ({
-          ...prev,
-          [interfaceName]: values
-        }));
+      if (hasModifiedFields) {
+          const response = await axios.post(UPDATE_INTERFACE_CONFIG, payload);
+
+          if (response?.statusCode === 200) {
+              toast.success("Operation successful", { toastId: "success-toast", pauseOnFocusLoss: false });
+          } else {
+              const errorMessage = JSON.parse(response?.message)?.errval || "Operation failed";
+              toast.error(errorMessage, { 
+                  toastId: `error-${interfaceId}`, 
+                  pauseOnFocusLoss: false 
+              });
+          }
       }
-    } catch (error) {
-      console.error(`Error updating interface ${interfaceName} config:`, error);
-      toast.error(`Failed to update interface ${interfaceName} configuration`, { toastId: "update-error", pauseOnFocusLoss: false });
-    } finally {
-      setSavingInterfaces(prev => ({ ...prev, [interfaceName]: false }));
-    }
-  };
+  } catch (error) {
+      console.error(`Error updating interface ${interfaceId} config:`, error);
+      toast.error(`Failed to update interface ${interfaceId}`, { 
+          toastId: `error-${interfaceId}`, 
+          pauseOnFocusLoss: false 
+      });
+  } finally {
+      setSavingInterfaces(prev => ({ ...prev, [interfaceId]: false }));
+  }
+};
 
-  if (loading) {
-    return (
-      <div className="text-center">
-        <Spinner size="sm" />
-      </div>
-    );
+const styles = `
+  .tabs-container {
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 1000;
+      padding: 10px 0;
   }
 
-  if (error || Object.keys(interfaceData).length === 0) {
-    return <NoData />;
+  .interface-dropdown {
+      position: relative;
   }
 
+  .interface-dropdown .dropdown-menu {
+      position: absolute !important;
+      margin-top: 10px;
+      margin-left: -15px;
+      left: 0;
+      max-height: 300px;
+      overflow-y: auto;
+      z-index: 1050 !important;
+  }
+
+  .tab-content {
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+  }
+
+  .modified-indicator {
+      color: orange;
+      font-size: 14px;
+      padding: 0px;
+      margin-right: 4px;
+  }
+`;
+
+const renderConfigSection = (title, data, interfaceId) => {
+  if (!data) return null;
+
+  // Basic section layout
+  if (title === "Basic") {
+      return (
+          <div className="mt-1">
+              <h6 className="fw-bold">{title}</h6>
+              <Row>
+                  <Col md={2}>
+                      <FormGroup>
+                          <Label for={`admin-status`}>Admin Status</Label>
+                          <div className="form-check form-switch">
+                              <Input
+                                  type="checkbox"
+                                  className="form-check-input"
+                                  id={`admin-status`}
+                                  checked={editedData[interfaceId]?.["Admin Status"] ?? interfaceData[interfaceId]?.["Admin Status"] ?? false}
+                                  onChange={(e) => handleValueChange(interfaceId, "Admin Status", e.target.checked)}
+                              />
+                          </div>
+                      </FormGroup>
+                  </Col>
+                  <Col md={2}>
+                      <FormGroup>
+                          <Label for={`alias`}>Interface Alias</Label>
+                          <Input
+                              type="text"
+                              id={`alias`}
+                              value={editedData[interfaceId]?.["Alias"] ?? interfaceData[interfaceId]?.["Alias"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Alias", e.target.value)}
+                              maxLength={10}
+                          />
+                      </FormGroup>
+                  </Col>
+                  <Col md={2}>
+                      <FormGroup>
+                          <Label for={`interface-type`}>Interface Type</Label>
+                          <Input
+                              type="select"
+                              id={`interface-type`}
+                              value={editedData[interfaceId]?.["Interface Type"] ?? interfaceData[interfaceId]?.["Interface Type"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Interface Type", e.target.value)}
+                          >
+                              <option value="">Select Type</option>
+                              {["normal", "loopback", "force_tx", "normal_and_check", "tunnel"].map(opt => (
+                                  <option key={opt} value={opt}>{opt}</option>
+                              ))}
+                          </Input>
+                      </FormGroup>
+                  </Col>
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`mac`}>MAC Address</Label>
+                          <Input
+                              type="text"
+                              id={`mac`}
+                              value={editedData[interfaceId]?.["Mac"] ?? interfaceData[interfaceId]?.["Mac"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Mac", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`port-list`}>Port List</Label>
+                          <Input
+                              type="textarea"
+                              id={`port-list`}
+                              value={editedData[interfaceId]?.["Port List"] ?? interfaceData[interfaceId]?.["Port List"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Port List", e.target.value)}
+                              rows={1}
+                          />
+                      </FormGroup>
+                  </Col>
+              </Row>
+              <Row >
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`ipv4-addr`}>IPv4 Address</Label>
+                          <Input
+                              type="text"
+                              id={`ipv4-addr`}
+                              value={editedData[interfaceId]?.["Ipv4 Addr"] ?? interfaceData[interfaceId]?.["Ipv4 Addr"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Ipv4 Addr", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`ipv6-addr`}>IPv6 Address</Label>
+                          <Input
+                              type="text"
+                              id={`ipv6-addr`}
+                              value={editedData[interfaceId]?.["Ipv6 Addr"] ?? interfaceData[interfaceId]?.["Ipv6 Addr"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Ipv6 Addr", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`ipv4-gateway`}>IPv4 Gateway</Label>
+                          <Input
+                              type="text"
+                              id={`ipv4-gateway`}
+                              value={editedData[interfaceId]?.["Ipv4 Gateway"] ?? interfaceData[interfaceId]?.["Ipv4 Gateway"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Ipv4 Gateway", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`ipv6-gateway`}>IPv6 Gateway</Label>
+                          <Input
+                              type="text"
+                              id={`ipv6-gateway`}
+                              value={editedData[interfaceId]?.["Ipv6 Gateway"] ?? interfaceData[interfaceId]?.["Ipv6 Gateway"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Ipv6 Gateway", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+              </Row>
+              <Row >
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`ip-mask`}>IP Address Mask</Label>
+                          <Input
+                              type="text"
+                              id={`ip-mask`}
+                              value={editedData[interfaceId]?.["Ipaddr Mask"] ?? interfaceData[interfaceId]?.["Ipaddr Mask"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Ipaddr Mask", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+                  <Col md={2}>
+                      <FormGroup>
+                          <Label for={`arp-flag`}>ARP Send Flag</Label>
+                          <div className="form-check form-switch">
+                              <Input
+                                  type="checkbox"
+                                  className="form-check-input"
+                                  id={`arp-flag`}
+                                  checked={editedData[interfaceId]?.["Arp Send Flag"] ?? interfaceData[interfaceId]?.["Arp Send Flag"] ?? false}
+                                  onChange={(e) => handleValueChange(interfaceId, "Arp Send Flag", e.target.checked)}
+                              />
+                          </div>
+                      </FormGroup>
+                  </Col>
+                  <Col md={2}>
+                      <FormGroup>
+                          <Label for={`neighbor-flag`}>Neighbor Discovery Flag</Label>
+                          <div className="form-check form-switch">
+                              <Input
+                                  type="checkbox"
+                                  className="form-check-input"
+                                  id={`neighbor-flag`}
+                                  checked={editedData[interfaceId]?.["Neighbor Discover Flag"] ?? interfaceData[interfaceId]?.["Neighbor Discover Flag"] ?? false}
+                                  onChange={(e) => handleValueChange(interfaceId, "Neighbor Discover Flag", e.target.checked)}
+                              />
+                          </div>
+                      </FormGroup>
+                  </Col>
+                  <Col md={2}>
+                      <FormGroup>
+                          <Label for={`port-id`}>Port ID</Label>
+                          <Input
+                              type="number"
+                              id={`port-id`}
+                              value={editedData[interfaceId]?.["Port Id"] ?? interfaceData[interfaceId]?.["Port Id"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Port Id", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+                  <Col md={3}>
+                      <FormGroup>
+                          <Label for={`ignore-l5`}>Ignore L5 Node</Label>
+                          <Input
+                              type="number"
+                              id={`ignore-l5`}
+                              value={editedData[interfaceId]?.["Ignore L5 Node"] ?? interfaceData[interfaceId]?.["Ignore L5 Node"] ?? ""}
+                              onChange={(e) => handleValueChange(interfaceId, "Ignore L5 Node", e.target.value)}
+                          />
+                      </FormGroup>
+                  </Col>
+              </Row>
+              <Row>
+                  <Col md={2}>
+                      <FormGroup>
+                          <Label for={`vid-traf`}>VID Traffic Identification</Label>
+                          <div className="form-check form-switch">
+                              <Input
+                                  type="checkbox"
+                                  className="form-check-input"
+                                  id={`vid-traf`}
+                                  checked={editedData[interfaceId]?.["Vid Traf Identification Enable"] ?? interfaceData[interfaceId]?.["Vid Traf Identification Enable"] ?? false}
+                                  onChange={(e) => handleValueChange(interfaceId, "Vid Traf Identification Enable", e.target.checked)}
+                              />
+                          </div>
+                      </FormGroup>
+                  </Col>
+        
+              </Row>
+              <hr className="p-1 mt-2" />
+          </div>
+      );
+  }
+
+  // Other sections
   return (
-    <div className="interface-config-container">
-      <div style={interfaceConfigStyles.container}>
-        <Table bordered scrollable>
-          <thead style={interfaceConfigStyles.stickyHeader}>
-            <tr>
-              <th rowSpan={2} style={interfaceConfigStyles.stickyLeftCellCheckbox}>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    checked={selectAll}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
-                  />
-                </div>
-              </th>
-              <th rowSpan={2} style={interfaceConfigStyles.stickyLeftCell}>
-                <div className="form-check">
-
-                  Interface
-                </div>
-              </th>
-              <th rowSpan={2} style={interfaceConfigStyles.stickyLeftCellActions}>
-                
-              </th>
-              {Object.entries(mainHeaders).map(([header, fields]) => (
-                <th key={header} colSpan={fields.length} style={interfaceConfigStyles.headerCell}>
-                  {header}
-                </th>
-              ))}
-            </tr>
-            <tr>
-              {Object.values(mainHeaders).flat().map(field => (
-                <th key={field.key} style={{
-                  ...interfaceConfigStyles.columnHeader,
-                  minWidth: field.type === "toggle" || field.type === "checkbox" ? "100px" : "200px"
-                }}>
-                  {field.label}
-                  {field.range && field.range !== "0-1" && <span className="text-muted"> ({field.range})</span>}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(interfaceData).map(([interfaceName, interfaceValues]) => (
-              <tr key={interfaceName}>
-                <td style={interfaceConfigStyles.stickyLeftCellCheckbox}>
-                  <div className="form-check">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
-                      checked={selectedInterfaces[interfaceName] || false}
-                      onChange={(e) => handleSelectInterface(interfaceName, e.target.checked)}
-                    />
-                   
-                  </div>
-                </td>
-                <td style={interfaceConfigStyles.stickyBodyCell}>
-                  <div className="form-check">
-                    <div>
-                      {interfaceName}
-                    
-                    </div>
-                  </div>
-                </td>
-                <td style={interfaceConfigStyles.stickyLeftCellActions}>
-                  <div className="form-check">
-                   
-                    <div>
-                      <div style={interfaceConfigStyles.buttonContainer}>
-                        <button 
-                          id={`save-${interfaceName}`}
-                          style={{
-                            ...interfaceConfigStyles.actionButton,
-                            ...interfaceConfigStyles.saveButton,
-                            opacity: (!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]) ? 0.6 : 1
-                          }}
-                          onClick={() => handleSaveInterface(interfaceName)}
-                          disabled={!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName] || Object.keys(validationErrors).some(key => key.startsWith(interfaceName))}
-                        >
-                          {savingInterfaces[interfaceName] ? (
-                            <Spinner size="sm" style={interfaceConfigStyles.spinner} />
-                          ) : (
-                            <i className="ri-save-line" style={iconStyles.base} />
-                          )}
-                        </button>
-                        <UncontrolledTooltip placement="top" target={`save-${interfaceName}`}>
-                          Save Changes
-                        </UncontrolledTooltip>
-
-                        <button 
-                          id={`reset-${interfaceName}`}
-                          style={{
-                            ...interfaceConfigStyles.actionButton,
-                            ...interfaceConfigStyles.resetButton,
-                            opacity: (!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]) ? 0.6 : 1
-                          }}
-                          onClick={() => handleReset(interfaceName)}
-                          disabled={!isInterfaceModified(interfaceName) || savingInterfaces[interfaceName]}
-                        >
-                          <i className="ri-refresh-line" style={iconStyles.base} />
-                        </button>
-                        <UncontrolledTooltip placement="top" target={`reset-${interfaceName}`}>
-                          Reset Changes
-                        </UncontrolledTooltip>
-                      </div>
-                    </div>
-                  </div>
-                </td>
-                {Object.values(mainHeaders).flat().map(field => (
-                  <td key={`${interfaceName}-${field.key}`} style={{
-                    width: field.type === "toggle" || field.type === "checkbox" ? "100px" : "auto"
-                  }}>
-                    {selectedInterfaces[interfaceName] ? (
-                      (field.key === "Vlan Access List" || field.key === "Server Ip List" || field.key === "Port List" || field.key === "Decode Vxlan Port" || field.key === "Rule To Action") ? (
-                        <div>
-                          <textarea
-                            className={`form-control ${validationErrors[`${interfaceName}-${field.key}`] ? 'is-invalid' : ''}`}
-                            value={interfaceValues[field.key] || ''}
-                            onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
-                            placeholder={field.default && !["[]", "", "null"].includes(field.default) ? `Default: ${field.default}` : ''}
-                            rows={3}
-                          />
-                          {validationErrors[`${interfaceName}-${field.key}`] && (
-                            <FormFeedback>{validationErrors[`${interfaceName}-${field.key}`]}</FormFeedback>
-                          )}
-                        </div>
-                      ) : field.type === "toggle" || field.type === "checkbox" ? (
-                        <div className="form-check form-switch">
-                          <input
-                            type="checkbox"
-                            className="form-check-input"
-                            checked={interfaceValues[field.key] || false}
-                            onChange={(e) => handleValueChange(interfaceName, field.key, e.target.checked)}
-                          />
-                        </div>
-                      ) : field.type === "select" ? (
-                        <select 
-                          className="form-control"
-                          value={interfaceValues[field.key] || ''}
-                          onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
-                        >
-                          <option value="">{`Select ${field.label}`}</option>
-                          {field.options.map(opt => (
-                            <option key={opt} value={opt}>{opt}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <div>
-                          <input
-                            type={field.type}
-                            className={`form-control ${validationErrors[`${interfaceName}-${field.key}`] ? 'is-invalid' : ''}`}
-                            value={interfaceValues[field.key] || ''}
-                            onChange={(e) => handleValueChange(interfaceName, field.key, e.target.value)}
-                            placeholder={field.default && !["[]", "", "null"].includes(field.default) ? `Default: ${field.default}` : ''}
-                            onFocus={(e) => {
-                              if (field.type === 'number') {
-                                e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false });
+      <div className="mt-">
+          <h6 className="fw-bold">{title}</h6>
+          <Row>
+              {mainHeaders[title]?.map(field => (
+                  <Col md={field.type === "textarea" ? 3 : 3} key={field.key}>
+                      <FormGroup>
+                          <Label for={`${title}-${field.key}`}>
+                              {field.label}
+                              {field.range && field.range !== "0-1" && 
+                                  <span className="text-muted"> ({field.range})</span>
                               }
-                            }}
-                          />
-                          {validationErrors[`${interfaceName}-${field.key}`] && (
-                            <FormFeedback>{validationErrors[`${interfaceName}-${field.key}`]}</FormFeedback>
+                          </Label>
+                          {field.type === "textarea" ? (
+                              <Input
+                                  type="textarea"
+                                  id={`${title}-${field.key}`}
+                                  value={editedData[interfaceId]?.[field.key] ?? interfaceData[interfaceId]?.[field.key] ?? ""}
+                                  onChange={(e) => handleValueChange(interfaceId, field.key, e.target.value)}
+                                //   rows={3}
+                              />
+                          ) : field.type === "toggle" || field.type === "checkbox" ? (
+                              <div className="form-check form-switch">
+                                  <Input
+                                      type="checkbox"
+                                      className="form-check-input"
+                                      id={`${title}-${field.key}`}
+                                      checked={editedData[interfaceId]?.[field.key] ?? interfaceData[interfaceId]?.[field.key] ?? false}
+                                      onChange={(e) => handleValueChange(interfaceId, field.key, e.target.checked)}
+                                  />
+                              </div>
+                          ) : (
+                              <Input
+                                  type={field.type}
+                                  id={`${title}-${field.key}`}
+                                  value={editedData[interfaceId]?.[field.key] ?? interfaceData[interfaceId]?.[field.key] ?? ""}
+                                  onChange={(e) => handleValueChange(interfaceId, field.key, e.target.value)}
+                                  invalid={!!validationErrors[`${interfaceId}-${field.key}`]}
+                              />
                           )}
-                        </div>
-                      )
-                    ) : (
-                      <span>{interfaceValues[field.key] || ''}</span>
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </Table>
+                          {validationErrors[`${interfaceId}-${field.key}`] && (
+                              <div className="invalid-feedback">
+                                  {validationErrors[`${interfaceId}-${field.key}`]}
+                              </div>
+                          )}
+                      </FormGroup>
+                      
+                  </Col>
+                  
+              ))}
+                 <hr className="p-1 mt-2" />
+          </Row>
       </div>
-    </div>
   );
+};
+
+const renderTabs = () => (
+  <div className="tabs-container">
+      <style>{styles}</style>
+      <Nav tabs style={{ flexWrap: "nowrap", display: 'flex', alignItems: 'center' }}>
+          {selectedInterfaces.map((interfaceId) => (
+             <NavItem key={interfaceId} className="position-relative">
+             <NavLink
+                 className={classnames({ active: activeTab === interfaceId })}
+                 onClick={() => toggleTab(interfaceId)}
+                 style={{ cursor: 'pointer', position: 'relative', display: 'flex', alignItems: 'center' }}
+             >
+                 {isInterfaceModified(interfaceId) && 
+                     <span className="modified-indicator">•</span>
+                 } 
+                 {interfaceId}
+                 <Button 
+                     close 
+                     size="sm" 
+                     onClick={(e) => handleCloseTab(interfaceId, e)}
+                     style={{ 
+                         fontSize: '8px',
+                         marginLeft: '8px',
+                         zIndex: 2
+                     }}
+                 />
+             </NavLink>
+         </NavItem>
+          ))}
+          <NavItem className="interface-dropdown">
+              <UncontrolledDropdown>
+                  <DropdownToggle tag="span" className="nav-link" style={{ cursor: 'pointer' }}>
+                  <i className="ri-add-line" style={{ fontSize: '16px' }}></i>                  
+                  </DropdownToggle>
+                  <DropdownMenu>
+                      {Object.keys(interfaceData)
+                          .filter(id => !selectedInterfaces.includes(id))
+                          .map(id => (
+                              <DropdownItem key={id} onClick={() => handleSelectInterface(id)}>
+                                  {id}
+                              </DropdownItem>
+                          ))
+                      }
+                  </DropdownMenu>
+              </UncontrolledDropdown>
+          </NavItem>
+      </Nav>
+  </div>
+);
+
+const renderInterfaceContent = (interfaceId) => (
+  <Card>
+      <CardBody>
+          <div className="d-flex justify-content-end mb-3">
+        <Button
+          style={{
+            width: '28px',
+            height: '28px',
+            padding: 0,
+            marginRight: '6px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: '4px',
+            background: '#e6f3ff',
+            border: '1px solid #0d6efd',
+            color: '#0d6efd'
+          }}
+          onClick={() => handleReset(interfaceId)}
+          disabled={!isInterfaceModified(interfaceId)}
+        >
+          <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+        </Button>
+        <Button
+          style={{
+            width: '28px',
+            height: '28px',
+            padding: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: '4px',
+            background: '#e6fff0',
+            border: '1px solid #10b981',
+            color: '#10b981'
+          }}
+          onClick={() => handleSaveInterface(interfaceId)}
+          disabled={!isInterfaceModified(interfaceId) || savingInterfaces[interfaceId]}
+        >
+          {savingInterfaces[interfaceId] ? (
+            <Spinner size="sm" />
+          ) : (
+            <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
+          )}
+        </Button>
+          </div>
+          {Object.keys(mainHeaders).map(section => 
+              renderConfigSection(section, interfaceData[interfaceId], interfaceId)
+          )}
+      </CardBody>
+  </Card>
+);
+
+// Component return
+return (
+  <div>
+      {loading ? (
+          <div className="text-center">
+              <Spinner color="primary" />
+          </div>
+      ) : error || Object.keys(interfaceData).length === 0 ? (
+          <NoDataFound />
+      ) : (
+          <>
+              {renderTabs()}
+              <TabContent activeTab={activeTab}>
+                  {selectedInterfaces.length > 0 ? (
+                      selectedInterfaces.map((interfaceId) => (
+                          <TabPane key={interfaceId} tabId={interfaceId}>
+                              {renderInterfaceContent(interfaceId)}
+                          </TabPane>
+                      ))
+                  ) : (
+                      <TabPane tabId="">
+                          <div className="text-center mt-5 p-5">
+                              <h4 className="text-muted">Select an interface to view configuration</h4>
+                          </div>
+                      </TabPane>
+                  )}
+              </TabContent>
+          </>
+      )}
+  </div>
+);
 });
 
 InterfaceConfig.displayName = 'InterfaceConfig';

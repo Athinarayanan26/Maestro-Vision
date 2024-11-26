@@ -21,7 +21,7 @@ import IngressGroupStats from "./IngressGroupStats";
 import IngressGroupStatus from "./IngressGroupStatus";
 
 const IngressGroupIndex = () => {
-    const [activeTab, setActiveTab] = useState("config");
+    const [activeTab, setActiveTab] = useState("stats");
     const [searchTerm, setSearchTerm] = useState("");
     const [isSaving, setIsSaving] = useState(false);
     const [isClearing, setIsClearing] = useState(false);
@@ -80,31 +80,7 @@ const IngressGroupIndex = () => {
                     borderRadius: '6px',
                     height: '40px'
                 }}>
-                    {/* Config Button */}
-                    <Button
-                        id="configTab"
-                        onClick={() => toggleTab('config')}
-                        style={{
-                            height: '28px',
-                            padding: '0 10px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '6px',
-                            borderRadius: '4px',
-                            background: activeTab === 'config' ? '#f0f7ff' : 'transparent',
-                            border: `1px solid ${activeTab === 'config' ? '#0d6efd' : '#e0e0e0'}`,
-                            color: activeTab === 'config' ? '#0d6efd' : '#666',
-                            fontSize: '13px',
-                            fontWeight: activeTab === 'config' ? '500' : '400'
-                        }}
-                    >
-                        <i className="ri-settings-3-line" style={{ fontSize: '14px' }}></i>
-                        <span>Config</span>
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="configTab">
-                        Config
-                    </UncontrolledTooltip>
+                 
 
                     {/* Stats Button */}
                     <Button
@@ -157,6 +133,32 @@ const IngressGroupIndex = () => {
             <UncontrolledTooltip placement="bottom" target="statusTab">
                 Status
             </UncontrolledTooltip>
+
+               {/* Config Button */}
+               <Button
+                        id="configTab"
+                        onClick={() => toggleTab('config')}
+                        style={{
+                            height: '28px',
+                            padding: '0 10px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '6px',
+                            borderRadius: '4px',
+                            background: activeTab === 'config' ? '#f0f7ff' : 'transparent',
+                            border: `1px solid ${activeTab === 'config' ? '#0d6efd' : '#e0e0e0'}`,
+                            color: activeTab === 'config' ? '#0d6efd' : '#666',
+                            fontSize: '13px',
+                            fontWeight: activeTab === 'config' ? '500' : '400'
+                        }}
+                    >
+                        <i className="ri-settings-3-line" style={{ fontSize: '14px' }}></i>
+                        <span>Config</span>
+                    </Button>
+                    <UncontrolledTooltip placement="bottom" target="configTab">
+                        Config
+                    </UncontrolledTooltip>
 
 
                     {/* Divider */}
@@ -243,7 +245,7 @@ const IngressGroupIndex = () => {
                     {isClearing ? (
                         <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
                     ) : (
-                        <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
+                        <i className="ri-eraser-line" style={{ fontSize: '14px' }}></i>
                     )}
                 </Button>
             )}
@@ -252,10 +254,7 @@ const IngressGroupIndex = () => {
                 {/* Content Components */}
                 <div style={{ marginTop: '12px' }}>
                     <TabContent activeTab={activeTab}>
-                        <TabPane tabId="config">
-                            <IngressGroupConfig ref={configRef} />
-                        </TabPane>
-                        <TabPane tabId="stats">
+                    <TabPane tabId="stats">
                             <IngressGroupStats
                                 ref={statsRef}
                                 onSelectionChange={setSelectedInterfaces}
@@ -266,6 +265,10 @@ const IngressGroupIndex = () => {
                              ref={statusRef}
                             />
                         </TabPane>
+                        <TabPane tabId="config">
+                            <IngressGroupConfig ref={configRef} />
+                        </TabPane>
+               
                     </TabContent>
                 </div>
             </Col>
