@@ -126,6 +126,9 @@ public class AdvancePacketBrokerService {
     @Autowired
     private InterfaceStatsRepository interfaceStatisticsRepository;
 
+    @Autowired
+    private SystemStatisticsRepository systemStatisticsRepository;
+
     @Async
     public void updateDeviceStatistic(String deviceId) {
         try {
@@ -510,6 +513,7 @@ public class AdvancePacketBrokerService {
             system.setSlot(systemSlotNode.toMap());
             JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
             system.setSystemstatus(systemSystemstatusNode.toMap());
+            updateSystemStat(deviceId, systemSystemstatusNode.toMap());
             JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
             system.setSfcfg(systemSfcfgNode.toMap());
             JSONObject systemSfrestmemNode = deviceGetCall.invokeREST(deviceId, "system/sfrestmem");
@@ -526,6 +530,20 @@ public class AdvancePacketBrokerService {
         } catch (Exception e) {
             LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
         }
+    }
+
+    public void updateSystemStat(String deviceId, Map<String, Object> systemStats) {
+
+        SystemStatisticsEntity stat = new SystemStatisticsEntity();
+        Instant now = Instant.now(); // Get the current timestamp
+
+        stat.setDeviceId(deviceId);
+        stat.setSystems(systemStats);
+        stat.setTimestamp(now);
+
+        systemStatisticsRepository.save(stat);
+        systemStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
+
     }
 
     @Async
@@ -756,6 +774,7 @@ public class AdvancePacketBrokerService {
         interfaceStatisticsRepository.save(stat);
         interfaceStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
     }
+
 
     // Function to add "/rest/v1/" prefix to link values in the JSON object
     private JSONObject addRestV1Prefix(JSONObject jsonObject) {
