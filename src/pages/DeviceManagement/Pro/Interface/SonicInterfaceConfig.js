@@ -320,6 +320,7 @@ function SonicInterfaceConfig(props) {
                               className="form-check-input"
                               id="adminStatus"
                               name="adminStatus"
+                              disabled={true}
                               checked={interfaceRequestBody?.adminStatus}
                               onChange={(e) => {
                                 setInterfaceRequestBody({

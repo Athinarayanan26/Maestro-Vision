@@ -196,32 +196,39 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
               styles={{
                 container: (base) => ({
                   ...base,
+                  fontSize: '11px',
                   width: '120px', // Reduced from 150px
                 }),
                 control: (base) => ({
                   ...base,
+                  fontSize: '11px',
                   minHeight: '30px', // Reduced height
                   height: '30px', // Explicit height
                 }),
                 valueContainer: (base) => ({
                   ...base,
+                  fontSize: '11px',
                   height: '30px',
                   padding: '0 6px', // Reduced padding
                 }),
                 input: (base) => ({
                   ...base,
+                  fontSize: '11px',
                   margin: '0px',
                 }),
                 indicatorsContainer: (base) => ({
                   ...base,
+                  fontSize: '11px',
                   height: '30px',
                 }),
                 dropdownIndicator: (base) => ({
                   ...base,
+                  fontSize: '11px',
                   padding: '4px', // Reduced padding
                 }),
                 clearIndicator: (base) => ({
                   ...base,
+                  fontSize: '11px',
                   padding: '4px', // Reduced padding
                 }),
               }}
@@ -235,7 +242,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
               width: '110px', // Reduced from 100px
               height: '30px', // Explicit height
               padding: '2px 20px 2px 6px', // Reduced padding
-              fontSize: '0.875rem' // Slightly smaller font
+              fontSize: '11px', // Slightly smaller font
             }}
           >
             <option value="all">All time</option>
