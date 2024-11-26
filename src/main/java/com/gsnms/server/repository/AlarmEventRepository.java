@@ -20,4 +20,7 @@ public interface AlarmEventRepository extends ArangoRepository<AlarmEventEntity,
     List<AlarmEventEntity> findByDeviceIdIn(List<String> deviceId);
 
     List<AlarmEventEntity> findByDeviceIdContainingOrNameContainingIgnoreCase(String deviceId, String name);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

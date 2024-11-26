@@ -8,4 +8,7 @@ import java.util.Optional;
 
 public interface RuleToActionRepository extends ArangoRepository<RuleToActionEntity,String> {
     Optional<RuleToActionEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

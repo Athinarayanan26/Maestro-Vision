@@ -4,7 +4,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
+
+import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import com.gsnms.server.repository.*;
+import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.CommonUtils;
@@ -92,6 +95,71 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private InterfaceStatisticsRepository interfaceStatisticsRepository;
+
+
+    @Autowired
+    private AclRepository aclRepository;
+    @Autowired
+    private ActionsRepository actionsRepository;
+    @Autowired
+    private AdvanceAlarmRepository advanceAlarmRepository;
+    @Autowired
+    private AdvanceDeviceRepository advanceDeviceRepository;
+    @Autowired
+    private DnsRepository dnsRepository;
+    @Autowired
+    private ElagRepository elagRepository;
+    @Autowired
+    private FlowRegexRepository flowRegexRepository;
+    @Autowired
+    private FlowRepository flowRepository;
+    @Autowired
+    private GreRepository greRepository;
+    @Autowired
+    private Gtpv2Repository gtpv2Repository;
+    @Autowired
+    private HttpRepository httpRepository;
+    @Autowired
+    private HwDpdkRepository hwDpdkRepository;
+    @Autowired
+    private IngressRepository ingressRepository;
+    @Autowired
+    private InterfaceRepository interfaceRepository;
+    @Autowired
+    private InterfaceStatsRepository interfaceStatsRepository;
+    @Autowired
+    private IpReassRepository ipReassRepository;
+    @Autowired
+    private LicenseRepository licenseRepository;
+    @Autowired
+    private MemCheckRepository memCheckRepository;
+    @Autowired
+    private NetflowRepository netflowRepository;
+    @Autowired
+    private RuleToActionRepository ruleToActionRepository;
+    @Autowired
+    private SflowRepository sflowRepository;
+    @Autowired
+    private SfrsyslogRepository sfrsyslogRepository;
+    @Autowired
+    private SftmRepository sftmRepository;
+    @Autowired
+    private SipRepository sipRepository;
+    @Autowired
+    private SnmpRepository snmpRepository;
+    @Autowired
+    private SysDebugRepository sysDebugRepository;
+    @Autowired
+    private SystemRepository systemRepository;
+    @Autowired
+    private SystemStatsRepository systemStatsRepository;
+    @Autowired
+    private TcpEncapRepository tcpEncapRepository;
+    @Autowired
+    private TcpipStackRepository tcpipStackRepository;
+    @Autowired
+    private TcpReassRepository tcpReassRepository;
+
 
     public static String toJsonString(Map<String, String> map) {
         try {
@@ -201,6 +269,79 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteDeviceByDeviceId(DeviceListRequestDTO deviceListRequestDTO) {
+
+        List<String> deviceIds = deviceListRequestDTO.getDeviceId();
+        for (String deviceId : deviceIds) {
+            Optional<DevicesEntity> devicesEntityList = deviceRepository.findByDeviceId(deviceId);
+
+            if (devicesEntityList.isPresent()) {
+
+                deviceRepository.delete(devicesEntityList.get());
+                alarmEventRepository.deleteByDeviceId(deviceId);
+                alarmRepository.deleteByDeviceId(deviceId);
+                deviceLicenseRepository.deleteByDeviceId(deviceId);
+                deviceProcessInfoRepository.deleteByDeviceId(deviceId);
+                imageRepository.deleteByDeviceId(deviceId);
+                interfaceStatisticsRepository.deleteByDeviceId(deviceId);
+                ipDraftRepository.deleteByIpAddress(deviceId);
+
+                List<InterfacesEntity> interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceId, deviceId);
+                List<InterfaceEdgeEntity> interfaceEdgeEntityList = new ArrayList<>();
+                for (int i = 0; i < interfacesEntityList.size(); i++) {
+                    interfaceEdgeEntityList = interfaceEdgeRepository.findByFromOrTo(interfacesEntityList.get(i), interfacesEntityList.get(i));
+                }
+                // Delete related entities
+                interfacesRepository.deleteAll(interfacesEntityList);
+                interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
+
+                mapRepository.deleteByDeviceId(deviceId);
+                packetBrokerCoordinatesRepository.deleteByDeviceId(deviceId);
+                pollingIntervalRepository.deleteByDeviceId(deviceId);
+                portChannelRepository.deleteByDeviceId(deviceId);
+                ruleRepository.deleteByDeviceId(deviceId);
+                snmpTrapRepository.deleteByDeviceId(deviceId);
+                snmpCommunityRepository.deleteByDeviceId(deviceId);
+                usersRepository.deleteByDeviceId(deviceId);
+
+            } else {
+                Optional<AdvanceDeviceEntity> advdevicesEntityList = advanceDeviceRepository.findByDeviceId(deviceId);
+
+                if (!advdevicesEntityList.isEmpty()) {
+                    aclRepository.deleteByDeviceId(deviceId);
+                    actionsRepository.deleteByDeviceId(deviceId);
+                    advanceAlarmRepository.deleteByDeviceId(deviceId);
+                    dnsRepository.deleteByDeviceId(deviceId);
+                    elagRepository.deleteByDeviceId(deviceId);
+                    flowRegexRepository.deleteByDeviceId(deviceId);
+                    flowRepository.deleteByDeviceId(deviceId);
+                    greRepository.deleteByDeviceId(deviceId);
+                    gtpv2Repository.deleteByDeviceId(deviceId);
+                    httpRepository.deleteByDeviceId(deviceId);
+                    hwDpdkRepository.deleteByDeviceId(deviceId);
+                    ingressRepository.deleteByDeviceId(deviceId);
+                    interfaceRepository.deleteByDeviceId(deviceId);
+                    interfaceStatsRepository.deleteByDeviceId(deviceId);
+                    ipReassRepository.deleteByDeviceId(deviceId);
+                    licenseRepository.deleteByDeviceId(deviceId);
+                    memCheckRepository.deleteByDeviceId(deviceId);
+                    netflowRepository.deleteByDeviceId(deviceId);
+                    ruleToActionRepository.deleteByDeviceId(deviceId);
+                    sflowRepository.deleteByDeviceId(deviceId);
+                    sfrsyslogRepository.deleteByDeviceId(deviceId);
+                    sftmRepository.deleteByDeviceId(deviceId);
+                    sipRepository.deleteByDeviceId(deviceId);
+                    snmpRepository.deleteByDeviceId(deviceId);
+                    sysDebugRepository.deleteByDeviceId(deviceId);
+                    systemRepository.deleteByDeviceId(deviceId);
+                    systemStatsRepository.deleteByDeviceId(deviceId);
+                    tcpEncapRepository.deleteByDeviceId(deviceId);
+                    tcpipStackRepository.deleteByDeviceId(deviceId);
+                    tcpReassRepository.deleteByDeviceId(deviceId);
+                    advanceDeviceRepository.deleteByDeviceId(deviceId);di
+                }
+            }
+        }
+        /*
         List<InterfacesEntity> interfacesEntityList = new ArrayList<>();
         List<InterfaceEdgeEntity> interfaceEdgeEntityList = new ArrayList<>();
 
@@ -257,7 +398,7 @@ public class DeviceServiceImpl implements DeviceService {
         // update the scheduler to restart timings
 //        if (Boolean.TRUE.equals(isStopped)) {
 //            restartScheduler();
-//        }
+//        }*/
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
 

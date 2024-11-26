@@ -13,4 +13,7 @@ public interface PacketBrokerRepository extends ArangoRepository<PacketBrokerCoo
     Optional<PacketBrokerCoordinatesEntity> findByDeviceId(String deviceId);
 
     List<PacketBrokerCoordinatesEntity> findByDeviceIdIn(List<String> deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

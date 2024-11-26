@@ -9,4 +9,7 @@ import java.util.Optional;
 
 public interface SfrsyslogRepository extends ArangoRepository<SfrsyslogEntity,String> {
     Optional<SfrsyslogEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

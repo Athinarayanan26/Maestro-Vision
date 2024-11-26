@@ -10,4 +10,9 @@ import java.util.List;
 public interface IpDraftRepository extends ArangoRepository<IpDraftEntity, String> {
 
     List<IpDraftEntity> findByIpAddressIn(List<String> deviceId);
+
+    List<IpDraftEntity> findByIpAddressIn(String deviceId);
+
+    // DeleteByIpAddress directly
+    void deleteByIpAddress(String deviceId);
 }

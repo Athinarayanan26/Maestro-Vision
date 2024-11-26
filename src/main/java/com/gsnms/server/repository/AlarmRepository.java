@@ -12,4 +12,9 @@ public interface AlarmRepository extends ArangoRepository<EventEntity, String> {
     List<EventEntity> findByDeviceIdIn(List<String> deviceId);
 
     List<EventEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
+
+
 }

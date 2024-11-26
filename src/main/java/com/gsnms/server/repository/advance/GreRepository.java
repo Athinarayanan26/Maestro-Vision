@@ -7,4 +7,7 @@ import java.util.Optional;
 
 public interface GreRepository extends ArangoRepository<GreEntity,String> {
     Optional<GreEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

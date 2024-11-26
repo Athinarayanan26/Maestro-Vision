@@ -17,4 +17,7 @@ public interface InterfaceStatisticsRepository extends ArangoRepository<Interfac
     Iterable<InterfaceStatisticsEntity> findByDeviceIdAndTimestampBetween(@Param("deviceId") String deviceId, @Param("instant") Instant instant, @Param("instantBefore") Instant instantBefore);
 
     List<InterfaceStatisticsEntity> findByDeviceIdIn(List<String> deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

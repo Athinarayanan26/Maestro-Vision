@@ -18,4 +18,7 @@ public interface InterfaceStatsRepository extends ArangoRepository<InterfaceStat
 
     List<com.gsnms.server.entity.InterfaceStatisticsEntity> findByDeviceIdIn(List<String> deviceId);
 
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
+
 }
