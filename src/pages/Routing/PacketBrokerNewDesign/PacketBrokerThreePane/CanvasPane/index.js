@@ -718,7 +718,6 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
 
     setEvents(event.type);
   };
-
   return (
     <Row>
       {/* <ExistingFilter message="message from parent"/> */}

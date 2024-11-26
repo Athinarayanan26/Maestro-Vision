@@ -85,9 +85,6 @@ const Interface = (props) => {
     const intervalId = setInterval(fetchDeviceStatus, 30000);
     return () => clearInterval(intervalId);
   }, [deviceIpAddress]);
-
-
-  console.log("platformName", platformName);
   
 
  

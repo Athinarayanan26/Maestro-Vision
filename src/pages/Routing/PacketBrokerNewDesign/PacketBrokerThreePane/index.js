@@ -4,6 +4,7 @@ import { Modal, ModalBody, Button, ModalHeader } from 'reactstrap';
 import { isEmpty } from 'lodash';
 import { Link } from 'react-router-dom';
 import CanvasIndex from './CanvasPane/index';
+import CanvasIndexOcteontx from './CanvasPane/indexig';
 import 'react-toastify/dist/ReactToastify.css';
 import { useAdvancedPacketBroker } from './Context/Context';
 import InterfaceList from './InterfacePane/index';
@@ -18,7 +19,7 @@ const MIN_HEIGHT = 500;
 
 const AdvancedPacketBroker = () => {
     document.title = "PM | Dashboard";
-    const { deviceId, ConfigModal, setConfigModal, setEditMap, setEditRuleData } = useAdvancedPacketBroker();
+    const { selectedDeviceOSVersion,deviceId, ConfigModal, setConfigModal, setEditMap, setEditRuleData } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [shouldFitView, setShouldFitView] = useState(false);
     const [shouldIncreaseWidth, setShouldIncreaseWidth] = useState(false);
@@ -26,7 +27,6 @@ const AdvancedPacketBroker = () => {
     const [refreshDND, setRefreshDND] = useState(false);
     const user = useSelector(state => state.Profile.user);
     const usersDataList = useSelector(state => state.Users.usersDataList);
-
     const handleResize = useCallback(() => {
         const width = Math.max(window.innerWidth, MIN_WIDTH);
         const height = Math.max(window.innerHeight, MIN_HEIGHT);
@@ -98,7 +98,7 @@ const AdvancedPacketBroker = () => {
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{ width: '25vw' }}>
                         <Button outline color="primary" className="btn-icon" onClick={triggerFitView}>
-                           <MdFitScreen/>
+                            <MdFitScreen />
                         </Button>
                         <Button outline color="primary" className="btn-icon" onClick={RefreshDND}>
                             <i className="ri-refresh-line"></i>
@@ -120,6 +120,30 @@ const AdvancedPacketBroker = () => {
                                 {/* <div onClick={RefreshDND} className='board_refresh_drag_drop'>
                                     <i className="ri-refresh-line"></i>
                                 </div> */}
+                               
+                                {(selectedDeviceOSVersion === "OCTEONTX") ? <>
+                                    <CanvasIndexOcteontx
+                                    shouldFitView={shouldFitView}
+                                    onFitViewComplete={() => setShouldFitView(false)}
+                                    shouldIncreaseWidth={shouldIncreaseWidth}
+                                    onIncreaseWidthComplete={() => setShouldIncreaseWidth(false)}
+                                    shouldDecreaseWidth={shouldDecreaseWidth}
+                                    onDecreaseWidthComplete={() => setShouldDecreaseWidth(false)}
+                                    refreshDND={refreshDND}
+                                    onRefreshDND={() => setRefreshDND(false)}
+                                />
+                                </>                                
+                                : 
+                                <CanvasIndex
+                                    shouldFitView={shouldFitView}
+                                    onFitViewComplete={() => setShouldFitView(false)}
+                                    shouldIncreaseWidth={shouldIncreaseWidth}
+                                    onIncreaseWidthComplete={() => setShouldIncreaseWidth(false)}
+                                    shouldDecreaseWidth={shouldDecreaseWidth}
+                                    onDecreaseWidthComplete={() => setShouldDecreaseWidth(false)}
+                                    refreshDND={refreshDND}
+                                    onRefreshDND={() => setRefreshDND(false)}
+                                />}
                                 <CanvasIndex
                                     shouldFitView={shouldFitView}
                                     onFitViewComplete={() => setShouldFitView(false)}
