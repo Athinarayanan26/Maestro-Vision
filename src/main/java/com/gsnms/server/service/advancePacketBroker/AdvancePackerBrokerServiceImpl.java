@@ -1073,6 +1073,23 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config/aging_time";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                Optional<DnsEntity> existingDnsOpt = dnsRepository.findByDeviceId(configDTO.getDeviceId());
+                DnsEntity dns;
+                if (existingDnsOpt.isPresent()) {
+                    dns = existingDnsOpt.get();
+                } else {
+                    dns = new DnsEntity();
+                    dns.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) dns.getConfig_agingtime();
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                dns.setConfig_domain(mapFromDb);
+                dnsRepository.save(dns);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1493,41 +1510,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpip.setGlobalcfg(mapFromDb);
                 tcpipStackRepository.save(tcpip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
-            }
-            return ResponseEntity.ok(status);
-        } catch (HttpClientErrorException e) {
-            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
-            throw e;
-        } catch (Exception e) {
-            System.err.println("Unexpected Error: " + e.getMessage());
-            throw e;
-        }
-    }
-
-    @Override
-    public ResponseEntity<Object> setDnsConfig(DnsConfigAgeDTO configDTO) {
-        ResponseEntity<String> response;
-        try {
-            Map<String, Object> mapRequest = mapRequestUtils.getDnsConfig(configDTO);
-            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config";
-            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
-            String status = response.getBody();
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                Optional<DnsEntity> existingDnsOpt = dnsRepository.findByDeviceId(configDTO.getDeviceId());
-                DnsEntity dns;
-                if (existingDnsOpt.isPresent()) {
-                    dns = existingDnsOpt.get();
-                } else {
-                    dns = new DnsEntity();
-                    dns.setDeviceId(configDTO.getDeviceId());
-                }
-                Map<String, Object> mapFromDb = (Map<String, Object>) dns.getConfig_domain();
-                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
-                    mapFromDb.put(entry.getKey(), entry.getValue());
-                }
-                dns.setConfig_domain(mapFromDb);
-                dnsRepository.save(dns);
-                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
@@ -3664,7 +3646,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingGreOpt = snmpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingGreOpt.isPresent()) {
