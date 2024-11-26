@@ -7,4 +7,7 @@ import java.util.Optional;
 
 public interface FlowRegexRepository extends ArangoRepository<FlowRegexEntity,String> {
     Optional<FlowRegexEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

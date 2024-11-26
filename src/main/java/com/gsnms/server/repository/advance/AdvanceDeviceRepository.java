@@ -24,5 +24,9 @@ public interface AdvanceDeviceRepository extends ArangoRepository<AdvanceDeviceE
     Page<AdvanceDeviceEntity> findByOsVersionNotIn(List<String> validOsVerionList, Pageable paging);
 
     Long countByOsVersionNotInAndStatus(List<String> validOsVerionList, String reachable);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
+
 }
 

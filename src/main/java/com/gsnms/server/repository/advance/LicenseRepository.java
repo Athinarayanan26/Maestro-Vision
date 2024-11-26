@@ -8,4 +8,7 @@ import java.util.Optional;
 public interface LicenseRepository extends ArangoRepository<LicenseEntity,String> {
 
     Optional<LicenseEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

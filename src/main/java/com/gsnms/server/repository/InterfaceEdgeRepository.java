@@ -15,4 +15,6 @@ public interface InterfaceEdgeRepository extends ArangoRepository<InterfaceEdgeE
     Iterable<InterfaceEdgeEntity> findByStatus(String active);
 
     List<InterfaceEdgeEntity> findByFromOrTo(InterfacesEntity interfacesEntity, InterfacesEntity interfacesEntity1);
+
+    //List<InterfaceEdgeEntity> findByFromOrTo(List<InterfacesEntity> interfacesEntityList, List<InterfacesEntity> interfacesEntityList1);
 }

@@ -15,4 +15,7 @@ public interface UserAlertRepository extends ArangoRepository<UserAlertEntity, S
     List<UserAlertEntity> findByDeviceId(String deviceId);
 
     Page<UserAlertEntity> findByDeviceId(String deviceId, Pageable paging);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

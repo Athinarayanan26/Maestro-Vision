@@ -7,4 +7,7 @@ import java.util.Optional;
 
 public interface HwDpdkRepository extends ArangoRepository<HwDpdkEntity,String> {
     Optional<HwDpdkEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }
