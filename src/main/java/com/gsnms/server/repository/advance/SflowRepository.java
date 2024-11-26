@@ -11,4 +11,7 @@ import java.util.concurrent.Future;
 @Repository
 public interface SflowRepository extends ArangoRepository<SflowEntity,String> {
     Optional<SflowEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

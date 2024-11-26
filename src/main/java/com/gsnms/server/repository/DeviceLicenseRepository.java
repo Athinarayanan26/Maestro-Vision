@@ -13,4 +13,7 @@ public interface DeviceLicenseRepository extends ArangoRepository<DeviceLicenseE
     Optional<DeviceLicenseEntity> findByDeviceId(String deviceId);
 
     List<DeviceLicenseEntity> findByDeviceIdIn(List<String> deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

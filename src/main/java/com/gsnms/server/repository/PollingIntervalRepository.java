@@ -12,4 +12,7 @@ public interface PollingIntervalRepository extends ArangoRepository<PollingInter
     Optional<PollingIntervalEntity> findByDeviceIdAndMgmtIpAddress(String deviceId, String mgmtIpAddress);
 
     Optional<PollingIntervalEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

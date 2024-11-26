@@ -27,17 +27,23 @@ public class AclConfigGroupRuleDTO {
         System.out.println("checking");
         System.out.println("checking"+listRuleObj);
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        System.out.println("list rule" +listRuleObj.get("rule_type"));
         this.rule_type = listRuleObj.containsKey("rule_type") ? advanceCommonUtils.convertToString(listRuleObj.get("rule_type")) : "";
+        System.out.println("this.rule"+this.rule_type + ","+ rule_type);
         if (rule_type instanceof String) {
             String direction = (String) rule_type;
+            System.out.println("this.rule"+this.rule_type);
             if (isValidRule(direction)) {
                 this.rule_type = direction;
             } else {
+                System.out.println("1s else" );
                 this.rule_type = "";
             }
         } else {
+            System.out.println("2nd else" );
             this.rule_type = "";
         }
+        System.out.println("this.rule"+this.rule_type);
         switch (this.rule_type) {
             case "tuple4":
             case "tuple6":
@@ -51,6 +57,7 @@ public class AclConfigGroupRuleDTO {
                 this.rule_cfg = new AclConfigGroupRuleIpsetDTO(ipsetObj);
                 break;
             case "l2":
+                System.out.println("l222");
                 Map<String, Object> l2Obj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleL2DTO(l2Obj);
                 break;

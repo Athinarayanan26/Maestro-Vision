@@ -13,4 +13,7 @@ public interface NetflowRepository extends ArangoRepository<NetflowEntity, Strin
 //    Future<Object> findByDeviceId(String deviceId);
 
     Optional<NetflowEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

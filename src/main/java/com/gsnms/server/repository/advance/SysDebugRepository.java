@@ -7,4 +7,7 @@ import java.util.Optional;
 
 public interface SysDebugRepository extends ArangoRepository<SysDebugEntity,String> {
     Optional<SysDebugEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

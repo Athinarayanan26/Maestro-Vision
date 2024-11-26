@@ -11,4 +11,7 @@ import java.util.concurrent.Future;
 @Repository
 public interface TcpReassRepository extends ArangoRepository<TcpReassEntity, String> {
     Optional<TcpReassEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

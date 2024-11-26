@@ -462,6 +462,7 @@ public class ActionConfigAdditionalListDTO {
     }
 
     public Object toPutMap() {
+        System.out.println("to map for cpu");
         Map<String, Object> map = new HashMap<>();
         if (erspan_encapsulation != null) map.put("erspan_encapsulation", erspan_encapsulation.toPutMap());
         if (add_cpu_vlan != null) map.put("add_cpu_vlan", add_cpu_vlan.toPutMap());
@@ -483,7 +484,7 @@ public class ActionConfigAdditionalListDTO {
         if (gre_encapsulation != null) map.put("gre_encapsulation", gre_encapsulation.toPutMap());
         if (desensitization != null) map.put("desensitization", desensitization.toPutMap());
         if (refill_dmac_hash != null) map.put("refill_dmac_hash", refill_dmac_hash.toPutMap());
-        //if (sample_output != null) map.put("sample_output", sample_output.toMap());
+        if (sample_output != null) map.put("sample_output", sample_output.toPutMap());
         return map;
     }
 }

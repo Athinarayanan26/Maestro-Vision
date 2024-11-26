@@ -9,4 +9,8 @@ import java.util.Optional;
 @Repository
 public interface SystemRepository extends ArangoRepository<SystemEntity, String>{
     Optional<SystemEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
+
 }

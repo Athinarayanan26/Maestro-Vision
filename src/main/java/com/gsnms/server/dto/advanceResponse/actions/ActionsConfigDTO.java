@@ -94,6 +94,7 @@ public class ActionsConfigDTO {
                 // Join all parts of the key except the first one (the prefix)
                 String part2 = String.join("/", Arrays.copyOfRange(keyParts, 1, keyParts.length));
 
+
                 interfaceDTO = new ActionsConfigListDTO();
 
                 // Create a new dynamicAttributes map for this key-value pair
@@ -138,7 +139,9 @@ public class ActionsConfigDTO {
 
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
+        System.out.println("to put mapping");
         for (Map.Entry<String, ActionsConfigListDTO> entry : interfaceId.entrySet()) {
+            System.out.println("insode for loop");
             String key = entry.getKey();
             ActionsConfigListDTO interfaceDTO = entry.getValue();
             map.put(key, interfaceDTO != null ? interfaceDTO.toPutMap() : null);

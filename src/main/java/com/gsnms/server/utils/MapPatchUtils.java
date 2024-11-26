@@ -537,9 +537,24 @@ public class MapPatchUtils {
         // Convert DTO to Map
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
        // return createPatchOperationsAction(dtoFields);
-            return generatePatchOperations(deviceBaseDTO.toMap());
+            return generatePatchOperationsaction(deviceBaseDTO.toMap());
     }
 
+
+    public List<Map<String, Object>> generatePatchOperationsaction(Map<String, Object> dtoFields) {
+        System.out.println("dtoField"+dtoFields);
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        for (Map.Entry<String, Object> entry : dtoFields.entrySet()) {
+            Map<String, Object> operation = Map.of(
+                    "op", "replace",
+                    "path",  entry.getKey(),
+                    "value", entry.getValue()
+            );
+            patchOperations.add(operation);
+        }
+        return patchOperations;
+    }
 
     public List<Map<String, Object>> getIngressStat(IngressStatDTO deviceBaseDTO) {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();

@@ -38,8 +38,6 @@ public class SnmpInformListDTO {
     @JsonProperty("Priv Password")
     private String priv_password;
 
-    private Map<String, Object> additionalProperties = new HashMap<>();
-
     public SnmpInformListDTO(Map<String, Object> informMap) {
 
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
@@ -59,9 +57,7 @@ public class SnmpInformListDTO {
                     !entry.getKey().equals("community") &&
                     !entry.getKey().equals("User_name") &&
                     !entry.getKey().equals("priv_auth_mode") &&
-                    !entry.getKey().equals("priv_password")) {
-                additionalProperties.put(entry.getKey(), entry.getValue());
-            }
+                    !entry.getKey().equals("priv_password"));
         }
     }
 

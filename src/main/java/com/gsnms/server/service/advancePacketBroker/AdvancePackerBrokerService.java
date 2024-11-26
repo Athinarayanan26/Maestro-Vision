@@ -85,8 +85,6 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setTcpIpStackGlobal(TcpIpGlobalCfgDTO configDTO);
 
-    ResponseEntity<Object> setDnsConfig(DnsConfigAgeDTO configDTO);
-
     ResponseEntity<Object> setDnsSync(DnsSyncDTO configDTO);
 
     ResponseEntity<Object> setFlowRegexConfig(FlowRegexConfigDTO configDTO);

@@ -557,7 +557,7 @@ public class AdvancePacketBrokerController {
 //    }
 
 
-    @PostMapping("/setvideoipmanage/config") //Checked
+    @PostMapping("/dns/setconfigage") //Checked
     public ResponseEntity<Object> setVideoIpManage(@RequestBody DnsConfigAgeDTO configDTO) {
         return advanceService.setVideoIpManage(configDTO);
     }
@@ -786,11 +786,6 @@ public class AdvancePacketBrokerController {
     @PostMapping("/tcpencap/setstatintf")
     public ResponseEntity<Object> setTcpEncapStatIntf(@RequestBody TcpEncapStatIntfListDTO configDTO) {
         return advanceService.setTcpEncapStatIntf(configDTO);
-    }
-
-    @PostMapping("/dns/setconfig")
-    public ResponseEntity<Object> setDnsConfig(@RequestBody DnsConfigAgeDTO configDTO) {
-        return advanceService.setDnsConfig(configDTO);
     }
 
     @PostMapping("/dns/setsync")

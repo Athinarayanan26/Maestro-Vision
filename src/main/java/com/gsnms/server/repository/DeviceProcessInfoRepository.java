@@ -18,4 +18,7 @@ public interface DeviceProcessInfoRepository extends ArangoRepository<DeviceProc
     Iterable<DeviceProcessEntity> findByDeviceIdAndTimestampBetween(@Param("deviceId") String deviceId, @Param("instant") Instant instant, @Param("instantBefore") Instant instantBefore);
 
     List<DeviceProcessEntity> findByDeviceIdIn(List<String> deviceId);
+
+      // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }

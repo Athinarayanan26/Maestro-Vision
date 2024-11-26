@@ -28,8 +28,6 @@ public class SnmpCommunityListDTO {
     @JsonProperty("View Name")
     private String view_name;
 
-    private Map<String, Object> additionalProperties = new HashMap<>();
-
     public SnmpCommunityListDTO(Map<String, Object> communityMap) {
 
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
@@ -79,9 +77,7 @@ public class SnmpCommunityListDTO {
             if (!entry.getKey().equals("community_mode") &&
                     !entry.getKey().equals("community_name") &&
                     !entry.getKey().equals("ip_source") &&
-                    !entry.getKey().equals("view_name")) {
-                additionalProperties.put(entry.getKey(), entry.getValue());
-            }
+                    !entry.getKey().equals("view_name"));
         }
     }
 

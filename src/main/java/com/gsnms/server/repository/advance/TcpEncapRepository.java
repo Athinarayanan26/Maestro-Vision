@@ -8,4 +8,7 @@ import java.util.Optional;
 
 public interface TcpEncapRepository extends ArangoRepository<TcpEncapEntity,String> {
     Optional<TcpEncapEntity> findByDeviceId(String deviceId);
+
+    // Delete by deviceId directly
+    void deleteByDeviceId(String deviceId);
 }
