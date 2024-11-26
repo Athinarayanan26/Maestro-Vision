@@ -484,7 +484,6 @@ export const GET_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081
 export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigserver`; 
 export const DELETE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
 //stats
-
 export const GET_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
 export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
 

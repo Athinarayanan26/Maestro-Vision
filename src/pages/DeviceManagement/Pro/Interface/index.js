@@ -26,10 +26,7 @@ import NoDataFound from "../NoData";
 
 
 const Interface = (props) => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "DPB-NMS" + " | Interface";
+  document.title = "MV-NMS | Overview";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();

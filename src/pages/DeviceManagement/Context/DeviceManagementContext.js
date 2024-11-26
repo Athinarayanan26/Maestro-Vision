@@ -13,8 +13,8 @@ export const DeviceManagementProvider = ({ children }) => {
   const [systemSubTab, setSystemSubTab] = useState("overview");
   const [networkSubTab, setNetworkSubTab] = useState("interfaceconfig");
   const [trafficSubTab, setTrafficSubTab] = useState("netflow");
-  const [securitySubTab, setSecuritySubTab] = useState("ssltls");
-  const [diagnosticsSubTab, setDiagnosticsSubTab] = useState("sfpcap");
+  const [securitySubTab, setSecuritySubTab] = useState("tcpencap");
+  const [diagnosticsSubTab, setDiagnosticsSubTab] = useState("hwdpsk");
   const [applicationSubTab, setApplicationSubTab] = useState("dns");
   const [troubleshootSubTab, setTroubleshootSubTab] = useState("logs");
   const [deviceStatus, setDeviceStatus] = useState("unreachable");

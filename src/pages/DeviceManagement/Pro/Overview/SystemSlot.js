@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import { buttonStyles } from '../CommonStyle';
 import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext';
 const SystemSlot = () => {
+    document.title = "MV-NMS | System Slot";
     const [slotData, setSlotData] = useState({
         "Slot Id": '',
         "Control Board Ip": ''
@@ -32,8 +33,10 @@ const SystemSlot = () => {
             });
             if (response) {
                 setSlotData(response);
-                setEditedSlotId(response["Slot Id"]?.toString() || '');
-                setEditedControlBoardIp(response["Control Board Ip"] || '');
+                if (!isSaving) {
+                    setEditedSlotId(response["Slot Id"]?.toString() || '');
+                    setEditedControlBoardIp(response["Control Board Ip"] || '');
+                }
             }
         } catch (error) {
             setIsLoading(false);
@@ -69,7 +72,11 @@ const SystemSlot = () => {
                     toastId: "slot-update-success",
                     pauseOnFocusLoss: false
                 });
-                await fetchSlotData(); // Refresh data after successful update
+                setSlotData(prev => ({
+                    ...prev,
+                    "Slot Id": editedSlotId,
+                    "Control Board Ip": editedControlBoardIp
+                }));
             } else {
                 toast.error(response?.message || "Failed to update system slot", {
                     toastId: "slot-update-error",
@@ -126,6 +133,32 @@ const SystemSlot = () => {
 
     return (
         <div className="p-2">
+            {isAdmin && (
+                <div className="d-flex justify-content-end gap-2 mb-3">
+                    <Button
+                        id="refreshButton"
+                        style={{...buttonStyles.base, ...buttonStyles.refreshButton}}
+                        onClick={handleRefresh}
+                        disabled={isRefreshing}
+                    >
+                        <i className="ri-refresh-line" />
+                    </Button>
+                    <UncontrolledTooltip placement="top" target="refreshButton">
+                        Refresh data
+                    </UncontrolledTooltip>
+                    <Button
+                        id="saveButton"
+                        style={{...buttonStyles.base, ...buttonStyles.saveButton}}
+                        onClick={handleSave}
+                        disabled={!hasChanges || isSaving || !!formFeedback.slotId || !!formFeedback.controlBoardIp}
+                    >
+                        {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                    </Button>
+                    <UncontrolledTooltip placement="top" target="saveButton">
+                        Save changes
+                    </UncontrolledTooltip>
+                </div>
+            )}
             <div className="row g-3" style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -135,7 +168,7 @@ const SystemSlot = () => {
                     { key: "Control Board Ip", value: editedControlBoardIp, type: 'controlBoardIp' },
                     { key: "Slot Id", value: editedSlotId, type: 'slotId' }
                 ].map((item, index) => (
-                    <div key={item.key} className="col-md-5" style={{flex: 1}}>
+                    <div key={item.key} className="col-md-6" style={{flex: 1}}>
                         <div style={{
                             padding: '8px 16px',
                             background: '#fff',
@@ -164,7 +197,7 @@ const SystemSlot = () => {
                                     <>
                                         <Input
                                             type={item.type === 'slotId' ? 'number' : 'text'}
-                                            value={isSaving ? <Spinner size="sm" style={{ width: '20px', height: '20px' }} /> : item.value}
+                                            value={item.value}
                                             onChange={(e) => handleInputChange(e, item.type)}
                                             onFocus={item.type === 'slotId' ? (e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false }) : undefined}
                                             invalid={!!formFeedback[item.type]}
@@ -181,32 +214,6 @@ const SystemSlot = () => {
                         </div>
                     </div>
                 ))}
-                {isAdmin && (
-                    <div className="col-md-2 d-flex justify-content-end gap-2">
-                        <Button
-                            id="refreshButton"
-                            style={{...buttonStyles.base, ...buttonStyles.refreshButton}}
-                            onClick={handleRefresh}
-                            disabled={isRefreshing}
-                        >
-                        <i className="ri-refresh-line" />
-                        </Button>
-                        <UncontrolledTooltip placement="top" target="refreshButton">
-                            Refresh data
-                        </UncontrolledTooltip>
-                        <Button
-                            id="saveButton"
-                            style={{...buttonStyles.base, ...buttonStyles.saveButton}}
-                            onClick={handleSave}
-                            disabled={!hasChanges || isSaving || !!formFeedback.slotId || !!formFeedback.controlBoardIp}
-                        >
-                            {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
-                        </Button>
-                        <UncontrolledTooltip placement="top" target="saveButton">
-                            Save changes
-                        </UncontrolledTooltip>
-                    </div>
-                )}
             </div>
         </div>
     );

@@ -49,7 +49,6 @@ import Flow from "./Pro/Interfaces/Flow/flow";
 import IngressGroupIndex from "./Pro/Interfaces/IngressGroup/IngressGroupIndex";
 import InterfaceIndex from "./Pro/Interface/InterfaceIndex";
 import SystemInformation from "./Pro/Overview/SystemInformation";
-import License_slot_mode from "./Pro/Overview/license_slot_mode";
 import TCPIPIndex from "./Pro/Interfaces/TCPIP_Stack/TCPIPIndex";
 import IPReass from "./Pro/Interfaces/IPReassembly/IPReass";
 import SIP from "./Pro/Interfaces/SIP/SIP";
@@ -491,7 +490,7 @@ const dispatch = useDispatch();
                             sfcfg
                           </NavLink>
                         </NavItem>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -505,8 +504,8 @@ const dispatch = useDispatch();
                           >
                             NOS Information
                           </NavLink>
-                        </NavItem>
-                        <NavItem>
+                        </NavItem> */}
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -520,7 +519,7 @@ const dispatch = useDispatch();
                           >
                             VPP Base Time
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         <NavItem>
                           <NavLink
                             style={{
@@ -567,7 +566,7 @@ const dispatch = useDispatch();
                             System Debug
                           </NavLink>
                         </NavItem>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -581,7 +580,7 @@ const dispatch = useDispatch();
                           >
                             Logs
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         <NavItem>
                           <NavLink
                             style={{
@@ -849,13 +848,13 @@ const dispatch = useDispatch();
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: trafficSubTab === "sfreshment" ? "2px solid #0AB39C" : "none",
+                              borderBottom: trafficSubTab === "sfrestmen" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
                             }}
-                            onClick={() => setTrafficSubTab("sfreshment")}
+                            onClick={() => setTrafficSubTab("sfrestmen")}
                           >
-                            sfrestmem
+                            SF Rest Memory
                           </NavLink>
                         </NavItem>
                         <NavItem>
@@ -867,7 +866,7 @@ const dispatch = useDispatch();
                               borderBottom: trafficSubTab === "packetBroker" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
-                            }}
+                            }}  
                             onClick={() => setTrafficSubTab("packetBroker")}
                           >
                             Packet Broker
@@ -908,7 +907,7 @@ const dispatch = useDispatch();
                       {trafficSubTab === "sflow" && <Statistics />}
                       {trafficSubTab === "tcpreass" && <TCPReassIndex />}
                       {trafficSubTab === "flowregex" && <Flowregex />}
-                      {trafficSubTab === "sfreshment" && <Sfrestmen />}
+                      {trafficSubTab === "sfrestmen" && <Sfrestmen />}
                       {trafficSubTab === "flow" && <Flow />}
                       {trafficSubTab === "packetBroker" && <PacketBroker />}
                       {/* {trafficSubTab == "acl" && <A />} */}
@@ -919,7 +918,7 @@ const dispatch = useDispatch();
                   <TabPane tabId="security">
                     <div style={deviceComponentStyles.subTabContainer}>
                       <Nav tabs>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               ...deviceComponentStyles.subTabLink,
@@ -929,7 +928,7 @@ const dispatch = useDispatch();
                           >
                             SSL/TLS
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         <NavItem>
                           <NavLink
                             style={{
@@ -997,7 +996,7 @@ const dispatch = useDispatch();
                   <TabPane tabId="diagnostics">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
                       <Nav tabs>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -1026,7 +1025,7 @@ const dispatch = useDispatch();
                           >
                             VPP
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         <NavItem>
                           <NavLink
                             style={{
@@ -1068,7 +1067,7 @@ const dispatch = useDispatch();
                             DNS
                           </NavLink>
                         </NavItem>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -1082,7 +1081,7 @@ const dispatch = useDispatch();
                           >
                             Docker
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         <NavItem>
                           <NavLink
                             style={{

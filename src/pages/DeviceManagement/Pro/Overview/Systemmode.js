@@ -9,6 +9,7 @@ import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceMan
 import { buttonStyles } from "../CommonStyle";
 
 const SystemMode = () => {
+    document.title = "MV-NMS | System Mode";
     const [modeData, setModeData] = useState(null);
     const [selectedMode, setSelectedMode] = useState('');
     const [currentMode, setCurrentMode] = useState('');
@@ -76,50 +77,9 @@ const SystemMode = () => {
     };
 
     return (
-        <div className="d-flex justify-content-center align-items-center" style={{minHeight: '100%'}}>
-            <div style={{
-                padding: '8px 16px',
-                background: '#fff',
-                borderRadius: '6px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '8px',
-                width: '500px',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-            }}>
-                <span style={{
-                    fontSize: '14px',
-                    color: '#333',
-                    fontWeight: '500'
-                }}>
-                    System Mode: {loading ? (
-                        <Spinner size="sm" style={{ width: '14px', height: '14px', marginLeft: '8px' }} />
-                    ) : (
-                        <span className="fw-bold">({currentMode})</span>
-                    )}
-                </span>
-                <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
-                    {loading || isRefreshing ? (
-                        <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
-                    ) : (
-                        <Form.Select
-                            value={selectedMode}
-                            onChange={(e) => setSelectedMode(e.target.value)}
-                            style={{
-                                width: '120px',
-                                height: '32px',
-                                padding: '4px 8px',
-                                fontSize: '14px'
-                            }}
-                        >
-                            {systemModeOptions.map((option) => (
-                                <option key={option} value={option}>
-                                    {option}
-                                </option>
-                            ))}
-                        </Form.Select>
-                    )}
+        <div className="p-3">
+            <div className="d-flex justify-content-end mb-4">
+                <div className="d-flex gap-2">
                     <Button
                         id="refreshBtn"
                         onClick={handleRefresh}
@@ -141,18 +101,7 @@ const SystemMode = () => {
                                 id="saveBtn"
                                 onClick={handleSave}
                                 disabled={isLoading || selectedMode === currentMode}
-                                style={{
-                                    width: '28px',
-                                    height: '28px',
-                                    padding: 0,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    borderRadius: '4px',
-                                    background: '#e6fff0',
-                                    border: '1px solid #10b981',
-                                    color: '#10b981'
-                                }}
+                                style={{...buttonStyles.base, ...buttonStyles.saveButton}}
                             >
                                 {isLoading ? (
                                     <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
@@ -164,6 +113,50 @@ const SystemMode = () => {
                                 Save System Mode
                             </UncontrolledTooltip>
                         </>
+                    )}
+                </div>
+            </div>
+
+            <div className="d-flex justify-content-center">
+                <div style={{
+                    padding: '16px 24px',
+                    background: '#fff',
+                    borderRadius: '6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '16px',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                }}>
+                    <span style={{
+                        fontSize: '14px',
+                        color: '#333',
+                        fontWeight: '500'
+                    }}>
+                        System Mode: {loading ? (
+                            <Spinner size="sm" style={{ width: '14px', height: '14px', marginLeft: '8px' }} />
+                        ) : (
+                            <span className="fw-bold">({currentMode})</span>
+                        )}
+                    </span>
+                    {loading || isRefreshing ? (
+                        <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                    ) : (
+                        <Form.Select
+                            value={selectedMode}
+                            onChange={(e) => setSelectedMode(e.target.value)}
+                            style={{
+                                width: '120px',
+                                height: '32px',
+                                padding: '4px 8px',
+                                fontSize: '14px'
+                            }}
+                        >
+                            {systemModeOptions.map((option) => (
+                                <option key={option} value={option}>
+                                    {option}
+                                </option>
+                            ))}
+                        </Form.Select>
                     )}
                 </div>
             </div>

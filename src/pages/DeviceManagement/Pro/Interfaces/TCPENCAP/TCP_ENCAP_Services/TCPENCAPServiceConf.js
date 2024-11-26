@@ -17,6 +17,7 @@ const TCP_ENCAP_ServiceConf = () => {
     const [validationErrors, setValidationErrors] = useState({});
     const [selectedRows, setSelectedRows] = useState({});
     const [selectAll, setSelectAll] = useState(false);
+    const [hasChanges, setHasChanges] = useState(false);
     const deviceId = useParams().id;
 
     useEffect(() => {
@@ -33,6 +34,23 @@ const TCP_ENCAP_ServiceConf = () => {
             setSelectedRows(newSelectedRows);
         }
     }, [selectAll, serviceData]);
+
+    useEffect(() => {
+        // Check if there are any changes in editedValues compared to serviceData
+        const checkForChanges = () => {
+            for (const id in editedValues) {
+                const original = serviceData[id]?.[0] || {};
+                const edited = editedValues[id] || {};
+                for (const key in edited) {
+                    if (edited[key] !== original[key]) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        };
+        setHasChanges(checkForChanges());
+    }, [editedValues, serviceData]);
 
     const fetchData = async () => {
         try {
@@ -215,7 +233,16 @@ const TCP_ENCAP_ServiceConf = () => {
 
     const renderTable = () => {
         const allKeys = Object.keys(serviceData);
-        const fields = ["Intf ID", "DPort", "SIP", "DIP", "Gateway", "SMAC", "DMAC", "Stream Cnt"];
+        const fields = [
+            "Intf ID", 
+            "DPort (0-65535)", 
+            "SIP", 
+            "DIP", 
+            "Gateway", 
+            "SMAC", 
+            "DMAC", 
+            "Stream Cnt (0-256)"
+        ];
 
         return (
             <>
@@ -236,7 +263,7 @@ const TCP_ENCAP_ServiceConf = () => {
                                     <Button
                                         style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
                                         onClick={handleGlobalSave}
-                                        disabled={savingRows || Object.keys(validationErrors).length > 0}
+                                        disabled={savingRows || !hasChanges || Object.keys(validationErrors).length > 0}
                                         id="global-save"
                                     >
                                         {savingRows ?
@@ -274,26 +301,29 @@ const TCP_ENCAP_ServiceConf = () => {
                                             />
                                         </td>
                                         <td>{key}</td>
-                                        {fields.map(field => (
-                                            <td key={field}>
-                                                {selectedRows[key] ? (
-                                                    <>
-                                                        <Input
-                                                            type={field === "DPort" || field === "Stream Cnt" ? "number" : "text"}
-                                                            value={editedValues[key]?.[field] || ''}
-                                                            onChange={(e) => handleInputChange(key, field, e.target.value)}
-                                                            onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                                            invalid={!!validationErrors[key]?.[field]}
-                                                        />
-                                                        {validationErrors[key]?.[field] &&
-                                                            <FormFeedback>{validationErrors[key][field]}</FormFeedback>
-                                                        }
-                                                    </>
-                                                ) : (
-                                                    editedValues[key]?.[field] || ''
-                                                )}
-                                            </td>
-                                        ))}
+                                        {fields.map(field => {
+                                            const fieldName = field.split(' (')[0];
+                                            return (
+                                                <td key={field}>
+                                                    {selectedRows[key] ? (
+                                                        <>
+                                                            <Input
+                                                                type={fieldName === "DPort" || fieldName === "Stream Cnt" ? "number" : "text"}
+                                                                value={editedValues[key]?.[fieldName] || ''}
+                                                                onChange={(e) => handleInputChange(key, fieldName, e.target.value)}
+                                                                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                                                invalid={!!validationErrors[key]?.[fieldName]}
+                                                            />
+                                                            {validationErrors[key]?.[fieldName] &&
+                                                                <FormFeedback>{validationErrors[key][fieldName]}</FormFeedback>
+                                                            }
+                                                        </>
+                                                    ) : (
+                                                        editedValues[key]?.[fieldName] || ''
+                                                    )}
+                                                </td>
+                                            );
+                                        })}
                                         <td>
                                             <div className="d-flex gap-2">
                                                 {selectedRows[key] && (

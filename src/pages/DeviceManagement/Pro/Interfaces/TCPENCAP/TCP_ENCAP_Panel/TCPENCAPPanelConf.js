@@ -147,9 +147,11 @@ const TCP_ENCAP_PanelConf = () => {
     const handleDelete = async (id) => {
         setDeletingRows(prev => ({ ...prev, [id]: true }));
         try {
-            const response = await axios.post(DELETE_TCP_ENCAP_PANEL_CONFIG, {
-                deviceId,
-                id
+            const response = await axios.delete(DELETE_TCP_ENCAP_PANEL_CONFIG, {
+                data: {
+                    deviceId,
+                    id
+                }
             });
 
             if (response?.statusCode === 200) {
