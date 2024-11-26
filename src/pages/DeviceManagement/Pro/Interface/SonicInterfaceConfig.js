@@ -1,7 +1,3 @@
-/**
-@Description      : This file contain Sonic config form 
-**/
-import { FecMode } from "./interfaceCommonConfigData";
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -9,15 +5,12 @@ import { Formik, Field } from "formik";
 import { useDispatch, useSelector } from "react-redux"; 
 import { updateInterfaceConfigData } from "../../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../../store/Interfaces/action";
+import { toast } from "react-toastify";
 import { setInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
 import '../Interface/interface.css'
 import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
-
-import { Tabs, Tab, Box, Typography } from '@mui/material';
-
-
 function SonicInterfaceConfig(props) {
   const deviceIpAddress = useParams().id;
   const dispatch = useDispatch();
@@ -28,13 +21,6 @@ function SonicInterfaceConfig(props) {
     isUpdate: true,
   });
   const [deduplicationconfig,setDeduplicationconfig]= useState(true);
-
-
-
-  const [checkboxValue, setCheckboxValue] = useState(0);
-
-
-
   useEffect(() => {
 
     if (props.goldstonemodalProps) {
@@ -83,24 +69,11 @@ function SonicInterfaceConfig(props) {
       });
     }
 
-    // if (interfaceRequestBody?.lagValue === "") {
-    //   setlagIDRequestBody({
-    //     deviceId: deviceIpAddress,
-    //     name: props.goldstonemodalProps?.name,
-    //     isInterface: true,
-    //     isLagRemoved: true,
-    //     lagValue: props.goldstonemodalProps?.lagValue,
-    //   })
-
-    // }
   }, [props.goldstonemodalProps]);
 
 
   const [value, setValue] = useState(0);
 
-  const handleChange = (event, newValue) => {
-    setValue(newValue);
-  };
 
   const interfacePhyinfo = {
     "IG1": {
@@ -142,15 +115,6 @@ function SonicInterfaceConfig(props) {
 
   const breakoutvalue =
     props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
-  const portSpeedOptions = [
-    { value: breakoutvalue, label: breakoutvalue },
-    { value: "2x50G", label: "2x50G" },
-    { value: "4x25G", label: "4x25G" },
-    { value: "4x10G", label: "4x10G" },
-    { value: "1x100G", label: "1x100G" },
-    //1x100G[40G]
-  ];
-
   const handleFieldChange = (fieldName, fieldValue) => {
     setInterfaceRequestBody((prevRequestBody) => ({
       ...prevRequestBody,
@@ -158,107 +122,109 @@ function SonicInterfaceConfig(props) {
     }));
   };
 
+  const [isLoading, setIsLoading] = useState(false);
+
   const handleSubmit = async () => {
     const originalInterfaceBody = props.goldstonemodalProps;
   
-    
-    dispatch(setInterfacesConfigData({
-        "isUpdate": true,
-        "deviceId": deviceIpAddress,
-        "interfaceId": interfaceRequestBody["name"],
-        "Alias": interfaceRequestBody["alias"],
-        "Deduplication Enable": 0,
-        "Ignore L5 Node": 0,
-        "Interface Type": "normal",
-        "Port List": ["WebTraffic"],
-        "Ingress Config": {
-            "Acl Rule Group": interfaceRequestBody["Acl_Rule_Group"],
-            "Decode Vxlan Port": [],
-            "Default Action ID": 0,
-            "Tuple Mode": 0
-        },
-        "IP Reass Config": {
-            "Ip Reass Cosourcing Drop": 0,
-            "Ip Reass Layers": 1,
-            "Ip Reass Output Enable": 1
-        },
-        "Tcp Reass Config": {
-            "Inner Enable": interfaceRequestBody["Inner_Enable"] === false ? 0 : 1,
-            "Outer Enable": interfaceRequestBody["Outer_Enable"] === false ? 0 : 1
-        },
-        "Tcpip Stack Config": {
-            "Mac Addrress": interfaceRequestBody["Mac_Addrress"],
-            "Server Ip List": [
-                "10.0.0.14"
-            ],
-            "Tcpip Stack On": true
-        },
-        "Tcp Encap Config": {
-            "Listen Port": 0,
-            "Passthrough Intf": null,
-            "Passthrough Server Id": 0,
-            "Server On": false
-        },
-        "Vid Traf Identification Enable": interfaceRequestBody["Vid_Traf_Identification_Enable"] === false ? 0 : 1
-    }))
-    
-    await new Promise((resolve) => setTimeout(resolve, 3000));     
-    await dispatch(getInterfacesConfigData(deviceIpAddress));
-    closeModal();
-return;
-
-    const fieldsToUpdate = [
-      "adminStatus",
-      "mtu",
-      "lagValue",
-      "breakoutMode",
-      "sourcePortLabel",
-      "speed",
-    ];
-
-    const updatedFields = {};
-
-    fieldsToUpdate.forEach((field) => {
-      if (interfaceRequestBody[field] !== originalInterfaceBody[field]) {
-        updatedFields[field] = interfaceRequestBody[field];
+    // Create object to track modified fields
+    const modifiedFields = {};
+  
+    // Compare each field in interfaceRequestBody with original values
+    Object.keys(interfaceRequestBody).forEach(key => {
+      if (interfaceRequestBody[key] !== originalInterfaceBody[key]) {
+        modifiedFields[key] = interfaceRequestBody[key];
       }
     });
 
-    if (interfaceRequestBody.lagValue === "") {
-      updatedFields.lagValue = props?.goldstonemodalProps?.lagValue;
-      updatedFields.isLagRemoved = true;
-      updatedFields.isInterface = true;
-    }
-
-    const requestBody = {
-      deviceId: deviceIpAddress,
-      name: props.goldstonemodalProps?.name,
+    // Construct update payload with only modified fields
+    const updatePayload = {
       isUpdate: true,
-      ...updatedFields,
+      deviceId: deviceIpAddress,
+      interfaceId: interfaceRequestBody.name,
+      // Only include configs that have modified fields
+      ...(modifiedFields.alias && { Alias: modifiedFields.alias }),
+      ...(modifiedFields.Deduplication_Enable !== undefined && { 
+        "Deduplication Enable": modifiedFields.Deduplication_Enable ? 1 : 0 
+      }),
+      ...(modifiedFields.Ignore_L5_Node !== undefined && {
+        "Ignore L5 Node": modifiedFields.Ignore_L5_Node ? 1 : 0
+      }),
+      ...(modifiedFields.Interface_Type && {
+        "Interface Type": modifiedFields.Interface_Type
+      }),
+      ...(modifiedFields.Vid_Traf_Identification_Enable !== undefined && {
+        "Vid Traf Identification Enable": modifiedFields.Vid_Traf_Identification_Enable ? 1 : 0
+      }),
+      
+      // Only include nested configs if their fields were modified
+      ...(Object.keys(modifiedFields).some(key => key.startsWith('Acl_Rule_Group')) && {
+        "Ingress Config": {
+          "Acl Rule Group": modifiedFields.Acl_Rule_Group || [],
+          "Decode Vxlan Port": [],
+          "Default Action ID": modifiedFields.Default_Action_ID || 0,
+          "Tuple Mode": modifiedFields.Tuple_Mode || 0
+        }
+      }),
+      
+      ...(Object.keys(modifiedFields).some(key => key.startsWith('Ip_Reass')) && {
+        "IP Reass Config": {
+          "Ip Reass Cosourcing Drop": modifiedFields.Ip_Reass_Cosourcing_Drop || 0,
+          "Ip Reass Layers": modifiedFields.Ip_Reass_Layers || 1,
+          "Ip Reass Output Enable": modifiedFields.Ip_Reass_Output_Enable || 1
+        }
+      }),
+
+      ...(Object.keys(modifiedFields).some(key => key.startsWith('Inner_Enable') || key.startsWith('Outer_Enable')) && {
+        "Tcp Reass Config": {
+          "Inner Enable": modifiedFields.Inner_Enable === false ? 0 : 1,
+          "Outer Enable": modifiedFields.Outer_Enable === false ? 0 : 1
+        }
+      }),
+
+      ...(Object.keys(modifiedFields).some(key => key.startsWith('Mac_Addrress') || key.startsWith('Server_Ip_List')) && {
+        "Tcpip Stack Config": {
+          "Mac Addrress": modifiedFields.Mac_Addrress,
+          "Server Ip List": modifiedFields.Server_Ip_List || ["10.0.0.14"],
+          "Tcpip Stack On": true
+        }
+      })
     };
 
-    const cleanedRequestBody = removeEmptyFields(requestBody);
+    try {
+      // Show loading state
+      setIsLoading(true);
+      
+      // Dispatch update action
+      await dispatch(setInterfacesConfigData(updatePayload));
+      
+      // Wait for update to complete
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      // Refresh data
+      await dispatch(getInterfacesConfigData(deviceIpAddress));
+      
+      // Show success toast
+      toast.success("Interface configuration updated successfully", {
+        id: "interface-update-success",
+        pauseOnFocusLoss: false
+      });
 
-    dispatch(updateInterfaceConfigData(cleanedRequestBody));
-
-    await new Promise((resolve) => setTimeout(resolve, 3000)); // Delay for 3000 milliseconds
-    await dispatch(getInterfaceData(props?.deviceID));
-    closeModal();
+      closeModal();
+    } catch (error) {
+      // Show error toast
+      toast.error(error.message || "Failed to update interface configuration", {
+        id: "interface-update-error", 
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const closeModal = () => {
     setInterfaceRequestBody({});
     props.setShowModal(false);
-  };
-
-  const removeEmptyFields = (obj) => {
-    const cleanedObj = { adminStatus: interfaceRequestBody?.adminStatus };
-    for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
-        cleanedObj[key] = obj[key];
-      }
-    }
-    return cleanedObj;
   };
 
   const { user, success, error } = useSelector((state) => ({
@@ -307,9 +273,6 @@ return;
             </label></Modal.Title>
           </Modal.Header>
           <Modal.Body>
-            {/* <label className="form-label fw-bold badge fs-4 bg-info">
-              <span>{props.goldstonemodalProps?.name}</span>
-            </label>{" "} */}
             <Modal.Body>
 
 
@@ -357,6 +320,7 @@ return;
                               className="form-check-input"
                               id="adminStatus"
                               name="adminStatus"
+                              disabled={true}
                               checked={interfaceRequestBody?.adminStatus}
                               onChange={(e) => {
                                 setInterfaceRequestBody({
@@ -389,20 +353,7 @@ return;
                       </Col>
                       <Col  style={{fontSize:'12px'}}>
                         <div className="mb-3">
-                          {/* <label htmlFor="Interface_Type" className="form-label">
-                          Interface Type:
-                          </label>
-                          <Field
-                            type="text"
-                            className="form-control"
-                            id="Interface_Type"
-                            name="Interface_Type"
-                            placeholder="Interface Type"
-                            value={interfaceRequestBody?.Deduplication_Enable}
-                            onChange={(e) => {
-                              handleFieldChange("Interface_Type", e.target.value);
-                            }}
-                          /> */}
+                          
                            <label htmlFor="Interface_Type" className="form-label">
                            Interface Type:
                           </label>
@@ -1728,8 +1679,17 @@ return;
               type="button"
               className="btn btn-success"
               onClick={handleSubmit}
+              disabled={isLoading}
             >
-              Save
+              {isLoading ? (
+                <span>
+                  <i className="ri-loader-4-line animate-spin mr-2" /> Saving...
+                </span>
+              ) : (
+                <span>
+                  <i className="ri-save-line mr-2" /> Save
+                </span>
+              )}
             </button>
 
           </Modal.Footer>

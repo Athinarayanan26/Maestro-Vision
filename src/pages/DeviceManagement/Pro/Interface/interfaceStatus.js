@@ -44,6 +44,8 @@ const InterfaceStatus = forwardRef((props, ref) => {
     }
   };
 
+  
+
   useEffect(() => {
     fetchInterfaceStatus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -132,66 +134,70 @@ const renderFilterButton = (columnName, filterKey) => (
 
   return (
     <div className="interface-status-container">
-      {loading && (
-        <div className="text-center">
-          <Spinner size="sm" />
-        </div>
-      )}
-      {!loading && Object.keys(interfaceStatus).length === 0 ? (
-        <NoData />
-      ) : (
-          <Table
-            striped
-            bordered
-            hover
-            responsive
-            style={{
-              height: "calc(100vh - 200px)",
-              display: "block", // Add this
-              overflowY: "auto", // Move this to table
-            }}
-          >
-            <thead style={{
-              position: "sticky",
-              top: 0,
-              backgroundColor: "#fff",
-              zIndex: 1,
-              width: "100%", // Add this
-              display: "table", // Add this
-              tableLayout: "fixed" // Add this
-            }}>              <tr>
-                <th>{renderFilterButton('Interface Name', 'interfaceName')}</th>
-                <th>{renderFilterButton('Admin Status', 'adminStatus')}</th>
-                <th>{renderFilterButton('Duplex', 'duplex')}</th>
-                <th>{renderFilterButton('Link Status', 'linkStatus')}</th>
-                <th>{renderFilterButton('MTU', 'mtu')}</th>
-                <th>{renderFilterButton('Service Link Status', 'serviceLinkStatus')}</th>
-                <th>{renderFilterButton('Speed', 'speed')}</th>
-                <th>{renderFilterButton('Port Type', 'portType')}</th>
+      <Table
+        striped
+        bordered
+        hover
+        responsive
+        style={{
+          height: "calc(100vh - 200px)",
+          display: "block",
+          overflowY: "auto",
+        }}
+      >
+        <thead style={{
+          position: "sticky",
+          top: 0,
+          backgroundColor: "#fff",
+          zIndex: 1,
+          width: "100%",
+          display: "table",
+          tableLayout: "fixed"
+        }}>
+          <tr>
+            <th>{renderFilterButton('Interface Name', 'interfaceName')}</th>
+            <th>{renderFilterButton('Admin Status', 'adminStatus')}</th>
+            <th>{renderFilterButton('Duplex', 'duplex')}</th>
+            <th>{renderFilterButton('Link Status', 'linkStatus')}</th>
+            <th>{renderFilterButton('MTU', 'mtu')}</th>
+            <th>{renderFilterButton('Service Link Status', 'serviceLinkStatus')}</th>
+            <th>{renderFilterButton('Speed', 'speed')}</th>
+            <th>{renderFilterButton('Port Type', 'portType')}</th>
+          </tr>
+        </thead>
+        <tbody style={{
+          display: "table",
+          width: "100%",
+          tableLayout: "fixed"
+        }}>
+          {loading ? (
+            <tr>
+              <td colSpan="8" className="text-center">
+                <Spinner size="sm" />
+              </td>
+            </tr>
+          ) : Object.keys(interfaceStatus).length === 0 ? (
+            <tr>
+              <td colSpan="8" className="text-center">
+                <NoData />
+              </td>
+            </tr>
+          ) : (
+            filteredInterfaces.map(([interfaceName, status]) => (
+              <tr key={interfaceName}>
+                <td>{interfaceName}</td>
+                <td>{status["Admin Status"]}</td>
+                <td>{status["Duplex"]}</td>
+                <td>{status["Link Status"]}</td>
+                <td>{status["MTU"]}</td>
+                <td>{status["Service Link Status"]}</td>
+                <td>{status["Speed"]}</td>
+                <td>{interfacePhyData[interfaceName]?.["Port Type"] || "-"}</td>
               </tr>
-            </thead>
-            <tbody style={{
-    display: "table",
-    width: "100%",
-    tableLayout: "fixed"
-}}>
-    {filteredInterfaces.map(([interfaceName, status]) => (
-        <tr key={interfaceName}>
-            <td>
-                {interfaceName}
-            </td>
-            <td>{status["Admin Status"]}</td>
-            <td>{status["Duplex"]}</td>
-            <td>{status["Link Status"]}</td>
-            <td>{status["MTU"]}</td>
-            <td>{status["Service Link Status"]}</td>
-            <td>{status["Speed"]}</td>
-            <td>{interfacePhyData[interfaceName]?.["Port Type"] || "-"}</td>
-        </tr>
-    ))}
-</tbody>
-          </Table>
-      )}
+            ))
+          )}
+        </tbody>
+      </Table>
     </div>
   );
 });

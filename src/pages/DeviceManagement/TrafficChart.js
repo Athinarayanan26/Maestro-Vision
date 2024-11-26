@@ -3,26 +3,93 @@ import ReactApexChart from 'react-apexcharts';
 import moment from 'moment';
 import Select from 'react-select';
 import { UncontrolledTooltip, Card, CardBody, CardTitle, Row, Col } from 'reactstrap';
+import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../helpers/url_helper';
-import { useSelector, useDispatch } from 'react-redux';
 import { getDeviceStatsInfoAction } from '../../store/DevicesList/action';
 import Loadersm from '../../Components/Common/Loadersm';
 
-const TrafficChart = ({ deviceId }) => {
+const baseChartOptions = {
+  chart: {
+    height: 250,
+    toolbar: { show: false },
+    zoom: { enabled: false }
+  },
+  dataLabels: { enabled: false },
+  stroke: {
+    curve: 'smooth',
+    width: 2
+  },
+  xaxis: {
+    type: 'datetime',
+    labels: {
+      formatter: (value) => moment(value).format('HH:mm:ss'),
+      datetimeUTC: false,
+      style: { fontSize: '10px' }
+    },
+    title: { text: 'Time' }
+  },
+  yaxis: {
+    labels: {
+      formatter: (value) => value?.toFixed(0) || '0',
+      style: { fontSize: '10px' }
+    }
+  },
+  tooltip: {
+    x: {
+      formatter: (value) => moment(new Date(value)).format('HH:mm:ss')
+    }
+  },
+  legend: {
+    position: 'top',
+    horizontalAlign: 'right',
+    fontSize: '11px',
+    offsetY: -5
+  },
+  noData: {
+    text: 'No Data Found',
+    align: 'center',
+    verticalAlign: 'middle',
+    style: {
+      fontSize: '12px',
+      color: '#666'
+    }
+  }
+};
+
+const IndividualGraph = ({ title, renderChart, deviceId }) => {
   const dispatch = useDispatch();
   const [timeRange, setTimeRange] = useState('60');
   const [historicalData, setHistoricalData] = useState(null);
   const [selectedInterface, setSelectedInterface] = useState(null);
 
-  // Get data from Redux store
   const devicestatsdata = useSelector((state) => state.DevicesListData.devicestatsdata);
   const { systemtrafficLoading } = useSelector((state) => ({
     systemtrafficLoading: state?.DevicesListData?.systemtrafficLoading,
   }));
 
-  // Initial data fetch
+  const interfaceOptions = useMemo(() => {
+    const info = [];
+    if (devicestatsdata?.interfaceStatistics) {
+      for (const key in devicestatsdata.interfaceStatistics) {
+        if (devicestatsdata.interfaceStatistics[key].isLicensed) {
+          info.push({
+            value: devicestatsdata.interfaceStatistics[key].interfaceName,
+            label: devicestatsdata.interfaceStatistics[key].interfaceName
+          });
+        }
+      }
+    }
+    return info;
+  }, [devicestatsdata]);
+
+  useEffect(() => {
+    if (interfaceOptions.length > 0 && !selectedInterface) {
+      setSelectedInterface(interfaceOptions[0].value);
+    }
+  }, [interfaceOptions, selectedInterface]);
+
   useEffect(() => {
     dispatch(getDeviceStatsInfoAction(deviceId));
     const interval = setInterval(() => {
@@ -31,61 +98,22 @@ const TrafficChart = ({ deviceId }) => {
     return () => clearInterval(interval);
   }, [dispatch, deviceId]);
 
-  // Process interface statistics
-  const interfaceStatisticsInfo = useMemo(() => {
-    const info = [];
-    if (devicestatsdata?.interfaceStatistics) {
-      for (const key in devicestatsdata.interfaceStatistics) {
-        info.push(devicestatsdata.interfaceStatistics[key]);
-      }
-    }
-    return info;
-  }, [devicestatsdata]);
-
-  // Create interface options
-  const interfaceOptions = useMemo(() => {
-    return interfaceStatisticsInfo
-      .filter(item => item.isLicensed === true)
-      .map(item => ({
-        value: item.interfaceName,
-        label: item.interfaceName
-      }));
-  }, [interfaceStatisticsInfo]);
-
-  // Set default interface
-  useEffect(() => {
-    if (interfaceOptions.length > 0 && !selectedInterface) {
-      setSelectedInterface(interfaceOptions[0].value);
-    }
-  }, [interfaceOptions, selectedInterface]);
-
-  // Debug logging
-  useEffect(() => {
-    console.log('Device Stats Data:', devicestatsdata);
-    console.log('Interface Statistics Info:', interfaceStatisticsInfo);
-    console.log('Interface Options:', interfaceOptions);
-  }, [devicestatsdata, interfaceStatisticsInfo, interfaceOptions]);
-
-  // Fetch historical data
   useEffect(() => {
     const fetchHistoricalData = async () => {
       if (!selectedInterface) return;
-
+      
       try {
-        const requestBody = {
-          deviceId: deviceId,
-          filterBy: timeRange === 'all' ? null : timeRange,
-          name: selectedInterface
-        };
-
         const response = await axios.post(
           `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/historicaldata`,
-          requestBody
+          {
+            deviceId: deviceId,
+            filterBy: timeRange === 'all' ? null : timeRange,
+            name: selectedInterface
+          }
         );
-
         setHistoricalData(response);
       } catch (error) {
-        console.error("Error fetching device status:", error);
+        console.error("Error fetching historical data:", error);
         toast.error("Failed to fetch historical data");
       }
     };
@@ -93,180 +121,147 @@ const TrafficChart = ({ deviceId }) => {
     fetchHistoricalData();
     const intervalId = setInterval(fetchHistoricalData, 30000);
     return () => clearInterval(intervalId);
-  }, [deviceId, timeRange, selectedInterface]);
+  }, [deviceId, selectedInterface, timeRange]);
+
+  const processedData = useMemo(() => {
+    if (!historicalData?.interfaceStatistics) return [];
+    
+    return historicalData.interfaceStatistics
+      .filter(stat => stat.interfaceName === selectedInterface)
+      .map(stat => ({
+        timestamp: stat.timestamp * 1000,
+        packetIn: stat.counter.packetIn || 0,
+        packetOut: stat.counter.packetOut || 0,
+        packetInError: stat.counter.packetInError || 0,
+        packetOutError: stat.counter.packetOutError || 0,
+        packetInDiscard: stat.counter.packetInDiscard || 0,
+        packetOutDiscard: stat.counter.packetOutDiscard || 0
+      }))
+      .sort((a, b) => a.timestamp - b.timestamp);
+  }, [historicalData, selectedInterface]);
 
   const refreshData = async () => {
     if (!selectedInterface) return;
-    
     try {
-      const requestBody = {
-        deviceId: deviceId,
-        filterBy: timeRange === 'all' ? null : timeRange,
-        name: selectedInterface
-      };
-
       const response = await axios.post(
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/historicaldata`,
-        requestBody
+        {
+          deviceId,
+          filterBy: timeRange === 'all' ? null : timeRange,
+          name: selectedInterface
+        }
       );
-
       setHistoricalData(response);
-    
     } catch (error) {
-      console.error("Error fetching device status:", error);
+      console.error("Error refreshing data:", error);
       toast.error("Failed to refresh data");
     }
   };
 
-  const processedData = useMemo(() => {
-    if (!historicalData?.interfaceStatistics) return {};
-  
-    const interfaceMap = new Map();
-    
-    historicalData.interfaceStatistics.forEach(stat => {
-      if (!interfaceMap.has(stat.interfaceName)) {
-        interfaceMap.set(stat.interfaceName, {
-          timestamps: [],
-          packetIn: [],
-          packetOut: [],
-          packetInError: [],
-          packetOutError: [],
-          packetInDiscard: [],
-          packetOutDiscard: []
-        });
-      }
-      
-      const data = interfaceMap.get(stat.interfaceName);
-      const timestamp = Math.floor(stat.timestamp);
-      
-      data.timestamps.push(timestamp);
-      data.packetIn.push(stat.counter.packetIn || 0);
-      data.packetOut.push(stat.counter.packetOut || 0);
-      data.packetInError.push(stat.counter.packetInError || 0);
-      data.packetOutError.push(stat.counter.packetOutError || 0);
-      data.packetInDiscard.push(stat.counter.packetInDiscard || 0);
-      data.packetOutDiscard.push(stat.counter.packetOutDiscard || 0);
-    });
-  
-    return Object.fromEntries(interfaceMap); 
-  }, [historicalData]);
+  return (
+    <Card>
+      <CardBody>
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <CardTitle tag="h6">
+            {title}
+            {systemtrafficLoading && <Loadersm />}
+          </CardTitle>
+          <div className="d-flex gap-2 align-items-center">
+  <Select
+    options={interfaceOptions}
+    value={interfaceOptions.find(opt => opt.value === selectedInterface)}
+    onChange={(option) => setSelectedInterface(option.value)}
+    placeholder="Select"
+    styles={{
+      container: (base) => ({
+        ...base,
+        width: '120px',
+      }),
+      control: (base) => ({
+        ...base,
+        minHeight: '30px',
+        height: '30px',
+        fontSize: '11px',
+        borderRadius: '0.25rem',
+      }),
+      valueContainer: (base) => ({
+        ...base,
+        height: '30px',
+        padding: '0 6px',
+      }),
+      input: (base) => ({
+        ...base,
+        margin: '0',
+        padding: '0',
+      }),
+      singleValue: (base) => ({
+        ...base,
+        margin: '0',
+        padding: '0',
+        lineHeight: '28px',
+      }),
+      indicatorsContainer: (base) => ({
+        ...base,
+        height: '28px',
+      }),
+      dropdownIndicator: (base) => ({
+        ...base,
+        padding: '4px',
+      }),
+      menu: (base) => ({
+        ...base,
+        fontSize: '11px',
+      }),
+      option: (base) => ({
+        ...base,
+        fontSize: '11px',
+        padding: '4px 8px',
+      }),
+    }}
+  />
+  <select
+    className="form-select form-select-sm"
+    value={timeRange}
+    onChange={(e) => setTimeRange(e.target.value)}
+    style={{ 
+      width: '110px', 
+      height: '30px',
+      fontSize: '11px',
+      padding: '0 24px 0 6px', // Adjusted padding for the dropdown arrow
+      lineHeight: '28px',
+    }}
+  >
+    <option value="all">All time</option>
+    <option value="1">1 min</option>
+    <option value="5">5 mins</option>
+    <option value="15">15 mins</option>
+    <option value="30">30 mins</option>
+    <option value="60">60 mins</option>
+  </select>
+  <button
+    type="button"
+    className="btn btn-soft-primary btn-icon waves-effect waves-light p-0"
+    onClick={refreshData}
+    disabled={!selectedInterface}
+    style={{
+      width: '30px',
+      height: '30px',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
+  </button>
+</div>
+        </div>
+        {renderChart(processedData)}
+      </CardBody>
+    </Card>
+  );
+};
 
-  const chartOptions = {
-    chart: {
-      type: 'area',
-      height: 350,
-      toolbar: { show: false },
-      zoom: { enabled: true },
-      
-    },
-    dataLabels: { enabled: false },
-    stroke: {
-      curve: 'smooth',
-      width: 2
-    },
-    xaxis: {
-      type: 'datetime',
-      labels: {
-        formatter: (value) => moment(value).format('HH:mm:ss'),
-        datetimeUTC: false
-      },
-      title: { text: 'Time' }
-    },
-    yaxis: {
-      title: { text: 'Packets' },
-      labels: {
-        formatter: (value) => {
-          return value != null ? value.toFixed(0) : '0'
-        }
-      }
-    },
-    tooltip: {
-      x: {
-        formatter: (value) => moment(new Date(value)).format('HH:mm:ss')
-      }
-    },
-    colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0', '#4CAF50'],
-    legend: {
-      position: 'bottom',
-      horizontalAlign: 'center'
-    },
-    noData: {
-      text: 'No Data Found',
-      align: 'center',
-      verticalAlign: 'middle',
-      offsetY: -50,  // This will move the message up by 50 pixels
-      style: {
-        fontSize: '16px',
-        color: '#666'
-      }
-    },
-  };
-
-  const chartData = useMemo(() => {
-    if (!selectedInterface || !processedData[selectedInterface]) return { series: [] };
-  
-    const data = processedData[selectedInterface];
-    
-    const sortedData = data.timestamps.map((timestamp, index) => ({
-      timestamp,
-      packetIn: data.packetIn[index],
-      packetOut: data.packetOut[index],
-      packetInError: data.packetInError[index],
-      packetOutError: data.packetOutError[index],
-      packetInDiscard: data.packetInDiscard[index],
-      packetOutDiscard: data.packetOutDiscard[index]
-    })).sort((a, b) => a.timestamp - b.timestamp);
-  
-    const hasData = sortedData.length > 0;
-
-    return {
-      series: hasData ? [
-        {
-          name: 'Packets In',
-          data: sortedData.map(point => ({
-            x: new Date(point.timestamp * 1000).getTime(),
-            y: point.packetIn
-          }))
-        },
-        {
-          name: 'Packets Out',
-          data: sortedData.map(point => ({
-            x: new Date(point.timestamp * 1000).getTime(),
-            y: point.packetOut
-          }))
-        },
-        {
-          name: 'Packets In Error',
-          data: sortedData.map(point => ({
-            x: new Date(point.timestamp * 1000).getTime(),
-            y: point.packetInError
-          }))
-        },
-        {
-          name: 'Packets Out Error',
-          data: sortedData.map(point => ({
-            x: new Date(point.timestamp * 1000).getTime(),
-            y: point.packetOutError
-          }))
-        },
-        {
-          name: 'Packets In Discard',
-          data: sortedData.map(point => ({
-            x: new Date(point.timestamp * 1000).getTime(),
-            y: point.packetInDiscard
-          }))
-        },
-        {
-          name: 'Packets Out Discard',
-          data: sortedData.map(point => ({
-            x: new Date(point.timestamp * 1000).getTime(),
-            y: point.packetOutDiscard
-          }))
-        }
-      ] : []
-    };
-  }, [selectedInterface, processedData]);
-
+const TrafficChart = ({ deviceId }) => {
   return (
     <Card className="card-stats mb-4 mb-xl-3">
       <CardBody>
@@ -274,65 +269,178 @@ const TrafficChart = ({ deviceId }) => {
           <Col>
             <CardTitle tag="h5" className="text-muted mb-3">
               Traffic Statistics
-              {systemtrafficLoading && <Loadersm />}
             </CardTitle>
           </Col>
         </Row>
-        <div className="d-flex align-items-center mb-4 justify-content-between">
-          <div className="d-flex align-items-center">
-            <Select
-              options={interfaceOptions}
-              value={interfaceOptions.find(opt => opt.value === selectedInterface)}
-              onChange={(option) => setSelectedInterface(option.value)}
-              placeholder="Select Interface..."
-              styles={{
-                container: (base) => ({
-                  ...base,
-                  width: '200px',
-                }),
-              }}
-              isDisabled={interfaceOptions.length === 0}
+
+        <Row>
+          {/* Overall Packet Flow */}
+          <Col md={6} className="mb-4">
+            <IndividualGraph
+              deviceId={deviceId}
+              title="Overall Packet Flow"
+              renderChart={(data) => (
+                <ReactApexChart
+                  options={{
+                    ...baseChartOptions,
+                    chart: {
+                      ...baseChartOptions.chart,
+                      type: 'area',
+                      stacked: true
+                    },
+                    fill: {
+                      type: 'gradient',
+                      gradient: {
+                        opacityFrom: 0.6,
+                        opacityTo: 0.8,
+                      }
+                    }
+                  }}
+                  series={[
+                    {
+                      name: 'Packets In',
+                      data: data.map(point => ({
+                        x: point.timestamp,
+                        y: point.packetIn
+                      }))
+                    },
+                    {
+                      name: 'Packets Out',
+                      data: data.map(point => ({
+                        x: point.timestamp,
+                        y: point.packetOut
+                      }))
+                    }
+                  ]}
+                  type="area"
+                  height={250}
+                />
+              )}
             />
-            <div className="ms-4">
-              <select
-                className="form-select"
-                value={timeRange}
-                onChange={(e) => setTimeRange(e.target.value)}
-                style={{ width: '120px' }}
-              >
-                <option value="all">All time</option>
-                <option value="1">1 min</option>
-                <option value="5">5 mins</option>
-                <option value="15">15 mins</option>
-                <option value="30">30 mins</option>
-                <option value="60">60 mins</option>
-              </select>
-            </div>
-          </div>
-          <div>
-            <button
-              type="button"
-              className="btn btn-soft-primary btn-icon waves-effect waves-light"
-              id="refreshChart"
-              onClick={refreshData}
-              title="Refresh Data"
-              disabled={!selectedInterface}
-            >
-              <i className="ri-refresh-line"></i>
-            </button>
-            <UncontrolledTooltip placement="bottom" target="refreshChart">
-              Refresh Chart Data
-            </UncontrolledTooltip>
-          </div>
-        </div>
-        {selectedInterface && (
-          <ReactApexChart
-            options={chartOptions}
-            series={chartData.series}
-            type="area"
-            height={350}
-          />
-        )}
+          </Col>
+
+          {/* Error Analysis */}
+          <Col md={6} className="mb-4">
+            <IndividualGraph
+              deviceId={deviceId}
+              title="Error Analysis"
+              renderChart={(data) => (
+                <ReactApexChart
+                  options={{
+                    ...baseChartOptions,
+                    chart: {
+                      ...baseChartOptions.chart,
+                      type: 'bar',
+                      stacked: true
+                    },
+                    plotOptions: {
+                      bar: {
+                        horizontal: false,
+                        columnWidth: '55%',
+                        endingShape: 'rounded'
+                      },
+                    }
+                  }}
+                  series={[
+                    {
+                      name: 'Packets In Error',
+                      data: data.map(point => ({
+                        x: point.timestamp,
+                        y: point.packetInError
+                      }))
+                    },
+                    {
+                      name: 'Packets Out Error',
+                      data: data.map(point => ({
+                        x: point.timestamp,
+                        y: point.packetOutError
+                      }))
+                    }
+                  ]}
+                  type="bar"
+                  height={250}
+                />
+              )}
+            />
+          </Col>
+
+          {/* Discard Analysis */}
+          <Col md={6} className="mb-4">
+            <IndividualGraph
+              deviceId={deviceId}
+              title="Discard Analysis"
+              renderChart={(data) => (
+                <ReactApexChart
+                  options={{
+                    ...baseChartOptions,
+                    chart: {
+                      ...baseChartOptions.chart,
+                      type: 'line'
+                    }
+                  }}
+                  series={[
+                    {
+                      name: 'Packets In Discard',
+                      data: data.map(point => ({
+                        x: point.timestamp,
+                        y: point.packetInDiscard
+                      }))
+                    },
+                    {
+                      name: 'Packets Out Discard',
+                      data: data.map(point => ({
+                        x: point.timestamp,
+                        y: point.packetOutDiscard
+                      }))
+                    }
+                  ]}
+                  type="line"
+                  height={250}
+                />
+              )}
+            />
+          </Col>
+
+          {/* Success Rate Analysis */}
+          <Col md={6} className="mb-4">
+            <IndividualGraph
+              deviceId={deviceId}
+              title="Success Rate Analysis"
+              renderChart={(data) => (
+                <ReactApexChart
+                  options={{
+                    ...baseChartOptions,
+                    chart: {
+                      ...baseChartOptions.chart,
+                      type: 'line'
+                    },
+                    yaxis: {
+                      ...baseChartOptions.yaxis,
+                      max: 100,
+                      labels: {
+                        formatter: (value) => `${value.toFixed(2)}%`
+                      }
+                    }
+                  }}
+                  series={[
+                    {
+                      name: 'Success Rate',
+                      data: data.map(point => ({
+                        x: point.timestamp,
+                        y: point.packetIn > 0 
+                          ? ((point.packetIn - point.packetInError - point.packetInDiscard) / point.packetIn * 100)
+                          : 0
+                      }))
+                    }
+                  ]}
+                  type="line"
+                  height={250}
+                />
+              )}
+            />
+          </Col>
+          
+        </Row>
       </CardBody>
     </Card>
   );

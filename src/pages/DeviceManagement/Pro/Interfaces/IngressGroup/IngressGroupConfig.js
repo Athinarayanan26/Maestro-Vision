@@ -590,7 +590,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 <NavItem className="interface-dropdown">
                     <UncontrolledDropdown>
                         <DropdownToggle tag="span" className="nav-link" style={{ cursor: 'pointer' }}>
-                            <i className="fas fa-plus"></i>
+                        <i className="ri-add-line" style={{ fontSize: '16px' }}></i>
                         </DropdownToggle>
                         <DropdownMenu>
                             {Object.keys(configData)

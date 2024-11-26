@@ -1,0 +1,16 @@
+.table{
+    background-color: white !important;
+}
+.fixed-col {
+    position: sticky;
+    background: white !important;
+    z-index: 1;
+  }
+  
+  .fixed-col:first-child {
+    left: 0;
+  }
+  
+  .fixed-col:last-child {
+    right: 0;
+  }

@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useImperativeHandle, forwardRef } from "react";
 import Loader from "../../../../Components/Common/Loader";
-import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { getNetflowStatData } from "../../../../store/AdvancedPacketBroker/action";
 import axios from "axios";
 import { toast } from "react-toastify";
 import {
@@ -13,8 +11,9 @@ import {
   PopoverBody,
   Spinner
 } from "reactstrap";
-import { CLEAR_ALL_NETFLOW_STATS, CLEAR_NETFLOW_STAT } from "../../../../helpers/url_helper";
+import { CLEAR_ALL_NETFLOW_STATS, CLEAR_NETFLOW_STAT, PRO_GET_NETFLOW_STAT_URL } from "../../../../helpers/url_helper";
 import NoDataFound from "../NoData";
+import { useDeviceManagement } from "../../Context/DeviceManagementContext";
 
 const STATS_FIELDS = [
   "Netflow Send Template Pkts",
@@ -31,9 +30,8 @@ const STATS_FIELDS = [
 ];
 
 const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isReloading }, ref) {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | NetFlow Information";
-
-  const dispatch = useDispatch();
+  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | NetFlow Information";
+  const { isAdmin, arrowNavTab, trafficSubTab } = useDeviceManagement();
   const { id: deviceId } = useParams();
   const [selectedFields, setSelectedFields] = useState([]);
   const [isClearing, setIsClearing] = useState(false);
@@ -41,22 +39,38 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
   const [isHeaderHovered, setIsHeaderHovered] = useState(false);
   const [activeFilter, setActiveFilter] = useState(false);
   const [metricFilter, setMetricFilter] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [netflowStats, setNetflowStats] = useState({});
 
-  const netflowStats = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstat);
-  const isLoading = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowstatLoading);
+  const fetchNetflowStats = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.post(PRO_GET_NETFLOW_STAT_URL, {
+        deviceId: deviceId
+      });
+  
+      setNetflowStats(response);
+    } catch (error) {
+      console.error("Error fetching netflow stats:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     // Initial fetch
-    dispatch(getNetflowStatData(deviceId));
+    if (arrowNavTab === "traffic" && trafficSubTab === "netflow") {
+      fetchNetflowStats();
 
-    // Set up interval for fetching every 10 seconds
-    const interval = setInterval(() => {
-      dispatch(getNetflowStatData(deviceId));
-    }, 10000);
+      // Set up interval for fetching every 10 seconds
+      const interval = setInterval(() => {
+        fetchNetflowStats();
+      }, 10000);
 
-    // Cleanup interval on component unmount
-    return () => clearInterval(interval);
-  }, [dispatch, deviceId]);
+      // Cleanup interval on component unmount or tab change
+      return () => clearInterval(interval);
+    }
+  }, [arrowNavTab, trafficSubTab, deviceId]);
 
   useEffect(() => {
     onSelectionChange(selectedFields.length > 0);
@@ -124,7 +138,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
             toastId: "clear-success",
             pauseOnFocusLoss: false
           });
-          dispatch(getNetflowStatData(deviceId));
+          fetchNetflowStats();
           setSelectedFields([]);
         } else {
           toast.error(`Failed to clear stats for ${isAllSelected ? 'all fields' : selectedFields.join(', ')}: ${response?.message || ''}`, {
@@ -142,7 +156,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
       }
     },
     fetchData: () => {
-      dispatch(getNetflowStatData(deviceId));
+      fetchNetflowStats();
     }
   }));
 
@@ -225,7 +239,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
                 </td>
                 <td>{key}</td>
                 <td style={{ textAlign: 'center' }}>
-                  {isLoading ? (
+                  {loading ? (
                     <Spinner 
                       size="sm" 
                       style={{ 

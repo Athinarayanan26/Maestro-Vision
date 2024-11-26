@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { Card, CardBody, Input, Spinner} from 'reactstrap';
 import { useParams } from 'react-router-dom';
-import { GET_TCP_REASSEMBLY_CONFIG, DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
+import { GET_TCP_REASSEMBLY_CONFIG, UPDATE_TCP_REASSEMBLY_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 
 const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref) {
@@ -160,7 +160,7 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
         ...mappedFields
       };
 
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/updateconfig`, payload);
+      const response = await axios.post(UPDATE_TCP_REASSEMBLY_CONFIG, payload);
       if (response?.statusCode === 200) {
         toast.success("Configuration updated successfully", { toastId: "update-success", pauseOnFocusLoss: false });
         setEditingFields({});

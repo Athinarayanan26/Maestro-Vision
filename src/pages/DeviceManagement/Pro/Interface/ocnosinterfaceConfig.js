@@ -217,6 +217,7 @@ function Ocnosinterfaceconfig(props) {
                               className="form-check-input"
                               id="adminStatus"
                               name="adminStatus"
+                              
                               checked={requestBody.adminStatus}
                               onChange={(e) => {
                                 setRequestBody({

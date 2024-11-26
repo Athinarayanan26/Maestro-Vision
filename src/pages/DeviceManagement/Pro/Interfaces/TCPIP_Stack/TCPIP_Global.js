@@ -4,12 +4,9 @@ import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_GLOBAL_CONFIG, UPDATE_TCPIP_STACK_GLOBAL_CONFIG } from '../../../../../helpers/url_helper';
 import { Input, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
-import NoDataFound from '../../NoData';
 
 const TCPIP_Global = React.forwardRef((props, ref) => {
-    const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
     const [editedValue, setEditedValue] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -21,11 +18,10 @@ const TCPIP_Global = React.forwardRef((props, ref) => {
             const response = await axios.post(GET_TCPIP_STACK_GLOBAL_CONFIG, {
                 deviceId: deviceId 
             });
-            setServiceData(response);
             setEditedValue(response["Tcp Default Mss"]);
         } catch (error) {
             console.error('Error fetching data:', error);
-            setError(error);
+          
         } finally {
             setLoading(false);
         }

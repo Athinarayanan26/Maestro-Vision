@@ -14,8 +14,8 @@ const SectionHeader = ({ title, style }) => (
 const License_slot_mode = () => {
     document.title =
         "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-            ? "PM-NMS"
-            : "PM-NMS" + " | Overview";
+            ? "MV-NMS"
+            : "MV-NMS" + " | Overview";
     return (
         <div>
             <div className="row mt-1">

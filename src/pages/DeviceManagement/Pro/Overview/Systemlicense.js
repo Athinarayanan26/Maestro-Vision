@@ -7,6 +7,7 @@ import { Card, CardBody } from "reactstrap";
 import { getLicenseListAction } from "../../../../store/DevicesList/action";
 
 const Systemlicense = () => {
+  document.title = "MV-NMS | System License";
   const dispatch = useDispatch();
   const { id: deviceIpAddress } = useParams();
 

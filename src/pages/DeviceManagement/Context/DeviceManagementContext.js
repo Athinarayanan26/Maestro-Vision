@@ -7,10 +7,20 @@ export const DeviceManagementProvider = ({ children }) => {
   const [devices, setDevices] = useState([]);
   const [hostname, setHostname] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [arrowNavTab, setarrowNavTab] = useState("overview");
+  const [deviceSettingModal, setDeviceSettingModal] = useState(false);
+  const [clearConfigModal, setClearConfigModal] = useState(false);
+  const [systemSubTab, setSystemSubTab] = useState("overview");
+  const [networkSubTab, setNetworkSubTab] = useState("interfaceconfig");
+  const [trafficSubTab, setTrafficSubTab] = useState("netflow");
+  const [securitySubTab, setSecuritySubTab] = useState("tcpencap");
+  const [diagnosticsSubTab, setDiagnosticsSubTab] = useState("hwdpsk");
+  const [applicationSubTab, setApplicationSubTab] = useState("dns");
+  const [troubleshootSubTab, setTroubleshootSubTab] = useState("logs");
+  const [deviceStatus, setDeviceStatus] = useState("unreachable");
+  const [clearingConfig, setClearingConfig] = useState(false);
   const memoizedUserSelector = useCallback((state) => ({
     user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
   }), []);
 
   const { user } = useSelector(memoizedUserSelector, shallowEqual);
@@ -27,7 +37,6 @@ export const DeviceManagementProvider = ({ children }) => {
   const currentUser = useMemo(() => usersDataList.find(
     (user) => user.username === sessionUsername
   ), [usersDataList, sessionUsername]);
-console.log('currentUser', currentUser);
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
@@ -50,14 +59,62 @@ console.log('currentUser', currentUser);
     hostname,
     setHostname,
     currentUser,
-    isAdmin
+    isAdmin,
+    arrowNavTab,
+    setarrowNavTab,
+    deviceSettingModal,
+    setDeviceSettingModal,
+    clearConfigModal,
+    setClearConfigModal,
+    systemSubTab,
+    setSystemSubTab,
+    networkSubTab,
+    setNetworkSubTab,
+    trafficSubTab,
+    setTrafficSubTab,
+    securitySubTab,
+    setSecuritySubTab,
+    diagnosticsSubTab,
+    setDiagnosticsSubTab,
+    applicationSubTab,
+    setApplicationSubTab,
+    troubleshootSubTab,
+    setTroubleshootSubTab,
+    deviceStatus,
+    setDeviceStatus,
+    clearingConfig,
+    setClearingConfig,
   }), [
     devices,
     setDevices,
     hostname,
     setHostname,
     currentUser,
-    isAdmin
+    isAdmin,
+    arrowNavTab,
+    setarrowNavTab,
+    deviceSettingModal,
+    setDeviceSettingModal,
+    clearConfigModal,
+    setClearConfigModal,
+    systemSubTab,
+    setSystemSubTab,
+    networkSubTab,
+    setNetworkSubTab,
+    trafficSubTab,
+    setTrafficSubTab, 
+    securitySubTab,
+    setSecuritySubTab,
+    diagnosticsSubTab,
+    setDiagnosticsSubTab,
+    applicationSubTab,
+    setApplicationSubTab,
+    troubleshootSubTab,
+    setTroubleshootSubTab,
+    deviceStatus,
+    setDeviceStatus,
+    clearingConfig,
+    setClearingConfig,
   ]);
 
   return (

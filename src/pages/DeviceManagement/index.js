@@ -7,8 +7,8 @@ import { DeviceManagementProvider } from "./Context/DeviceManagementContext";
 const DeviceManagement = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS" 
-      ? "PM-NMS"
-      : "PM-NMS" + " | Device Management";
+      ? "MV-NMS"
+      : "MV-NMS" + " | Device Management";
 
   const deviceosVersion = useParams().osVersion;
 

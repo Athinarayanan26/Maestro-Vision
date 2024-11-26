@@ -16,7 +16,7 @@ import { GET_SNMP_CONFIG, UPDATE_SNMP_CONFIG } from "../../../../helpers/url_hel
 import { buttonStyles, iconStyles } from "../CommonStyle";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const SNMPConfiguration = forwardRef((props, ref) => {
-  document.title = "PM-NMS | SNMP Configuration";
+  document.title = "MV-NMS | SNMP Configuration";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [isLoading, setIsLoading] = useState(false);
@@ -45,10 +45,10 @@ const SNMPConfiguration = forwardRef((props, ref) => {
         deviceId: deviceIpAddress
       });
       const newValues = {
-        snmp_open: response["SNMP Open"] || '',
-        cpu_threshold: response["CPU Threshold"] || '',
-        port_threshold: response["Port Threshold"] || '',
-        ram_threshold: response["RAM Threshold"] || '',
+        snmp_open: response["SNMP Open"] !== null && response["SNMP Open"] !== undefined ? response["SNMP Open"] : '',
+        cpu_threshold: response["CPU Threshold"] !== null && response["CPU Threshold"] !== undefined ? response["CPU Threshold"] : '',
+        port_threshold: response["Port Threshold"] !== null && response["Port Threshold"] !== undefined ? response["Port Threshold"] : '',
+        ram_threshold: response["RAM Threshold"] !== null && response["RAM Threshold"] !== undefined ? response["RAM Threshold"] : '',
       };
       setInitialValues(newValues);
       snmpAddData.resetForm({ values: newValues }); // Reset form with new values
@@ -162,12 +162,10 @@ const SNMPConfiguration = forwardRef((props, ref) => {
                 type="number"
                 name="snmp_open"
                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                value={snmpAddData?.values.snmp_open}
+                value={snmpAddData?.values.snmp_open !== "" ? snmpAddData?.values.snmp_open : ""}
                 onChange={snmpAddData.handleChange}
                 className="form-control"
                 placeholder={placeholderValues.snmp_open}
-                min={0}
-                max={100}
               />
               <FormFeedback>Value must be between 0 and 100</FormFeedback>
             </td>
@@ -176,12 +174,10 @@ const SNMPConfiguration = forwardRef((props, ref) => {
                 type="number"
                 name="cpu_threshold"
                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                value={snmpAddData?.values.cpu_threshold}
+                value={snmpAddData?.values.cpu_threshold !== "" ? snmpAddData?.values.cpu_threshold : ""}
                 onChange={snmpAddData.handleChange}
                 className="form-control"
                 placeholder={placeholderValues.cpu_threshold}
-                min={0}
-                max={100}
               />
               <FormFeedback>Value must be between 0 and 100</FormFeedback>
             </td>
@@ -190,12 +186,10 @@ const SNMPConfiguration = forwardRef((props, ref) => {
                 type="number"
                 name="port_threshold"
                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                value={snmpAddData?.values.port_threshold}
+                value={snmpAddData?.values.port_threshold !== "" ? snmpAddData?.values.port_threshold : ""}
                 onChange={snmpAddData.handleChange}
                 className="form-control"
                 placeholder={placeholderValues.port_threshold}
-                min={0}
-                max={100}
               />
               <FormFeedback>Value must be between 0 and 100</FormFeedback>
             </td>
@@ -204,12 +198,10 @@ const SNMPConfiguration = forwardRef((props, ref) => {
                 type="number"
                 name="ram_threshold"
                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                value={snmpAddData?.values.ram_threshold}
+                value={snmpAddData?.values.ram_threshold !== "" ? snmpAddData?.values.ram_threshold : ""}
                 onChange={snmpAddData.handleChange}
                 className="form-control"
                 placeholder={placeholderValues.ram_threshold}
-                min={0}
-                max={100}
               />
               <FormFeedback>Value must be between 0 and 100</FormFeedback>
             </td>

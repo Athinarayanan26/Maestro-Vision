@@ -17,8 +17,8 @@ import {
 const DashboardTopology = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PM-NMS"
-      : "PM-NMS" + " | Topology Viewer";
+      ? "MV-NMS"
+      : "MV-NMS" + " | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

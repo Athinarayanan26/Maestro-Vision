@@ -148,10 +148,11 @@ const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
                                         className="form-check-input"
                                         checked={field.value === true}
                                         onChange={(e) => handleInputChange(field.key, e.target.checked)}
-                                        disabled={loading || isSaving}
+                                        disabled={true}
                                         style={{
                                             width: '40px',
                                             height: '20px',
+
                                             cursor: loading ? 'not-allowed' : 'pointer',
                                             marginBottom: 0,
                                             marginTop: 0

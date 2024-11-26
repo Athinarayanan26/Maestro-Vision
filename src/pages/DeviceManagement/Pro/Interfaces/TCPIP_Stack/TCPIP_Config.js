@@ -4,10 +4,9 @@ import { Table, Input, Spinner, Popover, PopoverBody } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_CONFIG, UPDATE_TCPIP_STACK_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
-import CreatableSelect from 'react-select/creatable';
 import Select from 'react-select';
 import NoDataFound from '../../NoData';
- 
+
 const TCPIP_Config = React.forwardRef((props, ref) => {
     const [serviceData, setServiceData] = useState(null);
     const [originalData, setOriginalData] = useState(null);
@@ -22,7 +21,7 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
     const [isSaving, setIsSaving] = useState(false);
     const filterRefs = useRef({});
     const deviceId = useParams().id;
-    const [headerHovered, setHeaderHovered] = useState(false);  // Add this new state
+    const [headerHovered, setHeaderHovered] = useState(false);
 
     const tableHeaders = [
         'Interface',
@@ -62,7 +61,6 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             initializeFilters();
         } catch (error) {
             console.error('Error fetching data:', error);
-           
         } finally {
             setLoading(false);
         }
@@ -173,26 +171,26 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             return renderDisplayValue(field, value);
         }
 
-        let ipList;
         switch (field) {
-            case 'Server Ip List':
-                ipList = Array.isArray(currentValue) ? currentValue : [];
+            case 'Server Ip List': {
+                const ipListString = Array.isArray(currentValue) ? currentValue.join('\n') : '';
                 return (
-                    <CreatableSelect
-                        isMulti
-                        value={ipList.map(ip => ({ value: ip, label: ip }))}
-                        onChange={(selectedOptions) => {
-                            const newIpList = selectedOptions ? selectedOptions.map(option => option.value) : [];
+                    <Input
+                        type="textarea"
+                        value={ipListString}
+                        onChange={(e) => {
+                            const newIpList = e.target.value.split('\n').filter(ip => ip.trim());
                             handleInputChange(interfaceId, field, newIpList);
                         }}
-                        placeholder="Enter IP addresses..."
-                        isClearable
-                        isDisabled={isSaving}
+                        placeholder="Enter IP addresses (one per line)..."
+                        disabled={isSaving}
+                        style={{ minHeight: '100px' }}
                     />
                 );
+            }
 
             case 'Promiscuous':
-            case 'Tcpip Stack On':
+            case 'Tcpip Stack On': {
                 return (
                     <Select
                         options={[
@@ -204,8 +202,9 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
                         isDisabled={isSaving}
                     />
                 );
+            }
 
-            case 'Tcp Ulp Listen Port':
+            case 'Tcp Ulp Listen Port': {
                 return (
                     <Input
                         type="number"
@@ -217,8 +216,9 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
                         disabled={isSaving}
                     />
                 );
+            }
 
-            default:
+            default: {
                 return (
                     <Input
                         type="text"
@@ -227,6 +227,7 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
                         disabled={isSaving}
                     />
                 );
+            }
         }
     };
 
@@ -274,13 +275,12 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
         return filteredData;
     };
 
-
     return (
         <div className="table-responsive">
             <Table bordered striped className="mb-0">
                 <thead>
                     <tr>
-                    <th 
+                        <th 
                             style={{ width: '40px', minWidth: '40px' }}
                             onMouseEnter={() => setHeaderHovered(true)}
                             onMouseLeave={() => setHeaderHovered(false)}

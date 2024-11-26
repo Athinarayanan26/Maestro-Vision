@@ -9,6 +9,7 @@ import SonicInterfaceConfig from '../../ConfigPane/InterfaceConfig/InterfaceConf
 import { getInterfaceData } from '../../../../../../store/actions';
 
 export function ExistingEthernet({ data, isConnectable, targetPosition = Position.Left, sourcePosition = Position.Right }) {
+  
   const dispatch = useDispatch();
   const { EditMap, selectedDeviceOSVersion, deviceId, isAdmin } = useAdvancedPacketBroker();
   const nodeId = useNodeId();

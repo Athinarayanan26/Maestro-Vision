@@ -4,26 +4,29 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import { GET_LICENSE_DATA } from "../../../../../helpers/url_helper";
 import NoDataFound from "../../NoData";
+import { RiRefreshLine } from "react-icons/ri";
+import { systemInfoStyles } from "../../CommonStyle";
 
 const License = () => {
+  document.title = "MV-NMS | System Information";
   const [licenseData, setLicenseData] = useState(null);
   const [loading, setLoading] = useState(false);
   const { id: deviceId } = useParams();
 
-  useEffect(() => {
-    const fetchLicenseData = async () => {
-      setLoading(true);
-      try {
-        const response = await axios.post(GET_LICENSE_DATA, {
-          deviceId: deviceId
-        });
-        setLicenseData(response || {});
-      } catch (error) {
-        console.error("Error fetching license data:", error);
-      }
-      setLoading(false);
-    };
+  const fetchLicenseData = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post(GET_LICENSE_DATA, {
+        deviceId: deviceId
+      });
+      setLicenseData(response || {});
+    } catch (error) {
+      console.error("Error fetching license data:", error);
+    }
+    setLoading(false);
+  };
 
+  useEffect(() => {
     fetchLicenseData();
   }, [deviceId]);
 
@@ -50,6 +53,20 @@ const License = () => {
 
   return (
     <React.Fragment>
+      <div style={systemInfoStyles.toolbar}>
+        <button
+          style={systemInfoStyles.refreshButton}
+          onClick={fetchLicenseData}
+          disabled={loading}
+        >
+          {loading ? (
+            <Spinner style={systemInfoStyles.spinner} />
+          ) : (
+            <RiRefreshLine style={systemInfoStyles.icon} />
+          )}
+        </button>
+      </div>
+
       <div className="row">
         <div className="col-md-4">
           <div className="table-responsive">

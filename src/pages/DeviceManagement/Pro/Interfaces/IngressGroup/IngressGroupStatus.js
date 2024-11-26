@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useImperativeHandle, forwardRef } from "react";
 import axios from "axios";
-import { toast } from "react-toastify";
 import {
   Table,
   Spinner,
@@ -39,7 +38,6 @@ const IngressGroupStatus = forwardRef(function IngressGroupStats(props, ref) {
       setStatusData(response);
     } catch (error) {
       console.error("Error fetching status:", error);
-      toast.error("Failed to fetch status data");
     } finally {
       setLoading(false);
     }
@@ -66,56 +64,78 @@ const IngressGroupStatus = forwardRef(function IngressGroupStats(props, ref) {
       );
     });
 
-    const renderFilterButton = (columnName, filterKey) => (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-        <span>{columnName}</span>
-        <button
-          id={`filter-${filterKey}-btn`} // Updated ID format
-          style={{
-            background: 'none',
-            border: 'none',
-            padding: '2px',
-            cursor: 'pointer',
-            color: filters[filterKey] ? '#0d6efd' : '#666'
-          }}
-          onClick={() => setActiveFilter(prev => prev === filterKey ? null : filterKey)}
-        >
-          <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
-        </button>
-        <UncontrolledPopover
-          placement="right"
-          target={`filter-${filterKey}-btn`} // Match the button ID exactly
-          isOpen={activeFilter === filterKey}
-          toggle={() => setActiveFilter(null)}
-          trigger="legacy"
-        >
-          <PopoverBody>
-            <Input
-              type="text"
-              placeholder={`Filter ${columnName}...`}
-              value={filters[filterKey]}
-              onChange={(e) => setFilters(prev => ({
-                ...prev,
-                [filterKey]: e.target.value
-              }))}
-              autoFocus
-            />
-          </PopoverBody>
-        </UncontrolledPopover>
-      </div>
-    );
+  const renderFilterButton = (columnName, filterKey) => (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+      <span>{columnName}</span>
+      <button
+        id={`filter-${filterKey}-btn`}
+        style={{
+          background: 'none',
+          border: 'none',
+          padding: '2px',
+          cursor: 'pointer',
+          color: filters[filterKey] ? '#0d6efd' : '#666'
+        }}
+        onClick={() => setActiveFilter(prev => prev === filterKey ? null : filterKey)}
+      >
+        <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+      </button>
+      <UncontrolledPopover
+        placement="right"
+        target={`filter-${filterKey}-btn`}
+        isOpen={activeFilter === filterKey}
+        toggle={() => setActiveFilter(null)}
+        trigger="legacy"
+      >
+        <PopoverBody>
+          <Input
+            type="text"
+            placeholder={`Filter ${columnName}...`}
+            value={filters[filterKey]}
+            onChange={(e) => setFilters(prev => ({
+              ...prev,
+              [filterKey]: e.target.value
+            }))}
+            autoFocus
+          />
+        </PopoverBody>
+      </UncontrolledPopover>
+    </div>
+  );
 
-  if (loading) {
-    return (
-      <div className="text-center">
-        <Spinner color="primary" />
-      </div>
-    );
-  }
+  const renderTableContent = () => {
+    if (loading) {
+      return (
+        <tr>
+          <td colSpan="7" className="text-center">
+            <Spinner color="primary" />
+          </td>
+        </tr>
+      );
+    }
 
-  if (!statusData || Object.keys(statusData).length === 0) {
-    return <NoDataFound />;
-  }
+    if (!statusData || Object.keys(statusData).length === 0) {
+      return (
+        <tr>
+          <td colSpan="7" className="text-center">
+            <NoDataFound />
+          </td>
+        </tr>
+      );
+    }
+
+    return filteredData.map(([interfaceId, status]) => (
+      <tr key={interfaceId}>
+        <td className="text-center">{interfaceId}</td>
+        <td className="text-center">{status["Admin Status"] || ""}</td>
+        <td className="text-center">{status["Service Link Status"] || ""}</td>
+        <td className="text-center">{status["Speed"] || ""}</td>
+        <td className="text-center">{status["Link Status"] || ""}</td>
+        <td className="text-center">{status["MTU"] || ""}</td>
+        <td className="text-center">{status["Duplex"] || ""}</td>
+      </tr>
+    ));
+  };
 
   return (
     <div className="table-responsive" style={{ height: "calc(100vh - 200px)", overflowY: "auto" }}>
@@ -132,17 +152,7 @@ const IngressGroupStatus = forwardRef(function IngressGroupStats(props, ref) {
           </tr>
         </thead>
         <tbody>
-          {filteredData.map(([interfaceId, status]) => (
-            <tr key={interfaceId}>
-              <td className="text-center">{interfaceId}</td>
-              <td className="text-center">{status["Admin Status"] || "N/A"}</td>
-              <td className="text-center">{status["Service Link Status"] || "N/A"}</td>
-              <td className="text-center">{status["Speed"] || "N/A"}</td>
-              <td className="text-center">{status["Link Status"] || "N/A"}</td>
-              <td className="text-center">{status["MTU"] || "N/A"}</td>
-              <td className="text-center">{status["Duplex"] || "N/A"}</td>
-            </tr>
-          ))}
+          {renderTableContent()}
         </tbody>
       </Table>
     </div>

@@ -7,22 +7,40 @@ import { GET_SYSLOG_CONFIG, UPDATE_SYSLOG_CONFIG } from "../../../helpers/url_he
 import { syslogStyles, getSyslogTabStyle } from './CommonStyle';
 import axios from "axios";
 import { useDeviceManagement } from '../Context/DeviceManagementContext';
+
 const SyslogField = ({ label, type, value, onChange, error, placeholder, options, info }) => {
   return (
     <FormGroup>
       <Label>{label}</Label>
       {type === 'select' ? (
-        <Input
-          type="select"
-          value={value}
-          onChange={onChange}
-          invalid={!!error}
-        >
-          <option value="">{placeholder}</option>
-          {options?.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </Input>
+        <div style={{
+          padding: '8px 16px',
+          background: '#fff',
+          borderRadius: '6px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          height: '100%',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+        }}>
+          <Input
+            type="select"
+            value={value}
+            onChange={onChange}
+            invalid={!!error}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              boxShadow: 'none'
+            }}
+          >
+            <option value="">{placeholder}</option>
+            {options?.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </Input>
+        </div>
       ) : type === 'textarea' ? (
         <Input
           type="textarea"
@@ -33,7 +51,17 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
           invalid={!!error}
         />
       ) : (
-        <InputGroup>
+        <div style={{
+          padding: '8px 16px',
+          background: '#fff',
+          borderRadius: '6px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          height: '100%',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+        }}>
           <Input
             type={type}
             value={value}
@@ -45,10 +73,15 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
                 e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false });
               }
             }}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              boxShadow: 'none'
+            }}
           />
           {info && (
             <>
-              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer' }}>
+              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer', background: 'transparent', border: 'none' }}>
                 <i className="ri-information-line"></i>
               </InputGroupText>
               <UncontrolledPopover trigger="click" placement="right" target={`info-${label}`}>
@@ -62,7 +95,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
               </UncontrolledPopover>
             </>
           )}
-        </InputGroup>
+        </div>
       )}
       {error && <FormFeedback>{error}</FormFeedback>}
     </FormGroup>
@@ -70,7 +103,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
 };
 
 const SyslogyLogs_logs = () => {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "PM-NMS" : "PM-NMS" + " | SysLogs";
+  document.title = "MV-NMS | SysLogs";
 
   const [activeTab, setActiveTab] = useState('remote');
   const [loading, setLoading] = useState(false);
@@ -97,21 +130,21 @@ const SyslogyLogs_logs = () => {
       key: 'Ip',
       label: 'IP Address',
       type: 'text',
-      placeholder: 'Please enter IP address',
+      placeholder: 'Enter IP address',
       isButtonGroup: false
     },
     {
       key: 'Port',
       label: 'Port',
       type: 'number',
-      placeholder: 'Please enter port number',
+      placeholder: 'Enter port number',
       isButtonGroup: false
     },
     {
       key: 'Proto',
       label: 'Protocol',
       type: 'select',
-      placeholder: 'Please select protocol',
+      placeholder: 'Select protocol',
       options: [
         { value: 'udp', label: 'UDP' },
         { value: 'tcp', label: 'TCP' }
@@ -122,7 +155,7 @@ const SyslogyLogs_logs = () => {
       key: 'Facility',
       label: 'Facility',
       type: 'text',
-      placeholder: 'Please enter facility',
+      placeholder: 'Enter facility',
       info: {
         "all": "all programs",
         "AUTH": "Authentication module",
@@ -142,7 +175,7 @@ const SyslogyLogs_logs = () => {
       key: 'Level',
       label: 'Level',
       type: 'text',
-      placeholder: 'Please enter level',
+      placeholder: 'Enter level',
       info: {
         "all": "all levels",
         "INFO": "INFO and above",
@@ -378,7 +411,34 @@ const SyslogyLogs_logs = () => {
               type="textarea"
               value={syslogConfig["Rsyslog Config"]}
               onChange={(e) => handleFieldChange("Rsyslog Config", e.target.value)}
-              placeholder="Please enter Rsyslog configuration"
+              placeholder={`
+# /etc/rsyslog.conf configuration file for rsyslog
+#### MODULES ####
+module(load=\"imuxsock\") # provides support for local system logging
+module(load=\"imklog\")   # provides kernel logging support
+#### GLOBAL DIRECTIVES ####
+$FileCreateMode 0640
+$DirCreateMode 0755
+$Umask 0022
+$WorkDirectory /var/spool/rsyslog
+$template rfc3339msecFmt,\"%timegenerated:1:23:date-rfc3339%%timegenerated:27:33:date-rfc3339% %syslogtag:1:32%%msg%\\n\"
+#### RULES ####
+# intf_stats log
+if ($msg contains  \"intf_statistics\")then {
+    stop
+}
+else {
+    *.*          -/var/log/syslog;rfc3339msecFmt
+}
+#*.*				-/var/log/syslog;rfc3339msecFmt
+cron.*				-/var/log/cron.log;rfc3339msecFmt
+kern.*				-/var/log/kern.log;rfc3339msecFmt
+*.emerg				:omusrmsg:*
+$ModLoad imudp.so
+$UDPServerRun 514
+$ModLoad imudp.so'
+'$UDPServerRun 514'" 
+`}
             />
           </TabPane>
         </TabContent>
