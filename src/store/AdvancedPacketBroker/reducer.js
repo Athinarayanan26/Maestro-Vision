@@ -58,8 +58,38 @@ import {
   PRO_GET_ACL_RULE_INIT,
   PRO_GET_ACL_RULE_SUCCESS,
   PRO_GET_ACL_RULE_FAIL,
+  // DELETE ACL Rule
+  PRO_DELETE_ACL_RULE_INIT,
+  PRO_DELETE_ACL_RULE_SUCCESS,
+  PRO_DELETE_ACL_RULE_FAIL,
+  // update ACL Rule
+  PRO_UPDATE_ACL_RULE_INIT,
+  PRO_UPDATE_ACL_RULE_SUCCESS,
+  PRO_UPDATE_ACL_RULE_FAIL,
+
 
   PRO_GET_NETFLOW_CONFIG_DATA,
+  // get action list
+  PRO_GET_ACTION_INIT,
+  PRO_GET_ACTION_SUCCESS,
+  PRO_GET_ACTION_FAIL,
+  // create action list
+  PRO_CREATE_ACTION_INIT,
+  PRO_CREATE_ACTION_SUCCESS,
+  PRO_CREATE_ACTION_FAIL,
+  // update action list
+  PRO_UPDATE_ACTION_INIT,
+  PRO_UPDATE_ACTION_SUCCESS,
+  PRO_UPDATE_ACTION_FAIL,
+  // delete action list
+  PRO_DELETE_ACTION_INIT,
+  PRO_DELETE_ACTION_SUCCESS,
+  PRO_DELETE_ACTION_FAIL,
+  // get group list
+  PRO_GET_GROUP_INIT,
+  PRO_GET_GROUP_SUCCESS,
+  PRO_GET_GROUP_FAIL,
+
 
 } from "./actionTypes";
 
@@ -83,6 +113,13 @@ const INIT_STATE = {
   pro_getacldata: [],
   pro_addaclruledata:[],
   pro_getaclruledata: [],
+  pro_getactiondata: [],
+  pro_updateactiondata:[],
+  pro_createactiondata: [],
+  pro_deleteactiondata: [],
+  pro_deleteaclruledata: [],
+  
+  pro_getgroupdata: [],
   error: {}
 };
 
@@ -346,12 +383,162 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       };
 
 
+    // ACL delete rule by group id
+
+    case PRO_DELETE_ACL_RULE_INIT:
+      return {
+        ...state,
+        pro_aclLoading: true,
+      };
+
+    case PRO_DELETE_ACL_RULE_SUCCESS:
+      return {
+        ...state,
+        pro_aclLoading: false,
+        pro_getaclruledata: action.payload,
+      };
+    case PRO_DELETE_ACL_RULE_FAIL:
+      return {
+        ...state,
+        pro_aclLoading: false,
+        error: action.payload,
+      };
+
+ // ACL update rule by group id
+
+ case PRO_UPDATE_ACL_RULE_INIT:
+  return {
+    ...state,
+    //pro_aclLoading: true,
+  };
+
+case PRO_UPDATE_ACL_RULE_SUCCESS:
+  return {
+    ...state,
+    //pro_aclLoading: false,
+    pro_getaclruledata: action.payload,
+  };
+case PRO_UPDATE_ACL_RULE_FAIL:
+  return {
+    ...state,
+    //pro_aclLoading: false,
+    error: action.payload,
+  };
+
+
+
+
+
+    // action
+
+    case PRO_GET_ACTION_INIT:
+      return {
+        ...state,
+      };
+
+    case PRO_GET_ACTION_SUCCESS:
+      return {
+        ...state,
+        pro_getactiondata: action.payload,
+      };
+    case PRO_GET_ACTION_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+    
+    // create action
+
+    case PRO_CREATE_ACTION_INIT:
+      return {
+        ...state,
+        pro_actionLoading: true,
+      };
+
+    case PRO_CREATE_ACTION_SUCCESS:
+      return {
+        ...state,
+        pro_actionLoading: false,
+        pro_createactiondata: action.payload,
+      };
+    case PRO_CREATE_ACTION_FAIL:
+      return {
+        ...state,
+        pro_actionLoading: false,
+        error: action.payload,
+      };  
+    // update action
+
+    case PRO_UPDATE_ACTION_INIT:
+      return {
+        ...state,
+        pro_actionLoading: true,
+      };
+
+    case PRO_UPDATE_ACTION_SUCCESS:
+      return {
+        ...state,
+        pro_actionLoading: false,
+        pro_updateactiondata: action.payload,
+      };
+    case PRO_UPDATE_ACTION_FAIL:
+      return {
+        ...state,
+        pro_actionLoading: false,
+        error: action.payload,
+      };  
+
+    
+    // delete action
+
+    case PRO_DELETE_ACTION_INIT:
+      return {
+        ...state,
+        pro_actionLoading: true,
+      };
+
+    case PRO_DELETE_ACTION_SUCCESS:
+      return {
+        ...state,
+        pro_actionLoading: false,
+        pro_deleteactiondata: action.payload,
+      };
+    case PRO_DELETE_ACTION_FAIL:
+      return {
+        ...state,
+        pro_actionLoading: false,
+        error: action.payload,
+      };  
+// Group
+      case PRO_GET_GROUP_INIT:
+        return {
+          ...state,
+          pro_groupLoading: true,
+        };
+  
+      case PRO_GET_GROUP_SUCCESS:
+        return {
+          ...state,
+          pro_groupLoading: false,
+          pro_getgroupdata: action.payload,
+        };
+      case PRO_GET_GROUP_FAIL:
+        return {
+          ...state,
+          pro_groupLoading: false,
+          error: action.payload,
+        };
+  
+      
 
     default:
       return {
         ...state,
         pro_interfaceLoading: undefined,
         pro_aclLoading: undefined,
+        pro_actionLoading: undefined,
+        pro_groupLoading: undefined,
         pro_getnetflowstatLoading: false,
         pro_getnetflowconfigLoading: false
       };

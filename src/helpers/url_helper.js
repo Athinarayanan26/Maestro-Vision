@@ -540,10 +540,6 @@ export const UPDATE_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`; 
 export const CLEAR_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/clearstat`; 
 export const UPDATE_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/updatestat`; 
-//ACL 
-export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
-export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
-export const PRO_GET_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/configgroup`;
 
 
 //MAP RULE SEARCH
@@ -664,6 +660,23 @@ export const GET_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advan
 export const UPDATE_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigdomain`;
 export const UPDATE_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfig`;
 export const UPDATE_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;
+
+//ACL 
+export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
+export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
+export const PRO_GET_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/configgroup`;
+export const PRO_UPDATE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
+export const PRO_DELETE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
+
+//Action
+export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/config`;
+export const PRO_CREATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig `;
+export const PRO_UPDATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig `;
+export const PRO_DELETE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/deleteconfig  `;
+
+//GROUP
+
+export const PRO_GET_GROUP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 
 //sfcfg
 export const GET_SF_CFG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfcfg`;

@@ -61,9 +61,6 @@ const TrafficChart = ({ deviceId }) => {
 
   // Debug logging
   useEffect(() => {
-    console.log('Device Stats Data:', devicestatsdata);
-    console.log('Interface Statistics Info:', interfaceStatisticsInfo);
-    console.log('Interface Options:', interfaceOptions);
   }, [devicestatsdata, interfaceStatisticsInfo, interfaceOptions]);
 
   // Fetch historical data

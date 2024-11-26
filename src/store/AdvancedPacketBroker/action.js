@@ -103,11 +103,46 @@ import {
   PRO_GET_ACL_RULE_DATA,
   PRO_GET_ACL_RULE_SUCCESS,
   PRO_GET_ACL_RULE_FAIL,
-  // Get ACL stats
-  PRO_GET_ACL_STATS_DATA,
-  PRO_GET_ACL_STATS_SUCCESS,
-  PRO_GET_ACL_STATS_FAIL,
-  
+  // DELETE ACL Rule
+  PRO_DELETE_ACL_RULE_INIT,
+  PRO_DELETE_ACL_RULE_DATA,
+  PRO_DELETE_ACL_RULE_SUCCESS,
+  PRO_DELETE_ACL_RULE_FAIL,
+  // Update ACL rule
+  PRO_UPDATE_ACL_RULE_INIT,
+  PRO_UPDATE_ACL_RULE_DATA,
+  PRO_UPDATE_ACL_RULE_SUCCESS,
+  PRO_UPDATE_ACL_RULE_FAIL,
+
+
+  // ACTION 
+  // GET ACTIONS LIST
+  PRO_GET_ACTION_INIT,
+  PRO_GET_ACTION_DATA,
+  PRO_GET_ACTION_SUCCESS,
+  PRO_GET_ACTION_FAIL,
+  // CREATE ACTIONS LIST
+  PRO_CREATE_ACTION_INIT,
+  PRO_CREATE_ACTION_DATA,
+  PRO_CREATE_ACTION_SUCCESS,
+  PRO_CREATE_ACTION_FAIL,
+  // UPDATE ACTIONS LIST
+  PRO_UPDATE_ACTION_INIT,
+  PRO_UPDATE_ACTION_DATA,
+  PRO_UPDATE_ACTION_SUCCESS,
+  PRO_UPDATE_ACTION_FAIL,
+  // DELETE ACTIONS LIST
+  PRO_DELETE_ACTION_INIT,
+  PRO_DELETE_ACTION_DATA,
+  PRO_DELETE_ACTION_SUCCESS,
+  PRO_DELETE_ACTION_FAIL,
+
+  // GET GROUP LIST
+  PRO_GET_GROUP_INIT,
+  PRO_GET_GROUP_DATA,
+  PRO_GET_GROUP_SUCCESS,
+  PRO_GET_GROUP_FAIL,
+
   } from "./actionTypes";
   
   // Get device list
@@ -409,3 +444,149 @@ import {
     type: PRO_GET_ACL_RULE_DATA,
     payload: ruleparams,
   });
+
+    
+  // DELETE ACL RULE 
+
+  export const deleteAclRuleInit = () => ({
+    type: PRO_DELETE_ACL_RULE_INIT
+  });
+  
+  export const deleteAclRuleSuccess = (data) => ({
+    type: PRO_DELETE_ACL_RULE_SUCCESS,
+    payload: data,
+  });
+  
+  export const deleteAclRuleFail = (error) => ({
+    type: PRO_DELETE_ACL_RULE_FAIL,
+    payload: error,
+  });
+
+  export const deleteAclRuleData = (data) => ({
+    type: PRO_DELETE_ACL_RULE_DATA,
+    payload: data,
+  });
+
+  
+  // UPDATE ACL RULE 
+
+  export const updateAclRuleInit = () => ({
+    type: PRO_UPDATE_ACL_RULE_INIT
+  });
+  
+  export const updateAclRuleSuccess = (data) => ({
+    type: PRO_UPDATE_ACL_RULE_SUCCESS,
+    payload: data,
+  });
+  
+  export const updateAclRuleFail = (error) => ({
+    type: PRO_UPDATE_ACL_RULE_FAIL,
+    payload: error,
+  });
+
+  export const updateAclRuleData = (ruleparams) => ({
+    type: PRO_UPDATE_ACL_RULE_DATA,
+    payload: ruleparams,
+  });
+
+
+
+  // Action 
+  // get actions
+  export const getActionInit = () => ({
+    type: PRO_GET_ACTION_INIT
+  });
+  
+  export const getActionSuccess = (data) => ({
+    type: PRO_GET_ACTION_SUCCESS,
+    payload: data,
+  });
+  
+  export const getActionFail = (error) => ({
+    type: PRO_GET_ACTION_FAIL,
+    payload: error,
+  });
+
+  export const getActionData = (data) => ({
+    type: PRO_GET_ACTION_DATA,
+    payload: data,
+  });
+  // create actions
+  export const createActionInit = () => ({
+    type: PRO_CREATE_ACTION_INIT
+  });
+  
+  export const createActionSuccess = (data) => ({
+    type: PRO_CREATE_ACTION_SUCCESS,
+    payload: data,
+  });
+  
+  export const createActionFail = (error) => ({
+    type: PRO_CREATE_ACTION_FAIL,
+    payload: error,
+  });
+
+  export const createActionData = (data) => ({
+    type: PRO_CREATE_ACTION_DATA,
+    payload: data,
+  });
+
+    // update actions
+    export const updateActionInit = () => ({
+      type: PRO_UPDATE_ACTION_INIT
+    });
+    
+    export const updateActionSuccess = (data) => ({
+      type: PRO_UPDATE_ACTION_SUCCESS,
+      payload: data,
+    });
+    
+    export const updateActionFail = (error) => ({
+      type: PRO_UPDATE_ACTION_FAIL,
+      payload: error,
+    });
+  
+    export const updateActionData = (data) => ({
+      type: PRO_UPDATE_ACTION_DATA,
+      payload: data,
+    });
+  
+  // delete actions
+  export const deleteActionInit = () => ({
+    type: PRO_DELETE_ACTION_INIT
+  });
+  
+  export const deleteActionSuccess = (data) => ({
+    type: PRO_DELETE_ACTION_SUCCESS,
+    payload: data,
+  });
+  
+  export const deleteActionFail = (error) => ({
+    type: PRO_DELETE_ACTION_FAIL,
+    payload: error,
+  });
+
+  export const deleteActionData = (data) => ({
+    type: PRO_DELETE_ACTION_DATA,
+    payload: data,
+  });
+
+    // get group
+    export const getGroupInit = () => ({
+      type: PRO_GET_GROUP_INIT
+    });
+    
+    export const getGroupSuccess = (data) => ({
+      type: PRO_GET_GROUP_SUCCESS,
+      payload: data,
+    });
+    
+    export const getGroupFail = (error) => ({
+      type: PRO_GET_GROUP_FAIL,
+      payload: error,
+    });
+  
+    export const getGroupData = (data) => ({
+      type: PRO_GET_GROUP_DATA,
+      payload: data,
+    });

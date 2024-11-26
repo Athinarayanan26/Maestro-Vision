@@ -1039,3 +1039,31 @@ export const PRO_ADD_ACL = (data) => {
 export const pro_get_acl_rule = (data) => {
   return api.create(url.PRO_GET_ACL_RULE_URL, data);
 };
+export const pro_delete_acl_rule = (data) => {
+  return api.delete(url.PRO_DELETE_ACL_RULE_URL, {data});
+};
+
+export const pro_update_acl_rule = (data) => {
+  return api.create(url.PRO_UPDATE_ACL_RULE_URL, data);
+};
+//====================================================
+//==================== Action ===========================
+//====================================================
+export const pro_get_action_list = (data) => {
+  return api.create(url.PRO_GET_ACTION_URL, data);
+};
+export const pro_create_action_list = (data) => {
+  return api.create(url.PRO_CREATE_ACTION_URL, data);
+};
+export const pro_update_action_list = (data) => {
+  return api.create(url.PRO_UPDATE_ACTION_URL, data);
+};
+export const pro_delete_action_list = (data) => {
+  return api.delete(url.PRO_DELETE_ACTION_URL, data);
+};
+//====================================================
+//==================== Group ===========================
+//====================================================
+export const pro_get_group_list = (data) => {
+  return api.create(url.PRO_GET_GROUP_URL, data);
+};

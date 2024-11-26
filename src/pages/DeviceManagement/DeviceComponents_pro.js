@@ -59,6 +59,7 @@ import TCP_ENCPindex from "./Pro/Interfaces/TCPENCAP/TCP_ENCPindex";
 import HWDPDK from "./Pro/Interfaces/HWDPDK/HWDPDK";
 import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 import PacketBroker from "../DeviceManagement/Pro/PacketProker";
+import LoadBalance from "../DeviceManagement/Pro/LoadBalance";
 import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
 import { DOMAIN, PORT_8081, PROTOCOL, CLEAR_ALL_SYSTEM_CONFIG } from "../../helpers/url_helper";
 import axios from "axios";
@@ -872,6 +873,22 @@ const dispatch = useDispatch();
                             Packet Broker
                           </NavLink>
                         </NavItem>
+                        
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: trafficSubTab === "loadbalance" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setTrafficSubTab("loadbalance")}
+                          >
+                            Load Balance
+                          </NavLink>
+                        </NavItem>
                         {/* <NavItem>
                           <NavLink
                              style={{
@@ -910,6 +927,7 @@ const dispatch = useDispatch();
                       {trafficSubTab === "sfrestmen" && <Sfrestmen />}
                       {trafficSubTab === "flow" && <Flow />}
                       {trafficSubTab === "packetBroker" && <PacketBroker />}
+                      {trafficSubTab === "loadbalance" && <LoadBalance />}
                       {/* {trafficSubTab == "acl" && <A />} */}
                     </div>
                   </TabPane>
