@@ -297,7 +297,7 @@ export const snmpInformsStyles = {
       cursor: 'pointer'
     },
     actionCell: {
-      position: 'sticky',
+      position: 'sticky', 
       right: 0,
       background: 'white'
     }

@@ -404,6 +404,7 @@ const renderConfigSection = (title, data, interfaceId) => {
                           <div className="form-check form-switch">
                               <Input
                                   type="checkbox"
+                                  disabled={true}
                                   className="form-check-input"
                                   id={`admin-status`}
                                   checked={editedData[interfaceId]?.["Admin Status"] ?? interfaceData[interfaceId]?.["Admin Status"] ?? false}
@@ -690,7 +691,7 @@ const renderTabs = () => (
           <NavItem className="interface-dropdown">
               <UncontrolledDropdown>
                   <DropdownToggle tag="span" className="nav-link" style={{ cursor: 'pointer' }}>
-                  <i className="ri-add-line" style={{ fontSize: '16px' }}></i>                  
+                  <i className="ri-add-line" style={{ fontSize: '16px' }}></i>              
                   </DropdownToggle>
                   <DropdownMenu>
                       {Object.keys(interfaceData)

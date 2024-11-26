@@ -1,6 +1,6 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Input, FormFeedback, Spinner, Popover, PopoverBody } from 'reactstrap';
+import { Card, CardBody, Table, Input, FormFeedback, Spinner, Popover, PopoverBody, Button } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
@@ -554,7 +554,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   toggle={() => togglePopover('loadBalanceMode')}
                   trigger="legacy"
                 >
-                  <PopoverBody>
+                  <PopoverBody> 
                     <Input
                       type="text"
                       placeholder="Filter Mode"
@@ -566,14 +566,30 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
               </th>
               <th>
                 {(selectedRows.length > 0 || showNewElagForm) && (
-                  <button color="primary" onClick={handleBulkEdit} className="mt-3" style={{ border: 'none' }} disabled={isSaving}
+                  <Button 
+                  id="saveButton"
+                  onClick={handleBulkEdit} 
+                   
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    padding: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '4px',
+                    background: '#e6fff0',
+                    border: '1px solid #10b981',
+                    color: '#10b981'
+                }}
+                  disabled={isSaving}
                   >
                     {isSaving ? (
                       <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
                     ) : (
-                      <i className="ri-save-line" style={{ color: 'green' }}></i>
+                      <i className="ri-save-line" style={{ fontSize: '14px' }}></i>
                     )}
-                  </button>
+                  </Button>
                 )}
               </th>
             </tr>
@@ -755,19 +771,32 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   <div className="d-flex">
                     {selectedRows.includes(elagId) ? (
                       // Show only delete button when row is selected
-                      <button
-                        color="danger"
+                      <Button
+                        
                         size="sm"
                         onClick={() => handleDelete(elagId)}
                         disabled={deletingIds.includes(elagId)}
-                        style={{ border: 'none' }}
+                        style={{
+                          height: '28px',
+                          width: '28px',
+                          padding: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '6px',
+                          borderRadius: '4px',
+                          background: '#ffe6e6',
+                          border: '1px solid #ef4444',
+                          color: '#ef4444',
+                          
+                        }}
                       >
                         {deletingIds.includes(elagId) ? (
                           <Spinner size="sm" />
                         ) : (
-                          <i className="ri-delete-bin-line" style={{ color: 'red' }}></i>
+                          <i className="ri-delete-bin-line" style={{ fontSize: '14px' }}></i>
                         )}
-                      </button>
+                      </Button>
                     ) : null}
                   </div>
                   )}

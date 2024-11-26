@@ -355,7 +355,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     const [selectedInterfaces, setSelectedInterfaces] = useState([]);
     const [activeTab, setActiveTab] = useState("");
     const [editedData, setEditedData] = useState({});
-    console.log('editedData', editedData);
+  
     useEffect(() => {
         fetchIngressGroupConfig();
     }, [deviceId]);
@@ -425,7 +425,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     useImperativeHandle(ref, () => ({
         handleSave: async () => {
             try {
-                console.log('editedData', editedData);
+           
                 const payload = {
                     deviceId,
                     isUpdate: "true",
