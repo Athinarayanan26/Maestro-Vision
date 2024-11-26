@@ -43,8 +43,18 @@ function SonicInterfaceConfig(props) {
 
 
 
-  const [updateRuleConfig, setUpdateRuleConfig] = useState(pro_getinterfaceconfig['Interface Id'][props.goldstonemodalProps?.name] !== undefined ? pro_getinterfaceconfig['Interface Id'][props.goldstonemodalProps?.name] : {})
+  const [updateRuleConfig, setUpdateRuleConfig] = useState(
+    pro_getinterfaceconfig['Interface Id'][props.goldstonemodalProps?.name]
+  );
 
+
+  useEffect(() => {
+    if (props.goldstonemodalProps?.name) {
+      setUpdateRuleConfig(pro_getinterfaceconfig['Interface Id'][props.goldstonemodalProps?.name]);
+    } else {
+      setUpdateRuleConfig(null); 
+    }
+  }, [props.goldstonemodalProps?.name]);
 
 
   const interfacespeedlabel = `Existing Speed: ${props?.goldstonemodalProps?.speed}`;

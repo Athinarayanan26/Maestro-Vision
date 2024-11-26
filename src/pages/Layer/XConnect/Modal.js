@@ -33,7 +33,6 @@ export function Modals({
     },
     [setShowModal, showModal]
   );
-
   useEffect(() => {
     document.addEventListener("keydown", keyPress);
     return () => document.removeEventListener("keydown", keyPress);
