@@ -5,8 +5,6 @@ import {
   Table,
   Spinner, 
   Input,
-  Row,
-  Col,
   UncontrolledPopover,
   PopoverBody
 } from "reactstrap";
@@ -20,12 +18,10 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
   const [statsData, setStatsData] = useState({});
   const [selectedFields, setSelectedFields] = useState([]);
   const [clearing, setClearing] = useState(false);
-  const [hoveredInterface, setHoveredInterface] = useState(null);
   const [hoveredRow, setHoveredRow] = useState(null);
   const [hoveredHeader, setHoveredHeader] = useState(false);
   const [interfaceFilter, setInterfaceFilter] = useState('');
-const [isFilterActive, setIsFilterActive] = useState(false);
-
+  const [isFilterActive, setIsFilterActive] = useState(false);
 
   useEffect(() => {
     // Initial fetch
@@ -78,16 +74,6 @@ const [isFilterActive, setIsFilterActive] = useState(false);
     }
   };
 
-  const handleCheckboxChange = (interfaceName, fieldName) => {
-    const key = `${interfaceName}/${fieldName}`;
-    setSelectedFields(prev => {
-      if (prev.includes(key)) {
-        return prev.filter(f => f !== key);
-      }
-      return [...prev, key];
-    });
-  };
-
   const clearStats = async () => {
     if (selectedFields.length === 0) return;
 
@@ -132,16 +118,16 @@ const [isFilterActive, setIsFilterActive] = useState(false);
     fetchStats
   }));
 
-  if (loading) {
-    return (
-      <div className="text-center">
-        <Spinner color="primary" />
-      </div>
-    );
-  }
-
   const getColumnHeaders = () => {
-    if (!statsData || Object.keys(statsData).length === 0) return [];
+    if (!statsData || Object.keys(statsData).length === 0) {
+      return [
+        "Deduplication Stat",
+        "Packet Type Bps",
+        "Packet Type Octets", 
+        "Packet Type Packets",
+        "Packet Type Pps"
+      ];
+    }
     const firstInterface = Object.values(statsData)[0];
     return Object.keys(firstInterface)
       .filter(key =>
@@ -160,19 +146,74 @@ const [isFilterActive, setIsFilterActive] = useState(false);
     const numB = parseInt(b.match(/\d+/)?.[0] || 0);
     return numA - numB;
   });
+  
   const fields = getColumnHeaders();
 
   const filteredInterfaces = interfaces.filter(interfaceName =>
     interfaceName.toLowerCase().includes(interfaceFilter.toLowerCase())
   );
 
-  if (!loading && (!statsData || Object.keys(statsData).length === 0)) {
-    return (
-      <div className="text-center">
-        <NoDataFound/>
-      </div>
-    );
-  }
+  const renderTableContent = () => {
+    if (loading) {
+      return (
+        <tr>
+          <td colSpan={fields.length + 2} className="text-center">
+            <Spinner color="primary" />
+          </td>
+        </tr>
+      );
+    }
+
+    if (!statsData || Object.keys(statsData).length === 0) {
+      return (
+        <tr>
+          <td colSpan={fields.length + 2} className="text-center">
+            <NoDataFound />
+          </td>
+        </tr>
+      );
+    }
+
+    return filteredInterfaces.map((interfaceName) => (
+      <tr 
+        key={interfaceName}
+        onMouseEnter={() => setHoveredRow(interfaceName)}
+        onMouseLeave={() => setHoveredRow(null)}
+      >
+        <td style={{ textAlign: "center" }}>
+          {(hoveredRow === interfaceName || selectedFields.length > 0) && (
+            <Input
+              type="checkbox"
+              checked={fields.every(field =>
+                selectedFields.includes(`${interfaceName}/${field}`)
+              )}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setSelectedFields(prev => [
+                    ...prev,
+                    ...fields.map(field => `${interfaceName}/${field}`)
+                  ]);
+                } else {
+                  setSelectedFields(prev =>
+                    prev.filter(field => !field.startsWith(`${interfaceName}/`))
+                  );
+                }
+              }}
+            />
+          )}
+        </td>
+        <td style={{ textAlign: "center" }}>{interfaceName}</td>
+        {fields.map(fieldName => (
+          <td 
+            key={`${interfaceName}-${fieldName}`} 
+            style={{ textAlign: "center" }}
+          >
+            {statsData[interfaceName][fieldName]}
+          </td>
+        ))}
+      </tr>
+    ));
+  };
 
   return (
     <div>
@@ -184,101 +225,59 @@ const [isFilterActive, setIsFilterActive] = useState(false);
               onMouseLeave={() => setHoveredHeader(false)}
             >
               <th style={{ textAlign: "center" }}>
-                {(hoveredHeader || selectedFields.length > 0) && (
-                  <Input
-                    type="checkbox"
-                    onChange={handleSelectAll}
-                    checked={selectedFields.length === interfaces.length * fields.length}
-                  />
-                )}
+                <Input
+                  type="checkbox"
+                  onChange={handleSelectAll}
+                  checked={selectedFields.length === interfaces.length * fields.length}
+                />
               </th>
               <th style={{ textAlign: "center" }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                <span>Interface</span>
-                <button
-                  id="interface-filter"
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: '2px',
-                    cursor: 'pointer',
-                    color: interfaceFilter ? '#0d6efd' : '#666'
-                  }}
-                  onClick={() => setIsFilterActive(!isFilterActive)}
-                >
-                  <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
-                </button>
-                <UncontrolledPopover
-                  placement="right"
-                  target="interface-filter"
-                  isOpen={isFilterActive}
-                  toggle={() => setIsFilterActive(false)}
-                  trigger="legacy"
-                >
-                  <PopoverBody>
-                    <Input
-                      type="text"
-                      placeholder="Filter interface..."
-                      value={interfaceFilter}
-                      onChange={(e) => setInterfaceFilter(e.target.value)}
-                      autoFocus
-                    />
-                  </PopoverBody>
-                </UncontrolledPopover>
-              </div>
-            </th>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                  <span>Interface</span>
+                  <button
+                    id="interface-filter"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      padding: '2px',
+                      cursor: 'pointer',
+                      color: interfaceFilter ? '#0d6efd' : '#666'
+                    }}
+                    onClick={() => setIsFilterActive(!isFilterActive)}
+                  >
+                    <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                  </button>
+                  <UncontrolledPopover
+                    placement="right"
+                    target="interface-filter"
+                    isOpen={isFilterActive}
+                    toggle={() => setIsFilterActive(false)}
+                    trigger="legacy"
+                  >
+                    <PopoverBody>
+                      <Input
+                        type="text"
+                        placeholder="Filter interface..."
+                        value={interfaceFilter}
+                        onChange={(e) => setInterfaceFilter(e.target.value)}
+                        autoFocus
+                      />
+                    </PopoverBody>
+                  </UncontrolledPopover>
+                </div>
+              </th>
               {fields.map(fieldName => (
                 <th key={fieldName} style={{ textAlign: "center" }}>{fieldName}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-          {filteredInterfaces.map((interfaceName) => (
-
-              <tr 
-                key={interfaceName}
-                onMouseEnter={() => setHoveredRow(interfaceName)}
-                onMouseLeave={() => setHoveredRow(null)}
-              >
-                <td style={{ textAlign: "center" }}>
-                  {(hoveredRow === interfaceName || selectedFields.length > 0) && (
-                    <Input
-                      type="checkbox"
-                      checked={fields.every(field =>
-                        selectedFields.includes(`${interfaceName}/${field}`)
-                      )}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedFields(prev => [
-                            ...prev,
-                            ...fields.map(field => `${interfaceName}/${field}`)
-                          ]);
-                        } else {
-                          setSelectedFields(prev =>
-                            prev.filter(field => !field.startsWith(`${interfaceName}/`))
-                          );
-                        }
-                      }}
-                    />
-                  )}
-                </td>
-                <td style={{ textAlign: "center" }}>{interfaceName}</td>
-                {fields.map(fieldName => (
-                  <td 
-                    key={`${interfaceName}-${fieldName}`} 
-                    style={{ textAlign: "center" }}
-                  >
-                    {statsData[interfaceName][fieldName]}
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {renderTableContent()}
           </tbody>
         </Table>
       </div>
     </div>
   );
 });
-
 
 export default IngressGroupStats;

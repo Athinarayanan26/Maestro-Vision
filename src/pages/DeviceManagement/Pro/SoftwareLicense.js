@@ -116,7 +116,6 @@ const SoftwareLicense = (props) => {
           </Col>
         </Row>
 
-        <ToastContainer />
         <Modal
           isOpen={modal_list_licens}
           toggle={() => {

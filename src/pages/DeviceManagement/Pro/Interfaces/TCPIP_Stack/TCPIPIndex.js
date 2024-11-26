@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import { Col, Button, UncontrolledTooltip, Spinner, TabContent, TabPane } from 'reactstrap';
-import { toast } from 'react-toastify';
 import TCPIP_Config from './TCPIP_Config';
 import TCPIP_Global from './TCPIP_Global';
 import TCPIP_Common from './TCPIP_Common';

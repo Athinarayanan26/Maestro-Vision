@@ -475,7 +475,7 @@ export const DELETE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 export const GET_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/stat`;
 export const CLEAR_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/clearstat`;
 export const GET_TCP_REASSEMBLY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/config`;
-
+export const UPDATE_TCP_REASSEMBLY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/updateconfig`;
 //TCP ENCAP Common
 export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/common`; 
 
@@ -519,7 +519,7 @@ export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adva
 
 //GRE
 export const GET_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/config`; 
-export const UPDATE_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/setconfig`; 
+export const UPDATE_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/updateconfig`; 
 
 //HW DPDK
 export const GET_HWDPDK_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/hwdpdk/stat`; 
@@ -665,3 +665,8 @@ export const GET_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advan
 export const UPDATE_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigdomain`;
 export const UPDATE_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfig`;
 export const UPDATE_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;
+
+//sfcfg
+export const GET_SF_CFG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfcfg`;
+//NOS Information
+export const GET_NOS_INFORMATION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/nosinfo`;

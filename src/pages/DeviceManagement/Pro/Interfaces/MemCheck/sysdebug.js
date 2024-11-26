@@ -45,7 +45,7 @@ const SysDebug = () => {
     }
 
     return (
-        <React.Fragment>
+        <div className="p-2">
             <div style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -85,27 +85,46 @@ const SysDebug = () => {
                 </UncontrolledTooltip>
             </div>
 
-            <Table bordered hover responsive>
-                <tbody>
-                    <tr>
-                        <td style={{ textAlign: "center", background: '#fff', padding: '8px 16px' }}>Pre Tasks</td>
-                        <td style={{ 
-                            textAlign: "center",
-                            padding: '8px 16px',
-                            background: '#fff',
-                            borderRadius: '6px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px',
-                            boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+            <div className="row g-3 mb-4" style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center'
+            }}>
+                <div className="col-md-12" style={{
+                    maxWidth: '500px'
+                }}>
+                    <div style={{
+                        padding: '8px 16px',
+                        background: '#fff',
+                        borderRadius: '6px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px',
+                        height: '100%',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                    }}>
+                        <span style={{
+                            fontSize: '14px',
+                            color: '#333',
+                            fontWeight: '500'
                         }}>
-                            {debugData?.["Pre Tasks"] !== null ? debugData?.["Pre Tasks"] : ''}
-                        </td>
-                    </tr>
-                </tbody>
-            </Table>
-        </React.Fragment>
+                            Pre Tasks
+                        </span>
+                        {isLoading ? (
+                            <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                        ) : (
+                            <span style={{
+                                fontSize: '14px',
+                                color: '#666'
+                            }}>
+                                {debugData?.["Pre Tasks"] !== null ? debugData?.["Pre Tasks"] : ''}
+                            </span>
+                        )}
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 };
 

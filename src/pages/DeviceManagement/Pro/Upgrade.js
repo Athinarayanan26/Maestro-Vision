@@ -12,11 +12,9 @@ import {
   Row,
   UncontrolledTooltip,
 } from "reactstrap";
-import { Spinner } from "reactstrap";
-import { IoReloadCircleOutline } from "react-icons/io5";
 import { rebootDevice } from '../../../store/actions';
 import { useParams } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
+import {  toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Button from 'react-bootstrap/Button';
 import Loader from "../../../Components/Common/Loader";
@@ -49,13 +47,48 @@ import {
   getLicenseListAction,
   addonLicenseKeyAction,
 } from "../../../store/DevicesList/action";
+
+// Import styles
+import { 
+  layoutStyles,
+  buttonStyles,
+  iconStyles,
+  syslogStyles,
+  flowStyles
+} from './CommonStyle';
+
 const Upgrade = (props) => {
   document.title = "MV-NMS | Version Management";
   const isLoadingsetimageversion = useSelector(
     (state) => state?.PacketProker_reducer?.isLoadingsetimageversion
   );
 
-
+  const styles = {
+    container: {
+      ...layoutStyles.container
+    },
+    content: {
+      ...layoutStyles.content  
+    },
+    button: {
+      ...buttonStyles.base
+    },
+    actionButton: {
+      ...buttonStyles.iconButton
+    },
+    saveButton: {
+      ...buttonStyles.saveButton
+    },
+    refreshButton: {
+      ...buttonStyles.refreshButton  
+    },
+    icon: {
+      ...iconStyles.base
+    },
+    spinner: {
+      ...iconStyles.spinner
+    }
+  };
 
   const dispatch = useDispatch();
   const [reboot, setReboot] = useState("none");
@@ -892,7 +925,6 @@ const saveConfig = () => {
         </Col>
 
       </Row>
-      <ToastContainer/>
 
       {/* Add Modal */}
       <Modal
@@ -1151,7 +1183,6 @@ const saveConfig = () => {
       </Modal>
 
 
-      <ToastContainer />
       {/* Edit Modal */}
       <Modal isOpen={modal_edit} id="imgVersioning">
         <ModalHeader className="bg-light p-3" toggle={() => setmodal_edit(false)}>

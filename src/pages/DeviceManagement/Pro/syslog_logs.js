@@ -7,22 +7,40 @@ import { GET_SYSLOG_CONFIG, UPDATE_SYSLOG_CONFIG } from "../../../helpers/url_he
 import { syslogStyles, getSyslogTabStyle } from './CommonStyle';
 import axios from "axios";
 import { useDeviceManagement } from '../Context/DeviceManagementContext';
+
 const SyslogField = ({ label, type, value, onChange, error, placeholder, options, info }) => {
   return (
     <FormGroup>
       <Label>{label}</Label>
       {type === 'select' ? (
-        <Input
-          type="select"
-          value={value}
-          onChange={onChange}
-          invalid={!!error}
-        >
-          <option value="">{placeholder}</option>
-          {options?.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
-          ))}
-        </Input>
+        <div style={{
+          padding: '8px 16px',
+          background: '#fff',
+          borderRadius: '6px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          height: '100%',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+        }}>
+          <Input
+            type="select"
+            value={value}
+            onChange={onChange}
+            invalid={!!error}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              boxShadow: 'none'
+            }}
+          >
+            <option value="">{placeholder}</option>
+            {options?.map(opt => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </Input>
+        </div>
       ) : type === 'textarea' ? (
         <Input
           type="textarea"
@@ -33,7 +51,17 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
           invalid={!!error}
         />
       ) : (
-        <InputGroup>
+        <div style={{
+          padding: '8px 16px',
+          background: '#fff', 
+          borderRadius: '6px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+          height: '100%',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+        }}>
           <Input
             type={type}
             value={value}
@@ -45,10 +73,15 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
                 e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false });
               }
             }}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              boxShadow: 'none'
+            }}
           />
           {info && (
             <>
-              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer' }}>
+              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer', background: 'transparent', border: 'none' }}>
                 <i className="ri-information-line"></i>
               </InputGroupText>
               <UncontrolledPopover trigger="click" placement="right" target={`info-${label}`}>
@@ -62,7 +95,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
               </UncontrolledPopover>
             </>
           )}
-        </InputGroup>
+        </div>
       )}
       {error && <FormFeedback>{error}</FormFeedback>}
     </FormGroup>

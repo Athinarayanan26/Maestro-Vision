@@ -25,8 +25,8 @@ export const buttonStyles = {
     color: '#10b981'
   },
   resetButton: {
-    background: '#fff7e6',
-    border: '1px solid #f59e0b', 
+    background: '#fff7e6', 
+    border: '1px solid #f59e0b',
     color: '#f59e0b'
   },
   refreshButton: {
@@ -54,12 +54,11 @@ export const tableStyles = {
     backgroundColor: '#fff',
     zIndex: 1001,
     minWidth: '40px'
-    
   },
   stickyLeftCellActions: {
     position: 'sticky',
     left: 0,
-    backgroundColor: '#fff',
+    backgroundColor: '#fff', 
     zIndex: 1001,
     minWidth: '80px'
   },
@@ -138,6 +137,7 @@ export const iconStyles = {
     height: '14px'
   }
 };
+
 // Common search styles
 export const searchStyles = {
   input: {
@@ -158,8 +158,7 @@ export const getActiveTabStyle = (isActive) => ({
   fontWeight: isActive ? '500' : '400'
 });
 
-// Add these new styles to the existing CommonStyle.js
-
+// Device component styles
 export const deviceComponentStyles = {
   container: {
     marginTop: '55px'
@@ -288,7 +287,7 @@ export const deviceComponentStyles = {
   }
 };
 
-// Add new SNMP Informs specific styles
+// SNMP Informs styles
 export const snmpInformsStyles = {
   table: {
     alignMiddle: 'align-middle mb-0',
@@ -317,9 +316,9 @@ export const snmpInformsStyles = {
   }
 };
 
-// Add new interface config specific styles
+// Interface config styles
 export const interfaceConfigStyles = {
-  ...tableStyles, // Inherit common table styles
+  ...tableStyles,
   columnHeader: {
     backgroundColor: '#fff',
     zIndex: 1000
@@ -331,13 +330,13 @@ export const interfaceConfigStyles = {
     zIndex: 1
   },
   actionButton: {
-    ...buttonStyles.iconButton, // Inherit common icon button styles
+    ...buttonStyles.iconButton,
   },
   saveButton: {
-    ...buttonStyles.saveButton // Inherit common save button styles
+    ...buttonStyles.saveButton
   },
   resetButton: {
-    ...buttonStyles.resetButton // Inherit common reset button styles
+    ...buttonStyles.resetButton
   },
   buttonContainer: {
     display: 'flex',
@@ -345,7 +344,7 @@ export const interfaceConfigStyles = {
     marginTop: '8px'
   },
   spinner: {
-    ...iconStyles.spinner // Inherit common spinner styles
+    ...iconStyles.spinner
   },
   inputField: {
     toggle: {
@@ -357,16 +356,16 @@ export const interfaceConfigStyles = {
   }
 };
 
-// Add new interface index specific styles
+// Interface index styles
 export const interfaceIndexStyles = {
   container: {
     marginTop: "10px"
   },
   toolbar: {
-    ...layoutStyles.toolbar // Inherit common toolbar styles
+    ...layoutStyles.toolbar
   },
   tabButton: {
-    ...buttonStyles.base, // Inherit common button base styles
+    ...buttonStyles.base,
     fontSize: '13px'
   },
   refreshButton: {
@@ -390,27 +389,16 @@ export const getInterfaceTabStyle = (isActive) => ({
   fontWeight: isActive ? '500' : '400'
 });
 
-// Add new syslog specific styles
+// Syslog styles
 export const syslogStyles = {
   container: {
     marginTop: "10px"
   },
   toolbar: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: '4px',
-    padding: '4px 8px',
-    background: '#fff',
-    right: '0',
-    borderRadius: '6px',
-    height: '40px'
+    ...layoutStyles.toolbar
   },
   divider: {
-    width: '1px',
-    height: '20px',
-    background: '#e0e0e0',
-    margin: '0 4px'
+    ...layoutStyles.divider
   },
   content: {
     marginTop: '12px'
@@ -424,22 +412,17 @@ export const syslogStyles = {
   },
   saveButton: {
     ...buttonStyles.iconButton,
-    background: '#e6fff0',
-    border: '1px solid #10b981',
-    color: '#10b981'
+    ...buttonStyles.saveButton
   },
   refreshButton: {
     ...buttonStyles.iconButton,
-    background: '#e6f3ff',
-    border: '1px solid #0d6efd',
-    color: '#0d6efd'
+    ...buttonStyles.refreshButton
   },
   icon: {
-    fontSize: '14px'
+    ...iconStyles.base
   },
   spinner: {
-    width: '14px',
-    height: '14px'
+    ...iconStyles.spinner
   }
 };
 
@@ -452,16 +435,10 @@ export const getSyslogTabStyle = (isActive) => ({
   fontWeight: isActive ? '500' : '400'
 });
 
+// Flow styles
 export const flowStyles = {
   container: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: '4px',
-    padding: '4px 8px',
-    background: '#fff',
-    borderRadius: '6px',
-    height: '40px',
+    ...layoutStyles.toolbar,
     marginBottom: '1rem',
     marginTop: '0.5rem'
   },
@@ -489,26 +466,12 @@ export const flowStyles = {
     columnGap: '218rem'
   },
   buttonContainer: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: '4px',
-    padding: '4px 8px',
-    background: '#fff',
-    borderRadius: '6px',
-    height: '40px',
+    ...layoutStyles.toolbar,
     marginBottom: '1rem',
     marginTop: '0.5rem'
   },
   button: {
-    height: '28px',
-    padding: '0 10px',
-    display: 'flex',
-    alignItems: 'center', 
-    justifyContent: 'center',
-    gap: '6px',
-    borderRadius: '4px',
-    fontSize: '13px'
+    ...buttonStyles.base
   },
   refreshButton: {
     background: '#f0f7ff',
@@ -516,44 +479,30 @@ export const flowStyles = {
     color: '#0d6efd'
   },
   saveButton: {
-    background: '#e6fff0', 
-    border: '1px solid #10b981',
-    color: '#10b981'
+    ...buttonStyles.saveButton
   },
   disabledSaveButton: {
     opacity: 0.6
   },
   buttonIcon: {
-    fontSize: '14px'
+    ...iconStyles.base
   },
   spinner: {
-    width: '14px',
-    height: '14px'
-  },
-  switchInput: {
-    width: '40px',
-    height: '20px',
-    cursor: 'pointer'
+    ...iconStyles.spinner
   },
   switchLabel: {
     minWidth: 'max-content'
   }
 };
 
+// IP Reassembly styles
 export const ipReassemblyStyles = {
   container: {
-    height: '390px', 
+    height: '390px',
     overflowY: 'auto'
   },
   toolbar: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: '4px',
-    padding: '4px 8px',
-    background: '#fff',
-    borderRadius: '6px',
-    height: '40px'
+    ...layoutStyles.toolbar
   },
   filterButton: {
     background: 'transparent',
@@ -581,11 +530,166 @@ export const ipReassemblyStyles = {
     color: '#f59e0b'
   },
   icon: {
-    fontSize: '14px'
+    ...iconStyles.base
   },
   spinner: {
-    width: '14px',
-    height: '14px'
+    ...iconStyles.spinner
   }
 };
 
+// Update the tabStyles object
+export const tabStyles = {
+  container: {
+    position: 'sticky',
+    top: 0,
+    background: '#f8f9fa',
+    zIndex: 1000,
+    padding: '10px 10px 0',
+    borderBottom: '1px solid #dee2e6',
+    overflowX: 'auto',
+    '&::-webkit-scrollbar': {
+      height: '6px'
+    },
+    '&::-webkit-scrollbar-track': {
+      background: '#f1f1f1'
+    },
+    '&::-webkit-scrollbar-thumb': {
+      background: '#c1c1c1',
+      borderRadius: '3px',
+      '&:hover': {
+        background: '#a8a8a8'
+      }
+    }
+  },
+  nav: {
+    border: 'none',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    padding: '0 4px',
+    flexWrap: 'nowrap'
+  },
+  navItem: {
+    marginBottom: '-1px',
+    position: 'relative'
+  },
+  navLink: {
+    position: 'relative',
+    padding: '8px 28px 8px 12px',
+    fontSize: '13px',
+    transition: 'all 0.2s ease',
+    minWidth: '100px',
+    maxWidth: '160px',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    border: '1px solid transparent',
+    borderRadius: '8px 8px 0 0',
+    marginRight: '1px'
+  },
+  activeNavLink: {
+    background: '#fff',
+    color: '#0d6efd',
+    fontWeight: 500,
+    borderColor: '#dee2e6',
+    borderBottom: '1px solid #fff',
+    '&:hover': {
+      borderColor: '#dee2e6'
+    }
+  },
+  inactiveNavLink: {
+    background: '#f1f3f5',
+    color: '#6c757d',
+    fontWeight: 400,
+    '&:hover': {
+      background: '#e9ecef',
+      borderColor: '#dee2e6'
+    }
+  },
+  closeButton: {
+    position: 'absolute',
+    right: '8px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    padding: '4px',
+    margin: 0,
+    fontSize: '10px',
+    opacity: 0,
+    transition: 'opacity 0.2s ease',
+    color: '#6c757d',
+    cursor: 'pointer',
+    '&:hover': {
+      color: '#dc3545'
+    }
+  },
+  navItem: {
+    '&:hover .closeButton': {
+      opacity: 1
+    }
+  },
+  addButton: {
+    marginLeft: '4px',
+    cursor: 'pointer',
+    minWidth: 'auto',
+    width: '32px',
+    height: '32px',
+    padding: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    border: '1px solid #dee2e6',
+    borderRadius: '4px',
+    background: '#fff',
+    color: '#6c757d',
+    flexShrink: 0,
+    '&:hover': {
+      background: '#f8f9fa',
+      color: '#0d6efd'
+    }
+  }
+};
+
+// System Information styles
+export const systemInfoStyles = {
+  container: {
+    padding: '8px'
+  },
+  toolbar: {
+    ...layoutStyles.toolbar,
+    marginBottom: '16px'
+  },
+  refreshButton: {
+    ...buttonStyles.iconButton,
+    background: '#e6f3ff',
+    border: '1px solid #0d6efd',
+    color: '#0d6efd'
+  },
+  spinner: {
+    ...iconStyles.spinner
+  },
+  icon: {
+    ...iconStyles.base
+  },
+  tableContainer: {
+    padding: '8px 16px',
+    background: '#fff',
+    borderRadius: '6px',
+    boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+  },
+  rightTableContainer: {
+    padding: '8px 16px',
+    background: '#fff',
+    borderRadius: '6px',
+    boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+    borderLeft: '1px solid #dee2e6'
+  },
+  column: {
+    maxWidth: '100%'
+  },
+  table: {
+    alignMiddle: 'align-middle mb-0'
+  }
+};

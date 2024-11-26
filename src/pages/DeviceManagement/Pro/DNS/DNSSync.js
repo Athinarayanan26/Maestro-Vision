@@ -2,11 +2,11 @@ import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'rea
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { GET_DNS_SYNC, UPDATE_DNS_SYNC } from '../../../../helpers/url_helper';
-import { Spinner, Input, Button, UncontrolledTooltip, FormFeedback } from 'reactstrap';
-import { toast, ToastContainer } from 'react-toastify';
-import { RiSave3Line, RiRefreshLine } from 'react-icons/ri';
+import { Spinner, Input, FormFeedback } from 'reactstrap';
+import { toast } from 'react-toastify';
 
 const DNSSync = forwardRef((props, ref) => {
+  document.title = "PM-NMS | DNS Sync";
   const { id: deviceId } = useParams();
   const [data, setData] = useState({ 
     "Sync Status": "", 
@@ -208,7 +208,6 @@ const DNSSync = forwardRef((props, ref) => {
           <FormFeedback>{errors["Sync Time"]}</FormFeedback>
         </div>
       </div>
-      <ToastContainer pauseOnFocusLoss={false} />
     </div>
   );
 });

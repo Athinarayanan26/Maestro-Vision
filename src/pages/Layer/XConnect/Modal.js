@@ -1,5 +1,3 @@
-import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
-import Ocnosinterfaceconfig from "../../Routing/Interface/ocnosinterfaceConfig";
 import SonicInterfaceConfig from "../../Routing/Interface/SonicInterfaceConfig";
 import SonicInterfaceConfigPro from "../../DeviceManagement/Pro/Interface/SonicInterfaceConfig";
 import PortchannelConfig from "../../Routing/Interface/PortchannelConfig";
@@ -46,23 +44,6 @@ export function Modals({
     <>
       {(() => {
         switch (modalProps.section) {
-          // case "goldstone":
-          //   return (
-          //     <GoldstoneinterfaceCofig
-          //       showModal={showModal}
-          //       setShowModal={setShowModal}
-          //       goldstonemodalProps={goldstonemodalProps}
-          //       deviceID={deviceID}
-          //     />
-          //   );
-          // case "ocnos":
-          //   return (
-          //     <Ocnosinterfaceconfig
-          //       showModal={showModal}
-          //       setShowModal={setShowModal}
-          //       ocnosInterfaceData = {goldstonemodalProps}
-          //     />
-          //   );
           case "sonic":
             return (
               <SonicInterfaceConfig
@@ -121,22 +102,6 @@ export function Modals({
                 </Modal.Body>
               </Modal>
             );
-          // case "xConnect":
-          //   return (
-          //     <Modal show={showModal} onHide={closeModal}>
-          //       <Modal.Header closeButton>
-          //         <Modal.Title>{modalProps.section}</Modal.Title>
-          //       </Modal.Header>
-          //       <Modal.Body>
-          //         <FilterPopup
-          //           sectionName={modalProps.section}
-          //           mapData={mapData}
-          //           setMapData={setMapData}
-          //           configuringMap={(e) => configuringMap(e)}
-          //         />
-          //       </Modal.Body>
-          //     </Modal>
-          //   );
           default:
             return (
               <Modal show={showModal} onHide={closeModal}>

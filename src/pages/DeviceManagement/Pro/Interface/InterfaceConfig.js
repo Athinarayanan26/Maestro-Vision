@@ -22,9 +22,9 @@ import {
 } from "reactstrap";
 import { useDispatch } from "react-redux";
 import axios from "axios";
-import { toast } from "react-toastify";
 import { useParams } from "react-router-dom";
 import classnames from "classnames";
+import { toast } from "react-toastify";
 import { GET_INTERFACE_CONFIG, UPDATE_INTERFACE_CONFIG } from "../../../../helpers/url_helper";
 import NoData from "../NoData";
 import NoDataFound from "../NoData";
@@ -271,49 +271,56 @@ const handleSaveInterface = async (interfaceId) => {
           }
       };
 
-      // Process edited data for the interface
-      if (editedData[interfaceId]) {
-          Object.entries(editedData[interfaceId]).forEach(([key, value]) => {
-              let configGroup = null;
-              
+      let hasModifiedFields = false;
+      const values = editedData[interfaceId] || {};
+      const originalValues = interfaceData[interfaceId] || {};
+
+      // Handle basic fields
+      Object.entries(values).forEach(([key, value]) => {
+          if (value !== originalValues[key]) {
+              hasModifiedFields = true;
+              const field = allPossibleFields.find(f => f.key === key);
+              let processedValue = value;
+
+              if ((!value || value === '') && field?.default) {
+                  processedValue = field.default;
+              }
+
               // Find which config group this field belongs to
+              let foundInConfigGroup = false;
               for (const [groupName, fields] of Object.entries(mainHeaders)) {
                   if (fields.some(f => f.key === key)) {
                       if (groupName !== "Basic") {
-                          configGroup = groupName;
+                          // Initialize config group if not exists
+                          if (!payload["Interface Id"][interfaceId][groupName]) {
+                              payload["Interface Id"][interfaceId][groupName] = {};
+                          }
+                          payload["Interface Id"][interfaceId][groupName][key] = processedValue;
+                          foundInConfigGroup = true;
                           break;
                       }
                   }
               }
 
-              if (configGroup) {
-                  // Initialize config group if not exists
-                  if (!payload["Interface Id"][interfaceId][configGroup]) {
-                      payload["Interface Id"][interfaceId][configGroup] = {};
-                  }
-                  payload["Interface Id"][interfaceId][configGroup][key] = value;
-              } else {
+              if (!foundInConfigGroup) {
                   // Basic field
-                  payload["Interface Id"][interfaceId][key] = value;
+                  payload["Interface Id"][interfaceId][key] = processedValue;
               }
-          });
-      }
+          }
+      });
 
-      const response = await axios.post(UPDATE_INTERFACE_CONFIG, payload);
-      
-      if (response?.statusCode === 200) {
-          toast.success(`Interface ${interfaceId} updated successfully`, { 
-              toastId: `success-${interfaceId}`, 
-              pauseOnFocusLoss: false 
-          });
-          await fetchInterfaceConfig();
-          handleReset(interfaceId);
-      } else {
-          const errorMessage = JSON.parse(response?.message)?.errval || "Operation failed";
-          toast.error(errorMessage, { 
-              toastId: `error-${interfaceId}`, 
-              pauseOnFocusLoss: false 
-          });
+      if (hasModifiedFields) {
+          const response = await axios.post(UPDATE_INTERFACE_CONFIG, payload);
+
+          if (response?.statusCode === 200) {
+              toast.success("Operation successful", { toastId: "success-toast", pauseOnFocusLoss: false });
+          } else {
+              const errorMessage = JSON.parse(response?.message)?.errval || "Operation failed";
+              toast.error(errorMessage, { 
+                  toastId: `error-${interfaceId}`, 
+                  pauseOnFocusLoss: false 
+              });
+          }
       }
   } catch (error) {
       console.error(`Error updating interface ${interfaceId} config:`, error);

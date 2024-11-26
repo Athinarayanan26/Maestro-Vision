@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Row, Col, Spinner } from 'reactstrap';
-import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
+import { Row, Col, Spinner, Table } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import NoDataFound from "../NoData";
+import { GET_SF_CFG } from "../../../../helpers/url_helper";
 
 const Sfcfg = () => {
     const [sfcfgData, setSfcfgData] = useState(null);
@@ -12,7 +12,7 @@ const Sfcfg = () => {
 
     useEffect(() => {
         setLoading(true);
-        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfcfg`, {
+        axios.post(GET_SF_CFG, {
             deviceId: deviceIpAddress
         })
         .then(response => {
@@ -45,39 +45,36 @@ const Sfcfg = () => {
         value: values[index]
     }));
 
+    // Split data into pairs for 2x2 layout
+    const rows = [];
+    for (let i = 0; i < tableData.length; i += 2) {
+        rows.push(tableData.slice(i, i + 2));
+    }
+
     return (
         <Row>
             <Col>
-                <div style={{ 
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    gap: '1rem',
-                    padding: '1rem'
-                }}>
-                    {tableData.map(({ key, value }, index) => (
-                        <div 
-                            key={index}
-                            style={{
-                                border: '1px solid #dee2e6',
-                                borderRadius: '4px',
-                                padding: '0.75rem',
-                                backgroundColor: '#fff',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                                display: 'flex',
-                                alignItems: 'center',
-                              
-                            }}
-                        >
-                            <div style={{ fontWeight: 'bold' }}>
-                                {key}:
-                            </div>
-                            <div style={{ 
-                                color: '#666'
-                            }}>
-                                {typeof value === 'boolean' ? value.toString() : value}
-                            </div>
-                        </div>
-                    ))}
+                <div className="table-responsive">
+                    <Table hover className="mb-0" style={{ backgroundColor: '#fff' }}>
+                        <tbody>
+                            {rows.map((row, rowIndex) => (
+                                <tr key={rowIndex}>
+                                    <td style={{fontWeight: 'bold'}}>{row[0].key}</td>
+                                    <td style={{color: '#666', wordBreak: 'break-all'}}>
+                                        {typeof row[0].value === 'boolean' ? row[0].value.toString() : row[0].value}
+                                    </td>
+                                    {row[1] && (
+                                        <>
+                                            <td style={{fontWeight: 'bold'}}>{row[1].key}</td>
+                                            <td style={{color: '#666', wordBreak: 'break-all'}}>
+                                                {typeof row[1].value === 'boolean' ? row[1].value.toString() : row[1].value}
+                                            </td>
+                                        </>
+                                    )}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </Table>
                 </div>
             </Col>
         </Row>

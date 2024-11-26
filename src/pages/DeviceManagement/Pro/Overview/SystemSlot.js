@@ -14,7 +14,8 @@ const SystemSlot = () => {
     const [editedSlotId, setEditedSlotId] = useState('');
     const [editedControlBoardIp, setEditedControlBoardIp] = useState('');
     const [isSaving, setIsSaving] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isRefreshing, setIsRefreshing] = useState(false);
     const deviceIpAddress = useParams().id;
     const { isAdmin } = useDeviceManagement();
     const [formFeedback, setFormFeedback] = useState({
@@ -23,6 +24,8 @@ const SystemSlot = () => {
     });
 
     const fetchSlotData = async () => {
+        setIsLoading(true);
+        setIsRefreshing(false);
         try {
             const response = await axios.post(GET_SYSTEM_SLOT_DATA, {
                 deviceId: deviceIpAddress
@@ -33,15 +36,23 @@ const SystemSlot = () => {
                 setEditedControlBoardIp(response["Control Board Ip"] || '');
             }
         } catch (error) {
+            setIsLoading(false);
+            setIsRefreshing(false);
             console.error("Error fetching slot data:", error);
         } finally {
             setIsLoading(false);
+            setIsRefreshing(false);
         }
     };
 
     useEffect(() => {
         fetchSlotData();
     }, [deviceIpAddress]);
+
+    const handleRefresh = async () => {
+        setIsRefreshing(true);
+        await fetchSlotData();
+    };
 
     const handleSave = async () => {
         setIsSaving(true);
@@ -146,12 +157,14 @@ const SystemSlot = () => {
                             </span>
                             <div style={{ width: '200px' }}>
                                 {isLoading ? (
-                                    <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                                    <div className="d-flex align-items-center justify-content-center" style={{height: '32px'}}>
+                                        <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                                    </div>
                                 ) : (
                                     <>
                                         <Input
                                             type={item.type === 'slotId' ? 'number' : 'text'}
-                                            value={item.value}
+                                            value={isSaving ? <Spinner size="sm" style={{ width: '20px', height: '20px' }} /> : item.value}
                                             onChange={(e) => handleInputChange(e, item.type)}
                                             onFocus={item.type === 'slotId' ? (e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false }) : undefined}
                                             invalid={!!formFeedback[item.type]}
@@ -159,6 +172,7 @@ const SystemSlot = () => {
                                                 height: '32px',
                                                 fontSize: '14px'
                                             }}
+                                            disabled={isSaving}
                                         />
                                         <FormFeedback>{formFeedback[item.type]}</FormFeedback>
                                     </>
@@ -168,7 +182,18 @@ const SystemSlot = () => {
                     </div>
                 ))}
                 {isAdmin && (
-                    <div className="col-md-2 d-flex justify-content-end">
+                    <div className="col-md-2 d-flex justify-content-end gap-2">
+                        <Button
+                            id="refreshButton"
+                            style={{...buttonStyles.base, ...buttonStyles.refreshButton}}
+                            onClick={handleRefresh}
+                            disabled={isRefreshing}
+                        >
+                        <i className="ri-refresh-line" />
+                        </Button>
+                        <UncontrolledTooltip placement="top" target="refreshButton">
+                            Refresh data
+                        </UncontrolledTooltip>
                         <Button
                             id="saveButton"
                             style={{...buttonStyles.base, ...buttonStyles.saveButton}}

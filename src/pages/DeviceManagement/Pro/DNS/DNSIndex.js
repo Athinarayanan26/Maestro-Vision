@@ -7,6 +7,7 @@ import DNSConfigDomain from './DNSConfigDomain';
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 
 const DNSIndex = () => {
+    document.title = "DNS";
     const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('sync');
     const [isSaving, setIsSaving] = useState(false);
