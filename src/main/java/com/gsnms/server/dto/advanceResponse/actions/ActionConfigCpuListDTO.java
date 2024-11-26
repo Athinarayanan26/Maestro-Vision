@@ -70,6 +70,7 @@ public class ActionConfigCpuListDTO {
     // toMap function with original snake_case field names
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
+        System.out.println("coming action");
         if (this.switchField != null) map.put("switch", this.switchField);
         if (this.cpu_vlan_interfaces != null) map.put("cpu_vlan_interfaces", this.cpu_vlan_interfaces);
         if (this.cpu_vlan_load_balance_mode != null) map.put("cpu_vlan_load_balance_mode", this.cpu_vlan_load_balance_mode);

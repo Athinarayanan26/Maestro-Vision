@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AclConfigGroupRuleL2DTO {
 
     @JsonProperty(value = "Dmac")
@@ -92,4 +94,47 @@ public class AclConfigGroupRuleL2DTO {
         System.out.println("mappppp"+resultMap);
         return resultMap;
     }
+
+//    public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
+//        if (originalRuleCfg == null) {
+//            System.err.println("OriginalRuleCfg is null.");
+//            originalRuleCfg = new HashMap<>();
+//        }
+//
+//        System.out.println("OriginalRuleCfg type: " + originalRuleCfg.getClass().getName());
+//
+//        Map<String, Object> resultMap = new HashMap<>();
+//
+//        if (this.dmac != null) {
+//            resultMap.put("dmac", originalRuleCfg.getOrDefault("Dmac", this.dmac));
+//        }
+//
+//        if (this.smac != null) {
+//            resultMap.put("smac", originalRuleCfg.getOrDefault("Smac", this.smac));
+//        }
+//
+//        if (this.ether_type != null) {
+//            resultMap.put("ether_type", originalRuleCfg.getOrDefault("Ether Type", this.ether_type));
+//        }
+//
+//        if (this.vlan_l1 != null) {
+//            resultMap.put("vlan_l1", originalRuleCfg.getOrDefault("Vlan L1", this.vlan_l1));
+//        }
+//
+//        if (this.vlan_l2 != null) {
+//            resultMap.put("vlan_l2", originalRuleCfg.getOrDefault("Vlan L2", this.vlan_l2));
+//        }
+//
+//        if (this.vlan_l3 != null) {
+//            resultMap.put("vlan_l3", originalRuleCfg.getOrDefault("Vlan L3", this.vlan_l3));
+//        }
+//
+//        if (this.vlan_l4 != null) {
+//            resultMap.put("vlan_l4", originalRuleCfg.getOrDefault("Vlan L4", this.vlan_l4));
+//        }
+//
+//        System.out.println("Result Map: " + resultMap);
+//        return resultMap;
+//    }
+
 }

@@ -167,6 +167,7 @@ public class ActionsConfigListDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (additional_actions != null) {
+            System.out.println("insode");
             map.put("additional_actions", additional_actions.toPutMap());
         }
         if (basis_actions != null) {
