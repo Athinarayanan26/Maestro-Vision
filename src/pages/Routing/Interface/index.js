@@ -25,6 +25,7 @@ import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
 import axios from "axios";
 import TrafficChart from "../../DeviceManagement/TrafficChart";
 import NoDataFound from "../../DeviceManagement/Pro/NoData";
+import ReactApexChart from "react-apexcharts";
 
 const Interface = (props) => {
   document.title =
@@ -332,7 +333,7 @@ const Interface = (props) => {
             minHeight: '200px',
             flexDirection: 'column',
             gap: '12px'
-          }}>
+          }}> 
         <NoDataFound/>
           </div>
         ) : (
@@ -2066,85 +2067,206 @@ const Interface = (props) => {
  <div className="mb-12">
             <>
               {!NoInterface && (
-                <Row>
-                  <Col lg={6}>
-                    <Card className="border border-3 rounded-3">
-                      <CardHeader>
-                        <div className="d-flex justify-content-between">
-                          <span className="card-title mb-0">
-                            Interface OperationStatus{" "}
-                            <i
-                              className="ri-information-line"
-                              id="hardwareDistribution"
-                            ></i>
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardBody className="d-flex justify-content-center align-items-center">
-                        {InterfaceDataLoading ? (
-                          <Placeholder animation="glow">
-                            <Placeholder className="rounded-circle" style={{height: '200px', width: '200px'}} />
-                          </Placeholder>
-                        ) : (
-                          <SimplePie
-                            dataColors='["--vz-success", "--vz-danger"]'
-                            label={["Up", "Down"]}
-                            value={[upCount, downCount]}
-                          />
-                        )}
-                      </CardBody>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="hardwareDistribution"
-                        innerClassName="tooltip-style"
-                      >
-                        Interface Status
-                      </UncontrolledTooltip>
-                    </Card>
-                  </Col>
+                // <Row>
+                //   <Col lg={6}>
+                //     <Card className="border border-3 rounded-3">
+                //       <CardHeader>
+                //         <div className="d-flex justify-content-between">
+                //           <span className="card-title mb-0">
+                //             Interface OperationStatus{" "}
+                //             <i
+                //               className="ri-information-line"
+                //               id="hardwareDistribution"
+                //             ></i>
+                //           </span>
+                //         </div>
+                //       </CardHeader>
+                //       <CardBody className="d-flex justify-content-center align-items-center">
+                //         {InterfaceDataLoading ? (
+                //           <Placeholder animation="glow">
+                //             <Placeholder className="rounded-circle" style={{height: '200px', width: '200px'}} />
+                //           </Placeholder>
+                //         ) : (
+                //           <SimplePie
+                //             dataColors='["--vz-success", "--vz-danger"]'
+                //             label={["Up", "Down"]}
+                //             value={[upCount, downCount]}
+                //           />
+                //         )}
+                //       </CardBody>
+                //       <UncontrolledTooltip
+                //         placement="bottom"
+                //         target="hardwareDistribution"
+                //         innerClassName="tooltip-style"
+                //       >
+                //         Interface Status
+                //       </UncontrolledTooltip>
+                //     </Card>
+                //   </Col>
 
-                  <Col lg={6}>
-                    <Card className="border border-3 rounded-3">
-                      <CardHeader>
-                        <div className="d-flex justify-content-between">
-                          <span className="card-title mb-0">
-                            Speed Distribution{" "}
-                            <i
-                              className="ri-information-line"
-                              id="speedDistribution"
-                            ></i>
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardBody className="d-flex justify-content-center align-items-center">
-                        {InterfaceDataLoading ? (
-                          <Placeholder animation="glow">
-                            <Placeholder className="rounded-circle" style={{ height: '200px', width: '200px' }} />
-                          </Placeholder>
-                        ) : hasSpeedCounts ? (
-                          <SimplePie
-                            dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
-                            label={Object.keys(speedCounts)}
-                            value={Object.values(speedCounts)}
-                          />
-                        ) : (
-                          <p>No data available</p>
-                        )}
-                      </CardBody>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="speedDistribution"
-                        innerClassName="tooltip-style"
-                      >
-                        Distribution of hardware speeds
-                      </UncontrolledTooltip>
-                    </Card>
-                  </Col>
-                </Row>
+                //   <Col lg={6}>
+                //     <Card className="border border-3 rounded-3">
+                //       <CardHeader>
+                //         <div className="d-flex justify-content-between">
+                //           <span className="card-title mb-0">
+                //             Speed Distribution{" "}
+                //             <i
+                //               className="ri-information-line"
+                //               id="speedDistribution"
+                //             ></i>
+                //           </span>
+                //         </div>
+                //       </CardHeader>
+                //       <CardBody className="d-flex justify-content-center align-items-center">
+                //         {InterfaceDataLoading ? (
+                //           <Placeholder animation="glow">
+                //             <Placeholder className="rounded-circle" style={{ height: '200px', width: '200px' }} />
+                //           </Placeholder>
+                //         ) : hasSpeedCounts ? (
+                //           <SimplePie
+                //             dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
+                //             label={Object.keys(speedCounts)}
+                //             value={Object.values(speedCounts)}
+                //           />
+                //         ) : (
+                //           <p>No data available</p>
+                //         )}
+                //       </CardBody>
+                //       <UncontrolledTooltip
+                //         placement="bottom"
+                //         target="speedDistribution"
+                //         innerClassName="tooltip-style"
+                //       >
+                //         Distribution of hardware speeds
+                //       </UncontrolledTooltip>
+                //     </Card>
+                //   </Col>
+                // </Row>
+                <Row>
+  <Col lg={6}>
+    <Card className="border border-3 rounded-3">
+      <CardHeader>
+        <div className="d-flex justify-content-between">
+          <span className="card-title mb-0">
+            Interface OperationStatus{" "}
+            <i className="ri-information-line" id="hardwareDistribution"></i>
+          </span>
+        </div>
+      </CardHeader>
+      <CardBody>
+        {InterfaceDataLoading ? (
+          <Placeholder animation="glow">
+            <Placeholder className="rounded-circle" style={{height: '200px', width: '200px'}} />
+          </Placeholder>
+        ) : (
+          <ReactApexChart
+            options={{
+              chart: {
+                height: 250,
+                type: 'pie',
+                toolbar: { show: false }
+              },
+              labels: ['Up', 'Down'],
+              colors: ['#00E396', '#FF4560'],
+              legend: {
+                position: 'top',
+                horizontalAlign: 'right',
+                fontSize: '14px',
+                markers: {
+                  width: 12,
+                  height: 12,
+                  radius: 6
+                }
+              },
+              dataLabels: { enabled: false },
+              stroke: { width: 0 },
+              tooltip: {
+                y: {
+                  formatter: function(value) { return value }
+                }
+              }
+            }}
+            series={[upCount, downCount]}
+            type="pie"
+            height={250}
+          />
+        )}
+      </CardBody>
+      <UncontrolledTooltip
+        placement="bottom"
+        target="hardwareDistribution"
+        innerClassName="tooltip-style"
+      >
+        Interface Status
+      </UncontrolledTooltip>
+    </Card>
+  </Col>
+
+  <Col lg={6}>
+    <Card className="border border-3 rounded-3">
+      <CardHeader>
+        <div className="d-flex justify-content-between">
+          <span className="card-title mb-0">
+            Speed Distribution{" "}
+            <i className="ri-information-line" id="speedDistribution"></i>
+          </span>
+        </div>
+      </CardHeader>
+      <CardBody>
+        {InterfaceDataLoading ? (
+          <Placeholder animation="glow">
+            <Placeholder className="rounded-circle" style={{ height: '200px', width: '200px' }} />
+          </Placeholder>
+        ) : hasSpeedCounts ? (
+          <ReactApexChart
+            options={{
+              chart: {
+                height: 250,
+                type: 'pie',
+                toolbar: { show: false }
+              },
+              labels: Object.keys(speedCounts),
+              colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0'],
+              legend: {
+                position: 'top',
+                horizontalAlign: 'right',
+                fontSize: '14px',
+                markers: {
+                  width: 12,
+                  height: 12,
+                  radius: 6
+                }
+              },
+              dataLabels: { enabled: false },
+              stroke: { width: 0 },
+              tooltip: {
+                y: {
+                  formatter: function(value) { return value }
+                }
+              }
+            }}
+            series={Object.values(speedCounts)}
+            type="pie"
+            height={250}
+          />
+        ) : (
+          <p>No data available</p>
+        )}
+      </CardBody>
+      <UncontrolledTooltip
+        placement="bottom"
+        target="speedDistribution"
+        innerClassName="tooltip-style"
+      >
+        Distribution of hardware speeds
+      </UncontrolledTooltip>
+    </Card>
+  </Col>
+</Row>
               )}
             </>
           </div>
-
+ 
           <Modals
             showModal={showModal}
             setShowModal={setShowModal}

@@ -47,7 +47,7 @@ const TCPIPIndex = () => {
         <React.Fragment>
             <Col style={{ marginTop: "10px" }} xl={12}>
                 <div style={{
-                    display: 'flex',
+                    display: 'flex', 
                     alignItems: 'center',
                     justifyContent: 'flex-end',
                     gap: '4px',

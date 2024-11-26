@@ -23,13 +23,13 @@ import { toast } from 'react-toastify';
 import { AiOutlineConsoleSql } from "react-icons/ai";
 import HistoricalGraph from "./interfaceTrafficChartPro";
 import NoDataFound from "../NoData";
+import {  GET_INTERFACE_STATUS } from "../../../../helpers/url_helper";
+import axios from "axios";
+import ReactApexChart from "react-apexcharts";
 
 
 const Interface = (props) => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "DPB-NMS" + " | Interface";
+  document.title = "MV-NMS | Overview";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
@@ -40,593 +40,47 @@ const Interface = (props) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [tooltipContent, setTooltipContent] = useState(null);
   const [tooltipPosition, setTooltipPosition] = useState(null);
+  const [interfaceStatusData, setInterfaceStatusData] = useState({});
+  const [isLoading, setIsLoading] = useState(false);
 
    const deviceVersion = "OCTEONTX"
+
+   useEffect(() => {
+    const fetchInterfaceData = async () => {
+      setIsLoading(true);
+      try {
+        const requestBody = {
+          deviceId: deviceIpAddress
+        };
+  
+        const response = await axios.post(GET_INTERFACE_STATUS, requestBody);
+  
+        if (response) {
+          setInterfaceStatusData(response);
+        }
+      } catch (error) {
+        console.error('Error fetching interface data:', error);
+        toast.error('Failed to fetch interface data');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    if (deviceIpAddress) {
+      fetchInterfaceData();
+    }
+  }, [deviceIpAddress, showModal]);
+
+  
+  console.log("interfaceStatusData", interfaceStatusData);
+  
+  
 
   //redux data
   const interfaceDataSet = useSelector(
     (state) => state.AdvancedPP_reducer?.pro_getinterfaceconfig
   );
-  const interfacephy = {
-    "Interface Id": {
-        "IG48": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG49": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG46": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG47": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG51": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG52": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG50": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG11": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG55": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG12": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG56": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG53": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG10": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG54": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG37": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG38": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG35": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG36": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG39": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG40": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG41": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG44": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG45": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG42": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG43": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG26": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG27": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG24": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG25": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG28": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG29": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG1": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG3": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG2": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG5": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG4": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG7": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG30": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG6": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG9": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG8": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Full",
-                "Speed": 10000,
-                "MTU": 1536
-            },
-            "Port Type": "panel port"
-        },
-        "IG33": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG34": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG31": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG32": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG15": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG59": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG16": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG13": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": 9194
-            },
-            "Port Type": "panel port"
-        },
-        "IG57": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG14": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG58": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG19": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG17": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": 9194
-            },
-            "Port Type": "panel port"
-        },
-        "IG18": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG62": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG63": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG60": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG61": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG22": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG23": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG20": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG64": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        },
-        "IG21": {
-            "Port Info": {
-                "Link Status": "down",
-                "Duplex": "Unknown",
-                "Speed": "Unknown",
-                "MTU": "Unknown"
-            },
-            "Port Type": "panel port"
-        }
-    }
-}  
+
 
   const upCount = interfaceDataSet?.interfaceList?.filter(
     (interfaces) => interfaces?.operationStatus?.toLowerCase() === "up"
@@ -646,15 +100,7 @@ const Interface = (props) => {
   if(interfaceDataAdvance != undefined){
     total_interface = Object.values(interfaceDataAdvance).length
   }
-  const { activeCount, inactiveCount } = Object.values(( interfaceDataAdvance!= undefined ?  interfaceDataAdvance : [])).reduce((acc, curr, index) => {
-    if (curr["Admin Status"] === 1) {
-        acc.activeCount++;
-    } else {
-        acc.inactiveCount++;
-    }
-      return acc;
-    
-}, { activeCount: 0, inactiveCount: 0 });
+
 
 
 const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  interfaceDataAdvance : [{}]).map(([name, details]) => ({
@@ -701,16 +147,43 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
 
 
 
-  const speeds2 = Object.values(interfacephy["Interface Id"]).map(interfacephy => interfacephy["Port Info"]["Speed"] != "Unknown" ? (interfacephy["Port Info"]["Speed"]/1000)+"G" : "Unknown");
+
 
   
 
-  const speedCounts2 = speeds2?.reduce((acc, speed) => {
-    acc[speed] = (acc[speed] || 0) + 1;
+const speeds = Object.values(interfaceStatusData?.["Interface Id"] || {}).map(interfaceItem => {
+  const speed = interfaceItem?.Speed;
+  if (speed && speed !== "Unknown") {
+    const speedNum = parseInt(speed);
+    if (speedNum >= 1000) {
+      return `${speedNum/1000}G`;
+    }
+    return `${speedNum}G`;
+  }
+  return "Unknown";  // Keep Unknown values
+});
+
+// Update the speedCounts to include Unknown
+const speedCounts = speeds.reduce((acc, speed) => {
+  acc[speed] = (acc[speed] || 0) + 1;  // Count all speeds including Unknown
+  return acc;
+}, {});
+
+const calculateAdminStatus = () => {
+  const interfaces = Object.values(interfaceStatusData?.["Interface Id"] || {});
+  return interfaces.reduce((acc, curr) => {
+    // Check if Admin Status is "1" (string) or 1 (number)
+    if (curr?.["Admin Status"] === "1" || curr?.["Admin Status"] === 1) {
+      acc.activeCount++;
+    } else {
+      acc.inactiveCount++;
+    }
     return acc;
-  }, {});
+  }, { activeCount: 0, inactiveCount: 0 });
+};
 
-
+// Use the new calculation in your component
+const { activeCount, inactiveCount } = calculateAdminStatus();
 
   useEffect(() => {
     dispatch(getInterfacesConfigData(deviceIpAddress));
@@ -880,7 +353,37 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
           </div>
         );
       };
+
+     
+
       const renderPort = (port, isTopRow) => {
+        // Get interface status and log raw data
+        const interfaceStatus = interfaceStatusData?.["Interface Id"]?.[port.name];
+      
+        // Parse admin and link status
+        const adminStatus = interfaceStatus?.["Admin Status"] === "1" || interfaceStatus?.["Admin Status"] === 1;
+        const linkStatus = interfaceStatus?.["Link Status"]?.toLowerCase() === "up";
+        const speed = interfaceStatus?.Speed;
+      
+      
+      
+        const getPortImage = () => {
+        
+      
+          if (adminStatus === false) {
+            return PortDOWN;
+          }
+          
+          if (linkStatus) {
+            return PortUP;
+          }
+          
+          return PortRED;
+        };
+      
+        const portImage = getPortImage();
+   
+      
         return (
           <div
             key={port.name}
@@ -896,43 +399,58 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
               width: '45px'
             }}
             onMouseEnter={(e) => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                setTooltipContent(
+              const rect = e.currentTarget.getBoundingClientRect();
+              setTooltipContent(
+                <div style={{ 
+                  display: 'flex', 
+                  flexDirection: 'column',
+                  gap: '2px'
+                }}>
+                  <div style={{ 
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+                    paddingBottom: '4px',
+                    marginBottom: '4px',
+                    fontSize: '12px',
+                    fontWeight: 'bold',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}>
+                    {port.name}
+                    {speed && speed !== "Unknown" && (
+                      <span style={{
+                        backgroundColor: "#737373",
+                        color: "#fafafa",
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        fontSize: '10px',
+                        fontWeight: 'bold',
+                      }}>
+                        {speed}
+                      </span>
+                    )}
+                  </div>
                   <div style={{ 
                     display: 'flex', 
-                    flexDirection: 'column',
-                    gap: '2px'
+                    alignItems: 'center',
+                    gap: '16px'
                   }}>
-                    <div style={{ 
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-                      paddingBottom: '4px',
-                      marginBottom: '4px',
-                      fontSize: '12px',
-                      fontWeight: 'bold'
-                    }}>
-                      {port.name} &nbsp;&nbsp;
-                    </div>
-                    <div style={{ 
-                      display: 'flex', 
-                      alignItems: 'center',
-                    //   justifyContent: 'center',
-                      gap: '16px'
-                    }}>
-                      <StatusLED status={port.adminStatus ? "Up" : "Down"} label="Admin" />
-                    </div>
+                    <StatusLED status={adminStatus ? "Up" : "Down"} label="Admin" />
+                    <StatusLED status={linkStatus ? "Up" : "Down"} label="Link" />
                   </div>
-                );
-                setTooltipPosition({
-                  x: rect.left + (rect.width / 2),
-                  y: rect.top
-                });
-              }}
-              onMouseLeave={() => {
-                setTooltipContent(null);
-                setTooltipPosition(null);
-              }}
+                </div>
+              );
+              setTooltipPosition({
+                x: rect.left + (rect.width / 2),
+                y: rect.top
+              });
+            }}
+            onMouseLeave={() => {
+              setTooltipContent(null);
+              setTooltipPosition(null);
+            }}
           >
-            <div className="d-flex flex-column  justify-content-between">
+            <div className="d-flex flex-column justify-content-between">
               {isTopRow && (
                 <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
                   <p className="mb-0">
@@ -941,10 +459,10 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
                 </div>
               )}
               <img
-                src={port?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN}
+                src={portImage}
                 width={45}
                 height={45}
-                alt={`Port ${port?.adminStatus}`}
+                alt={`Port ${adminStatus ? (linkStatus ? "Up" : "Link Down") : "Admin Down"}`}
                 style={isTopRow ? { transform: 'rotate(180deg)' } : {}}
               />
               {!isTopRow && (
@@ -1014,68 +532,130 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
         <div className="mb-12">
             <>
               {!NoInterface && (
+              
                 <Row>
-                  <Col lg={6}>
-                    <Card className="border border-3 rounded-3">
-                      <CardHeader>
-                        <div className="d-flex justify-content-between">
-                          <span className="card-title mb-0">
-                            Interface Admin Status{" "}
-                            <i
-                              class="ri-information-line"
-                              id="hardwareDistribution"
-                            ></i>
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardBody>
-                        <SimplePie
-                          dataColors='["--vz-success", "--vz-danger"]'
-                          label={["Up", "Down"]}
-                          value={[activeCount, inactiveCount]}
-                        />
-                      </CardBody>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="hardwareDistribution"
-                        innerClassName="tooltip-style"
-                      >
-                        Interface Status
-                      </UncontrolledTooltip>
-                    </Card>
-                  </Col>
-
-
-                  <Col lg={6}>
-                    <Card className="border border-3 rounded-3">
-                      <CardHeader>
-                        <div className="d-flex justify-content-between">
-                          <span className="card-title mb-0">
-                            Speed Distribution{" "}
-                            <i
-                              class="ri-information-line"
-                              id="speedDistribution"
-                            ></i>
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardBody>
-                        <SimplePie
-                          dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
-                          label={Object?.keys(speedCounts2)}
-                          value={Object?.values(speedCounts2)}
-                        />
-                      </CardBody>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="speedDistribution"
-                        innerClassName="tooltip-style"
-                      >
-                        Distribution of hardware speeds
-                      </UncontrolledTooltip>
-                    </Card>
-                  </Col>
-                </Row>
+                <Col lg={6}>
+                  <Card className="border border-3 rounded-3">
+                    <CardHeader>
+                      <div className="d-flex justify-content-between">
+                        <span className="card-title mb-0">
+                          Interface Admin Status{" "}
+                          <i className="ri-information-line" id="hardwareDistribution"></i>
+                        </span>
+                      </div>
+                    </CardHeader>
+                    <CardBody>
+                      <ReactApexChart
+                        options={{
+                          chart: {
+                            height: 250,
+                            type: 'pie',
+                            toolbar: {
+                              show: false
+                            }
+                          },
+                          labels: ['Up', 'Down'],
+                          colors: ['#00E396', '#FF4560'],
+                          legend: {
+                            position: 'top',
+                            horizontalAlign: 'right',
+                            fontSize: '14px',
+                            markers: {
+                              width: 12,
+                              height: 12,
+                              radius: 6
+                            }
+                          },
+                          dataLabels: {
+                            enabled: false,
+                          },
+                          stroke: {
+                            width: 0
+                          },
+                          tooltip: {
+                            y: {
+                              formatter: function(value) {
+                                return value
+                              }
+                            }
+                          }
+                        }}
+                        series={[activeCount, inactiveCount]}
+                        type="pie"
+                        height={250}
+                      />
+                    </CardBody>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="hardwareDistribution"
+                      innerClassName="tooltip-style"
+                    >
+                      Interface Admin Status Distribution
+                    </UncontrolledTooltip>
+                  </Card>
+                </Col>
+              
+                <Col lg={6}>
+                  <Card className="border border-3 rounded-3">
+                    <CardHeader>
+                      <div className="d-flex justify-content-between">
+                        <span className="card-title mb-0">
+                          Speed Distribution{" "}
+                          <i className="ri-information-line" id="speedDistribution"></i>
+                        </span>
+                      </div>
+                    </CardHeader>
+                    <CardBody>
+                      <ReactApexChart
+                        options={{
+                          chart: {
+                            height: 250,
+                            type: 'pie',
+                            toolbar: {
+                              show: false
+                            }
+                          },
+                          labels: Object.keys(speedCounts),
+                          colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0'],
+                          legend: {
+                            position: 'top',
+                            horizontalAlign: 'right',
+                            fontSize: '14px',
+                            markers: {
+                              width: 12,
+                              height: 12,
+                              radius: 6
+                            }
+                          },
+                          dataLabels: {
+                            enabled: false,
+                          },
+                          stroke: {
+                            width: 0
+                          },
+                          tooltip: {
+                            y: {
+                              formatter: function(value) {
+                                return value
+                              }
+                            }
+                          }
+                        }}
+                        series={Object.values(speedCounts)}
+                        type="pie"
+                        height={250}
+                      />
+                    </CardBody>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="speedDistribution"
+                      innerClassName="tooltip-style"
+                    >
+                      Distribution of hardware speeds
+                    </UncontrolledTooltip>
+                  </Card>
+                </Col>
+              </Row>
               )}
             </>
         </div>

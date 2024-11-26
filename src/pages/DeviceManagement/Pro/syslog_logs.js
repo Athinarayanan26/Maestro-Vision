@@ -53,7 +53,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
       ) : (
         <div style={{
           padding: '8px 16px',
-          background: '#fff', 
+          background: '#fff',
           borderRadius: '6px',
           display: 'flex',
           alignItems: 'center',
@@ -103,7 +103,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
 };
 
 const SyslogyLogs_logs = () => {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | SysLogs";
+  document.title = "MV-NMS | SysLogs";
 
   const [activeTab, setActiveTab] = useState('remote');
   const [loading, setLoading] = useState(false);
@@ -411,7 +411,34 @@ const SyslogyLogs_logs = () => {
               type="textarea"
               value={syslogConfig["Rsyslog Config"]}
               onChange={(e) => handleFieldChange("Rsyslog Config", e.target.value)}
-              placeholder="Enter Rsyslog configuration"
+              placeholder={`
+# /etc/rsyslog.conf configuration file for rsyslog
+#### MODULES ####
+module(load=\"imuxsock\") # provides support for local system logging
+module(load=\"imklog\")   # provides kernel logging support
+#### GLOBAL DIRECTIVES ####
+$FileCreateMode 0640
+$DirCreateMode 0755
+$Umask 0022
+$WorkDirectory /var/spool/rsyslog
+$template rfc3339msecFmt,\"%timegenerated:1:23:date-rfc3339%%timegenerated:27:33:date-rfc3339% %syslogtag:1:32%%msg%\\n\"
+#### RULES ####
+# intf_stats log
+if ($msg contains  \"intf_statistics\")then {
+    stop
+}
+else {
+    *.*          -/var/log/syslog;rfc3339msecFmt
+}
+#*.*				-/var/log/syslog;rfc3339msecFmt
+cron.*				-/var/log/cron.log;rfc3339msecFmt
+kern.*				-/var/log/kern.log;rfc3339msecFmt
+*.emerg				:omusrmsg:*
+$ModLoad imudp.so
+$UDPServerRun 514
+$ModLoad imudp.so'
+'$UDPServerRun 514'" 
+`}
             />
           </TabPane>
         </TabContent>

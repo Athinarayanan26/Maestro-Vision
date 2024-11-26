@@ -6,7 +6,6 @@ import { Spinner, Input, FormFeedback } from 'reactstrap';
 import { toast } from 'react-toastify';
 
 const DNSSync = forwardRef((props, ref) => {
-  document.title = "PM-NMS | DNS Sync";
   const { id: deviceId } = useParams();
   const [data, setData] = useState({ 
     "Sync Status": "", 

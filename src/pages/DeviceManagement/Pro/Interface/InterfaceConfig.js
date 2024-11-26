@@ -385,6 +385,7 @@ const renderConfigSection = (title, data, interfaceId) => {
                           <div className="form-check form-switch">
                               <Input
                                   type="checkbox"
+                                  disabled={true}
                                   className="form-check-input"
                                   id={`admin-status`}
                                   checked={editedData[interfaceId]?.["Admin Status"] ?? interfaceData[interfaceId]?.["Admin Status"] ?? false}

@@ -44,6 +44,8 @@ const InterfaceStatus = forwardRef((props, ref) => {
     }
   };
 
+  
+
   useEffect(() => {
     fetchInterfaceStatus();
     // eslint-disable-next-line react-hooks/exhaustive-deps

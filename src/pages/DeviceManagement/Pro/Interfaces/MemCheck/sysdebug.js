@@ -6,6 +6,7 @@ import Loader from "../../../../../Components/Common/Loader";
 import { GET_SYSTEM_DEBUG_DATA } from "../../../../../helpers/url_helper";
 
 const SysDebug = () => {
+    document.title = "MV-NMS | System Debug";
     const [debugData, setDebugData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);

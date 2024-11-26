@@ -352,7 +352,7 @@ const handleDelete = async (interfaceName) => {
     id={`adminStatus-${interfaceData.name}`}
     checked={editedData[interfaceData.name]?.adminStatus ?? interfaceData.adminStatus}
     onChange={(e) => handleFieldChange(interfaceData.name, "adminStatus", e.target.checked)}
-    disabled={savingStates[interfaceData.name]}
+    disabled={true}
 />
              
               </div>
