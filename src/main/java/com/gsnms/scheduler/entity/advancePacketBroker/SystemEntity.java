@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
+import java.util.Map;
+
 @Document(collection = "system")
 @Data
 @AllArgsConstructor
@@ -44,5 +46,11 @@ public class SystemEntity {
     private Object config;
 
     private Object systemConfigStatus;
+
+    private Object FusionNos;
+
+    //private Object parsedData;
+
+    private Map<String, String> parsedData;
 }
 

@@ -6,6 +6,7 @@ import com.gsnms.scheduler.entity.advancePacketBroker.*;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.advancePacketBroker.*;
 import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
+import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,15 +16,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.*;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.*;
+
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
+
+import com.arangodb.ArangoCollection;
 
 @Service
 public class AdvancePacketBrokerService {
@@ -402,7 +407,92 @@ public class AdvancePacketBrokerService {
 
     @Async
     public void updateSystem(String deviceId) {
-        //system
+        try {
+            // Fetch the tar file from system/config API as byte array
+            byte[] tarFileBytes = deviceGetCall.invokeRESTByte(deviceId, "system/config");
+            if (tarFileBytes == null || tarFileBytes.length == 0) {
+                throw new RuntimeException("Failed to fetch the system config tar file.");
+            }
+
+            // Save the tar file temporarily to a local path
+            Path tempTarFilePath = Files.createTempFile("system_config_", ".tar.gz");
+            Files.write(tempTarFilePath, tarFileBytes);
+
+            // Extract and categorize the content of the tar file
+            Map<String, Map<String, String>> parsedFilesContent = extractTarFile(tempTarFilePath.toFile());
+
+            // Remove temporary tar file after processing
+            Files.deleteIfExists(tempTarFilePath);
+
+            // Store the parsed data into the database
+            storeParsedConfigData(deviceId, parsedFilesContent);
+
+        } catch (Exception e) {
+            LOGGER.error("Error updating system configuration for device: " + deviceId, e);
+        }
+    }
+
+    // Method to extract the contents of a tar file and categorize them dynamically
+    private Map<String, Map<String, String>> extractTarFile(File tarFile) throws IOException {
+        Map<String, Map<String, String>> categorizedData = new HashMap<>();
+
+        try (FileInputStream fis = new FileInputStream(tarFile);
+             BufferedInputStream bis = new BufferedInputStream(fis);
+             GzipCompressorInputStream gis = new GzipCompressorInputStream(bis);
+             TarArchiveInputStream tis = new TarArchiveInputStream(gis)) {
+
+            TarArchiveEntry entry;
+            while ((entry = tis.getNextTarEntry()) != null) {
+                if (entry.isDirectory()) continue; // Skip directories
+
+                // Read file content
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int len;
+                while ((len = tis.read(buffer)) != -1) {
+                    baos.write(buffer, 0, len);
+                }
+                String content = baos.toString("UTF-8");
+
+                // Determine the category dynamically based on the file's path
+                String category = getCategoryFromPath(entry.getName());
+                categorizedData
+                        .computeIfAbsent(category, k -> new HashMap<>())
+                        .put(entry.getName(), content);
+            }
+        }
+
+        return categorizedData;
+    }
+
+    // Helper method to determine the category based on file path or name
+    private String getCategoryFromPath(String filePath) {
+        String[] pathParts = filePath.split("/");
+        if (pathParts.length > 2) {
+            return pathParts[1];
+        }
+        return "unknown";
+    }
+
+    // Method to save parsed config data into ArangoDB with dynamic sys_conf categorization
+    private void storeParsedConfigData(String deviceId, Map<String, Map<String, String>> parsedData) {
+        Optional<SystemEntity> existingSysOpt = systemRepository.findByDeviceId(deviceId);
+        SystemEntity systems;
+        if (existingSysOpt.isPresent()) {
+            systems = existingSysOpt.get();
+        } else {
+            systems = new SystemEntity();
+            systems.setDeviceId(deviceId);
+        }
+
+        // Store the parsed data under the 'sys_conf' field
+        Map<String, Object> sysConfMap = new HashMap<>();
+        sysConfMap.put("sys_conf", parsedData);
+        systems.setConfig(sysConfMap);
+
+        // Save the data to the database
+        systemRepository.save(systems);
+
         try {
             Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
             SystemEntity system;
@@ -413,6 +503,7 @@ public class AdvancePacketBrokerService {
                 system.setDeviceId(deviceId);
             }
 
+            // Fetch additional system info and store it in the system entity
             JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
             system.setInfo(systemInfoNode.toMap());
             JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
@@ -427,9 +518,13 @@ public class AdvancePacketBrokerService {
             system.setSysmode(systemSysmodeNode.toMap());
             JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
             system.setSystemConfigStatus(systemConfigStatusNode.toMap());
+            JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
+            system.setFusionNos(systemFusionNosNode.toMap());
+
+            // Save the updated system info to the database
             systemRepository.save(system);
         } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+            LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
         }
     }
 
@@ -660,7 +755,6 @@ public class AdvancePacketBrokerService {
 
         interfaceStatisticsRepository.save(stat);
         interfaceStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
-
     }
 
     // Function to add "/rest/v1/" prefix to link values in the JSON object
@@ -690,91 +784,138 @@ public class AdvancePacketBrokerService {
                 snmp.setDeviceId(deviceId);
             }
 
-            JSONObject snmpCommunityObj = deviceGetCall.invokeREST(deviceId, "snmp/community");
-            JSONObject snmpCommunityNode = snmpCommunityObj;
+            // Process SNMP Community
+            try {
+                JSONObject snmpCommunityObj = deviceGetCall.invokeREST(deviceId, "snmp/community");
+                if (snmpCommunityObj != null) {
+                    JSONObject snmpCommunityNode = addRestV1Prefix(snmpCommunityObj);
+                    String communitySubstring = "/snmp/community/";
+                    List<String> extractedCommunityValues = new ArrayList<>();
 
-            String communitySubstring = "/snmp/community/";
-            List<String> extractedCommunityValues = new ArrayList<>();
-            for (String key : snmpCommunityObj.keySet()) {
-                if (snmpCommunityObj.get(key) instanceof String) {
-                    String value = snmpCommunityObj.getString(key);
-                    int index = value.indexOf(communitySubstring);
-                    if (index != -1) {
-                        String extractedValue = value.substring(index + communitySubstring.length());
-                        extractedCommunityValues.add(extractedValue);
-                        JSONObject snmpCommunityIntf = deviceGetCall.invokeREST(deviceId, "snmp/community/" + extractedValue);
-                        merge(snmpCommunityNode, snmpCommunityIntf);
+                    for (String key : snmpCommunityObj.keySet()) {
+                        if (snmpCommunityObj.get(key) instanceof String) {
+                            String value = snmpCommunityObj.getString(key);
+                            int index = value.indexOf(communitySubstring);
+                            if (index != -1) {
+                                String extractedValue = value.substring(index + communitySubstring.length());
+                                extractedCommunityValues.add(extractedValue);
+                                JSONObject snmpCommunityIntf = deviceGetCall.invokeREST(deviceId, "snmp/community/" + extractedValue);
+                                //merge(snmpCommunityNode, snmpCommunityIntf);
+                                snmpCommunityNode.put(extractedValue, snmpCommunityIntf);
+                            }
+                        }
                     }
+                    snmp.setCommunity(snmpCommunityNode.toMap());
+                } else {
+                    LOGGER.warn("SNMP Community data is null for device: " + deviceId);
+                    snmp.setCommunity(new HashMap<>());  // Set an empty map or default value if null
                 }
+            } catch (Exception e) {
+                LOGGER.error("Error processing SNMP Community data: " + e.getMessage(), e);
             }
-            snmp.setCommunity(snmpCommunityNode.toMap());
 
-            JSONObject snmpConfigNode = deviceGetCall.invokeREST(deviceId, "snmp/config");
-            snmp.setConfig(snmpConfigNode.toMap());
 
-            JSONObject snmpInformsObj = deviceGetCall.invokeREST(deviceId, "snmp/informs");
-            JSONObject snmpInformsNode = addRestV1Prefix(snmpInformsObj);
+            // Process SNMP Config
+            try {
+                JSONObject snmpConfigNode = deviceGetCall.invokeREST(deviceId, "snmp/config");
+                if (snmpConfigNode != null) {
+                    snmp.setConfig(snmpConfigNode.toMap());
+                } else {
+                    LOGGER.warn("SNMP Config data is null for device: " + deviceId);
+                }
+            } catch (Exception e) {
+                LOGGER.error("Error processing SNMP Config data: " + e.getMessage(), e);
+            }
 
-            String informsSubstring = "/snmp/informs/";
-            List<String> extractedInformsValues = new ArrayList<>();
+            // Process SNMP Informs
+            try {
+                JSONObject snmpInformsObj = deviceGetCall.invokeREST(deviceId, "snmp/informs");
+                if (snmpInformsObj != null) {
+                    JSONObject snmpInformsNode = addRestV1Prefix(snmpInformsObj);
+                    String informsSubstring = "/snmp/informs/";
+                    List<String> extractedInformsValues = new ArrayList<>();
 
-            for (String key : snmpInformsObj.keySet()) {
-                if (snmpInformsObj.get(key) instanceof String) {
-                    String value_informs = snmpInformsObj.getString(key);
-                    int index = value_informs.indexOf(informsSubstring);
-                    if (index != -1) {
-                        String extractedValue_informs = value_informs.substring(index + informsSubstring.length());
-                        extractedInformsValues.add(extractedValue_informs);
-                        JSONObject snmpInformsIntf = deviceGetCall.invokeREST(deviceId, "snmp/informs/" + extractedValue_informs);
-                        snmpInformsNode.put(extractedValue_informs, snmpInformsIntf);
+                    for (String key : snmpInformsObj.keySet()) {
+                        if (snmpInformsObj.get(key) instanceof String) {
+                            String value_informs = snmpInformsObj.getString(key);
+                            int index = value_informs.indexOf(informsSubstring);
+                            if (index != -1) {
+                                String extractedValue_informs = value_informs.substring(index + informsSubstring.length());
+                                extractedInformsValues.add(extractedValue_informs);
+                                JSONObject snmpInformsIntf = deviceGetCall.invokeREST(deviceId, "snmp/informs/" + extractedValue_informs);
+                                snmpInformsNode.put(extractedValue_informs, snmpInformsIntf);
+                            }
+                        }
                     }
+                    snmp.setInforms(snmpInformsNode.toMap());
+                } else {
+                    LOGGER.warn("SNMP Informs data is null for device: " + deviceId);
                 }
+            } catch (Exception e) {
+                LOGGER.error("Error processing SNMP Informs data: " + e.getMessage(), e);
             }
-            snmp.setInforms(snmpInformsNode.toMap());
+//
+            // Process SNMP Traps
+            try {
+                JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
+                if (snmpTrapsObj != null) {
+                    JSONObject snmpTrapsNode = addRestV1Prefix(snmpTrapsObj);
+                    String trapsSubstring = "/snmp/traps/";
+                    List<String> extractedTrapsValues = new ArrayList<>();
 
-            JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
-            JSONObject snmpTrapsNode = addRestV1Prefix(snmpTrapsObj);
-
-            String trapsSubstring = "/snmp/traps/";
-            List<String> extractedTrapsValues = new ArrayList<>();
-
-            for (String key : snmpTrapsObj.keySet()) {
-                if (snmpTrapsObj.get(key) instanceof String) {
-                    String value_traps = snmpTrapsObj.getString(key);
-                    int index = value_traps.indexOf(trapsSubstring);
-                    if (index != -1) {
-                        String extractedValue_traps = value_traps.substring(index + trapsSubstring.length());
-                        extractedTrapsValues.add(extractedValue_traps);
-                        JSONObject snmpTrapsIntf = deviceGetCall.invokeREST(deviceId, "snmp/traps/" + extractedValue_traps);
-                        snmpTrapsNode.put(extractedValue_traps, snmpTrapsIntf);
+                    for (String key : snmpTrapsObj.keySet()) {
+                        if (snmpTrapsObj.get(key) instanceof String) {
+                            String value_traps = snmpTrapsObj.getString(key);
+                            int index = value_traps.indexOf(trapsSubstring);
+                            if (index != -1) {
+                                String extractedValue_traps = value_traps.substring(index + trapsSubstring.length());
+                                extractedTrapsValues.add(extractedValue_traps);
+                                JSONObject snmpTrapsIntf = deviceGetCall.invokeREST(deviceId, "snmp/traps/" + extractedValue_traps);
+                                snmpTrapsNode.put(extractedValue_traps, snmpTrapsIntf);
+                            }
+                        }
                     }
+                    snmp.setTraps(snmpTrapsNode.toMap());
+                } else {
+                    LOGGER.warn("SNMP Traps data is null for device: " + deviceId);
                 }
+            } catch (Exception e) {
+                LOGGER.error("Error processing SNMP Traps data: " + e.getMessage(), e);
             }
-            snmp.setTraps(snmpTrapsNode.toMap());
 
-            JSONObject snmpUsmuserObj = deviceGetCall.invokeREST(deviceId, "snmp/usm_user");
-            JSONObject snmpUsmuserNode = addRestV1Prefix(snmpUsmuserObj);
+            // Process SNMP USM User
+            try {
+                JSONObject snmpUsmuserObj = deviceGetCall.invokeREST(deviceId, "snmp/usm_user");
+                if (snmpUsmuserObj != null) {
+                    JSONObject snmpUsmuserNode = addRestV1Prefix(snmpUsmuserObj);
+                    String usmuserSubstring = "/snmp/usm_user/";
+                    List<String> extractedUsmuserValues = new ArrayList<>();
 
-            String usmuserSubstring = "/snmp/usm_user/";
-            List<String> extractedUsmuserValues = new ArrayList<>();
-
-            for (String key : snmpUsmuserObj.keySet()) {
-                if (snmpUsmuserObj.get(key) instanceof String) {
-                    String value_usmuser = snmpUsmuserObj.getString(key);
-                    int index = value_usmuser.indexOf(usmuserSubstring);
-                    if (index != -1) {
-                        String extractedValue_usmuser = value_usmuser.substring(index + usmuserSubstring.length());
-                        extractedUsmuserValues.add(extractedValue_usmuser);
-                        JSONObject snmpUsmuserIntf = deviceGetCall.invokeREST(deviceId, "snmp/usm_user/" + extractedValue_usmuser);
-                        snmpUsmuserNode.put(extractedValue_usmuser, snmpUsmuserIntf);
+                    for (String key : snmpUsmuserObj.keySet()) {
+                        if (snmpUsmuserObj.get(key) instanceof String) {
+                            String value_usmuser = snmpUsmuserObj.getString(key);
+                            int index = value_usmuser.indexOf(usmuserSubstring);
+                            if (index != -1) {
+                                String extractedValue_usmuser = value_usmuser.substring(index + usmuserSubstring.length());
+                                extractedUsmuserValues.add(extractedValue_usmuser);
+                                JSONObject snmpUsmuserIntf = deviceGetCall.invokeREST(deviceId, "snmp/usm_user/" + extractedValue_usmuser);
+                                snmpUsmuserNode.put(extractedValue_usmuser, snmpUsmuserIntf);
+                            }
+                        }
                     }
+                    snmp.setUsmuser(snmpUsmuserNode.toMap());
+                } else {
+                    LOGGER.warn("SNMP USM User data is null for device: " + deviceId);
                 }
+            } catch (Exception e) {
+                LOGGER.error("Error processing SNMP USM User data: " + e.getMessage(), e);
             }
-            snmp.setUsmuser(snmpUsmuserNode.toMap());
-            System.out.println("snmp save");
+
+            // Save SNMP data to the repository
             snmpRepository.save(snmp);
+            System.out.println("SNMP data saved successfully.");
         } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+            LOGGER.error("Error updating SNMP data for device: " + deviceId, e);
         }
     }
 
