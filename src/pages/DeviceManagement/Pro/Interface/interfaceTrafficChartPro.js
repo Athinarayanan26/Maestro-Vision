@@ -1,6 +1,6 @@
 
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo,useRef } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import moment from 'moment';
 import Select from 'react-select';
@@ -10,6 +10,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../helpers/url_helper';
 import Loadersm from '../../../../Components/Common/Loadersm';
+import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext'
 
 // Base chart options used across all graphs
 const baseChartOptions = {
@@ -82,6 +83,10 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
   const [historicalData, setHistoricalData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedInterface, setSelectedInterface] = useState(null);
+  const intervalRef = useRef(null);
+
+  const { arrowNavTab } = useDeviceManagement();
+
 
   const interfaceDataSet = useSelector(
     (state) => state.AdvancedPP_reducer?.pro_getinterfaceconfig
@@ -101,7 +106,16 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
     }
   }, [interfaces]);
 
+ 
   useEffect(() => {
+    if (arrowNavTab !== 'overview') {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      return;
+    }
+
     const fetchHistoricalData = async () => {
       if (!selectedInterface) return;
       
@@ -122,11 +136,19 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
         setLoading(false);
       }
     };
-  
+
     fetchHistoricalData();
-    const intervalId = setInterval(fetchHistoricalData, 30000);
-    return () => clearInterval(intervalId);
-  }, [deviceId, selectedInterface, timeRange]);
+
+    intervalRef.current = setInterval(fetchHistoricalData, 30000);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [deviceId, selectedInterface, timeRange, arrowNavTab]);
+
 
   const refreshData = async () => {
     if (!selectedInterface) return;
