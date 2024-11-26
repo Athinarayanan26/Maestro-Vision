@@ -16,7 +16,7 @@ public class SystemSfrestMemDTO {
     private Object free;
 
     @JsonProperty(value = "Int Size")
-    private Object int_size;
+    private Object init_size;
 
     @JsonProperty(value = "Top")
     private Object top;
@@ -30,7 +30,7 @@ public class SystemSfrestMemDTO {
     public SystemSfrestMemDTO(Map<String, Object> stringObjectMap) {
         this.chunks = stringObjectMap.getOrDefault("chunks", "");
         this.free = stringObjectMap.getOrDefault("free", "");
-        this.int_size = stringObjectMap.getOrDefault("int_size", "");
+        this.init_size = stringObjectMap.getOrDefault("init_size", "");
         this.top = stringObjectMap.getOrDefault("top", "");
         this.total = stringObjectMap.getOrDefault("total", "");
         this.used = stringObjectMap.getOrDefault("used", "");
