@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_PANEL_STATS, CLEAR_TCP_ENCAP_PANEL_STATS } from '../../../../../../helpers/url_helper';
-import { Placeholder, Table, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
+import { Table, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
@@ -35,9 +35,11 @@ const TCP_ENCAP_PanelStats = () => {
     const clearStats = async (id) => {
         setClearingStats(prev => ({ ...prev, [id]: true }));
         try {
-            const response = await axios.post(CLEAR_TCP_ENCAP_PANEL_STATS, {
-                deviceId: deviceId,
-                id: id
+            const response = await axios.delete(CLEAR_TCP_ENCAP_PANEL_STATS, {
+                data: {
+                    deviceId: deviceId,
+                    id: id
+                }
             });
             if (response?.statusCode === 200) {
                 toast.success("Stats cleared successfully", {

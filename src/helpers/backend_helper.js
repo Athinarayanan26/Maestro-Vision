@@ -55,7 +55,6 @@ export const postJwtRegister = (url, data) => {
           break;
       }
     }
-    throw message;
   });
 };
 

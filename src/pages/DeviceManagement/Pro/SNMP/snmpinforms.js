@@ -223,13 +223,8 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
       };
       setNewInform(newFields);
 
-      // Validate all fields after version change
-      const errors = {};
-      Object.keys(newFields).forEach(key => {
-        const error = validateField(key, newFields[key]);
-        if (error) errors[key] = error;
-      });
-      setValidationErrors(errors);
+      // Clear validation errors when switching versions
+      setValidationErrors({});
     } else {
       setNewInform(prev => ({ ...prev, [field]: value }));
       const error = validateField(field, value);
@@ -267,7 +262,8 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
         informs: {
           [newInform.informId]: {
             Address: newInform.Address,
-            Port: parseInt(newInform.Port, 10),
+            //Port: parseInt(newInform.Port, 10),
+            Port: newInform.Port, // Send port as string
             Version: newInform.Version,
             ...(newInform.Version === 'v2c' ? {
               Community: newInform.Community
@@ -337,14 +333,13 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
 
   // Modified isInformFormValid
   const isInformFormValid = () => {
-    const hasNoErrors = !Object.values(validationErrors).some(error => error);
     const requiredFields = ['informId', 'Address', 'Port', 'Version'];
     const isRequiredFieldsFilled = requiredFields.every(field =>
       newInform[field]?.toString().trim() !== ""
     );
 
     // Version-specific validation
-    const isVersionValid = newInform.Version === 'v2c' ?
+    const isVersionSpecificValid = newInform.Version === 'v2c' ?
       newInform.Community?.trim() !== "" :
       newInform.Version === 'V1' ?
         newInform["User Name"]?.trim() !== "" &&
@@ -352,7 +347,20 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
         newInform["Priv Password"]?.trim() !== "" :
         false;
 
-    return hasNoErrors && isRequiredFieldsFilled && isVersionValid;
+    // Validate all fields
+    const errors = {};
+    Object.keys(newInform).forEach(key => {
+      if (newInform.Version === 'v2c' && ['User Name', 'Priv Auth Mode', 'Priv Password'].includes(key)) {
+        return; // Skip V1 fields when v2c is selected
+      }
+      if (newInform.Version === 'V1' && key === 'Community') {
+        return; // Skip Community field when V1 is selected
+      }
+      const error = validateField(key, newInform[key]);
+      if (error) errors[key] = error;
+    });
+
+    return isRequiredFieldsFilled && isVersionSpecificValid && Object.keys(errors).length === 0;
   };
 
   useImperativeHandle(ref, () => ({

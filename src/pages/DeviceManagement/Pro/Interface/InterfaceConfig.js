@@ -49,7 +49,7 @@ const InterfaceConfig = forwardRef((props, ref) => {
         { key: "Alias", label: "Interface Alias", type: "text", maxLength: 10 },
         { key: "Interface Type", label: "Interface Type", type: "select", options: ["normal", "loopback", "force_tx", "normal_and_check", "tunnel"] },
         { key: "Mac", label: "MAC Address", type: "text" },
-        { key: "Port List", label: "Port List", type: "textarea" },
+        { key: "Port List", label: "Port List", type: "textarea", format: "array", placeholder: "Enter ports separated by commas (e.g., 23,34)", default: "[]" },
         { key: "Ipv4 Addr", label: "IPv4 Address", type: "text" },
         { key: "Ipv6 Addr", label: "IPv6 Address", type: "text" },
         { key: "Ipv4 Gateway", label: "IPv4 Gateway", type: "text" },
@@ -122,6 +122,32 @@ const InterfaceConfig = forwardRef((props, ref) => {
     };
 
     const allPossibleFields = Object.values(mainHeaders).flat();
+
+    // Add helper function to format values
+    const formatValueForPayload = (key, value) => {
+      const field = allPossibleFields.find(f => f.key === key);
+      
+      if (field?.format === "array" && typeof value === "string") {
+        // Convert comma-separated string to array and clean up values
+        const arrayValue = value.split(",")
+          .map(item => item.trim())
+          .filter(item => item !== "");
+        return arrayValue;
+      }
+      
+      return value;
+    };
+
+    // Add helper function to format values for display
+    const formatValueForDisplay = (key, value) => {
+      const field = allPossibleFields.find(f => f.key === key);
+      
+      if (field?.format === "array" && Array.isArray(value)) {
+        return value.join(", ");
+      }
+      
+      return value;
+    };
 
 useEffect(() => {
     fetchInterfaceConfig();
@@ -275,38 +301,31 @@ const handleSaveInterface = async (interfaceId) => {
       const values = editedData[interfaceId] || {};
       const originalValues = interfaceData[interfaceId] || {};
 
-      // Handle basic fields
       Object.entries(values).forEach(([key, value]) => {
-          if (value !== originalValues[key]) {
-              hasModifiedFields = true;
-              const field = allPossibleFields.find(f => f.key === key);
-              let processedValue = value;
-
-              if ((!value || value === '') && field?.default) {
-                  processedValue = field.default;
+        if (value !== originalValues[key]) {
+          hasModifiedFields = true;
+          const formattedValue = formatValueForPayload(key, value);
+          
+          // Find which config group this field belongs to
+          let foundInConfigGroup = false;
+          for (const [groupName, fields] of Object.entries(mainHeaders)) {
+            if (fields.some(f => f.key === key)) {
+              if (groupName !== "Basic") {
+                if (!payload["Interface Id"][interfaceId][groupName]) {
+                  payload["Interface Id"][interfaceId][groupName] = {};
+                }
+                payload["Interface Id"][interfaceId][groupName][key] = formattedValue;
+                foundInConfigGroup = true;
+                break;
               }
-
-              // Find which config group this field belongs to
-              let foundInConfigGroup = false;
-              for (const [groupName, fields] of Object.entries(mainHeaders)) {
-                  if (fields.some(f => f.key === key)) {
-                      if (groupName !== "Basic") {
-                          // Initialize config group if not exists
-                          if (!payload["Interface Id"][interfaceId][groupName]) {
-                              payload["Interface Id"][interfaceId][groupName] = {};
-                          }
-                          payload["Interface Id"][interfaceId][groupName][key] = processedValue;
-                          foundInConfigGroup = true;
-                          break;
-                      }
-                  }
-              }
-
-              if (!foundInConfigGroup) {
-                  // Basic field
-                  payload["Interface Id"][interfaceId][key] = processedValue;
-              }
+            }
           }
+
+          if (!foundInConfigGroup) {
+            // Basic field
+            payload["Interface Id"][interfaceId][key] = formattedValue;
+          }
+        }
       });
 
       if (hasModifiedFields) {
@@ -438,9 +457,13 @@ const renderConfigSection = (title, data, interfaceId) => {
                           <Input
                               type="textarea"
                               id={`port-list`}
-                              value={editedData[interfaceId]?.["Port List"] ?? interfaceData[interfaceId]?.["Port List"] ?? ""}
+                              value={formatValueForDisplay(
+                                "Port List", 
+                                editedData[interfaceId]?.[`Port List`] ?? interfaceData[interfaceId]?.[`Port List`] ?? ""
+                              )}
                               onChange={(e) => handleValueChange(interfaceId, "Port List", e.target.value)}
                               rows={1}
+                              placeholder="Enter ports separated by commas (e.g., 23,34)"
                           />
                       </FormGroup>
                   </Col>
@@ -594,9 +617,12 @@ const renderConfigSection = (title, data, interfaceId) => {
                               <Input
                                   type="textarea"
                                   id={`${title}-${field.key}`}
-                                  value={editedData[interfaceId]?.[field.key] ?? interfaceData[interfaceId]?.[field.key] ?? ""}
+                                  value={formatValueForDisplay(
+                                    field.key, 
+                                    editedData[interfaceId]?.[field.key] ?? interfaceData[interfaceId]?.[field.key] ?? ""
+                                  )}
                                   onChange={(e) => handleValueChange(interfaceId, field.key, e.target.value)}
-                                //   rows={3}
+                                  placeholder={field.placeholder}
                               />
                           ) : field.type === "toggle" || field.type === "checkbox" ? (
                               <div className="form-check form-switch">

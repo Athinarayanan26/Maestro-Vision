@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table, Form, InputGroup, Spinner } from 'react-bootstrap';
+import { Table,  Spinner } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { GET_HWDPDK_STATS } from '../../../../../helpers/url_helper';
 import { buttonStyles, syslogStyles } from '../../CommonStyle';
@@ -13,11 +13,20 @@ const HWDPDK = () => {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [searchTerm, setSearchTerm] = useState('');
-    const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
     const [clearLoading, setClearLoading] = useState(false);
     const [refreshLoading, setRefreshLoading] = useState(false);
     const { id: deviceId } = useParams();
+
+    const DPDK_HEADERS = [
+        "Rx Error",
+        "Rx Miss", 
+        "Rx Octets",
+        "Rx Packets",
+        "Tx Error",
+        "Tx Failed",
+        "Tx Octets",
+        "Tx Packets"
+    ];
 
     useEffect(() => {
         fetchData();
@@ -37,24 +46,6 @@ const HWDPDK = () => {
         } finally {
             setRefreshLoading(false);
         }
-    };
-
-    const handleSearch = (event) => {
-        setSearchTerm(event.target.value);
-    };
-
-    const getSortedData = (data) => {
-        if (!sortConfig.key) return data;
-
-        return [...data].sort((a, b) => {
-            if (a[sortConfig.key] < b[sortConfig.key]) {
-                return sortConfig.direction === 'ascending' ? -1 : 1;
-            }
-            if (a[sortConfig.key] > b[sortConfig.key]) {
-                return sortConfig.direction === 'ascending' ? 1 : -1;
-            }
-            return 0;
-        });
     };
 
     const handleClear = async (id, stats) => {
@@ -96,28 +87,14 @@ const HWDPDK = () => {
     };
 
     const renderTable = (title, data) => {
-        if (!data || Object.keys(data).length === 0) return null;
-
-        const filteredData = Object.entries(data).filter(([key]) =>
-            key.toLowerCase().includes(searchTerm.toLowerCase())
-        );
-
-        const sortedData = getSortedData(filteredData);
-
         return (
             <div className="mb-4">
                 <h4>{title}</h4>
                 <Table striped bordered hover responsive>
+                   
                     <tbody>
                         <tr>
-                            {sortedData.map(([key, _], index) => (
-                                <td key={index}>{key}</td>
-                            ))}
-                        </tr>
-                        <tr>
-                            {sortedData.map(([_, value], index) => (
-                                <td key={index}>{value}</td>
-                            ))}
+                            <NoDataFound />
                         </tr>
                     </tbody>
                 </Table>
@@ -126,10 +103,6 @@ const HWDPDK = () => {
     };
 
     const renderDpdkPortStat = (data) => {
-        if (!data?.Id || Object.keys(data.Id).length === 0) return null;
-
-        const headers = Object.keys(Object.values(data.Id)[0]);
-
         return (
             <div className="mb-4">
                 <h4>DPDK Port Statistics</h4>
@@ -137,45 +110,56 @@ const HWDPDK = () => {
                     <thead>
                         <tr>
                             <th>Interface ID</th>
-                            {headers.map((header, index) => (
+                            {DPDK_HEADERS.map((header, index) => (
                                 <th key={index}>{header}</th>
                             ))}
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {Object.entries(data.Id).map(([id, stats]) => (
-                            <tr key={id}>
-                                <td>{id}</td>
-                                {headers.map((header, index) => (
-                                    <td key={index}>{stats[header]}</td>
-                                ))}
-                                <td>
-                                    <button
-                                        id="clear-dpdk-stats"
-                                        style={{...buttonStyles.iconButton, ...buttonStyles.resetButton}}
-                                        onClick={() => handleClear(id, stats)}
-                                        disabled={clearLoading}
-                                    >
-                                        {clearLoading ? <Spinner size="sm" /> : <i className="ri-eraser-line" />}   
-                                    </button>
-                                    <UncontrolledTooltip
-                                        placement="top"
-                                        target="clear-dpdk-stats"
-                                    >
-                                        Clear All Statistics
-                                    </UncontrolledTooltip>
+                        {loading ? (
+                            <tr>
+                                <td colSpan={DPDK_HEADERS.length + 2} className="text-center">
+                                    <Spinner animation="border" />
                                 </td>
                             </tr>
-                        ))}
+                        ) : !data?.['Dpdk Port Stat']?.Id ? (
+                            <tr>
+                                <td colSpan={DPDK_HEADERS.length + 2}>
+                                    <NoDataFound />
+                                </td>
+                            </tr>
+                        ) : (
+                            Object.entries(data['Dpdk Port Stat'].Id).map(([id, stats]) => (
+                                <tr key={id}>
+                                    <td>{id}</td>
+                                    {DPDK_HEADERS.map((header, index) => (
+                                        <td key={index}>{stats[header] || 0}</td>
+                                    ))}
+                                    <td>
+                                        <button
+                                            id={`clear-dpdk-stats-${id}`}
+                                            style={{...buttonStyles.iconButton, ...buttonStyles.resetButton}}
+                                            onClick={() => handleClear(id, stats)}
+                                            disabled={clearLoading}
+                                        >
+                                            {clearLoading ? <Spinner size="sm" /> : <i className="ri-eraser-line" />}   
+                                        </button>
+                                        <UncontrolledTooltip
+                                            placement="top"
+                                            target={`clear-dpdk-stats-${id}`}
+                                        >
+                                            Clear All Statistics
+                                        </UncontrolledTooltip>
+                                    </td>
+                                </tr>
+                            ))
+                        )}
                     </tbody>
                 </Table>
             </div>
         );
     };
-
-    if (loading) return <Spinner animation="border" />;
-    if (error) return <div>Error: {error}</div>;
 
     return (
         <div style={syslogStyles.container}>
@@ -199,14 +183,8 @@ const HWDPDK = () => {
                 </UncontrolledTooltip>
             </div>
 
-            {(!data || (Object.keys(data).length === 0)) ? (
-                <NoDataFound />
-            ) : (
-                <>
-                    {renderTable('Core Rss Stat', data['Core Rss Stat'])}
-                    {renderDpdkPortStat(data['Dpdk Port Stat'])}
-                </>
-            )}
+            {renderTable('Core Rss Stat', data?.['Core Rss Stat'])}
+            {renderDpdkPortStat(data)}
         </div>
     );
 };
