@@ -708,6 +708,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 // Remove leading slash and split by "/"
                 String[] keys = path.replaceFirst("/", "").split("/");
 
+
                 Map<String, Object> currentMap = rootMap;
 
                 // Iterate through keys, creating nested maps as needed
@@ -1071,6 +1072,23 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config/aging_time";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                Optional<DnsEntity> existingDnsOpt = dnsRepository.findByDeviceId(configDTO.getDeviceId());
+                DnsEntity dns;
+                if (existingDnsOpt.isPresent()) {
+                    dns = existingDnsOpt.get();
+                } else {
+                    dns = new DnsEntity();
+                    dns.setDeviceId(configDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) dns.getConfig_agingtime();
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                dns.setConfig_domain(mapFromDb);
+                dnsRepository.save(dns);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1188,6 +1206,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     private ResponseEntity<String> getDeviceConnect(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
         ResponseEntity<String> response;
+        System.out.println("respinging"+mapRequest+","+url);
         String status;
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1201,7 +1220,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
         return response;
     }
-
+/*
 
     @Override
     public ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO) {
@@ -1210,9 +1229,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
-            String status = response.getBody();;
+            System.out.println("response valuye"+response);
+            String status = response.getBody();
+            System.out.println("respose body"+response.getBody() + "," +response.getStatusCode());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+                System.out.println("actions inside");
                 ActionsEntity actions;
                 if (existingActionsOpt.isPresent()) {
                     actions = existingActionsOpt.get();
@@ -1221,7 +1243,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     actions.setDeviceId(actionsConfigDTO.getDeviceId());
                 }
                 Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
-                mapFromDb = dbMapping(mapRequest,mapFromDb);
+                mapFromDb = dbMappings(mapRequest,mapFromDb);
                 actions.setConfig(mapFromDb);
                 actionsRepository.save(actions);
                 return ResponseEntity.ok(status);
@@ -1235,6 +1257,82 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+*/
+
+    public ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO) {
+        ResponseEntity<String> response;
+        ObjectMapper objectMapper = new ObjectMapper(); // Ensure proper Jackson instance
+
+        try {
+            // Convert DTO to map
+            Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
+            System.out.println("=== Map Request ===: " + mapRequest);
+
+            // Serialize the map to JSON for debugging
+            try {
+                String requestJson = objectMapper.writeValueAsString(mapRequest);
+                System.out.println("=== JSON Payload Sent to Device ===: " + requestJson);
+            } catch (JsonProcessingException e) {
+                System.err.println("Error serializing map to JSON: " + e.getMessage());
+                e.printStackTrace();
+                throw new RuntimeException("Failed to process JSON", e);
+            }
+
+            // REST API call
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
+            response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
+            System.out.println("=== Response ===: " + response);
+
+            // Check response status
+            String status = response.getBody();
+            System.out.println("=== Response Body ===: " + status + ", " + response.getStatusCode());
+
+            if (response.getStatusCode() == HttpStatus.OK ||
+                    response.getStatusCode() == HttpStatus.NO_CONTENT ||
+                    response.getStatusCode() == HttpStatus.CREATED) {
+
+                // Update database with new config
+                Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+                ActionsEntity actions = existingActionsOpt.orElseGet(() -> {
+                    ActionsEntity newActions = new ActionsEntity();
+                    newActions.setDeviceId(actionsConfigDTO.getDeviceId());
+                    return newActions;
+                });
+
+                // Map database config
+                Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
+                mapFromDb = dbMappingsaction(mapRequest, mapFromDb);
+                actions.setConfig(mapFromDb);
+
+                // Save updated config to database
+                actionsRepository.save(actions);
+                System.out.println("=== Database Updated Successfully ===");
+                return ResponseEntity.ok(status);
+            }
+
+            return ResponseEntity.ok(status);
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected error occurred: " + e.getMessage());
+        }
+    }
+
+    private Map<String, Object> dbMappingsaction(Map<String, Object> mapRequest, Map<String, Object> mapFromDb) {
+        // Merge or map database configurations (mock example)
+        if (mapFromDb == null) {
+            return mapRequest;
+        }
+        mapFromDb.putAll(mapRequest); // Simple merge logic
+        return mapFromDb;
+    }
+
+
 
     private ResponseEntity<String> newConfigConnect(Map<String, Object> mapRequest, String url, String deviceId, Boolean isUpdate) {
         ResponseEntity<String> response = null;
@@ -1491,41 +1589,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpip.setGlobalcfg(mapFromDb);
                 tcpipStackRepository.save(tcpip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
-            }
-            return ResponseEntity.ok(status);
-        } catch (HttpClientErrorException e) {
-            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
-            throw e;
-        } catch (Exception e) {
-            System.err.println("Unexpected Error: " + e.getMessage());
-            throw e;
-        }
-    }
-
-    @Override
-    public ResponseEntity<Object> setDnsConfig(DnsConfigAgeDTO configDTO) {
-        ResponseEntity<String> response;
-        try {
-            Map<String, Object> mapRequest = mapRequestUtils.getDnsConfig(configDTO);
-            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config";
-            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
-            String status = response.getBody();
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                Optional<DnsEntity> existingDnsOpt = dnsRepository.findByDeviceId(configDTO.getDeviceId());
-                DnsEntity dns;
-                if (existingDnsOpt.isPresent()) {
-                    dns = existingDnsOpt.get();
-                } else {
-                    dns = new DnsEntity();
-                    dns.setDeviceId(configDTO.getDeviceId());
-                }
-                Map<String, Object> mapFromDb = (Map<String, Object>) dns.getConfig_domain();
-                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
-                    mapFromDb.put(entry.getKey(), entry.getValue());
-                }
-                dns.setConfig_domain(mapFromDb);
-                dnsRepository.save(dns);
-                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
@@ -3700,7 +3763,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingGreOpt = snmpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingGreOpt.isPresent()) {

@@ -15,6 +15,9 @@ public class InterfaceDeduplicationDTO {
     @JsonProperty(value = "Depth Offset")
     private String depth_offset;
 
+    @JsonProperty(value = "Depth Bytes")
+    private String depth_bytes;
+
 
     @JsonProperty(value = "Deduplication No Care DSCP")
     private String deduplication_no_care_dscp;
@@ -81,6 +84,7 @@ public class InterfaceDeduplicationDTO {
         if (deDuplicationConfig != null) {
 
             this.depth_offset = getStringFromMap(deDuplicationConfig, "depth_offset");
+            this.depth_bytes = getStringFromMap(deDuplicationConfig, "depth_bytes");
             this.deduplication_no_care_dscp = getStringFromMap(deDuplicationConfig, "deduplication_no_care_dscp");
             this.deduplication_no_care_interface = getStringFromMap(deDuplicationConfig, "deduplication_no_care_interface");
             this.deduplication_no_care_l2 = getStringFromMap(deDuplicationConfig, "deduplication_no_care_l2");

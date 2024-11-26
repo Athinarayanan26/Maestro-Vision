@@ -80,15 +80,16 @@ public class ActionConfigSampleDTO {
     // toMap function to convert the DTO back to a Map
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("Switch", this.switchField);
-        if (this.sample_output_mode != null) map.put("Sample Output Mode", this.sample_output_mode);
-        if (this.sample_output_layer_type != null) map.put("Sample Output Layer Type", this.sample_output_layer_type);
+        System.out.println("sample action");
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.sample_output_mode != null) map.put("sample_output_mode", this.sample_output_mode);
+        if (this.sample_output_layer_type != null) map.put("sample_output_layer_type", this.sample_output_layer_type);
         if (this.sample_output_interval_start != null)
-            map.put("Sample Output Interval Start", this.sample_output_interval_start);
+            map.put("sample_output_interval_start", this.sample_output_interval_start);
         if (this.sample_output_interval_end != null)
-            map.put("Sample Output Interval End", this.sample_output_interval_end);
+            map.put("sample_output_interval_end", this.sample_output_interval_end);
         if (this.sample_output_interval_base != null)
-            map.put("Sample Output Interval Base", this.sample_output_interval_base);
+            map.put("sample_output_interval_base", this.sample_output_interval_base);
         return map;
     }
 

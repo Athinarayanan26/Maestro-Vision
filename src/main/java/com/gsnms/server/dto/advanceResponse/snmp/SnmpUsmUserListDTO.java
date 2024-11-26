@@ -36,8 +36,6 @@ public class SnmpUsmUserListDTO {
     @JsonProperty("Priv Password")
     private Object priv_password;
 
-    private Map<String, Object> additionalProperties = new HashMap<>();
-
     public SnmpUsmUserListDTO(Map<String, Object> stringObjectMap) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
@@ -75,9 +73,7 @@ public class SnmpUsmUserListDTO {
                     !entry.getKey().equals("auth_mode") &&
                     !entry.getKey().equals("password") &&
                     !entry.getKey().equals("priv_auth_mode") &&
-                    !entry.getKey().equals("priv_password")) {
-                additionalProperties.put(entry.getKey(), entry.getValue());
-            }
+                    !entry.getKey().equals("priv_password"));
         }
     }
 
@@ -93,16 +89,6 @@ public class SnmpUsmUserListDTO {
         return "DES".equals(mode) || "AES".equals(mode);
     }
 
-    @JsonAnyGetter
-    public Map<String, Object> getAdditionalProperties() {
-        return additionalProperties;
-    }
-
-    @JsonAnySetter
-    public void setAdditionalProperty(String name, Object value) {
-        this.additionalProperties.put(name, value);
-    }
-
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.user_name != null) map.put("user_name", this.user_name);
@@ -111,7 +97,6 @@ public class SnmpUsmUserListDTO {
         if (this.password != null) map.put("password", this.password);
         if (this.priv_auth_mode != null) map.put("priv_auth_mode", this.priv_auth_mode);
         if (this.priv_password != null) map.put("priv_password", this.priv_password);
-        map.putAll(additionalProperties);
         return map;
     }
 }
