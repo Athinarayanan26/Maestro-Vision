@@ -79,6 +79,12 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSystemStatus(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/system/status/historicaldata") //Checked
+    public ResponseEntity<Object> getSystemStatusWithFilter(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemStatusWithFilter(deviceIfRequestDTO);
+    }
+
+
     @PostMapping("/system/sfrestmem") //Checked
     public ResponseEntity<Object> getSystemFrestMem(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemFrestMem(baseDTO.getDeviceId());

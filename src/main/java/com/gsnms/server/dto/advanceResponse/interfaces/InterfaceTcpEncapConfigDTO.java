@@ -12,13 +12,13 @@ import java.util.Map;
 @NoArgsConstructor
 public class InterfaceTcpEncapConfigDTO {
     @JsonProperty(value = "Listen Port")
-    private String listen_port;
+    private Object listen_port;
     @JsonProperty(value = "Passthrough Intf")
     private String passthrough_intf;
     @JsonProperty(value = "Passthrough Server Id")
-    private String passthrough_server_id;
+    private Object passthrough_server_id;
     @JsonProperty(value = "Server On")
-    private String server_on;
+    private Object server_on;
 
     public InterfaceTcpEncapConfigDTO(Map<String, Object> dynamicValue) {
 

@@ -389,18 +389,16 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
 
                 // Ensure mapFromDb is initialized, avoiding null
-                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getConfig();
+                Map<String, Object> mapFromDb = (Map<String, Object>) acl.getRuleGroup();
                 if (mapFromDb == null) {
                     mapFromDb = new HashMap<>();
                 }
 
                 // Merge or update mapFromDb with mapRequest values
                 mapFromDb = dbMappings(mapRequest, mapFromDb);
-                System.out.println("after mapping the values: " + mapFromDb);
-                System.out.println("map request: " + mapRequest);
 
                 // Save the updated config to the database
-                acl.setConfig(mapFromDb);
+                acl.setRuleGroup(mapFromDb);
                 aclRepository.save(acl);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
@@ -1810,7 +1808,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, elagConfigDTO.getIsUpdate(), url, elagConfigDTO.getDeviceId());
             String status = response.getBody();
 
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(elagConfigDTO.getDeviceId());
                 ElagEntity elag;
                 if (existingElagOpt.isPresent()) {
@@ -2223,8 +2221,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/interface/config";
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/config";
+            System.out.println("url name "+ url);
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
+            System.out.println("response body"+response);
             String status = response.getBody();
 
             // Check response status to proceed with database update
@@ -2359,6 +2359,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/netflow/config";
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("patch payload"+patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
@@ -2606,13 +2607,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = null;
         try {
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
-            for (String key : sflowParams.keySet()) {
+          /*  for (String key : sflowParams.keySet()) {
                 if (key.contains("/")) {
                     // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
                     String prefix = key.split("/")[0]; // This gets the part before the first slash
                     break; // Exit after finding the first match
                 }
-            }
+            }*/
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowConfig(deviceBaseDTO);
 
             ObjectMapper objectMapper = new ObjectMapper();
@@ -2621,24 +2622,23 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("patch payload"+patchPayload);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-
-
-                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
-                    Optional<SflowEntity> existingElagOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<SflowEntity> existingGreOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     SflowEntity sflow;
-                    if (existingElagOpt.isPresent()) {
-                        sflow = existingElagOpt.get();
+                    if (existingGreOpt.isPresent()) {
+                        sflow = existingGreOpt.get();
                     } else {
                         sflow = new SflowEntity();
                         sflow.setDeviceId(deviceBaseDTO.getDeviceId());
                     }
-
                     Map<String, Object> mapFromDb = (Map<String, Object>) sflow.getConfig();
-                    Map<String, Object> updatedValues = deviceBaseDTO.toMap();
-                    mapFromDb = dbPatchMapping(prefix,updatedValues,mapFromDb);
+                    Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+                    for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                        mapFromDb.put(entry.getKey(), entry.getValue());
+                    }
                     sflow.setConfig(mapFromDb);
                     sflowRepository.save(sflow);
-                    return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+                    return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
                 } else {
                     return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
@@ -2651,6 +2651,37 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw new RuntimeException(e);
         }
     }
+
+
+    private Map<String, Object> dbPatchMap(String key, Map<String, Object> updatedValues, Map<String, Object> dbMap) {
+        System.out.println("Initial dbMap: " + dbMap);
+        System.out.println("Updates: " + updatedValues);
+
+        if (dbMap.containsKey(key)) {
+            Map<String, Object> dbInstance = (Map<String, Object>) dbMap.get(key);
+
+            // Update fields in dbInstance with values from updatedValues
+            for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+                String field = updatedEntry.getKey();
+                Object newValue = updatedEntry.getValue();
+
+                if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
+                    dbPatchMapping(field, (Map<String, Object>) newValue, (Map<String, Object>) dbInstance.get(field));
+                } else if (newValue != null) {
+                    dbInstance.put(field, newValue);
+                }
+            }
+
+            dbMap.put(key, dbInstance); // Ensure dbInstance is updated in dbMap
+        } else {
+            dbMap.put(key, updatedValues); // Handle new key
+        }
+
+        System.out.println("Updated dbMap: " + dbMap);
+        return dbMap;
+    }
+
+
 
     @Override
     public ResponseEntity<Object> updateSflowStat(SflowStatDTO deviceBaseDTO) {
@@ -2750,8 +2781,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
                 System.out.println("respose val"+response.getStatusCode());
-
-                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     ElagEntity elag;
                     if (existingElagOpt.isPresent()) {
@@ -2763,7 +2793,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     Map<String, Object> mapFromDb = (Map<String, Object>) elag.getConfig();
                     Map<String, Object> updatedValues = deviceBaseDTO.toMap();
                     mapFromDb = dbPatchMapping(prefix, updatedValues, mapFromDb);
-                    elag.setConfig(mapFromDb);
+                    elag.setStat(mapFromDb);
                     elagRepository.save(elag);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
@@ -2832,15 +2862,20 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     private Map<String, Object> dbPatchMapping(String key, Map<String, Object> updatedValues, Map<String, Object> dbMap) {
+        System.out.println("db map values"+dbMap);
+        System.out.println("db map updates values"+updatedValues);
         if (dbMap.containsKey(key)) {
+            System.out.println("entering if");
             Map<String, Object> dbInstance = (Map<String, Object>) dbMap.get(key);
 
             // Update each field in the dbInstance with values from the updatedValues
             for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+                System.out.println("entering for");
                 String field = updatedEntry.getKey();
                 Object newValue = updatedEntry.getValue();
 
                 if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
+                    System.out.println("entering insrance");
                     Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
                     Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
 
@@ -2862,6 +2897,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             }
             dbMap.put(key, dbInstance);
         } else {
+            System.out.println("coming here");
             dbMap.put(key, updatedValues);
         }
         return dbMap;

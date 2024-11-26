@@ -152,6 +152,9 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Autowired
     InterfaceStatsRepository interfaceStatsRepository;
 
+    @Autowired
+    SystemStatsRepository systemStatsRepository;
+
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
         try {
@@ -247,6 +250,35 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
         return null;
     }
+
+    @Override
+    public ResponseEntity<Object> getSystemStatusWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
+        try {
+            Iterable<SystemStatEntity> systemStatisticsEntityIterable;
+            List<SystemStatusDTO> systemStatDTOList = new ArrayList<>();
+            Instant instant = Instant.now();
+
+            // Fetch data based on filter
+            if (deviceIfRequestDTO.getFilterBy() != null) {
+                systemStatisticsEntityIterable = systemStatsRepository.findByDeviceIdAndTimestampBetween(
+                        deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.MINUTES));
+            } else {
+                systemStatisticsEntityIterable = systemStatsRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
+            }
+
+            for (SystemStatEntity entity : systemStatisticsEntityIterable) {
+                Map<String, Object> dynamicMap = (Map<String, Object>) entity.getSystems();
+                systemStatDTOList.add(new SystemStatusDTO(dynamicMap, entity.getTimestamp()));
+            }
+
+            return ResponseEntity.ok(systemStatDTOList);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting system Stat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
 
     @Override
     public ResponseEntity<Object> getInterfaceConfig(String deviceId) {
