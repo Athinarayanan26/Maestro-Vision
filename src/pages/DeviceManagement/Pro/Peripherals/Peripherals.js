@@ -85,7 +85,7 @@ const Systemstatus = () => {
     
         // Cleanup function
         return () => {
-            console.log('Clearing interval');
+       
             clearInterval(intervalId);
         };
     }, [deviceIpAddress, timeFilters, maxDataPoints]);

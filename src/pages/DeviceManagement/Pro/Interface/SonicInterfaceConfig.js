@@ -2,15 +2,15 @@ import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
-import { useDispatch, useSelector } from "react-redux"; 
-import { updateInterfaceConfigData } from "../../../../store/Interfaces/action";
+import { useFormik } from "formik";
+import Loadersm from "../../../../Components/Common/Loadersm";
+import { useDispatch, useSelector } from "react-redux";
+import { setInterfacesConfigData, getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { getInterfaceData } from "../../../../store/Interfaces/action";
 import { toast } from "react-toastify";
-import { setInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
 import '../Interface/interface.css'
-import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 function SonicInterfaceConfig(props) {
   const deviceIpAddress = useParams().id;
   const dispatch = useDispatch();
@@ -20,72 +20,41 @@ function SonicInterfaceConfig(props) {
     name: props.goldstonemodalProps?.name,
     isUpdate: true,
   });
-  const [deduplicationconfig,setDeduplicationconfig]= useState(true);
+  const [deduplicationconfig, setDeduplicationconfig] = useState(true);
+
+
+  const { pro_aclLoading, pro_interfaceLoading, pro_getinterfaceconfig } = useSelector((state) => ({
+    pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
+    pro_interfaceLoading: state?.AdvancedPP_reducer?.pro_interfaceLoading,
+    pro_getinterfaceconfig: state?.AdvancedPP_reducer?.pro_getinterfaceconfig,
+  }));
+
   useEffect(() => {
 
-    if (props.goldstonemodalProps) {
-      setInterfaceRequestBody({
-        deviceId: deviceIpAddress,
-        name: props.goldstonemodalProps?.name,
-        alias:props.goldstonemodalProps?.alias,
-        adminStatus: props.goldstonemodalProps?.adminStatus,
-        Deduplication_Enable: props.goldstonemodalProps?.Deduplication_Enable,
-        Ignore_L5_Node: props.goldstonemodalProps?.Ignore_L5_Node,
-        Interface_Type: props.goldstonemodalProps?.Interface_Type,
-        Vid_Traf_Identification_Enable: props.goldstonemodalProps?.Vid_Traf_Identification_Enable,
-        sourcePortLabel: props.goldstonemodalProps?.mac,
-        ipv4_addr: props.goldstonemodalProps?.ipv4_addr,
-        ipv6_addr: props.goldstonemodalProps?.ipv6_addr,
-        ipv4_gateway: props.goldstonemodalProps?.ipv4_gateway,
-        ipv6_gateway: props.goldstonemodalProps?.ipv6_gateway,
-        ipaddr_mask: props.goldstonemodalProps?.ipaddr_mask,
-        arp_send_flag: props.goldstonemodalProps?.arp_send_flag,
-        neighbor_discover_flag: props.goldstonemodalProps?.neighbor_discover_flag,
-        port_id: props.goldstonemodalProps?.port_id,        
-        Deduplication_Config: props.goldstonemodalProps?.Deduplication_Config,
-        Acl_Rule_Group: props.goldstonemodalProps?.Acl_Rule_Group,
-        Decode_Vxlan_Port: props.goldstonemodalProps?.Decode_Vxlan_Port,
-        Default_Action_ID: props.goldstonemodalProps?.Default_Action_ID,
-        Tuple_Mode: props.goldstonemodalProps?.Tuple_Mode,
-        Vlan_Access_List: props.goldstonemodalProps?.Vlan_Access_List,
-        Rule_Group: props.goldstonemodalProps?.Rule_Group,
-        Rule_To_Action: props.goldstonemodalProps?.Rule_To_Action,
-        Accept_No_Vlan: props.goldstonemodalProps?.Accept_No_Vlan,
-        Ip_Reass_Cosourcing_Drop: props.goldstonemodalProps?.Ip_Reass_Cosourcing_Drop,
-        Ip_Reass_Output_Enable: props.goldstonemodalProps?.Ip_Reass_Output_Enable,
-        Ip_Reass_Layers: props.goldstonemodalProps?.Ip_Reass_Layers,
-        Listen_Port: props.goldstonemodalProps?.Listen_Port,
-        Passthrough_Intf: props.goldstonemodalProps?.Passthrough_Intf,
-        Passthrough_Server_Id: props.goldstonemodalProps?.Passthrough_Server_Id,
-        Server_On: props.goldstonemodalProps?.Server_On,
-        Inner_Enable: props.goldstonemodalProps?.Inner_Enable,
-        Outer_Enable: props.goldstonemodalProps?.Outer_Enable,
-        Mac_Addrress: props.goldstonemodalProps?.Mac_Addrress,
-        Server_Ip_List: props.goldstonemodalProps?.Server_Ip_List,
-        Tcpip_Stack_On: props.goldstonemodalProps?.Tcpip_Stack_On,
-        Add_Vlan_Id: props.goldstonemodalProps?.Add_Vlan_Id,
-        isUpdate: true,
-        
-      });
+    dispatch(getInterfacesConfigData(deviceIpAddress))
+
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!pro_interfaceLoading) {
+      dispatch(getInterfacesConfigData(deviceIpAddress))
     }
-
-  }, [props.goldstonemodalProps]);
-
-
-  const [value, setValue] = useState(0);
+  }, [!pro_interfaceLoading]);
 
 
-  const interfacePhyinfo = {
-    "IG1": {
-        "port_info": {
-            "duplex": "Full",
-            "link_status": "down",
-            "mtu": 1536,
-            "speed": 10000
-        },
-        "port_type": "panel port"
+
+  const [updateRuleConfig, setUpdateRuleConfig] = useState(
+    pro_getinterfaceconfig['Interface Id'][props.goldstonemodalProps?.name]
+  );
+
+
+  useEffect(() => {
+    if (props.goldstonemodalProps?.name) {
+      setUpdateRuleConfig(pro_getinterfaceconfig['Interface Id'][props.goldstonemodalProps?.name]);
+    } else {
+      setUpdateRuleConfig(null); 
     }
-}
+  }, [props.goldstonemodalProps?.name]);
 
 
   const interfacespeedlabel = `Existing Speed: ${props?.goldstonemodalProps?.speed}`;
@@ -126,10 +95,10 @@ function SonicInterfaceConfig(props) {
 
   const handleSubmit = async () => {
     const originalInterfaceBody = props.goldstonemodalProps;
-  
+
     // Create object to track modified fields
     const modifiedFields = {};
-  
+
     // Compare each field in interfaceRequestBody with original values
     Object.keys(interfaceRequestBody).forEach(key => {
       if (interfaceRequestBody[key] !== originalInterfaceBody[key]) {
@@ -144,8 +113,8 @@ function SonicInterfaceConfig(props) {
       interfaceId: interfaceRequestBody.name,
       // Only include configs that have modified fields
       ...(modifiedFields.alias && { Alias: modifiedFields.alias }),
-      ...(modifiedFields.Deduplication_Enable !== undefined && { 
-        "Deduplication Enable": modifiedFields.Deduplication_Enable ? 1 : 0 
+      ...(modifiedFields.Deduplication_Enable !== undefined && {
+        "Deduplication Enable": modifiedFields.Deduplication_Enable ? 1 : 0
       }),
       ...(modifiedFields.Ignore_L5_Node !== undefined && {
         "Ignore L5 Node": modifiedFields.Ignore_L5_Node ? 1 : 0
@@ -156,7 +125,7 @@ function SonicInterfaceConfig(props) {
       ...(modifiedFields.Vid_Traf_Identification_Enable !== undefined && {
         "Vid Traf Identification Enable": modifiedFields.Vid_Traf_Identification_Enable ? 1 : 0
       }),
-      
+
       // Only include nested configs if their fields were modified
       ...(Object.keys(modifiedFields).some(key => key.startsWith('Acl_Rule_Group')) && {
         "Ingress Config": {
@@ -166,7 +135,7 @@ function SonicInterfaceConfig(props) {
           "Tuple Mode": modifiedFields.Tuple_Mode || 0
         }
       }),
-      
+
       ...(Object.keys(modifiedFields).some(key => key.startsWith('Ip_Reass')) && {
         "IP Reass Config": {
           "Ip Reass Cosourcing Drop": modifiedFields.Ip_Reass_Cosourcing_Drop || 0,
@@ -194,16 +163,16 @@ function SonicInterfaceConfig(props) {
     try {
       // Show loading state
       setIsLoading(true);
-      
+
       // Dispatch update action
       await dispatch(setInterfacesConfigData(updatePayload));
-      
+
       // Wait for update to complete
       await new Promise(resolve => setTimeout(resolve, 3000));
-      
+
       // Refresh data
       await dispatch(getInterfacesConfigData(deviceIpAddress));
-      
+
       // Show success toast
       toast.success("Interface configuration updated successfully", {
         id: "interface-update-success",
@@ -214,7 +183,7 @@ function SonicInterfaceConfig(props) {
     } catch (error) {
       // Show error toast
       toast.error(error.message || "Failed to update interface configuration", {
-        id: "interface-update-error", 
+        id: "interface-update-error",
         pauseOnFocusLoss: false
       });
     } finally {
@@ -256,6 +225,41 @@ function SonicInterfaceConfig(props) {
     (user) => user?.username === sessionUsername
   );
   const isAdmin = currentUser && currentUser?.roles?.includes("ROLE_ADMIN");
+
+
+
+
+
+  const updateRuleData = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: true,
+    initialValues: {
+    },
+    onSubmit: async (values) => {
+     
+      var ruleid = String(values.rule_ids)
+      delete values.rule_ids;
+      const requestParams = {
+        "deviceId": deviceIpAddress,
+        "isUpdate": true,
+        "Interface Id": {
+          interface_id: values
+        }
+      }
+
+      requestParams['Interface Id'][props.goldstonemodalProps?.name] = requestParams['Interface Id']['interface_id']
+      delete requestParams['Interface Id']['interface_id'];
+
+      dispatch(setInterfacesConfigData(requestParams))
+    },
+  });
+
+
+
+
+
+
+
   return (
     <>
       {isAdmin && (
@@ -267,1415 +271,863 @@ function SonicInterfaceConfig(props) {
           size="xl"
           fullscreen="true"
         >
-          <Modal.Header closeButton>
-            <Modal.Title><label className="form-label fw-bold badge fs-4 bg-info">
-              <span>{props.goldstonemodalProps?.name}</span>
-            </label></Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
+
+          <form
+            className="tablelist-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateRuleData.handleSubmit();
+              return false;
+            }}
+            action="#"
+          >
+            <Modal.Header closeButton>
+              <Modal.Title><label className="form-label fw-bold badge fs-4 bg-info">
+                <span>{props.goldstonemodalProps?.name}</span>
+              </label></Modal.Title>
+            </Modal.Header>
             <Modal.Body>
+              <Modal.Body>
 
 
-      <Formik onSubmit={handleSubmit}>
-                {({}) => (
-                  <Form>
-                    <Row className="d-flex justify-content-between" style={{width:'100%',padding:"10px",background:'#f1f1f1'}}>
-                    <h5>Basic info</h5>
-                       <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label
-                            htmlFor="adminStatus"
-                            className="form-label"
-                          >
-                            Alias: <i style={{color:"#7e7e7e",fontSize:'10px'}}>Max 10 char</i>
-                          </label>
-                            <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="alias"
-                            name="alias"
-                            placeholder="alias"
-                            value={interfaceRequestBody?.alias}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                alias: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>       
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label
-                            htmlFor="adminStatus"
-                            className="form-label"
-                          >
-                            Admin Status:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="adminStatus"
-                              name="adminStatus"
-                              disabled={true}
-                              checked={interfaceRequestBody?.adminStatus}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  adminStatus: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col> 
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label htmlFor="Ignore_L5_Node" className="form-label">
-                          Ignore_L5_Node:
-                          </label>
-                          <Field
-                            type="text"
-                            className="form-control"
-                            id="Ignore_L5_Node"
-                            name="Ignore_L5_Node"
-                            placeholder="Ignore L5 Node"
-                            value={interfaceRequestBody?.Deduplication_Enable}
-                            onChange={(e) => {
-                              handleFieldChange("Ignore_L5_Node", e.target.value);
-                            }}
-                          />
-                          
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          
-                           <label htmlFor="Interface_Type" className="form-label">
-                           Interface Type:
-                          </label>
-                          <Field
-                            as="select"
-                            className="form-select"
-                            id="Interface_Type"
-                            name="Interface_Type"
-                            value={interfaceRequestBody?.Interface_Type}
-                            onChange={(e) => {
-                              const selectedSpeed = e.target.value;
-                              handleFieldChange("Interface_Type", selectedSpeed);
-                            }}
-                          >
-                            
-                              <option value="">normal</option>
-                              <option value="">loopback</option>
-                              <option value="">force_tx</option>
-                              <option value="">normal_and_check</option>
-                              <option value="">tunnel</option>
-                            
-                          </Field>
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Vid_Traf_Identification_Enable" className="form-label">
-                          Vid Traf Identification Enable:
-                          </label>
-                         
-                          <div className="form-check form-switch">
-                          <Field
-                            type="checkbox"
-                            className="form-check-input"
-                            id="Vid_Traf_Identification_Enable"
-                            name="Vid_Traf_Identification_Enable"
-                            checked={interfaceRequestBody?.Vid_Traf_Identification_Enable } 
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Vid_Traf_Identification_Enable: e.target.checked,
-                              });
-                              
-                            }}
-                          />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label htmlFor="Ignore_L5_Node" className="form-label">
-                          Port List:
-                          </label>
-                          <Field
-                            type="text"
-                            className="form-control"
-                            id="Ignore_L5_Node"
-                            name="Ignore_L5_Node"
-                            placeholder="Ignore L5 Node"
-                            value={interfaceRequestBody?.Deduplication_Enable}
-                            onChange={(e) => {
-                              handleFieldChange("Ignore_L5_Node", e.target.value);
-                            }}
-                          />
-                          
-                        </div>
-                      </Col>
-                     
-                    </Row>
-                    
-                    <Row  style={{padding:"10px",background:'#ffffff',width:'100%'}}>
-                      
-                    <h5>Ingress Config</h5>
-                    <Row>
-                    <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Acl_Rule_Group" className="form-label">
-                          Acl Rule Group:
-                          </label>
-                          <Field
-                            disabled
-                            type="text"
-                            className="form-control"
-                            id="Acl_Rule_Group"
-                            name="Acl_Rule_Group"
-                            placeholder="1"
-                            value={interfaceRequestBody?.Acl_Rule_Group}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Acl_Rule_Group: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label htmlFor="Decode_Vxlan_Port" className="form-label">
-                          Decode Vxlan Port:
-                          </label>
-                          <Field
-                            type="text"
-                            className="form-control"
-                            id="Decode_Vxlan_Port"
-                            name="Decode_Vxlan_Port"
-                            placeholder="Decode Vxlan Port"
-                            value={interfaceRequestBody?.Decode_Vxlan_Port}
-                            onChange={(e) => {
-                              handleFieldChange("Decode_Vxlan_Port", e.target.value);
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Default_Action_ID" className="form-label">
-                          Default Action ID:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Default_Action_ID"
-                            name="Default_Action_ID"
-                            placeholder="0-255"
-                            value={interfaceRequestBody?.Default_Action_ID}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Default_Action_ID: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Tuple_Mode" className="form-label">
-                          Tuple Mode:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="Tuple_Mode"
-                              name="Tuple_Mode"
-                              checked={(interfaceRequestBody?.Tuple_Mode) == 0 ? true : false}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  Tuple_Mode: e.target.checked == true ? 1 : 0,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                    </Row>
-                    <Row>
-                    <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Vlan_Access_List" className="form-label">
-                          Vlan Access List:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Vlan_Access_List"
-                            name="Vlan_Access_List"
-                            placeholder="1-4095"
-                            value={interfaceRequestBody?.Vlan_Access_List}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Vlan_Access_List: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Rule_Group" className="form-label">
-                          Rule Group:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Rule_Group"
-                            name="Rule_Group"
-                            placeholder="Rule Group"
-                            value={interfaceRequestBody?.Rule_Group}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Rule_Group: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Rule_To_Action" className="form-label">
-                          Rule To Action:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Rule_To_Action"
-                            name="Rule_To_Action"
-                            placeholder="Rule To Action"
-                            value={interfaceRequestBody?.Rule_To_Action}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Rule_To_Action: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Accept_No_Vlan" className="form-label">
-                          Accept No Vlan:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="Accept_No_Vlan"
-                              name="Accept_No_Vlan"
-                              checked={interfaceRequestBody?.Accept_No_Vlan}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  Accept_No_Vlan: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                    </Row>
-               
-                      </Row>
-                      <Row  style={{width:'100%',padding:"10px",background:'#f1f1f1'}}>
-                      <h5>Tcp Encap Config</h5>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Listen_Port" className="form-label">
-                          Listen Port:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Listen_Port"
-                            name="Listen_Port"
-                            placeholder="0-65535"
-                            value={interfaceRequestBody?.Listen_Port}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Listen_Port: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Passthrough_Intf" className="form-label">
-                          Passthrough Intf:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Passthrough_Intf"
-                            name="Passthrough_Intf"
-                            placeholder=""
-                            value={interfaceRequestBody?.Passthrough_Intf}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Passthrough_Intf: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Passthrough_Server_Id" className="form-label">
-                          Passthrough Server Id:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Passthrough_Server_Id"
-                            name="Passthrough_Server_Id"
-                            placeholder="0-4"
-                            value={interfaceRequestBody?.Passthrough_Server_Id}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Passthrough_Server_Id: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Server_On" className="form-label">
-                          Server On:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="Server_On"
-                              name="Server_On"
-                              checked={interfaceRequestBody?.Server_On}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  Server_On: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      </Row>
-                      <Row  style={{width:'100%',padding:"10px",background:'#ffffff'}}>
-                      <h5>IP Reass Config</h5>
-                                            
-                    <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Ip_Reass_Cosourcing_Drop" className="form-label">
-                          Ip Reass Cosourcing Drop:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Ip_Reass_Cosourcing_Drop"
-                            name="Ip_Reass_Cosourcing_Drop"
-                            placeholder="0-1"
-                            value={interfaceRequestBody?.Ip_Reass_Cosourcing_Drop}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Ip_Reass_Cosourcing_Drop: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                    <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Ip_Reass_Output_Enable" className="form-label">
-                          Ip Reass Output Enable:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Ip_Reass_Output_Enable"
-                            name="Ip_Reass_Output_Enable"
-                            placeholder="0-1"
-                            value={interfaceRequestBody?.Ip_Reass_Output_Enable}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Ip_Reass_Output_Enable: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                    <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Ip_Reass_Layers" className="form-label">
-                          Ip Reass Layers:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Ip_Reass_Layers"
-                            name="Ip_Reass_Layers"
-                            placeholder="0-2"
-                            value={interfaceRequestBody?.Ip_Reass_Layers}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Ip_Reass_Layers: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col></Col>
-                      </Row>
-                      <Row style={{width:'100%',padding:"10px",background:'#f1f1f1'}}>
-                      <h5>Tcp Reass Config</h5>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Inner_Enable" className="form-label">
-                          Inner Enable:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="Inner_Enable"
-                              name="Inner_Enable"
-                              checked={interfaceRequestBody?.Inner_Enable == 0 ? false : true}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  Inner_Enable: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Outer_Enable" className="form-label">
-                          Outer Enable:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="Outer_Enable"
-                              name="Outer_Enable"
-                              checked={interfaceRequestBody?.Outer_Enable == 0 ? false : true}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  Outer_Enable: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col></Col>
-                      <Col></Col>
-                      </Row>
+                <Row>
+                  <Col md="12">
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Alias
+                      </label>
+                      <input
+                        type="text"
+                        id="Alias"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Alias'] !== null ? updateRuleConfig['Alias'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: name"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="Admin Status" className="form-label" style={{ marginBottom: '0px' }}>
+                        Admin Status
+                      </label>
+                      <input
+                        type="text"
+                        id="Admin Status"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Admin Status'] !== null ? updateRuleConfig['Admin Status'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: "
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Interface Type
+                      </label>
+                      <input
+                        type="text"
+                        id="Interface Type"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Interface Type'] !== null ? updateRuleConfig['Interface Type'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: normal"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Mac
+                      </label>
+                      <input
+                        type="text"
+                        id="Mac"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Mac'] !== null ? updateRuleConfig['Mac'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 00:00:00:00:00:00"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ipv4 Addr
+                      </label>
+                      <input
+                        type="text"
+                        id="Ipv4 Addr"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv4 Addr'] !== null ? updateRuleConfig['Ipv4 Addr'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 1.1.1.1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ipv6 Addr
+                      </label>
+                      <input
+                        type="text"
+                        id="Ipv6 Addr"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv6 Addr'] !== null ? updateRuleConfig['Ipv6 Addr'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 2001:0db8:85a3:0000:0000:8a2e:0370:7334"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ipv4 Gateway
+                      </label>
+                      <input
+                        type="text"
+                        id="Ipv4 Gateway"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv4 Gateway'] !== null ? updateRuleConfig['Ipv4 Gateway'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 20.4.5.6"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ipv6 Gateway
+                      </label>
+                      <input
+                        type="text"
+                        id="Ipv6 Gateway"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv6 Gateway'] !== null ? updateRuleConfig['Ipv6 Gateway'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 2001:0db8:85a3:0000:0000:8a2e:0370:73"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Arp Send Flag
+                      </label>
+                      <input
+                        type="number"
+                        id="Arp Send Flag"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Arp Send Flag'] !== null ? updateRuleConfig['Arp Send Flag'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Neighbor Discover Flag
+                      </label>
+                      <input
+                        type="number"
+                        id="Neighbor Discover Flag"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Neighbor Discover Flag'] !== null ? updateRuleConfig['Neighbor Discover Flag'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Port List
+                      </label>
+                      <input
+                        type="text"
+                        id="Port List"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Port List'] !== null ? updateRuleConfig['Port List'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder='Ex: ["23","34"]'
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Port Id
+                      </label>
+                      <input
+                        type="number"
+                        id="Port Id"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Port Id'] !== null ? updateRuleConfig['Port Id'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 23"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication Enable
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication Enable"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Enable'] !== null ? updateRuleConfig['Deduplication Enable'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ignore L5 Node
+                      </label>
+                      <input
+                        type="text"
+                        id="Ignore L5 Node"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ignore L5 Node'] !== null ? updateRuleConfig['Ignore L5 Node'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Vid Traf Identification Enable
+                      </label>
+                      <input
+                        type="text"
+                        id="Vid Traf Identification Enable"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Vid Traf Identification Enable'] !== null ? updateRuleConfig['Vid Traf Identification Enable'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0 or 1"
+                      />
+                    </div>
+                  </Col>
+                  <h5>IP Reass Config</h5>
+                  <Col md="12">
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ip Reass Cosourcing Drop
+                      </label>
+                      <input
+                        type="text"
+                        id="Ip Reass Cosourcing Drop"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['IP Reass Config'] !== null ? updateRuleConfig['IP Reass Config']['Ip Reass Cosourcing Drop'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 5"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ip Reass Output Enable
+                      </label>
+                      <input
+                        type="text"
+                        id="Ip Reass Output Enable"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['IP Reass Config'] !== null ? updateRuleConfig['IP Reass Config']['Ip Reass Output Enable'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Ip Reass Layers
+                      </label>
+                      <input
+                        type="text"
+                        id="Ip Reass Layers"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['IP Reass Config'] !== null ? updateRuleConfig['IP Reass Config']['Ip Reass Layers'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 7"
+                      />
+                    </div>
+                  </Col>
+                  <h5>Ingress Config</h5>
+                  <Col md="12">
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Acl Rule Group
+                      </label>
+                      <input
+                        type="text"
+                        id="Acl Rule Group"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Acl Rule Group"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 48"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Decode Vxlan Port
+                      </label>
+                      <input
+                        type="text"
+                        id="Decode Vxlan Port"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Decode Vxlan Port"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 1,2"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Default Action ID
+                      </label>
+                      <input
+                        type="number"
+                        id="Default Action ID"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Default Action ID"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Tuple Mode
+                      </label>
+                      <input
+                        type="number"
+                        id="Tuple Mode"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Tuple Mode"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Vlan Access List
+                      </label>
+                      <input
+                        type="text"
+                        id="Vlan Access List"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Vlan Access List"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Rule Group
+                      </label>
+                      <input
+                        type="text"
+                        id="Rule Group"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Rule Group"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Rule To Action
+                      </label>
+                      <input
+                        type="text"
+                        id="Rule To Action"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Rule To Action"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
 
-                    <Row  style={{width:'100%',padding:"10px",background:'#ffffff'}}>
-                    <h5>Tcpip Stack Config</h5>                        
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Mac_Addrress" className="form-label">
-                          Mac Addrress:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Mac_Addrress"
-                            name="Mac_Addrress"
-                            placeholder="00:00:00:00:00:00."
-                            value={interfaceRequestBody?.Mac_Addrress}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Mac_Addrress: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Server_Ip_List" className="form-label">
-                          Server Ip List:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Server_Ip_List"
-                            name="Server_Ip_List"
-                            placeholder="0-8"
-                            value={interfaceRequestBody?.Server_Ip_List}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Server_Ip_List: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Tcpip_Stack_On" className="form-label">
-                          Tcpip Stack On:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="Tcpip_Stack_On"
-                              name="Tcpip_Stack_On"
-                              checked={interfaceRequestBody?.Tcpip_Stack_On}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  Tcpip_Stack_On: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col></Col>
-                    </Row>
-                    <Row  style={{width:'100%',padding:"10px",background:'#f1f1f1'}}>
-                   <h5>Egress Config</h5>  
-                     <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="Add_Vlan_Id" className="form-label">
-                          Add Vlan Id:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="Add_Vlan_Id"
-                            name="Add_Vlan_Id"
-                            placeholder="0-4095"
-                            value={interfaceRequestBody?.Add_Vlan_Id}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                Add_Vlan_Id: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col></Col>
-                      <Col></Col>
-                      <Col></Col>
-                    </Row>
-
-                    <Row  style={{width:'100%',padding:"10px",background:'#ffffff'}}>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Accept No Vlan
+                      </label>
+                      <input
+                        type="text"
+                        id="Accept No Vlan"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Accept No Vlan"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                  </Col>
+                  <Col md="12">
+                    <h5>Tcp Encap Config</h5>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Listen Port
+                      </label>
+                      <input
+                        type="number"
+                        id="Listen Port"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Listen Port'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 8"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Passthrough Intf
+                      </label>
+                      <input
+                        type="text"
+                        id="Passthrough Intf"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Passthrough Intf'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: "
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Passthrough Server Id
+                      </label>
+                      <input
+                        type="number"
+                        id="Passthrough Server Id"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Passthrough Server Id'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Server On
+                      </label>
+                      <input
+                        type="text"
+                        id="Server On"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Server On'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: True or False"
+                      />
+                    </div>
+                  </Col>
+                  <Col md="12">
+                    <h5>Tcp Reass Config</h5>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Inner Enable
+                      </label>
+                      <input
+                        type="text"
+                        id="Inner Enable"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Reass Config'] !== null ? updateRuleConfig['Tcp Reass Config']['Inner Enable'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Outer Enable
+                      </label>
+                      <input
+                        type="text"
+                        id="Outer Enable"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Reass Config'] !== null ? updateRuleConfig['Tcp Reass Config']['Outer Enable'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0"
+                      />
+                    </div>
+                  </Col>
+                  <Col md="12">
+                    <h5>Tcpip Stack Config</h5>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Mac Addrress
+                      </label>
+                      <input
+                        type="text"
+                        id="Mac Addrress"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcpip Stack Config'] !== null ? updateRuleConfig['Tcpip Stack Config']['Mac Addrress'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 00:00:00:00:00:00"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Server Ip List
+                      </label>
+                      <input
+                        type="text"
+                        id="Server Ip List"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcpip Stack Config'] !== null ? updateRuleConfig['Tcpip Stack Config']['Server Ip List'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: val1,val2"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Tcpip Stack On
+                      </label>
+                      <input
+                        type="text"
+                        id="Tcpip Stack On"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcpip Stack Config'] !== null ? updateRuleConfig['Tcpip Stack Config']['Tcpip Stack On'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: true "
+                      />
+                    </div>
+                  </Col>
+                  <Col md="12">
                     <h5>Deduplication Config</h5>
-                    <Col style={{fontSize:'12px'}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                          Enable:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="adminStatus"
-                              name="adminStatus"
-                              checked={interfaceRequestBody?.adminStatus}
-                              onChange={(e) => {
-                                setDeduplicationconfig(!deduplicationconfig)
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  adminStatus: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                          depth bytes:
-                          </label>
-                          <Field
-                          
-                          type="text"
-                          className="form-control"
-                          id="depth_bytes"
-                          name="depth_bytes"
-                          placeholder="0-128"
-                          value={interfaceRequestBody?.depth_bytes}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                            ...interfaceRequestBody,
-                            depth_bytes: e.target.value,
-                            });
-                          }}
-                          />
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                          depth offset:
-                          </label>
-                          <Field
-                          
-                          type="text"
-                          className="form-control"
-                          id="depth_offset"
-                          name="depth_offset"
-                          placeholder="0-9000"
-                          value={interfaceRequestBody?.depth_offset}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                            ...interfaceRequestBody,
-                            depth_offset: e.target.value,
-                            });
-                          }}
-                          />
-                        </div>
-                      </Col>
-                      
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           max timer out:
-                          </label>
-                          <Field
-                          
-                          type="text"
-                          className="form-control"
-                          id="deduplication_max_timer_out"
-                          name="deduplication_max_timer_out"
-                          placeholder="0-200"
-                          value={interfaceRequestBody?.deduplication_max_timer_out}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                            ...interfaceRequestBody,
-                            deduplication_max_timer_out: e.target.value,
-                            });
-                          }}
-                          />
-                        </div>
-                      </Col>
-                      
-                      </Row>
-                      <Row>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care interface:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_interface"
-                              name="deduplication_no_care_interface"
-                              checked={interfaceRequestBody?.deduplication_no_care_interface}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_interface: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care l2:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_l2"
-                              name="deduplication_no_care_l2"
-                              checked={interfaceRequestBody?.deduplication_no_care_l2}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_l2: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care mac:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_mac"
-                              name="deduplication_no_care_mac"
-                              checked={interfaceRequestBody?.deduplication_no_care_mac}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_mac: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care tcp flag:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_tcp_flag"
-                              name="deduplication_no_care_tcp_flag"
-                              checked={interfaceRequestBody?.deduplication_no_care_tcp_flag}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_tcp_flag: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      </Row>
-                      <Row>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care fcs:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_fcs"
-                              name="deduplication_no_care_fcs"
-                              checked={interfaceRequestBody?.deduplication_no_care_fcs}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_fcs: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care ttl:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_ttl"
-                              name="deduplication_no_care_ttl"
-                              checked={interfaceRequestBody?.deduplication_no_care_ttl}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_ttl: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care ipid:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_ipid"
-                              name="deduplication_no_care_ipid"
-                              checked={interfaceRequestBody?.deduplication_no_care_ipid}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_ipid: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care ip:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_ip"
-                              name="deduplication_no_care_ip"
-                              checked={interfaceRequestBody?.deduplication_no_care_ip}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_ip: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      </Row>
-                      <Row>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care smac:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_smac"
-                              name="deduplication_no_care_smac"
-                              checked={interfaceRequestBody?.deduplication_no_care_smac}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_smac: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care dmac:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_dmac"
-                              name="deduplication_no_care_dmac"
-                              checked={interfaceRequestBody?.deduplication_no_care_dmac}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_dmac: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care sip:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_sip"
-                              name="deduplication_no_care_sip"
-                              checked={interfaceRequestBody?.deduplication_no_care_sip}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_sip: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care dip:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_dip"
-                              name="deduplication_no_care_dip"
-                              checked={interfaceRequestBody?.deduplication_no_care_dip}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_dip: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      </Row>
-                      <Row>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care sport:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_sport"
-                              name="deduplication_no_care_sport"
-                              checked={interfaceRequestBody?.deduplication_no_care_sport}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_sport: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care dport:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_dport"
-                              name="deduplication_no_care_dport"
-                              checked={interfaceRequestBody?.deduplication_no_care_dport}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_dport: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care l4:
-                          </label>
-                          
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_l4"
-                              name="deduplication_no_care_l4"
-                              checked={interfaceRequestBody?.deduplication_no_care_l4}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_l4: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           no care dscp:
-                          </label>
-                           <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="deduplication_no_care_dscp"
-                              name="deduplication_no_care_dscp"
-                              checked={interfaceRequestBody?.deduplication_no_care_dscp}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  deduplication_no_care_dscp: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      </Row>
-                      <Row>
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           pool size:
-                          </label>
-                          <Field
-                          
-                          type="text"
-                          className="form-control"
-                          id="deduplication_pool_size"
-                          name="deduplication_pool_size"
-                          placeholder="1-4000000"
-                          value={interfaceRequestBody?.deduplication_pool_size}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                            ...interfaceRequestBody,
-                            deduplication_pool_size: e.target.value,
-                            });
-                          }}
-                          />
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           hash table size:
-                          </label>
-                          <Field
-                          
-                          type="text"
-                          className="form-control"
-                          id="deduplication_hash_table_size"
-                          name="deduplication_hash_table_size"
-                          placeholder="1-1024*1024*8"
-                          value={interfaceRequestBody?.deduplication_hash_table_size}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                            ...interfaceRequestBody,
-                            deduplication_hash_table_size: e.target.value,
-                            });
-                          }}
-                          />
-                        </div>
-                      </Col>
-
-                      <Col style={{fontSize:'12px',display:`${(deduplicationconfig == true)? 'block' : 'none'}`}}>
-                          <div className="">
-                          <label htmlFor="Deduplication_Config" className="form-label">
-                           max node num:
-                          </label>
-                          <Field
-                          
-                          type="text"
-                          className="form-control"
-                          id="deduplication_max_node_num"
-                          name="deduplication_max_node_num"
-                          placeholder="1-33554431"
-                          value={interfaceRequestBody?.deduplication_max_node_num}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                            ...interfaceRequestBody,
-                            deduplication_max_node_num: e.target.value,
-                            });
-                          }}
-                          />
-                        </div>
-                      </Col>
-                      <Col></Col>
-                      </Row>
-                      <br></br>
-                      <Row  style={{width:'100%',padding:"10px",background:'#f1f1f1'}}>
-                    <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label htmlFor="neighbor_discover_flag" className="form-label">
-                          Neighbor Discover Flag:
-                          </label>
-                           <div className="form-check form-switch">
-                          <Field
-                            type="checkbox"
-                            className="form-check-input"
-                            id="neighbor_discover_flag"
-                            name="neighbor_discover_flag"
-                            placeholder="MTU"
-                            checked={interfaceRequestBody?.neighbor_discover_flag}
-                            onChange={(e) => {
-                              handleFieldChange("neighbor_discover_flag", e.target.value);
-                            }}
-                          />
-                          </div>
-                        </div>
-                      </Col>
-                  
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="mac" className="form-label">
-                          MAC:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="mac"
-                            name="mac"
-                            placeholder="MAC"
-                            value={interfaceRequestBody?.mac}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                mac: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-      
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label htmlFor="ipv4_addr" className="form-label">
-                          IPV4 Address:
-                          </label>
-                          <Field
-                            type="text"
-                            className="form-control"
-                            id="ipv4_addr"
-                            name="ipv4_addr"
-                            placeholder="IPV4 Address"
-                            value={interfaceRequestBody?.ipv4_addr}
-                            onChange={(e) => {
-                              handleFieldChange("ipv4_addr", e.target.value);
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="ipv6_addr" className="form-label">
-                          IPV6 Address:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="ipv6_addr"
-                            name="ipv6_addr"
-                            placeholder="IPV6 Address"
-                            value={interfaceRequestBody?.ipv6_addr}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                ipv6_addr: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      </Row>
-                    
-                    <Row  style={{width:'100%',padding:"10px",background:'#f1f1f1'}}>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="ipv4_gateway" className="form-label">
-                          IPV4 Gateway:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="ipv4_gateway"
-                            name="ipv4_gateway"
-                            placeholder="IPV4 Gateway"
-                            value={interfaceRequestBody?.ipv4_gateway}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                ipv4_gateway: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="mb-3">
-                          <label htmlFor="ipv6_gateway" className="form-label">
-                          IPV6 Gateway:
-                          </label>
-                          <Field
-                            type="text"
-                            className="form-control"
-                            id="ipv6_gateway"
-                            name="ipv6_gateway"
-                            placeholder="IPV6 Gateway"
-                            value={interfaceRequestBody?.ipv6_gateway}
-                            onChange={(e) => {
-                              handleFieldChange("ipv6_gateway", e.target.value);
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="ipaddr_mask" className="form-label">
-                          IP Addr Mask:
-                          </label>
-                          <Field
-                            
-                            type="text"
-                            className="form-control"
-                            id="ipaddr_mask"
-                            name="ipaddr_mask"
-                            placeholder="IP Addr Mask"
-                            value={interfaceRequestBody?.ipaddr_mask}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                ipaddr_mask: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <Col  style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="arp_send_flag" className="form-label">
-                          ARP Send Flag:
-                          </label>
-                          <div className="form-check form-switch">
-                            <Field
-                              type="checkbox"
-                              className="form-check-input"
-                              id="arp_send_flag"
-                              name="arp_send_flag"
-                              checked={interfaceRequestBody?.arp_send_flag}
-                              onChange={(e) => {
-                                setInterfaceRequestBody({
-                                  ...interfaceRequestBody,
-                                  arp_send_flag: e.target.checked,
-                                });
-                              }}
-                            />
-                          </div>
-                        </div>
-                      </Col>
-                      <Col style={{fontSize:'12px'}}>
-                        <div className="">
-                          <label htmlFor="port_id" className="form-label">
-                          PORT ID:
-                          </label>
-                          <Field
-                            
-                            type="number"
-                            className="form-control"
-                            id="port_id"
-                            name="port_id"
-                            placeholder=""
-                            value={interfaceRequestBody?.port_id}
-                            onChange={(e) => {
-                              setInterfaceRequestBody({
-                                ...interfaceRequestBody,
-                                port_id: e.target.value,
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                    </Row>
-
-                  </Form>                
-                  
-                )}
-              </Formik>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Depth Offset
+                      </label>
+                      <input
+                        type="text"
+                        id="Depth Offset"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Depth Offset'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care DSCP
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care DSCP"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care DSCP'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care Interface
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care Interface"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care Interface'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care L2
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care L2"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care L2'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care MAC
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care MAC"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care MAC'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care TCP Flag
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care TCP Flag"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care TCP Flag'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care FCS
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care FCS"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care FCS'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care TTL
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care TTL"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care TTL'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care IPID
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care IPID"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care IPID'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care IP
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care IP"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care IP'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care SMAC
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care SMAC"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care SMAC'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care DMAC
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care DMAC"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care DMAC'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care SIP
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care SIP"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care SIP'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care DIP
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care DIP"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care DIP'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care Sport
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care Sport"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care Sport'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care Dport
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care Dport"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care Dport'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication No Care L4
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication No Care L4"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care L4'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex:  0 or 1"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication Max Timer Out
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication Max Timer Out"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Max Timer Out'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 100"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication Pool Size
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication Pool Size"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Pool Size'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 100"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication Hash Table Size
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication Hash Table Size"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Hash Table Size'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 100"
+                      />
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Deduplication Max Node Num
+                      </label>
+                      <input
+                        type="text"
+                        id="Deduplication Max Node Num"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Max Node Num'] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 100"
+                      />
+                    </div>
+                  </Col>
+                  <h5>Egress Config</h5>
+                  <Col md="12">
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Add Vlan Id
+                      </label>
+                      <input
+                        type="text"
+                        id="Add Vlan Id"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig["Egress Config"] !== null ? updateRuleConfig["Egress Config"]["Add Vlan Id"] : ""}
+                        onChange={updateRuleData.handleChange}
+                        onBlur={updateRuleData.handleBlur}
+                        placeholder="Ex: 48"
+                      />
+                    </div>
+                  </Col>
+                </Row>
 
 
 
 
-
+              </Modal.Body>
             </Modal.Body>
-          </Modal.Body>
-          <Modal.Footer>
-              <button type="button" className="btn btn-light" onClick={closeModal}>
-              Cancel
-            </button>
-            <button
+            <Modal.Footer>
+              <button type="button" className="btn btn-sm btn-light" onClick={closeModal}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-sm btn-success" id="add-btn">
+                Update Interface
+              </button>
+              {/* <button
               type="button"
               className="btn btn-success"
               onClick={handleSubmit}
@@ -1690,9 +1142,10 @@ function SonicInterfaceConfig(props) {
                   <i className="ri-save-line mr-2" /> Save
                 </span>
               )}
-            </button>
+            </button> */}
 
-          </Modal.Footer>
+            </Modal.Footer>
+          </form>
         </Modal>
       )}
     </>

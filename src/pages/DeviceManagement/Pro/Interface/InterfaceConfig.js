@@ -665,7 +665,7 @@ const renderTabs = () => (
           <NavItem className="interface-dropdown">
               <UncontrolledDropdown>
                   <DropdownToggle tag="span" className="nav-link" style={{ cursor: 'pointer' }}>
-                  <i className="ri-add-line" style={{ fontSize: '16px' }}></i>                  
+                  <i className="ri-add-line" style={{ fontSize: '16px' }}></i>              
                   </DropdownToggle>
                   <DropdownMenu>
                       {Object.keys(interfaceData)
