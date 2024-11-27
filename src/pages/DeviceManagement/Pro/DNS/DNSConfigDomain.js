@@ -2,7 +2,7 @@ import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'rea
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { GET_DNS_CONFIG_DOMAIN, UPDATE_DNS_CONFIG_DOMAIN } from '../../../../helpers/url_helper';
-import { Spinner, Input, FormFeedback } from 'reactstrap';
+import { Spinner, Input } from 'reactstrap';
 import { toast } from 'react-toastify';
 
 const DNSConfigDomain = forwardRef((props, ref) => {

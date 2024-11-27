@@ -8,7 +8,7 @@ import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
 import NoDataFound from '../../../NoData';
 
-const TCP_ENCAP_PanelConf = () => {
+const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
     const [panelData, setPanelData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [editedValues, setEditedValues] = useState({});
@@ -24,6 +24,7 @@ const TCP_ENCAP_PanelConf = () => {
     }, [deviceId]);
 
     const fetchData = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(GET_TCP_ENCAP_PANEL_CONFIG, {
                 deviceId: deviceId
@@ -32,9 +33,9 @@ const TCP_ENCAP_PanelConf = () => {
             setEditedValues(response?.tcpencapintf || {});
             setModifiedFields({});
             setSelectedRows({});
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching data:', error);
+        } finally {
             setLoading(false);
         }
     };
@@ -192,13 +193,10 @@ const TCP_ENCAP_PanelConf = () => {
         }));
     };
 
-    if (loading) return (
-        <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
-            <Spinner color="primary" />
-        </div>
-    );
-
-    if (!panelData) return <NoDataFound />;
+    // Expose fetchData to parent
+    React.useImperativeHandle(ref, () => ({
+        fetchData
+    }));
 
     return (
         <div>
@@ -235,109 +233,128 @@ const TCP_ENCAP_PanelConf = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {Object.entries(panelData).map(([id, data]) => (
-                        <tr key={id}>
-                            <td>
-                                <Input
-                                    type="checkbox"
-                                    checked={selectedRows[id] || false}
-                                    onChange={() => handleSelectRow(id)}
-                                />
-                            </td>
-                            <td>{id}</td>
-                            <td>
-                                {selectedRows[id] ? (
-                                    <>
-                                        <Input
-                                            type="number"
-                                            value={editedValues[id]?.['Listen Port'] || 0}
-                                            onChange={(e) => handleInputChange(id, 'Listen Port', e.target.value)}
-                                            onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                            invalid={!!validationErrors[id]?.['Listen Port']}
-                                        />
-                                        <FormFeedback>{validationErrors[id]?.['Listen Port']}</FormFeedback>
-                                    </>
-                                ) : (
-                                    <span>{data['Listen Port']}</span>
-                                )}
-                            </td>
-                            <td>
-                                {selectedRows[id] ? (
-                                    <>
-                                        <Input
-                                            type="number"
-                                            value={editedValues[id]?.['Passthrough Server ID'] || 0}
-                                            onChange={(e) => handleInputChange(id, 'Passthrough Server ID', e.target.value)}
-                                            onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                                            invalid={!!validationErrors[id]?.['Passthrough Server ID']}
-                                        />
-                                        <FormFeedback>{validationErrors[id]?.['Passthrough Server ID']}</FormFeedback>
-                                    </>
-                                ) : (
-                                    <span>{data['Passthrough Server ID']}</span>
-                                )}
-                            </td>
-                            <td>
-                                {selectedRows[id] ? (
-                                    <Input
-                                        type="text"
-                                        value={editedValues[id]?.['Passthrough Intf'] || 'null'}
-                                        onChange={(e) => handleInputChange(id, 'Passthrough Intf', e.target.value)}
-                                    />
-                                ) : (
-                                    <span>{data['Passthrough Intf']}</span>
-                                )}
-                            </td>
-                            <td>
-                                {selectedRows[id] ? (
-                                    <Input
-                                        type="select"
-                                        value={editedValues[id]?.['Server On'].toString()}
-                                        onChange={(e) => handleInputChange(id, 'Server On', e.target.value)}
-                                    >
-                                        <option value="true">True</option>
-                                        <option value="false">False</option>
-                                    </Input>
-                                ) : (
-                                    <span>{data['Server On'].toString()}</span>
-                                )}
-                            </td>
-                            <td>
-                                <div className="d-flex gap-2">
-                                    <Button
-                                        style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
-                                        onClick={() => handleRevert(id)}
-                                        id={`revert-${id}`}
-                                        disabled={!modifiedFields[id] || Object.keys(modifiedFields[id] || {}).length === 0}
-                                    >
-                                        <i className="ri-refresh-line" style={iconStyles.base} />
-                                    </Button>
-                                    <UncontrolledTooltip target={`revert-${id}`}>
-                                        Revert changes for this interface
-                                    </UncontrolledTooltip>
-
-                                    <Button
-                                        style={{ ...buttonStyles.base, ...snmpInformsStyles.deleteButton }}
-                                        onClick={() => handleDelete(id)}
-                                        disabled={deletingRows[id]}
-                                        id={`delete-${id}`}
-                                    >
-                                        {deletingRows[id] ?
-                                            <Spinner size="sm" style={iconStyles.spinner} /> :
-                                            <i className="ri-delete-bin-line" style={iconStyles.base} />
-                                        }
-                                    </Button>
-                                    <UncontrolledTooltip target={`delete-${id}`}>
-                                        Delete configuration
-                                    </UncontrolledTooltip>
-                                </div>
+                    {loading ? (
+                        <tr>
+                            <td colSpan="7" className="text-center">
+                                <Spinner color="primary" />
                             </td>
                         </tr>
-                    ))}
+                    ) : !panelData || Object.keys(panelData).length === 0 ? (
+                        <tr>
+                            <td colSpan="7">
+                                <NoDataFound />
+                            </td>
+                        </tr>
+                    ) : (
+                        Object.entries(panelData).map(([id, data]) => (
+                            <tr key={id}>
+                                <td>
+                                    <Input
+                                        type="checkbox"
+                                        checked={selectedRows[id] || false}
+                                        onChange={() => handleSelectRow(id)}
+                                    />
+                                </td>
+                                <td>{id}</td>
+                                <td>
+                                    {selectedRows[id] ? (
+                                        <>
+                                            <Input
+                                                type="number"
+                                                value={editedValues[id]?.['Listen Port']}
+                                                placeholder="0"
+                                                onChange={(e) => handleInputChange(id, 'Listen Port', e.target.value)}
+                                                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                                invalid={!!validationErrors[id]?.['Listen Port']}
+                                            />
+                                            <FormFeedback>{validationErrors[id]?.['Listen Port']}</FormFeedback>
+                                        </>
+                                    ) : (
+                                        <span>{data['Listen Port']}</span>
+                                    )}
+                                </td>
+                                <td>
+                                    {selectedRows[id] ? (
+                                        <>
+                                            <Input
+                                                type="number"
+                                                value={editedValues[id]?.['Passthrough Server ID']}
+                                                placeholder="0"
+                                                onChange={(e) => handleInputChange(id, 'Passthrough Server ID', e.target.value)}
+                                                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                                invalid={!!validationErrors[id]?.['Passthrough Server ID']}
+                                            />
+                                            <FormFeedback>{validationErrors[id]?.['Passthrough Server ID']}</FormFeedback>
+                                        </>
+                                    ) : (
+                                        <span>{data['Passthrough Server ID']}</span>
+                                    )}
+                                </td>
+                                <td>
+                                    {selectedRows[id] ? (
+                                        <Input
+                                            type="text"
+                                            value={editedValues[id]?.['Passthrough Intf']}
+                                            placeholder="null"
+                                            onChange={(e) => handleInputChange(id, 'Passthrough Intf', e.target.value)}
+                                        />
+                                    ) : (
+                                        <span>{data['Passthrough Intf']}</span>
+                                    )}
+                                </td>
+                                <td>
+                                    {selectedRows[id] ? (
+                                        <Input
+                                            type="select"
+                                            value={editedValues[id]?.['Server On']?.toString()}
+                                            onChange={(e) => handleInputChange(id, 'Server On', e.target.value)}
+                                        >
+                                            <option value="true">True</option>
+                                            <option value="false">False</option>
+                                        </Input>
+                                    ) : (
+                                        <span>{data['Server On'].toString()}</span>
+                                    )}
+                                </td>
+                                <td>
+                                    <div className="d-flex gap-2">
+                                        <Button
+                                            style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
+                                            onClick={() => handleRevert(id)}
+                                            id={`revert-${id}`}
+                                            disabled={!modifiedFields[id] || Object.keys(modifiedFields[id] || {}).length === 0}
+                                        >
+                                            <i className="ri-refresh-line" style={iconStyles.base} />
+                                        </Button>
+                                        <UncontrolledTooltip target={`revert-${id}`}>
+                                            Revert changes for this interface
+                                        </UncontrolledTooltip>
+
+                                        {/* <Button
+                                            style={{ ...buttonStyles.base, ...snmpInformsStyles.deleteButton }}
+                                            onClick={() => handleDelete(id)}
+                                            disabled={deletingRows[id]}
+                                            id={`delete-${id}`}
+                                        >
+                                            {deletingRows[id] ?
+                                                <Spinner size="sm" style={iconStyles.spinner} /> :
+                                                <i className="ri-delete-bin-line" style={iconStyles.base} />
+                                            }
+                                        </Button>
+                                        <UncontrolledTooltip target={`delete-${id}`}>
+                                            Delete configuration
+                                        </UncontrolledTooltip> */}
+                                    </div>
+                                </td>
+                            </tr>
+                        ))
+                    )}
                 </tbody>
             </Table>
         </div>
     );
-};
+});
+
+TCP_ENCAP_PanelConf.displayName = 'TCP_ENCAP_PanelConf';
 
 export default TCP_ENCAP_PanelConf;

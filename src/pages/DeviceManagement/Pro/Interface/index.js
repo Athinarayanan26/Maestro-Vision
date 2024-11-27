@@ -23,7 +23,7 @@ import { toast } from 'react-toastify';
 import { AiOutlineConsoleSql } from "react-icons/ai";
 import HistoricalGraph from "./interfaceTrafficChartPro";
 import NoDataFound from "../NoData";
-import {  GET_INTERFACE_STATUS } from "../../../../helpers/url_helper";
+import {  GET_INTERFACE_STATUS , GET_INTERFACE_INTFCONFIG } from "../../../../helpers/url_helper";
 import axios from "axios";
 import ReactApexChart from "react-apexcharts";
 
@@ -42,8 +42,38 @@ const Interface = (props) => {
   const [tooltipPosition, setTooltipPosition] = useState(null);
   const [interfaceStatusData, setInterfaceStatusData] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [interfaceConfigData, setInterfaceConfigData] = useState({});
+
+
 
    const deviceVersion = "OCTEONTX"
+
+
+   useEffect(() => {
+    const fetchInterfaceConfig = async () => {
+      setIsLoading(true);
+      try {
+        const requestBody = {
+          deviceId: deviceIpAddress
+        };
+  
+        const response = await axios.post(GET_INTERFACE_INTFCONFIG, requestBody);
+        if (response) {
+          setInterfaceConfigData(response);
+        }
+      } catch (error) {
+        console.error('Error fetching interface config:', error);
+        toast.error('Failed to fetch interface configuration');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    if (deviceIpAddress) {
+      fetchInterfaceConfig();
+    }
+  }, [deviceIpAddress]);
+  
 
    useEffect(() => {
     const fetchInterfaceData = async () => {
@@ -72,7 +102,6 @@ const Interface = (props) => {
   }, [deviceIpAddress, showModal]);
 
   
-  console.log("interfaceStatusData", interfaceStatusData);
   
   
 
@@ -151,12 +180,12 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
 
   
 
-const speeds = Object.values(interfaceStatusData?.["Interface Id"] || {}).map(interfaceItem => {
+const speeds = Object.values(interfaceConfigData?.["Interface Id"] || {}).map(interfaceItem => {
   const speed = interfaceItem?.Speed;
   if (speed && speed !== "Unknown") {
     const speedNum = parseInt(speed);
-    if (speedNum >= 1000) {
-      return `${speedNum/1000}G`;
+    if (speedNum >= 10000) {
+      return `${speedNum/10000}G`;
     }
     return `${speedNum}G`;
   }
@@ -244,111 +273,182 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
         );
       };
 
-      const renderPortLayout = () => {
-        // Split all interfaces into chunks of 4 for the groups
+      // const renderPortLayout = () => {
+      //   // Split all interfaces into chunks of 4 for the groups
 
-        const filteredInterfaces = interfaceStatus.filter(port => 
-            port.name.toLowerCase().includes(searchTerm.toLowerCase())
-          );
+      //   const filteredInterfaces = interfaceStatus.filter(port => 
+      //       port.name.toLowerCase().includes(searchTerm.toLowerCase())
+      //     );
 
-          if (!filteredInterfaces || filteredInterfaces.length === 0) {
-            return (
-              <div className="text-center p-5" style={{ width: '100%' }}>
+      //     if (!filteredInterfaces || filteredInterfaces.length === 0) {
+      //       return (
+      //         <div className="text-center p-5" style={{ width: '100%' }}>
                
-                    <div className="d-flex flex-column align-items-center">
-                   <NoDataFound/>
-                    </div>
+      //               <div className="d-flex flex-column align-items-center">
+      //              <NoDataFound/>
+      //               </div>
            
-              </div>
-            );
-          }
+      //         </div>
+      //       );
+      //     }
           
-        const createGroups = (interfaces) => {
-          const groups = [];
-          for (let i = 0; i < interfaces.length; i += 4) {
-            groups.push(interfaces.slice(i, Math.min(i + 4, interfaces.length)));
-          }
-          return groups;
-        };
+      //   const createGroups = (interfaces) => {
+      //     const groups = [];
+      //     for (let i = 0; i < interfaces.length; i += 4) {
+      //       groups.push(interfaces.slice(i, Math.min(i + 4, interfaces.length)));
+      //     }
+      //     return groups;
+      //   };
       
-        const allGroups = createGroups(filteredInterfaces);
-        const rows = {
-          row1: allGroups.slice(0, 4),
-          row2: allGroups.slice(4, 8),
-          row3: allGroups.slice(8, 12),
-          row4: allGroups.slice(12, 16)
-        };
+      //   const allGroups = createGroups(filteredInterfaces);
+      //   const rows = {
+      //     row1: allGroups.slice(0, 4),
+      //     row2: allGroups.slice(4, 8),
+      //     row3: allGroups.slice(8, 12),
+      //     row4: allGroups.slice(12, 16)
+      //   };
+      
+      //   return (
+      //     <div style={{ 
+      //       display: 'flex', 
+      //       flexDirection: 'column', 
+      //       gap: '20px',
+      //       marginBottom: '40px', // Add bottom margin
+      //       paddingLeft: '25px' // Add left padding
+      //     }}>
+      //       {/* Top Half */}
+      //       <div style={{ 
+      //         display: 'flex', 
+      //         flexDirection: 'column', 
+      //         alignItems: 'flex-start' // Align items to the left
+      //       }}>
+      //         {/* Row 1 */}
+      //         <div style={{ 
+      //           display: 'flex', 
+      //           gap: '40px', 
+      //           justifyContent: 'flex-start' // Align to the left
+      //         }}>
+      //           {rows.row1.map((group, groupIndex) => (
+      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
+      //               {group.map(port => renderPort(port, true))}
+      //             </div>
+      //           ))}
+      //         </div>
+      //         {/* Row 2 */}
+      //         <div style={{ 
+      //           display: 'flex', 
+      //           gap: '40px', 
+      //           justifyContent: 'flex-start' // Align to the left
+      //         }}>
+      //           {rows.row2.map((group, groupIndex) => (
+      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
+      //               {group.map(port => renderPort(port, false))}
+      //             </div>
+      //           ))}
+      //         </div>
+      //       </div>
+      
+      //       {/* Bottom Half */}
+      //       <div style={{ 
+      //         display: 'flex', 
+      //         flexDirection: 'column', 
+      //         alignItems: 'flex-start' // Align items to the left
+      //       }}>
+      //         {/* Row 3 */}
+      //         <div style={{ 
+      //           display: 'flex', 
+      //           gap: '40px', 
+      //           justifyContent: 'flex-start' // Align to the left
+      //         }}>
+      //           {rows.row3.map((group, groupIndex) => (
+      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
+      //               {group.map(port => renderPort(port, true))}
+      //             </div>
+      //           ))}
+      //         </div>
+      //         {/* Row 4 */}
+      //         <div style={{ 
+      //           display: 'flex', 
+      //           gap: '40px', 
+      //           justifyContent: 'flex-start' // Align to the left
+      //         }}>
+      //           {rows.row4.map((group, groupIndex) => (
+      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
+      //               {group.map(port => renderPort(port, false))}
+      //             </div>
+      //           ))}
+      //         </div>
+      //       </div>
+      //     </div>
+      //   );
+      // };
+
+      const renderPortLayout = () => {
+        if (!interfaceConfigData?.["Interface Id"]) {
+          return (
+            <div className="text-center p-5" style={{ width: '100%' }}>
+              <div className="d-flex flex-column align-items-center">
+                <NoDataFound/>
+              </div>
+            </div>
+          );
+        }
+      
+        // Convert interface data to array and filter based on search
+        const interfaces = Object.entries(interfaceConfigData["Interface Id"])
+          .map(([name, details]) => ({
+            name,
+            ...details,
+            isHighSpeed: details.Speed === 100000
+          }))
+          .filter(port => port.name.toLowerCase().includes(searchTerm.toLowerCase()));
+      
+        // Separate normal ports and high-speed ports
+        const normalPorts = interfaces.filter(port => !port.isHighSpeed);
+        const highSpeedPorts = interfaces.filter(port => port.isHighSpeed);
+      
+        // Create rows for normal ports (6 ports per row)
+        const row1 = normalPorts.slice(0, 6);
+        const row2 = normalPorts.slice(6, 12);
       
         return (
           <div style={{ 
             display: 'flex', 
             flexDirection: 'column', 
             gap: '20px',
-            marginBottom: '40px', // Add bottom margin
-            paddingLeft: '25px' // Add left padding
+            marginBottom: '40px',
+            paddingLeft: '25px'
           }}>
-            {/* Top Half */}
+            {/* Top row - 6 normal ports + high speed ports */}
             <div style={{ 
               display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'flex-start' // Align items to the left
+              alignItems: 'center',
+              gap: '40px'
             }}>
-              {/* Row 1 */}
-              <div style={{ 
-                display: 'flex', 
-                gap: '40px', 
-                justifyContent: 'flex-start' // Align to the left
-              }}>
-                {rows.row1.map((group, groupIndex) => (
-                  <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-                    {group.map(port => renderPort(port, true))}
-                  </div>
-                ))}
+              <div style={{ display: 'flex', gap: '0px' }}>
+                {row1.map(port => renderPort(port, true))}
               </div>
-              {/* Row 2 */}
-              <div style={{ 
-                display: 'flex', 
-                gap: '40px', 
-                justifyContent: 'flex-start' // Align to the left
-              }}>
-                {rows.row2.map((group, groupIndex) => (
-                  <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-                    {group.map(port => renderPort(port, false))}
-                  </div>
-                ))}
-              </div>
+              {highSpeedPorts.slice(0, 1).map(port => (
+                <div key={port.name} style={{ marginLeft: '40px' }}>
+                  {renderPort(port, true)}
+                </div>
+              ))}
             </div>
       
-            {/* Bottom Half */}
+            {/* Bottom row - 6 normal ports + remaining high speed ports */}
             <div style={{ 
               display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'flex-start' // Align items to the left
+              alignItems: 'center',
+              gap: '40px'
             }}>
-              {/* Row 3 */}
-              <div style={{ 
-                display: 'flex', 
-                gap: '40px', 
-                justifyContent: 'flex-start' // Align to the left
-              }}>
-                {rows.row3.map((group, groupIndex) => (
-                  <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-                    {group.map(port => renderPort(port, true))}
-                  </div>
-                ))}
+              <div style={{ display: 'flex', gap: '0px' }}>
+                {row2.map(port => renderPort(port, false))}
               </div>
-              {/* Row 4 */}
-              <div style={{ 
-                display: 'flex', 
-                gap: '40px', 
-                justifyContent: 'flex-start' // Align to the left
-              }}>
-                {rows.row4.map((group, groupIndex) => (
-                  <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-                    {group.map(port => renderPort(port, false))}
-                  </div>
-                ))}
-              </div>
+              {highSpeedPorts.slice(1, 2).map(port => (
+                <div key={port.name} style={{ marginLeft: '40px' }}>
+                  {renderPort(port, false)}
+                </div>
+              ))}
             </div>
           </div>
         );

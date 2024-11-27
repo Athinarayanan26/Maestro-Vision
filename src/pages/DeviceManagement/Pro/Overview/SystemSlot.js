@@ -72,11 +72,7 @@ const SystemSlot = () => {
                     toastId: "slot-update-success",
                     pauseOnFocusLoss: false
                 });
-                setSlotData(prev => ({
-                    ...prev,
-                    "Slot Id": editedSlotId,
-                    "Control Board Ip": editedControlBoardIp
-                }));
+                fetchSlotData();
             } else {
                 toast.error(response?.message || "Failed to update system slot", {
                     toastId: "slot-update-error",

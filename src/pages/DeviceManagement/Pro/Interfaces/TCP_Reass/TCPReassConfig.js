@@ -60,12 +60,12 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
       setHasChanges(false);
 
       const mappedData = {
-        max_pkt_num: '',
-        tcp_session_timeout: '',
-        tcp_stream_timeout: '',
+        max_pkt_num: response["Max Pkt Num"]?.toString() || '',
+        tcp_session_timeout: response["Tcp Session Timeout"]?.toString() || '',
+        tcp_stream_timeout: response["Tcp Stream Timeout"]?.toString() || '',
         bidirect_reass_enable: response["Bidirect Reass Enable"] === 1 ? 1 : 0,
         find_in_adjust_cache_enable: response["Find In Adjust Cache Enable"] === 1 ? 1 : 0,
-        first_cache_num: ''
+        first_cache_num: response["First Cache Num"]?.toString() || ''
       };
 
       setTcpReassInfo(mappedData);

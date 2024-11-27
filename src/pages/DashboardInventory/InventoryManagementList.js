@@ -1056,7 +1056,7 @@ const getSortValue = (item, key) => {
            
                
 
-                  <Table hover className="align-middle table-nowrap mb-0">
+                  <Table hover className="align-middle table-nowrap mb-4">
   <thead className="table-light">
     <tr onMouseEnter={() => setHoveredRow('header')} onMouseLeave={() => setHoveredRow(null)}>
       <th style={{ width: '40px', minWidth: '40px' }}>
@@ -1326,7 +1326,7 @@ const getSortValue = (item, key) => {
                   zIndex: 1000,
                 }}
               >
-                <DropdownMenu className="dropdown-menu-end">
+                <DropdownMenu style={{minWidth:'120px'}} className="dropdown-menu-end">
                   <DropdownItem 
                     onClick={() => handleBulkAction('reboot')}
                     disabled={selectedRows.length === 0}
