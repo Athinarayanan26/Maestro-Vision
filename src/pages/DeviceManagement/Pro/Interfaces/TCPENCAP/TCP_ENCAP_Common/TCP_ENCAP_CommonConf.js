@@ -1,22 +1,18 @@
-import React, { useEffect, useState } from 'react'
+import React, { forwardRef, useImperativeHandle, useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_COMMON } from '../../../../../../helpers/url_helper';
 import { Spinner, Row, Col, Button, Input, UncontrolledTooltip } from 'reactstrap';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
+const TCP_ENCAP_CommonConf = forwardRef((props, ref) => {
     const [commonData, setCommonData] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [isSaving, setIsSaving] = useState(false);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [hasChanges, setHasChanges] = useState(false);
     const deviceId = useParams().id;
-
-    useEffect(() => {
-        fetchData();
-    }, [deviceId]);
 
     const fetchData = async () => {
         try {
@@ -30,9 +26,21 @@ const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
         } catch (error) {
             console.error('Error fetching data:', error);
             setError(error);
+            toast.error('Failed to fetch TCP ENCAP common data', {
+                toastId: 'tcp-encap-common-error',
+                pauseOnFocusLoss: false
+            });
             setLoading(false);
         }
     };
+
+    useImperativeHandle(ref, () => ({
+        fetchData
+    }));
+
+    useEffect(() => {
+        fetchData();
+    }, [deviceId]);
 
     const handleRefresh = async () => {
         setIsRefreshing(true);
@@ -170,6 +178,8 @@ const TCP_ENCAP_CommonConf = ({ searchTerm }) => {
             </Row>
         </div>
     );
-};
+});
+
+TCP_ENCAP_CommonConf.displayName = 'TCP_ENCAP_CommonConf';
 
 export default TCP_ENCAP_CommonConf

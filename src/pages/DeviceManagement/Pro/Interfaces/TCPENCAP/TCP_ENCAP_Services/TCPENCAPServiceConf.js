@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_SERVICE_CONFIG, UPDATE_TCP_ENCAP_SERVICE_CONFIG, DELETE_TCP_ENCAP_SERVICE_CONFIG } from '../../../../../../helpers/url_helper';
-import { Placeholder, Table, Button, Input, UncontrolledTooltip, FormFeedback, Spinner } from 'reactstrap';
+import {  Table, Button, Input, UncontrolledTooltip, FormFeedback, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
 
-const TCP_ENCAP_ServiceConf = () => {
+const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
     const [serviceData, setServiceData] = useState({});
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [editedValues, setEditedValues] = useState({});
     const [savingRows, setSavingRows] = useState(false);
@@ -52,16 +52,18 @@ const TCP_ENCAP_ServiceConf = () => {
     }, [editedValues, serviceData]);
 
     const fetchData = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(GET_TCP_ENCAP_SERVICE_CONFIG, {
                 deviceId
             });
-            setServiceData(response?.tcpencapserver);
+            setServiceData(response?.tcpencapserver || {});
             setEditedValues({});
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching data:', error);
             setError(error);
+            setServiceData({});
+        } finally {
             setLoading(false);
         }
     }
@@ -277,10 +279,8 @@ const TCP_ENCAP_ServiceConf = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={fields.length + 3}>
-                                    <div className='d-flex flex-column align-items-center'>
-                                        <Spinner color="primary" />
-                                    </div>
+                                <td colSpan={fields.length + 3} className="text-center">
+                                    <Spinner color="primary" />
                                 </td>
                             </tr>
                         ) : (
@@ -364,11 +364,18 @@ const TCP_ENCAP_ServiceConf = () => {
         );
     };
 
+    // Expose fetchData to parent
+    React.useImperativeHandle(ref, () => ({
+        fetchData
+    }));
+
     return (
         <div className="table-responsive">
             {renderTable()}
         </div>
     )
-}
+})
+
+TCP_ENCAP_ServiceConf.displayName = 'TCP_ENCAP_ServiceConf';
 
 export default TCP_ENCAP_ServiceConf

@@ -7,9 +7,9 @@ import NoDataFound from '../../../NoData';
 import { toast } from 'react-toastify';
 import { ipReassemblyStyles } from '../../../CommonStyle';
 
-const TCP_ENCAP_ServiceStats = () => {
+const TCP_ENCAP_ServiceStats = React.forwardRef((props, ref) => {
     const [serviceData, setServiceData] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [expandedRows, setExpandedRows] = useState({});
     const [clearLoading, setClearLoading] = useState({});
     const deviceId = useParams().id;
@@ -19,14 +19,15 @@ const TCP_ENCAP_ServiceStats = () => {
     }, [deviceId]);
 
     const fetchData = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(GET_TCP_ENCAP_SERVICE_STATS, {
                 deviceId: deviceId
             });
             setServiceData(response?.Id);
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching data:', error);
+        } finally {
             setLoading(false);
         }
     };
@@ -70,11 +71,16 @@ const TCP_ENCAP_ServiceStats = () => {
         }));
     };
 
+    // Expose fetchData to parent
+    React.useImperativeHandle(ref, () => ({
+        fetchData
+    }));
+
     return (
         <div>
             <div className="table-responsive">
-                <Table className="table-striped table-nowrap align-middle mb-0" hover>
-                    <thead>
+                <Table className="align-middle mb-0" hover bordered>
+                    <thead> 
                         <tr>
                             <th scope="col" style={{width: '10%'}}>ID</th>
                             <th scope="col" style={{width: '10%'}}>Pkt Drop</th>
@@ -189,6 +195,8 @@ const TCP_ENCAP_ServiceStats = () => {
             </div>
         </div>
     )
-}
+})
+
+TCP_ENCAP_ServiceStats.displayName = 'TCP_ENCAP_ServiceStats';
 
 export default TCP_ENCAP_ServiceStats

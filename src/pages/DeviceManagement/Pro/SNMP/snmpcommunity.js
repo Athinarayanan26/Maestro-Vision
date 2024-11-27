@@ -52,7 +52,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
           id: key,
           communityName: value["Community Name"],
           communityMode: value["Community Mode"],
-          ipSource: value["IP Source"] || "default",
+          ipSource: value["IP Source"], // Removed default fallback
           viewName: value["View Name"]
         }));
         setCommunities(communitiesArray);
@@ -340,7 +340,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
             <tr key={index}>
               <td>{community.communityName}</td>
               <td>{community.communityMode}</td>
-              <td>{community.ipSource}</td>
+              <td>{community.ipSource || ''}</td>
               <td>{community.viewName}</td>
               <td>
                 {isAdmin && (
