@@ -273,115 +273,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
         );
       };
 
-      // const renderPortLayout = () => {
-      //   // Split all interfaces into chunks of 4 for the groups
-
-      //   const filteredInterfaces = interfaceStatus.filter(port => 
-      //       port.name.toLowerCase().includes(searchTerm.toLowerCase())
-      //     );
-
-      //     if (!filteredInterfaces || filteredInterfaces.length === 0) {
-      //       return (
-      //         <div className="text-center p-5" style={{ width: '100%' }}>
-               
-      //               <div className="d-flex flex-column align-items-center">
-      //              <NoDataFound/>
-      //               </div>
-           
-      //         </div>
-      //       );
-      //     }
-          
-      //   const createGroups = (interfaces) => {
-      //     const groups = [];
-      //     for (let i = 0; i < interfaces.length; i += 4) {
-      //       groups.push(interfaces.slice(i, Math.min(i + 4, interfaces.length)));
-      //     }
-      //     return groups;
-      //   };
-      
-      //   const allGroups = createGroups(filteredInterfaces);
-      //   const rows = {
-      //     row1: allGroups.slice(0, 4),
-      //     row2: allGroups.slice(4, 8),
-      //     row3: allGroups.slice(8, 12),
-      //     row4: allGroups.slice(12, 16)
-      //   };
-      
-      //   return (
-      //     <div style={{ 
-      //       display: 'flex', 
-      //       flexDirection: 'column', 
-      //       gap: '20px',
-      //       marginBottom: '40px', // Add bottom margin
-      //       paddingLeft: '25px' // Add left padding
-      //     }}>
-      //       {/* Top Half */}
-      //       <div style={{ 
-      //         display: 'flex', 
-      //         flexDirection: 'column', 
-      //         alignItems: 'flex-start' // Align items to the left
-      //       }}>
-      //         {/* Row 1 */}
-      //         <div style={{ 
-      //           display: 'flex', 
-      //           gap: '40px', 
-      //           justifyContent: 'flex-start' // Align to the left
-      //         }}>
-      //           {rows.row1.map((group, groupIndex) => (
-      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-      //               {group.map(port => renderPort(port, true))}
-      //             </div>
-      //           ))}
-      //         </div>
-      //         {/* Row 2 */}
-      //         <div style={{ 
-      //           display: 'flex', 
-      //           gap: '40px', 
-      //           justifyContent: 'flex-start' // Align to the left
-      //         }}>
-      //           {rows.row2.map((group, groupIndex) => (
-      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-      //               {group.map(port => renderPort(port, false))}
-      //             </div>
-      //           ))}
-      //         </div>
-      //       </div>
-      
-      //       {/* Bottom Half */}
-      //       <div style={{ 
-      //         display: 'flex', 
-      //         flexDirection: 'column', 
-      //         alignItems: 'flex-start' // Align items to the left
-      //       }}>
-      //         {/* Row 3 */}
-      //         <div style={{ 
-      //           display: 'flex', 
-      //           gap: '40px', 
-      //           justifyContent: 'flex-start' // Align to the left
-      //         }}>
-      //           {rows.row3.map((group, groupIndex) => (
-      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-      //               {group.map(port => renderPort(port, true))}
-      //             </div>
-      //           ))}
-      //         </div>
-      //         {/* Row 4 */}
-      //         <div style={{ 
-      //           display: 'flex', 
-      //           gap: '40px', 
-      //           justifyContent: 'flex-start' // Align to the left
-      //         }}>
-      //           {rows.row4.map((group, groupIndex) => (
-      //             <div key={groupIndex} style={{ display: 'flex', gap: '0px' }}>
-      //               {group.map(port => renderPort(port, false))}
-      //             </div>
-      //           ))}
-      //         </div>
-      //       </div>
-      //     </div>
-      //   );
-      // };
+    
 
       const renderPortLayout = () => {
         if (!interfaceConfigData?.["Interface Id"]) {
@@ -404,7 +296,21 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
           .filter(port => port.name.toLowerCase().includes(searchTerm.toLowerCase()));
       
         // Separate normal ports and high-speed ports
-        const normalPorts = interfaces.filter(port => !port.isHighSpeed);
+        const normalPorts = interfaces
+          .filter(port => !port.isHighSpeed)
+          .sort((a, b) => {
+            // Extract numbers from port names for proper numerical sorting
+            const aMatch = a.name.match(/\d+/);
+            const bMatch = b.name.match(/\d+/);
+            
+            if (aMatch && bMatch) {
+              return parseInt(aMatch[0]) - parseInt(bMatch[0]);
+            }
+            
+            // Fallback to string comparison if no numbers found
+            return a.name.localeCompare(b.name);
+          });
+      
         const highSpeedPorts = interfaces.filter(port => port.isHighSpeed);
       
         // Create rows for normal ports (6 ports per row)

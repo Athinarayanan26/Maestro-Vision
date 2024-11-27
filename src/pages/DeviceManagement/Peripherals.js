@@ -402,7 +402,7 @@ const Peripherals = () => {
 
   return (
     <>
-      <Container fluid>
+      <Container className="mt-2" fluid>
         <Row>
           <Col lg={12}>
             <Card>
