@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table,  Spinner } from 'react-bootstrap';
+import { Table, Spinner } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { GET_HWDPDK_STATS } from '../../../../../helpers/url_helper';
 import { buttonStyles, syslogStyles } from '../../CommonStyle';
@@ -86,16 +86,40 @@ const HWDPDK = () => {
         }
     };
 
-    const renderTable = (title, data) => {
+    const renderCoreRssStat = (data) => {
+        if (!data) return null;
+
+        const sortedEntries = Object.entries(data).sort((a, b) => {
+            return parseInt(a[0]) - parseInt(b[0]);
+        });
+
         return (
             <div className="mb-4">
-                <h4>{title}</h4>
+                <h4>Core RSS Statistics</h4>
                 <Table striped bordered hover responsive>
-                   
                     <tbody>
-                        <tr>
-                            <NoDataFound />
-                        </tr>
+                        {!data || Object.keys(data).length === 0 ? (
+                            <tr>
+                                <td colSpan={sortedEntries.length + 1}>
+                                    <NoDataFound />
+                                </td>
+                            </tr>
+                        ) : (
+                            <>
+                                <tr>
+                                    <th>Core ID</th>
+                                    {sortedEntries.map(([coreId]) => (
+                                        <td key={coreId}>{coreId}</td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <th>RSS Value</th>
+                                    {sortedEntries.map(([coreId, value]) => (
+                                        <td key={coreId}>{value}</td>
+                                    ))}
+                                </tr>
+                            </>
+                        )}
                     </tbody>
                 </Table>
             </div>
@@ -130,7 +154,7 @@ const HWDPDK = () => {
                                 </td>
                             </tr>
                         ) : (
-                            Object.entries(data['Dpdk Port Stat'].Id).map(([id, stats]) => (
+                            Object.entries(data['Dpdk Port Stat'].Id).sort((a,b) => parseInt(a[0]) - parseInt(b[0])).map(([id, stats]) => (
                                 <tr key={id}>
                                     <td>{id}</td>
                                     {DPDK_HEADERS.map((header, index) => (
@@ -183,7 +207,7 @@ const HWDPDK = () => {
                 </UncontrolledTooltip>
             </div>
 
-            {renderTable('Core Rss Stat', data?.['Core Rss Stat'])}
+            {renderCoreRssStat(data?.['Core Rss Stat'])}
             {renderDpdkPortStat(data)}
         </div>
     );

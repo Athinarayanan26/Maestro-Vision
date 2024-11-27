@@ -45,108 +45,147 @@ const InterfaceConfig = forwardRef((props, ref) => {
 
     const mainHeaders = {
       "Basic": [
-        { key: "Admin Status", label: "Admin Status", type: "toggle", range: "0-1", default: "1" },
-        { key: "Alias", label: "Interface Alias", type: "text", maxLength: 10 },
-        { key: "Interface Type", label: "Interface Type", type: "select", options: ["normal", "loopback", "force_tx", "normal_and_check", "tunnel"] },
-        { key: "Mac", label: "MAC Address", type: "text" },
-        { key: "Port List", label: "Port List", type: "textarea", format: "array", placeholder: "Enter ports separated by commas (e.g., 23,34)", default: "[]" },
-        { key: "Ipv4 Addr", label: "IPv4 Address", type: "text" },
-        { key: "Ipv6 Addr", label: "IPv6 Address", type: "text" },
-        { key: "Ipv4 Gateway", label: "IPv4 Gateway", type: "text" },
-        { key: "Ipv6 Gateway", label: "IPv6 Gateway", type: "text" },
-        { key: "Ipaddr Mask", label: "IP Address Mask", type: "text" },
-        { key: "Arp Send Flag", label: "ARP Send Flag", type: "toggle", range: "0-1", default: "0" },
-        { key: "Neighbor Discover Flag", label: "Neighbor Discovery Flag", type: "toggle", range: "0-1", default: "0" },
-        { key: "Port Id", label: "Port ID", type: "number" },
-        { key: "Ignore L5 Node", label: "Ignore L5 Node", type: "number" },
-        { key: "Vid Traf Identification Enable", label: "VID Traffic Identification", type: "toggle", range: "0-1", default: "0" },
+        { key: "Admin Status", label: "Admin Status", type: "toggle", range: "0-1", default: "1", format: "int" },
+        { key: "Alias", label: "Interface Alias", type: "text", maxLength: 10, format: "string" },
+        { key: "Interface Type", label: "Interface Type", type: "select", options: ["normal", "loopback", "force_tx", "normal_and_check", "tunnel"], format: "string" },
+        { key: "Mac", label: "MAC Address", type: "text", format: "string" },
+        { key: "Port List", label: "Port List", type: "textarea", format: "array" },
+        { key: "Ipv4 Addr", label: "IPv4 Address", type: "text", format: "string" },
+        { key: "Ipv6 Addr", label: "IPv6 Address", type: "text", format: "string" },
+        { key: "Ipv4 Gateway", label: "IPv4 Gateway", type: "text", format: "string" },
+        { key: "Ipv6 Gateway", label: "IPv6 Gateway", type: "text", format: "string" },
+        { key: "Ipaddr Mask", label: "IP Address Mask", type: "text", format: "string" },
+        { key: "Arp Send Flag", label: "ARP Send Flag", type: "toggle", range: "0-1", default: "0", format: "int" },
+        { key: "Neighbor Discover Flag", label: "Neighbor Discovery Flag", type: "toggle", range: "0-1", default: "0", format: "int" },
+        { key: "Port Id", label: "Port ID", type: "number", format: "int" },
+        { key: "Ignore L5 Node", label: "Ignore L5 Node", type: "number", format: "int" },
+        { key: "Vid Traf Identification Enable", label: "VID Traffic Identification", type: "toggle", range: "0-1", default: "0", format: "int" },
       ],
       "Ingress Config": [
-        { key: "Vlan Access List", label: "VLAN Access List", type: "textarea", range: "1-4095" },
-        { key: "Acl Rule Group", label: "ACL Rule Group", type: "number" },
-        { key: "Decode Vxlan Port", label: "Decode VXLAN Port", type: "textarea" },
-        { key: "Default Action ID", label: "Default Action ID", type: "number", range: "0-255", default: "0" },
-        { key: "Rule Group", label: "Rule Group", type: "number", default: "1" },
-        { key: "Rule To Action", label: "Rule to Action Mapping", type: "textarea" },
-        { key: "Tuple Mode", label: "Tuple Mode", type: "toggle", range: "0-1", default: "0" },
-        { key: "Accept No Vlan", label: "Accept No VLAN", type: "toggle", range: "0-1", default: "1" }
+        { key: "Vlan Access List", label: "VLAN Access List", type: "textarea", range: "1-4095", format: "array" },
+        { key: "Acl Rule Group", label: "ACL Rule Group", type: "number", format: "int" },
+        { key: "Decode Vxlan Port", label: "Decode VXLAN Port", type: "textarea", format: "array" },
+        { key: "Default Action ID", label: "Default Action ID", type: "number", range: "0-255", default: "0", format: "int" },
+        { key: "Rule Group", label: "Rule Group", type: "number", default: "1", format: "int" },
+        { key: "Rule To Action", label: "Rule to Action Mapping", type: "textarea", format: "object" },
+        { key: "Tuple Mode", label: "Tuple Mode", type: "toggle", range: "0-1", default: "0", format: "int" },
+        { key: "Accept No Vlan", label: "Accept No VLAN", type: "toggle", range: "0-1", default: "1", format: "int" }
       ],
       "IP Reass Config": [
-        { key: "Ip Reass Layers", label: "Layers", type: "number", range: "0-2", default: "2" },
-        { key: "Ip Reass Output Enable", label: "Output", type: "toggle", range: "0-1", default: "0" },
-        { key: "Ip Reass Cosourcing Drop", label: "Cosourcing Drop", type: "toggle", range: "0-1", default: "0" }
+        { key: "Ip Reass Layers", label: "Layers", type: "number", range: "0-2", default: "2", format: "int" },
+        { key: "Ip Reass Output Enable", label: "Output", type: "toggle", range: "0-1", default: "0", format: "int" },
+        { key: "Ip Reass Cosourcing Drop", label: "Cosourcing Drop", type: "toggle", range: "0-1", default: "0", format: "int" }
       ],
       "Tcp Encap Config": [
-        { key: "Passthrough Server Id", label: "Passthrough Server ID", type: "number", range: "0-4", default: "0" },
-        { key: "Passthrough Intf", label: "Passthrough Interface", type: "text", default: "null" },
-        { key: "Server On", label: "Server Status", type: "checkbox", default: false },
-        { key: "Listen Port", label: "Listen Port", type: "number", range: "0-65535", default: "0" }
+        { key: "Passthrough Server Id", label: "Passthrough Server ID", type: "number", range: "0-4", default: "0", format: "int" },
+        { key: "Passthrough Intf", label: "Passthrough Interface", type: "text", default: "null", format: "string" },
+        { key: "Server On", label: "Server Status", type: "checkbox", default: false, format: "int" },
+        { key: "Listen Port", label: "Listen Port", type: "number", range: "0-65535", default: "0", format: "int" }
       ],
       "Tcp Reass Config": [
-        { key: "Outer Enable", label: "Outer Enable", type: "toggle", range: "0-1", default: "0" },
-        { key: "Inner Enable", label: "Inner Enable", type: "toggle", range: "0-1", default: "0" }
+        { key: "Outer Enable", label: "Outer Enable", type: "toggle", range: "0-1", default: "0", format: "int" },
+        { key: "Inner Enable", label: "Inner Enable", type: "toggle", range: "0-1", default: "0", format: "int" }
       ],
       "Tcpip Stack Config": [
-        { key: "Mac Addrress", label: "MAC Address", type: "text", default: "00:00:00:00:00:00" },
-        { key: "Server Ip List", label: "Server IP List", type: "textarea", range: "0-8", default: "[]" },
-        { key: "Tcpip Stack On", label: "Status", type: "checkbox", default: false }
+        { key: "Mac Addrress", label: "MAC Address", type: "text", default: "00:00:00:00:00:00", format: "string" },
+        { key: "Server Ip List", label: "Server IP List", type: "textarea", range: "0-8", default: "[]", format: "array" },
+        { key: "Tcpip Stack On", label: "Status", type: "checkbox", default: false, format: "int" }
       ],
       "Deduplication Config": [
-        { key: "Deduplication Enable", label: "Deduplication Enable", type: "toggle", range: "0-1", default: "0" },
-        { key: "Depth Bytes", label: "Depth Bytes", type: "number", range: "0-128", default: "0" },
-        { key: "Depth Offset", label: "Depth Offset", type: "number", range: "0-9000", default: "0" },
-        { key: "Deduplication No Care DSCP", label: "No Care DSCP", type: "checkbox", default: false },
-        { key: "Deduplication No Care Interface", label: "No Care Interface", type: "checkbox", default: false },
-        { key: "Deduplication No Care L2", label: "No Care L2", type: "checkbox", default: false },
-        { key: "Deduplication No Care MAC", label: "No Care MAC", type: "checkbox", default: false },
-        { key: "Deduplication No Care TCP Flag", label: "No Care TCP Flag", type: "checkbox", default: false },
-        { key: "Deduplication No Care FCS", label: "No Care FCS", type: "checkbox", default: false },
-        { key: "Deduplication No Care TTL", label: "No Care TTL", type: "checkbox", default: false },
-        { key: "Deduplication No Care IPID", label: "No Care IP ID", type: "checkbox", default: false },
-        { key: "Deduplication No Care IP", label: "No Care IP", type: "checkbox", default: false },
-        { key: "Deduplication No Care SMAC", label: "No Care Source MAC", type: "checkbox", default: false },
-        { key: "Deduplication No Care DMAC", label: "No Care Destination MAC", type: "checkbox", default: false },
-        { key: "Deduplication No Care SIP", label: "No Care Source IP", type: "checkbox", default: false },
-        { key: "Deduplication No Care DIP", label: "No Care Destination IP", type: "checkbox", default: false },
-        { key: "Deduplication No Care Sport", label: "No Care Source Port", type: "checkbox", default: false },
-        { key: "Deduplication No Care Dport", label: "No Care Destination Port", type: "checkbox", default: false },
-        { key: "Deduplication No Care L4", label: "No Care L4", type: "checkbox", default: false },
-        { key: "Deduplication Max Timer Out", label: "Max Timeout", type: "number", range: "0-200" },
-        { key: "Deduplication Pool Size", label: "Pool Size", type: "number", range: "1-4000000", default: "4000000" },
-        { key: "Deduplication Hash Table Size", label: "Hash Table Size", type: "number", range: "1-8388608", default: "8388608" },
-        { key: "Deduplication Max Node Num", label: "Max Node Number", type: "number", range: "1-33554431", default: "33554431" }
+        { key: "Deduplication Enable", label: "Deduplication Enable", type: "toggle", range: "0-1", default: "0", format: "int" },
+        { key: "Depth Bytes", label: "Depth Bytes", type: "number", range: "0-128", default: "0", format: "int" },
+        { key: "Depth Offset", label: "Depth Offset", type: "number", range: "0-9000", default: "0", format: "int" },
+        { key: "Deduplication No Care DSCP", label: "No Care DSCP", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care Interface", label: "No Care Interface", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care L2", label: "No Care L2", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care MAC", label: "No Care MAC", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care TCP Flag", label: "No Care TCP Flag", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care FCS", label: "No Care FCS", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care TTL", label: "No Care TTL", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care IPID", label: "No Care IP ID", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care IP", label: "No Care IP", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care SMAC", label: "No Care Source MAC", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care DMAC", label: "No Care Destination MAC", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care SIP", label: "No Care Source IP", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care DIP", label: "No Care Destination IP", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care Sport", label: "No Care Source Port", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care Dport", label: "No Care Destination Port", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication No Care L4", label: "No Care L4", type: "checkbox", default: false, format: "int" },
+        { key: "Deduplication Max Timer Out", label: "Max Timeout", type: "number", range: "0-200", format: "int" },
+        { key: "Deduplication Pool Size", label: "Pool Size", type: "number", range: "1-4000000", default: "4000000", format: "int" },
+        { key: "Deduplication Hash Table Size", label: "Hash Table Size", type: "number", range: "1-8388608", default: "8388608", format: "int" },
+        { key: "Deduplication Max Node Num", label: "Max Node Number", type: "number", range: "1-33554431", default: "33554431", format: "int" }
       ],
       "Egress Config": [
-        { key: "Add Vlan Id", label: "Add VLAN ID", type: "number", range: "0-4095", default: "0" }
+        { key: "Add Vlan Id", label: "Add VLAN ID", type: "number", range: "0-4095", default: "0", format: "int" }
       ]
     };
 
     const allPossibleFields = Object.values(mainHeaders).flat();
 
-    // Add helper function to format values
+    // Update the format helper function to handle data types
     const formatValueForPayload = (key, value) => {
       const field = allPossibleFields.find(f => f.key === key);
       
-      if (field?.format === "array" && typeof value === "string") {
-        // Convert comma-separated string to array and clean up values
-        const arrayValue = value.split(",")
-          .map(item => item.trim())
-          .filter(item => item !== "");
-        return arrayValue;
+      if (!field) return value;
+
+      switch (field.format) {
+        case "array":
+          if (typeof value === "string") {
+            return value.split(",")
+              .map(item => item.trim())
+              .filter(item => item !== "");
+          }
+          return Array.isArray(value) ? value : [];
+          
+        case "int":
+          // Handle toggle/checkbox values specifically
+          if (typeof value === "boolean") {
+            return value ? 1 : 0;
+          }
+          return parseInt(value, 10) || 0;
+          
+        case "object":
+          if (typeof value === "string") {
+            try {
+              return JSON.parse(value);
+            } catch {
+              return {};
+            }
+          }
+          return value;
+          
+        case "string":
+          return String(value);
+          
+        default:
+          return value;
       }
-      
-      return value;
     };
 
-    // Add helper function to format values for display
+    // Update the display helper function
     const formatValueForDisplay = (key, value) => {
       const field = allPossibleFields.find(f => f.key === key);
       
-      if (field?.format === "array" && Array.isArray(value)) {
-        return value.join(", ");
+      if (!field) return value;
+
+      switch (field.format) {
+        case "array":
+          return Array.isArray(value) ? value.join(", ") : value;
+          
+        case "int":
+          // For toggle/checkbox fields that use 0/1
+          if (field.type === "toggle" || field.type === "checkbox") {
+            return value === 1 || value === true ? "1" : "0";
+          }
+          return value?.toString() ?? "";
+          
+        case "object":
+          return typeof value === "object" ? JSON.stringify(value) : value;
+          
+        default:
+          return value?.toString() ?? "";
       }
-      
-      return value;
     };
 
 useEffect(() => {
@@ -249,29 +288,40 @@ const handleCloseTab = (interfaceId, e) => {
 
 const handleValueChange = (interfaceId, key, value) => {
   const field = allPossibleFields.find(f => f.key === key);
-  if (field?.range) {
-      const [min, max] = field.range.split('-').map(Number);
-      if (value < min || value > max) {
-          setValidationErrors(prev => ({
-              ...prev,
-              [`${interfaceId}-${key}`]: `Value must be between ${min} and ${max}`
-          }));
-      } else {
-          setValidationErrors(prev => {
-              const newErrors = { ...prev };
-              delete newErrors[`${interfaceId}-${key}`];
-              return newErrors;
-          });
-      }
+  
+  // Validate number ranges if applicable
+  if (field?.range && field.format === "int") {
+    const [min, max] = field.range.split('-').map(Number);
+    const numValue = parseInt(value, 10);
+    
+    if (numValue < min || numValue > max) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [`${interfaceId}-${key}`]: `Value must be between ${min} and ${max}`
+      }));
+      return;
+    }
   }
 
+  // Format the value according to its data type before storing
+  const formattedValue = formatValueForPayload(key, value);
+  
   setEditedData(prev => ({
-      ...prev,
-      [interfaceId]: {
-          ...prev[interfaceId],
-          [key]: value
-      }
+    ...prev,
+    [interfaceId]: {
+      ...prev[interfaceId],
+      [key]: formattedValue
+    }
   }));
+
+  // Clear validation error if exists
+  if (validationErrors[`${interfaceId}-${key}`]) {
+    setValidationErrors(prev => {
+      const newErrors = { ...prev };
+      delete newErrors[`${interfaceId}-${key}`];
+      return newErrors;
+    });
+  }
 };
 
 const handleReset = (interfaceId) => {
@@ -286,69 +336,115 @@ const isInterfaceModified = (interfaceId) => {
   return editedData[interfaceId] && Object.keys(editedData[interfaceId]).length > 0;
 };
 
+// Add this helper function to clean empty values
+const removeEmptyValues = (obj) => {
+  const cleanObj = {};
+  Object.entries(obj).forEach(([key, value]) => {
+    // Handle different types of empty values
+    const isEmpty = 
+      value === null || 
+      value === undefined || 
+      value === "" || 
+      (Array.isArray(value) && value.length === 0) ||
+      (typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0);
+
+    if (!isEmpty) {
+      cleanObj[key] = value;
+    }
+  });
+  return cleanObj;
+};
+
+// Update handleSaveInterface function
 const handleSaveInterface = async (interfaceId) => {
   setSavingInterfaces(prev => ({ ...prev, [interfaceId]: true }));
   try {
-      const payload = {
-          deviceId: deviceId,
-          isUpdate: true,
-          "Interface Id": {
-              [interfaceId]: {}
-          }
-      };
+    const payload = {
+      deviceId: deviceId,
+      isUpdate: true,
+      "Interface Id": {
+        [interfaceId]: {}
+      }
+    };
 
-      let hasModifiedFields = false;
-      const values = editedData[interfaceId] || {};
-      const originalValues = interfaceData[interfaceId] || {};
+    let hasModifiedFields = false;
+    const values = editedData[interfaceId] || {};
+    const originalValues = interfaceData[interfaceId] || {};
 
-      Object.entries(values).forEach(([key, value]) => {
-        if (value !== originalValues[key]) {
-          hasModifiedFields = true;
-          const formattedValue = formatValueForPayload(key, value);
-          
-          // Find which config group this field belongs to
-          let foundInConfigGroup = false;
-          for (const [groupName, fields] of Object.entries(mainHeaders)) {
-            if (fields.some(f => f.key === key)) {
-              if (groupName !== "Basic") {
-                if (!payload["Interface Id"][interfaceId][groupName]) {
-                  payload["Interface Id"][interfaceId][groupName] = {};
-                }
-                payload["Interface Id"][interfaceId][groupName][key] = formattedValue;
-                foundInConfigGroup = true;
-                break;
+    // Group modified fields by their config sections
+    const groupedFields = {};
+    Object.entries(values).forEach(([key, value]) => {
+      if (value !== originalValues[key]) {
+        hasModifiedFields = true;
+        const formattedValue = formatValueForPayload(key, value);
+        
+        // Skip empty values
+        if (formattedValue === null || formattedValue === undefined || formattedValue === "") {
+          return;
+        }
+
+        // Find which config group this field belongs to
+        let foundInConfigGroup = false;
+        for (const [groupName, fields] of Object.entries(mainHeaders)) {
+          if (fields.some(f => f.key === key)) {
+            if (groupName !== "Basic") {
+              if (!groupedFields[groupName]) {
+                groupedFields[groupName] = {};
               }
+              groupedFields[groupName][key] = formattedValue;
+              foundInConfigGroup = true;
+              break;
             }
           }
-
-          if (!foundInConfigGroup) {
-            // Basic field
-            payload["Interface Id"][interfaceId][key] = formattedValue;
-          }
         }
-      });
 
-      if (hasModifiedFields) {
-          const response = await axios.post(UPDATE_INTERFACE_CONFIG, payload);
-
-          if (response?.statusCode === 200) {
-              toast.success("Operation successful", { toastId: "success-toast", pauseOnFocusLoss: false });
-          } else {
-              const errorMessage = JSON.parse(response?.message)?.errval || "Operation failed";
-              toast.error(errorMessage, { 
-                  toastId: `error-${interfaceId}`, 
-                  pauseOnFocusLoss: false 
-              });
+        if (!foundInConfigGroup) {
+          // Basic field
+          if (!groupedFields["Basic"]) {
+            groupedFields["Basic"] = {};
           }
+          groupedFields["Basic"][key] = formattedValue;
+        }
       }
-  } catch (error) {
-      console.error(`Error updating interface ${interfaceId} config:`, error);
-      toast.error(`Failed to update interface ${interfaceId}`, { 
+    });
+
+    // Clean and add grouped fields to payload
+    Object.entries(groupedFields).forEach(([groupName, fields]) => {
+      const cleanedFields = removeEmptyValues(fields);
+      if (Object.keys(cleanedFields).length > 0) {
+        if (groupName === "Basic") {
+          Object.assign(payload["Interface Id"][interfaceId], cleanedFields);
+        } else {
+          payload["Interface Id"][interfaceId][groupName] = cleanedFields;
+        }
+      }
+    });
+
+    if (hasModifiedFields && Object.keys(payload["Interface Id"][interfaceId]).length > 0) {
+      const response = await axios.post(UPDATE_INTERFACE_CONFIG, payload);
+
+      if (response?.statusCode === 200) {
+        toast.success("Updation successful", { 
+          toastId: "success-toast", 
+          pauseOnFocusLoss: false 
+        });
+        await fetchInterfaceConfig();
+      } else {
+        const errorMessage = response?.message || "Updation failed";
+        toast.error(errorMessage, { 
           toastId: `error-${interfaceId}`, 
           pauseOnFocusLoss: false 
-      });
+        });
+      }
+    }
+  } catch (error) {
+    console.error(`Error updating interface ${interfaceId} config:`, error);
+    toast.error(`Failed to update interface ${interfaceId}`, { 
+      toastId: `error-${interfaceId}`, 
+      pauseOnFocusLoss: false 
+    });
   } finally {
-      setSavingInterfaces(prev => ({ ...prev, [interfaceId]: false }));
+    setSavingInterfaces(prev => ({ ...prev, [interfaceId]: false }));
   }
 };
 

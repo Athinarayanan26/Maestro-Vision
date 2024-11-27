@@ -640,8 +640,8 @@ export const GET_INTERFACE_PHY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/i
 export const CLEAR_ALL_SYSTEM_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/clearallconfig`;
 
 //syslog
-export const GET_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/config`;
-export const UPDATE_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/setconfig`;
+export const GET_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sfrsyslog/config`;
+export const UPDATE_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sfrsyslog/setconfig`;
 
 //Logs
 export const GET_SYSTEM_LOGS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/logs`;

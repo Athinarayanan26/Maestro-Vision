@@ -8,7 +8,7 @@ import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
 import NoDataFound from '../../../NoData';
 
-const TCP_ENCAP_PanelConf = () => {
+const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
     const [panelData, setPanelData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [editedValues, setEditedValues] = useState({});
@@ -24,6 +24,7 @@ const TCP_ENCAP_PanelConf = () => {
     }, [deviceId]);
 
     const fetchData = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(GET_TCP_ENCAP_PANEL_CONFIG, {
                 deviceId: deviceId
@@ -32,9 +33,9 @@ const TCP_ENCAP_PanelConf = () => {
             setEditedValues(response?.tcpencapintf || {});
             setModifiedFields({});
             setSelectedRows({});
-            setLoading(false);
         } catch (error) {
             console.error('Error fetching data:', error);
+        } finally {
             setLoading(false);
         }
     };
@@ -192,6 +193,11 @@ const TCP_ENCAP_PanelConf = () => {
         }));
     };
 
+    // Expose fetchData to parent
+    React.useImperativeHandle(ref, () => ({
+        fetchData
+    }));
+
     return (
         <div>
             <Table bordered striped responsive>
@@ -347,6 +353,8 @@ const TCP_ENCAP_PanelConf = () => {
             </Table>
         </div>
     );
-};
+});
+
+TCP_ENCAP_PanelConf.displayName = 'TCP_ENCAP_PanelConf';
 
 export default TCP_ENCAP_PanelConf;
