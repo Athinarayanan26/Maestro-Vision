@@ -1988,6 +1988,66 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
         return dbMap;
     }
+//
+//    private Map<String, Object> dbMapping(Map<String, Object> updatedMap, Map<String, Object> dbMap) {
+//        ObjectMapper objectMapper = new ObjectMapper();
+//
+//        for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
+//            String key = entry.getKey();
+//            Object updatedValue = entry.getValue();
+//
+//            // Check if the value is a map
+//            if (updatedValue instanceof Map) {
+//                Map<String, Object> updatedValues = (Map<String, Object>) updatedValue;
+//
+//                // Check if dbMap contains the key
+//                if (dbMap.containsKey(key)) {
+//                    Object dbValue = dbMap.get(key);
+//
+//                    if (dbValue instanceof Map) {
+//                        Map<String, Object> dbInstance = (Map<String, Object>) dbValue;
+//
+//                        // Update fields in the dbInstance with values from the updatedValues
+//                        for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+//                            String field = updatedEntry.getKey();
+//                            Object newValue = updatedEntry.getValue();
+//
+//                            if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
+//                                Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
+//                                Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
+//
+//                                // Recursively update the nested map
+//                                for (Map.Entry<String, Object> nestedEntry : nestedUpdateMap.entrySet()) {
+//                                    String nestedField = nestedEntry.getKey();
+//                                    Object nestedValue = nestedEntry.getValue();
+//
+//                                    if (nestedValue != null) {
+//                                        nestedDbMap.put(nestedField, nestedValue);
+//                                    }
+//                                }
+//                            } else {
+//                                // Update non-map fields or overwrite if not null
+//                                if (newValue != null) {
+//                                    dbInstance.put(field, newValue);
+//                                }
+//                            }
+//                        }
+//                        dbMap.put(key, dbInstance);
+//                    } else {
+//                        // Overwrite if dbValue is not a map
+//                        dbMap.put(key, updatedValues);
+//                    }
+//                } else {
+//                    // Add new entry to dbMap
+//                    dbMap.put(key, updatedValues);
+//                }
+//            } else {
+//                // If the updatedValue is not a map, handle it appropriately (e.g., skip or log)
+//                dbMap.put(key, updatedValue);
+//            }
+//        }
+//        return dbMap;
+//    }
 
 
     private Map<String, Object> dbMappings(Map<String, Object> updatedMap, Map<String, Object> dbMap) {
@@ -2371,8 +2431,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 if (mapFromDb == null) {
                     mapFromDb = new HashMap<>();
                 }
-                mapFromDb = dbMapping(mapRequest, mapFromDb);
-                interfaceEntity.setConfig(mapFromDb);
+                mapFromDb = dbMapforInterface(mapRequest, mapFromDb,interfaceIntfConfigDTO.getId());
+                interfaceEntity.setIntfconfig(mapFromDb);
                 interfaceRepository.save(interfaceEntity);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
@@ -2385,6 +2445,50 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
+    public Map<String, Object> dbMapforInterface(Map<String, Object> updatedMap, Map<String, Object> dbMap, String interfaceId) {
+        // Check if the interface ID exists in the database map
+        Map<String, Object> existingInterfaceConfig = (Map<String, Object>) dbMap.getOrDefault(interfaceId, new HashMap<>());
+
+        // Merge the updated map into the existing configuration for this interface
+        for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
+            String key = entry.getKey();
+            Object updatedValue = entry.getValue();
+
+            System.out.println("Processing key: " + key + ", updated value: " + updatedValue);
+
+            // Check if the key exists in the existing interface configuration
+            if (existingInterfaceConfig.containsKey(key)) {
+                Object existingValue = existingInterfaceConfig.get(key);
+                System.out.println("Existing value for key '" + key + "': " + existingValue);
+
+                // Handle nested maps
+                if (updatedValue instanceof Map && existingValue instanceof Map) {
+                    System.out.println("Merging nested map for key: " + key);
+                    Map<String, Object> nestedUpdatedMap = (Map<String, Object>) updatedValue;
+                    Map<String, Object> nestedDbMap = (Map<String, Object>) existingValue;
+
+                    // Recursively update the nested maps
+                    dbMapforInterface(nestedUpdatedMap, nestedDbMap, interfaceId);
+                } else {
+                    // Overwrite non-null updated values
+                    if (updatedValue != null) {
+                        System.out.println("Updating key '" + key + "' with value: " + updatedValue);
+                        existingInterfaceConfig.put(key, updatedValue);
+                    }
+                }
+            } else {
+                // Add new key-value pairs from the updated map to the interface configuration
+                System.out.println("Adding new key '" + key + "' with value: " + updatedValue);
+                existingInterfaceConfig.put(key, updatedValue);
+            }
+        }
+
+        // Update the dbMap with the updated configuration for this interface
+        dbMap.put(interfaceId, existingInterfaceConfig);
+        return dbMap;
+    }
+
 
     @Override
     public ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseAllDTODTO) {
