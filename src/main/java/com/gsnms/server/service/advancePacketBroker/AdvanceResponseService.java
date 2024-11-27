@@ -140,4 +140,6 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getAllLicenseRawTxt(String deviceId);
 
     ResponseEntity<Object> getSystemStatusWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
+
+    ResponseEntity<Object> getInterfaceintfConfig(String deviceId);
 }

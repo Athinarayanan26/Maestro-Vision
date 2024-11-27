@@ -27,4 +27,8 @@ public class InterfaceEntity {
     private Object interfacestatus;
 
     private Object phyinfo;
+
+    private Object intfconfig;
+
+
 }
