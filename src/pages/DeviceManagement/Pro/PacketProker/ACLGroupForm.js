@@ -308,7 +308,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                 Vlan L1
                                                 </label>
                                                 <input
-                                                    type="text"
+                                                    type="number"
                                                     id="Vlan L1"
                                                     className="form-control  form-control-sm"
                                                     onChange={addRuleData.handleChange}
@@ -323,7 +323,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                 Vlan L2
                                                 </label>
                                                 <input
-                                                    type="tel"
+                                                    type="number"
                                                     id="Vlan L2"
                                                     className="form-control  form-control-sm"
                                                     onChange={addRuleData.handleChange}
@@ -338,7 +338,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                 Vlan L3
                                                 </label>
                                                 <input
-                                                    type="tel"
+                                                    type="number"
                                                     id="Vlan L3"
                                                     className="form-control  form-control-sm"
                                                     onChange={addRuleData.handleChange}
@@ -353,7 +353,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                 Vlan L4
                                                 </label>
                                                 <input
-                                                    type="tel"
+                                                    type="number"
                                                     id="Vlan L4"
                                                     className="form-control  form-control-sm  form-control  form-control-sm-sm"
                                                     onChange={addRuleData.handleChange}
@@ -955,7 +955,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                     required
                                                 />
                                             </div>
-                                            <div className="mb-1 with-30 ml-1">
+                                            {/* <div className="mb-1 with-30 ml-1">
                                                 <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
                                                     host
                                                 </label>
@@ -968,7 +968,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                     placeholder="Ex: www.example.com"
                                                     required
                                                 />
-                                            </div>
+                                            </div> */}
                                         </> : <></>}
                                         {ruleType === "tcpflag" ? <>
                                             <div className="mb-1 with-30">
