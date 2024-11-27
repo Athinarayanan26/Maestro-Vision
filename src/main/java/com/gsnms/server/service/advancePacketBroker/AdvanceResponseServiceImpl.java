@@ -309,6 +309,22 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     }
 
     @Override
+    public ResponseEntity<Object> getInterfaceintfInfo(String deviceId) {
+        try {
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getIntfinfo();
+
+            System.out.println("dynamic map"+dynamicMap);
+            InterfaceIntfInfoDTO interfaceConfigDTO = new InterfaceIntfInfoDTO(dynamicMap);
+            return ResponseEntity.ok(interfaceConfigDTO);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting interfaceinftconfig to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
     public ResponseEntity<Object> getInterfaceStat(String deviceId) {
         try {
             InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();

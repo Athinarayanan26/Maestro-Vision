@@ -18,6 +18,11 @@ public class InterfaceIntfConfigListDTO {
     private Object speed;
 
     public InterfaceIntfConfigListDTO(Map<String, Object> jsonObject) {
+
+
+
+
+
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.mode = jsonObject.containsKey("mode") ? advanceCommonUtils.convertToString(jsonObject.get("mode")) : "";
         this.fec = jsonObject.containsKey("fec") ? advanceCommonUtils.convertToString(jsonObject.get("fec")) : "";

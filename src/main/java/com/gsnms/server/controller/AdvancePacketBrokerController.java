@@ -162,6 +162,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfaceintfConfig(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/interface/intfinfo") //Checked          //INTERFACE MODULE
+    public ResponseEntity<Object> getInterfaceintfInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfaceintfInfo(baseDTO.getDeviceId());
+    }
+
     @PostMapping("/netflow/config") //Checked              //Module netflow
     public ResponseEntity<Object> getNflowConfig(@RequestBody AdvanceDeviceBaseDTO deviceBaseDTO) {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());

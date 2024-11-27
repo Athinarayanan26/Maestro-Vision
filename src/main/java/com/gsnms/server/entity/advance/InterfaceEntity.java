@@ -30,5 +30,7 @@ public class InterfaceEntity {
 
     private Object intfconfig;
 
+    private Object intfinfo;
+
 
 }
