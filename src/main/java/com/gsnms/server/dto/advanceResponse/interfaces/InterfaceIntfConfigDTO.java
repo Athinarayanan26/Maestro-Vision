@@ -3,9 +3,16 @@ package com.gsnms.server.dto.advanceResponse.interfaces;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 
 public class InterfaceIntfConfigDTO {
 
@@ -14,6 +21,9 @@ public class InterfaceIntfConfigDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean interfaceid;
 
 
     @JsonProperty(value = "Interface Id") //this is for Dynamic interface name list
@@ -44,5 +54,15 @@ public class InterfaceIntfConfigDTO {
         }
 
 
+    }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        for (Map.Entry<String, InterfaceIntfConfigListDTO> entry : interfaceId.entrySet()) {
+            String key = entry.getKey();
+            InterfaceIntfConfigListDTO interfaceDTO = entry.getValue();
+            map.put(key, interfaceDTO != null ? interfaceDTO.toMap() : null);
+        }
+        return map;
     }
 }

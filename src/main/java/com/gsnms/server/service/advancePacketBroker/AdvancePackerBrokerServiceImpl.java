@@ -18,9 +18,7 @@ import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
-import com.gsnms.server.dto.advanceResponse.elag.*;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
@@ -34,6 +32,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.*;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIntfConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
@@ -63,14 +62,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.convention.MatchingStrategies;
 
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.apache.naming.SelectorContext.prefix;
 import static org.springframework.data.domain.Sort.by;
 
 @Service
@@ -2341,6 +2337,55 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+
+
+    @Override
+    public ResponseEntity<Object> setInterfaceIntfMode(InterfaceIntfConfigListDTO interfaceIntfConfigDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = (Map<String, Object>) interfaceIntfConfigDTO.toMap();
+            System.out.println("map reuqest data"+mapRequest);
+            String url = "https://" + interfaceIntfConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/intf_config/" + interfaceIntfConfigDTO.getId();
+      //      String url = "https://" + interfaceIntfConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/intf_config" ;
+
+            System.out.println("url name "+ url);
+            response = getDeviceConnect(mapRequest, interfaceIntfConfigDTO.getIsUpdate(), url, interfaceIntfConfigDTO.getDeviceId());
+            System.out.println("response body"+response);
+            String status = response.getBody();
+
+            // Check response status to proceed with database update
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(interfaceIntfConfigDTO.getDeviceId());
+                InterfaceEntity interfaceEntity;
+
+                // Retrieve existing entity or create a new one if not found
+                if (existingIngressOpt.isPresent()) {
+                    interfaceEntity = existingIngressOpt.get();
+                } else {
+                    interfaceEntity = new InterfaceEntity();
+                    interfaceEntity.setDeviceId(interfaceIntfConfigDTO.getDeviceId());
+                }
+
+                // Ensure mapFromDb is initialized, avoiding null
+                Map<String, Object> mapFromDb = (Map<String, Object>) interfaceEntity.getIntfconfig();
+                if (mapFromDb == null) {
+                    mapFromDb = new HashMap<>();
+                }
+                mapFromDb = dbMapping(mapRequest, mapFromDb);
+                interfaceEntity.setConfig(mapFromDb);
+                interfaceRepository.save(interfaceEntity);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            }
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
     @Override
     public ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseAllDTODTO) {
         ResponseEntity<String> response;
@@ -2358,6 +2403,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
+
 
     @Override
     public ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO) {

@@ -22,10 +22,12 @@ public class InterfaceTcpEncapConfigDTO {
 
     public InterfaceTcpEncapConfigDTO(Map<String, Object> dynamicValue) {
 
-        this.listen_port = getStringFromMap(dynamicValue, "listen_port");
-        this.passthrough_intf = getStringFromMap(dynamicValue, "passthrough_intf");
-        this.passthrough_server_id = getStringFromMap(dynamicValue, "passthrough_server_id");
-        this.server_on = getStringFromMap(dynamicValue, "server_on");
+        if (dynamicValue != null) {
+            this.listen_port = getStringFromMap(dynamicValue, "listen_port");
+            this.passthrough_intf = getStringFromMap(dynamicValue, "passthrough_intf");
+            this.passthrough_server_id = getStringFromMap(dynamicValue, "passthrough_server_id");
+            this.server_on = getStringFromMap(dynamicValue, "server_on");
+        }
     }
     private String getStringFromMap(Map<String, Object> map, String key) {
         Object value = map.get(key);

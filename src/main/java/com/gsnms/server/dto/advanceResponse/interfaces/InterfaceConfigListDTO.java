@@ -138,8 +138,14 @@ public class InterfaceConfigListDTO {
         Map<String, Object> tcpReassConfig = (Map<String, Object>) dynamicValue.get("tcp_reass_config");
         this.tcp_reass_config = new InterfaceTcpReassConfigDTO(tcpReassConfig);
 
+//        Map<String, Object> tcpStackConfig = (Map<String, Object>) dynamicValue.get("tcpip_stack_config");
+//        this.tcpip_stack_config = new InterfaceTcpIpStackConfigDTO(tcpStackConfig);
+
         Map<String, Object> tcpStackConfig = (Map<String, Object>) dynamicValue.get("tcpip_stack_config");
-        this.tcpip_stack_config = new InterfaceTcpIpStackConfigDTO(tcpStackConfig);
+
+// If tcpStackConfig is null, pass an empty map or an empty string as a default value
+        this.tcpip_stack_config = new InterfaceTcpIpStackConfigDTO(tcpStackConfig != null ? tcpStackConfig : new HashMap<>());
+
 
         if(this.deduplication_enable!= null && (this.deduplication_enable).equals("1")) {
             Map<String, Object> deDuplicationConfig = (Map<String, Object>) dynamicValue.get("deduplication_config");
