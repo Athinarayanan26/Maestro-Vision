@@ -282,13 +282,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
             Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getConfig();
-//            System.out.println("==================sflowMAP========= " + sflowMap);
             InterfaceConfigDTO interfaceConfigDTO = new InterfaceConfigDTO(dynamicMap);
             return ResponseEntity.ok(interfaceConfigDTO);
-//            System.out.println("==================sflowMAP========= " + sflowMap);
-
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting InterfaceConfig to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -303,7 +300,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.ok(interfaceConfigDTO);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting interfaceinftconfig to JSON", e);
+            LOGGER.error("Error converting InterfaceInftConfig to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
