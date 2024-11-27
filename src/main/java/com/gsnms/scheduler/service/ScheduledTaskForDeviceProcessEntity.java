@@ -77,7 +77,10 @@ public class ScheduledTaskForDeviceProcessEntity {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
 
-                       advancePacketBrokerService.updateNetflow(device.getDeviceId());
+                        advancePacketBrokerService.updateSystem(device.getDeviceId());
+                        advancePacketBrokerService.updateInterfaces(device.getDeviceId());
+
+                        advancePacketBrokerService.updateNetflow(device.getDeviceId());
                         advancePacketBrokerService.updateFlowRegex(device.getDeviceId());
                         advancePacketBrokerService.updateSflow(device.getDeviceId());
                         advancePacketBrokerService.updateElag(device.getDeviceId());
@@ -91,8 +94,6 @@ public class ScheduledTaskForDeviceProcessEntity {
                         advancePacketBrokerService.updateGre(device.getDeviceId());
                         advancePacketBrokerService.updateLicense(device.getDeviceId());
                         advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
-                        advancePacketBrokerService.updateSystem(device.getDeviceId());
-                        advancePacketBrokerService.updateInterfaces(device.getDeviceId());
                         advancePacketBrokerService.updateAcl(device.getDeviceId());
                         advancePacketBrokerService.updateSnmp(device.getDeviceId());
                         advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
