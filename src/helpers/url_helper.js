@@ -636,6 +636,7 @@ export const CLEAR_ALL_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/a
 export const CLEAR_ONE_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearOneStat`;
 export const GET_INTERFACE_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
 export const GET_INTERFACE_PHY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`;
+export const GET_INTERFACE_INTFCONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfconfig`;
 //system
 export const CLEAR_ALL_SYSTEM_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/clearallconfig`;
 

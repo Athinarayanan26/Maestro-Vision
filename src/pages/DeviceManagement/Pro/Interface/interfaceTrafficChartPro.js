@@ -214,7 +214,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
               options={interfaces}
               value={interfaces.find(opt => opt.value === selectedInterface)}
               onChange={(option) => setSelectedInterface(option.value)}
-              placeholder="Select Interface..."
+              placeholder="Select"
               styles={{
                 container: (base) => ({
                   ...base,

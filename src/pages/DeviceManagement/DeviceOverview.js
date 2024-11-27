@@ -121,7 +121,7 @@ const DeviceOverview = (props) => {
     
       return (
         <>
-          <Container fluid>
+          <Container className="mt-2" fluid>
             <Row>
         
     
