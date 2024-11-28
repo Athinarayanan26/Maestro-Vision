@@ -483,7 +483,6 @@ export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advanc
 export const GET_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
 export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigserver`; 
 export const DELETE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
-//stats
 export const GET_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
 export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
 
@@ -491,7 +490,6 @@ export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_808
 export const GET_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
 export const UPDATE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigintf`; 
 export const DELETE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
-//stats
 export const GET_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`; 
 export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`; 
 
@@ -638,12 +636,13 @@ export const CLEAR_ALL_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/a
 export const CLEAR_ONE_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearOneStat`;
 export const GET_INTERFACE_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
 export const GET_INTERFACE_PHY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`;
+export const GET_INTERFACE_INTFCONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfconfig`;
 //system
 export const CLEAR_ALL_SYSTEM_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/clearallconfig`;
 
 //syslog
-export const GET_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/config`;
-export const UPDATE_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/syslog/setconfig`;
+export const GET_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sfrsyslog/config`;
+export const UPDATE_SYSLOG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sfrsyslog/setconfig`;
 
 //Logs
 export const GET_SYSTEM_LOGS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/logs`;
@@ -654,11 +653,11 @@ export const GET_VPP_CLI = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/rest/v1/vpp/cli
 export const GET_SFTM_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sf_tm/common`;
 
 //DNS
-export const GET_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/sync`;
-export const GET_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configage`;
+export const GET_DNS_CONFIG_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/sync`;
+export const GET_DNS_CONFIG_AGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configage`;
 export const GET_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configdomain`;
 export const UPDATE_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigdomain`;
-export const UPDATE_DNS_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfig`;
+export const UPDATE_DNS_CONFIG_Age  = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;
 export const UPDATE_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;
 
 //ACL 

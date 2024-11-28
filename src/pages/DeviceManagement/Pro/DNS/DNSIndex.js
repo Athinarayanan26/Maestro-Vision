@@ -3,7 +3,6 @@ import { Col, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
 import { interfaceIndexStyles, getInterfaceTabStyle, iconStyles, buttonStyles } from '../CommonStyle';
 import DNSSync from './DNSSync';
 import DNSConfig from './DNSConfig';
-import DNSConfigDomain from './DNSConfigDomain';
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 
 const DNSIndex = () => {
@@ -20,7 +19,6 @@ const DNSIndex = () => {
             await dnsSyncRef.current.handleRefresh();
         } else if (activeTab === 'config' && dnsConfigRef.current) {
             await dnsConfigRef.current.handleRefresh();
-            await dnsDomainRef.current.handleRefresh();
         }
     };
 
@@ -32,7 +30,6 @@ const DNSIndex = () => {
                 response = await dnsSyncRef.current.handleSave();
             } else if (activeTab === 'config' && dnsConfigRef.current) {
                 response = await dnsConfigRef.current.handleSave();
-                response = await dnsDomainRef.current.handleSave();
             }
         } catch (error) {
             console.error("Error saving DNS data:", error);
@@ -103,7 +100,7 @@ const DNSIndex = () => {
                     )}
 
                     {/* Refresh Button */}
-                    <Button 
+                    <Button
                         id="refreshButton"
                         onClick={handleRefresh}
                         disabled={isSaving}
@@ -120,14 +117,11 @@ const DNSIndex = () => {
                 <div style={interfaceIndexStyles.contentContainer}>
                     {activeTab === 'sync' && <DNSSync ref={dnsSyncRef} />}
                     {activeTab === 'config' && (
-                      <div className="row">
-                        <div className="col-md-6">
-                          <DNSConfig ref={dnsConfigRef} />
+                        <div className="row">
+
+                            <DNSConfig ref={dnsConfigRef} />
                         </div>
-                        <div className="col-md-6">
-                          <DNSConfigDomain ref={dnsDomainRef} />
-                        </div>
-                      </div>
+
                     )}
                 </div>
             </Col>

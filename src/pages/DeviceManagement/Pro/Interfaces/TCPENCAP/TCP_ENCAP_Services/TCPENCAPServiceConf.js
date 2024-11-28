@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCP_ENCAP_SERVICE_CONFIG, UPDATE_TCP_ENCAP_SERVICE_CONFIG, DELETE_TCP_ENCAP_SERVICE_CONFIG } from '../../../../../../helpers/url_helper';
-import { Placeholder, Table, Button, Input, UncontrolledTooltip, FormFeedback, Spinner } from 'reactstrap';
+import {  Table, Button, Input, UncontrolledTooltip, FormFeedback, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
 
-const TCP_ENCAP_ServiceConf = () => {
+const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
     const [serviceData, setServiceData] = useState({});
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [editedValues, setEditedValues] = useState({});
     const [savingRows, setSavingRows] = useState(false);
@@ -36,7 +36,6 @@ const TCP_ENCAP_ServiceConf = () => {
     }, [selectAll, serviceData]);
 
     useEffect(() => {
-        // Check if there are any changes in editedValues compared to serviceData
         const checkForChanges = () => {
             for (const id in editedValues) {
                 const original = serviceData[id]?.[0] || {};
@@ -53,27 +52,21 @@ const TCP_ENCAP_ServiceConf = () => {
     }, [editedValues, serviceData]);
 
     const fetchData = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(GET_TCP_ENCAP_SERVICE_CONFIG, {
-                deviceId: deviceId
-            })
-            setServiceData(response?.tcpencapserver)
-            initializeEditedValues(response?.tcpencapserver)
-            setLoading(false)
+                deviceId
+            });
+            setServiceData(response?.tcpencapserver || {});
+            setEditedValues({});
         } catch (error) {
-            console.error('Error fetching data:', error)
-            setError(error)
-            setLoading(false)
+            console.error('Error fetching data:', error);
+            setError(error);
+            setServiceData({});
+        } finally {
+            setLoading(false);
         }
     }
-
-    const initializeEditedValues = (data) => {
-        const initialValues = {};
-        Object.keys(data || {}).forEach(id => {
-            initialValues[id] = data[id][0];
-        });
-        setEditedValues(initialValues);
-    };
 
     const getTotalStreamCount = (currentId, newValue) => {
         let total = 0;
@@ -121,10 +114,11 @@ const TCP_ENCAP_ServiceConf = () => {
     };
 
     const handleRevert = (id) => {
-        setEditedValues(prev => ({
-            ...prev,
-            [id]: serviceData[id][0]
-        }));
+        setEditedValues(prev => {
+            const newValues = { ...prev };
+            delete newValues[id];
+            return newValues;
+        });
         setValidationErrors(prev => ({
             ...prev,
             [id]: {}
@@ -134,7 +128,7 @@ const TCP_ENCAP_ServiceConf = () => {
     const handleDelete = async (id) => {
         setDeletingRows(prev => ({ ...prev, [id]: true }));
         try {
-            const response = await axios.post(DELETE_TCP_ENCAP_SERVICE_CONFIG, {
+            const response = await axios.delete(DELETE_TCP_ENCAP_SERVICE_CONFIG, {
                 deviceId,
                 id
             });
@@ -173,7 +167,11 @@ const TCP_ENCAP_ServiceConf = () => {
                 const changedFields = {};
                 for (const key in updatedValues) {
                     if (updatedValues[key] !== originalValues[key]) {
-                        changedFields[key] = updatedValues[key];
+                        if (key === 'Stream Cnt' || key === 'DPort') {
+                            changedFields[key] = parseInt(updatedValues[key]);
+                        } else {
+                            changedFields[key] = updatedValues[key];
+                        }
                     }
                 }
 
@@ -232,16 +230,16 @@ const TCP_ENCAP_ServiceConf = () => {
     };
 
     const renderTable = () => {
-        const allKeys = Object.keys(serviceData);
+        const allKeys = Object.keys(serviceData).sort((a, b) => a - b);
         const fields = [
-            "Intf ID", 
-            "DPort (0-65535)", 
-            "SIP", 
+            "Intf ID",
+            "DPort",
+            "SIP",
             "DIP", 
-            "Gateway", 
-            "SMAC", 
-            "DMAC", 
-            "Stream Cnt (0-256)"
+            "Gateway",
+            "SMAC",
+            "DMAC",
+            "Stream Cnt"
         ];
 
         return (
@@ -263,7 +261,7 @@ const TCP_ENCAP_ServiceConf = () => {
                                     <Button
                                         style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
                                         onClick={handleGlobalSave}
-                                        disabled={savingRows || !hasChanges || Object.keys(validationErrors).length > 0}
+                                        disabled={savingRows || !hasChanges }
                                         id="global-save"
                                     >
                                         {savingRows ?
@@ -281,10 +279,8 @@ const TCP_ENCAP_ServiceConf = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={fields.length + 3}>
-                                    <div className='d-flex flex-column'>
-                                        <Spinner color="primary" />
-                                    </div>
+                                <td colSpan={fields.length + 3} className="text-center">
+                                    <Spinner color="primary" />
                                 </td>
                             </tr>
                         ) : (
@@ -302,14 +298,15 @@ const TCP_ENCAP_ServiceConf = () => {
                                         </td>
                                         <td>{key}</td>
                                         {fields.map(field => {
-                                            const fieldName = field.split(' (')[0];
+                                            const fieldName = field;
+                                            const currentValue = serviceData[key]?.[0]?.[fieldName] || '';
                                             return (
                                                 <td key={field}>
                                                     {selectedRows[key] ? (
                                                         <>
                                                             <Input
                                                                 type={fieldName === "DPort" || fieldName === "Stream Cnt" ? "number" : "text"}
-                                                                value={editedValues[key]?.[fieldName] || ''}
+                                                                value={editedValues[key]?.[fieldName] || currentValue}
                                                                 onChange={(e) => handleInputChange(key, fieldName, e.target.value)}
                                                                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                                                                 invalid={!!validationErrors[key]?.[fieldName]}
@@ -319,7 +316,7 @@ const TCP_ENCAP_ServiceConf = () => {
                                                             }
                                                         </>
                                                     ) : (
-                                                        editedValues[key]?.[fieldName] || ''
+                                                        currentValue
                                                     )}
                                                 </td>
                                             );
@@ -332,6 +329,7 @@ const TCP_ENCAP_ServiceConf = () => {
                                                             style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
                                                             onClick={() => handleRevert(key)}
                                                             id={revertButtonId}
+                                                            disabled={savingRows}
                                                         >
                                                             <i className="ri-refresh-line" style={iconStyles.base} />
                                                         </Button>
@@ -343,7 +341,7 @@ const TCP_ENCAP_ServiceConf = () => {
                                                 <Button
                                                     style={{ ...buttonStyles.base, ...snmpInformsStyles.deleteButton }}
                                                     onClick={() => handleDelete(key)}
-                                                    disabled={deletingRows[key]}
+                                                    disabled={deletingRows[key] || savingRows}
                                                     id={deleteButtonId}
                                                 >
                                                     {deletingRows[key] ?
@@ -366,11 +364,18 @@ const TCP_ENCAP_ServiceConf = () => {
         );
     };
 
+    // Expose fetchData to parent
+    React.useImperativeHandle(ref, () => ({
+        fetchData
+    }));
+
     return (
         <div className="table-responsive">
             {renderTable()}
         </div>
     )
-}
+})
+
+TCP_ENCAP_ServiceConf.displayName = 'TCP_ENCAP_ServiceConf';
 
 export default TCP_ENCAP_ServiceConf

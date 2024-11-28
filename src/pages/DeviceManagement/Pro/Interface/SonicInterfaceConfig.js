@@ -1,12 +1,32 @@
 import React, { useState, useEffect } from "react";
-import { Form, Row, Col } from "react-bootstrap";
+import {
+  Card,
+  CardBody,
+  Spinner,
+  Input,
+  FormGroup,
+  Label,
+  Nav,
+  NavItem,
+  NavLink,
+  TabContent,
+  TabPane,
+  Button,
+  UncontrolledDropdown,
+  DropdownToggle,
+  DropdownMenu,
+  DropdownItem,
+  Row,
+  Col,
+  UncontrolledTooltip
+} from "reactstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
 import { useFormik } from "formik";
 import Loadersm from "../../../../Components/Common/Loadersm";
 import { useDispatch, useSelector } from "react-redux";
 import { setInterfacesConfigData, getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
-import { getInterfaceData } from "../../../../store/Interfaces/action";
+import { Global_Interface_Type } from '../../../../common/globalfields'
 import { toast } from "react-toastify";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
@@ -20,11 +40,8 @@ function SonicInterfaceConfig(props) {
     name: props.goldstonemodalProps?.name,
     isUpdate: true,
   });
-  const [deduplicationconfig, setDeduplicationconfig] = useState(true);
 
-
-  const { pro_aclLoading, pro_interfaceLoading, pro_getinterfaceconfig } = useSelector((state) => ({
-    pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
+  const { pro_interfaceLoading, pro_getinterfaceconfig } = useSelector((state) => ({
     pro_interfaceLoading: state?.AdvancedPP_reducer?.pro_interfaceLoading,
     pro_getinterfaceconfig: state?.AdvancedPP_reducer?.pro_getinterfaceconfig,
   }));
@@ -52,7 +69,7 @@ function SonicInterfaceConfig(props) {
     if (props.goldstonemodalProps?.name) {
       setUpdateRuleConfig(pro_getinterfaceconfig['Interface Id'][props.goldstonemodalProps?.name]);
     } else {
-      setUpdateRuleConfig(null); 
+      setUpdateRuleConfig(null);
     }
   }, [props.goldstonemodalProps?.name]);
 
@@ -230,13 +247,14 @@ function SonicInterfaceConfig(props) {
 
 
 
-  const updateRuleData = useFormik({
+  const updateInterfaceData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: true,
     initialValues: {
     },
     onSubmit: async (values) => {
-     
+      console.log(values)
+      return;
       var ruleid = String(values.rule_ids)
       delete values.rule_ids;
       const requestParams = {
@@ -276,7 +294,7 @@ function SonicInterfaceConfig(props) {
             className="tablelist-form"
             onSubmit={(e) => {
               e.preventDefault();
-              updateRuleData.handleSubmit();
+              updateInterfaceData.handleSubmit();
               return false;
             }}
             action="#"
@@ -301,8 +319,8 @@ function SonicInterfaceConfig(props) {
                         id="Alias"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Alias'] !== null ? updateRuleConfig['Alias'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: name"
                       />
                     </div>
@@ -315,10 +333,11 @@ function SonicInterfaceConfig(props) {
                         id="Admin Status"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Admin Status'] !== null ? updateRuleConfig['Admin Status'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: "
                       />
+
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
@@ -329,8 +348,8 @@ function SonicInterfaceConfig(props) {
                         id="Interface Type"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Interface Type'] !== null ? updateRuleConfig['Interface Type'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: normal"
                       />
                     </div>
@@ -343,8 +362,8 @@ function SonicInterfaceConfig(props) {
                         id="Mac"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Mac'] !== null ? updateRuleConfig['Mac'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 00:00:00:00:00:00"
                       />
                     </div>
@@ -357,8 +376,8 @@ function SonicInterfaceConfig(props) {
                         id="Ipv4 Addr"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv4 Addr'] !== null ? updateRuleConfig['Ipv4 Addr'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 1.1.1.1"
                       />
                     </div>
@@ -371,8 +390,8 @@ function SonicInterfaceConfig(props) {
                         id="Ipv6 Addr"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv6 Addr'] !== null ? updateRuleConfig['Ipv6 Addr'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 2001:0db8:85a3:0000:0000:8a2e:0370:7334"
                       />
                     </div>
@@ -385,8 +404,8 @@ function SonicInterfaceConfig(props) {
                         id="Ipv4 Gateway"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv4 Gateway'] !== null ? updateRuleConfig['Ipv4 Gateway'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 20.4.5.6"
                       />
                     </div>
@@ -399,39 +418,12 @@ function SonicInterfaceConfig(props) {
                         id="Ipv6 Gateway"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ipv6 Gateway'] !== null ? updateRuleConfig['Ipv6 Gateway'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 2001:0db8:85a3:0000:0000:8a2e:0370:73"
                       />
                     </div>
-                    <div className="mb-1 with-30 ml-1">
-                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                        Arp Send Flag
-                      </label>
-                      <input
-                        type="number"
-                        id="Arp Send Flag"
-                        className="form-control  form-control-sm"
-                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Arp Send Flag'] !== null ? updateRuleConfig['Arp Send Flag'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
-                        placeholder="Ex: 1"
-                      />
-                    </div>
-                    <div className="mb-1 with-30 ml-1">
-                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                        Neighbor Discover Flag
-                      </label>
-                      <input
-                        type="number"
-                        id="Neighbor Discover Flag"
-                        className="form-control  form-control-sm"
-                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Neighbor Discover Flag'] !== null ? updateRuleConfig['Neighbor Discover Flag'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
-                        placeholder="Ex: 1"
-                      />
-                    </div>
+                    
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Port List
@@ -441,9 +433,9 @@ function SonicInterfaceConfig(props) {
                         id="Port List"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Port List'] !== null ? updateRuleConfig['Port List'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
-                        placeholder='Ex: ["23","34"]'
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
+                        placeholder='Ex: 23,54'
                       />
                     </div>
                     <div className="mb-1 with-30 ml-1">
@@ -455,52 +447,137 @@ function SonicInterfaceConfig(props) {
                         id="Port Id"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Port Id'] !== null ? updateRuleConfig['Port Id'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 23"
                       />
+                    </div>
+                    </Col>
+                    <Col md="12">
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Arp Send Flag
+                      </label>
+                      {/* <input
+                        type="number"
+                        id="Arp Send Flag"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Arp Send Flag'] !== null ? updateRuleConfig['Arp Send Flag'] : ""}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
+                        placeholder="Ex: 1"
+                      /> */}
+                       <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Arp Send Flag"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Arp Send Flag'] !== null && updateRuleConfig['Arp Send Flag'] === 1 ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
+                    </div>
+                    <div className="mb-1 with-30 ml-1">
+                      <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
+                        Neighbor Discover Flag
+                      </label>
+                      {/* <input
+                        type="number"
+                        id="Neighbor Discover Flag"
+                        className="form-control  form-control-sm"
+                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Neighbor Discover Flag'] !== null ? updateRuleConfig['Neighbor Discover Flag'] : ""}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
+                        placeholder="Ex: 1"
+                      /> */}
+                       <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Neighbor Discover Flag"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Neighbor Discover Flag'] !== null && updateRuleConfig['Neighbor Discover Flag'] === 1 ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication Enable
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication Enable"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Enable'] !== null ? updateRuleConfig['Deduplication Enable'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0 or 1"
-                      />
+                      /> */}
+                       <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication Enable"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Enable'] !== null && updateRuleConfig['Deduplication Enable'] !== "0" ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Ignore L5 Node
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Ignore L5 Node"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Ignore L5 Node'] !== null ? updateRuleConfig['Ignore L5 Node'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Ignore L5 Node"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Ignore L5 Node'] !== null && updateRuleConfig['Ignore L5 Node'] !== "0" ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Vid Traf Identification Enable
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Vid Traf Identification Enable"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Vid Traf Identification Enable'] !== null ? updateRuleConfig['Vid Traf Identification Enable'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Vid Traf Identification Enable"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Vid Traf Identification Enable'] !== null && updateRuleConfig['Vid Traf Identification Enable'] !== "0" ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                   </Col>
                   <h5>IP Reass Config</h5>
@@ -514,8 +591,8 @@ function SonicInterfaceConfig(props) {
                         id="Ip Reass Cosourcing Drop"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['IP Reass Config'] !== null ? updateRuleConfig['IP Reass Config']['Ip Reass Cosourcing Drop'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 5"
                       />
                     </div>
@@ -523,15 +600,26 @@ function SonicInterfaceConfig(props) {
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Ip Reass Output Enable
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Ip Reass Output Enable"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['IP Reass Config'] !== null ? updateRuleConfig['IP Reass Config']['Ip Reass Output Enable'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 1"
-                      />
+                      /> */}
+                       <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Ip Reass Output Enable"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['IP Reass Config'] !== null && updateRuleConfig['IP Reass Config']['Ip Reass Output Enable'] !== "0" ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
@@ -542,8 +630,8 @@ function SonicInterfaceConfig(props) {
                         id="Ip Reass Layers"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['IP Reass Config'] !== null ? updateRuleConfig['IP Reass Config']['Ip Reass Layers'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 7"
                       />
                     </div>
@@ -559,8 +647,8 @@ function SonicInterfaceConfig(props) {
                         id="Acl Rule Group"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Acl Rule Group"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 48"
                       />
                     </div>
@@ -573,8 +661,8 @@ function SonicInterfaceConfig(props) {
                         id="Decode Vxlan Port"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Decode Vxlan Port"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 1,2"
                       />
                     </div>
@@ -587,8 +675,8 @@ function SonicInterfaceConfig(props) {
                         id="Default Action ID"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Default Action ID"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
                       />
                     </div>
@@ -596,15 +684,26 @@ function SonicInterfaceConfig(props) {
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Tuple Mode
                       </label>
-                      <input
+                      {/* <input
                         type="number"
                         id="Tuple Mode"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Tuple Mode"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Tuple Mode"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Ingress Config'] !== null && updateRuleConfig['Ingress Config']["Tuple Mode"] === 1 ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
@@ -615,8 +714,8 @@ function SonicInterfaceConfig(props) {
                         id="Vlan Access List"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Vlan Access List"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
                       />
                     </div>
@@ -629,8 +728,8 @@ function SonicInterfaceConfig(props) {
                         id="Rule Group"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Rule Group"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
                       />
                     </div>
@@ -643,8 +742,8 @@ function SonicInterfaceConfig(props) {
                         id="Rule To Action"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Rule To Action"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
                       />
                     </div>
@@ -653,15 +752,26 @@ function SonicInterfaceConfig(props) {
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Accept No Vlan
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Accept No Vlan"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined ? updateRuleConfig["Ingress Config"]["Accept No Vlan"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
-                      />
+                      /> */}
+                       <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Accept No Vlan"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Ingress Config'] !== null && updateRuleConfig['Ingress Config']['Accept No Vlan'] === "true" ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                   </Col>
                   <Col md="12">
@@ -675,8 +785,8 @@ function SonicInterfaceConfig(props) {
                         id="Listen Port"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Listen Port'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 8"
                       />
                     </div>
@@ -689,8 +799,8 @@ function SonicInterfaceConfig(props) {
                         id="Passthrough Intf"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Passthrough Intf'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: "
                       />
                     </div>
@@ -703,8 +813,8 @@ function SonicInterfaceConfig(props) {
                         id="Passthrough Server Id"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Passthrough Server Id'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
                       />
                     </div>
@@ -712,15 +822,26 @@ function SonicInterfaceConfig(props) {
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Server On
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Server On"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null ? updateRuleConfig['Tcp Encap Config']['Server On'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: True or False"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Server On"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Tcp Encap Config'] !== null && updateRuleConfig['Tcp Encap Config']['Server On'] === true ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                   </Col>
                   <Col md="12">
@@ -729,29 +850,51 @@ function SonicInterfaceConfig(props) {
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Inner Enable
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Inner Enable"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Reass Config'] !== null ? updateRuleConfig['Tcp Reass Config']['Inner Enable'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
-                      />
+                      /> */}
+                       <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Outer Enable"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Tcp Reass Config'] !== null && updateRuleConfig['Tcp Reass Config']['Inner Enable'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Outer Enable
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Outer Enable"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcp Reass Config'] !== null ? updateRuleConfig['Tcp Reass Config']['Outer Enable'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Outer Enable"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Tcp Reass Config'] !== null && updateRuleConfig['Tcp Reass Config']['Outer Enable'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                   </Col>
                   <Col md="12">
@@ -765,8 +908,8 @@ function SonicInterfaceConfig(props) {
                         id="Mac Addrress"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcpip Stack Config'] !== null ? updateRuleConfig['Tcpip Stack Config']['Mac Addrress'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 00:00:00:00:00:00"
                       />
                     </div>
@@ -779,8 +922,8 @@ function SonicInterfaceConfig(props) {
                         id="Server Ip List"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcpip Stack Config'] !== null ? updateRuleConfig['Tcpip Stack Config']['Server Ip List'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: val1,val2"
                       />
                     </div>
@@ -788,15 +931,26 @@ function SonicInterfaceConfig(props) {
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Tcpip Stack On
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Tcpip Stack On"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Tcpip Stack Config'] !== null ? updateRuleConfig['Tcpip Stack Config']['Tcpip Stack On'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: true "
-                      />
+                      /> */}
+                       <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Tcpip Stack On"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Tcpip Stack Config'] !== null && updateRuleConfig['Tcpip Stack Config']['Tcpip Stack On'] !== 'true' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                   </Col>
                   <Col md="12">
@@ -805,240 +959,420 @@ function SonicInterfaceConfig(props) {
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Depth Offset
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Depth Offset"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Depth Offset'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Depth Offset"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Depth Offset'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care DSCP
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care DSCP"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care DSCP'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care DSCP"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care DSCP'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care Interface
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care Interface"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care Interface'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care Interface"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care Interface'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care L2
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care L2"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care L2'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care L2"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care L2'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care MAC
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care MAC"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care MAC'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care MAC"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care MAC'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care TCP Flag
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care TCP Flag"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care TCP Flag'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care TCP Flag"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care TCP Flag'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care FCS
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care FCS"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care FCS'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care FCS"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care FCS'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care TTL
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care TTL"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care TTL'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care TTL"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care TTL'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care IPID
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care IPID"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care IPID'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care IPID"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care IPID'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care IP
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care IP"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care IP'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care IP"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care IP'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care SMAC
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care SMAC"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care SMAC'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care SMAC"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care SMAC'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care DMAC
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care DMAC"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care DMAC'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care DMAC"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care DMAC'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care SIP
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care SIP"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care SIP'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care SIP"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care SIP'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care DIP
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care DIP"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care DIP'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care DIP"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care DIP'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care Sport
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care Sport"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care Sport'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care Sport"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care Sport'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care Dport
                       </label>
-                      <input
+                      {/* <input
                         type="text"
                         id="Deduplication No Care Dport"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care Dport'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex:  0 or 1"
-                      />
+                      /> */}
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care Dport"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care SMAC'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication No Care L4
                       </label>
-                      <input
-                        type="text"
-                        id="Deduplication No Care L4"
-                        className="form-control  form-control-sm"
-                        defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication No Care L4'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
-                        placeholder="Ex:  0 or 1"
-                      />
+                      <FormGroup>
+                        <div className="form-check form-switch form-sm">
+                          <Input
+                            type="checkbox"
+                            className="form-check-input"
+                            id="Deduplication No Care L4"
+                            defaultChecked={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null && updateRuleConfig['Deduplication Config']['Deduplication No Care L4'] !== '0' ? true : false}
+                            onChange={updateInterfaceData.handleChange}
+                          />
+                        </div>
+                      </FormGroup>
                     </div>
+                    </Col>
+                    <Col md="12">
                     <div className="mb-1 with-30 ml-1">
                       <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
                         Deduplication Max Timer Out
@@ -1048,8 +1382,8 @@ function SonicInterfaceConfig(props) {
                         id="Deduplication Max Timer Out"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Max Timer Out'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 100"
                       />
                     </div>
@@ -1062,8 +1396,8 @@ function SonicInterfaceConfig(props) {
                         id="Deduplication Pool Size"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Pool Size'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 100"
                       />
                     </div>
@@ -1076,8 +1410,8 @@ function SonicInterfaceConfig(props) {
                         id="Deduplication Hash Table Size"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Hash Table Size'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 100"
                       />
                     </div>
@@ -1090,8 +1424,8 @@ function SonicInterfaceConfig(props) {
                         id="Deduplication Max Node Num"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig['Deduplication Config'] !== null ? updateRuleConfig['Deduplication Config']['Deduplication Max Node Num'] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 100"
                       />
                     </div>
@@ -1107,8 +1441,8 @@ function SonicInterfaceConfig(props) {
                         id="Add Vlan Id"
                         className="form-control  form-control-sm"
                         defaultValue={updateRuleConfig !== undefined && updateRuleConfig["Egress Config"] !== null ? updateRuleConfig["Egress Config"]["Add Vlan Id"] : ""}
-                        onChange={updateRuleData.handleChange}
-                        onBlur={updateRuleData.handleBlur}
+                        onChange={updateInterfaceData.handleChange}
+                        onBlur={updateInterfaceData.handleBlur}
                         placeholder="Ex: 48"
                       />
                     </div>

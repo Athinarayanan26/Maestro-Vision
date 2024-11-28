@@ -68,7 +68,7 @@ const DeviceComponents = (props) => {
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
   const [deviceStatus, setDeviceStatus] = useState("unreachable");
-
+  const [systemSubTab, setSystemSubTab] = useState("information");
   const [troubleshootingSubTab, setTroubleshootSubTab] = useState("logs");
 
 
@@ -307,23 +307,7 @@ const DeviceComponents = (props) => {
                     </NavLink>
                   </NavItem> */}
                       {/* System tab */}
-                      <NavItem>
-                    <NavLink
-                      style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "peripherals" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("peripherals")}
-                    >
-                      Peripherals
-                    </NavLink>
-                  </NavItem>
+                
                   {deviceName.includes(["goldstone"]) ? (
                     <NavItem>
                       <NavLink
@@ -540,25 +524,7 @@ const DeviceComponents = (props) => {
                       </DropdownMenu>
                     </Dropdown>
                   </NavItem> */}
-                  <NavItem>
-                    <NavLink
-                       style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "snmp" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
-                      }}
-                      className="nav-link"
-                      onClick={() => {
-                        arrowNavToggle("snmp");
-                      }}
-                    >
-                      SNMP
-                    </NavLink>
-                  </NavItem>
+          
                   {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -572,26 +538,7 @@ const DeviceComponents = (props) => {
                       SNMP Trap
                     </NavLink>
                   </NavItem> */}
-              
-                  <NavItem>
-                    <NavLink
-                        style={{
-                          cursor: "pointer",
-                          color: "#333",
-                          ...(arrowNavTab === "users" && {
-                            backgroundColor: "transparent",
-                            borderBottom: "2px solid #0AB39C",
-                            borderRadius: 0
-                          })
-                        }}
-                        className="nav-link"
-                      onClick={() => {
-                        arrowNavToggle("users");
-                      }}
-                    >
-                      Users
-                    </NavLink>
-                  </NavItem>
+       
                   
                   {/* <NavItem>
                     <NavLink
@@ -651,25 +598,7 @@ const DeviceComponents = (props) => {
                     </NavLink> 
                     </NavItem>*/}
                     
-                  <NavItem>
-                    <NavLink
-                         style={{
-                          cursor: "pointer",
-                          color: "#333",
-                          ...(arrowNavTab === "settings" && {
-                            backgroundColor: "transparent",
-                            borderBottom: "2px solid #0AB39C",
-                            borderRadius: 0
-                          })
-                        }}
-                        className="nav-link"
-                      onClick={() => {
-                        arrowNavToggle("settings");
-                      }}
-                    >
-                      Settings
-                    </NavLink>
-                  </NavItem> 
+           
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -685,7 +614,94 @@ const DeviceComponents = (props) => {
                     )}
                   </TabPane>
                   <TabPane tabId="system" id="arrow-system">
-                    {arrowNavTab == 'system' ? <DeviceOverview /> : ""}
+
+                    <div style={{ marginTop: '-16px' }} className="mb-3">
+                      <Nav tabs>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "information" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("information")}
+                          >
+                            Information
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "peripherals" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("peripherals")}
+                          >
+                            Peripherals
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "snmp" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("snmp")}
+                          >
+                            SNMP
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "users" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("users")}
+                          >
+                            Users
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "settings" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("settings")}
+                          >
+                            Settings
+                          </NavLink>
+                        </NavItem>
+
+                      </Nav>
+                   
+                      {systemSubTab === "information" && <DeviceOverview />}
+                      {systemSubTab === "snmp" && <SNMPCommunity />}
+                      {systemSubTab === "users" && <UserMGNT />}
+                      {systemSubTab === "settings" && <Upgrade />}
+                      {systemSubTab === "peripherals" && <Peripherals deviceId={deviceId} />}
+
+                    </div>
                   </TabPane>
                   <TabPane tabId="peripherals" id="arrow-overview">
                     {arrowNavTab == 'peripherals' ? (

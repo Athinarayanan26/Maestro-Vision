@@ -334,29 +334,29 @@ const handleDelete = async (interfaceName) => {
 
   const renderInterfaceFields = (interfaceData) => {
     const isEthernetInterface = interfaceData.name.startsWith('Ethernet');
-  
+
     if (isEthernetInterface) {
       // Render Ethernet Interface Configuration
       return (
         <Col xs={12}>
           {/* Basic Configuration Section */}
-         
+
           <Row className="mb-3">
             <Col md={3}>
-            <FormGroup>
-              <Label>Admin Status</Label>
-              <div className="form-check form-switch">
-              <Input
-    type="switch"
-    className="form-check-input"
-    id={`adminStatus-${interfaceData.name}`}
-    checked={editedData[interfaceData.name]?.adminStatus ?? interfaceData.adminStatus}
-    onChange={(e) => handleFieldChange(interfaceData.name, "adminStatus", e.target.checked)}
-    disabled={true}
-/>
-             
-              </div>
-            </FormGroup>
+              <FormGroup>
+                <Label>Admin Status</Label>
+                <div className="form-check form-switch">
+                  <Input
+                    type="switch"
+                    className="form-check-input"
+                    id={`adminStatus-${interfaceData.name}`}
+                    checked={editedData[interfaceData.name]?.adminStatus ?? interfaceData.adminStatus}
+                    onChange={(e) => handleFieldChange(interfaceData.name, "adminStatus", e.target.checked)}
+
+                  />
+
+                </div>
+              </FormGroup>
             </Col>
             <Col md={3}>
               <FormGroup>
@@ -373,14 +373,14 @@ const handleDelete = async (interfaceName) => {
               <FormGroup>
                 <Label>Speed</Label>
                 <Input type="select"
-    value={editedData[interfaceData.name]?.speed ?? interfaceData.speed}
-    onChange={(e) => handleFieldChange(interfaceData.name, "speed", e.target.value)}
-    disabled={savingStates[interfaceData.name]}
->
-    {interfaceData.supportedSpeeds?.map(speed => (
-        <option key={speed} value={speed}>{speed}</option>
-    ))}
-</Input>
+                  value={editedData[interfaceData.name]?.speed ?? interfaceData.speed}
+                  onChange={(e) => handleFieldChange(interfaceData.name, "speed", e.target.value)}
+                  disabled={savingStates[interfaceData.name]}
+                >
+                  {interfaceData.supportedSpeeds?.map(speed => (
+                    <option key={speed} value={speed}>{speed}</option>
+                  ))}
+                </Input>
               </FormGroup>
             </Col>
             <Col md={3}>
@@ -400,87 +400,87 @@ const handleDelete = async (interfaceName) => {
               </FormGroup>
             </Col>
           </Row>
-  
-        <Row className="mb-3">
-          <Col md={6}>
-            <FormGroup>
-              <Label>IPv4 Address</Label>
-              <Input
-                type="text"
-                value={interfaceData.ipv4Address || ""}
-                disabled
-                placeholder="IPv4 Address"
-              />
-            </FormGroup>
-          </Col>
-          <Col md={6}>
-            <FormGroup>
-              <Label>IPv6 Address</Label>
-              <Input
-                type="text"
-                value={interfaceData.ipv6Address || ""}
-                disabled
-                placeholder="IPv6 Address"
-              />
-            </FormGroup>
-          </Col>
-        </Row>
 
-        <Row className="mb-3">
-          <Col md={3}>
-            <FormGroup>
-              <Label>LAG ID</Label>
-              <Input
-    type="number"
-    value={editedData[interfaceData.name]?.lagValue ?? interfaceData.lagValue ?? ''}
-    onChange={(e) => {
-        const value = e.target.value;
-        if (value === "" || (parseInt(value) >= 1 && parseInt(value) <= 16)) {
-            handleFieldChange(interfaceData.name, "lagValue", value);
-        }
-    }}
-    disabled={savingStates[interfaceData.name]}
-/>
-            </FormGroup>
-          </Col>
-          <Col md={3}>
-            <FormGroup>
-              <Label>Description</Label>
-              <Input
-                type="text"
-                value={interfaceData.description || ""}
-                disabled
-                placeholder="Description"
-              />
-            </FormGroup>
-          </Col>
-          <Col md={3}>
-            <FormGroup>
-              <Label>Source Port Label</Label>
-              <Input
-                type="text"
-                value={interfaceData.sourcePort || ""}
-                disabled
-                placeholder="Source Port Label"
-              />
-            </FormGroup>
-          </Col>
-          <Col md={3}>
-            <FormGroup>
-              <Label>Port Breakout</Label>
-              <Input type="select"
-                value={editedData[interfaceData.name]?.breakoutMode || interfaceData.breakoutMode}
-                onChange={(e) => handleFieldChange(interfaceData.name, "breakoutMode", e.target.value)}
-                disabled={!interfaceData.breakoutMode || savingStates[interfaceData.name]}
-              >
-                {["2x50G", "4x25G", "4x10G", "1x100G"].map(mode => (
-                  <option key={mode} value={mode}>{mode}</option>
-                ))}
-              </Input>
-            </FormGroup>
-          </Col>
-        </Row>
-      </Col>
+          <Row className="mb-3">
+            <Col md={6}>
+              <FormGroup>
+                <Label>IPv4 Address</Label>
+                <Input
+                  type="text"
+                  value={interfaceData.ipv4Address || ""}
+                  disabled
+                  placeholder="IPv4 Address"
+                />
+              </FormGroup>
+            </Col>
+            <Col md={6}>
+              <FormGroup>
+                <Label>IPv6 Address</Label>
+                <Input
+                  type="text"
+                  value={interfaceData.ipv6Address || ""}
+                  disabled
+                  placeholder="IPv6 Address"
+                />
+              </FormGroup>
+            </Col>
+          </Row>
+
+          <Row className="mb-3">
+            <Col md={3}>
+              <FormGroup>
+                <Label>LAG ID</Label>
+                <Input
+                  type="number"
+                  value={editedData[interfaceData.name]?.lagValue ?? interfaceData.lagValue ?? ''}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    if (value === "" || (parseInt(value) >= 1 && parseInt(value) <= 16)) {
+                      handleFieldChange(interfaceData.name, "lagValue", value);
+                    }
+                  }}
+                  disabled={savingStates[interfaceData.name]}
+                />
+              </FormGroup>
+            </Col>
+            <Col md={3}>
+              <FormGroup>
+                <Label>Description</Label>
+                <Input
+                  type="text"
+                  value={interfaceData.description || ""}
+                  disabled
+                  placeholder="Description"
+                />
+              </FormGroup>
+            </Col>
+            <Col md={3}>
+              <FormGroup>
+                <Label>Source Port Label</Label>
+                <Input
+                  type="text"
+                  value={interfaceData.sourcePort || ""}
+                  disabled
+                  placeholder="Source Port Label"
+                />
+              </FormGroup>
+            </Col>
+            <Col md={3}>
+              <FormGroup>
+                <Label>Port Breakout</Label>
+                <Input type="select"
+                  value={editedData[interfaceData.name]?.breakoutMode || interfaceData.breakoutMode}
+                  onChange={(e) => handleFieldChange(interfaceData.name, "breakoutMode", e.target.value)}
+                  disabled={!interfaceData.breakoutMode || savingStates[interfaceData.name]}
+                >
+                  {["2x50G", "4x25G", "4x10G", "1x100G"].map(mode => (
+                    <option key={mode} value={mode}>{mode}</option>
+                  ))}
+                </Input>
+              </FormGroup>
+            </Col>
+          </Row>
+        </Col>
       );
     } else {
       // Render Port Channel Configuration
@@ -489,22 +489,22 @@ const handleDelete = async (interfaceName) => {
           <h6 className="fw-bold">Port Channel Configuration</h6>
           <Row className="mb-3">
             <Col md={4}>
-               <FormGroup>
-              <Label>Admin Status</Label>
-              <div className="form-check form-switch">
-                <Input
-                  type="switch"
-                  className="form-check-input"
-                  id={`adminStatus-${interfaceData.name}`}
-                  checked={(editedData[interfaceData.name]?.adminStatus || interfaceData.adminStatus) === "up"}
-                  onChange={(e) => 
-                    handleFieldChange(interfaceData.name, "adminStatus", e.target.checked ? "up" : "down")
-                  }
-                  disabled={savingStates[interfaceData.name]}
-                />
-        
-              </div>
-            </FormGroup>
+              <FormGroup>
+                <Label>Admin Status</Label>
+                <div className="form-check form-switch">
+                  <Input
+                    type="switch"
+                    className="form-check-input"
+                    id={`adminStatus-${interfaceData.name}`}
+                    checked={(editedData[interfaceData.name]?.adminStatus || interfaceData.adminStatus) === "up"}
+                    onChange={(e) =>
+                      handleFieldChange(interfaceData.name, "adminStatus", e.target.checked ? "up" : "down")
+                    }
+                    disabled={savingStates[interfaceData.name]}
+                  />
+
+                </div>
+              </FormGroup>
             </Col>
             <Col md={4}>
               <FormGroup>

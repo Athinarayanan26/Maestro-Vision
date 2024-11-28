@@ -15,8 +15,8 @@ const HTTPConfig = forwardRef((props, ref) => {
     };
 
     const [httpConfig, setHttpConfig] = useState({
-        "Decode Http2 Enable": "",
-        "Decode Http Enable": "",
+        "Decode Http2 Enable": "0",
+        "Decode Http Enable": "0",
         "Http Body Slice Bytes": ""
     });
     const [originalResponse, setOriginalResponse] = useState({});
@@ -45,9 +45,9 @@ const HTTPConfig = forwardRef((props, ref) => {
             
             if (response) {
                 setHttpConfig({
-                    "Decode Http2 Enable": response["Decode Http2 Enable"] || "",
-                    "Decode Http Enable": response["Decode Http Enable"] || "",
-                    "Http Body Slice Bytes": response["Http Body Slice Bytes"] || ""
+                    "Decode Http2 Enable": response["Decode Http2 Enable"]?.toString() || "0",
+                    "Decode Http Enable": response["Decode Http Enable"]?.toString() || "0",
+                    "Http Body Slice Bytes": response["Http Body Slice Bytes"]?.toString() || ""
                 });
                 setOriginalResponse(response);
                 setHasChanges(false);
@@ -188,7 +188,7 @@ const HTTPConfig = forwardRef((props, ref) => {
                                     <Input
                                         type="switch"
                                         className="form-check-input"
-                                        checked={httpConfig[key] ? httpConfig[key] === "1" : false}
+                                        checked={httpConfig[key] === "1"}
                                         onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
                                         disabled={isSaving}
                                         style={{

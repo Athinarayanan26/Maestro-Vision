@@ -1,7 +1,7 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import { GET_DNS_SYNC, UPDATE_DNS_SYNC } from '../../../../helpers/url_helper';
+import { GET_DNS_CONFIG_SYNC, UPDATE_DNS_SYNC } from '../../../../helpers/url_helper';
 import { Spinner, Input, FormFeedback } from 'reactstrap';
 import { toast } from 'react-toastify';
 
@@ -31,7 +31,7 @@ const DNSSync = forwardRef((props, ref) => {
   const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(GET_DNS_SYNC, { deviceId });
+      const response = await axios.post(GET_DNS_CONFIG_SYNC, { deviceId });
       if (response) {
         setData(response);
       } else {
@@ -83,7 +83,6 @@ const DNSSync = forwardRef((props, ref) => {
         toastId: "dns-sync-error",
         pauseOnFocusLoss: false
       });
-      throw error;
     } finally {
       setSaveLoading(false);
     }
