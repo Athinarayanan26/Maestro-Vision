@@ -728,6 +728,7 @@ public class AdvancePacketBrokerService {
                 interfaces.setDeviceId(deviceId);
             }
 
+            /*
             JSONObject interfacesConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/config");
             JSONObject interfacesConfigNode = interfacesConfigObj;
 
@@ -757,6 +758,8 @@ public class AdvancePacketBrokerService {
 
             JSONObject interfacesPhyinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/phy_info");
             interfaces.setPhyinfo(interfacesPhyinfoNode.toMap());
+
+             */
 //
             JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
             interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
