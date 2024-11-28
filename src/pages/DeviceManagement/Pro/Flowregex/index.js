@@ -7,6 +7,7 @@ import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/act
 import FlowregexConfig from "./FlowregexConfig";
 import Flowregexstats from "./Flowregexstats";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
+
 function Flowregex() {
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;

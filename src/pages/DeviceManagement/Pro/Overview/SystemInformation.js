@@ -7,7 +7,6 @@ import { PRO_GET_SYSTEM_INFO_URL } from "../../../../helpers/url_helper";
 import { systemInfoStyles } from "../CommonStyle";
 
 const SystemInformation = () => {
-  document.title = "MV-NMS | System Information";
   const [systemData, setSystemData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -53,7 +52,7 @@ const SystemInformation = () => {
   // Split data into two tables
   const splitData = (data) => {
     if (!data) return [[], []];
-    const entries = Object.entries(data);
+    const entries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
     const midpoint = Math.ceil(entries.length / 2);
     return [
       entries.slice(0, midpoint).map(([key, value]) => ({ label: key, value: formatValue(value) })),

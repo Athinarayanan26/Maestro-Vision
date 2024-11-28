@@ -18,7 +18,7 @@ const MIN_WIDTH = 1200;
 const MIN_HEIGHT = 500;
 
 const AdvancedPacketBroker = () => {
-    document.title = "PM | Dashboard";
+    document.title = "MV-NMS | Dashboard";
     const { selectedDeviceOSVersion,deviceId, ConfigModal, setConfigModal, setEditMap, setEditRuleData } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [shouldFitView, setShouldFitView] = useState(false);

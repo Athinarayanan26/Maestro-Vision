@@ -6,6 +6,7 @@ import Sflowstats from './Sflowstats';
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 
 const Statistics = () => {
+    
     const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
     const [clearing, setClearing] = useState(false);

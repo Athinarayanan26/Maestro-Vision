@@ -22,7 +22,6 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
     setIsAdding(showAddForm);
   }, [showAddForm]);
 
-  document.title = "MV-NMS | SNMP Users";
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);

@@ -7,7 +7,6 @@ import { Input, FormFeedback, Spinner, Button, UncontrolledTooltip } from "react
 import { UPDATE_FLOWREGEX_CONFIG_DATA } from "../../../../helpers/url_helper";
 
 const FlowregexConfig = React.forwardRef((props, ref) => {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | FLOWREGEX Information";
 
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;

@@ -30,7 +30,6 @@ const STATS_FIELDS = [
 ];
 
 const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isReloading }, ref) {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | NetFlow Information";
   const { isAdmin, arrowNavTab, trafficSubTab } = useDeviceManagement();
   const { id: deviceId } = useParams();
   const [selectedFields, setSelectedFields] = useState([]);
@@ -108,7 +107,9 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
   const getFilteredData = () => {
     return STATS_FIELDS.filter(field =>
       field.toLowerCase().includes(metricFilter.toLowerCase())
-    ).map(field => [field, netflowStats?.[field] || 0]);
+    )
+    .sort((a, b) => a.localeCompare(b))  // Add this line to sort alphabetically
+    .map(field => [field, netflowStats?.[field] || 0]);
   };
 
   useImperativeHandle(ref, () => ({

@@ -40,8 +40,8 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
     max_pkt_num: { label: "Max Pkt Num (0-100)", defaultValue: "50", min: 0, max: 100 },
     tcp_session_timeout: { label: "Tcp Session Timeout (0-120)", defaultValue: "20", min: 0, max: 120 },
     tcp_stream_timeout: { label: "Tcp Stream Timeout (0-120)", defaultValue: "20", min: 0, max: 120 },
-    bidirect_reass_enable: { label: "Bidirect Reass Enable (0-1)", defaultValue: "0", min: 0, max: 1 },
-    find_in_adjust_cache_enable: { label: "Find In Adjust Cache Enable (0-1)", defaultValue: "0", min: 0, max: 1 },
+    bidirect_reass_enable: { label: "Bidirect Reass Enable ", defaultValue: "0", min: 0, max: 1 },
+    find_in_adjust_cache_enable: { label: "Find In Adjust Cache Enable ", defaultValue: "0", min: 0, max: 1 },
     first_cache_num: { label: "First Cache Num", defaultValue: "0" }
   };
 
@@ -239,7 +239,6 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
     height: '35px',
     borderRadius: '6px',
     fontSize: '0.9rem',
-    backgroundColor: '#f8f9fa',
     border: '1px solid #dee2e6',
     transition: 'border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out'
   };

@@ -155,6 +155,98 @@ const dispatch = useDispatch();
   }, []);
 
   useEffect(() => {
+    let title = "MV-NMS";
+
+    // Main tab titles
+    switch (arrowNavTab) {
+      case "overview":
+        title += " | Overview";
+        break;
+  
+      case "system":
+        switch (systemSubTab) {
+          case "overview": title += " |  Information"; break;
+          case "peripherals": title += " | Peripherals"; break;
+          case "license": title += " | License"; break;
+          case "basic": title += " | Basic CFG"; break;
+          case "sfcfg": title += " | SFCFG"; break;
+          case "syslog": title += " | SysLogs"; break;
+          case "snmp": title += " | SNMP"; break;
+          case "sysdebug": title += " | System Debug"; break;
+          case "sfrestmen": title += " | SF Rest Memory"; break;
+          case "settings": title += " | Settings"; break;
+          default: title += " | System"; break;
+        }
+        break;
+  
+      case "network":
+        switch (networkSubTab) {
+          case "interfaceconfig": title += " | Interface"; break;
+          case "elag": title += " | ELAG"; break;
+          case "tcpipstack": title += " | TCP/IP Stack"; break;
+          case "ipreassembly": title += " | IP Reassembly"; break;
+          case "ingressgroup": title += " | Ingress Group"; break;
+          case "gtp": title += " | GTP"; break;
+          case "sip": title += " | SIP"; break;
+          case "gre": title += " | GRE"; break;
+          default: title += " | Network"; break;
+        }
+        break;
+  
+      case "traffic":
+        switch (trafficSubTab) {
+          case "netflow": title += " | NetFlow"; break;
+          case "sflow": title += " | SFlow"; break;
+          case "flow": title += " | Flow"; break;
+          case "tcpreass": title += " | TCP Reassembly"; break;
+          case "flowregex": title += " | Flow Regex"; break;
+          case "packetBroker": title += " | Packet Broker"; break;
+          case "loadbalance": title += " | Load Balance"; break;
+          default: title += " | Traffic"; break;
+        }
+        break;
+  
+      case "security":
+        switch (securitySubTab) {
+          case "tcpencap": title += " | TCP Encapsulation"; break;
+          default: title += " | Security"; break;
+        }
+        break;
+  
+      case "diagnostics":
+        switch (diagnosticsSubTab) {
+          case "hwdpsk": title += " | HW-DPDK"; break;
+          default: title += " | Diagnostics"; break;
+        }
+        break;
+  
+      case "application":
+        switch (applicationSubTab) {
+          case "dns": title += " | DNS"; break;
+          case "http": title += " | HTTP"; break;
+          default: title += " | Application"; break;
+        }
+        break;
+  
+      case "2": // Optical Monitor tab
+        title += " | Optical Monitor";
+        break;
+  
+      default:
+        title += " | Device Management";
+    }
+    document.title = title;
+  }, [
+    arrowNavTab, 
+    systemSubTab,
+    networkSubTab,
+    trafficSubTab,
+    securitySubTab,
+    diagnosticsSubTab,
+    applicationSubTab
+  ]);
+
+  useEffect(() => {
     const fetchDeviceStatus = async () => {
       try {
         const requestBody = {
@@ -579,19 +671,19 @@ const dispatch = useDispatch();
                             Logs
                           </NavLink>
                         </NavItem> */}
-                        <NavItem>
+                         <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: systemSubTab === "users" ? "2px solid #0AB39C" : "none",
+                              borderBottom: systemSubTab === "sfrestmen" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
                             }}
-                            onClick={() => setSystemSubTab("users")}
+                            onClick={() => setSystemSubTab("sfrestmen")}
                           >
-                            Users
+                            SF Rest Memory
                           </NavLink>
                         </NavItem>
                         {/* <NavItem>
@@ -622,8 +714,9 @@ const dispatch = useDispatch();
                     {systemSubTab === "syslog" && <SyslogyLogs_logs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
                     {systemSubTab === "sysdebug" && <SysDebug />}
+                    {systemSubTab === "sfrestmen" && <Sfrestmen />}
                     {systemSubTab === "logs" && <SystemLogs />}
-                    {systemSubTab === "users" && <UserMGNT/>}
+                  
                     {systemSubTab === "settings" && <Upgrade/>}
                     {systemSubTab === "nosinformation" && <NOSInformation />}
                     {systemSubTab === "vppbasetime" && <VppBasetime />}
@@ -847,21 +940,6 @@ const dispatch = useDispatch();
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: trafficSubTab === "sfrestmen" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
-                            }}
-                            onClick={() => setTrafficSubTab("sfrestmen")}
-                          >
-                            SF Rest Memory
-                          </NavLink>
-                        </NavItem>
-                        <NavItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
                               borderBottom: trafficSubTab === "packetBroker" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
@@ -922,7 +1000,6 @@ const dispatch = useDispatch();
                       {trafficSubTab === "sflow" && <Statistics />}
                       {trafficSubTab === "tcpreass" && <TCPReassIndex />}
                       {trafficSubTab === "flowregex" && <Flowregex />}
-                      {trafficSubTab === "sfrestmen" && <Sfrestmen />}
                       {trafficSubTab === "flow" && <Flow />}
                       {trafficSubTab === "packetBroker" && <PacketBroker />}
                       {trafficSubTab === "loadbalance" && <LoadBalance />}

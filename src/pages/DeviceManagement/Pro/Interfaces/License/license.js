@@ -9,7 +9,6 @@ import { systemInfoStyles, buttonStyles, formStyles } from "../../CommonStyle";
 import { toast } from "react-toastify";
 
 const License = () => {
-  document.title = "MV-NMS | System Information";
   const [licenseData, setLicenseData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [editMode, setEditMode] = useState(false);

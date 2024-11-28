@@ -21,13 +21,12 @@ import { useParams } from "react-router-dom";
 import { toast } from 'react-toastify';
 import HistoricalGraph from "./interfaceTrafficChartPro";
 import NoDataFound from "../NoData";
-import {  GET_INTERFACE_STATUS , GET_INTERFACE_INTFCONFIG } from "../../../../helpers/url_helper";
+import {  GET_INTERFACE_STATUS , GET_INTERFACE_INTFCONFIG , GET_INTERFACE_INTFINFO } from "../../../../helpers/url_helper";
 import axios from "axios";
 import ReactApexChart from "react-apexcharts";
 
 
 const Interface = (props) => {
-  document.title = "MV-NMS | Overview";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
@@ -41,6 +40,7 @@ const Interface = (props) => {
   const [interfaceStatusData, setInterfaceStatusData] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [interfaceConfigData, setInterfaceConfigData] = useState({});
+  const [interfaceInfoData, setInterfaceInfoData] = useState({});
 
 
 
@@ -99,11 +99,38 @@ const Interface = (props) => {
     }
   }, [deviceIpAddress, showModal]);
 
+  useEffect(() => {
+    const fetchInterfaceInfo = async () => {
+      setIsLoading(true);
+      try {
+        const requestBody = {
+          deviceId: deviceIpAddress
+        };
+  
+        const response = await axios.post(GET_INTERFACE_INTFINFO, requestBody);
+   
+        
+        if (response) {
+          setInterfaceInfoData(response);
+        }
+      } catch (error) {
+        console.error('Error fetching interface info:', error);
+        toast.error('Failed to fetch interface info');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+  
+    if (deviceIpAddress) {
+      fetchInterfaceInfo();
+    }
+  }, [deviceIpAddress]);
+
   
   
   
 
-  //redux data
+  
   const interfaceDataSet = useSelector(
     (state) => state.AdvancedPP_reducer?.pro_getinterfaceconfig
   );
@@ -120,9 +147,7 @@ const Interface = (props) => {
   //(getInterfacesConfigData !== undefined && getInterfacesConfigData.length >= 0)
   const interfaceDataAdvance = (interfaceDataSet !== undefined || interfaceDataSet.length >= 0)? interfaceDataSet["Interface Id"] : [];
     
-  // Initialize counters
 
-  // Iterate over the interfaces and count Admin Status
   var total_interface  = 0
   if(interfaceDataAdvance != undefined){
     total_interface = Object.values(interfaceDataAdvance).length
@@ -180,38 +205,40 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
 
 const speeds = Object.values(interfaceConfigData?.["Interface Id"] || {}).map(interfaceItem => {
   const speed = interfaceItem?.Speed;
-  if (speed && speed !== "Unknown") {
-    const speedNum = parseInt(speed);
-    if (speedNum >= 10000) {
-      return `${speedNum/10000}G`;
-    }
-    return `${speedNum}G`;
+  if (speed) {
+    // Convert all speeds to G
+    return `${speed/1000}G`;
   }
-  return "Unknown";  // Keep Unknown values
+  return "Unknown";
 });
 
-// Update the speedCounts to include Unknown
+// Update the speedCounts calculation
 const speedCounts = speeds.reduce((acc, speed) => {
-  acc[speed] = (acc[speed] || 0) + 1;  // Count all speeds including Unknown
+  acc[speed] = (acc[speed] || 0) + 1;
   return acc;
 }, {});
 
-const calculateAdminStatus = () => {
-  const interfaces = Object.values(interfaceStatusData?.["Interface Id"] || {});
-  return interfaces.reduce((acc, curr) => {
-    // Check if Admin Status is "1" (string) or 1 (number)
-    if (curr?.["Admin Status"] === "1" || curr?.["Admin Status"] === 1) {
-      acc.activeCount++;
+
+const calculateLinkStatus = () => {
+  const interfaces = Object.values(interfaceInfoData?.["Interface Id"] || {});
+
+  
+  const result = interfaces.reduce((acc, curr) => {
+    const linkStatus = curr?.["Port Info"]?.["Link Status"]?.toLowerCase();
+    
+    if (linkStatus === "up") {
+      acc.upCount++;
     } else {
-      acc.inactiveCount++;
+      acc.downCount++;
     }
     return acc;
-  }, { activeCount: 0, inactiveCount: 0 });
+  }, { upCount: 0, downCount: 0 });
+  
+  return result;
 };
 
-// Use the new calculation in your component
-const { activeCount, inactiveCount } = calculateAdminStatus();
-
+// Destructure with the correct property names
+const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus();
   useEffect(() => {
     dispatch(getInterfacesConfigData(deviceIpAddress));
   }, [deviceIpAddress, showModal]);
@@ -271,6 +298,38 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
         );
       };
 
+
+      const PortLegend = ({ isOpen, toggle }) => {
+        return (
+          <div className="port-legend-popup" style={{
+            display: isOpen ? 'block' : 'none',
+            position: 'absolute',
+            right: '40px',
+            top: '15px',
+            background: 'white',
+            padding: '15px',
+            borderRadius: '8px',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+            zIndex: 1000,
+            border: '1px solid #e2e8f0',
+            width: '200px'
+          }}>
+            <div style={{ marginBottom: '15px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+                <img src={PortUP} width={30} height={30} alt="Port Up" />
+                <span style={{ marginLeft: '10px', fontSize: '14px' }}>Link Status: Up</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <img src={PortRED} width={30} height={30} alt="Port Down" />
+                <span style={{ marginLeft: '10px', fontSize: '14px' }}>Link Status: Down</span>
+              </div>
+            </div>
+          </div>
+        );
+      };
+      
+      // Add these state variables in your Interface component
+      const [showLegend, setShowLegend] = useState(false);
     
 
       const renderPortLayout = () => {
@@ -316,6 +375,31 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
         const row2 = normalPorts.slice(6, 12);
       
         return (
+          <div style={{ position: 'relative' }}>
+          <div style={{ 
+            position: 'absolute', 
+            right: '10px', 
+            top: '-10px',
+            cursor: 'pointer',
+            zIndex: 1001
+          }}>
+            <i 
+              className="ri-question-line"
+              style={{ 
+                fontSize: '20px',
+                backgroundColor: '#f1f5f9',
+                padding: '8px',
+                borderRadius: '50%',
+                color: '#64748b'
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowLegend(!showLegend);
+              }}
+            />
+          </div>
+          <PortLegend isOpen={showLegend} toggle={() => setShowLegend(!showLegend)} />
+          
           <div style={{ 
             display: 'flex', 
             flexDirection: 'column', 
@@ -355,6 +439,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
               ))}
             </div>
           </div>
+          </div>
         );
       };
 
@@ -363,7 +448,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
       const renderPort = (port, isTopRow) => {
         // Get interface status and log raw data
         const interfaceStatus = interfaceStatusData?.["Interface Id"]?.[port.name];
-      
+        const interfaceInfo = interfaceInfoData?.["Interface Id"]?.[port.name];
         // Parse admin and link status
         const adminStatus = interfaceStatus?.["Admin Status"] === "1" || interfaceStatus?.["Admin Status"] === 1;
         const linkStatus = interfaceStatus?.["Link Status"]?.toLowerCase() === "up";
@@ -372,17 +457,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
       
       
         const getPortImage = () => {
-        
-      
-          if (adminStatus === false) {
-            return PortDOWN;
-          }
-          
-          if (linkStatus) {
-            return PortUP;
-          }
-          
-          return PortRED;
+          return linkStatus ? PortUP : PortRED;
         };
       
         const portImage = getPortImage();
@@ -402,57 +477,51 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
               cursor: 'pointer',
               width: '45px'
             }}
-            onMouseEnter={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect();
-              setTooltipContent(
-                <div style={{ 
-                  display: 'flex', 
-                  flexDirection: 'column',
-                  gap: '2px'
-                }}>
-                  <div style={{ 
-                    borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-                    paddingBottom: '4px',
-                    marginBottom: '4px',
-                    fontSize: '12px',
-                    fontWeight: 'bold',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}>
-                    {port.name}
-                    {speed && speed !== "Unknown" && (
-                      <span style={{
-                        backgroundColor: "#737373",
-                        color: "#fafafa",
-                        padding: '2px 6px',
-                        borderRadius: '4px',
-                        fontSize: '10px',
-                        fontWeight: 'bold',
-                      }}>
-                        {speed}
-                      </span>
-                    )}
-                  </div>
-                  <div style={{ 
-                    display: 'flex', 
-                    alignItems: 'center',
-                    gap: '16px'
-                  }}>
-                    <StatusLED status={adminStatus ? "Up" : "Down"} label="Admin" />
-                    <StatusLED status={linkStatus ? "Up" : "Down"} label="Link" />
-                  </div>
-                </div>
-              );
-              setTooltipPosition({
-                x: rect.left + (rect.width / 2),
-                y: rect.top
-              });
-            }}
-            onMouseLeave={() => {
-              setTooltipContent(null);
-              setTooltipPosition(null);
-            }}
+          //   onMouseEnter={(e) => {
+          //     const rect = e.currentTarget.getBoundingClientRect();
+          //     setTooltipContent(
+          //       <div style={{ 
+          //         display: 'flex', 
+          //         flexDirection: 'column',
+          //         gap: '2px'
+          //       }}>
+          //         <div style={{ 
+          //           borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+          //           paddingBottom: '4px',
+          //           marginBottom: '4px',
+          //           fontSize: '12px',
+          //           fontWeight: 'bold',
+          //           display: 'flex',
+          //           alignItems: 'center',
+          //           gap: '8px'
+          //         }}>
+          //           {port.name}
+          //           {speed && (
+          //   <span style={{
+          //     backgroundColor: "#737373",
+          //     color: "#fafafa",
+          //     padding: '2px 6px',
+          //     borderRadius: '4px',
+          //     fontSize: '10px',
+          //     fontWeight: 'bold',
+          //   }}>
+          //     {speed/1000}G
+          //   </span>
+          // )}
+          //         </div>
+          //         <StatusLED status={linkStatus ? "Up" : "Down"} label="Link" />
+
+          //       </div>
+          //     );
+          //     setTooltipPosition({
+          //       x: rect.left + (rect.width / 2),
+          //       y: rect.top
+          //     });
+          //   }}
+          //   onMouseLeave={() => {
+          //     setTooltipContent(null);
+          //     setTooltipPosition(null);
+          //   }}
           >
             <div className="d-flex flex-column justify-content-between">
               {isTopRow && (
@@ -480,6 +549,21 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
           </div>
         );
       };
+
+      useEffect(() => {
+        const handleClickOutside = (event) => {
+          if (showLegend && !event.target.closest('.port-legend-popup') && 
+              !event.target.closest('.ri-question-line')) {
+            setShowLegend(false);
+          }
+        };
+      
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+          document.removeEventListener('mousedown', handleClickOutside);
+        };
+      }, [showLegend]);
+
 
   return (
     <React.Fragment>
@@ -531,7 +615,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
 
         <div >
             {renderPortLayout()}
-        </div>
+        </div> 
         <HistoricalGraph deviceId={deviceIpAddress} />
         <div className="mb-12">
             <>
@@ -543,7 +627,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
                     <CardHeader>
                       <div className="d-flex justify-content-between">
                         <span className="card-title mb-0">
-                          Interface Admin Status{" "}
+                          Interface Link Status{" "}
                           <i className="ri-information-line" id="hardwareDistribution"></i>
                         </span>
                       </div>
@@ -584,7 +668,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
                             }
                           }
                         }}
-                        series={[activeCount, inactiveCount]}
+                        series={[linkUpCount, linkDownCount]}
                         type="pie"
                         height={250}
                       />
@@ -594,7 +678,7 @@ const { activeCount, inactiveCount } = calculateAdminStatus();
                       target="hardwareDistribution"
                       innerClassName="tooltip-style"
                     >
-                      Interface Admin Status Distribution
+                      Interface Link Status Distribution
                     </UncontrolledTooltip>
                   </Card>
                 </Col>

@@ -8,7 +8,6 @@ import { RiRefreshLine } from "react-icons/ri";
 import { systemInfoStyles } from "../CommonStyle";
 
 const Sfcfg = () => {
-    document.title = "MV-NMS | Sfcfg";
     const [sfcfgData, setSfcfgData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
