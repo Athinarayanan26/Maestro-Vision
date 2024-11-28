@@ -190,55 +190,61 @@ const SystemSettings = () => {
     const hasModeChanges = selectedMode !== currentMode;
     const hasChanges = hasSlotChanges || hasModeChanges;
 
+    const inputStyles = {
+        width: '200px',
+        height: '32px',
+        fontSize: '14px',
+        textAlign: 'center',
+        margin: '0 auto'
+    };
+
     return (
         <div className="p-3">
-            
-                <div className="d-flex justify-content-end gap-2 mb-3">
-                    <Button
-                        id="refreshButton"
-                        style={{ ...buttonStyles.base, ...buttonStyles.refreshButton }}
-                        onClick={handleRefresh}
-                        disabled={isRefreshing}
-                    >
-                        <i className="ri-refresh-line" />
-                    </Button>
-                    <UncontrolledTooltip placement="top" target="refreshButton">
-                        Refresh data
-                    </UncontrolledTooltip>
-                    {isAdmin && (
-                        <>
-                    {!isEditing ? (
-                        <Button
-                            id="editButton"
-                            style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
-                            onClick={() => setIsEditing(true)}
-                        >
-                            <i className="ri-edit-line" />
-                        </Button>
-                    ) : (
-                        <>
+            <div className="d-flex justify-content-end gap-2 mb-3">
+                <Button
+                    id="refreshButton"
+                    style={{ ...buttonStyles.base, ...buttonStyles.refreshButton }}
+                    onClick={handleRefresh}
+                    disabled={isRefreshing}
+                >
+                    <i className="ri-refresh-line" />
+                </Button>
+                <UncontrolledTooltip placement="top" target="refreshButton">
+                    Refresh data
+                </UncontrolledTooltip>
+                {isAdmin && (
+                    <>
+                        {!isEditing ? (
                             <Button
-                                id="resetButton"
-                                style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
-                                onClick={handleReset}
-                                disabled={isSaving}
-                            >
-                                <i className="ri-close-line" />
-                            </Button>
-                            <Button
-                                id="saveButton"
+                                id="editButton"
                                 style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
-                                onClick={handleSave}
-                                disabled={!hasChanges || isSaving || !!formFeedback.slotId || !!formFeedback.controlBoardIp}
+                                onClick={() => setIsEditing(true)}
                             >
-                                {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                                <i className="ri-edit-line" />
                             </Button>
-                        </>
-                    )}
+                        ) : (
+                            <>
+                                <Button
+                                    id="resetButton"
+                                    style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
+                                    onClick={handleReset}
+                                    disabled={isSaving}
+                                >
+                                    <i className="ri-close-line" />
+                                </Button>
+                                <Button
+                                    id="saveButton"
+                                    style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
+                                    onClick={handleSave}
+                                    disabled={!hasChanges || isSaving || !!formFeedback.slotId || !!formFeedback.controlBoardIp}
+                                >
+                                    {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                                </Button>
+                            </>
+                        )}
                     </>
                 )}
-                </div>
-          
+            </div>
 
             <div>
                 <div style={{ width: '400px' }}>
@@ -259,39 +265,35 @@ const SystemSettings = () => {
                                         <div style={{
                                             fontSize: '14px',
                                             color: '#333',
-                                            fontWeight: '500'
+                                            fontWeight: '500',
+                                            width: '120px'
                                         }}>
                                             {item.key}:
                                         </div>
-                                        <div style={{ width: '200px', textAlign: 'center' }}>
+                                        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
                                             {isLoadingSlot ? (
                                                 <div className="d-flex align-items-center justify-content-center" style={{ height: '32px' }}>
                                                     <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
                                                 </div>
                                             ) : isEditing ? (
-                                                <>
+                                                <div style={{ width: '100%', maxWidth: '200px' }}>
                                                     <Input
                                                         type={item.type === 'slotId' ? 'number' : 'text'}
                                                         value={item.value}
                                                         onChange={(e) => handleInputChange(e, item.type)}
                                                         onFocus={item.type === 'slotId' ? (e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false }) : undefined}
                                                         invalid={!!formFeedback[item.type]}
-                                                        style={{
-                                                            height: '32px',
-                                                            fontSize: '14px',
-                                                            textAlign: 'center'
-                                                        }}
+                                                        style={inputStyles}
                                                         disabled={isSaving}
                                                     />
                                                     <FormFeedback>{formFeedback[item.type]}</FormFeedback>
-                                                </>
+                                                </div>
                                             ) : (
-                                                <div style={{ height: '32px', lineHeight: '32px' }}>
+                                                <div style={{ ...inputStyles, lineHeight: '32px' }}>
                                                     {item.displayValue}
                                                 </div>
                                             )}
                                         </div>
-                                        <div style={{ width: '20px' }}></div>
                                     </div>
                                 </div>
                             </div>
@@ -301,7 +303,7 @@ const SystemSettings = () => {
                     {/* Mode Settings */}
                     <div>
                         <div style={{
-                            padding: '16px 24px',
+                            padding: '8px 16px',
                             background: '#fff',
                             borderRadius: '6px',
                             boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
@@ -310,11 +312,12 @@ const SystemSettings = () => {
                                 <div style={{
                                     fontSize: '14px',
                                     color: '#333',
-                                    fontWeight: '500'
+                                    fontWeight: '500',
+                                    width: '120px'
                                 }}>
                                     System Mode:
                                 </div>
-                                <div style={{ width: '200px', textAlign: 'center' }}>
+                                <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
                                     {isLoadingMode ? (
                                         <div className="d-flex justify-content-center">
                                             <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
@@ -323,12 +326,7 @@ const SystemSettings = () => {
                                         <Form.Select
                                             value={selectedMode}
                                             onChange={(e) => setSelectedMode(e.target.value)}
-                                            style={{
-                                                height: '32px',
-                                                padding: '4px 8px',
-                                                fontSize: '14px',
-                                                textAlign: 'center'
-                                            }}
+                                            style={inputStyles}
                                             disabled={isSaving}
                                         >
                                             {systemModeOptions.map((option) => (
@@ -338,12 +336,11 @@ const SystemSettings = () => {
                                             ))}
                                         </Form.Select>
                                     ) : (
-                                        <div style={{ height: '32px', lineHeight: '32px' }}>
+                                        <div style={{ ...inputStyles, lineHeight: '32px' }}>
                                             {currentMode}
                                         </div>
                                     )}
                                 </div>
-                                <div style={{ width: '20px' }}></div>
                             </div>
                         </div>
                     </div>

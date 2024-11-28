@@ -79,7 +79,7 @@ const Sfrestmen = () => {
                 </div>
 
                 <div className="table-responsive">
-                    <Table bordered hover striped>
+                    <Table bordered>
                         <tbody>
                             {Object.entries(sfrestmenData).map(([key, value], index) => (
                                 <tr key={key}>
