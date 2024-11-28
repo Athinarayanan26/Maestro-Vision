@@ -155,7 +155,7 @@ const License = () => {
         <FormGroup switch>
           <Input
             type="switch"
-            checked={parseInt(editedData[key]) === 1}
+            checked={parseInt(editedData[key] || 0) === 1}
             onChange={(e) => handleInputChange(key, e.target.checked)}
           />
         </FormGroup>
@@ -165,7 +165,7 @@ const License = () => {
         <Input
           type="text"
           style={formStyles.input}
-          value={editedData[key] || ''}
+          value={editedData[key] !== undefined && editedData[key] !== null ? editedData[key].toString() : ''}
           onChange={(e) => handleInputChange(key, e.target.value)}
           onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
         />
@@ -187,14 +187,13 @@ const License = () => {
         <FormGroup switch>
           <Input
             type="switch"
-           // style={{cursor: "default"}}
-            checked={parseInt(value) === 1}
+            checked={parseInt(value || 0) === 1}
             disabled={true}
           />
         </FormGroup>
       );
     }
-    return String(value);
+    return value.toString();
   };
 
   return (
