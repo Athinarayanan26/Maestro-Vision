@@ -3,32 +3,29 @@ import { Col, Button, UncontrolledTooltip, Spinner } from "reactstrap";
 import InterfaceSetup from "./InterfaceConfig";
 import InterfaceStatus from "./interfaceStatus";
 import InterfaceStatistics from "./Interfacestatistics";
+import InterfaceAdvancedConfig from "./InterfaceAdvancedConfig.js"; // Add new component
 import { interfaceIndexStyles, getInterfaceTabStyle, iconStyles } from "../CommonStyle";
 
 function InterfaceIndex() {
-  const [activeTab, setActiveTab] = useState('stats');
+  const [activeTab, setActiveTab] = useState('config');
   const [refreshing, setRefreshing] = useState(false);
   const setupRef = useRef();
   const statusRef = useRef();
   const statsRef = useRef();
+  const advancedConfigRef = useRef(); // Add new ref
 
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
       switch (activeTab) {
-        case 'Config':
-          if (setupRef.current?.fetchInterfaceConfig) {
-            await setupRef.current.fetchInterfaceConfig();
-          }
-          break;
         case 'status':
-          if (statusRef.current?.fetchInterfaceStatus) {
-            await statusRef.current.fetchInterfaceStatus();
+          if (statsRef.current?.fetchStats) {
+            await statsRef.current.fetchStats();
           }
           break;
-        case 'stats':
-          if (statsRef.current?.fetchInterfaceStats) {
-            await statsRef.current.fetchInterfaceStats();
+        case 'config':
+          if (advancedConfigRef.current?.fetchAdvancedConfig) {
+            await advancedConfigRef.current.fetchAdvancedConfig();
           }
           break;
         default:
@@ -45,30 +42,17 @@ function InterfaceIndex() {
     <React.Fragment>
       <Col style={interfaceIndexStyles.container} xl={12}>
         <div style={interfaceIndexStyles.toolbar}>
-
-          {/* Statistics Button */}
+          {/* Advanced Config Button */}
           <Button
-            id="statsTab"
-            onClick={() => setActiveTab('stats')}
-            style={getInterfaceTabStyle(activeTab === 'stats')}
+            id="advancedConfigTab"
+            onClick={() => setActiveTab('config')}
+            style={getInterfaceTabStyle(activeTab === 'config')}
           >
-            <i className="ri-bar-chart-line" style={iconStyles.base}></i>
-            <span>Stats</span>
-          </Button>
-          <UncontrolledTooltip placement="bottom" target="statsTab">
-            Statistics
-          </UncontrolledTooltip>
-          {/* Setup Button */}
-          <Button
-            id="setupTab"
-            onClick={() => setActiveTab('Config')}
-            style={getInterfaceTabStyle(activeTab === 'Config')}
-          >
-            <i className="ri-settings-3-line" style={iconStyles.base}></i>
+            <i className="ri-tools-line" style={iconStyles.base}></i>
             <span>Config</span>
           </Button>
-          <UncontrolledTooltip placement="bottom" target="setupTab">
-            Config
+          <UncontrolledTooltip placement="bottom" target="advancedConfigTab">
+            Advanced Configuration
           </UncontrolledTooltip>
 
           {/* Status Button */}
@@ -107,9 +91,8 @@ function InterfaceIndex() {
 
         {/* Content Components with refs */}
         <div style={interfaceIndexStyles.contentContainer}>
-          {activeTab === 'Config' && <InterfaceSetup ref={setupRef} />}
           {activeTab === 'status' && <InterfaceStatus ref={statusRef} />}
-          {activeTab === 'stats' && <InterfaceStatistics ref={statsRef} />}
+          {activeTab === 'config' && <InterfaceAdvancedConfig ref={advancedConfigRef} />}
         </div>
       </Col>
     </React.Fragment>

@@ -227,39 +227,13 @@ const Sflowconfig = forwardRef((props, ref) => {
             toastId: "config-update-success",
             pauseOnFocusLoss: false
           });
-          await fetchData(); // Refresh data after successful update
-          return {
-            statusCode: 200,
-            message: "Update successful"
-          };
-        } else if (response?.status === 500) {
-          toast.error(response?.error || "Internal Server Error", {
-            toastId: "config-update-error",
-            pauseOnFocusLoss: false
-          });
-          return {
-            statusCode: 500,
-            message: response?.error || "Internal Server Error"
-          };
-        } else {
-          toast.error(response?.message || "Failed to update configuration", {
-            toastId: "config-update-error",
-            pauseOnFocusLoss: false
-          });
-          return {
-            statusCode: response?.statusCode || 400,
-            message: response?.message || "Update failed"
-          };
+          await fetchData();
         }
       } catch (error) {
         toast.error(error?.message || "Failed to update configuration", {
           toastId: "config-update-error",
           pauseOnFocusLoss: false
         });
-        return {
-          statusCode: 400,
-          message: error?.message || "Update failed"
-        };
       } finally {
         setIsSaving(false);
       }
