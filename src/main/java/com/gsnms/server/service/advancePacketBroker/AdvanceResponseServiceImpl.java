@@ -569,7 +569,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             ElagConfigDTO systemDTO = new ElagConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting ElagConfig to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
