@@ -1149,8 +1149,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> getLogin(String deviceId) {
         try {
             serverApplication.disableSSLVerification();
-            restTemplate.postForObject("https://" + deviceId + ":2020/rest/v1/login?username=admin&password=passok", null, String.class);
-            //return "Success Login";
+            Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(deviceId);
+            AdvanceDeviceEntity advanceDeviceEntity;
+            if (devicesEntityOptional.isPresent()) {
+                advanceDeviceEntity = devicesEntityOptional.get();
+                restTemplate.postForObject("https://" + deviceId + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
+            }
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + deviceId, e);
         }
@@ -1910,31 +1914,86 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+//    @Override
+//    public ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO) {
+//        ResponseEntity<String> response;
+//        try {
+//            Map<String, Object> mapRequest = mapPostUtils.getSystemSysmodeData(configDTO);
+//            String url = "https://"+ configDTO.getDeviceId() + ":2020/rest/v1/system/sysmode";
+//            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+//            String status = response.getBody();
+//
+//            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+//                Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(configDTO.getDeviceId());
+//                SystemEntity system;
+//            //    Map<String, Object> mapFromDb = new HashMap<>();
+//                if (existingSystemOpt.isPresent()) {
+//                    system = existingSystemOpt.get();
+//                  //  mapFromDb = (Map<String, Object>) system.getSysmode();
+//
+//                } else {
+//                    system = new SystemEntity();
+//                    system.setDeviceId(configDTO.getDeviceId());
+//                }
+//                Map<String, Object> mapFromDb = (Map<String, Object>) system.getSysmode();
+//                mapFromDb = dbMap(mapRequest, mapFromDb);
+//                system.setSysmode(mapFromDb);
+//                systemRepository.save(system);
+//                return ResponseEntity.ok(status);
+//            }
+//            return ResponseEntity.ok(status);
+//        } catch (HttpClientErrorException e) {
+//            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+//            return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
+//        } catch (Exception e) {
+//            System.err.println("Unexpected Error: " + e.getMessage());
+//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected Error: " + e.getMessage());
+//        }
+//    }
+
+
     @Override
     public ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO) {
         ResponseEntity<String> response;
         try {
+            // Convert DTO to a request map
             Map<String, Object> mapRequest = mapPostUtils.getSystemSysmodeData(configDTO);
-            String url = "https://"+ configDTO.getDeviceId() + ":2020/rest/v1/system/sysmode";
+            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/system/sysmode";
+
+            // Send request to the device
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
 
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                Optional<SystemEntity> existingElagOpt = systemRepository.findByDeviceId(configDTO.getDeviceId());
+            // Check the response status
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(configDTO.getDeviceId());
                 SystemEntity system;
-                if (existingElagOpt.isPresent()) {
-                    system = existingElagOpt.get();
+
+                // Fetch or initialize the system entity
+                if (existingSystemOpt.isPresent()) {
+                    system = existingSystemOpt.get();
                 } else {
                     system = new SystemEntity();
                     system.setDeviceId(configDTO.getDeviceId());
                 }
+
+                // Handle sysmode data
                 Map<String, Object> mapFromDb = (Map<String, Object>) system.getSysmode();
-                mapFromDb = dbMap(mapRequest, mapFromDb);
+                if (mapFromDb == null) {
+                    mapFromDb = new HashMap<>();
+                }
+
+                // Merge the maps
+                mapFromDb = dbMapforsystem(mapRequest, mapFromDb);
+
+                // Save updated system data
                 system.setSysmode(mapFromDb);
                 systemRepository.save(system);
                 return ResponseEntity.ok(status);
             }
+
             return ResponseEntity.ok(status);
+
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
@@ -1943,6 +2002,78 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected Error: " + e.getMessage());
         }
     }
+
+
+    private Map<String, Object> dbMapforsystem(Map<String, Object> updatedMap, Map<String, Object> dbMap) {
+        if (dbMap == null) {
+            dbMap = new HashMap<>();
+        }
+
+        for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
+            String key = entry.getKey();
+            Object updatedValue = entry.getValue();
+
+            if (updatedValue == null) {
+                // Handle null values by replacing with a default (e.g., empty string)
+                dbMap.put(key, "");
+                continue;
+            }
+
+            if (updatedValue instanceof Map) {
+                // Recursively merge maps
+                Map<String, Object> updatedValues = (Map<String, Object>) updatedValue;
+
+                if (dbMap.containsKey(key)) {
+                    Object dbValue = dbMap.get(key);
+                    if (dbValue instanceof Map) {
+                        Map<String, Object> dbInstance = (Map<String, Object>) dbValue;
+                        for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+                            String field = updatedEntry.getKey();
+                            Object newValue = updatedEntry.getValue();
+                            if (newValue != null) {
+                                dbInstance.put(field, newValue);
+                            }
+                        }
+                    } else {
+                        System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
+                    }
+                } else {
+                    dbMap.put(key, updatedValues);
+                }
+            } else if (updatedValue instanceof List) {
+                // Merge lists
+                List<?> updatedList = (List<?>) updatedValue;
+                List<Object> mergedList = new ArrayList<>();
+
+                for (Object item : updatedList) {
+                    if (item instanceof Map) {
+                        mergedList.add(new HashMap<>((Map<String, Object>) item));
+                    } else {
+                        System.out.println("Warning: Skipping non-map item in list for key " + key);
+                    }
+                }
+
+                if (dbMap.get(key) instanceof List) {
+                    List<?> existingList = (List<?>) dbMap.get(key);
+                    if (!existingList.isEmpty() && existingList.get(0) instanceof Map) {
+                        mergedList.addAll((List<Map<String, Object>>) existingList);
+                    }
+                }
+
+                dbMap.put(key, mergedList);
+            } else if (updatedValue instanceof String || updatedValue instanceof Number || updatedValue instanceof Boolean) {
+                // Directly add primitive types (String, Number, Boolean)
+                dbMap.put(key, updatedValue);
+            } else {
+                // Log unsupported types
+                System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type: " + updatedValue.getClass().getName());
+            }
+        }
+
+        return dbMap;
+    }
+
+
 
     private Map<String, Object> dbMapping ( Map<String, Object> updatedMap,Map<String, Object> dbMap ){
         ObjectMapper objectMapper = new ObjectMapper();
