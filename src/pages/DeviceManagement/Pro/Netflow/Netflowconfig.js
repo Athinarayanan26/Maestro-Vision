@@ -15,7 +15,6 @@ import {
   FormFeedback
 } from "reactstrap";
 import NoDataFound from "../NoData";
-import { GET_INGRESS_GROUP_STATUS } from "../../../../helpers/url_helper";
 
 
 const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isReloading }, ref) {
@@ -167,12 +166,11 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
       [field]: processedValue
     }));
   };
-
   useImperativeHandle(ref, () => ({
     handleSave: async () => {
       if (Object.keys(modifiedFields).length === 0) {
         toast.info("No changes to save", {
-          toastId: "no-changes",
+          toastId: "no-changes", 
           pauseOnFocusLoss: false
         });
         return;
@@ -182,9 +180,50 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
       try {
         const payload = {
           deviceId,
-          isUpdate: true,
-          ...modifiedFields
+          isUpdate: true
         };
+
+        // Only include non-empty fields in payload
+        Object.entries(modifiedFields).forEach(([key, value]) => {
+          if (value !== "" && value !== null && value !== undefined) {
+            switch(key) {
+              case "Netflow Packet Flow Number":
+              case "Output Interval":
+              case "Version":
+              case "Netflow Enable":
+              case "Netflow Packet Enable": 
+              case "Mode":
+              case "Netflow Data Timeout":
+              case "Netflow Delay Timeout":
+              case "Netflow Template Timeout":
+              case "Netflow Sample Rate Interval":
+              case "Repot Data Cnt":
+              case "Repot Data Minutes":
+              case "Source Port":
+              case "Destination Port": {
+                const parsedValue = parseInt(value);
+                if (!isNaN(parsedValue)) {
+                  payload[key] = parsedValue;
+                }
+                break;
+              }
+              case "Source Ip":
+              case "Source Mac":
+              case "Destination Ip List":
+              case "Destination Mac List": {
+                const arrayValue = Array.isArray(value) ? value : 
+                                 value ? value.split(",").map(item => item.trim()) : [];
+                if (arrayValue.length > 0) {
+                  payload[key] = arrayValue;
+                }
+                break;
+              }
+              default:
+                payload[key] = value;
+                break;
+            }
+          }
+        });
 
         const response = await axios.post(UPDATE_NETFLOW_CONFIG_DATA, payload);
 
@@ -221,9 +260,6 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
   if (isLoading || isReloading) return <Loader />;
 
-  if (netflowConfig && Object.keys(netflowConfig).length === 0) {
-    return <NoDataFound />;
-  }
 
   return (
     <div>

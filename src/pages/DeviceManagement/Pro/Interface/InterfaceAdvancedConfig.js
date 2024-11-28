@@ -5,8 +5,10 @@ import { toast } from "react-toastify";
 import { GET_INTERFACE_INTFCONFIG, UPDATE_INTF_CONFIG } from "../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
 import { tableStyles, buttonStyles, iconStyles, layoutStyles } from "../CommonStyle";
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 
 const InterfaceAdvancedConfig = forwardRef((props, ref) => {
+  const { isAdmin } = useDeviceManagement();
   const { id: deviceId } = useParams();
   const [interfaceData, setInterfaceData] = useState({});
   const [editedData, setEditedData] = useState({});
@@ -131,36 +133,38 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
       <Table bordered hover className="mb-0" scrollable>
         <thead style={{ position: 'sticky', top: 0, zIndex: 2, backgroundColor: '#fff' }}>
           <tr>
-            <th style={{ 
-              ...tableStyles.stickyLeftCellCheckbox, 
-              position: 'sticky', 
-              left: 0, 
-              zIndex: 3,
-              backgroundColor: '#fff'
-            }}>
-              <Input
-                type="checkbox"
-                onChange={handleSelectAll}
-                checked={selectedInterfaces.length === Object.keys(interfaceData).length}
-              />
-            </th>
-            <th style={{ 
-              ...tableStyles.headerCell, 
-              position: 'sticky', 
-              left: '40px', 
+            {isAdmin && (
+              <th style={{
+                ...tableStyles.stickyLeftCellCheckbox,
+                position: 'sticky',
+                left: 0,
+                zIndex: 3,
+                backgroundColor: '#fff'
+              }}>
+                <Input
+                  type="checkbox"
+                  onChange={handleSelectAll}
+                  checked={selectedInterfaces.length === Object.keys(interfaceData).length}
+                />
+              </th>
+            )}
+            <th style={{
+              ...tableStyles.headerCell,
+              position: 'sticky',
               zIndex: 3,
               backgroundColor: '#fff'
             }}>Interface</th>
             {tableHeaders.slice(2).map((header, index) => (
-              <th key={index} style={{ 
-                ...tableStyles.headerCell, 
-                position: 'sticky', 
-                top: 0, 
+              <th key={index} style={{
+                ...tableStyles.headerCell,
+                position: 'sticky',
+                top: 0,
                 zIndex: 2,
                 backgroundColor: '#fff',
                 textAlign: 'center'
               }}>{header.label}</th>
             ))}
+            
           </tr>
         </thead>
         {tableLoading ? (
@@ -183,33 +187,35 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
           <tbody>
             {Object.entries(interfaceData).map(([interfaceId, data]) => (
               <tr key={interfaceId}>
-                <td style={{ 
-                  ...tableStyles.stickyLeftCellCheckbox, 
-                  position: 'sticky', 
-                  left: 0, 
+                {isAdmin && (
+                  <td style={{
+                    ...tableStyles.stickyLeftCellCheckbox,
+                    position: 'sticky',
+                    left: 0,
+                    zIndex: 1,
+                    backgroundColor: '#fff'
+                  }}>
+                    <Input
+                      type="checkbox"
+                      checked={selectedInterfaces.includes(interfaceId)}
+                      onChange={() => handleSelectInterface(interfaceId)}
+                    />
+                  </td>
+                )}
+                <td style={{
+                  ...tableStyles.stickyLeftCell,
+                  position: 'sticky',
                   zIndex: 1,
-                  backgroundColor: '#fff'
-                }}>
-                  <Input
-                    type="checkbox"
-                    checked={selectedInterfaces.includes(interfaceId)}
-                    onChange={() => handleSelectInterface(interfaceId)}
-                  />
-                </td>
-                <td style={{ 
-                  ...tableStyles.stickyLeftCell, 
-                  position: 'sticky', 
-                  left: '40px', 
-                  zIndex: 1,
-                  backgroundColor: '#fff'
+                  backgroundColor: '#fff',
+                  textAlign: 'center'
                 }}>{interfaceId}</td>
-                <td style={{textAlign: 'center'}}>
+                <td style={{ textAlign: 'center' }}>
                   {selectedInterfaces.includes(interfaceId) ? (
                     <Input
                       type="select"
                       value={editedData[interfaceId]?.Fec || data.Fec || ""}
                       onChange={(e) => handleFieldChange(interfaceId, "Fec", e.target.value)}
-                      style={{margin: '0 auto', width: '80%'}}
+                      style={{ margin: '0 auto', width: '80%' }}
                     >
                       <option value="">Select FEC</option>
                       {staticFields.Fec.map(option => (
@@ -220,13 +226,13 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                     data.Fec || ""
                   )}
                 </td>
-                <td style={{textAlign: 'center'}}>
+                <td style={{ textAlign: 'center' }}>
                   {selectedInterfaces.includes(interfaceId) ? (
                     <Input
                       type="select"
                       value={editedData[interfaceId]?.Mode || data.Mode || ""}
                       onChange={(e) => handleFieldChange(interfaceId, "Mode", e.target.value)}
-                      style={{margin: '0 auto', width: '80%'}}
+                      style={{ margin: '0 auto', width: '80%' }}
                     >
                       <option value="">Select Mode</option>
                       {staticFields.Mode.map(option => (
@@ -237,13 +243,13 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                     data.Mode || ""
                   )}
                 </td>
-                <td style={{textAlign: 'center'}}>
+                <td style={{ textAlign: 'center' }}>
                   {selectedInterfaces.includes(interfaceId) ? (
                     <Input
                       type="select"
                       value={editedData[interfaceId]?.Speed || data.Speed || ""}
                       onChange={(e) => handleFieldChange(interfaceId, "Speed", e.target.value)}
-                      style={{margin: '0 auto', width: '80%'}}
+                      style={{ margin: '0 auto', width: '80%' }}
                     >
                       <option value="">Select Speed</option>
                       {staticFields.Speed.map(option => (
@@ -254,39 +260,41 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                     data.Speed || ""
                   )}
                 </td>
-                <td className="text-center">
-                  {selectedInterfaces.includes(interfaceId) && (
-                    <Button
-                      id={`save-${interfaceId}`}
-                      onClick={() => handleSave(interfaceId)}
-                      disabled={savingInterfaces[interfaceId]}
-                      style={{
-                        width: '28px',
-                        height: '28px',
-                        padding: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderRadius: '4px',
-                        background: '#e6fff0',
-                        border: '1px solid #10b981',
-                        color: '#10b981',
-                        margin: '0 auto'
-                      }}
-                    >
-                      {savingInterfaces[interfaceId] ? (
-                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                      ) : (
-                        <i className="ri-save-line" style={{ fontSize: '14px' }} />
-                      )}
-                    </Button>
-                  )}
-                  {selectedInterfaces.includes(interfaceId) && (
-                    <UncontrolledTooltip placement="top" target={`save-${interfaceId}`}>
-                      Save Changes
-                    </UncontrolledTooltip>
-                  )}
-                </td>
+                {isAdmin && (
+                  <td className="text-center">
+                    {selectedInterfaces.includes(interfaceId) && (
+                      <Button
+                        id={`save-${interfaceId}`}
+                        onClick={() => handleSave(interfaceId)}
+                        disabled={savingInterfaces[interfaceId]}
+                        style={{
+                          width: '28px',
+                          height: '28px',
+                          padding: 0,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: '4px',
+                          background: '#e6fff0',
+                          border: '1px solid #10b981',
+                          color: '#10b981',
+                          margin: '0 auto'
+                        }}
+                      >
+                        {savingInterfaces[interfaceId] ? (
+                          <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+                        ) : (
+                          <i className="ri-save-line" style={{ fontSize: '14px' }} />
+                        )}
+                      </Button>
+                    )}
+                    {selectedInterfaces.includes(interfaceId) && (
+                      <UncontrolledTooltip placement="top" target={`save-${interfaceId}`}>
+                        Save Changes
+                      </UncontrolledTooltip>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>

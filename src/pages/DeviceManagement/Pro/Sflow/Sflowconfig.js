@@ -20,12 +20,13 @@ import {
 import { toast } from "react-toastify";
 import NoDataFound from "../NoData";
 import { RiRefreshLine } from "react-icons/ri";
-
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const Sflowconfig = forwardRef((props, ref) => {
   document.title = "" + process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | SFLOW Information";
-  
+
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
+  const { isAdmin } = useDeviceManagement();
   const [formData, setFormData] = useState({});
   const [interfaceData, setInterfaceData] = useState([]);
   const [modifiedFields, setModifiedFields] = useState({});
@@ -75,18 +76,18 @@ const Sflowconfig = forwardRef((props, ref) => {
 
   const validateField = (key, value, config) => {
     if (value === undefined || value === null || value === "") return "";
-    
+
     if (config.type === "number") {
       const numValue = Number(value);
       if (isNaN(numValue)) return "Must be a number";
       if (config.min !== undefined && numValue < config.min) return `Minimum value is ${config.min}`;
       if (config.max !== undefined && numValue > config.max) return `Maximum value is ${config.max}`;
     }
-    
+
     if (config.pattern && !new RegExp(config.pattern).test(value)) {
       return "Invalid format";
     }
-    
+
     return "";
   };
 
@@ -105,7 +106,7 @@ const Sflowconfig = forwardRef((props, ref) => {
     try {
       setIsLoading(true);
       setIsInterfaceLoading(true);
-      
+
       const response = await axios.post(PRO_GET_SFLOW_CONFIG_URL, {
         deviceId: deviceIpAddress
       });
@@ -149,7 +150,7 @@ const Sflowconfig = forwardRef((props, ref) => {
   const handleSystemConfigChange = (key, value) => {
     const config = basicConfigFields.find(h => h.key === key);
     const error = validateField(key, value, config);
-    
+
     setFormErrors(prev => ({
       ...prev,
       [key]: error
@@ -172,16 +173,16 @@ const Sflowconfig = forwardRef((props, ref) => {
   const handleInterfaceChange = (interfaceName, key, value) => {
     const config = interfaceConfigHeaders.find(h => h.key === key);
     const error = validateField(key, value, config);
-    
+
     setFormErrors(prev => ({
       ...prev,
       [`${interfaceName}/${key}`]: error
     }));
 
     const parsedValue = parseValue(value, config);
-    setInterfaceData(prev => 
-      prev.map(iface => 
-        iface.name === interfaceName 
+    setInterfaceData(prev =>
+      prev.map(iface =>
+        iface.name === interfaceName
           ? { ...iface, [key]: value }
           : iface
       )
@@ -197,8 +198,8 @@ const Sflowconfig = forwardRef((props, ref) => {
   };
 
   const handleSelectInterface = (interfaceName, isChecked) => {
-    setSelectedInterfaces(prev => 
-      isChecked 
+    setSelectedInterfaces(prev =>
+      isChecked
         ? [...prev, interfaceName]
         : prev.filter(name => name !== interfaceName)
     );
@@ -221,7 +222,7 @@ const Sflowconfig = forwardRef((props, ref) => {
         };
 
         const response = await axios.post(UPDATE_SFLOW_CONFIG_DATA, payload);
-        
+
         if (response?.statusCode === 200) {
           toast.success("Configuration updated successfully", {
             toastId: "config-update-success",
@@ -242,18 +243,18 @@ const Sflowconfig = forwardRef((props, ref) => {
   }));
 
   const filteredInterfaces = interfaceData
-  .filter(iface => 
-    iface.name.toLowerCase().includes(interfaceFilter.toLowerCase())
-  )
-  .sort((a, b) => {
-    const [, letterA = '', numA = 0] = a.name.match(/([a-zA-Z]+)(\d+)/) || [];
-    const [, letterB = '', numB = 0] = b.name.match(/([a-zA-Z]+)(\d+)/) || [];
-    
-    if (letterA !== letterB) {
-      return letterA.localeCompare(letterB);
-    }
-    return parseInt(numA) - parseInt(numB);
-  });
+    .filter(iface =>
+      iface.name.toLowerCase().includes(interfaceFilter.toLowerCase())
+    )
+    .sort((a, b) => {
+      const [, letterA = '', numA = 0] = a.name.match(/([a-zA-Z]+)(\d+)/) || [];
+      const [, letterB = '', numB = 0] = b.name.match(/([a-zA-Z]+)(\d+)/) || [];
+
+      if (letterA !== letterB) {
+        return letterA.localeCompare(letterB);
+      }
+      return parseInt(numA) - parseInt(numB);
+    });
 
   return (
     <div>
@@ -294,62 +295,64 @@ const Sflowconfig = forwardRef((props, ref) => {
       <Col lg={12}>
         <Card>
           <CardBody>
-            <div style={{maxHeight: "400px", overflowY: "auto"}}>
+            <div style={{ maxHeight: "400px", overflowY: "auto" }}>
               <Table className="table-nowrap align-middle mb-0" hover bordered>
                 <thead>
-                <tr onMouseEnter={() => setIsHeaderHovered(true)}
-        onMouseLeave={() => setIsHeaderHovered(false)}>
-                        <th style={{position: "sticky", top: 0, left: 0, backgroundColor: "#fff", zIndex: 2}}>
-        {(isHeaderHovered || selectedInterfaces.length > 0) && (
-          <Input
-            type="checkbox"
-            onChange={(e) => handleSelectAll(e.target.checked)}
-            checked={selectedInterfaces.length === filteredInterfaces.length && filteredInterfaces.length > 0}
-            indeterminate={selectedInterfaces.length > 0 && selectedInterfaces.length < filteredInterfaces.length}
-          />
-        )}
-      </th>
-      <th style={{position: "sticky", top: 0, left: "0px", backgroundColor: "#fff", zIndex: 2}}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <span>Interface</span>
-          <button
-            id="interface-filter-btn"
-            style={{
-              background: 'none',
-              border: 'none',
-              padding: '2px',
-              cursor: 'pointer',
-              color: interfaceFilter ? '#0d6efd' : '#666'
-            }}
-            onClick={() => setIsFilterActive(!isFilterActive)}
-          >
-            <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
-          </button>
-          <UncontrolledPopover
-            placement="bottom"
-            target="interface-filter-btn"
-            isOpen={isFilterActive}
-            toggle={() => setIsFilterActive(false)}
-            trigger="legacy"
-          >
-            <PopoverBody>
-              <Input
-                type="text"
-                placeholder="Filter interface..."
-                value={interfaceFilter}
-                onChange={(e) => setInterfaceFilter(e.target.value)}
-                autoFocus
-              />
-            </PopoverBody>
-          </UncontrolledPopover>
-        </div>
-      </th>
+                  <tr onMouseEnter={() => setIsHeaderHovered(true)}
+                    onMouseLeave={() => setIsHeaderHovered(false)}>
+                    {isAdmin && (
+                    <th style={{ position: "sticky", top: 0, left: 0, backgroundColor: "#fff", zIndex: 2 }}>
+                      {(isHeaderHovered || selectedInterfaces.length > 0) && (
+                        <Input
+                          type="checkbox"
+                          onChange={(e) => handleSelectAll(e.target.checked)}
+                          checked={selectedInterfaces.length === filteredInterfaces.length && filteredInterfaces.length > 0}
+                          indeterminate={selectedInterfaces.length > 0 && selectedInterfaces.length < filteredInterfaces.length}
+                        />
+                      )}
+                    </th>
+                    )}
+                    <th style={{ position: "sticky", top: 0, left: "0px", backgroundColor: "#fff", zIndex: 2 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <span>Interface</span>
+                        <button
+                          id="interface-filter-btn"
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: '2px',
+                            cursor: 'pointer',
+                            color: interfaceFilter ? '#0d6efd' : '#666'
+                          }}
+                          onClick={() => setIsFilterActive(!isFilterActive)}
+                        >
+                          <i className="ri-filter-line" style={{ fontSize: '14px' }}></i>
+                        </button>
+                        <UncontrolledPopover
+                          placement="bottom"
+                          target="interface-filter-btn"
+                          isOpen={isFilterActive}
+                          toggle={() => setIsFilterActive(false)}
+                          trigger="legacy"
+                        >
+                          <PopoverBody>
+                            <Input
+                              type="text"
+                              placeholder="Filter interface..."
+                              value={interfaceFilter}
+                              onChange={(e) => setInterfaceFilter(e.target.value)}
+                              autoFocus
+                            />
+                          </PopoverBody>
+                        </UncontrolledPopover>
+                      </div>
+                    </th>
                     {interfaceConfigHeaders.map((header, index) => (
-                      <th style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}} key={index}>
+                      <th style={{ position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1 }} key={index}>
                         {header.key}
                       </th>
                     ))}
-                    <th style={{position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1}}>
+                    <th style={{ position: "sticky", top: 0, backgroundColor: "#fff", zIndex: 1 }}>
                       <RiRefreshLine id="refreshBtn" className="cursor-pointer" onClick={fetchData} />
                       <UncontrolledTooltip placement="top" target="refreshBtn">
                         Refresh Data
@@ -367,9 +370,10 @@ const Sflowconfig = forwardRef((props, ref) => {
                   ) : filteredInterfaces.length > 0 ? (
                     filteredInterfaces.map((iface, index) => (
                       <tr key={index}
-                          onMouseEnter={() => setHoveredRow(iface.name)}
-                          onMouseLeave={() => setHoveredRow(null)}>
-                        <td style={{position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1}}>
+                        onMouseEnter={() => setHoveredRow(iface.name)}
+                        onMouseLeave={() => setHoveredRow(null)}>
+                        {isAdmin && (
+                        <td style={{ position: "sticky", left: 0, backgroundColor: "#fff", zIndex: 1 }}>
                           {(hoveredRow === iface.name || selectedInterfaces.length > 0) && (
                             <Input
                               type="checkbox"
@@ -378,7 +382,8 @@ const Sflowconfig = forwardRef((props, ref) => {
                             />
                           )}
                         </td>
-                        <td style={{position: "sticky", backgroundColor: "#fff", zIndex: 1}}>
+                        )}
+                        <td style={{ position: "sticky", backgroundColor: "#fff", zIndex: 1 }}>
                           {iface.name}
                         </td>
                         {interfaceConfigHeaders.map((header, colIndex) => (

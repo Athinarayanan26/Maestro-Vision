@@ -7,8 +7,9 @@ import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
 import NoDataFound from '../../../NoData';
-
+import { useDeviceManagement } from '../../../../Context/DeviceManagementContext';
 const TCP_ENCAP_PanelStats = React.forwardRef((props, ref) => {
+    const { isAdmin } = useDeviceManagement();
     const [panelData, setPanelData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [expandedRows, setExpandedRows] = useState({});
@@ -93,7 +94,9 @@ const TCP_ENCAP_PanelStats = React.forwardRef((props, ref) => {
                         <th scope="col">Pre Status</th>
                         <th scope="col">Total Stream Cnt</th>
                         <th scope="col">Working Stream Cnt</th>
-                        <th scope="col">Actions</th>
+                        {isAdmin && (
+                            <th scope="col">Actions</th>
+                        )}
                     </tr>
                 </thead>
                 <tbody>
@@ -127,6 +130,7 @@ const TCP_ENCAP_PanelStats = React.forwardRef((props, ref) => {
                                     <td>{data[0]["Pre Status"]}</td>
                                     <td>{data[0]["Total Stream Cnt"]}</td>
                                     <td>{data[0]["Working Stream Cnt"]}</td>
+                                    {isAdmin && (
                                     <td>
                                         <Button
                                             style={{...buttonStyles.base, ...snmpInformsStyles.deleteButton}}
@@ -146,6 +150,7 @@ const TCP_ENCAP_PanelStats = React.forwardRef((props, ref) => {
                                             Clear stats for interface {id}
                                         </UncontrolledTooltip>
                                     </td>
+                                    )}
                                 </tr>
                                 <UncontrolledTooltip target={`row-${id}`}>
                                     Click to {expandedRows[id] ? 'collapse' : 'expand'} stream details

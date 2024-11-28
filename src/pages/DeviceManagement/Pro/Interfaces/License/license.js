@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from "react";
-import { Card, CardBody, Container, Row, Col, Table, Spinner, Input, FormGroup, Label, Switch, UncontrolledTooltip } from "reactstrap";
-import { useParams } from "react-router-dom";
-import axios from "axios";
-import { GET_LICENSE_DATA, UPDATE_LICENSE_DATA } from "../../../../../helpers/url_helper";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Row, Col, Spinner, Table, Button, UncontrolledTooltip, Input, FormGroup } from 'reactstrap';
+import { useParams } from 'react-router-dom';
 import NoDataFound from "../../NoData";
+import { GET_LICENSE_DATA, UPDATE_LICENSE_DATA } from "../../../../../helpers/url_helper";
 import { RiRefreshLine, RiEditLine, RiSaveLine, RiCloseLine } from "react-icons/ri";
-import { systemInfoStyles, buttonStyles, formStyles } from "../../CommonStyle";
+import { systemInfoStyles, buttonStyles } from "../../CommonStyle";
 import { toast } from "react-toastify";
+import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const License = () => {
+  const { isAdmin } = useDeviceManagement();
   const [licenseData, setLicenseData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -16,11 +18,11 @@ const License = () => {
   const [saving, setSaving] = useState(false);
   const { id: deviceId } = useParams();
 
-  // List of fields that should use switch input with range 0-1 and default 1
+  // List of fields that should use switch input
   const switchFields = [
     'Func Action Node Add Cpu Header',
     'Func Action Node Add Cpu Pbb',
-    'Func Action Node Add Cpu Vlan', 
+    'Func Action Node Add Cpu Vlan',
     'Func Action Node Add Mac Tag',
     'Func Action Node Add Tenant Tag',
     'Func Action Node Add Vlan',
@@ -74,12 +76,6 @@ const License = () => {
     fetchLicenseData();
   }, [deviceId]);
 
-  const capitalizeAndFormat = (str) => {
-    return str.split('_')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(' ');
-  };
-
   const handleEdit = () => {
     setEditMode(true);
   };
@@ -95,7 +91,6 @@ const License = () => {
       const modifiedFields = {};
       Object.keys(editedData).forEach(key => {
         if (editedData[key] !== licenseData[key] && editedData[key] !== '') {
-          // Parse all values to integers
           modifiedFields[key] = parseInt(editedData[key]) || 0;
         }
       });
@@ -134,19 +129,16 @@ const License = () => {
   };
 
   if (loading) {
-    return <div className="text-center"><Spinner /></div>;
+    return (
+      <div className="text-center">
+        <Spinner color="primary" />
+      </div>
+    );
   }
 
   if (!licenseData || Object.keys(licenseData).length === 0) {
     return <NoDataFound />;
   }
-
-  const entries = Object.entries(licenseData);
-  const chunkSize = Math.ceil(entries.length / 4);
-  const firstPart = entries.slice(0, chunkSize);
-  const secondPart = entries.slice(chunkSize, chunkSize * 2);
-  const thirdPart = entries.slice(chunkSize * 2, chunkSize * 3);
-  const fourthPart = entries.slice(chunkSize * 3);
 
   const renderInput = (key, value) => {
     if (switchFields.includes(key)) {
@@ -159,17 +151,15 @@ const License = () => {
           />
         </FormGroup>
       );
-    } else {
-      return (
-        <Input
-          type="text"
-          style={formStyles.input}
-          value={editedData[key] !== undefined && editedData[key] !== null ? editedData[key].toString() : ''}
-          onChange={(e) => handleInputChange(key, e.target.value)}
-          onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-        />
-      );
     }
+    return (
+      <Input
+        type="text"
+        value={editedData[key] !== undefined && editedData[key] !== null ? editedData[key].toString() : ''}
+        onChange={(e) => handleInputChange(key, e.target.value)}
+        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+      />
+    );
   };
 
   const renderValue = (key, value) => {
@@ -177,7 +167,7 @@ const License = () => {
     if (typeof value === 'object' && value !== null) {
       return Object.entries(value).map(([k, v]) => (
         <div key={k}>
-          <strong>{capitalizeAndFormat(k)}:</strong> {v === "" || v === null || v === undefined ? "" : v}
+          <strong>{k}:</strong> {v === "" || v === null || v === undefined ? "" : v}
         </div>
       ));
     }
@@ -187,7 +177,7 @@ const License = () => {
           <Input
             type="switch"
             checked={parseInt(value || 0) === 1}
-            disabled={true}
+            readOnly
           />
         </FormGroup>
       );
@@ -196,104 +186,112 @@ const License = () => {
   };
 
   return (
-    <React.Fragment>
+    <>
       <div style={systemInfoStyles.toolbar}>
-        <button
+        <Button
+          id="refreshBtn"
           style={systemInfoStyles.refreshButton}
           onClick={fetchLicenseData}
           disabled={loading || saving}
-          id="refreshBtn"
         >
           {loading ? (
             <Spinner style={systemInfoStyles.spinner} />
           ) : (
             <RiRefreshLine style={systemInfoStyles.icon} />
           )}
-        </button>
-        <UncontrolledTooltip placement="top" target="refreshBtn">
-          Refresh
+        </Button>
+        <UncontrolledTooltip placement="bottom" target="refreshBtn">
+          Refresh Data
         </UncontrolledTooltip>
-
-        {!editMode ? (
-          <button
-            style={{...buttonStyles.iconButton, ...buttonStyles.resetButton}}
-            onClick={handleEdit}
-            id="editBtn"
-          >
-            <RiEditLine style={systemInfoStyles.icon} />
-          </button>
-        ) : (
+        {isAdmin && (
           <>
-            <button
-              style={{...buttonStyles.iconButton, ...buttonStyles.saveButton}}
-              onClick={handleSave}
-              disabled={saving}
-              id="saveBtn"
-            >
-              {saving ? (
-                <Spinner size="sm" />
-              ) : (
-                <RiSaveLine style={systemInfoStyles.icon} />
-              )}
-            </button>
-            <button
-              style={{...buttonStyles.iconButton, ...buttonStyles.resetButton}}
-              onClick={handleReset}
-              disabled={saving}
-              id="resetBtn"
-            >
-              <RiCloseLine style={systemInfoStyles.icon} />
-            </button>
+            {!editMode ? (
+              <Button
+                id="editBtn"
+                style={systemInfoStyles.refreshButton}
+                onClick={handleEdit}
+              >
+                <RiEditLine style={systemInfoStyles.icon} />
+              </Button>
+            ) : (
+              <>
+                <Button
+                  id="saveBtn"
+                  style={systemInfoStyles.refreshButton}
+                  onClick={handleSave}
+                  disabled={saving}
+                >
+                  {saving ? (
+                    <Spinner size="sm" />
+                  ) : (
+                    <RiSaveLine style={systemInfoStyles.icon} />
+                  )}
+                </Button>
+                <Button
+                  id="resetBtn"
+                  style={systemInfoStyles.refreshButton}
+                  onClick={handleReset}
+                  disabled={saving}
+                >
+                  <RiCloseLine style={systemInfoStyles.icon} />
+                </Button>
+              </>
+            )}
           </>
         )}
       </div>
- 
-      <div className="row">
-        <div className="col-md-3">
-          {firstPart.map(([key, value], index) => (
-            <div key={index} className="d-flex justify-content-between align-items-center p-2 border-bottom">
-              <strong>{capitalizeAndFormat(key)}:</strong>
-              <div>
-                {editMode ? renderInput(key, value) : renderValue(key, value)}
-              </div>
-            </div>
-          ))}
-        </div>
 
-        <div className="col-md-3">
-          {secondPart.map(([key, value], index) => (
-            <div key={index} className="d-flex justify-content-between align-items-center p-2 border-bottom">
-              <strong>{capitalizeAndFormat(key)}:</strong>
-              <div>
-                {editMode ? renderInput(key, value) : renderValue(key, value)}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="col-md-3">
-          {thirdPart.map(([key, value], index) => (
-            <div key={index} className="d-flex justify-content-between align-items-center p-2 border-bottom">
-              <strong>{capitalizeAndFormat(key)}:</strong>
-              <div>
-                {editMode ? renderInput(key, value) : renderValue(key, value)}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <div className="col-md-3">
-          {fourthPart.map(([key, value], index) => (
-            <div key={index} className="d-flex justify-content-between align-items-center p-2 border-bottom">
-              <strong>{capitalizeAndFormat(key)}:</strong>
-              <div>
-                {editMode ? renderInput(key, value) : renderValue(key, value)}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </React.Fragment>
+      <Row>
+        <Col md={4}>
+          <div className="table-responsive">
+            <Table hover className="mb-0" style={{ backgroundColor: '#fff' }}>
+              <tbody>
+                {Object.entries(licenseData).slice(0, Math.ceil(Object.entries(licenseData).length / 3)).map(([key, value], index) => (
+                  <tr key={index}>
+                    <td style={{fontWeight: 'bold'}}>{key}</td>
+                    <td style={{color: '#666', wordBreak: 'break-all'}}>
+                      {editMode ? renderInput(key, value) : renderValue(key, value)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+        </Col>
+        <Col md={4}>
+          <div className="table-responsive">
+            <Table hover className="mb-0" style={{ backgroundColor: '#fff' }}>
+              <tbody>
+                {Object.entries(licenseData).slice(Math.ceil(Object.entries(licenseData).length / 3), Math.ceil(2 * Object.entries(licenseData).length / 3)).map(([key, value], index) => (
+                  <tr key={index}>
+                    <td style={{fontWeight: 'bold'}}>{key}</td>
+                    <td style={{color: '#666', wordBreak: 'break-all'}}>
+                      {editMode ? renderInput(key, value) : renderValue(key, value)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+        </Col>
+        <Col md={4}>
+          <div className="table-responsive">
+            <Table hover className="mb-0" style={{ backgroundColor: '#fff' }}>
+              <tbody>
+                {Object.entries(licenseData).slice(Math.ceil(2 * Object.entries(licenseData).length / 3)).map(([key, value], index) => (
+                  <tr key={index}>
+                    <td style={{fontWeight: 'bold'}}>{key}</td>
+                    <td style={{color: '#666', wordBreak: 'break-all'}}>
+                      {editMode ? renderInput(key, value) : renderValue(key, value)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+        </Col>
+      </Row>
+    </>
   );
 };
 

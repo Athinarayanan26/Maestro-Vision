@@ -192,7 +192,7 @@ const SystemSettings = () => {
 
     return (
         <div className="p-3">
-            {isAdmin && (
+            
                 <div className="d-flex justify-content-end gap-2 mb-3">
                     <Button
                         id="refreshButton"
@@ -205,7 +205,8 @@ const SystemSettings = () => {
                     <UncontrolledTooltip placement="top" target="refreshButton">
                         Refresh data
                     </UncontrolledTooltip>
-
+                    {isAdmin && (
+                        <>
                     {!isEditing ? (
                         <Button
                             id="editButton"
@@ -222,7 +223,7 @@ const SystemSettings = () => {
                                 onClick={handleReset}
                                 disabled={isSaving}
                             >
-                                <i className="ri-restart-line" />
+                                <i className="ri-close-line" />
                             </Button>
                             <Button
                                 id="saveButton"
@@ -234,10 +235,12 @@ const SystemSettings = () => {
                             </Button>
                         </>
                     )}
+                    </>
+                )}
                 </div>
-            )}
+          
 
-            <div className="d-flex justify-content-center">
+            <div>
                 <div style={{ width: '400px' }}>
                     {/* Slot Settings */}
                     <div className="mb-4">

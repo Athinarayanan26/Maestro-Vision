@@ -7,8 +7,10 @@ import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
 import NoDataFound from '../../../NoData';
+import { useDeviceManagement } from '../../../../Context/DeviceManagementContext';
 
 const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
+    const { isAdmin } = useDeviceManagement();
     const [panelData, setPanelData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [editedValues, setEditedValues] = useState({});
@@ -203,6 +205,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
             <Table bordered striped responsive>
                 <thead>
                     <tr>
+                        {isAdmin && (
                         <th>
                             <Input
                                 type="checkbox"
@@ -210,11 +213,13 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                                 checked={Object.values(selectedRows).every(Boolean) && Object.keys(selectedRows).length > 0}
                             />
                         </th>
+                        )}
                         <th>Interface ID</th>
                         <th>Listen Port</th>
                         <th>Passthrough Server ID</th>
                         <th>Passthrough Interface</th>
                         <th>Server On</th>
+                        {isAdmin && (
                         <th>
                             <div className="d-flex">
                                 <Button
@@ -230,6 +235,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                                 </UncontrolledTooltip>
                             </div>
                         </th>
+                        )}
                     </tr>
                 </thead>
                 <tbody>
@@ -248,6 +254,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                     ) : (
                         Object.entries(panelData).map(([id, data]) => (
                             <tr key={id}>
+                                {isAdmin && (
                                 <td>
                                     <Input
                                         type="checkbox"
@@ -255,6 +262,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                                         onChange={() => handleSelectRow(id)}
                                     />
                                 </td>
+                                )}
                                 <td>{id}</td>
                                 <td>
                                     {selectedRows[id] ? (
@@ -316,6 +324,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                                         <span>{data['Server On'].toString()}</span>
                                     )}
                                 </td>
+                                {isAdmin && (
                                 <td>
                                     <div className="d-flex gap-2">
                                         <Button
@@ -346,6 +355,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                                         </UncontrolledTooltip> */}
                                     </div>
                                 </td>
+                                )}
                             </tr>
                         ))
                     )}

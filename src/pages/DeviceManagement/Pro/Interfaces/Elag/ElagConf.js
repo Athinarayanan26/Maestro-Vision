@@ -426,6 +426,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                 transition: 'background-color 0.2s ease'
               }}
             >
+              {isAdmin && (
               <th style={{
                 width: '40px',
                 minWidth: '40px',
@@ -440,6 +441,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                   }}
                 />
               </th>
+              )}
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('elagId')}>
@@ -607,6 +609,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                   </PopoverBody>
                 </Popover>
               </th>
+              {isAdmin && (
               <th>
                 {(selectedRows.length > 0 || showNewElagForm) && (
                   <Button 
@@ -635,11 +638,13 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                   </Button>
                 )}
               </th>
+              )}
             </tr>
           </thead>
           <tbody>
             {showNewElagForm && (
               <tr>
+                {isAdmin && (
                 <td className="align-middle">
                   <Input type="checkbox"
                     checked={true}  // Always checked since it's new
@@ -647,6 +652,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                     style={{ display: 'none' }}
                   />
                 </td>
+                )}
                 <td className="align-middle">
                   <Input
                     type="number"
@@ -748,6 +754,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                   backgroundColor: hoveredRow === elagId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
                 }}
               >
+                {isAdmin && ( 
                 <td style={{ width: '40px', minWidth: '40px', position: 'relative' }} className="align-middle">
                   {/* Show checkbox only on hover OR if any row is selected */}
                   {(hoveredRow === elagId || selectedRows.length > 0) && (
@@ -758,6 +765,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                     />
                   )}
                 </td>
+                )}
                 <td className="align-middle">{elagId}</td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (
@@ -838,8 +846,9 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                     elagInfo[elagId]["Is Dynamic Or Elastic"] || ''
                   )}
                 </td>
+                {isAdmin && (
                 <td className="align-middle">
-                  {isAdmin && (
+                 
                   <div className="d-flex">
                     {selectedRows.includes(elagId) ? (
                       // Show only delete button when row is selected
@@ -871,8 +880,9 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                       </Button>
                     ) : null}
                   </div>
-                  )}
+                 
                 </td>
+                 )}
               </tr>
               ))
             ) : (
