@@ -1149,8 +1149,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> getLogin(String deviceId) {
         try {
             serverApplication.disableSSLVerification();
-            restTemplate.postForObject("https://" + deviceId + ":2020/rest/v1/login?username=admin&password=passok", null, String.class);
-            //return "Success Login";
+            Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(deviceId);
+            AdvanceDeviceEntity advanceDeviceEntity;
+            if (devicesEntityOptional.isPresent()) {
+                advanceDeviceEntity = devicesEntityOptional.get();
+                restTemplate.postForObject("https://" + deviceId + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
+            }
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + deviceId, e);
         }

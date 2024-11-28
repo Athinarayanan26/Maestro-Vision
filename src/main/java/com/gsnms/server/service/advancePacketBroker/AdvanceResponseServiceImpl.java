@@ -1069,13 +1069,13 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getIngressGroup(String deviceId) {
         try {
             IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
+            System.out.println("-->" + system.getConfig());
             Map<String, Object> stringObjectMap = (Map<String, Object>) system.getConfig();
+            System.out.println("**" + stringObjectMap);
             IngressConfigDTO systemDTO = new IngressConfigDTO(stringObjectMap);
-
-         //   IngressConfigDTO systemDTO = new IngressConfigDTO();
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Ingress Group to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
