@@ -252,16 +252,15 @@ const SystemSettings = () => {
                                     borderRadius: '6px',
                                     boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
                                 }}>
-                                    <div className="d-flex align-items-center">
+                                    <div className="d-flex justify-content-between align-items-center">
                                         <div style={{
                                             fontSize: '14px',
                                             color: '#333',
-                                            fontWeight: '500',
-                                            width: '120px'
+                                            fontWeight: '500'
                                         }}>
                                             {item.key}:
                                         </div>
-                                        <div className="flex-grow-1">
+                                        <div style={{ width: '200px', textAlign: 'center' }}>
                                             {isLoadingSlot ? (
                                                 <div className="d-flex align-items-center justify-content-center" style={{ height: '32px' }}>
                                                     <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
@@ -277,7 +276,7 @@ const SystemSettings = () => {
                                                         style={{
                                                             height: '32px',
                                                             fontSize: '14px',
-                                                            width: '100%'
+                                                            textAlign: 'center'
                                                         }}
                                                         disabled={isSaving}
                                                     />
@@ -289,6 +288,7 @@ const SystemSettings = () => {
                                                 </div>
                                             )}
                                         </div>
+                                        <div style={{ width: '20px' }}></div>
                                     </div>
                                 </div>
                             </div>
@@ -303,16 +303,15 @@ const SystemSettings = () => {
                             borderRadius: '6px',
                             boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
                         }}>
-                            <div className="d-flex align-items-center">
+                            <div className="d-flex justify-content-between align-items-center">
                                 <div style={{
                                     fontSize: '14px',
                                     color: '#333',
-                                    fontWeight: '500',
-                                    width: '120px'
+                                    fontWeight: '500'
                                 }}>
                                     System Mode:
                                 </div>
-                                <div className="flex-grow-1">
+                                <div style={{ width: '200px', textAlign: 'center' }}>
                                     {isLoadingMode ? (
                                         <div className="d-flex justify-content-center">
                                             <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
@@ -325,7 +324,7 @@ const SystemSettings = () => {
                                                 height: '32px',
                                                 padding: '4px 8px',
                                                 fontSize: '14px',
-                                                width: '100%'
+                                                textAlign: 'center'
                                             }}
                                             disabled={isSaving}
                                         >
@@ -341,6 +340,7 @@ const SystemSettings = () => {
                                         </div>
                                     )}
                                 </div>
+                                <div style={{ width: '20px' }}></div>
                             </div>
                         </div>
                     </div>

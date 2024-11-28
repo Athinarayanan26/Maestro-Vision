@@ -41,7 +41,6 @@ const InterfaceStatus = forwardRef((props, ref) => {
       }
     } catch (error) {
       console.error("Error fetching interface info:", error);
-      toast.error("Failed to fetch interface info");
     } finally {
       setLoading(false);
     }

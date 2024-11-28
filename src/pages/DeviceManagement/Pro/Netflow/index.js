@@ -3,8 +3,10 @@ import { Col, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
 import { toast } from 'react-toastify';
 import Netflowconfig from './Netflowconfig';
 import Netflowstats from './Netflowstats';
-
+import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const Netflow = () => {
+    document.title = "MV NMS | Netflow";
+    const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
     const configRef = useRef();
     const statsRef = useRef();
@@ -132,7 +134,9 @@ const Netflow = () => {
                         height: '20px',
                         background: '#e0e0e0',
                         margin: '0 4px'
-                    }}></div>
+                    }}>
+
+                    </div>
 
                     {/* Reload Button */}
                     <Button
@@ -162,6 +166,9 @@ const Netflow = () => {
                         Reload Data
                     </UncontrolledTooltip>
 
+
+                   {isAdmin && (
+                    <>
                     {/* Config Action Button */}
                     {activeTab === 'config' && (
                         <>
@@ -195,7 +202,10 @@ const Netflow = () => {
                             </UncontrolledTooltip>
                         </>
                     )}
-
+                    </>
+                    )}
+{ isAdmin && ( 
+    <>
                     {/* Stats Action Button */}
                     {activeTab === 'stats' && (
                         <>
@@ -228,6 +238,8 @@ const Netflow = () => {
                                 Clear Selected Statistics
                             </UncontrolledTooltip>
                         </>
+                    )}
+                    </>
                     )}
                 </div>
 

@@ -81,6 +81,7 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
     try {
       const response = await axios.post(CLEAR_INGRESS_GROUP_STATS, {
         deviceId: deviceId,
+        "isUpdate":true,
         ...selectedFields.reduce((acc, field) => ({
           ...acc,
           [field]: 0

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
-import { Form, FormFeedback, Input, Button, UncontrolledTooltip } from 'reactstrap';
+import { Form, FormFeedback, Input, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
 import Loader from '../../../../../Components/Common/Loader';
 import { GET_HTTP_CONFIG_DATA, UPDATE_HTTP_CONFIG_DATA } from '../../../../../helpers/url_helper';
 import { useParams } from 'react-router-dom';
@@ -185,19 +185,23 @@ const HTTPConfig = forwardRef((props, ref) => {
                                     {key}
                                 </span>
                                 <div className="form-check form-switch">
-                                    <Input
-                                        type="switch"
-                                        className="form-check-input"
-                                        checked={httpConfig[key] === "1"}
-                                        onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
-                                        disabled={isSaving}
-                                        style={{
-                                            width: '40px',
-                                            height: '20px',
-                                            cursor: isSaving ? 'not-allowed' : 'pointer',
-                                            margin: 0
-                                        }}
-                                    />
+                                    {isSaving ? (
+                                        <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                                    ) : (
+                                        <Input
+                                            type="switch"
+                                            className="form-check-input"
+                                            checked={httpConfig[key] === "1"}
+                                            onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
+                                            disabled={isSaving}
+                                            style={{
+                                                width: '40px',
+                                                height: '20px',
+                                                cursor: isSaving ? 'not-allowed' : 'pointer',
+                                                margin: 0
+                                            }}
+                                        />
+                                    )}
                                 </div>
                             </div>
                         ))}
@@ -224,18 +228,22 @@ const HTTPConfig = forwardRef((props, ref) => {
                                 Http Body Slice Bytes
                             </span>
                             <div>
-                                <Input
-                                    type="number"
-                                    className={`form-control ${errors["Http Body Slice Bytes"] ? 'is-invalid' : ''}`}
-                                    value={httpConfig["Http Body Slice Bytes"]}
-                                    placeholder={`Default: ${defaultValues["Http Body Slice Bytes"]}`}
-                                    onChange={(e) => handleInputChange("Http Body Slice Bytes", e.target.value)}
-                                    onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
-                                    disabled={isSaving}
-                                    min={0}
-                                    max={Math.pow(2, 32) - 1}
-                                    style={{ width: '150px' }}
-                                />
+                                {isSaving ? (
+                                    <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                                ) : (
+                                    <Input
+                                        type="number"
+                                        className={`form-control ${errors["Http Body Slice Bytes"] ? 'is-invalid' : ''}`}
+                                        value={httpConfig["Http Body Slice Bytes"]}
+                                        placeholder={`Default: ${defaultValues["Http Body Slice Bytes"]}`}
+                                        onChange={(e) => handleInputChange("Http Body Slice Bytes", e.target.value)}
+                                        onFocus={(e) => e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
+                                        disabled={isSaving}
+                                        min={0}
+                                        max={Math.pow(2, 32) - 1}
+                                        style={{ width: '150px' }}
+                                    />
+                                )}
                                 {errors["Http Body Slice Bytes"] && (
                                     <FormFeedback>{errors["Http Body Slice Bytes"]}</FormFeedback>
                                 )}

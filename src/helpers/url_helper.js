@@ -571,7 +571,7 @@ export const UPDATE_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_
 export const GET_INGRESS_GROUP_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/status`;
 
 export const GET_INGRESS_GROUP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/stat`; 
-export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/clearstat`; 
+export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/updatestat`; 
 
 //system mode
 export const UPDATE_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/setsysmode`;

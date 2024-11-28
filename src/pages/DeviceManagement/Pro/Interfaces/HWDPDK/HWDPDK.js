@@ -8,8 +8,12 @@ import { RiDeleteBin6Line, RiRefreshLine } from 'react-icons/ri';
 import { UncontrolledTooltip } from 'reactstrap';
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
+import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const HWDPDK = () => {
+    document.title = "MV NMS | HWDPDK";
+    const { isAdmin } = useDeviceManagement();
+
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -160,6 +164,8 @@ const HWDPDK = () => {
                                     {DPDK_HEADERS.map((header, index) => (
                                         <td key={index}>{stats[header] || 0}</td>
                                     ))}
+                                    {isAdmin && (
+                                        
                                     <td>
                                         <button
                                             id={`clear-dpdk-stats-${id}`}
@@ -175,7 +181,8 @@ const HWDPDK = () => {
                                         >
                                             Clear All Statistics
                                         </UncontrolledTooltip>
-                                    </td>
+                                        </td>
+                                    )}
                                 </tr>
                             ))
                         )}
