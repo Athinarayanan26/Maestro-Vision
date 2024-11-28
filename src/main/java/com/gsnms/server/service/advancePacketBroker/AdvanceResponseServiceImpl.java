@@ -157,14 +157,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) netflowEntity.getConfig();
-            //Object netflowObj = netflowEntity.getNetflowConfig();
-            //ObjectMapper objectMapper = new ObjectMapper();
-            // NetflowConfigDTO netflowConfigDTO = objectMapper.convertValue(netflowObj, NetflowConfigDTO.class);
             NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO(mapDataObj);
             return ResponseEntity.ok(netflowConfigDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting netflowConfig to JSON", e);
-//            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
 
         }
         return null;
@@ -175,9 +171,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
             Map<String, Object> netflowMap = (Map<String, Object>) netflowEntity.getStat();
-            //Object netflowObj = netflowEntity.getNetflowConfig();
-            //ObjectMapper objectMapper = new ObjectMapper();
-            // NetflowConfigDTO netflowConfigDTO = objectMapper.convertValue(netflowObj, NetflowConfigDTO.class);
             NetflowStatDTO netflowDTO = new NetflowStatDTO(netflowMap);
             return ResponseEntity.ok(netflowDTO);
         } catch (Exception e) {
