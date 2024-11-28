@@ -19,6 +19,7 @@ import { ipReassemblyStyles } from '../../CommonStyle';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const IPReass = () => {
+    document.title = "MV-NMS | IP Reassembly";
     const { isAdmin } = useDeviceManagement();
     const [data, setData] = useState({});
     const [loading, setLoading] = useState(true);

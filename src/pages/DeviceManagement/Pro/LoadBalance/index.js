@@ -9,7 +9,7 @@ import {  toast } from "react-toastify";
 import { Container, Row, Col, Nav, NavItem, NavLink, TabContent, TabPane, CardTitle, CardText, Button, Card } from "reactstrap";
 
 const LoadBalance = () => {
-  document.title = "Advanced Packet Broker";
+  document.title = "Load Balance";
 
   const [activeTab, setActiveTab] = useState('1');
 
