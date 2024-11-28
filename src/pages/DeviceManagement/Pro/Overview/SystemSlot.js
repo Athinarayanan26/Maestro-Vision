@@ -7,7 +7,6 @@ import { toast } from 'react-toastify';
 import { buttonStyles } from '../CommonStyle';
 import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext';
 const SystemSlot = () => {
-    document.title = "MV-NMS | System Slot";
     const [slotData, setSlotData] = useState({
         "Slot Id": '',
         "Control Board Ip": ''

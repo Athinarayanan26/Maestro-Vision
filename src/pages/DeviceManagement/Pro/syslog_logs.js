@@ -103,7 +103,6 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
 };
 
 const SyslogyLogs_logs = () => {
-  document.title = "MV-NMS | SysLogs";
 
   const [activeTab, setActiveTab] = useState('remote');
   const [loading, setLoading] = useState(false);

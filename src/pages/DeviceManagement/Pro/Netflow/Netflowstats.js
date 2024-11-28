@@ -30,7 +30,6 @@ const STATS_FIELDS = [
 ];
 
 const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isReloading }, ref) {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | NetFlow Information";
   const { isAdmin, arrowNavTab, trafficSubTab } = useDeviceManagement();
   const { id: deviceId } = useParams();
   const [selectedFields, setSelectedFields] = useState([]);
