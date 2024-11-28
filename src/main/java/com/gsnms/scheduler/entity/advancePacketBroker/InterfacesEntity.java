@@ -31,13 +31,13 @@ public class InterfacesEntity {
 
     private String status;
 
-    private Object config;
-
-    private Object stat;
-
-    private Object interfacestatus;
-
-    private Object phyinfo;
+//    private Object config;
+//
+//    private Object stat;
+//
+//    private Object interfacestatus;
+//
+//    private Object phyinfo;
 
     private Object intfconfig;
 
