@@ -355,6 +355,9 @@ public class ElagConfigListDTO {
     @JsonProperty(value = "Load Balance Mode")
     private String load_balance_mode;
 
+    @JsonProperty(value = "Is Dynamic Or Elastic")
+    private String is_dynamic_or_elastic;
+
     // Helper method to convert Object to Integer safely
     private Integer convertToInt(Object value) {
         if (value instanceof String) {
@@ -399,6 +402,15 @@ public class ElagConfigListDTO {
         } else if (stringObjectMap.containsKey("Load Balance Mode")) {
             this.load_balance_mode = advanceCommonUtils.convertToValue(stringObjectMap.get("Load Balance Mode"));
         }
+
+        if (stringObjectMap.containsKey("is_dynamic_or_elastic")) {
+            this.is_dynamic_or_elastic = advanceCommonUtils.convertToValue(stringObjectMap.get("is_dynamic_or_elastic"));
+
+        } else if (stringObjectMap.containsKey("Is Dynamic Or Elastic")) {
+            this.is_dynamic_or_elastic = advanceCommonUtils.convertToValue(stringObjectMap.get("Is Dynamic Or Elastic"));
+        }
+
+
     }
 
     // Method to convert the DTO to a Map
@@ -419,6 +431,10 @@ public class ElagConfigListDTO {
             map.put("load_balance_mode", this.load_balance_mode);
         }
 
+        if (this.is_dynamic_or_elastic != null) {
+            map.put("is_dynamic_or_elastic", this.is_dynamic_or_elastic);
+        }
+
         return map;
     }
 
@@ -432,6 +448,7 @@ public class ElagConfigListDTO {
         attrMapping.put("Interfaces", "interfaces");
         attrMapping.put("Load Balance Mode", "load_balance_mode");
         attrMapping.put("Load Balance Weight", "load_balance_weight");
+        attrMapping.put("Is Dynamic Or Elastic", "is_dynamic_or_elastic");
 
         // Handle known attributes
         for (Map.Entry<String, String> entry : attrMapping.entrySet()) {
@@ -456,6 +473,11 @@ public class ElagConfigListDTO {
                 case "load_balance_weight":
                     if (this.load_balance_weight != null) {
                         map.put(jsonFieldName, this.load_balance_weight);
+                    }
+
+                case "is_dynamic_or_elastic":
+                    if (this.is_dynamic_or_elastic != null) {
+                        map.put(jsonFieldName, this.is_dynamic_or_elastic);
                     }
                     break;
             }
