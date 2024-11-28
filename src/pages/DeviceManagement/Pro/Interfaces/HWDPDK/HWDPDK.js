@@ -10,6 +10,7 @@ import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
 
 const HWDPDK = () => {
+    document.title = "MV-NMS | HW-DPDK";
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);

@@ -53,7 +53,7 @@ const SystemInformation = () => {
   // Split data into two tables
   const splitData = (data) => {
     if (!data) return [[], []];
-    const entries = Object.entries(data);
+    const entries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
     const midpoint = Math.ceil(entries.length / 2);
     return [
       entries.slice(0, midpoint).map(([key, value]) => ({ label: key, value: formatValue(value) })),

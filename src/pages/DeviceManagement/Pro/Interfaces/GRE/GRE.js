@@ -6,7 +6,9 @@ import { GET_GRE_CONFIG_DATA, UPDATE_GRE_CONFIG_DATA } from '../../../../../help
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
+
 const GRE = () => {
+    document.title = "MV-NMS | GRE";
     const { isAdmin } = useDeviceManagement();
     const deviceId = useParams().id;
     const [greConfig, setGreConfig] = useState({

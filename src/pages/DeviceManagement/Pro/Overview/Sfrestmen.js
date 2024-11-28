@@ -5,6 +5,7 @@ import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
 
 const Sfrestmen = () => {
+    document.title = "MV-NMS | SF Rest Memory"
     const [sfrestmenData, setSfrestmenData] = useState({
         Chunks: '',
         Free: '',

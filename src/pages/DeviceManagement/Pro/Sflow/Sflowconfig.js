@@ -241,9 +241,19 @@ const Sflowconfig = forwardRef((props, ref) => {
     handleRefresh: fetchData
   }));
 
-  const filteredInterfaces = interfaceData.filter(iface => 
+  const filteredInterfaces = interfaceData
+  .filter(iface => 
     iface.name.toLowerCase().includes(interfaceFilter.toLowerCase())
-  );
+  )
+  .sort((a, b) => {
+    const [, letterA = '', numA = 0] = a.name.match(/([a-zA-Z]+)(\d+)/) || [];
+    const [, letterB = '', numB = 0] = b.name.match(/([a-zA-Z]+)(\d+)/) || [];
+    
+    if (letterA !== letterB) {
+      return letterA.localeCompare(letterB);
+    }
+    return parseInt(numA) - parseInt(numB);
+  });
 
   return (
     <div>

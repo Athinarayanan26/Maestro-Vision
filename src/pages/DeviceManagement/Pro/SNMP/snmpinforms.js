@@ -27,7 +27,6 @@ const validateIPv4 = (ip) => {
 };
 
 const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
-  document.title = "MV-NMS | SNMP Informs";
   const { id: deviceId } = useParams();
   const { isAdmin } = useDeviceManagement();
   const [loading, setLoading] = useState(true);

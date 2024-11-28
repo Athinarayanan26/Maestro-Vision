@@ -1,13 +1,12 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Input, FormFeedback, Spinner, Popover, PopoverBody, Button } from 'reactstrap';
+import { Table, Input, FormFeedback, Spinner, Popover, PopoverBody, Button } from 'reactstrap';
 import { useParams } from 'react-router-dom';
-import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
+import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG , GET_ELAG_CONFIG , CREATE_ELAG_NEW_CONFIG} from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
-import { AiOutlineClear } from "react-icons/ai";
 import NoDataFound from '../../NoData';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
-const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewElagForm }, ref) {
+const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, ref) {
   const { isAdmin } = useDeviceManagement();
   const [elagInfo, setElagInfo] = useState({});
   const [originalElagInfo, setOriginalElagInfo] = useState({}); // Store original data
@@ -84,7 +83,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
   const fetchElagInfo = async () => {
     try {
       setIsLoading(true);
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
+      const response = await axios.post(GET_ELAG_CONFIG, {
         deviceId: deviceIpAddress
       });
       setElagInfo(response?.interfaceId || {});
@@ -357,7 +356,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
         requestBody[elagId] = elagData;
       });
 
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
+      const response = await axios.post(CREATE_ELAG_NEW_CONFIG, requestBody);
       setSelectedRows([]);
       setEditingIds([]);
       setShowNewElagForm(false);

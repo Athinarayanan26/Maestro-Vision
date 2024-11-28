@@ -8,7 +8,6 @@ import { toast } from "react-toastify";
 import axios from "axios";
 
 function Flowregexstats({ handleClearStats }) {
-    document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | FLOWREGEX Statistics";
 
     const [selectedRows, setSelectedRows] = useState({});
     const [hoveredRow, setHoveredRow] = useState(null);

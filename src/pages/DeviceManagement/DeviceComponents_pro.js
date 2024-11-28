@@ -69,6 +69,7 @@ import DNSIndex from "./Pro/DNS/DNSIndex";
 import SystemSlot from "./Pro/Overview/SystemSlot";
 import SystemMode from "./Pro/Overview/Systemmode";
 import License from "./Pro/Interfaces/License/license";
+import License_slot_mode from "./Pro/Overview/license_slot_mode";
 import Sfcfg from "./Pro/Overview/sfcfg";
 import NOSInformation from "./Pro/Overview/NOSInformation";
 import VppBasetime from "./Pro/Overview/Vppbasetime";
@@ -452,6 +453,21 @@ const dispatch = useDispatch();
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "basic" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("basic")}
+                          >
+                            Basic CFG
+                          </NavLink>
+                        </NavItem>
+                        {/* <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
                               borderBottom: systemSubTab === "slot" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
@@ -475,7 +491,7 @@ const dispatch = useDispatch();
                           >
                             Mode
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         <NavItem>
                           <NavLink
                             style={{
@@ -582,21 +598,22 @@ const dispatch = useDispatch();
                             Logs
                           </NavLink>
                         </NavItem> */}
-                        <NavItem>
+                         <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: systemSubTab === "users" ? "2px solid #0AB39C" : "none",
+                              borderBottom: systemSubTab === "sfrestmen" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
                             }}
-                            onClick={() => setSystemSubTab("users")}
+                            onClick={() => setSystemSubTab("sfrestmen")}
                           >
-                            Users
+                            SF Rest Memory
                           </NavLink>
                         </NavItem>
+               
                         <NavItem>
                           <NavLink
                             style={{
@@ -625,11 +642,13 @@ const dispatch = useDispatch();
                     {systemSubTab === "syslog" && <SyslogyLogs_logs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
                     {systemSubTab === "sysdebug" && <SysDebug />}
+                    {systemSubTab === "sfrestmen" && <Sfrestmen />}
                     {systemSubTab === "logs" && <SystemLogs />}
-                    {systemSubTab === "users" && <UserMGNT/>}
+                  
                     {systemSubTab === "settings" && <Upgrade/>}
                     {systemSubTab === "nosinformation" && <NOSInformation />}
                     {systemSubTab === "vppbasetime" && <VppBasetime />}
+                    {systemSubTab === "basic" && <License_slot_mode />}
                   </TabPane>
                   {/* Network content */}
                   <TabPane tabId="network">
@@ -849,21 +868,6 @@ const dispatch = useDispatch();
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: trafficSubTab === "sfrestmen" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
-                            }}
-                            onClick={() => setTrafficSubTab("sfrestmen")}
-                          >
-                            SF Rest Memory
-                          </NavLink>
-                        </NavItem>
-                        <NavItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
                               borderBottom: trafficSubTab === "packetBroker" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
@@ -924,7 +928,6 @@ const dispatch = useDispatch();
                       {trafficSubTab === "sflow" && <Statistics />}
                       {trafficSubTab === "tcpreass" && <TCPReassIndex />}
                       {trafficSubTab === "flowregex" && <Flowregex />}
-                      {trafficSubTab === "sfrestmen" && <Sfrestmen />}
                       {trafficSubTab === "flow" && <Flow />}
                       {trafficSubTab === "packetBroker" && <PacketBroker />}
                       {trafficSubTab === "loadbalance" && <LoadBalance />}

@@ -6,6 +6,7 @@ import TCPIP_Common from './TCPIP_Common';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const TCPIPIndex = () => {
+    document.title = "MV-NMS | TCP/IP Stack";
     const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('config');
     const [refreshing, setRefreshing] = useState(false);

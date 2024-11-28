@@ -21,6 +21,7 @@ import IngressGroupStats from "./IngressGroupStats";
 import IngressGroupStatus from "./IngressGroupStatus";
 
 const IngressGroupIndex = () => {
+    document.title = "MV-NMS | Ingress Group";
     const [activeTab, setActiveTab] = useState("stats");
     const [searchTerm, setSearchTerm] = useState("");
     const [isSaving, setIsSaving] = useState(false);

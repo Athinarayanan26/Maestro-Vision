@@ -18,7 +18,6 @@ import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 import NoDataFound from "../NoData";
 
 const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
-  document.title = "MV-NMS | SNMP Community";
   const deviceIpAddress = useParams().id;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

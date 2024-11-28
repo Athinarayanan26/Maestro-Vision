@@ -15,9 +15,10 @@ import {
   FormFeedback
 } from "reactstrap";
 import NoDataFound from "../NoData";
+import { GET_INGRESS_GROUP_STATUS } from "../../../../helpers/url_helper";
+
 
 const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isReloading }, ref) {
-  document.title = process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS" + " | Netflow Information";
 
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
@@ -25,6 +26,8 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
   const [formData, setFormData] = useState({});
   const [modifiedFields, setModifiedFields] = useState({});
   const [validationErrors, setValidationErrors] = useState({});
+  const [interfaceOptions, setInterfaceOptions] = useState([]);
+
 
   const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
   const isLoading = useSelector(state => state.AdvancedPP_reducer?.pro_getnetflowstatLoading);
@@ -32,8 +35,8 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
   const validations = {
     "Version": { type: "int", range: "1-10" },
-    "Netflow Enable": { type: "int", range: "0-1", default: "0" },
-    "Netflow Packet Enable": { type: "int", range: "0-1", default: "0" },
+    "Netflow Enable": { type: "int", default: "0" },
+    "Netflow Packet Enable": { type: "int", default: "0" },
     "Ingress Interface": { type: "string", default: "X1" },
     "Netflow Sample Mode": { type: "string", default: "None" },
     "Netflow Sample Rate Interval": { type: "int", range: "0-16000", default: "0" },
@@ -44,12 +47,35 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     "Source Port": { type: "int" },
     "Destination Port": { type: "int" },
     "Source Mac": { type: "array" },
-    "Mode": { type: "int", range: "0-1" },
+    "Mode": { type: "int" },
     "Destination Mac List": { type: "array", maxLength: 10 },
     "Netflow Data Timeout": { type: "int" },
     "Netflow Delay Timeout": { type: "int" },
     "Netflow Template Timeout": { type: "int" }
   };
+
+  const fetchInterfaceData = async () => {
+    try {
+      const response = await axios.post(GET_INGRESS_GROUP_STATUS, { deviceId : deviceId });
+      if (response) {
+        // Sort the interface names numerically
+        const sortedInterfaces = Object.keys(response).sort((a, b) => {
+          const numA = parseInt(a.replace('IG', ''));
+          const numB = parseInt(b.replace('IG', ''));
+          return numA - numB;
+        });
+        setInterfaceOptions(sortedInterfaces);
+      }
+    } catch (error) {
+      console.error('Error fetching interface data:', error);
+    }
+  };
+
+  // Add useEffect to fetch interface data
+  useEffect(() => {
+    fetchInterfaceData();
+  }, []);
+
 
 
   useEffect(() => {
@@ -231,18 +257,35 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
             const validation = validations[key];
             return (
               <Col
-                xs={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                sm={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                md={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                lg={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                xl={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                xs={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                sm={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                md={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                lg={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                xl={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
                 key={key}>
                 <FormGroup>
                   <Label for={key}>
                     {displayKey}
                     {validation?.range && ` (${validation.range})`}
                   </Label>
-                  {key === "Netflow Enable" || key === "Netflow Packet Enable" ? (
+                  {key === "Ingress Interface" ?(
+                     <Input
+                      id={key}
+                      type="select"
+                      value={value}
+                      onChange={(e) => handleInputChange(key, e.target.value)}
+                      className="dropdown-menu-down" // Added dropdown-menu-down class
+
+                    >
+                      <option value="">Select Interface</option>
+                      {interfaceOptions.map(option => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </Input>
+                  
+                  ) : key === "Netflow Enable" || key === "Netflow Packet Enable" || key === "Mode" ? (
                     <div className="form-check form-switch">
                       <Input
                         id={key}

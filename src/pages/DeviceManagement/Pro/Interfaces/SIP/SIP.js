@@ -8,6 +8,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const SIP = () => {
+    document.title = "MV-NMS | SIP";
     const { isAdmin } = useDeviceManagement();
     const deviceId = useParams().id;
     const [sipConfig, setSipConfig] = useState({

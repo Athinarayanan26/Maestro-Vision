@@ -132,11 +132,7 @@ const SystemMode = () => {
                         color: '#333',
                         fontWeight: '500'
                     }}>
-                        System Mode: {loading ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px', marginLeft: '8px' }} />
-                        ) : (
-                            <span className="fw-bold">({currentMode})</span>
-                        )}
+                        System Mode: 
                     </span>
                     {loading || isRefreshing ? (
                         <Spinner size="sm" style={{ width: '20px', height: '20px' }} />

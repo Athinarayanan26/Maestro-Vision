@@ -8,6 +8,7 @@ import Chart from "react-apexcharts";
 import NoDataFound from "../NoData";
 
 const Systemstatus = () => {
+    document.title = "MV-NMS | Peripherals";
     const deviceIpAddress = useParams().id;
     const [systemStatus, setSystemStatus] = useState(null);
     const [historicalData, setHistoricalData] = useState([]);

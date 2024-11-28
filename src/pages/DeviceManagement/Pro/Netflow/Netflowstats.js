@@ -108,7 +108,9 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
   const getFilteredData = () => {
     return STATS_FIELDS.filter(field =>
       field.toLowerCase().includes(metricFilter.toLowerCase())
-    ).map(field => [field, netflowStats?.[field] || 0]);
+    )
+    .sort((a, b) => a.localeCompare(b))  // Add this line to sort alphabetically
+    .map(field => [field, netflowStats?.[field] || 0]);
   };
 
   useImperativeHandle(ref, () => ({

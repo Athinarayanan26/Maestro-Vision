@@ -42,18 +42,7 @@ function InterfaceIndex() {
     <React.Fragment>
       <Col style={interfaceIndexStyles.container} xl={12}>
         <div style={interfaceIndexStyles.toolbar}>
-          {/* Advanced Config Button */}
-          <Button
-            id="advancedConfigTab"
-            onClick={() => setActiveTab('config')}
-            style={getInterfaceTabStyle(activeTab === 'config')}
-          >
-            <i className="ri-tools-line" style={iconStyles.base}></i>
-            <span>Config</span>
-          </Button>
-          <UncontrolledTooltip placement="bottom" target="advancedConfigTab">
-            Advanced Configuration
-          </UncontrolledTooltip>
+        
 
           {/* Status Button */}
           <Button
@@ -66,6 +55,19 @@ function InterfaceIndex() {
           </Button>
           <UncontrolledTooltip placement="bottom" target="statusTab">
             Status
+          </UncontrolledTooltip>
+
+            {/* Advanced Config Button */}
+            <Button
+            id="advancedConfigTab"
+            onClick={() => setActiveTab('config')}
+            style={getInterfaceTabStyle(activeTab === 'config')}
+          >
+            <i className="ri-settings-3-line" style={iconStyles.base}></i>
+            <span>Config</span>
+          </Button>
+          <UncontrolledTooltip placement="bottom" target="advancedConfigTab">
+            Advanced Configuration
           </UncontrolledTooltip>
 
           {/* Divider */}
