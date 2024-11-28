@@ -72,7 +72,6 @@ public class ElagConfigDTO {
     // toMap method to process and convert the elagParams to a map
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("Converting DTO to Map: " + map);
 
         Map<String, Object> modifiedElagParams = new HashMap<>();
 
