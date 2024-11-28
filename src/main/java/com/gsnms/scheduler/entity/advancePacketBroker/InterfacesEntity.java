@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
+import java.util.Map;
+
 @Document(collection = "interface_advance")
 @Data
 @AllArgsConstructor
@@ -36,4 +38,9 @@ public class InterfacesEntity {
     private Object interfacestatus;
 
     private Object phyinfo;
+
+    private Object intfconfig;
+
+    private Object intfinfo;
+
 }

@@ -715,6 +715,8 @@ public class AdvancePacketBrokerService {
 
     @Async
     public void updateInterfaces(String deviceId) {
+
+
         // Interfaces
         try {
             Optional<InterfacesEntity> existingInterfacesOpt = interfaceRepository.findByDeviceId(deviceId);
@@ -755,12 +757,21 @@ public class AdvancePacketBrokerService {
 
             JSONObject interfacesPhyinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/phy_info");
             interfaces.setPhyinfo(interfacesPhyinfoNode.toMap());
+//
+            JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
+            interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
+
+            JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
+            interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
+
 
             interfaceRepository.save(interfaces);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
     }
+
+
 
     public void updateInterfaceStat(String deviceId, Map<String, Object> interfaceStats) {
 
