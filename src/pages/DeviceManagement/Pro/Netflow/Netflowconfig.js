@@ -19,7 +19,6 @@ import { GET_INGRESS_GROUP_STATUS } from "../../../../helpers/url_helper";
 
 
 const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isReloading }, ref) {
-
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
   const [isSaving, setIsSaving] = useState(false);
@@ -31,7 +30,6 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
   const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
   const isLoading = useSelector(state => state.AdvancedPP_reducer?.pro_getnetflowstatLoading);
-
 
   const validations = {
     "Version": { type: "int", range: "1-10" },
@@ -51,32 +49,10 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     "Destination Mac List": { type: "array", maxLength: 10 },
     "Netflow Data Timeout": { type: "int" },
     "Netflow Delay Timeout": { type: "int" },
-    "Netflow Template Timeout": { type: "int" }
+    "Netflow Template Timeout": { type: "int" },
+    "Netflow Packet Flow Number": { type: "int" },
+    "Output Interval": { type: "int" }
   };
-
-  const fetchInterfaceData = async () => {
-    try {
-      const response = await axios.post(GET_INGRESS_GROUP_STATUS, { deviceId : deviceId });
-      if (response) {
-        // Sort the interface names numerically
-        const sortedInterfaces = Object.keys(response).sort((a, b) => {
-          const numA = parseInt(a.replace('IG', ''));
-          const numB = parseInt(b.replace('IG', ''));
-          return numA - numB;
-        });
-        setInterfaceOptions(sortedInterfaces);
-      }
-    } catch (error) {
-      console.error('Error fetching interface data:', error);
-    }
-  };
-
-  // Add useEffect to fetch interface data
-  useEffect(() => {
-    fetchInterfaceData();
-  }, []);
-
-
 
   useEffect(() => {
     fetchData();
@@ -102,7 +78,9 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
         "Source Port": netflowConfig["Source Port"] ?? "",
         "Destination Ip List": Array.isArray(netflowConfig["Destination Ip List"]) ? netflowConfig["Destination Ip List"].join(",") : "",
         "Destination Mac List": Array.isArray(netflowConfig["Destination Mac List"]) ? netflowConfig["Destination Mac List"].join(",") : "",
-        "Destination Port": netflowConfig["Destination Port"] ?? ""
+        "Destination Port": netflowConfig["Destination Port"] ?? "",
+        "Netflow Packet Flow Number": netflowConfig["Netflow Packet Flow Number"] ?? "",
+        "Output Interval": netflowConfig["Output Interval"] ?? ""
       };
       setFormData(initialData);
       setModifiedFields({});
@@ -167,7 +145,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     } else if (["Version", "Netflow Enable", "Netflow Packet Enable", "Mode",
       "Netflow Data Timeout", "Netflow Delay Timeout", "Netflow Template Timeout",
       "Netflow Sample Rate Interval", "Repot Data Cnt", "Repot Data Minutes",
-      "Source Port", "Destination Port"].includes(field)) {
+      "Source Port", "Destination Port", "Netflow Packet Flow Number", "Output Interval"].includes(field)) {
       processedValue = value ? parseInt(value) : 0;
       if (processedValue === originalValue) {
         const newModifiedFields = { ...modifiedFields };
@@ -257,11 +235,11 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
             const validation = validations[key];
             return (
               <Col
-                xs={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                sm={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                md={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                lg={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
-                xl={key === "Netflow Sample Rate Interval" ? 3: ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port"].includes(key) ? 1 : 2}
+                xs={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
+                sm={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
+                md={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
+                lg={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
+                xl={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
                 key={key}>
                 <FormGroup>
                   <Label for={key}>
@@ -302,7 +280,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
                         type={["Version", "Mode", "Netflow Data Timeout", "Netflow Delay Timeout",
                           "Netflow Template Timeout", "Netflow Sample Rate Interval",
                           "Repot Data Cnt", "Repot Data Minutes",
-                          "Source Port", "Destination Port"].includes(key) ? "number" : "text"}
+                          "Source Port", "Destination Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? "number" : "text"}
                         value={value}
                         onChange={(e) => handleInputChange(key, e.target.value)}
                         onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}

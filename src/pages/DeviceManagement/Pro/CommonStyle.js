@@ -200,7 +200,6 @@ export const deviceComponentStyles = {
     width: '8px',
     height: '8px',
     borderRadius: '50%',
-    backgroundColor: '#0ab39c',
     display: 'inline-block',
     marginRight: '10px'
   },
@@ -284,6 +283,10 @@ export const deviceComponentStyles = {
         borderBottom: "2px solid #0AB39C" 
       }
     }
+  },
+  separator: {
+    color: '#6c757d',
+    fontWeight: 200
   }
 };
 
@@ -691,5 +694,89 @@ export const systemInfoStyles = {
   },
   table: {
     alignMiddle: 'align-middle mb-0'
+  }
+};
+
+// Add these new styles to CommonStyle.js
+export const modalStyles = {
+  container: {
+    maxWidth: '400px',
+    margin: '1.75rem auto'
+  },
+  header: {
+    borderBottom: '1px solid #dee2e6'
+  },
+  headerContent: {
+    display: 'flex',
+    alignItems: 'center'
+  },
+  warningIcon: {
+    fontSize: '1.25rem',
+    marginRight: '0.5rem',
+    color: '#ffc107'
+  },
+  body: {
+    textAlign: 'center',
+    padding: '1.5rem 1rem'
+  },
+  footer: {
+    borderTop: '1px solid #dee2e6'
+  },
+  clearButton: {
+    ...buttonStyles.base,
+    background: '#ffe6e6',
+    border: '1px solid #ef4444',
+    color: '#ef4444',
+    width: '100px'
+  },
+  cancelButton: {
+    ...buttonStyles.base,
+    ...buttonStyles.resetButton,
+    width: '100px'
+  }
+};
+
+// Add these new nav styles
+export const navStyles = {
+  container: {
+    marginTop: '-16px',
+    marginBottom: '1rem'
+  },
+  tabs: {
+    border: 'none',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    padding: '0 4px',
+    flexWrap: 'nowrap'
+  },
+  link: {
+    cursor: 'pointer',
+    color: '#333',
+    backgroundColor: 'transparent',
+    borderBottom: 'none',
+    borderRadius: 0,
+    transition: 'border-bottom 0.2s ease-in-out',
+    padding: '8px 16px',
+    fontSize: '13px'
+  },
+  activeLink: {
+    borderBottom: '2px solid #0AB39C'
+  },
+  subTabLink: {
+    cursor: 'pointer',
+    color: '#333',
+    backgroundColor: 'transparent',
+    borderBottom: 'none',
+    borderRadius: 0,
+    transition: 'border-bottom 0.2s ease-in-out',
+    padding: '8px 16px',
+    fontSize: '13px'
+  },
+  activeSubTabLink: {
+    borderBottom: '2px solid #0AB39C'
+  },
+  subTabContainer: {
+    marginTop: '-16px'
   }
 };
