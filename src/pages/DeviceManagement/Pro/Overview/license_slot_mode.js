@@ -9,7 +9,6 @@ import { buttonStyles } from '../CommonStyle';
 import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext';
 
 const SystemSettings = () => {
-    document.title = "MV-NMS | System Settings";
     const { isAdmin } = useDeviceManagement();
     // Slot States
     const [slotData, setSlotData] = useState({

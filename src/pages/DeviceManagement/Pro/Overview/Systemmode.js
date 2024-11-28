@@ -9,7 +9,6 @@ import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceMan
 import { buttonStyles } from "../CommonStyle";
 
 const SystemMode = () => {
-    document.title = "MV-NMS | System Mode";
     const [modeData, setModeData] = useState(null);
     const [selectedMode, setSelectedMode] = useState('');
     const [currentMode, setCurrentMode] = useState('');

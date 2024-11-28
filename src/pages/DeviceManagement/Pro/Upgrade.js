@@ -58,7 +58,6 @@ import {
 } from './CommonStyle';
 
 const Upgrade = (props) => {
-  document.title = "MV-NMS | Settings";
   const isLoadingsetimageversion = useSelector(
     (state) => state?.PacketProker_reducer?.isLoadingsetimageversion
   );

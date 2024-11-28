@@ -13,7 +13,6 @@ import { useParams } from "react-router-dom";
 import 'react-toastify/dist/ReactToastify.css';
 
 const Flow = () => {
-    document.title = "MV-NMS | Flow";
     const { isAdmin } = useDeviceManagement();
     const deviceId = useParams().id;
     const [flowConfig, setFlowConfig] = useState({

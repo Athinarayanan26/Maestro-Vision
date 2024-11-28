@@ -39,7 +39,6 @@ const STATS_FIELDS = [
 ];
 
 const GTPV2Combined = () => {
-    document.title = "MV-NMS | GTPV2";
     const deviceId = useParams().id;
     const [gtpv2Config, setGtpv2Config] = useState({
         "GTPV2 Enable": 0

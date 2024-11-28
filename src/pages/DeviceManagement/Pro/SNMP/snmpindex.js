@@ -10,7 +10,6 @@ import { TabContent, TabPane, Col, Button, UncontrolledTooltip, Spinner } from "
 import { buttonStyles, layoutStyles, iconStyles, getActiveTabStyle } from "../CommonStyle";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const SNMPIndex = () => {
-    document.title = "MV-NMS | SNMP";
     const [activeTab, setActiveTab] = useState("1");
     const [loading, setLoading] = useState(false);
     const [showAddForm, setShowAddForm] = useState(false);

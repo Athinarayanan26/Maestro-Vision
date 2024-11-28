@@ -8,7 +8,6 @@ import TCP_ENCAP_PanelStats from './TCP_ENCAP_Panel/TCPENCAPPanelStats';
 import {getActiveTabStyle, iconStyles, buttonStyles } from '../../CommonStyle';
 
 const TCP_ENCPindex = () => {
-    document.title = "MV-NMS | TCP Encapsulation";
     const [activeTab, setActiveTab] = useState('common');
     const commonConfRef = useRef(null);
     const serviceConfRef = useRef(null);

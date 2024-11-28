@@ -7,7 +7,6 @@ import { PRO_GET_SYSTEM_INFO_URL } from "../../../../helpers/url_helper";
 import { systemInfoStyles } from "../CommonStyle";
 
 const SystemInformation = () => {
-  document.title = "MV-NMS | System Information";
   const [systemData, setSystemData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);

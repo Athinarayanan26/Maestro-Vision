@@ -5,7 +5,6 @@ import ElagConf from './ElagConf';
 import ElagStats from './ElagStats';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 const ElagIndex = () => {
-    document.title = "MV-NMS | Elag";
     const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
     const [searchTerm, setSearchTerm] = useState('');

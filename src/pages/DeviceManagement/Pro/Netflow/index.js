@@ -5,7 +5,6 @@ import Netflowconfig from './Netflowconfig';
 import Netflowstats from './Netflowstats';
 
 const Netflow = () => {
-    document.title = "MV-NMS | Netflow";
     const [activeTab, setActiveTab] = useState('stats');
     const configRef = useRef();
     const statsRef = useRef();

@@ -5,7 +5,6 @@ import TCPReassStats from './TCPReassStats';
 import { toast } from 'react-toastify';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 const TCPReassIndex = () => {
-    document.title = "MV-NMS | TCP Reassembly";
     const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
     const [searchTerm, setSearchTerm] = useState('');

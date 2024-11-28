@@ -27,7 +27,6 @@ import ReactApexChart from "react-apexcharts";
 
 
 const Interface = (props) => {
-  document.titlee = "MV-NMS | Overview";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
@@ -128,7 +127,6 @@ const Interface = (props) => {
   }, [deviceIpAddress]);
 
   
-  console.log("interface", interfaceInfoData); // Debug log
   
   
 
@@ -223,12 +221,10 @@ const speedCounts = speeds.reduce((acc, speed) => {
 
 const calculateLinkStatus = () => {
   const interfaces = Object.values(interfaceInfoData?.["Interface Id"] || {});
-  console.log("Interface Info Data:", interfaceInfoData); // Debug log
-  console.log("Interfaces:", interfaces); // Debug log
+
   
   const result = interfaces.reduce((acc, curr) => {
     const linkStatus = curr?.["Port Info"]?.["Link Status"]?.toLowerCase();
-    console.log("Current Interface Link Status:", linkStatus); // Debug log
     
     if (linkStatus === "up") {
       acc.upCount++;
@@ -238,13 +234,11 @@ const calculateLinkStatus = () => {
     return acc;
   }, { upCount: 0, downCount: 0 });
   
-  console.log("Link Status Count Result:", result); // Debug log
   return result;
 };
 
 // Destructure with the correct property names
 const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus();
-console.log("Final Counts - Up:", linkUpCount, "Down:", linkDownCount); // Debug log
   useEffect(() => {
     dispatch(getInterfacesConfigData(deviceIpAddress));
   }, [deviceIpAddress, showModal]);
