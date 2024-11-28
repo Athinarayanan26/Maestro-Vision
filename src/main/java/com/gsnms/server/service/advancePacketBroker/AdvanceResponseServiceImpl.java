@@ -28,10 +28,7 @@ import com.gsnms.server.dto.advanceResponse.hwDpdk.HwDpdkStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatusDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseRawTextDTO;
 import com.gsnms.server.dto.advanceResponse.memcheck.MemCheckDTO;
@@ -285,13 +282,41 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
             Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getConfig();
-//            System.out.println("==================sflowMAP========= " + sflowMap);
             InterfaceConfigDTO interfaceConfigDTO = new InterfaceConfigDTO(dynamicMap);
             return ResponseEntity.ok(interfaceConfigDTO);
-//            System.out.println("==================sflowMAP========= " + sflowMap);
+        } catch (Exception e) {
+            LOGGER.error("Error converting InterfaceConfig to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+
+    @Override
+    public ResponseEntity<Object> getInterfaceintfConfig(String deviceId) {
+        try {
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getIntfconfig();
+            InterfaceIntfConfigDTO interfaceConfigDTO = new InterfaceIntfConfigDTO(dynamicMap);
+            return ResponseEntity.ok(interfaceConfigDTO);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting InterfaceInftConfig to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getInterfaceintfInfo(String deviceId) {
+        try {
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getIntfinfo();
+
+            System.out.println("dynamic map"+dynamicMap);
+            InterfaceIntfInfoDTO interfaceConfigDTO = new InterfaceIntfInfoDTO(dynamicMap);
+            return ResponseEntity.ok(interfaceConfigDTO);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting interfaceinftconfig to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }

@@ -16,14 +16,12 @@ import java.util.Map;
 @NoArgsConstructor
 public class InterfaceConfigListDTO {
 
-
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String interfaceId;
-
 
     @JsonProperty(value = "Alias")
     private String alias;
@@ -61,7 +59,6 @@ public class InterfaceConfigListDTO {
     @JsonProperty(value = "Egress Config")
     private InterfaceEgressDTO egress_config;
 
-
     @JsonProperty("Mac")
     private String mac;
 
@@ -92,21 +89,6 @@ public class InterfaceConfigListDTO {
     public InterfaceConfigListDTO(Map<String, Object> dynamicValue) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.alias = dynamicValue.containsKey("alias") ?advanceCommonUtils.convertToString(dynamicValue.get("alias")) : "";
-
-//        this.admin_status = getStringFromMap(dynamicValue, "admin_status");
-
-//        Object value = dynamicValue.getOrDefault("admin_status", "1");
-//        if (value instanceof Number) {
-//            int syncTime = ((Number) value).intValue();
-//            if (syncTime >= 0 && syncTime <= 1) { //realm value is 0 to 2^16-1
-//                this.admin_status = syncTime;
-//            } else {
-//                this.admin_status = 1; // Default value if out of range
-//            }
-//        } else {
-//            this.admin_status = 1; // Default value if not a number
-//        }
-
         this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
         this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
         this.interface_type = getStringFromMap(dynamicValue, "interface_type");
@@ -127,30 +109,39 @@ public class InterfaceConfigListDTO {
         this.vid_traf_identification_enable = getStringFromMap(dynamicValue, "vid_traf_identification_enable");
 
         Map<String, Object> ingressObj = (Map<String, Object>) dynamicValue.get("ingress_config");
-        this.ingress_config = new InterfaceIngressConfigDTO(ingressObj);
+        this.ingress_config = new InterfaceIngressConfigDTO(ingressObj != null ? ingressObj : new HashMap<>());
 
         Map<String, Object> ipreassObj = (Map<String, Object>) dynamicValue.get("ip_reass_config");
-        this.ip_reass_config = new InterfaceIpReassConfigDTO(ipreassObj);
+        this.ip_reass_config = new InterfaceIpReassConfigDTO(ipreassObj != null ? ipreassObj : new HashMap<>());
 
         Map<String, Object> tcpEncapConfig = (Map<String, Object>) dynamicValue.get("tcp_encap_config");
-        this.tcp_encap_config = new InterfaceTcpEncapConfigDTO(tcpEncapConfig);
+        this.tcp_encap_config = new InterfaceTcpEncapConfigDTO(tcpEncapConfig != null ? tcpEncapConfig : new HashMap<>());
 
         Map<String, Object> tcpReassConfig = (Map<String, Object>) dynamicValue.get("tcp_reass_config");
-        this.tcp_reass_config = new InterfaceTcpReassConfigDTO(tcpReassConfig);
+        this.tcp_reass_config = new InterfaceTcpReassConfigDTO(tcpReassConfig != null ? tcpReassConfig : new HashMap<>());
+
+//        Map<String, Object> tcpStackConfig = (Map<String, Object>) dynamicValue.get("tcpip_stack_config");
+//        this.tcpip_stack_config = new InterfaceTcpIpStackConfigDTO(tcpStackConfig);
 
         Map<String, Object> tcpStackConfig = (Map<String, Object>) dynamicValue.get("tcpip_stack_config");
-        this.tcpip_stack_config = new InterfaceTcpIpStackConfigDTO(tcpStackConfig);
+
+
+// If tcpStackConfig is null, pass an empty map or an empty string as a default value
+        this.tcpip_stack_config = new InterfaceTcpIpStackConfigDTO(tcpStackConfig != null ? tcpStackConfig : new HashMap<>());
+
+        this.tcpip_stack_config = new InterfaceTcpIpStackConfigDTO(tcpStackConfig != null ? tcpStackConfig : new HashMap<>());
+
 
         if(this.deduplication_enable!= null && (this.deduplication_enable).equals("1")) {
             Map<String, Object> deDuplicationConfig = (Map<String, Object>) dynamicValue.get("deduplication_config");
-            this.deduplication_config = new InterfaceDeduplicationDTO(deDuplicationConfig);
+            this.deduplication_config = new InterfaceDeduplicationDTO(deDuplicationConfig != null ? deDuplicationConfig : new HashMap<>());
         }
         else {
             this.deduplication_config = null;
         }
-        Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
-        this.egress_config = new InterfaceEgressDTO(egressConfig);
 
+        Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
+        this.egress_config = new InterfaceEgressDTO(egressConfig != null ? egressConfig : new HashMap<>());
         this.arp_send_flag = dynamicValue.getOrDefault("arp_send_flag", "0");
         this.neighbor_discover_flag = dynamicValue.getOrDefault("neighbor_discover_flag", "0");
         this.port_id = dynamicValue.getOrDefault("port_id", "");
@@ -172,27 +163,8 @@ public class InterfaceConfigListDTO {
         return value != null ? value.toString() : "";
     }
 
-
-
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("tomap=====");
-//        if (ingress_config != null) map.put("erspan_encapsulation", ingress_config.toMap());
-//        if (ip_reass_config != null) map.put("add_cpu_vlan", ip_reass_config.toMap());
-//        if (tcp_encap_config != null) map.put("add_vlan", tcp_encap_config.toMap());
-//        if (tcp_reass_config != null) map.put("add_mac_tag", tcp_reass_config.toMap());
-//        if (tcpip_stack_config != null) map.put("add_tenant_tag", tcpip_stack_config.toMap());
-//        if (deduplication_config != null) map.put("edit_mac", deduplication_config.toMap());
-//        if (egress_config != null) map.put("designated_strip", egress_config.toMap());
-
-
-//        map.put("alias", this.alias);
-//        map.put("admin_status", this.admin_status);
-//        map.put("deduplication_enable", this.deduplication_enable);
-//        map.put("ignore_l5_node", this.ignore_l5_node);
-//        map.put("interface_type", this.interface_type);
-//        map.put("vid_traf_identification_enable", this.vid_traf_identification_enable);
-
 
         if (this.alias != null) {
             map.put("alias", this.alias);
@@ -201,8 +173,6 @@ public class InterfaceConfigListDTO {
         if (this.admin_status != null) {
             map.put("admin_status", this.admin_status);
         }
-
-
 
         if (this.deduplication_enable != null) {
             map.put("deduplication_enable", this.deduplication_enable);
@@ -252,8 +222,6 @@ public class InterfaceConfigListDTO {
             map.put("neighbor_discover_flag", this.neighbor_discover_flag);
         }
 
-        //  map.put("neighbor_discover_flag", this.neighbor_discover_flag != null ? this.neighbor_discover_flag : "0");
-
         if (this.port_id != null) {
             map.put("port_id", this.port_id);
         }
@@ -261,9 +229,6 @@ public class InterfaceConfigListDTO {
         if (this.vid_traf_identification_enable != null) {
             map.put("vid_traf_identification_enable", this.vid_traf_identification_enable);
         }
-
-
-        //    map.put("vid_traf_identification_enable", this.vid_traf_identification_enable != null ? this.vid_traf_identification_enable : "0");
 
         if (ingress_config != null) map.put("ingress_config", ingress_config.toPutMap());
 
@@ -279,13 +244,10 @@ public class InterfaceConfigListDTO {
 
         if (egress_config != null) map.put("egress_config", egress_config.toPutMap());
 
-
-
         return map;
     }
 
     public Map<String, Object> toPatchMap(Map<String, Object> dynamicAttributes) {
-        System.out.println("====dynamicAttributes======" + dynamicAttributes);
         Map<String, Object> finalResult = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
@@ -294,7 +256,6 @@ public class InterfaceConfigListDTO {
 
             // Split the key by '/'
             String[] parts = key.split("/");
-            System.out.println("partts valuee"+parts.length);
 
             if (parts.length == 1) {
                 // Handle top-level attributes
@@ -368,7 +329,6 @@ public class InterfaceConfigListDTO {
                 }
             } else if (parts.length >= 2) {
                 String configType = parts[0];
-                System.out.println("configTyoe"+configType);
                 String remainingKey = parts[1];
                 Map<String, Object> nestedAttributes = new HashMap<>();
                 nestedAttributes.put(remainingKey, value);
@@ -396,11 +356,8 @@ public class InterfaceConfigListDTO {
                         if (this.tcp_encap_config == null) {
                             this.tcp_encap_config = new InterfaceTcpEncapConfigDTO(new HashMap<>());
                         }
-
                         extractedKey = this.tcp_encap_config.toMap(nestedAttributes).keySet().iterator().next();
-                        System.out.println("extravter"+extractedKey);
                         finalResult.put("/tcp_encap_config/" + extractedKey, value);
-                        System.out.println("finalResult"+finalResult);
                         break;
 
                     case "Tcp Reass Config":
@@ -440,8 +397,6 @@ public class InterfaceConfigListDTO {
                 }
             }
         }
-
-        System.out.println("====finalResult======" + finalResult);
         return finalResult;
     }
 

@@ -23,8 +23,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
@@ -154,6 +153,22 @@ public class AdvancePacketBrokerController {
     @PostMapping("/interface/phy") //Checked
     public ResponseEntity<Object> getInterfacePhysicalInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfacePhysicalInfo(baseDTO.getDeviceId());
+    }
+
+
+    @PostMapping("/interface/intfconfig") //Checked          //INTERFACE MODULE
+    public ResponseEntity<Object> getInterfaceintfConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfaceintfConfig(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/interface/setintfconfig") //Checked       //INTERFACE MODULE PUT
+    public ResponseEntity<Object> setInterfaceIntfMode(@RequestBody InterfaceIntfConfigListDTO interfaceintfConfigListDTO) {
+        return advanceService.setInterfaceIntfMode(interfaceintfConfigListDTO);
+    }
+
+    @PostMapping("/interface/intfinfo") //Checked          //INTERFACE MODULE
+    public ResponseEntity<Object> getInterfaceintfInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfaceintfInfo(baseDTO.getDeviceId());
     }
 
     @PostMapping("/netflow/config") //Checked              //Module netflow

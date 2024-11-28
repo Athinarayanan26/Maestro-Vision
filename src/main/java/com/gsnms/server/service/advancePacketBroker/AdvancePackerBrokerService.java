@@ -26,9 +26,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
@@ -220,6 +218,8 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setInterfaceConfigMode(InterfaceConfigDTO interfaceConfigListDTO);
 
+    ResponseEntity<Object> setInterfaceIntfMode(InterfaceIntfConfigListDTO interfaceIntfConfigDTO);
+
     ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseConfigDTO);
 
     ResponseEntity<Object> clearAllStatHttp(AdvanceDeviceBaseDTO configListDTO);
@@ -227,4 +227,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> updateSnmpConfig(SnmpConfigDTO deviceBaseDTO);
 
     ResponseEntity<Object> updateInterfacesConfig(InterfaceConfigDTO deviceBaseDTO);
+
+  //  ResponseEntity<Object> setInterfaceIntfMode(InterfaceIntfConfigListDTO interfaceintfConfigListDTO);
 }

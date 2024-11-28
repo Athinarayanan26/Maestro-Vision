@@ -41,9 +41,9 @@ public class Rule2ActionConfigDTO {
 
         }
     }
-    @JsonAnyGetter
-    public Map<String, Rule2ActionConfigListDTO> getInterfaceId() {
-        return interfaceId;
-    }
+//    @JsonAnyGetter
+//    public Map<String, Rule2ActionConfigListDTO> getInterfaceId() {
+//        return interfaceId;
+//    }
 
 }

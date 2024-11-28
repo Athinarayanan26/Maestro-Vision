@@ -18,9 +18,7 @@ import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
-import com.gsnms.server.dto.advanceResponse.elag.*;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
@@ -34,6 +32,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.*;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIntfConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
@@ -63,14 +62,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.convention.MatchingStrategies;
 
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static org.apache.naming.SelectorContext.prefix;
 import static org.springframework.data.domain.Sort.by;
 
 @Service
@@ -1992,6 +1988,66 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
         return dbMap;
     }
+//
+//    private Map<String, Object> dbMapping(Map<String, Object> updatedMap, Map<String, Object> dbMap) {
+//        ObjectMapper objectMapper = new ObjectMapper();
+//
+//        for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
+//            String key = entry.getKey();
+//            Object updatedValue = entry.getValue();
+//
+//            // Check if the value is a map
+//            if (updatedValue instanceof Map) {
+//                Map<String, Object> updatedValues = (Map<String, Object>) updatedValue;
+//
+//                // Check if dbMap contains the key
+//                if (dbMap.containsKey(key)) {
+//                    Object dbValue = dbMap.get(key);
+//
+//                    if (dbValue instanceof Map) {
+//                        Map<String, Object> dbInstance = (Map<String, Object>) dbValue;
+//
+//                        // Update fields in the dbInstance with values from the updatedValues
+//                        for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+//                            String field = updatedEntry.getKey();
+//                            Object newValue = updatedEntry.getValue();
+//
+//                            if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
+//                                Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
+//                                Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
+//
+//                                // Recursively update the nested map
+//                                for (Map.Entry<String, Object> nestedEntry : nestedUpdateMap.entrySet()) {
+//                                    String nestedField = nestedEntry.getKey();
+//                                    Object nestedValue = nestedEntry.getValue();
+//
+//                                    if (nestedValue != null) {
+//                                        nestedDbMap.put(nestedField, nestedValue);
+//                                    }
+//                                }
+//                            } else {
+//                                // Update non-map fields or overwrite if not null
+//                                if (newValue != null) {
+//                                    dbInstance.put(field, newValue);
+//                                }
+//                            }
+//                        }
+//                        dbMap.put(key, dbInstance);
+//                    } else {
+//                        // Overwrite if dbValue is not a map
+//                        dbMap.put(key, updatedValues);
+//                    }
+//                } else {
+//                    // Add new entry to dbMap
+//                    dbMap.put(key, updatedValues);
+//                }
+//            } else {
+//                // If the updatedValue is not a map, handle it appropriately (e.g., skip or log)
+//                dbMap.put(key, updatedValue);
+//            }
+//        }
+//        return dbMap;
+//    }
 
 
     private Map<String, Object> dbMappings(Map<String, Object> updatedMap, Map<String, Object> dbMap) {
@@ -2341,6 +2397,99 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+
+
+    @Override
+    public ResponseEntity<Object> setInterfaceIntfMode(InterfaceIntfConfigListDTO interfaceIntfConfigDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = (Map<String, Object>) interfaceIntfConfigDTO.toMap();
+            System.out.println("map reuqest data"+mapRequest);
+            String url = "https://" + interfaceIntfConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/intf_config/" + interfaceIntfConfigDTO.getId();
+      //      String url = "https://" + interfaceIntfConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/intf_config" ;
+
+            System.out.println("url name "+ url);
+            response = getDeviceConnect(mapRequest, interfaceIntfConfigDTO.getIsUpdate(), url, interfaceIntfConfigDTO.getDeviceId());
+            System.out.println("response body"+response);
+            String status = response.getBody();
+
+            // Check response status to proceed with database update
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(interfaceIntfConfigDTO.getDeviceId());
+                InterfaceEntity interfaceEntity;
+
+                // Retrieve existing entity or create a new one if not found
+                if (existingIngressOpt.isPresent()) {
+                    interfaceEntity = existingIngressOpt.get();
+                } else {
+                    interfaceEntity = new InterfaceEntity();
+                    interfaceEntity.setDeviceId(interfaceIntfConfigDTO.getDeviceId());
+                }
+
+                // Ensure mapFromDb is initialized, avoiding null
+                Map<String, Object> mapFromDb = (Map<String, Object>) interfaceEntity.getIntfconfig();
+                if (mapFromDb == null) {
+                    mapFromDb = new HashMap<>();
+                }
+                mapFromDb = dbMapforInterface(mapRequest, mapFromDb,interfaceIntfConfigDTO.getId());
+                interfaceEntity.setIntfconfig(mapFromDb);
+                interfaceRepository.save(interfaceEntity);
+                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            }
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public Map<String, Object> dbMapforInterface(Map<String, Object> updatedMap, Map<String, Object> dbMap, String interfaceId) {
+        // Check if the interface ID exists in the database map
+        Map<String, Object> existingInterfaceConfig = (Map<String, Object>) dbMap.getOrDefault(interfaceId, new HashMap<>());
+
+        // Merge the updated map into the existing configuration for this interface
+        for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
+            String key = entry.getKey();
+            Object updatedValue = entry.getValue();
+
+            System.out.println("Processing key: " + key + ", updated value: " + updatedValue);
+
+            // Check if the key exists in the existing interface configuration
+            if (existingInterfaceConfig.containsKey(key)) {
+                Object existingValue = existingInterfaceConfig.get(key);
+                System.out.println("Existing value for key '" + key + "': " + existingValue);
+
+                // Handle nested maps
+                if (updatedValue instanceof Map && existingValue instanceof Map) {
+                    System.out.println("Merging nested map for key: " + key);
+                    Map<String, Object> nestedUpdatedMap = (Map<String, Object>) updatedValue;
+                    Map<String, Object> nestedDbMap = (Map<String, Object>) existingValue;
+
+                    // Recursively update the nested maps
+                    dbMapforInterface(nestedUpdatedMap, nestedDbMap, interfaceId);
+                } else {
+                    // Overwrite non-null updated values
+                    if (updatedValue != null) {
+                        System.out.println("Updating key '" + key + "' with value: " + updatedValue);
+                        existingInterfaceConfig.put(key, updatedValue);
+                    }
+                }
+            } else {
+                // Add new key-value pairs from the updated map to the interface configuration
+                System.out.println("Adding new key '" + key + "' with value: " + updatedValue);
+                existingInterfaceConfig.put(key, updatedValue);
+            }
+        }
+
+        // Update the dbMap with the updated configuration for this interface
+        dbMap.put(interfaceId, existingInterfaceConfig);
+        return dbMap;
+    }
+
+
     @Override
     public ResponseEntity<Object> setLicenseConfig(LicenseAllDTO licenseAllDTODTO) {
         ResponseEntity<String> response;
@@ -2358,6 +2507,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
+
 
     @Override
     public ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO) {

@@ -26,9 +26,12 @@ public class InterfaceTcpIpStackConfigDTO {
 
     public InterfaceTcpIpStackConfigDTO(Map<String, Object> dynamicValue) {
 
-        this.mac_addr = getStringFromMap(dynamicValue, "mac_addr");
-        this.server_ip_list = getStringFromMap(dynamicValue, "server_ip_list");
-        this.tcpip_stack_on = getStringFromMap(dynamicValue, "tcpip_stack_on");
+        //if (dynamicValue != null) {
+
+            this.mac_addr = getStringFromMap(dynamicValue, "mac_addr");
+            this.server_ip_list = getStringFromMap(dynamicValue, "server_ip_list");
+            this.tcpip_stack_on = getStringFromMap(dynamicValue, "tcpip_stack_on");
+      //  }
 
     }
 
