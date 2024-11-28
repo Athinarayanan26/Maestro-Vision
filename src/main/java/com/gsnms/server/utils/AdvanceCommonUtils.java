@@ -146,8 +146,7 @@ public class AdvanceCommonUtils {
     public void updateAdvanceDeviceDetails(AdvanceDeviceDTO advanceDeviceDTO) {
         try {
             AdvanceCommonUtils example = new AdvanceCommonUtils();
-           // HttpEntity<String> requestEntity = new HttpEntity<>;
-         //  requestEntity =  example.login("admin", "passok");
+
             if (advanceDeviceDTO.getStartIp() != null && advanceDeviceDTO.getEndIp() != null) {
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + advanceDeviceDTO.getStartIp() + " - " + advanceDeviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200"," ");
@@ -157,7 +156,7 @@ public class AdvanceCommonUtils {
             List<String> existingDeviceIps = advanceDeviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(AdvanceDeviceEntity::getDeviceId).collect(Collectors.toList());
             List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
             List<AdvanceDeviceEntity> newDevices = new ArrayList<>();
-//          Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
+
             if (advanceDeviceDTO.getStartIp() != null) {
                 ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(advanceDeviceDTO));
             }
@@ -175,33 +174,6 @@ public class AdvanceCommonUtils {
             Iterable<AdvanceDeviceEntity> savedDevices = advanceDeviceRepository.saveAll(newDevices);
 
             savedDevices.forEach(device -> {
-                UsersEntity usersEntity = new UsersEntity();
-                usersEntity.setUsername("admin");
-                usersEntity.setRoles(Arrays.asList(RoleEnum.ROLE_ADMIN));
-                usersEntity.setDeviceId(device.getDeviceId());
-                usersRepository.save(usersEntity);
-
-//                if (device.getOsVersion().equalsIgnoreCase("advancePB")) {
-//
-//                   getUserLogin(device.getDeviceId());
-                   // String licenseStr = restTemplate.getForObject("https://" + device.getDeviceId() + ":2020/rest/v1/license", String.class);
-              // String licenseStr = String.valueOf(restTemplate.exchange(URI.create(systemInfoUrl), HttpMethod.GET, requestEntity, String.class));
-//
-//                    if (licenseStr != null && !licenseStr.isBlank()) {
-//                        JSONObject licenseObj = new JSONObject(licenseStr);
-//                        // String softwareVersion = systemVersionObj.has("hardware_detail") ? systemVersionObj.getJSONObject("hardware_detail").getString("sonic_version") : "";
-//                        //                       device.setSoftwareVersion(softwareVersion);
-//                        device.setLicense(licenseStr);
-//                    }
-//                    String sysLog = restTemplate.getForObject("https://" + device.getDeviceId() + ":2020/rest/v1/sfrsyslog/config", String.class);
-//                    if (sysLog != null && !sysLog.isBlank()) {
-//                        JSONObject licenseObj = new JSONObject(licenseStr);
-//                        // String softwareVersion = systemVersionObj.has("hardware_detail") ? systemVersionObj.getJSONObject("hardware_detail").getString("sonic_version") : "";
-//                        //                       device.setSoftwareVersion(softwareVersion);
-//                        device.setSystemLog(sysLog);
-//                    }
-//                }
-
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
             });
@@ -216,13 +188,16 @@ public class AdvanceCommonUtils {
     public String getUserLogin(String device) {
         try {
             ServerApplication.disableSSLVerification();
-            return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok",null, String.class);
-            //return "Success Login";
+            Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(device);
+            AdvanceDeviceEntity advanceDeviceEntity;
+            if (devicesEntityOptional.isPresent()) {
+                advanceDeviceEntity = devicesEntityOptional.get();
+                return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
+            }
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + device, e);
 
         }
-
         return device;
     }
 
@@ -230,8 +205,12 @@ public class AdvanceCommonUtils {
     public String getUserLogout(String device) {
         try {
             ServerApplication.disableSSLVerification();
-            return restTemplate.postForObject("https://" + device + ":2020/rest/v1/logout?username=admin&password=passok",null, String.class);
-            //return "Success Login";
+            Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(device);
+            AdvanceDeviceEntity advanceDeviceEntity;
+            if (devicesEntityOptional.isPresent()) {
+                advanceDeviceEntity = devicesEntityOptional.get();
+                return restTemplate.postForObject("https://" + device + ":2020/rest/v1/logout?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
+            }
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + device, e);
 
@@ -239,42 +218,4 @@ public class AdvanceCommonUtils {
 
         return device;
     }
-
-
-//    public HttpHeaders login(String username, String password) {
-////        String loginUrl = baseUrl + "/login";
-////
-////        // Create the login request
-////        HttpHeaders loginHeaders = new HttpHeaders();
-////        loginHeaders.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-////        String loginBody = "username=" + username + "&password=" + password;
-////        HttpEntity<String> loginRequest = new HttpEntity<>(loginBody, loginHeaders);
-//        try {
-//            serverApplication.disableSSLVerification();
-////            ResponseEntity<String> loginResponse =  restTemplate.exchange(URI.create(loginUrl), HttpMethod.POST, loginRequest, String.class);
-////            //         ResponseEntity<String> loginResponse = restTemplate.postForObject("https://10.200.10.11:2020/rest/v1/login?username=admin&password=passok",null, ResponseEntity.class);
-////            List<String> cookies = loginResponse.getHeaders().get(HttpHeaders.SET_COOKIE);
-////            System.out.println("header------" +cookies);
-////            if (cookies != null) {
-////                headers.put(HttpHeaders.COOKIE, cookies);
-////                System.out.println("header------" +headers);
-////                return headers;
-//
-//            }
-//        }catch (Exception e) {
-//            LOGGER.error("Error while getting Login into device: " + e);
-//
-//        }
-
-        // Execute the login request
-        //   ResponseEntity<String> loginResponse =  restTemplate.exchange(URI.create(loginUrl), HttpMethod.POST, loginRequest, String.class);
-       // ResponseEntity<String> loginResponse = restTemplate.postForObject(loginUrl + "?username=" + username + "&password=" + password, null, ResponseEntity.class);
-
-        // Capture the session cookies
-
-//        return loginRequest;
-//    }
-
-
-
 }
