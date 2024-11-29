@@ -443,32 +443,84 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateSystem(String deviceId) {
         try {
-            // Fetch the tar file from system/config API as byte array
-            byte[] tarFileBytes = deviceGetCall.invokeRESTByte(deviceId, "system/config");
-            System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/system/config");
-            if (tarFileBytes == null || tarFileBytes.length == 0) {
-                throw new RuntimeException("Failed to fetch the system config tar file.");
-            }
+            // Step 1: Fetch and store additional system info first
+            fetchAndStoreAdditionalSystemInfo(deviceId);
 
-            // Save the tar file temporarily to a local path
-            Path tempTarFilePath = Files.createTempFile("system_config_", ".tar.gz");
-            Files.write(tempTarFilePath, tarFileBytes);
-
-            // Extract and categorize the content of the tar file
-            Map<String, Map<String, String>> parsedFilesContent = extractTarFile(tempTarFilePath.toFile());
-
-            // Remove temporary tar file after processing
-            Files.deleteIfExists(tempTarFilePath);
-
-            // Store the parsed data into the database
-            storeParsedConfigData(deviceId, parsedFilesContent);
+            // Step 2: Fetch and process the system/config tar file at the end
+            fetchAndProcessSystemConfig(deviceId);
 
         } catch (Exception e) {
             LOGGER.error("Error updating system configuration for device: " + deviceId, e);
         }
     }
 
-    // Method to extract the contents of a tar file and categorize them dynamically
+    private void fetchAndStoreAdditionalSystemInfo(String deviceId) {
+        try {
+            Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
+            SystemEntity system = existingSystemOpt.orElseGet(() -> {
+                SystemEntity newSystem = new SystemEntity();
+                newSystem.setDeviceId(deviceId);
+                return newSystem;
+            });
+
+            JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
+            system.setInfo(systemInfoNode.toMap());
+
+            JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
+            system.setSlot(systemSlotNode.toMap());
+
+            JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
+            system.setSystemstatus(systemSystemstatusNode.toMap());
+            updateSystemStat(deviceId, systemSystemstatusNode.toMap());
+
+            JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
+            system.setSfcfg(systemSfcfgNode.toMap());
+
+            JSONObject systemSfrestmemNode = deviceGetCall.invokeREST(deviceId, "system/sfrestmem");
+            system.setSfrestmem(systemSfrestmemNode.toMap());
+
+            JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
+            system.setSysmode(systemSysmodeNode.toMap());
+
+            JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
+            system.setSystemConfigStatus(systemConfigStatusNode.toMap());
+
+            JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
+            system.setFusionNos(systemFusionNosNode.toMap());
+
+            systemRepository.save(system);
+            System.out.println("======= Saved =======");
+
+        } catch (Exception e) {
+            LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
+        }
+    }
+
+    private void fetchAndProcessSystemConfig(String deviceId) throws IOException {
+        // Fetch the tar file from system/config API as byte array
+        byte[] tarFileBytes = deviceGetCall.invokeRESTByte(deviceId, "system/config");
+        System.out.println("Fetching data from https://" + deviceId + ":2020/rest/v1/system/config");
+
+        if (tarFileBytes == null || tarFileBytes.length == 0) {
+            throw new RuntimeException("Failed to fetch the system config tar file.");
+        }
+
+        // Save the tar file temporarily to a local path
+        Path tempTarFilePath = Files.createTempFile("system_config_", ".tar.gz");
+        Files.write(tempTarFilePath, tarFileBytes);
+
+        // Extract and categorize the content of the tar file
+        Map<String, Map<String, String>> parsedFilesContent = extractTarFile(tempTarFilePath.toFile());
+
+        // Remove temporary tar file after processing
+        Files.deleteIfExists(tempTarFilePath);
+
+        // Store the parsed data into the database
+        storeParsedConfigData(deviceId, parsedFilesContent);
+    }
+
+
+        // Method to extract the contents of a tar file and categorize them dynamically
     private Map<String, Map<String, String>> extractTarFile(File tarFile) throws IOException {
         Map<String, Map<String, String>> categorizedData = new HashMap<>();
 
@@ -510,7 +562,6 @@ public class AdvancePacketBrokerService {
         return "unknown";
     }
 
-    // Method to save parsed config data into ArangoDB with dynamic sys_conf categorization
     private void storeParsedConfigData(String deviceId, Map<String, Map<String, String>> parsedData) {
         Optional<SystemEntity> existingSysOpt = systemRepository.findByDeviceId(deviceId);
         SystemEntity systems;
@@ -528,41 +579,7 @@ public class AdvancePacketBrokerService {
 
         // Save the data to the database
         systemRepository.save(systems);
-
-        try {
-            Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
-            SystemEntity system;
-            if (existingSystemOpt.isPresent()) {
-                system = existingSystemOpt.get();
-            } else {
-                system = new SystemEntity();
-                system.setDeviceId(deviceId);
-            }
-
-            // Fetch additional system info and store it in the system entity
-            JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
-            system.setInfo(systemInfoNode.toMap());
-            JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
-            system.setSlot(systemSlotNode.toMap());
-            JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
-            system.setSystemstatus(systemSystemstatusNode.toMap());
-            updateSystemStat(deviceId, systemSystemstatusNode.toMap());
-            JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
-            system.setSfcfg(systemSfcfgNode.toMap());
-            JSONObject systemSfrestmemNode = deviceGetCall.invokeREST(deviceId, "system/sfrestmem");
-            system.setSfrestmem(systemSfrestmemNode.toMap());
-            JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
-            system.setSysmode(systemSysmodeNode.toMap());
-            JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
-            system.setSystemConfigStatus(systemConfigStatusNode.toMap());
-            JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
-            system.setFusionNos(systemFusionNosNode.toMap());
-
-            // Save the updated system info to the database
-            systemRepository.save(system);
-        } catch (Exception e) {
-            LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
-        }
+        System.out.println("======= Saved tar =======");
     }
 
     public void updateSystemStat(String deviceId, Map<String, Object> systemStats) {
