@@ -330,7 +330,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
     @Override
-    public ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
+    public ResponseEntity<Object> getIngressStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
         try {
             Iterable<InterfaceStatisticsEntity> interfaceStatisticsEntityIterable;
             List<InterfaceStatDTO> interfaceStatDTOList = new ArrayList<>();

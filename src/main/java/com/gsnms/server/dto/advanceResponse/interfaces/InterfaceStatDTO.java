@@ -12,8 +12,8 @@ import java.util.Map;
 //@NoArgsConstructor
 
 public class InterfaceStatDTO {
-    @JsonProperty(value = "Interface Id") //this is for Dynamic interface name list
-    private Map<String, InterfaceStatListDTO> interfaceId = new HashMap<>();
+    @JsonProperty(value = "Ingress Id") //this is for Dynamic interface name list
+    private Map<String, InterfaceStatListDTO> ingressId = new HashMap<>();
 
     public InterfaceStatDTO(Map<String, Object> dynamicMap) {
         for (Map.Entry<String, Object> entry : dynamicMap.entrySet()) {
@@ -26,7 +26,7 @@ public class InterfaceStatDTO {
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
                     InterfaceStatListDTO interfaceDTO = new InterfaceStatListDTO(dynamicValue);
-                    this.interfaceId.put(key, interfaceDTO);
+                    this.ingressId.put(key, interfaceDTO);
                 } catch (ClassCastException e) {
                     // Handle the exception or log it if the cast fails
                     System.err.println("Failed to cast value to Map<String, Object> for key: " + key);
@@ -42,7 +42,6 @@ public class InterfaceStatDTO {
 
     public InterfaceStatDTO(Map<String, Object> dynamicMap, Instant timestamp, String igname) {
         for (Map.Entry<String, Object> entry : dynamicMap.entrySet()) {
-
             String key = entry.getKey();
             Object value = entry.getValue();
             if (igname != null) {
@@ -54,7 +53,7 @@ public class InterfaceStatDTO {
                             Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
                             InterfaceStatListDTO interfaceDTO = new InterfaceStatListDTO(dynamicValue, timestamp);
-                            this.interfaceId.put(key, interfaceDTO);
+                            this.ingressId.put(key, interfaceDTO);
                             break;
 
                         } catch (ClassCastException e) {
@@ -72,9 +71,8 @@ public class InterfaceStatDTO {
                     try {
                         @SuppressWarnings("unchecked")
                         Map<String, Object> dynamicValue = (Map<String, Object>) value;
-
-                        InterfaceStatListDTO interfaceDTO = new InterfaceStatListDTO(dynamicValue);
-                        this.interfaceId.put(key, interfaceDTO);
+                        InterfaceStatListDTO interfaceDTO = new InterfaceStatListDTO(dynamicValue, timestamp);
+                        this.ingressId.put(key, interfaceDTO);
                     } catch (ClassCastException e) {
                         // Handle the exception or log it if the cast fails
                         System.err.println("Failed to cast value to Map<String, Object> for key: " + key);

@@ -22,7 +22,7 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getInterfaceStat(String deviceId);
 
-    ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
+    ResponseEntity<Object> getIngressStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
 
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
 
