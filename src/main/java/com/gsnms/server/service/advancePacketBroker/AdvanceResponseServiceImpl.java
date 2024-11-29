@@ -257,6 +257,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             }
 
             for (SystemStatEntity entity : systemStatisticsEntityIterable) {
+                System.out.println("time stamp"+entity.getTimestamp());
                 Map<String, Object> dynamicMap = (Map<String, Object>) entity.getSystems();
                 systemStatDTOList.add(new SystemStatusDTO(dynamicMap, entity.getTimestamp()));
             }
