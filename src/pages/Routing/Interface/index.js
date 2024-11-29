@@ -28,10 +28,7 @@ import NoDataFound from "../../DeviceManagement/Pro/NoData";
 import ReactApexChart from "react-apexcharts";
 
 const Interface = (props) => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "DPB-NMS" + " | Interface";
+
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceVersion = useParams().osVersion;

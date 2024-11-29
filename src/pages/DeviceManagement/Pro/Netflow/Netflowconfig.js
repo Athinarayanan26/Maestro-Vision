@@ -15,6 +15,7 @@ import {
   FormFeedback
 } from "reactstrap";
 import NoDataFound from "../NoData";
+import { GET_INGRESS_GROUP_STATUS } from "../../../../helpers/url_helper";
 
 
 const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isReloading }, ref) {
@@ -52,6 +53,28 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     "Netflow Packet Flow Number": { type: "int" },
     "Output Interval": { type: "int" }
   };
+
+  const fetchInterfaceData = async () => {
+    try {
+      const response = await axios.post(GET_INGRESS_GROUP_STATUS, { deviceId : deviceId });
+      if (response) {
+        // Sort the interface names numerically
+        const sortedInterfaces = Object.keys(response).sort((a, b) => {
+          const numA = parseInt(a.replace('IG', ''));
+          const numB = parseInt(b.replace('IG', ''));
+          return numA - numB;
+        });
+        setInterfaceOptions(sortedInterfaces);
+      }
+    } catch (error) {
+      console.error('Error fetching interface data:', error);
+    }
+  };
+  // Add useEffect to fetch interface data
+  useEffect(() => {
+    fetchInterfaceData();
+  }, []);
+
 
   useEffect(() => {
     fetchData();
@@ -278,7 +301,12 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
                 xl={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
                 key={key}>
                 <FormGroup>
-                  <Label for={key}>
+                  <Label for={key}    
+                  style={{ 
+                height: '30px',  // Fixed height for all labels
+                display: 'flex',
+                alignItems: 'flex-start'
+              }}>
                     {displayKey}
                     {validation?.range && ` (${validation.range})`}
                   </Label>
@@ -288,12 +316,15 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
                       type="select"
                       value={value}
                       onChange={(e) => handleInputChange(key, e.target.value)}
-                      className="dropdown-menu-down" // Added dropdown-menu-down class
-
+                      className="dropdown-menu-down" // Added form-select-sm for smaller height
+                     
                     >
                       <option value="">Select Interface</option>
                       {interfaceOptions.map(option => (
-                        <option key={option} value={option}>
+                        <option key={option} value={option} 
+                        style={{
+                          maxHeight: '100px'
+                        }}>
                           {option}
                         </option>
                       ))}

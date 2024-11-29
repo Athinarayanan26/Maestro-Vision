@@ -55,20 +55,15 @@ const InterfaceStatus = forwardRef((props, ref) => {
   }));
 
   const sortInterfaces = (a, b) => {
-    const aMatch = a.match(/\d+/g);
-    const bMatch = b.match(/\d+/g);
-
+    const aMatch = a.match(/([a-zA-Z]+)(\d+)/);
+    const bMatch = b.match(/([a-zA-Z]+)(\d+)/);
+  
     if (!aMatch || !bMatch) return a.localeCompare(b);
-
-    const aNumbers = aMatch.map(Number);
-    const bNumbers = bMatch.map(Number);
-
-    for (let i = 0; i < Math.min(aNumbers.length, bNumbers.length); i++) {
-      if (aNumbers[i] !== bNumbers[i]) {
-        return aNumbers[i] - bNumbers[i];
-      }
-    }
-    return a.localeCompare(b);
+  
+    const prefixComparison = aMatch[1].localeCompare(bMatch[1]);
+    if (prefixComparison !== 0) return prefixComparison;
+  
+    return parseInt(aMatch[2]) - parseInt(bMatch[2]);
   };
 
   const renderFilterButton = (columnName, filterKey) => (

@@ -19,10 +19,7 @@ import {
   PORT_8082,
 } from "../../helpers/url_helper";
 const SyslogyLogs_alarms = () => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "MV-NMS" + " | Alarms";
+
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = [

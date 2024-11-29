@@ -15,10 +15,7 @@ import {
 } from "reactstrap";
 
 const DashboardTopology = () => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "MV-NMS" + " | Topology Viewer";
+  document.title = "MV-NMS" + " | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

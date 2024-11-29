@@ -128,6 +128,18 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
     }
   };
 
+  const sortInterfaces = (a, b) => {
+    const aMatch = a.match(/([a-zA-Z]+)(\d+)/);
+    const bMatch = b.match(/([a-zA-Z]+)(\d+)/);
+
+    if (!aMatch || !bMatch) return a.localeCompare(b);
+
+    const prefixComparison = aMatch[1].localeCompare(bMatch[1]);
+    if (prefixComparison !== 0) return prefixComparison;
+
+    return parseInt(aMatch[2]) - parseInt(bMatch[2]);
+  };
+
   return (
     <div style={{ ...tableStyles.container, position: 'relative' }}>
       <Table bordered hover className="mb-0" scrollable>
@@ -177,6 +189,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
           </tbody>
         ) : Object.keys(interfaceData).length === 0 ? (
           <tbody>
+            
             <tr>
               <td colSpan={tableHeaders.length} className="text-center">
                 No Data Found
@@ -185,7 +198,10 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
           </tbody>
         ) : (
           <tbody>
-            {Object.entries(interfaceData).map(([interfaceId, data]) => (
+         
+          {Object.entries(interfaceData)
+            .sort(([a], [b]) => sortInterfaces(a, b))
+            .map(([interfaceId, data]) => (
               <tr key={interfaceId}>
                 {isAdmin && (
                   <td style={{
