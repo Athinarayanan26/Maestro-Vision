@@ -559,6 +559,11 @@ public class AdvancePacketBrokerService {
                 sflow.setDeviceId(deviceId);
             }
 
+            JSONObject sflowStatNode = deviceGetCall.invokeREST(deviceId, "sflow/stat");
+            sflow.setStat(sflowStatNode.toMap());
+            sFlowRepository.save(sflow);
+
+            sflow = existingSflowOpt.get();
             JSONObject sflowConfigObj = deviceGetCall.invokeREST(deviceId, "sflow/config");
             JSONObject sflowConfigNode = sflowConfigObj;
 
@@ -578,8 +583,6 @@ public class AdvancePacketBrokerService {
                 }
             }
             sflow.setConfig(sflowConfigNode.toMap());
-            JSONObject sflowStatNode = deviceGetCall.invokeREST(deviceId, "sflow/stat");
-            sflow.setStat(sflowStatNode.toMap());
             sFlowRepository.save(sflow);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -599,6 +602,11 @@ public class AdvancePacketBrokerService {
                 elag.setDeviceId(deviceId);
             }
 
+            JSONObject elagStatNode = deviceGetCall.invokeREST(deviceId, "elag/stat");
+            elag.setStat(elagStatNode.toMap());
+            elagRepository.save(elag);
+
+            elag = existingElagOpt.get();
             JSONObject elagConfigObj = deviceGetCall.invokeREST(deviceId, "elag/config");
             JSONObject elagConfigNode = elagConfigObj;
 
@@ -617,8 +625,6 @@ public class AdvancePacketBrokerService {
                 }
             }
             elag.setConfig(elagConfigNode.toMap());
-            JSONObject elagStatNode = deviceGetCall.invokeREST(deviceId, "elag/stat");
-            elag.setStat(elagStatNode.toMap());
             elagRepository.save(elag);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -709,6 +715,7 @@ public class AdvancePacketBrokerService {
                 }
             }
             ingressGroup.setConfig(ingressGroupConfigNode.toMap());
+            ingressGroupRepository.save(ingressGroup);
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -970,11 +977,13 @@ public class AdvancePacketBrokerService {
                     acl.setDeviceId(deviceId);
                 }
 
-                JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
-                acl.setCommon(aclCommonNode.toMap());
-
                 JSONObject aclSyncNode = deviceGetCall.invokeREST(deviceId, "acl/sync");
                 acl.setSync(aclSyncNode.toMap());
+                aclRepository.save(acl);
+
+                acl = existingAclOpt.get();
+                JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
+                acl.setCommon(aclCommonNode.toMap());
 
                 JSONObject aclRuleGroupObj = deviceGetCall.invokeREST(deviceId, "acl/config");
                 Set<String> processedKeys = new HashSet<>();
