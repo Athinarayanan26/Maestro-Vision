@@ -682,6 +682,15 @@ public class AdvancePacketBrokerService {
                 ingressGroup.setDeviceId(deviceId);
             }
 
+            JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
+            ingressGroup.setStat(ingressGroupStatNode.toMap());
+
+            JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
+            ingressGroup.setGroupstatus(ingressGroupStatusNode.toMap());
+
+            ingressGroupRepository.save(ingressGroup);
+
+            ingressGroup = existingIngressGroupOpt.get();
             JSONObject ingressGroupConfigObj = deviceGetCall.invokeREST(deviceId, "ingress_group/config");
             JSONObject ingressGroupConfigNode = ingressGroupConfigObj;
 
@@ -701,13 +710,6 @@ public class AdvancePacketBrokerService {
             }
             ingressGroup.setConfig(ingressGroupConfigNode.toMap());
 
-            JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
-            ingressGroup.setStat(ingressGroupStatNode.toMap());
-
-            JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
-            ingressGroup.setGroupstatus(ingressGroupStatusNode.toMap());
-
-            ingressGroupRepository.save(ingressGroup);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
