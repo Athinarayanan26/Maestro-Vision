@@ -142,6 +142,11 @@ import {
   PRO_GET_GROUP_DATA,
   PRO_GET_GROUP_SUCCESS,
   PRO_GET_GROUP_FAIL,
+  // GET RULE2ACTION LIST
+  PRO_GET_RULE2ACTION_INIT,
+  PRO_GET_RULE2ACTION_DATA,
+  PRO_GET_RULE2ACTION_SUCCESS,
+  PRO_GET_RULE2ACTION_FAIL,
 
   } from "./actionTypes";
   
@@ -588,5 +593,25 @@ import {
   
     export const getGroupData = (data) => ({
       type: PRO_GET_GROUP_DATA,
+      payload: data,
+    });
+
+    // Rule 2 action
+    export const getRule2actionInit = () => ({
+      type: PRO_GET_RULE2ACTION_INIT
+    });
+    
+    export const getRule2actionSuccess = (data) => ({
+      type: PRO_GET_RULE2ACTION_SUCCESS,
+      payload: data,
+    });
+    
+    export const getRule2actionFail = (error) => ({
+      type: PRO_GET_RULE2ACTION_FAIL,
+      payload: error,
+    });
+  
+    export const getRule2actionData = (data) => ({
+      type: PRO_GET_RULE2ACTION_DATA,
       payload: data,
     });

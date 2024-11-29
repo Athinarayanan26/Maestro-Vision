@@ -8,9 +8,13 @@ import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBr
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge, Spinner } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
+import { getActionData, deleteActionData } from "../../../../../store/AdvancedPacketBroker/action";
+import { Container, Row, Col, Nav, NavItem, NavLink, TabContent, TabPane, CardTitle, CardText, } from "reactstrap";
 import { GoDotFill } from "react-icons/go";
+import classnames from 'classnames';
+import "react-toastify/dist/ReactToastify.css";
 const InterfaceList = React.memo(function InterfaceList() {
-    const {EditMap, setEditMap,selectedDevice, setSelectedDevice, setDeviceId, allNodes,  removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
+    const { EditMap, setEditMap, selectedDevice, setSelectedDevice, setDeviceId, allNodes, removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -22,14 +26,23 @@ const InterfaceList = React.memo(function InterfaceList() {
 
     const dispatch = useDispatch();
 
+
     // Find interface status
     const InterfaceStatus = (ethernet) => {
         const ethernetcheck = interfaceData?.find(iface => iface.name === ethernet);
-        if(ethernetcheck){
+        if (ethernetcheck) {
             return ethernetcheck.operationStatus;
         }
-        
+
     }
+
+    const [activeTab, setActiveTab] = useState('1');
+
+    const toggle = (tab) => {
+        if (activeTab !== tab) {
+            setActiveTab(tab);
+        }
+    };
 
     const { interfaceData, portChannelData, InterfaceDataLoading } = useSelector((state) => ({
         interfaceData: state.Interface_reducer.interfaceData?.interfaceList,
@@ -37,10 +50,20 @@ const InterfaceList = React.memo(function InterfaceList() {
         InterfaceDataLoading: state.Interface_reducer.InterfaceDataLoading,
     }), shallowEqual);
     const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
-    const { pro_getinterfacephy, pro_getinterfacephyLoading } = useSelector((state) => ({
+    const { pro_getinterfacephy, pro_getinterfacephyLoading, pro_actionLoading, pro_getactiondata } = useSelector((state) => ({
         pro_getinterfacephyLoading: state.AdvancedPP_reducer.pro_getinterfacephyLoading,
         pro_getinterfacephy: state.AdvancedPP_reducer.pro_getinterfacephy["Interface Id"],
+        pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
+        pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
     }));
+    const actionLists = []
+    if (pro_getactiondata !== undefined && pro_getactiondata['Id'] !== undefined && !Array.isArray(pro_getactiondata)) {
+        Object.keys(pro_getactiondata['Id']).map((idKey) => {
+            actionLists.push(idKey)
+        })
+    }
+
+
 
     const fetchDevices = async (page = 1, deviceSearchId = "") => {
         setIsLoading(true);
@@ -148,16 +171,17 @@ const InterfaceList = React.memo(function InterfaceList() {
         if (deviceId) {
             if (osVersion === 'OCTEONTX') {
                 dispatch(getInterfacesPhyData(deviceId));
+                dispatch(getActionData({ "deviceId": deviceId }))
             } else {
                 dispatch(getInterfaceData(deviceId));
             }
         }
     }, [dispatch, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
 
-    if(selectedDevice == null){
+    if (selectedDevice == null) {
         const firstDevice = deviceList.length != 0 ? deviceList[0] : [];
-       
-        handleDefaultDeviceSelect(firstDevice.deviceId,firstDevice.osVersion)
+
+        handleDefaultDeviceSelect(firstDevice.deviceId, firstDevice.osVersion)
         setEditMap(null);
     }
 
@@ -166,7 +190,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         setSelectedDevice(deviceId);
         setDeviceId(deviceId);
         setSelectedDeviceOSVersion(osVersion);
-        
+
         if (deviceId) {
             if (osVersion === 'OCTEONTX') {
                 dispatch(getInterfacesPhyData(deviceId));
@@ -184,7 +208,8 @@ const InterfaceList = React.memo(function InterfaceList() {
         //     }
         // }
 
-    }, [dispatch, EditMap, setEditMap,setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
+    }, [dispatch, EditMap, setEditMap, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
+
 
     const filteredInterfaces = useMemo(() => {
         if (selectedDevice && deviceList.find(device => device.deviceId === selectedDevice)?.osVersion === 'OCTEONTX') {
@@ -202,11 +227,37 @@ const InterfaceList = React.memo(function InterfaceList() {
         if (removeInterfaceDuplicates) {
             interfaces = interfaces.filter(iface => !nodeLabels.includes(iface.name));
         }
+
         return interfaces;
     }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm, selectedDevice, deviceList, pro_getinterfacephy]);
 
+
+    const filteredActionList = () => {
+        actionLists.forEach(item => {
+
+            const draggable = true
+            const cursorStyle = draggable ? 'move' : 'not-allowed';
+            return (
+                <div
+                    key={item}
+                    draggable={draggable}
+                    onDragStart={(event) => onDragStart(event, { item })}
+                    style={{ cursor: cursorStyle, width: 'auto' }}
+                >
+                    <div className="row">
+                        <div className="col d-flex p-2 ml-1">
+                            <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{item} </span>
+                        </div>
+                    </div>
+                </div>
+            );
+        })
+
+    }
+
     const renderInterface = useCallback((iface) => {
-        const { name, isLicensed} = iface;
+        console.log(iface)
+        const { name, isLicensed } = iface;
         const displayName = name;
         const className = name.toLowerCase().startsWith('port')
             ? "bg-white"
@@ -225,10 +276,32 @@ const InterfaceList = React.memo(function InterfaceList() {
             >
                 <div className="row">
                     <div className="col d-flex p-2 ml-1">
-                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName} {InterfaceStatus(displayName) === "up" ? <GoDotFill style={{color:'green'}} /> : <GoDotFill style={{color:'orange'}} /> }</span>
+                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName} {InterfaceStatus(displayName) === "up" ? <GoDotFill style={{ color: 'green' }} /> : <GoDotFill style={{ color: 'orange' }} />}</span>
                     </div>
                 </div>
-                
+            </div>
+        );
+    }, [onDragStart, selectedDeviceOSVersion]);
+
+    const renderActions = useCallback((actionid) => {
+      
+        const name = "Action "+actionid;
+        const className = "actionidbg-light";
+        const draggable = true ;
+        const cursorStyle = draggable ? 'move' : 'not-allowed';
+        return (
+            <div
+                key={actionid}
+                className={className}
+                draggable={draggable}
+                onDragStart={draggable ? (event) => onDragStart(event, { name }) : undefined}
+                style={{ cursor: cursorStyle, width: 'auto' }}
+            >
+                <div className="row">
+                    <div className="col d-flex p-2 ml-1">
+                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} > {"Action "+actionid} </span>
+                    </div>
+                </div>
             </div>
         );
     }, [onDragStart, selectedDeviceOSVersion]);
@@ -248,17 +321,17 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     value={deviceSearchTerm}
                                     onChange={handleDeviceSearch}
                                     style={{
-                                        borderRadius:'25px',
-                                        height:'32px',
+                                        borderRadius: '25px',
+                                        height: '32px',
                                     }}
                                 />
-                                <button 
-                                    size="sm" 
-                                    type="submit" 
+                                <button
+                                    size="sm"
+                                    type="submit"
                                     style={{
                                         borderRadius: '50%',
                                         width: '40px',
-                                        border:'none',
+                                        border: 'none',
                                         height: '32px',
                                     }}
                                 >
@@ -266,14 +339,14 @@ const InterfaceList = React.memo(function InterfaceList() {
                                 </button>
                             </form>
                         ) : (
-                            
+
                             <Input
                                 className=" searchinterfaceinput"
                                 type="text"
                                 placeholder="interfaces..."
                                 style={{
-                                    borderRadius:'25px',
-                                    height:'32px',
+                                    borderRadius: '25px',
+                                    height: '32px',
                                 }}
                                 value={searchTerm}
                                 onChange={handleSearch}
@@ -311,13 +384,78 @@ const InterfaceList = React.memo(function InterfaceList() {
                                             <div className="border">
                                                 <SimpleBar style={{ height: '80vh' }}>
                                                     {device.osVersion === 'OCTEONTX' ? (
-                                                        pro_getinterfacephyLoading ? (
-                                                            <div className="text-center">
-                                                                <Spinner color="primary" />
-                                                            </div>
-                                                        ) : (
-                                                            filteredInterfaces.map(renderInterface)
-                                                        )
+                                                        <>
+                                                            <>
+
+                                                                <div style={{ padding: '10px' }}>
+                                                                    <Nav tabs>
+                                                                        <NavItem>
+                                                                            <NavLink
+                                                                                className={classnames({ active: activeTab === '1' })}
+                                                                                onClick={() => { toggle('1'); }}
+                                                                            >
+                                                                                In
+                                                                            </NavLink>
+                                                                        </NavItem>
+                                                                        <NavItem>
+                                                                            <NavLink
+                                                                                className={classnames({ active: activeTab === '2' })}
+                                                                                onClick={() => { toggle('2'); }}
+                                                                            >
+                                                                                Out
+                                                                            </NavLink>
+                                                                        </NavItem>
+                                                                    </Nav>
+
+                                                                    <TabContent activeTab={activeTab}>
+                                                                        <TabPane tabId="1">
+                                                                            {pro_getinterfacephyLoading ? (
+                                                                                <div className="text-center">
+                                                                                    <Spinner color="primary" />
+                                                                                </div>
+                                                                            ) : (
+                                                                                filteredInterfaces.map(renderInterface)
+                                                                            )}
+                                                                        </TabPane>
+                                                                        <TabPane tabId="2">
+                                                                            <div>
+                                                                                 <div>
+                                                                                    {actionLists && actionLists.length > 0 ? (
+                                                                                        actionLists.map(action => (
+                                                                                            renderActions(action)
+                                                                                        ))
+                                                                                    ) : (
+                                                                                        <p>No actions found</p>
+                                                                                    )}
+                                                                                </div> 
+                                                                                {/* <div>
+                                                                                    {actionLists && actionLists.length > 0 ? (
+                                                                                        actionLists.map(action => (
+                                                                                            <div key={action}>
+                                                                                                <div
+                                                                                                    key={action}
+                                                                                                    draggable={true}
+                                                                                                    style={{ cursor: 'move', width: 'auto' }}
+                                                                                                >
+                                                                                                    <div className="row">
+                                                                                                        <div className="col d-flex p-2 ml-1">
+                                                                                                            <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >Action {action}</span>
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        ))
+                                                                                    ) : (
+                                                                                        <p>No actions found</p>
+                                                                                    )}
+                                                                                </div> */}
+                                                                            </div>
+                                                                        </TabPane>
+                                                                    </TabContent>
+                                                                </div>
+
+                                                            </>
+                                                        </>
                                                     ) : (
                                                         InterfaceDataLoading ? (
                                                             <div className="text-center">

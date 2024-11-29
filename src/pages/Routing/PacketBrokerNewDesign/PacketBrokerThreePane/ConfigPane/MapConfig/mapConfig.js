@@ -315,7 +315,7 @@ const Mapconfig = () => {
 
                             <Col md="6">
                                 <div>
-                                    <label htmlFor="networkPorts">567Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
+                                    <label htmlFor="networkPorts">Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
                                     <FloatingLabel>
                                         <Select
                                             id="networkPorts"

@@ -61,7 +61,7 @@ const ActionGroupForm = ({ actionid }) => {
    
 
     const editvalue = pro_getactiondata.Id["3"] ? pro_getactiondata.Id["3"] : {};
-
+console.log(pro_getactiondata)
     const ruleEntries = Object.entries(pro_getaclruledata);
 
     // Tabs

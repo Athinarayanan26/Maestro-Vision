@@ -28,6 +28,7 @@ const GeneralTab = (props) => {
         description: '',
         isUpdate: false,
     });
+    console.log(fromArrWithLabels)
     const [hasOtherFieldsModified, setHasOtherFieldsModified] = useState(false);
     useEffect(() => {
         if (props?.EditMapData) {
@@ -41,7 +42,6 @@ const GeneralTab = (props) => {
             }));
         }
     }, [props.EditMapData]);
-
     let interfaceList = useSelector((state) => {
         const interfaceData = state?.Interface_reducer?.interfaceData;
         const combinedList = [
