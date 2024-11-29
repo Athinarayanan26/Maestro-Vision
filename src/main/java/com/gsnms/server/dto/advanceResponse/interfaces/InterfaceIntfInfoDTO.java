@@ -29,7 +29,7 @@ public class InterfaceIntfInfoDTO {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
-                    InterfaceIntfInfoListDTO interfaceDTO = new InterfaceIntfInfoListDTO(jsonObject);
+                    InterfaceIntfInfoListDTO interfaceDTO = new InterfaceIntfInfoListDTO(dynamicValue);
                     this.interfaceId.put(key, interfaceDTO);
                 } catch (ClassCastException e) {
                     // Handle the exception or log it if the cast fails

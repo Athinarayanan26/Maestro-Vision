@@ -226,6 +226,18 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     }
 
     @Override
+    public ResponseEntity<Object> getSystemFusionnos(String deviceId) {
+        try {
+            SystemEntity system = systemRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getFusionNos();
+            SystemFusionNosDTO systemDTO = new SystemFusionNosDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
     public ResponseEntity<Object> getSystemStatus(String deviceId) {
         try {
 

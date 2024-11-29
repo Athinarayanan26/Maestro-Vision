@@ -939,4 +939,9 @@ public class AdvancePacketBrokerController {
         return advanceService.updateSnmpConfig(deviceBaseDTO);
     }
 
+    @PostMapping("/system/fusionnos")  //Checked
+    public ResponseEntity<Object> getSystemFusionNos(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemFusionnos(baseDTO.getDeviceId());
+    }
+
 }
