@@ -65,6 +65,7 @@ public class DeviceGetCallConnection {
     public JSONObject invokeREST(String device, String node) {
         try {
             String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
+            System.out.println("Fetching data from https://" + device + ":2020/rest/v1/" + node);
             JSONObject Node = new JSONObject(JsonString);
             return Node;
         } catch (Exception e) {
