@@ -16,6 +16,8 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getSystemInfo(String deviceId);
 
+    ResponseEntity<Object> getSystemFusionnos(String deviceId);
+
     ResponseEntity<Object> getSystemStatus(String deviceId);
 
     ResponseEntity<Object> getInterfaceConfig(String deviceId);

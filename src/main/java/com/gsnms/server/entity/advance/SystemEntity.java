@@ -46,4 +46,6 @@ public class SystemEntity {
     private Object systemConfigStatus;
 
     private Object config;
+
+    private Object FusionNos;
 }
