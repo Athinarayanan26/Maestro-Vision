@@ -47,7 +47,7 @@ const edgeTypes = {
   newBezierEdge: NewBezierEdge,
 };
 
-const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncreaseWidth, onIncreaseWidthComplete, shouldDecreaseWidth, onDecreaseWidthComplete, refreshDND, onRefreshDND }) => {
+const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIncreaseWidthComplete, shouldDecreaseWidth, onDecreaseWidthComplete, refreshDND, onRefreshDND }) => {
   const dispatch = useDispatch();
   const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, selectedDeviceOSVersion, setEditMap, deviceId, setMapNodeINandOut, MapNodeINandOut, NewMapNodeINandOut, setNewMapNodeINandOut , mapCount , fromCount , toCount } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
@@ -884,7 +884,6 @@ const transformedNodes = transformToNewNodes(groupList);
 
   useEffect(() => {
     setAllNodes(nodes);
-
     setAllEdges(edges);
   }, [nodes, edges, setAllNodes, setAllEdges]);
 

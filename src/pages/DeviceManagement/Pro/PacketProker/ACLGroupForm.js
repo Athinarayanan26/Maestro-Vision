@@ -11,10 +11,9 @@ import { useFormik } from "formik";
 import Loadersm from "../../../../Components/Common/Loadersm"
 import { getAclConfigData, addAclRuleData, getAclRuleData, deleteAclRuleData, updateAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
 import {
-    UncontrolledTooltip, Modal,
+    UncontrolledTooltip, 
     ModalBody,
-    ModalFooter,
-    ModalHeader, Container, Input, Row, Col, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, CardTitle, CardText, Button, Card
+    ModalFooter, Row, Col, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, CardTitle, CardText, Button, Card
 } from "reactstrap";
 import { Table, TableBody, tr, td } from "@mui/material";
 

@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import Loadersm from "../../../../Components/Common/Loadersm";
-import ACLMaplist from "./ACLMaplist";
 import ACLGroupForm from "./ACLGroupForm";
-import { FaEdit, FaEye } from "react-icons/fa";
+import { FaEdit } from "react-icons/fa";
 
 import { useParams } from "react-router-dom";
 
 import { IoMdClose } from "react-icons/io";
-import { getAclConfigData, addAclRuleData, getAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
+import { getAclConfigData } from "../../../../store/AdvancedPacketBroker/action";
 
 import "react-toastify/dist/ReactToastify.css";
-import { toast } from "react-toastify";
-import { CardTitle, Modal, CardText, Button, Card, CardBody, CardHeader, CardLink } from "reactstrap";
+import { CardTitle, Modal, CardText, Card, CardBody, CardHeader } from "reactstrap";
 
 
 const ACLConfiguration = () => {
@@ -20,7 +17,6 @@ const ACLConfiguration = () => {
   const deviceIpAddress = useParams().id;
   const [isOpen, setIsOpen] = useState(false);
   const [groupid, setgroupid] = useState(null);
-  const openModal = () => setIsOpen(true);
   const closeModal = () => setIsOpen(false);
 
   const { pro_aclLoading, pro_getaclruledata,pro_getacldata } = useSelector((state) => ({
@@ -28,6 +24,7 @@ const ACLConfiguration = () => {
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
     pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
   }));
+  console.log('pro_getacldata', pro_getacldata);
   useEffect(() => {
     dispatch(getAclConfigData(deviceIpAddress));
 
@@ -38,11 +35,6 @@ const ACLConfiguration = () => {
     }
 
   }, [!pro_aclLoading]);
-
-  //  ACL Group
-
-
-  // ACL Group end
 
   const handleGroup = (groupid) => {
     setgroupid(groupid)

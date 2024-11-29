@@ -8,8 +8,6 @@ import ACLMaplist from "./ACLMaplist";
 import ActionGroupForm from "./ActionGroupForm";
 import ActionCreate from "./ActionCreate"
 import { FaEdit, FaEye, FaTrashAlt } from "react-icons/fa";
-import FloatingLabel from 'react-bootstrap/FloatingLabel';
-import Select from 'react-select';
 import { GET_ELAG_STATS, CLEAR_ELAG_STATS } from '../../../../helpers/url_helper';
 import axios from 'axios';
 import {
@@ -18,15 +16,6 @@ import {
   FormGroup,
   Label,
   ModalFooter,
-  Nav,
-  NavItem,
-  NavLink,
-  TabContent,
-  TabPane,
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
   Row,
   Col,
   ModalHeader,
@@ -422,11 +411,6 @@ const ActionConfiguration = () => {
                       labelledBy={"Select"}
                       isCreatable={true}
                     />
-
-
-
-
-
                   </div>
                   <div className="mb-1 with-30 ml-1">
                     <label htmlFor="Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
