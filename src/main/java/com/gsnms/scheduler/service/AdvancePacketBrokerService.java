@@ -689,6 +689,7 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
+            updateIngressStat(deviceId, ingressGroupStatNode.toMap());
             ingressGroup.setStat(ingressGroupStatNode.toMap());
 
             JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
@@ -785,7 +786,7 @@ public class AdvancePacketBrokerService {
 
 
 
-    public void updateInterfaceStat(String deviceId, Map<String, Object> interfaceStats) {
+    public void updateIngressStat(String deviceId, Map<String, Object> interfaceStats) {
 
         InterfaceStatisticsEntity stat = new InterfaceStatisticsEntity();
         Instant now = Instant.now(); // Get the current timestamp
