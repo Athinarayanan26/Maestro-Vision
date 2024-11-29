@@ -11,7 +11,7 @@ function InterfaceIndex() {
   const [refreshing, setRefreshing] = useState(false);
   const setupRef = useRef();
   const statusRef = useRef();
-  const statsRef = useRef();
+  const statsRef = useRef(); 
   const advancedConfigRef = useRef(); // Add new ref
 
   const handleRefresh = async () => {
@@ -19,8 +19,8 @@ function InterfaceIndex() {
     try {
       switch (activeTab) {
         case 'status':
-          if (statsRef.current?.fetchStats) {
-            await statsRef.current.fetchStats();
+          if (statusRef.current?.fetchInterfaceInfo) {
+            await statusRef.current.fetchInterfaceInfo();
           }
           break;
         case 'config':
