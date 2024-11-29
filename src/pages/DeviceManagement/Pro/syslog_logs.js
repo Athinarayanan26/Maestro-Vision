@@ -13,55 +13,32 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
     <FormGroup>
       <Label>{label}</Label>
       {type === 'select' ? (
-        <div style={{
-          padding: '8px 16px',
-          background: '#fff',
-          borderRadius: '6px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-          height: '100%',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-        }}>
-          <Input
-            type="select"
-            value={value}
-            onChange={onChange}
-            invalid={!!error}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              boxShadow: 'none'
-            }}
-          >
-            <option value="">{placeholder}</option>
-            {options?.map(opt => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </Input>
-        </div>
+        <Input
+          type="select"
+          value={value}
+          onChange={onChange}
+          invalid={!!error}
+        >
+          <option value="">{placeholder}</option>
+          {options?.map(opt => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </Input>
       ) : type === 'textarea' ? (
         <Input
           type="textarea"
-          rows="20"
+          rows="30"
           value={value}
           onChange={onChange}
           placeholder={placeholder}
           invalid={!!error}
+          style={{
+            minHeight: '500px',
+            resize: 'vertical'
+          }}
         />
       ) : (
-        <div style={{
-          padding: '8px 16px',
-          background: '#fff',
-          borderRadius: '6px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-          height: '100%',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-        }}>
+        <InputGroup>
           <Input
             type={type}
             value={value}
@@ -73,15 +50,10 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
                 e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false });
               }
             }}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              boxShadow: 'none'
-            }}
           />
           {info && (
             <>
-              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer', background: 'transparent', border: 'none' }}>
+              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer' }}>
                 <i className="ri-information-line"></i>
               </InputGroupText>
               <UncontrolledPopover trigger="click" placement="right" target={`info-${label}`}>
@@ -95,7 +67,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
               </UncontrolledPopover>
             </>
           )}
-        </div>
+        </InputGroup>
       )}
       {error && <FormFeedback>{error}</FormFeedback>}
     </FormGroup>
@@ -153,35 +125,55 @@ const SyslogyLogs_logs = () => {
     {
       key: 'Facility',
       label: 'Facility',
-      type: 'text',
-      placeholder: 'Enter facility',
-      info: {
-        "all": "all programs",
-        "AUTH": "Authentication module",
-        "CRON": "Timing program",
-        "DAEMON": "background program",
-        "FTP": "ftp program",
-        "KERN": "Kernel",
-        "MAIL": "mail program",
-        "NEWS": "News",
-        "SYSLOG": "syslog process",
-        "USER": "User-defined",
-        "SFprog": "SFprogram"
-      },
+      type: 'select',
+      placeholder: 'Select facility',
+      options: [
+        { value: 'all', label: 'All programs' },
+        { value: 'AUTH', label: 'Authentication module' },
+        { value: 'CRON', label: 'Timing program' },
+        { value: 'DAEMON', label: 'Background program' },
+        { value: 'FTP', label: 'FTP program' },
+        { value: 'KERN', label: 'Kernel' },
+        { value: 'MAIL', label: 'Mail program' },
+        { value: 'NEWS', label: 'News' },
+        { value: 'SYSLOG', label: 'Syslog process' },
+        { value: 'USER', label: 'User-defined' },
+        { value: 'SFprog', label: 'SFprogram' }
+      ],
+      // info: {
+      //   "all": "all programs",
+      //   "AUTH": "Authentication module",
+      //   "CRON": "Timing program",
+      //   "DAEMON": "background program",
+      //   "FTP": "ftp program",
+      //   "KERN": "Kernel",
+      //   "MAIL": "mail program",
+      //   "NEWS": "News",
+      //   "SYSLOG": "syslog process",
+      //   "USER": "User-defined",
+      //   "SFprog": "SFprogram"
+      // },
       isButtonGroup: false
     },
     {
       key: 'Level',
       label: 'Level',
-      type: 'text',
-      placeholder: 'Enter level',
-      info: {
-        "all": "all levels",
-        "INFO": "INFO and above",
-        "NOTICE": "NOTICE and above",
-        "WARNING": "warning and above",
-        "ERR": "Error message"
-      },
+      type: 'select',
+      placeholder: 'Select level',
+      options: [
+        { value: 'all', label: 'All levels' },
+        { value: 'INFO', label: 'INFO and above' },
+        { value: 'NOTICE', label: 'NOTICE and above' },
+        { value: 'WARNING', label: 'Warning and above' },
+        { value: 'ERR', label: 'Error message' }
+      ],
+      // info: {
+      //   "all": "all levels",
+      //   "INFO": "INFO and above",
+      //   "NOTICE": "NOTICE and above",
+      //   "WARNING": "warning and above",
+      //   "ERR": "Error message"
+      // },
       isButtonGroup: false
     }
   ];
@@ -201,10 +193,10 @@ const SyslogyLogs_logs = () => {
       newErrors.proto = "Please select a protocol";
     }
     if (!syslogConfig.Remote[0].Facility) {
-      newErrors.facility = "Please enter a facility";
+      newErrors.facility = "Please select a facility";
     }
     if (!syslogConfig.Remote[0].Level) {
-      newErrors.level = "Please enter a level";
+      newErrors.level = "Please select a level";
     }
 
     setErrors(newErrors);

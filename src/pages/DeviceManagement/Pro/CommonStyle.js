@@ -670,6 +670,24 @@ export const systemInfoStyles = {
     border: '1px solid #0d6efd',
     color: '#0d6efd'
   },
+  saveButton: {
+    ...buttonStyles.iconButton,
+    background: '#e6fff0',
+    border: '1px solid #10b981',
+    color: '#10b981'
+  },
+  editButton : {
+    ...buttonStyles.iconButton,
+    background: '#fff7e6',
+    border: '1px solid #f59e0b',
+    color: '#f59e0b'
+  },
+  closeButton: {
+    ...buttonStyles.iconButton,
+    background: '#fff7e6',
+    border: '1px solid #f59e0b',
+    color: '#f59e0b'
+  },
   spinner: {
     ...iconStyles.spinner
   },

@@ -13,6 +13,7 @@ import '../../styles/rulePopover.css';
 
 function ExistingFilter({ data, isConnectable }) {
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
+  console.log(mapList)
   const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
   const { events,setEvents,setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, setConfigModal, MapNodeINandOut, setMapNodeINandOut , currentPage , setCurrentPage , totalPages , setTotalPages , itemsPerPage } = useAdvancedPacketBroker();
   const dispatch = useDispatch();

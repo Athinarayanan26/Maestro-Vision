@@ -4,10 +4,7 @@ import InventoryManagementList from "../DashboardInventory/InventoryManagementLi
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 
 const Inventory = (props) => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "MV-NMS" + " | Devices";
+  document.title ="MV-NMS" + " | Inventory";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

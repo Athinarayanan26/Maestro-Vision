@@ -94,7 +94,7 @@ const InterfaceConfig = () => {
     }
   };
 
-  // Continue in next snippet...
+ 
 };
 
 export default InterfaceConfig;

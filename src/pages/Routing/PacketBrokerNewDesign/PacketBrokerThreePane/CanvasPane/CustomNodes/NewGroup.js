@@ -133,7 +133,8 @@ function NewGroup({ data, isConnectable }) {
         description: "",
         isUpdate: false
       };
-
+      console.log(createMapformData)
+      return;
       const apiUrl = CREATE_MAP;
       try {
         setIsLoading(true);

@@ -65,8 +65,8 @@ const TCPIP_Common = React.forwardRef(function TCPIP_Common(props, ref) {
                                 color: '#666',
                                 marginLeft: '12px'
                             }}>
-                                {!serviceData || serviceData[key] === undefined || serviceData[key] === null ? 'N/A' : 
-                                 type === 'array' ? (Array.isArray(serviceData[key]) ? serviceData[key].join(', ') : 'N/A') : 
+                                {!serviceData || serviceData[key] === undefined || serviceData[key] === null ? '' : 
+                                 type === 'array' ? (Array.isArray(serviceData[key]) ? serviceData[key].join(', ') : '') : 
                                  serviceData[key].toString()}
                             </span>
                         </div>

@@ -22,7 +22,7 @@ import ExistingBezierEdge from "./CustomEdge/ExistingbezierEdge";
 import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import NewBezierEdge from "./CustomEdge/NewEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
-import { getAclConfigData,getGroupData,getInterfacesConfigData } from "../../../../../store/actions";
+import { getAclConfigData,getGroupData,getInterfacesConfigData,getRule2actionData,pro_getacldata } from "../../../../../store/actions";
 import '../styles/reactflow.css';
 import dagre from 'dagre';
 import ConnectionLine from './CustomConnectionLine/connectionLine';
@@ -53,13 +53,16 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
 
 
-  const { pro_getgroupdata,pro_getinterfaceconfig } = useSelector((state) => ({
+  const { pro_getgroupdata,pro_getinterfaceconfig,pro_getrule2actiondata } = useSelector((state) => ({
     pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
-    pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig
+    pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
+    pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
+    
   }));
 
   useEffect(() => {
     dispatch(getGroupData({"deviceId":deviceId}))
+    dispatch(getRule2actionData({"deviceId":deviceId}))
   }, [dispatch]);
   useEffect(() => {
     dispatch(getInterfacesConfigData(deviceId));
@@ -72,7 +75,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   }
   // New group 
   const interfaceParams = (!Array.isArray(pro_getinterfaceconfig) && Object.keys(pro_getinterfaceconfig["Interface Id"]).length !== 0 )? pro_getinterfaceconfig["Interface Id"] : {"Interface Id": {}}
-
+console.log(interfaceParams)
 const findInterfacesWithAclRuleGroup1 = (data,interid) => {
   return Object.keys(data)
   .filter(key => 
@@ -82,48 +85,261 @@ const findInterfacesWithAclRuleGroup1 = (data,interid) => {
   )
   .join(', ');// Join the filtered results into a comma-separated string
 };
-const groupList = !Array.isArray(pro_getgroupdata) && Object.keys(pro_getgroupdata).length !== 0 ? pro_getgroupdata : {"aclGroups": {}}
 
 
-//     "aclGroups": {
-//         "group_9": {
-//             "rules": {
-//                 "2": {
-//                     "Rule Cfg": {
-//                         "Sip": "116.79.219.77",
-//                         "Dip": "2.2.2.2",
-//                         "Sport": 0,
-//                         "Dport": 0,
-//                         "Proto": 0
-//                     },
-//                     "Rule Type": "ipset4"
-//                 }
-//             }
-//         },
-//         "group_8": {
-//             "rules": {}
-//         },
-//         "group_39": {
-//             "rules": {}
-//         },
-//         "group_5": {
-//             "rules": {}
-//         },
-//         "group_4": {
-//             "rules": {}
-//         }
-//     }
-// }
-  //pro_getgroupdata !== undefined ? pro_getgroupdata : {}
+function filterDataByRuleToAction(data) {
+    // Filter the data to only include entries where "Rule To Action" is not an empty object
+    return Object.fromEntries(
+        Object.entries(data).filter(([key, value]) => 
+            Object.keys(value['Ingress Config']['Rule To Action']).length > 0
+        )
+    );
+}
+
+// Example usage
+const data = {
+    "IG48": { "Ingress Config": { "Rule To Action": {} } },
+    "IG49": { "Ingress Config": { "Rule To Action": {} } },
+    "IG1": { "Ingress Config": { "Rule To Action": { "9": 12 } } },
+    "IG2": { "Ingress Config": { "Rule To Action": { "1": 1 } } },
+    "IG3": { "Ingress Config": { "Rule To Action": {} } }
+};
+
+const filteredData = filterDataByRuleToAction(data);
+console.log(filteredData);
+// Function to dynamically filter all keys and values
+const filterRules = (data) => {
+  let result = {};
+
+  // Check if 'Id' exists and is an object
+  if (data) {
+      // Iterate through each item in the 'Id' object using Object.keys()
+      Object.keys(data).forEach(id => {
+          const ingressConfig = data[id]["Ingress Config"];
+          
+          // Ensure 'Ingress Config' and 'Rule To Action' exist before accessing
+          if (ingressConfig && ingressConfig["Rule To Action"]) {
+              const rules = ingressConfig["Rule To Action"];
+              
+              // Add all keys and their values to the result object
+              Object.assign(result, rules);
+          }
+      });
+  }
+  
+  return result;
+};
+
+// Automatically filter and extract all keys and values from "Rule To Action"
+const filtered = filterRules(filteredData);
+
+console.log(filtered);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// new method 
+
+const inputData = !Array.isArray(pro_getrule2actiondata) ? pro_getrule2actiondata : {"Id":{}}
+
+
+const inputData1 = {
+  "Id": {
+    "IG48": {
+      "Ingress Config": {
+        "Rule To Action": {}
+      }
+    },
+    "IG28": {
+      "Ingress Config": {
+        "Rule To Action": {
+          "8": 14,
+          "7": 13
+        }
+      }
+    },
+    "IG1": {
+      "Ingress Config": {
+        "Rule To Action": {
+          "9": 12
+        }
+      }
+    },
+    "IG5": {
+      "Ingress Config": {
+        "Rule To Action": {
+          "9": 12
+        }
+      }
+    }
+  }
+};
+
+const result = {};
+
+// Step 1: Process each ID to create result object
+Object.keys(inputData.Id).forEach(id => {
+  const rules = inputData.Id[id]["Ingress Config"]["Rule To Action"];
+  
+  Object.keys(rules).forEach(group => {
+    const to = rules[group];
+    
+    // Create or update the result object with "from", "to", and "group"
+    if (result[id]) {
+      // Append to the "from" value if entry already exists
+      result[id].from += `,${id}`;
+    } else {
+      result[id] = {
+        from: id,
+        to: to,
+        group: group
+      };
+    }
+  });
+});
+
+// Step 2: Dynamically merge entries with the same "to" and "group" values
+const mergedEntries = {};
+let mapCounter = 1;
+
+Object.keys(result).forEach(id => {
+  const { to, group } = result[id];
+
+  // Create a unique key for each "to"-"group" pair
+  const key = `${to}-${group}`;
+
+  // If this "to"-"group" pair already exists, merge the "from" values
+  if (mergedEntries[key]) {
+    mergedEntries[key].from += `,${id}`;
+  } else {
+    mergedEntries[key] = {
+      from: id,
+      to: to,
+      group: group
+    };
+  }
+});
+
+// Step 3: Map merged entries to map1, map2, map3, ...
+const filteredIngressEgress = {};
+Object.keys(mergedEntries).forEach((key, index) => {
+  filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
+});
+
+console.log(filteredIngressEgress);
+
+
+
+// ///////////////////////////////////////////////////
+// Initialize the output object
+const inputData2 = {
+  "Id": {
+    "IG48": {
+      "Ingress Config": {
+        "Rule To Action": {}
+      }
+    },
+    "IG28": {
+      "Ingress Config": {
+        "Rule To Action": {
+          "8": 14,
+          "7": 13
+        }
+      }
+    },
+    "IG1": {
+      "Ingress Config": {
+        "Rule To Action": {
+          "9": 12
+        }
+      }
+    },
+    "IG5": {
+      "Ingress Config": {
+        "Rule To Action": {
+          "9": 12
+        }
+      }
+    }
+  }
+};
+
+// Initialize the output object
+let outputData = {};
+var mapCount2 = 1;
+
+// Iterate through the inputData to create the desired structure
+Object.keys(inputData.Id).forEach(key => {
+  const ruleToAction = inputData.Id[key]["Ingress Config"]["Rule To Action"];
+
+  // Iterate through the rules inside Rule To Action
+  Object.keys(ruleToAction).forEach(group => {
+    const to = ruleToAction[group];
+    const from = key;
+
+    // Check if this group has already been added to the outputData
+    const existingMap = Object.values(outputData).find(map => map.to === to && map.group === group);
+
+    if (existingMap) {
+      // If an entry already exists with the same "to" and "group", combine the "from" values
+      existingMap.from = existingMap.from.includes(from) ? existingMap.from : existingMap.from + ',' + from;
+    } else {
+      // Otherwise, create a new map
+      outputData[`map${mapCount2}`] = {
+        from: from,
+        to: to,
+        group: group
+      };
+      mapCount2++;
+    }
+  });
+});
+
+console.log(outputData);
+
+// new method end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+const groupList = !Array.isArray(outputData)  ? outputData : {}
+console.log(groupList)
+
   // Function to transform groupList into newnodes
+  console.log(groupList)
 const transformToNewNodes = (groupList) => {
   const newNodes = [];
   let xPosition = 0;
   let yPosition = 0;
 
-  Object.keys(groupList.aclGroups).forEach(groupKey => {
-    const group = groupList.aclGroups[groupKey];
-    const groupName = groupKey.replace('group_', 'Group '); // e.g., "group_9" -> "Group 9"
+  Object.keys(groupList).forEach(groupKey => {
+    const group = groupList[groupKey]['group'];
+    const groupName = group; // e.g., "group_9" -> "Group 9"
     const rules = group.rules;
     // Create a new node for each group
     const newNode = {
@@ -134,17 +350,16 @@ const transformToNewNodes = (groupList) => {
         y: yPosition
       },
       data: {
-        label: groupName,
+        label: "Group "+groupName,
         mapData: {
           id: `map/${Math.floor(Math.random() * 10000)}`,  // Arbitrary map ID
           arangoId: `map/${Math.floor(Math.random() * 10000)}`,
           deviceId: deviceId,  // Assuming a fixed device ID
-          mapId: groupKey.replace(/^group_/, ''),
-          from:  findInterfacesWithAclRuleGroup1(interfaceParams,groupName.replace(/^Group /, '')),  // Placeholder for "from" value
-          pushVlan: null,
-          description: "",
-          isCLI: false,
-          ruleIdList: Object.keys(rules),  // Using rule keys for IDs
+          'Group ID': groupName,
+          from: groupList[groupKey]["from"], //findInterfacesWithAclRuleGroup1(interfaceParams,groupName),  // Placeholder for "from" value
+          to: String( "Action "+groupList[groupKey]["to"]),
+          Action :groupList[groupKey]['group']["from"],
+          ruleIdList: {} //Object.keys(rules),  // Using rule keys for IDs
         },
         modeofcreation: "Map"
       },
@@ -273,7 +488,7 @@ const transformedNodes = transformToNewNodes(groupList);
       const targetNodeIncomers = getIncomers(targetNode, nodes, edges);
       const targetNodeOutgoers = getOutgoers(targetNode, nodes, edges);
       const validTargetTypes = ['draggedEthernet', 'draggedPortchannel'];
-
+      console.log(sourceNode.type)
       if (sourceNode.type === 'newFilter' && (targetNode.type === 'newFilter' || targetNode.type === 'existingFilter')) {
         return;
       }
@@ -455,8 +670,9 @@ const transformedNodes = transformToNewNodes(groupList);
       
       } else {
         const fromPorts = mapData?.data?.mapData?.from?.split(',').includes('') ? [] : mapData?.data?.mapData?.from?.split(',');
-     
-        const toPorts = mapData?.to ? mapData?.to?.split(',') : [];
+     console.log(fromPorts)
+        const toPorts = mapData?.data?.mapData?.to?.split(',').includes('') ? [] : mapData?.data?.mapData?.to?.split(',');
+        console.log(toPorts)
         const createNode = (port, type) => {
         const newNode = {
           id: getEID(),
@@ -639,9 +855,12 @@ const transformedNodes = transformToNewNodes(groupList);
           x: event.clientX,
           y: event.clientY,
         });
+        console.log(interfaceData)
         let nodeType = 'draggedEthernet';
         if (interfaceData.name.startsWith('PortChannel')) {
           nodeType = 'draggedPortchannel';
+        } else if (interfaceData.name.startsWith('Action')) {
+          nodeType = 'draggedEthernet';
         } else if (interfaceData.name.startsWith('Ethernet')) {
           nodeType = 'draggedEthernet';
         } else if (interfaceData.name.startsWith('newFilter')) {
@@ -907,10 +1126,10 @@ const transformedNodes = transformToNewNodes(groupList);
           
           {selectedDeviceOSVersion === 'OCTEONTX' && (
             <>
-              {/* <button onClick={()=>createNewAction()} style={{zIndex:999,position:'absolute',right:'10px',top:'10px'}}>+action</button> */}
-              {/* <Panel position="top-right" className="d-none d-md-block">Tool port ({fromCount})</Panel> */}
-              <Panel position="top-right" className="d-none d-md-block">Actions ({mapCount})</Panel>
-              <Panel position="top-left" className="d-none d-md-block">Port ({toCount})</Panel>
+              <button onClick={()=>createNewAction()} style={{zIndex:999,position:'absolute',right:'10px',top:'10px'}}>+action</button>
+              <Panel position="top-left" className="d-none d-md-block">Ingress ({fromCount})</Panel>
+              <Panel position="top-center" className="d-none d-md-block">Group ({mapCount})</Panel>
+              <Panel position="top-right" className="d-none d-md-block">Action ({toCount})</Panel>
             </>
           )}
           <Background variant="dots" gap={20} size={1} style={{ background: '#fffdfd' }} />

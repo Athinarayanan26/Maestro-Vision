@@ -50,6 +50,7 @@ const edgeTypes = {
 const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncreaseWidth, onIncreaseWidthComplete, shouldDecreaseWidth, onDecreaseWidthComplete, refreshDND, onRefreshDND }) => {
   const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, selectedDeviceOSVersion, setEditMap, deviceId, setMapNodeINandOut, MapNodeINandOut, NewMapNodeINandOut, setNewMapNodeINandOut , mapCount , fromCount , toCount } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
+  console.log(mapList)
   const { acldata } = useSelector((state) => ({
     acldata: state.AdvancedPP_reducer.pro_getacldata['Groups'],
   }));

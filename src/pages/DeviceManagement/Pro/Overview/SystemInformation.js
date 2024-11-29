@@ -1,14 +1,15 @@
-import React, { useState, useEffect } from "react";
-import { Table, Spinner, Row, Col, Button, UncontrolledTooltip } from "reactstrap";
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Row, Col, Spinner, Table, Button, UncontrolledTooltip } from 'reactstrap';
+import { useParams } from 'react-router-dom';
 import NoDataFound from "../NoData";
-import { useParams } from "react-router-dom";
-import axios from "axios";
 import { PRO_GET_SYSTEM_INFO_URL } from "../../../../helpers/url_helper";
+import { RiRefreshLine } from "react-icons/ri";
 import { systemInfoStyles } from "../CommonStyle";
 
 const SystemInformation = () => {
   const [systemData, setSystemData] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const deviceIpAddress = useParams().id;
 
@@ -21,9 +22,8 @@ const SystemInformation = () => {
       setSystemData(response);
     } catch (error) {
       console.error("Error fetching system info:", error);
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -32,64 +32,41 @@ const SystemInformation = () => {
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
-    try {
-      await fetchSystemInfo();
-    } catch (error) {
-      console.error('Error refreshing system info:', error);
-    } finally {
-      setIsRefreshing(false);
-    }
+    await fetchSystemInfo();
+    setIsRefreshing(false);
   };
 
-  const formatValue = (value) => {
-    if (value === null || value === undefined) return '';
-    if (typeof value === 'object') {
-      return JSON.stringify(value);
-    }
-    return value.toString();
-  };
+  if (loading) {
+    return (
+      <div className="text-center">
+        <Spinner color="primary" />
+      </div>
+    );
+  }
 
-  // Split data into two tables
-  const splitData = (data) => {
-    if (!data) return [[], []];
-    const entries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
-    const midpoint = Math.ceil(entries.length / 2);
-    return [
-      entries.slice(0, midpoint).map(([key, value]) => ({ label: key, value: formatValue(value) })),
-      entries.slice(midpoint).map(([key, value]) => ({ label: key, value: formatValue(value) }))
-    ];
-  };
+  if (!systemData || Object.keys(systemData).length === 0) {
+    return <NoDataFound />;
+  }
 
-  const [leftTableData, rightTableData] = splitData(systemData);
-
-  const renderTable = (data) => (
-    <Table className={systemInfoStyles.table} hover responsive bordered>
-      <tbody>
-        {data.map((row, index) => (
-          <tr key={index}>
-            <td>
-              <strong>{row.label}</strong>
-            </td>
-            <td>{row.value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  );
+  const entries = Object.entries(systemData).sort((a, b) => a[0].localeCompare(b[0]));
+  const rows = [];
+  for (let i = 0; i < entries.length; i += 2) {
+    rows.push(entries.slice(i, i + 2));
+  }
 
   return (
-    <div style={systemInfoStyles.container}>
+    <>
       <div style={systemInfoStyles.toolbar}>
         <Button
           id="refreshBtn"
+          style={systemInfoStyles.refreshButton}
           onClick={handleRefresh}
           disabled={isRefreshing}
-          style={systemInfoStyles.refreshButton}
         >
           {isRefreshing ? (
-            <Spinner size="sm" style={systemInfoStyles.spinner} />
+            <Spinner style={systemInfoStyles.spinner} />
           ) : (
-            <i className="ri-refresh-line" style={systemInfoStyles.icon}></i>
+            <RiRefreshLine style={systemInfoStyles.icon} />
           )}
         </Button>
         <UncontrolledTooltip placement="bottom" target="refreshBtn">
@@ -97,33 +74,33 @@ const SystemInformation = () => {
         </UncontrolledTooltip>
       </div>
 
-      {loading ? (
-        <div className="text-center">
-          <Spinner color="primary" />
-        </div>
-      ) : (
-        <Row className="g-3 mb-4">
-          {!systemData ? (
-            <Col xs={12} className="text-center">
-              <NoDataFound />
-            </Col>
-          ) : (
-            <>
-              <Col md={6} style={systemInfoStyles.column}>
-                <div style={systemInfoStyles.tableContainer}>
-                  {renderTable(leftTableData)}
-                </div>
-              </Col>
-              <Col md={6} style={systemInfoStyles.column}>
-                <div style={systemInfoStyles.rightTableContainer}>
-                  {renderTable(rightTableData)}
-                </div>
-              </Col>
-            </>
-          )}
-        </Row>
-      )}
-    </div>
+      <Row style={{ marginTop: '-10px'}} >
+        <Col>
+          <div className="table-responsive">
+            <Table hover className="mb-0" style={{ backgroundColor: '#fff', }}>
+              <tbody>
+                {rows.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    <td style={{fontWeight: 'bold'}}>{row[0][0]}</td>
+                    <td style={{color: '#666', wordBreak: 'break-all'}}>
+                      {typeof row[0][1] === 'object' ? JSON.stringify(row[0][1]) : row[0][1]?.toString()}
+                    </td>
+                    {row[1] && (
+                      <>
+                        <td style={{fontWeight: 'bold'}}>{row[1][0]}</td>
+                        <td style={{color: '#666', wordBreak: 'break-all'}}>
+                          {typeof row[1][1] === 'object' ? JSON.stringify(row[1][1]) : row[1][1]?.toString()}
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+        </Col>
+      </Row>
+    </>
   );
 };
 

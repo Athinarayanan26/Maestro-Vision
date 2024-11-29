@@ -24,10 +24,7 @@ import {
   getLicenseListAction,
 } from "../../store/DevicesList/action";
 const DeviceOverview = (props) => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "MV-NMS" + " | Overview";
+ 
       const sysInfo = {};
       const dispatch = useDispatch();
       const deviceIpAddress = useParams().id;

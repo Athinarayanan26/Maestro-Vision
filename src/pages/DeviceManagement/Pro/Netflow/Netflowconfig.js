@@ -54,6 +54,28 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     "Output Interval": { type: "int" }
   };
 
+  const fetchInterfaceData = async () => {
+    try {
+      const response = await axios.post(GET_INGRESS_GROUP_STATUS, { deviceId : deviceId });
+      if (response) {
+        // Sort the interface names numerically
+        const sortedInterfaces = Object.keys(response).sort((a, b) => {
+          const numA = parseInt(a.replace('IG', ''));
+          const numB = parseInt(b.replace('IG', ''));
+          return numA - numB;
+        });
+        setInterfaceOptions(sortedInterfaces);
+      }
+    } catch (error) {
+      console.error('Error fetching interface data:', error);
+    }
+  };
+  // Add useEffect to fetch interface data
+  useEffect(() => {
+    fetchInterfaceData();
+  }, []);
+
+
   useEffect(() => {
     fetchData();
   }, [dispatch]);
@@ -167,12 +189,11 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
       [field]: processedValue
     }));
   };
-
   useImperativeHandle(ref, () => ({
     handleSave: async () => {
       if (Object.keys(modifiedFields).length === 0) {
         toast.info("No changes to save", {
-          toastId: "no-changes",
+          toastId: "no-changes", 
           pauseOnFocusLoss: false
         });
         return;
@@ -182,9 +203,50 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
       try {
         const payload = {
           deviceId,
-          isUpdate: true,
-          ...modifiedFields
+          isUpdate: true
         };
+
+        // Only include non-empty fields in payload
+        Object.entries(modifiedFields).forEach(([key, value]) => {
+          if (value !== "" && value !== null && value !== undefined) {
+            switch(key) {
+              case "Netflow Packet Flow Number":
+              case "Output Interval":
+              case "Version":
+              case "Netflow Enable":
+              case "Netflow Packet Enable": 
+              case "Mode":
+              case "Netflow Data Timeout":
+              case "Netflow Delay Timeout":
+              case "Netflow Template Timeout":
+              case "Netflow Sample Rate Interval":
+              case "Repot Data Cnt":
+              case "Repot Data Minutes":
+              case "Source Port":
+              case "Destination Port": {
+                const parsedValue = parseInt(value);
+                if (!isNaN(parsedValue)) {
+                  payload[key] = parsedValue;
+                }
+                break;
+              }
+              case "Source Ip":
+              case "Source Mac":
+              case "Destination Ip List":
+              case "Destination Mac List": {
+                const arrayValue = Array.isArray(value) ? value : 
+                                 value ? value.split(",").map(item => item.trim()) : [];
+                if (arrayValue.length > 0) {
+                  payload[key] = arrayValue;
+                }
+                break;
+              }
+              default:
+                payload[key] = value;
+                break;
+            }
+          }
+        });
 
         const response = await axios.post(UPDATE_NETFLOW_CONFIG_DATA, payload);
 
@@ -221,9 +283,6 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
   if (isLoading || isReloading) return <Loader />;
 
-  if (netflowConfig && Object.keys(netflowConfig).length === 0) {
-    return <NoDataFound />;
-  }
 
   return (
     <div>
@@ -242,7 +301,12 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
                 xl={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
                 key={key}>
                 <FormGroup>
-                  <Label for={key}>
+                  <Label for={key}    
+                  style={{ 
+                height: '30px',  // Fixed height for all labels
+                display: 'flex',
+                alignItems: 'flex-start'
+              }}>
                     {displayKey}
                     {validation?.range && ` (${validation.range})`}
                   </Label>
@@ -252,12 +316,15 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
                       type="select"
                       value={value}
                       onChange={(e) => handleInputChange(key, e.target.value)}
-                      className="dropdown-menu-down" // Added dropdown-menu-down class
-
+                      className="dropdown-menu-down" // Added form-select-sm for smaller height
+                     
                     >
                       <option value="">Select Interface</option>
                       {interfaceOptions.map(option => (
-                        <option key={option} value={option}>
+                        <option key={option} value={option} 
+                        style={{
+                          maxHeight: '100px'
+                        }}>
                           {option}
                         </option>
                       ))}

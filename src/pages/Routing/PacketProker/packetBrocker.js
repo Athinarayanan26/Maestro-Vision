@@ -12,7 +12,7 @@ import {
 import DynamicFilterModal from "./PacketBrockerModal";
 
 const PocketBrockerMaplist = () => {
-  document.title = "MV-NMS | Packet Brocker";
+
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [showModal, setShowModal] = useState(false);

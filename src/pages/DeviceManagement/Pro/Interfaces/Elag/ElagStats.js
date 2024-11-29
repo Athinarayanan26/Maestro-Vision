@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom';
 import { GET_ELAG_STATS, CLEAR_ELAG_STATS } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
-
+import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 // Add CSS
 const styles = {
     filterPopover: {
@@ -54,11 +54,12 @@ const cssStyles = `
 `;
 
 const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
+    const { isAdmin } = useDeviceManagement();
     const [elagStats, setElagStats] = useState({});
     const [loading, setLoading] = useState(true);
     const [sortColumn, setSortColumn] = useState('');
     const [sortDirection, setSortDirection] = useState('asc');
-    const [selectedElags, setSelectedElags] = useState([]); 
+    const [selectedElags, setSelectedElags] = useState([]);
     const [columnFilters, setColumnFilters] = useState({});
     const [activeFilter, setActiveFilter] = useState(null);
     const deviceIpAddress = useParams().id;
@@ -78,8 +79,8 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
 
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (activeFilter && 
-                !event.target.closest('.filter-popover') && 
+            if (activeFilter &&
+                !event.target.closest('.filter-popover') &&
                 !event.target.closest('.filter-button')) {
                 setActiveFilter(null);
             }
@@ -100,7 +101,7 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                 deviceId: deviceIpAddress
             });
             setElagStats(response.Id);
-       
+
             if (!isIntervalFetch) {
                 setLoading(false);
             }
@@ -152,15 +153,15 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
         return Object.entries(elagStats).filter(([elagId, stats]) => {
             // Global search term filter
             const matchesSearchTerm = elagId.toLowerCase().includes(searchTerm.toLowerCase());
-            
+
             // Column-specific filters
             const matchesColumnFilters = Object.entries(columnFilters).every(([column, filterValue]) => {
                 if (!filterValue) return true;
-                
+
                 if (column === 'elagId') {
                     return elagId.toLowerCase().includes(filterValue.toLowerCase());
                 }
-                
+
                 return stats[column]?.toString().toLowerCase().includes(filterValue.toLowerCase());
             });
 
@@ -192,17 +193,17 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
 
             const response = await axios.post(CLEAR_ELAG_STATS, requestBody);
             if (response?.statusCode === 200) {
-                toast.success('Selected ELAG statistics cleared successfully', { 
+                toast.success('Selected ELAG statistics cleared successfully', {
                     toastId: 'clear-selected-elags-success',
-                    pauseOnFocusLoss: false 
+                    pauseOnFocusLoss: false
                 });
                 setSelectedElags([]);
                 fetchElagStats();
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || 'Failed to clear selected ELAG statistics';
-                toast.error(errorMessage, { 
+                toast.error(errorMessage, {
                     toastId: 'clear-selected-elags-error',
-                    pauseOnFocusLoss: false 
+                    pauseOnFocusLoss: false
                 });
             }
         } catch (err) {
@@ -272,42 +273,44 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
 
     const renderTableHeader = () => (
         <tr
-        onMouseEnter={(e) => {
-            if (selectedElags.length === 0) {
-                const checkbox = e.currentTarget.querySelector('.header-checkbox');
-                if (checkbox) {
-                    checkbox.style.opacity = '1';
+            onMouseEnter={(e) => {
+                if (selectedElags.length === 0) {
+                    const checkbox = e.currentTarget.querySelector('.header-checkbox');
+                    if (checkbox) {
+                        checkbox.style.opacity = '1';
+                    }
                 }
-            }
-        }}
-        onMouseLeave={(e) => {
-            if (selectedElags.length === 0) {
-                const checkbox = e.currentTarget.querySelector('.header-checkbox');
-                if (checkbox) {
-                    checkbox.style.opacity = '0';
+            }}
+            onMouseLeave={(e) => {
+                if (selectedElags.length === 0) {
+                    const checkbox = e.currentTarget.querySelector('.header-checkbox');
+                    if (checkbox) {
+                        checkbox.style.opacity = '0';
+                    }
                 }
-            }
-        }}
-    >
-        <th 
-            className="header-checkbox"
-            style={{
-                textAlign: 'center', 
-                width: '40px',
-                opacity: selectedElags.length > 0 ? 1 : 0,
-                transition: 'opacity 0.2s ease'
             }}
         >
-                <Input 
-                    type="checkbox" 
+            {isAdmin && (
+            <th
+                className="header-checkbox"
+                style={{
+                    textAlign: 'center',
+                    width: '40px',
+                    opacity: selectedElags.length > 0 ? 1 : 0,
+                    transition: 'opacity 0.2s ease'
+                }}
+            >
+                <Input
+                    type="checkbox"
                     onChange={handleSelectAll}
                     checked={selectedElags.length === getFilteredStats().length && getFilteredStats().length > 0}
                 />
             </th>
-            <th style={{ 
-                position: 'sticky', 
-                left: 0, 
-                background: 'white', 
+            )}
+            <th style={{
+                position: 'sticky',
+                left: 0,
+                background: 'white',
                 zIndex: 1,
                 textAlign: 'center'
             }}>
@@ -340,14 +343,14 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                 </div>
             </th>
             {columns.map(column => (
-            <th key={column} style={{textAlign: 'center'}}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
-                    <span style={{ cursor: 'pointer' }} onClick={() => handleSort(column)}>
-                        {column} {sortColumn === column && (sortDirection === 'asc' ? '▲' : '▼')}
-                    </span>
-                </div>
-            </th>
-        ))}
+                <th key={column} style={{ textAlign: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>
+                        <span style={{ cursor: 'pointer' }} onClick={() => handleSort(column)}>
+                            {column} {sortColumn === column && (sortDirection === 'asc' ? '▲' : '▼')}
+                        </span>
+                    </div>
+                </th>
+            ))}
         </tr>
     );
 
@@ -375,7 +378,7 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                     {loading ? (
                         <tr>
                             <td colSpan={columns.length + 2} className="text-center">
-                                <Spinner  color="primary" />
+                                <Spinner color="primary" />
                             </td>
                         </tr>
                     ) : sortedStats.length === 0 ? (
@@ -386,7 +389,7 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                         </tr>
                     ) : (
                         sortedStats.map(([elagId, stats]) => (
-                            <tr 
+                            <tr
                                 key={elagId}
                                 className="table-row"
                                 onMouseEnter={(e) => {
@@ -406,30 +409,32 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm }, ref) {
                                     }
                                 }}
                             >
-                                <td 
+                                {isAdmin && (
+                                <td
                                     className="checkbox-cell"
                                     style={{
                                         ...styles.checkboxCell,
                                         opacity: selectedElags.length > 0 ? 1 : 0
                                     }}
                                 >
-                                    <Input 
+                                    <Input
                                         type="checkbox"
                                         checked={selectedElags.includes(elagId)}
                                         onChange={() => handleCheckboxChange(elagId)}
                                     />
                                 </td>
-                                <td style={{ 
-                                    position: 'sticky', 
-                                    left: 0, 
-                                    background: 'white', 
-                                    zIndex: 1, 
-                                    textAlign: 'center' 
+                                )}
+                                <td style={{
+                                    position: 'sticky',
+                                    left: 0,
+                                    background: 'white',
+                                    zIndex: 1,
+                                    textAlign: 'center'
                                 }}>
                                     {elagId}
                                 </td>
                                 {columns.map(column => (
-                                    <td key={column} style={{textAlign: 'center'}}>
+                                    <td key={column} style={{ textAlign: 'center' }}>
                                         {stats[column]}
                                     </td>
                                 ))}

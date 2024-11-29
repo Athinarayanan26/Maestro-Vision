@@ -27,6 +27,7 @@ import {
   PRO_UPDATE_ACTION_DATA,  
   PRO_DELETE_ACTION_DATA,  
   PRO_GET_GROUP_DATA,
+  PRO_GET_RULE2ACTION_DATA
 } from "./actionTypes";
 import {
   // Device list
@@ -111,7 +112,11 @@ import {
   // GET GROUP LIST
   getGroupInit,
   getGroupSuccess,
-  getGroupFail,
+  getGroupFail,  
+  // GET Rule2action LIST
+  getRule2actionInit,
+  getRule2actionSuccess,
+  getRule2actionFail,
 } from "./action";
 
 import {
@@ -139,6 +144,7 @@ import {
   pro_delete_action_list,
   
   pro_get_group_list,
+  pro_get_rule2action_list,
 } from "../../helpers/backend_helper";
 // Device list
 function* fetchDeviceList() {
@@ -514,6 +520,26 @@ export function* watchProGetGroupData() {
 }
 
 
+// GET RULE2ACTION
+function* onProGetRule2actionList({ payload: data }) {
+  try {
+    yield put(getRule2actionInit());
+    const response = yield call(pro_get_rule2action_list, data);
+    yield put(getRule2actionSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message, { autoClose: 1000 });
+    }
+  } catch (error) {
+    yield put(getRule2actionFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error, { autoClose: 1000 });
+    }
+  }
+}
+export function* watchProGetRule2actionData() {
+  yield takeEvery(PRO_GET_RULE2ACTION_DATA, onProGetRule2actionList);
+}
+
 function* AdvancedPacketBrokerSaga() {
   yield all([fork(fetchDeviceList)]);
   yield all([fork(watchProSystemInfo)]);
@@ -539,6 +565,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProDeleteActionData)]);
   
   yield all([fork(watchProGetGroupData)]);
+  yield all([fork(watchProGetRule2actionData)]);
 }
 
 export default AdvancedPacketBrokerSaga;

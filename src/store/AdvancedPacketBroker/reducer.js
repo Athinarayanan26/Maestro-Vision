@@ -88,7 +88,11 @@ import {
   // get group list
   PRO_GET_GROUP_INIT,
   PRO_GET_GROUP_SUCCESS,
-  PRO_GET_GROUP_FAIL,
+  PRO_GET_GROUP_FAIL, 
+   // get RULE 2ACTION list
+  PRO_GET_RULE2ACTION_INIT,
+  PRO_GET_RULE2ACTION_SUCCESS,
+  PRO_GET_RULE2ACTION_FAIL,
 
 
 } from "./actionTypes";
@@ -119,7 +123,8 @@ const INIT_STATE = {
   pro_deleteactiondata: [],
   pro_deleteaclruledata: [],
   
-  pro_getgroupdata: [],
+  pro_getgroupdata: [], 
+   pro_getrule2actiondata: [],
   error: {}
 };
 
@@ -529,7 +534,25 @@ case PRO_UPDATE_ACL_RULE_FAIL:
           pro_groupLoading: false,
           error: action.payload,
         };
-  
+  // rule2action
+  case PRO_GET_RULE2ACTION_INIT:
+    return {
+      ...state,
+      pro_rule2actioinLoading: true,
+    };
+
+  case PRO_GET_RULE2ACTION_SUCCESS:
+    return {
+      ...state,
+      pro_rule2actioinLoading: false,
+      pro_getrule2actiondata: action.payload,
+    };
+  case PRO_GET_RULE2ACTION_FAIL:
+    return {
+      ...state,
+      pro_rule2actioinLoading: false,
+      error: action.payload,
+    };
       
 
     default:
@@ -540,7 +563,8 @@ case PRO_UPDATE_ACL_RULE_FAIL:
         pro_actionLoading: undefined,
         pro_groupLoading: undefined,
         pro_getnetflowstatLoading: false,
-        pro_getnetflowconfigLoading: false
+        pro_getnetflowconfigLoading: false,
+        pro_rule2actioinLoading:false,
       };
   }
 };

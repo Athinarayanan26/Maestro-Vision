@@ -6,8 +6,10 @@ import {  Table, Button, Input, UncontrolledTooltip, FormFeedback, Spinner } fro
 import { toast } from 'react-toastify';
 import { buttonStyles, iconStyles } from '../../../CommonStyle';
 import { snmpInformsStyles } from '../../../CommonStyle';
+import { useDeviceManagement } from '../../../../Context/DeviceManagementContext';
 
 const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
+    const { isAdmin } = useDeviceManagement();
     const [serviceData, setServiceData] = useState({});
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -247,15 +249,18 @@ const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
                 <Table bordered striped hover responsive>
                     <thead>
                         <tr>
+                            {isAdmin && (
                             <th>
                                 <Input
                                     type="checkbox"
                                     checked={selectAll}
                                     onChange={handleSelectAll}
                                 />
-                            </th>
+                                </th>
+                            )}
                             <th>ID</th>
                             {fields.map(field => <th key={field}>{field}</th>)}
+                            {isAdmin && (
                             <th>
                                 <div className="d-flex ">
                                     <Button
@@ -273,7 +278,8 @@ const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
                                         Save all modified interfaces
                                     </UncontrolledTooltip>
                                 </div>
-                            </th>
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
@@ -289,13 +295,15 @@ const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
                                 const revertButtonId = `revert-button-${key}`;
                                 return (
                                     <tr key={key}>
+                                        {isAdmin && (
                                         <td>
                                             <Input
                                                 type="checkbox"
                                                 checked={selectedRows[key] || false}
                                                 onChange={() => handleRowSelect(key)}
                                             />
-                                        </td>
+                                            </td>
+                                        )}
                                         <td>{key}</td>
                                         {fields.map(field => {
                                             const fieldName = field;
@@ -321,6 +329,7 @@ const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
                                                 </td>
                                             );
                                         })}
+                                        {isAdmin && (
                                         <td>
                                             <div className="d-flex gap-2">
                                                 {selectedRows[key] && (
@@ -353,7 +362,8 @@ const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
                                                     Delete
                                                 </UncontrolledTooltip>
                                             </div>
-                                        </td>
+                                            </td>
+                                        )}
                                     </tr>
                                 );
                             })

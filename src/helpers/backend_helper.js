@@ -1066,3 +1066,7 @@ export const pro_delete_action_list = (data) => {
 export const pro_get_group_list = (data) => {
   return api.create(url.PRO_GET_GROUP_URL, data);
 };
+
+export const pro_get_rule2action_list = (data) => {
+  return api.create(url.PRO_GET_RULE2ACTION_URL, data);
+};

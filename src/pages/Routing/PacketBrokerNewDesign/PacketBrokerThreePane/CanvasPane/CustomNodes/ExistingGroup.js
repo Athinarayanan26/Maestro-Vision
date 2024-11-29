@@ -1,12 +1,12 @@
 import React, { useCallback, memo, useState, useEffect, useRef } from "react";
-import { Handle, Position, getIncomers, getOutgoers, useNodeId, useConnection , NodeToolbar } from "@xyflow/react";
+import { Handle, Position, getIncomers, getOutgoers, useNodeId, useConnection, NodeToolbar } from "@xyflow/react";
 import { Spinner } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { toast } from 'react-toastify';
 import axios from "axios";
 import { useDispatch, useSelector } from 'react-redux';
 import { UPDATE_MAP, DELETE_MAP } from "../../../../../../helpers/url_helper";
-import { getOverviewData } from "../../../../../../store/actions";
+import { getRule2actionData } from "../../../../../../store/actions";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
 import '../../styles/rulePopover.css';
@@ -14,196 +14,196 @@ import '../../styles/rulePopover.css';
 function ExistingGroup({ data, isConnectable }) {
   const mapList = [
     {
-        "id": "f3205",
-        "type": "existingFilter",
-        "position": {
-            "x": 0,
-            "y": 0
+      "id": "f3205",
+      "type": "existingFilter",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "label": "Group 9",
+        "mapData": {
+          "id": "map/2286",
+          "arangoId": "map/3333",
+          "deviceId": "10.200.10.190",
+          "mapId": "group_9",
+          "from": "IG48, IG49",
+          "pushVlan": null,
+          "description": "",
+          "isCLI": false,
+          "ruleIdList": [
+            "2"
+          ]
         },
-        "data": {
-            "label": "Group 9",
-            "mapData": {
-                "id": "map/2286",
-                "arangoId": "map/3333",
-                "deviceId": "10.200.10.190",
-                "mapId": "group_9",
-                "from": "IG48, IG49",
-                "pushVlan": null,
-                "description": "",
-                "isCLI": false,
-                "ruleIdList": [
-                    "2"
-                ]
-            },
-            "modeofcreation": "Map"
-        },
-        "selected": false,
-        "deletable": false,
-        "selectable": true,
-        "draggable": false,
-        "connectable": true,
-        "targetPosition": "left",
-        "sourcePosition": "right",
-        "measured": {
-            "width": 86,
-            "height": 101
-        },
-        "style": {
-            "zIndex": 1
-        }
+        "modeofcreation": "Map"
+      },
+      "selected": false,
+      "deletable": false,
+      "selectable": true,
+      "draggable": false,
+      "connectable": true,
+      "targetPosition": "left",
+      "sourcePosition": "right",
+      "measured": {
+        "width": 86,
+        "height": 101
+      },
+      "style": {
+        "zIndex": 1
+      }
     },
     {
-        "id": "f7787",
-        "type": "existingFilter",
-        "position": {
-            "x": 0,
-            "y": 220
+      "id": "f7787",
+      "type": "existingFilter",
+      "position": {
+        "x": 0,
+        "y": 220
+      },
+      "data": {
+        "label": "Group 8",
+        "mapData": {
+          "id": "map/438",
+          "arangoId": "map/1273",
+          "deviceId": "10.200.10.190",
+          "mapId": "group_8",
+          "from": "",
+          "pushVlan": null,
+          "description": "",
+          "isCLI": false,
+          "ruleIdList": []
         },
-        "data": {
-            "label": "Group 8",
-            "mapData": {
-                "id": "map/438",
-                "arangoId": "map/1273",
-                "deviceId": "10.200.10.190",
-                "mapId": "group_8",
-                "from": "",
-                "pushVlan": null,
-                "description": "",
-                "isCLI": false,
-                "ruleIdList": []
-            },
-            "modeofcreation": "Map"
-        },
-        "selected": false,
-        "deletable": false,
-        "selectable": true,
-        "draggable": false,
-        "connectable": true,
-        "targetPosition": "left",
-        "sourcePosition": "right",
-        "measured": {
-            "width": 86,
-            "height": 101
-        },
-        "style": {
-            "zIndex": 1
-        }
+        "modeofcreation": "Map"
+      },
+      "selected": false,
+      "deletable": false,
+      "selectable": true,
+      "draggable": false,
+      "connectable": true,
+      "targetPosition": "left",
+      "sourcePosition": "right",
+      "measured": {
+        "width": 86,
+        "height": 101
+      },
+      "style": {
+        "zIndex": 1
+      }
     },
     {
-        "id": "f9290",
-        "type": "existingFilter",
-        "position": {
-            "x": 0,
-            "y": 440
+      "id": "f9290",
+      "type": "existingFilter",
+      "position": {
+        "x": 0,
+        "y": 440
+      },
+      "data": {
+        "label": "Group 39",
+        "mapData": {
+          "id": "map/3489",
+          "arangoId": "map/4248",
+          "deviceId": "10.200.10.190",
+          "mapId": "group_39",
+          "from": "",
+          "pushVlan": null,
+          "description": "",
+          "isCLI": false,
+          "ruleIdList": []
         },
-        "data": {
-            "label": "Group 39",
-            "mapData": {
-                "id": "map/3489",
-                "arangoId": "map/4248",
-                "deviceId": "10.200.10.190",
-                "mapId": "group_39",
-                "from": "",
-                "pushVlan": null,
-                "description": "",
-                "isCLI": false,
-                "ruleIdList": []
-            },
-            "modeofcreation": "Map"
-        },
-        "selected": false,
-        "deletable": false,
-        "selectable": true,
-        "draggable": false,
-        "connectable": true,
-        "targetPosition": "left",
-        "sourcePosition": "right",
-        "measured": {
-            "width": 86,
-            "height": 101
-        },
-        "style": {
-            "zIndex": 1
-        }
+        "modeofcreation": "Map"
+      },
+      "selected": false,
+      "deletable": false,
+      "selectable": true,
+      "draggable": false,
+      "connectable": true,
+      "targetPosition": "left",
+      "sourcePosition": "right",
+      "measured": {
+        "width": 86,
+        "height": 101
+      },
+      "style": {
+        "zIndex": 1
+      }
     },
     {
-        "id": "f3474",
-        "type": "existingFilter",
-        "position": {
-            "x": 0,
-            "y": 660
+      "id": "f3474",
+      "type": "existingFilter",
+      "position": {
+        "x": 0,
+        "y": 660
+      },
+      "data": {
+        "label": "Group 5",
+        "mapData": {
+          "id": "map/3422",
+          "arangoId": "map/5156",
+          "deviceId": "10.200.10.190",
+          "mapId": "group_5",
+          "from": "",
+          "pushVlan": null,
+          "description": "",
+          "isCLI": false,
+          "ruleIdList": []
         },
-        "data": {
-            "label": "Group 5",
-            "mapData": {
-                "id": "map/3422",
-                "arangoId": "map/5156",
-                "deviceId": "10.200.10.190",
-                "mapId": "group_5",
-                "from": "",
-                "pushVlan": null,
-                "description": "",
-                "isCLI": false,
-                "ruleIdList": []
-            },
-            "modeofcreation": "Map"
-        },
-        "selected": false,
-        "deletable": false,
-        "selectable": true,
-        "draggable": false,
-        "connectable": true,
-        "targetPosition": "left",
-        "sourcePosition": "right",
-        "measured": {
-            "width": 86,
-            "height": 101
-        },
-        "style": {
-            "zIndex": 1
-        }
+        "modeofcreation": "Map"
+      },
+      "selected": false,
+      "deletable": false,
+      "selectable": true,
+      "draggable": false,
+      "connectable": true,
+      "targetPosition": "left",
+      "sourcePosition": "right",
+      "measured": {
+        "width": 86,
+        "height": 101
+      },
+      "style": {
+        "zIndex": 1
+      }
     },
     {
-        "id": "f3862",
-        "type": "existingFilter",
-        "position": {
-            "x": 0,
-            "y": 880
+      "id": "f3862",
+      "type": "existingFilter",
+      "position": {
+        "x": 0,
+        "y": 880
+      },
+      "data": {
+        "label": "Group 4",
+        "mapData": {
+          "id": "map/1119",
+          "arangoId": "map/7764",
+          "deviceId": "10.200.10.190",
+          "mapId": "group_4",
+          "from": "",
+          "pushVlan": null,
+          "description": "",
+          "isCLI": false,
+          "ruleIdList": []
         },
-        "data": {
-            "label": "Group 4",
-            "mapData": {
-                "id": "map/1119",
-                "arangoId": "map/7764",
-                "deviceId": "10.200.10.190",
-                "mapId": "group_4",
-                "from": "",
-                "pushVlan": null,
-                "description": "",
-                "isCLI": false,
-                "ruleIdList": []
-            },
-            "modeofcreation": "Map"
-        },
-        "selected": false,
-        "deletable": false,
-        "selectable": true,
-        "draggable": false,
-        "connectable": true,
-        "targetPosition": "left",
-        "sourcePosition": "right",
-        "measured": {
-            "width": 86,
-            "height": 101
-        },
-        "style": {
-            "zIndex": 1
-        }
+        "modeofcreation": "Map"
+      },
+      "selected": false,
+      "deletable": false,
+      "selectable": true,
+      "draggable": false,
+      "connectable": true,
+      "targetPosition": "left",
+      "sourcePosition": "right",
+      "measured": {
+        "width": 86,
+        "height": 101
+      },
+      "style": {
+        "zIndex": 1
+      }
     }
-]
+  ]
   const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
-  
-  const { events,setEvents,setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, setConfigModal, MapNodeINandOut, setMapNodeINandOut , currentPage , setCurrentPage , totalPages , setTotalPages , itemsPerPage } = useAdvancedPacketBroker();
+
+  const { events, setEvents, setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, setConfigModal, MapNodeINandOut, setMapNodeINandOut, currentPage, setCurrentPage, totalPages, setTotalPages, itemsPerPage } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const nodeId = useNodeId();
   const [loading, setLoading] = useState(false);
@@ -227,6 +227,7 @@ function ExistingGroup({ data, isConnectable }) {
       setShowEditIcon(true);
     }
   });
+
 
   useEffect(() => {
     if (
@@ -309,15 +310,13 @@ function ExistingGroup({ data, isConnectable }) {
 
 
   useEffect(() => {
-
-    if(events === 'click'){
+    if (events === 'click') {
       setEvents('');
       if (incomerNode !== ExistingFromNode || outgoerNode !== ExistingToNode) {
-    
         handleUpdateFilter();
       }
     }
-  }, [incomerNode,ExistingFromNode,outgoerNode,ExistingToNode]);
+  }, [incomerNode, ExistingFromNode, outgoerNode, ExistingToNode]);
 
   const handleDeleteFilter = useCallback(async (event) => {
     const requestBody = {
@@ -336,20 +335,20 @@ function ExistingGroup({ data, isConnectable }) {
           },
         }
       );
-      
+
       if (response?.statusCode === 200) {
         setLoading(false);
-        setIsDeleted(true); 
+        setIsDeleted(true);
         setIsDeleteDisabled(true);
-        toast.success(`Map ${data?.mapData?.mapId} deletion successful`, { toastId: 'deleteSuccess', pauseOnFocusLoss: false  , autoClose: 3000 });
+        toast.success(`Map ${data?.mapData?.mapId} deletion successful`, { toastId: 'deleteSuccess', pauseOnFocusLoss: false, autoClose: 3000 });
         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
       } else {
         setLoading(false);
-        toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${response.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false  , autoClose: 3000 });
+        toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${response.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false, autoClose: 3000 });
       }
     } catch (error) {
       setLoading(false);
-      toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${error.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false  , autoClose: 3000 });
+      toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${error.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false, autoClose: 3000 });
     }
   }, [data, deviceId, dispatch]);
 
@@ -382,27 +381,27 @@ function ExistingGroup({ data, isConnectable }) {
           {loading && <Spinner size="sm" color="primary" />}
 
           <Blue className="filterImagesvg" />
-         
+
           {isAdmin && (
-          <nav className="nav editfilterconfig">
-            <ul className="nav__menu">
-              <li className="nav__menu-item ">
-                <a><i className="ri-more-2-fill optionIcon"></i></a>
-                <ul className="nav__submenu">
-                  <li className="nav__submenu-item " onClick={handleEditClick}>
-                    <a><i className="ri-pencil-fill"></i> Edit</a>
-                  </li>
-                  <li className="nav__submenu-item " onClick={handleStats}>
-                    <a><i className="ri-line-chart-fill"></i> Stats</a>
-                  </li>
-                  {/* <li className={`nav__submenu-item ${isDeleteDisabled ? 'disabled' : ''}`} onClick={isDeleteDisabled ? null : handleDeleteFilter}>
+            <nav className="nav editfilterconfig">
+              <ul className="nav__menu">
+                <li className="nav__menu-item ">
+                  <a><i className="ri-more-2-fill optionIcon"></i></a>
+                  <ul className="nav__submenu">
+                    <li className="nav__submenu-item " onClick={handleEditClick}>
+                      <a><i className="ri-pencil-fill"></i> Edit</a>
+                    </li>
+                    <li className="nav__submenu-item " onClick={handleStats}>
+                      <a><i className="ri-line-chart-fill"></i> Stats</a>
+                    </li>
+                    {/* <li className={`nav__submenu-item ${isDeleteDisabled ? 'disabled' : ''}`} onClick={isDeleteDisabled ? null : handleDeleteFilter}>
                     <a><i className="ri-delete-bin-5-fill"></i> Delete</a>
                   </li> */}
-                </ul>
-              </li>
-            </ul>
-          </nav>
-        )}
+                  </ul>
+                </li>
+              </ul>
+            </nav>
+          )}
         </div>
 
         {showTooltip && (
@@ -415,7 +414,7 @@ function ExistingGroup({ data, isConnectable }) {
             left: '-50%',
             boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
             width: 'max-content',
-            maxWidth: '400px'  
+            maxWidth: '400px'
           }}>
             <div style={{
               position: 'absolute',
@@ -433,7 +432,7 @@ function ExistingGroup({ data, isConnectable }) {
                   <div key={key} style={{
                     marginBottom: '0.5rem',
                     fontSize: '0.9rem',
-                    wordBreak: 'break-all' 
+                    wordBreak: 'break-all'
                   }}>
                     <strong>{key}:</strong> {JSON.stringify(value)}
                   </div>
