@@ -8,8 +8,8 @@ import Select from 'react-select';
 import NoDataFound from '../../NoData';
 
 const TCPIP_Config = React.forwardRef((props, ref) => {
-    const [serviceData, setServiceData] = useState(null);
-    const [originalData, setOriginalData] = useState(null);
+    const [serviceData, setServiceData] = useState({});
+    const [originalData, setOriginalData] = useState({});
     const [loading, setLoading] = useState(true);
     const [selectedRows, setSelectedRows] = useState([]);
     const [editedValues, setEditedValues] = useState({});
@@ -61,6 +61,8 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             initializeFilters();
         } catch (error) {
             console.error('Error fetching data:', error);
+            setServiceData({});
+            setOriginalData({});
         } finally {
             setLoading(false);
         }
@@ -99,7 +101,7 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
 
     const handleSelectAll = (e) => {
         setSelectAll(e.target.checked);
-        if (e.target.checked) {
+        if (e.target.checked && serviceData && Object.keys(serviceData).length > 0) {
             setSelectedRows(Object.keys(serviceData));
         } else {
             setSelectedRows([]);

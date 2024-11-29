@@ -85,34 +85,75 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
 
     const handleCloseTab = (ingressId, e) => {
         e.stopPropagation();
+        
         setSelectedInterfaces(selectedInterfaces.filter(id => id !== ingressId));
+        
+        setEditedData(prev => {
+            const newEditedData = { ...prev };
+            delete newEditedData[ingressId];
+            return newEditedData;
+        });
+        
+        // Update activeTab if necessary
         if (activeTab === ingressId) {
             setActiveTab(selectedInterfaces.find(id => id !== ingressId) || "");
         }
     };
 
     const handleInputChange = (ingressId, section, field, value) => {
-        setEditedData(prev => ({
-            ...prev,
-            [ingressId]: {
-                ...prev[ingressId],
-                [section]: {
-                    ...prev[ingressId]?.[section],
-                    [field]: value
-                }
+        setEditedData(prev => {
+            if (section === "General Configuration") {
+                // For top-level fields, add directly under ingressId
+                return {
+                    ...prev,
+                    [ingressId]: {
+                        ...prev[ingressId],
+                        [field]: value
+                    }
+                };
+            } else {
+                // For other sections, maintain the nested structure
+                return {
+                    ...prev,
+                    [ingressId]: {
+                        ...prev[ingressId],
+                        [section]: {
+                            ...prev[ingressId]?.[section],
+                            [field]: value
+                        }
+                    }
+                };
             }
-        }));
+        });
     };
 
     useImperativeHandle(ref, () => ({
         handleSave: async () => {
             try {
-           
+
+                const transformedData = {};
+            
+                Object.entries(editedData).forEach(([ingressId, sections]) => {
+                    transformedData[ingressId] = {};
+                    
+                    Object.entries(sections).forEach(([sectionName, sectionData]) => {
+                        // If it's a section that needs to be transformed
+                        if (reverseNameMap[sectionName]) {
+                            transformedData[ingressId][reverseNameMap[sectionName]] = sectionData;
+                        } else {
+                            // For top-level fields or sections that don't need transformation
+                            transformedData[ingressId][sectionName] = sectionData;
+                        }
+                    });
+                });
+    
                 const payload = {
                     deviceId,
                     isUpdate: "true",
-                    ingressId: editedData
+                    ingressId: transformedData
                 };
+           
+               
 
                 const response = await axios.post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload);
                 
@@ -141,7 +182,13 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     }));
 
     const renderConfigField = (ingressId, section, fieldId, label, value, type = "text", config = {}) => {
-        // Handle special cases for toggle buttons
+        const getValue = () => {
+            if (section === "General Configuration") {
+                return editedData[ingressId]?.[fieldId] ?? value;
+            }
+            return editedData[ingressId]?.[section]?.[fieldId] ?? value;
+        };
+    
         if (["Admin Status", "Deduplication Enable", "Vid Traf Identification Enable"].includes(label)) {
             return (
                 <Col md={2}>
@@ -153,7 +200,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                                 type="switch"
                                 className="form-check-input"
                                 style={{ margin: 0 }}
-                                checked={parseInt(editedData[ingressId]?.[section]?.[fieldId] ?? value) === 1}
+                                checked={parseInt(getValue()) === 1}
                                 onChange={(e) => handleInputChange(ingressId, section, fieldId, e.target.checked ? "1" : "0")}
                             />
                         </div>
@@ -171,7 +218,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                         <Input
                             id={fieldId}
                             type="select"
-                            value={editedData[ingressId]?.[section]?.[fieldId] ?? value}
+                            value={getValue()}
                             onChange={(e) => handleInputChange(ingressId, section, fieldId, e.target.value)}
                         >
                             {INTERFACE_TYPES.map(type => (
@@ -193,7 +240,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                     <Input 
                         id={fieldId}
                         type={type}
-                        value={editedData[ingressId]?.[section]?.[fieldId] ?? value ?? ""}
+                        value={getValue()}
                         onChange={(e) => handleInputChange(ingressId, section, fieldId, type === "text" ? e.target.value : e.target.value.split(", "))}
                         onFocus={(e) => type === "number" && e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                         {...config}
@@ -204,13 +251,24 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     };
 
     const sectionNameMap = {
-        "Ingress Config": "Ingress Configuration",
+        "Ingress Config": "Inbound Configuration",
         "IP Reass Config": "IP Reassembly Configuration", 
         "Tcp Encap Config": "TCP Encapsulation Configuration",
         "Tcp Reass Config": "TCP Reassembly Configuration",
         "Tcpip Stack Config": "TCP/IP Stack Configuration",
         "Deduplication Config": "Deduplication Configuration",
         "Egress Config": "Egress Configuration"
+    };
+    
+    // Add reverse mapping for payload
+    const reverseNameMap = {
+        "Inbound Configuration": "Ingress Config",
+        "IP Reassembly Configuration": "IP Reass Config",
+        "TCP Encapsulation Configuration": "Tcp Encap Config",
+        "TCP Reassembly Configuration": "Tcp Reass Config",
+        "TCP/IP Stack Configuration": "Tcpip Stack Config",
+        "Deduplication Configuration": "Deduplication Config",
+        "Egress Configuration": "Egress Config"
     };
 
     const renderConfigSection = (title, data, ingressId) => {
@@ -221,7 +279,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         if (title === "topLevel") {
             return (
                 <div>
-                    <h6 className="fw-bold">General Configuration</h6>
+                   
                     <Row className="align-items-end">
                         {Object.entries(data).map(([key, value]) => 
                             renderConfigField(
