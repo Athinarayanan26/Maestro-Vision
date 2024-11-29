@@ -16,13 +16,15 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getSystemInfo(String deviceId);
 
+    ResponseEntity<Object> getSystemFusionnos(String deviceId);
+
     ResponseEntity<Object> getSystemStatus(String deviceId);
 
     ResponseEntity<Object> getInterfaceConfig(String deviceId);
 
     ResponseEntity<Object> getInterfaceStat(String deviceId);
 
-    ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
+    ResponseEntity<Object> getIngressStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
 
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
 

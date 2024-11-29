@@ -133,9 +133,9 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getInterfaceStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceStat(baseDTO.getDeviceId());
     }
-    @PostMapping("/interface/historicaldata")
+    @PostMapping("/ingress/historicaldata")
     public ResponseEntity<Object> getInterfaceStatistics(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getInterfaceStatisticsWithFilter(deviceIfRequestDTO);
+        return advanceResponseService.getIngressStatisticsWithFilter(deviceIfRequestDTO);
     }
     @PostMapping("/interface/clearAllStat") //Checked  //INTERFACE MODULE
     public ResponseEntity<Object> clearAllStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
@@ -937,6 +937,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/snmp/updateconfig")
     public ResponseEntity<Object> updateSnmpConfig(@RequestBody SnmpConfigDTO deviceBaseDTO) {
         return advanceService.updateSnmpConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/system/fusionnos")  //Checked
+    public ResponseEntity<Object> getSystemFusionNos(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemFusionnos(baseDTO.getDeviceId());
     }
 
 }
