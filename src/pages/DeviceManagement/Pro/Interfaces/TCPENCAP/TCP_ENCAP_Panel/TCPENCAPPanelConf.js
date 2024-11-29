@@ -11,7 +11,7 @@ import { useDeviceManagement } from '../../../../Context/DeviceManagementContext
 
 const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
     const { isAdmin } = useDeviceManagement();
-    const [panelData, setPanelData] = useState(null);
+    const [panelData, setPanelData] = useState({});
     const [loading, setLoading] = useState(true);
     const [editedValues, setEditedValues] = useState({});
     const [modifiedFields, setModifiedFields] = useState({});
@@ -31,12 +31,15 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
             const response = await axios.post(GET_TCP_ENCAP_PANEL_CONFIG, {
                 deviceId: deviceId
             });
-            setPanelData(response?.tcpencapintf);
-            setEditedValues(response?.tcpencapintf || {});
+            const data = response?.tcpencapintf || {};
+            setPanelData(data);
+            setEditedValues(data);
             setModifiedFields({});
             setSelectedRows({});
         } catch (error) {
             console.error('Error fetching data:', error);
+            setPanelData({});
+            setEditedValues({});
         } finally {
             setLoading(false);
         }
@@ -182,9 +185,13 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
     const handleSelectAll = (e) => {
         const isChecked = e.target.checked;
         const newSelectedRows = {};
-        Object.keys(panelData).forEach(id => {
-            newSelectedRows[id] = isChecked;
-        });
+        
+        if (panelData && Object.keys(panelData).length > 0) {
+            Object.keys(panelData).forEach(id => {
+                newSelectedRows[id] = isChecked;
+            });
+        }
+        
         setSelectedRows(newSelectedRows);
     };
 
