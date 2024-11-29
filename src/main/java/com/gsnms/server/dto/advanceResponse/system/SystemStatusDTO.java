@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -29,21 +30,26 @@ public class SystemStatusDTO {
     private Instant timestamp;
 
     public SystemStatusDTO(Map<String, Object> systemMap) {
-      Map<String, Object> sysCpuObj = (Map<String, Object>) systemMap.get("cpu");
-        this.cpu = SystemCpuDTO.getCpu(sysCpuObj);
 
-        Map<String, Object> sysDiskObj = (Map<String, Object>) systemMap.get("disk");
-        this.disk = SystemDiskDTO.getDisk(sysDiskObj);
+        if (systemMap != null) {
+            Map<String, Object> sysCpuObj = (Map<String, Object>) systemMap.get("cpu");
+            //this.cpu = SystemCpuDTO.getCpu(sysCpuObj);
+            this.cpu = new SystemCpuDTO(sysCpuObj != null ? sysCpuObj : new HashMap<>());
 
-        Map<String, Object> sysMemObj = (Map<String, Object>) systemMap.get("mem");
-        this.mem = SystemMemDTO.getMem(sysMemObj);
+            Map<String, Object> sysDiskObj = (Map<String, Object>) systemMap.get("disk");
+            this.disk = new SystemDiskDTO(sysDiskObj != null ? sysDiskObj : new HashMap<>());
 
-        this.display_type = systemMap.containsKey("display_type") ? (String) systemMap.get("display_type") : "";
+            Map<String, Object> sysMemObj = (Map<String, Object>) systemMap.get("mem");
+            this.mem = new SystemMemDTO(sysMemObj != null ? sysMemObj : new HashMap<>());
 
 
+            this.display_type = systemMap.containsKey("display_type") ? (String) systemMap.get("display_type") : "";
+
+        }
     }
 
     public SystemStatusDTO(Map<String, Object> systemMap,Instant timestamp) {
+        System.out.println("time stamp dto==="+timestamp);
         Map<String, Object> sysCpuObj = (Map<String, Object>) systemMap.get("cpu");
         this.cpu = SystemCpuDTO.getCpu(sysCpuObj);
 

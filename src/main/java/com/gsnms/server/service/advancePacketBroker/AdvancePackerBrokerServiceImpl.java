@@ -48,7 +48,6 @@ import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.utils.*;
-import org.apache.http.conn.HttpHostConnectException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +60,6 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
@@ -374,7 +372,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
 
 
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<AclEntity> existingIngressOpt = aclRepository.findByDeviceId(configDTO.getDeviceId());
                 AclEntity acl;
 
@@ -400,7 +398,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 aclRepository.save(acl);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -420,7 +419,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
 
             // Check response status to proceed with database update
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
                 IngressEntity ingress;
 
@@ -446,7 +445,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 ingressRepository.save(ingress);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+
+            // Return the response status message if no database update occurs
+            return ResponseEntity.ok(status);
+
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -503,7 +505,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     IngressEntity ingress;
 
@@ -519,10 +521,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     ingressRepository.save(ingress);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
-                    return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
                 }
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -578,7 +580,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     InterfaceEntity interfaceEntity;
 
@@ -594,10 +596,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     interfaceRepository.save(interfaceEntity);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
-                    return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
                 }
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -652,7 +654,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     IngressEntity ingress;
 
@@ -668,10 +670,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     ingressRepository.save(ingress);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
-                    return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
                 }
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -742,7 +744,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     ActionsEntity actions;
 
@@ -762,11 +764,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     actionsRepository.save(actions);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
-                    return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
                 }
             }
 
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
 
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1066,7 +1068,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config/aging_time";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<DnsEntity> existingDnsOpt = dnsRepository.findByDeviceId(configDTO.getDeviceId());
                 DnsEntity dns;
                 if (existingDnsOpt.isPresent()) {
@@ -1083,7 +1085,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 dnsRepository.save(dns);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1199,21 +1201,18 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     private ResponseEntity<String> getDeviceConnect(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
-        ResponseEntity<String> response = null;
+        ResponseEntity<String> response;
+        System.out.println("respinging"+mapRequest+","+url);
         String status;
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
-        try {
-            if (isUpdate != null && isUpdate) {
-                String login = advanceCommonUtils.getUserLogin(deviceId);
-                response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
-            } else {
-                String login = advanceCommonUtils.getUserLogin(deviceId);
-                response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            }
-        }catch (HttpClientErrorException | HttpServerErrorException e) {
-            return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
+        if (isUpdate != null && isUpdate) {
+            String login = advanceCommonUtils.getUserLogin(deviceId);
+            response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+        } else {
+            String login = advanceCommonUtils.getUserLogin(deviceId);
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
         }
         return response;
     }
@@ -1284,7 +1283,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
             System.out.println("=== Response Body ===: " + status + ", " + response.getStatusCode());
 
-            if (response != null && response.getStatusCode() == HttpStatus.OK ||
+            if (response.getStatusCode() == HttpStatus.OK ||
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
                     response.getStatusCode() == HttpStatus.CREATED) {
 
@@ -1303,10 +1302,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
                 // Save updated config to database
                 actionsRepository.save(actions);
-                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
+                System.out.println("=== Database Updated Successfully ===");
+                return ResponseEntity.ok(status);
             }
 
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
 
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1370,7 +1370,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/config/servers";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<TcpEncapEntity> existingtcpencapOpt = tcpEncapRepository.findByDeviceId(configDTO.getDeviceId());
                 TcpEncapEntity tcpencap;
                 if (existingtcpencapOpt.isPresent()) {
@@ -1385,7 +1385,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpEncapRepository.save(tcpencap);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1467,7 +1467,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/config/intf";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<TcpEncapEntity> existingtcpencapOpt = tcpEncapRepository.findByDeviceId(configDTO.getDeviceId());
                 TcpEncapEntity tcpencap;
                 if (existingtcpencapOpt.isPresent()) {
@@ -1482,7 +1482,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpEncapRepository.save(tcpencap);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1500,10 +1500,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/servers";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
-            }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1521,10 +1518,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/intf";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
-            }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1542,7 +1536,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + tcpipConfigDTO.getDeviceId() + ":2020/rest/v1/tcpip_stack/config";
             response = getDeviceConnect(mapRequest, tcpipConfigDTO.getIsUpdate(), url, tcpipConfigDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<TcpipStackEntity> existingtcpipOpt = tcpipStackRepository.findByDeviceId(tcpipConfigDTO.getDeviceId());
                 TcpipStackEntity tcpip;
                 if (existingtcpipOpt.isPresent()) {
@@ -1557,7 +1551,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpipStackRepository.save(tcpip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1575,7 +1569,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcpip_stack/globalcfg";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<TcpipStackEntity> existingGreOpt = tcpipStackRepository.findByDeviceId(configDTO.getDeviceId());
                 TcpipStackEntity tcpip;
                 if (existingGreOpt.isPresent()) {
@@ -1592,7 +1586,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpipStackRepository.save(tcpip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1610,10 +1604,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
-            }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1631,7 +1622,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/flow_regex/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<FlowRegexEntity> existingTcpReassOpt = flowRegexRepository.findByDeviceId(configDTO.getDeviceId());
                 FlowRegexEntity flowRegex;
                 if (existingTcpReassOpt.isPresent()) {
@@ -1647,8 +1638,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 flowRegex.setConfig(mapFromDb);
                 flowRegexRepository.save(flowRegex);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("update failed" + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1666,7 +1658,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/gtpv2/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<Gtpv2Entity> existingGreOpt = gtpv2Repository.findByDeviceId(configDTO.getDeviceId());
                 Gtpv2Entity gtpv2;
                 if (existingGreOpt.isPresent()) {
@@ -1682,8 +1674,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 gtpv2.setConfig(mapFromDb);
                 gtpv2Repository.save(gtpv2);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Update failed" + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1701,11 +1694,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/sfrsyslog/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                return ResponseEntity.ok(new BaseResponseDTO("Updated successfully", 200));
-            } else {
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
-            }
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1723,7 +1712,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/sip/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<SipEntity> existingsipOpt = sipRepository.findByDeviceId(configDTO.getDeviceId());
                 SipEntity sip;
                 if (existingsipOpt.isPresent()) {
@@ -1740,7 +1729,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 sipRepository.save(sip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1758,7 +1747,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/gre/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<GreEntity> existingGreOpt = greRepository.findByDeviceId(configDTO.getDeviceId());
                 GreEntity gre;
                 if (existingGreOpt.isPresent()) {
@@ -1773,9 +1762,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
                 gre.setConfig(mapFromDb);
                 greRepository.save(gre);
-                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
+                return ResponseEntity.ok(status);
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1836,7 +1825,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
 
             // Handle successful response
-            if (response != null && response.getStatusCode() == HttpStatus.OK ||
+            if (response.getStatusCode() == HttpStatus.OK ||
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
                     response.getStatusCode() == HttpStatus.CREATED) {
 
@@ -1873,7 +1862,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             // Handle HTTP errors
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1895,7 +1885,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, elagConfigDTO.getIsUpdate(), url, elagConfigDTO.getDeviceId());
             String status = response.getBody();
 
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(elagConfigDTO.getDeviceId());
                 ElagEntity elag;
                 if (existingElagOpt.isPresent()) {
@@ -1908,9 +1898,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 mapFromDb = dbMapping(mapRequest, mapFromDb);
                 elag.setConfig(mapFromDb);
                 elagRepository.save(elag);
-                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
+                return ResponseEntity.ok(status);
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -1929,7 +1919,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
 
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<SystemEntity> existingElagOpt = systemRepository.findByDeviceId(configDTO.getDeviceId());
                 SystemEntity system;
                 if (existingElagOpt.isPresent()) {
@@ -1942,9 +1932,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 mapFromDb = dbMap(mapRequest, mapFromDb);
                 system.setSysmode(mapFromDb);
                 systemRepository.save(system);
-                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
+                return ResponseEntity.ok(status);
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
@@ -2282,7 +2272,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
 
-        if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 
             Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(configListDTO.getDeviceId());
             NetflowEntity netflow;
@@ -2299,8 +2289,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             netflow.setStat(mapFromDb);
             netflowRepository.save(netflow);
             return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         }
-        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
     }
 
     @Override
@@ -2310,7 +2301,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
         FlowRegexStatDTO deviceBaseDTO = null;
-        if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 
             Optional<FlowRegexEntity> existingipReassOpt = flowRegexRepository.findByDeviceId(configListDTO.getDeviceId());
             FlowRegexEntity flow;
@@ -2327,8 +2318,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             flow.setStat(mapFromDb);
             flowRegexRepository.save(flow);
             return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         }
-        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
     }
 
     @Override
@@ -2338,7 +2330,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
         HttpStatDTO deviceBaseDTO = null;
-        if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 
             Optional<AdvanceHttpEntity> existingipReassOpt = httpRepository.findByDeviceId(configListDTO.getDeviceId());
             AdvanceHttpEntity http;
@@ -2356,8 +2348,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             http.setStat(mapFromDb);
             httpRepository.save(http);
             return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         }
-        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
     }
 
     @Override
@@ -2372,7 +2365,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
 
             // Check response status to proceed with database update
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
                 InterfaceEntity interfaceEntity;
 
@@ -2394,7 +2387,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 interfaceRepository.save(interfaceEntity);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2421,7 +2414,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
 
             // Check response status to proceed with database update
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(interfaceIntfConfigDTO.getDeviceId());
                 InterfaceEntity interfaceEntity;
 
@@ -2443,7 +2436,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 interfaceRepository.save(interfaceEntity);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2505,10 +2498,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + licenseAllDTODTO.getDeviceId() + ":2020/rest/v1/license";
             response = getDeviceConnect(mapRequest, licenseAllDTODTO.getIsUpdate(), url, licenseAllDTODTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
-            }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2527,10 +2517,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
 
-        if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
             return ResponseEntity.ok(new BaseResponseDTO("Clear All System Config successfully", 200));
         } else {
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         }
     }
 
@@ -2541,7 +2531,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
         NetflowStatDTO deviceBaseDTO = null;
-        if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 
             Optional<NetflowEntity> existingipReassOpt = netflowRepository.findByDeviceId(configListDTO.getDeviceId());
             NetflowEntity netflow;
@@ -2558,8 +2548,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             netflow.setStat(mapFromDb);
             netflowRepository.save(netflow);
             return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         }
-        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
     }
 
     private ResponseEntity<String> patchConnect(String value, String url, String deviceId) {
@@ -2570,8 +2561,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
             advanceCommonUtils.getUserLogin(deviceId);
             response = restTemplate.exchange(url, HttpMethod.PATCH, requestEntity, String.class);
-        } catch (HttpClientErrorException | HttpServerErrorException e) {
-            return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
+        } catch (Exception e) {
+            System.err.println("Error during PATCH request: " + e.getMessage());
         }
         return response;
     }
@@ -2583,10 +2574,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
 
-        if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
             return ResponseEntity.ok(new BaseResponseDTO("Clear " + configListDTO.getId() + " Stat successfully", 200));
         } else {
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         }
     }
 
@@ -2603,7 +2594,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("patch payload"+patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 NetflowEntity netflow;
                 if (existingGreOpt.isPresent()) {
@@ -2620,8 +2611,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 netflow.setConfig(mapFromDb);
                 netflowRepository.save(netflow);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2642,7 +2634,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 NetflowEntity netflow;
                 if (existingGreOpt.isPresent()) {
@@ -2659,8 +2651,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 netflow.setStat(mapFromDb);
                 netflowRepository.save(netflow);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2682,7 +2675,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 
                     Optional<FlowRegexEntity> existingGreOpt = flowRegexRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     FlowRegexEntity flowRegex;
@@ -2700,10 +2693,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     flowRegex.setConfig(mapFromDb);
                     flowRegexRepository.save(flowRegex);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+                } else {
+                    return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2725,7 +2719,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<FlowRegexEntity> existingGreOpt = flowRegexRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
 
                     FlowRegexEntity flowRegex;
@@ -2743,10 +2737,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     flowRegex.setStat(mapFromDb);
                     flowRegexRepository.save(flowRegex);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+                } else {
+                    return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2767,7 +2762,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<FlowEntity> existnetflowOpt = flowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 FlowEntity flow;
                 if (existnetflowOpt.isPresent()) {
@@ -2785,8 +2780,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 flow.setConfig(mapFromDb);
                 flowRepository.save(flow);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2806,7 +2802,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<IpReassEntity> existingipReassOpt = ipReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     IpReassEntity ipReass;
                     if (existingipReassOpt.isPresent()) {
@@ -2823,10 +2819,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     ipReass.setStat(mapFromDb);
                     ipReassRepository.save(ipReass);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+                } else {
+                    return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2857,7 +2854,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("patch payload"+patchPayload);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<SflowEntity> existingGreOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     SflowEntity sflow;
                     if (existingGreOpt.isPresent()) {
@@ -2874,10 +2871,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     sflow.setConfig(mapFromDb);
                     sflowRepository.save(sflow);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+                } else {
+                    return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -2941,7 +2939,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<SflowEntity> existingElagOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     SflowEntity sflow;
                     if (existingElagOpt.isPresent()) {
@@ -2956,10 +2954,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     sflow.setStat(mapFromDb);
                     sflowRepository.save(sflow);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+                } else {
+                    return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3014,7 +3013,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
                 System.out.println("respose val"+response.getStatusCode());
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     ElagEntity elag;
                     if (existingElagOpt.isPresent()) {
@@ -3029,10 +3028,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     elag.setStat(mapFromDb);
                     elagRepository.save(elag);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+                } else {
+                    return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3065,7 +3065,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (configDTO.getIsUpdate() != null && configDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, configDTO.getDeviceId());
 
-                if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(configDTO.getDeviceId());
                     ElagEntity elag;
                     if (existingElagOpt.isPresent()) {
@@ -3080,10 +3080,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     elag.setStat(mapFromDb);
                     elagRepository.save(elag);
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+                } else {
+                    return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
                 }
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3141,10 +3142,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/netflow/stat";
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
-        if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+        if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
             return ResponseEntity.ok(new BaseResponseDTO("Clear Stat successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
         }
-        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
     }
 
     @Override
@@ -3156,7 +3158,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<AdvanceHttpEntity> existingHttpOpt = httpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 AdvanceHttpEntity http;
                 if (existingHttpOpt.isPresent()) {
@@ -3173,8 +3175,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 http.setConfig(mapFromDb);
                 httpRepository.save(http);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3192,7 +3195,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<AdvanceHttpEntity> existingHttpOpt = httpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 AdvanceHttpEntity http;
                 if (existingHttpOpt.isPresent()) {
@@ -3209,8 +3212,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 http.setStat(mapFromDb);
                 httpRepository.save(http);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3229,7 +3233,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<Gtpv2Entity> existingGreOpt = gtpv2Repository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 Gtpv2Entity gtpv2;
                 if (existingGreOpt.isPresent()) {
@@ -3247,8 +3251,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 gtpv2.setConfig(mapFromDb);
                 gtpv2Repository.save(gtpv2);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3267,7 +3272,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<Gtpv2Entity> existingGreOpt = gtpv2Repository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 Gtpv2Entity gtpv2;
                 if (existingGreOpt.isPresent()) {
@@ -3284,8 +3289,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 gtpv2.setStat(mapFromDb);
                 gtpv2Repository.save(gtpv2);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3304,7 +3310,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<SipEntity> existingsipOpt = sipRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 SipEntity sip;
                 if (existingsipOpt.isPresent()) {
@@ -3321,8 +3327,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 sip.setConfig(mapFromDb);
                 sipRepository.save(sip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3341,7 +3348,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<GreEntity> existingGreOpt = greRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 GreEntity gre;
                 if (existingGreOpt.isPresent()) {
@@ -3358,8 +3365,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 gre.setConfig(mapFromDb);
                 greRepository.save(gre);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3378,7 +3386,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 TcpReassEntity tcpReass;
                 if (existingTcpReassOpt.isPresent()) {
@@ -3394,8 +3402,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpReass.setConfig(mapFromDb);
                 tcpReassRepository.save(tcpReass);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed, " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3415,7 +3424,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             Map<String, Object> mapRequest = deviceBaseDTO.toMap();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 TcpReassEntity tcpReass;
                 if (existingTcpReassOpt.isPresent()) {
@@ -3431,8 +3440,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpReass.setStat(mapFromDb);
                 tcpReassRepository.save(tcpReass);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed," + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3451,10 +3461,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(patchRequest);
             response = patchConnect(patchPayload, url, deviceId);
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed," + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3474,10 +3485,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(patchRequest);
             response = patchConnect(patchPayload, url, deviceId);
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed," + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3495,7 +3507,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<SystemEntity> existingGreOpt = systemRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 SystemEntity system;
                 if (existingGreOpt.isPresent()) {
@@ -3513,7 +3525,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 systemRepository.save(system);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
-                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed," + response.getBody(), 400));
             }
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -3576,7 +3588,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + snmpTrapsDTO.getDeviceId() + ":2020/rest/v1/snmp/traps";
             response = getDeviceConnect(mapRequest, snmpTrapsDTO.getIsUpdate(), url, snmpTrapsDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpTrapsDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -3591,7 +3603,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3610,7 +3622,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + snmpInformsDTO.getDeviceId() + ":2020/rest/v1/snmp/informs";
             response = getDeviceConnect(mapRequest, snmpInformsDTO.getIsUpdate(), url, snmpInformsDTO.getDeviceId());
             String status = response.getBody();
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpInformsDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -3625,7 +3637,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3643,7 +3655,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + snmpCommunityDTO.getDeviceId() + ":2020/rest/v1/snmp/community";
             response = getDeviceConnect(mapRequest, snmpCommunityDTO.getIsUpdate(), url, snmpCommunityDTO.getDeviceId());
             String status = response.getBody();
-            if (response !=null & response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpCommunityDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -3658,7 +3670,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed " + response.getBody(), 400));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
@@ -3676,8 +3688,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + snmpUserDTO.getDeviceId() + ":2020/rest/v1/snmp/usm_user";
             response = getDeviceConnect(mapRequest, snmpUserDTO.getIsUpdate(), url, snmpUserDTO.getDeviceId());
             String status = response.getBody();
-            System.err.println("response " + response);
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpUserDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -3692,12 +3703,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
-        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            return ResponseEntity.ok(new BaseResponseDTO("Request Failed " + response.getBody(), 400));
+        } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
         } catch (Exception e) {
-            System.err.println("Unexpected Error: " + e.getCause());
+            System.err.println("Unexpected Error: " + e.getMessage());
             throw e;
         }
     }
@@ -3903,7 +3914,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-            if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<SnmpEntity> existingGreOpt = snmpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingGreOpt.isPresent()) {
@@ -3920,8 +3931,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 snmp.setConfig(mapFromDb);
                 snmpRepository.save(snmp);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Request Failed " + response.getBody(), 400));
             }
-            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             throw e;
