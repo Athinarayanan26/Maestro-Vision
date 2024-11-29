@@ -14,7 +14,7 @@ const SystemSettings = () => {
     const [slotData, setSlotData] = useState({
         "Slot Id": '',
         "Control Board Ip": ''
-    });
+    }); 
     const [editedSlotId, setEditedSlotId] = useState('');
     const [editedControlBoardIp, setEditedControlBoardIp] = useState('');
     const [isSaving, setIsSaving] = useState(false);
@@ -200,48 +200,49 @@ const SystemSettings = () => {
 
     return (
         <div className="p-3">
-            <div className="d-flex justify-content-end gap-2 mb-3">
-                <Button
-                    id="refreshButton"
-                    style={{ ...buttonStyles.base, ...buttonStyles.refreshButton }}
-                    onClick={handleRefresh}
-                    disabled={isRefreshing}
-                >
-                    <i className="ri-refresh-line" />
-                </Button>
-                <UncontrolledTooltip placement="top" target="refreshButton">
-                    Refresh data
-                </UncontrolledTooltip>
-                {isAdmin && (
-                    <>
-                        {!isEditing ? (
+            
+                <div className="d-flex justify-content-end gap-2 mb-3">
+                    <Button
+                        id="refreshButton"
+                        style={{ ...buttonStyles.base, ...buttonStyles.refreshButton }}
+                        onClick={handleRefresh}
+                        disabled={isRefreshing}
+                    >
+                        <i className="ri-refresh-line" />
+                    </Button>
+                    <UncontrolledTooltip placement="top" target="refreshButton">
+                        Refresh data
+                    </UncontrolledTooltip>
+                    {isAdmin && (
+                        <>
+                    {!isEditing ? (
+                        <Button
+                            id="editButton"
+                            style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
+                            onClick={() => setIsEditing(true)}
+                        >
+                            <i className="ri-edit-line" />
+                        </Button>
+                    ) : (
+                        <>
                             <Button
-                                id="editButton"
-                                style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
-                                onClick={() => setIsEditing(true)}
+                                id="resetButton"
+                                style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
+                                onClick={handleReset}
+                                disabled={isSaving}
                             >
-                                <i className="ri-edit-line" />
+                                <i className="ri-close-line" />
                             </Button>
-                        ) : (
-                            <>
-                                <Button
-                                    id="resetButton"
-                                    style={{ ...buttonStyles.base, ...buttonStyles.resetButton }}
-                                    onClick={handleReset}
-                                    disabled={isSaving}
-                                >
-                                    <i className="ri-close-line" />
-                                </Button>
-                                <Button
-                                    id="saveButton"
-                                    style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
-                                    onClick={handleSave}
-                                    disabled={!hasChanges || isSaving || !!formFeedback.slotId || !!formFeedback.controlBoardIp}
-                                >
-                                    {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
-                                </Button>
-                            </>
-                        )}
+                            <Button
+                                id="saveButton"
+                                style={{ ...buttonStyles.base, ...buttonStyles.saveButton }}
+                                onClick={handleSave}
+                                disabled={!hasChanges || isSaving || !!formFeedback.slotId || !!formFeedback.controlBoardIp}
+                            >
+                                {isSaving ? <Spinner size="sm" /> : <i className="ri-save-line" />}
+                            </Button>
+                        </>
+                    )}
                     </>
                 )}
             </div>

@@ -11,102 +11,65 @@ import { useDeviceManagement } from '../Context/DeviceManagementContext';
 const SyslogField = ({ label, type, value, onChange, error, placeholder, options, info }) => {
   return (
     <FormGroup>
-      <div style={{
-        padding: '8px 16px',
-        background: '#fff',
-        borderRadius: '6px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        height: '100%',
-        boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-      }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          width: '100%'
-        }}>
-          <span style={{
-            fontSize: '14px',
-            color: '#333',
-            fontWeight: '500'
-          }}>
-            {label}
-          </span>
-          <div className="d-flex align-items-center" style={{ margin: 0 }}>
-            {type === 'select' ? (
-              <Input
-                type="select"
-                value={value}
-                onChange={onChange}
-                invalid={!!error}
-                style={{
-                  width: '200px',
-                  height: '32px',
-                  fontSize: '14px',
-                  padding: '4px 8px'
-                }}
-              >
-                <option value="">{placeholder}</option>
-                {options?.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
-                ))}
-              </Input>
-            ) : type === 'textarea' ? (
-              <Input
-                type="textarea"
-                rows="20"
-                value={value}
-                onChange={onChange}
-                placeholder={placeholder}
-                invalid={!!error}
-                style={{
-                  width: '100%',
-                  fontSize: '14px',
-                  padding: '8px'
-                }}
-              />
-            ) : (
-              <Input
-                type={type}
-                value={value}
-                onChange={onChange}
-                placeholder={placeholder}
-                invalid={!!error}
-                onFocus={(e) => {
-                  if (type === 'number') {
-                    e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false });
-                  }
-                }}
-                style={{
-                  width: '200px',
-                  height: '32px',
-                  fontSize: '14px',
-                  padding: '4px 8px'
-                }}
-              />
-            )}
-            {info && (
-              <>
-                <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer', background: 'transparent', border: 'none', marginLeft: '8px' }}>
-                  <i className="ri-information-line"></i>
-                </InputGroupText>
-                <UncontrolledPopover trigger="click" placement="right" target={`info-${label}`}>
-                  <PopoverBody>
-                    {Object.entries(info).map(([key, value]) => (
-                      <div key={key}>
-                        <strong>{key}</strong>: {value}<br />
-                      </div>
-                    ))}
-                  </PopoverBody>
-                </UncontrolledPopover>
-              </>
-            )}
-          </div>
-        </div>
-        {error && <FormFeedback style={{display: 'block'}}>{error}</FormFeedback>}
-      </div>
+      <Label>{label}</Label>
+      {type === 'select' ? (
+        <Input
+          type="select"
+          value={value}
+          onChange={onChange}
+          invalid={!!error}
+        >
+          <option value="">{placeholder}</option>
+          {options?.map(opt => (
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
+          ))}
+        </Input>
+      ) : type === 'textarea' ? (
+        <Input
+          type="textarea"
+          rows="30"
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          invalid={!!error}
+          style={{
+            minHeight: '500px',
+            resize: 'vertical'
+          }}
+        />
+      ) : (
+        <InputGroup>
+          <Input
+            type={type}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder}
+            invalid={!!error}
+            onFocus={(e) => {
+              if (type === 'number') {
+                e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false });
+              }
+            }}
+          />
+          {info && (
+            <>
+              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer' }}>
+                <i className="ri-information-line"></i>
+              </InputGroupText>
+              <UncontrolledPopover trigger="click" placement="right" target={`info-${label}`}>
+                <PopoverBody>
+                  {Object.entries(info).map(([key, value]) => (
+                    <div key={key}>
+                      <strong>{key}</strong>: {value}<br />
+                    </div>
+                  ))}
+                </PopoverBody>
+              </UncontrolledPopover>
+            </>
+          )}
+        </InputGroup>
+      )}
+      {error && <FormFeedback>{error}</FormFeedback>}
     </FormGroup>
   );
 };

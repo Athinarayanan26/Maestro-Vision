@@ -122,6 +122,57 @@ const DeviceComponents = (props) => {
     // fetchDevices();
   }, []);
 
+  useEffect(() => {
+    let title = "MV-NMS";
+
+    // Set title based on active tab
+    switch (arrowNavTab) {
+      case "overview":
+        title += " | Overview";
+        break;
+
+      case "system":
+   
+        if (systemSubTab) {
+          switch (systemSubTab) {
+            case "information": title += " | Information"; break;
+            case "peripherals": title += " | Peripherals"; break;
+            case "snmp": title += " | SNMP"; break;
+            case "users": title += " | Users"; break;
+            case "settings": title += " | Settings"; break;
+          }
+        }
+        break;
+
+      case "interface":
+        title += " | Interface";
+        break;
+
+      case "packetbroker":
+        title += " | Packet Broker";
+        break;
+
+      case "troubleshoot":
+     
+        if (troubleshootingSubTab) {
+          switch (troubleshootingSubTab) {
+            case "logs": title += " | Logs"; break;
+            case "alarms": title += " | Alarms"; break;
+          }
+        }
+        break;
+
+      case "2": // Optical Monitor tab
+        title += " | Optical Monitor";
+        break;
+
+      default:
+        title += " | Device Management";
+    }
+
+    document.title = title;
+  }, [arrowNavTab, systemSubTab, troubleshootingSubTab]);
+
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
       setarrowNavTab(tab);

@@ -32,7 +32,7 @@ import {
 import { Row, Container, Col } from "react-bootstrap";
 import Loadersm from "../../Components/Common/Loadersm";
 const SNMPCommunity = (props) => {
-  document.title = "MV-NMS | SNMP Community";
+  
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

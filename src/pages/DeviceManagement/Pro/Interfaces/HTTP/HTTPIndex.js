@@ -5,7 +5,6 @@ import HTTPStats from './HTTPStats';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const HTTPIndex = ({ isActive }) => {
-    document.title = "MV NMS | HTTP";
     const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
     const [isSaving, setIsSaving] = useState(false);

@@ -20,7 +20,7 @@ const License = () => {
 
   // List of fields that should use switch input
   const switchFields = [
-    'Func Action Node Add Cpu Header',
+    'Func Action Node Add Cpu Header', 
     'Func Action Node Add Cpu Pbb',
     'Func Action Node Add Cpu Vlan',
     'Func Action Node Add Mac Tag',
@@ -208,7 +208,7 @@ const License = () => {
             {!editMode ? (
               <Button
                 id="editBtn"
-                style={systemInfoStyles.refreshButton}
+                style={systemInfoStyles.editButton}
                 onClick={handleEdit}
               >
                 <RiEditLine style={systemInfoStyles.icon} />
@@ -217,7 +217,7 @@ const License = () => {
               <>
                 <Button
                   id="saveBtn"
-                  style={systemInfoStyles.refreshButton}
+                  style={systemInfoStyles.saveButton}
                   onClick={handleSave}
                   disabled={saving}
                 >
@@ -229,7 +229,7 @@ const License = () => {
                 </Button>
                 <Button
                   id="resetBtn"
-                  style={systemInfoStyles.refreshButton}
+                  style={systemInfoStyles.closeButton}
                   onClick={handleReset}
                   disabled={saving}
                 >

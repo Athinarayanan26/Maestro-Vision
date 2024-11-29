@@ -5,7 +5,6 @@ import Netflowconfig from './Netflowconfig';
 import Netflowstats from './Netflowstats';
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 const Netflow = () => {
-    document.title = "MV NMS | Netflow";
     const { isAdmin } = useDeviceManagement();
     const [activeTab, setActiveTab] = useState('stats');
     const configRef = useRef();

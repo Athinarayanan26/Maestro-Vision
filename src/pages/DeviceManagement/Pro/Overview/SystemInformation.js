@@ -74,10 +74,10 @@ const SystemInformation = () => {
         </UncontrolledTooltip>
       </div>
 
-      <Row>
+      <Row style={{ marginTop: '-10px'}} >
         <Col>
           <div className="table-responsive">
-            <Table hover className="mb-0" style={{ backgroundColor: '#fff' }}>
+            <Table hover className="mb-0" style={{ backgroundColor: '#fff', }}>
               <tbody>
                 {rows.map((row, rowIndex) => (
                   <tr key={rowIndex}>

@@ -11,7 +11,6 @@ import NoDataFound from '../../NoData';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
 
 const HWDPDK = () => {
-    document.title = "MV NMS | HWDPDK";
     const { isAdmin } = useDeviceManagement();
 
     const [data, setData] = useState(null);

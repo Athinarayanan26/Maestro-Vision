@@ -7,7 +7,7 @@ import InterfaceAdvancedConfig from "./InterfaceAdvancedConfig.js"; // Add new c
 import { interfaceIndexStyles, getInterfaceTabStyle, iconStyles } from "../CommonStyle";
 
 function InterfaceIndex() {
-  const [activeTab, setActiveTab] = useState('config');
+  const [activeTab, setActiveTab] = useState('status');
   const [refreshing, setRefreshing] = useState(false);
   const setupRef = useRef();
   const statusRef = useRef();
