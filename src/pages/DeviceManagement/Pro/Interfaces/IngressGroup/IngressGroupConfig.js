@@ -35,6 +35,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     const [selectedInterfaces, setSelectedInterfaces] = useState([]);
     const [activeTab, setActiveTab] = useState("");
     const [editedData, setEditedData] = useState({});
+    const INTERFACE_TYPES = ["normal", "loopback", "force_tx", "normal_and_check", "tunnel"];
+
   
     useEffect(() => {
         fetchIngressGroupConfig();
@@ -139,6 +141,51 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     }));
 
     const renderConfigField = (ingressId, section, fieldId, label, value, type = "text", config = {}) => {
+        // Handle special cases for toggle buttons
+        if (["Admin Status", "Deduplication Enable", "Vid Traf Identification Enable"].includes(label)) {
+            return (
+                <Col md={2}>
+                    <FormGroup className="p-0">
+                        <Label for={fieldId} className="text-wrap mb-2">{label}</Label>
+                        <div className="form-check form-switch" style={{ height: '35px', padding: '7px 0' }}>
+                            <Input
+                                id={fieldId}
+                                type="switch"
+                                className="form-check-input"
+                                style={{ margin: 0 }}
+                                checked={parseInt(editedData[ingressId]?.[section]?.[fieldId] ?? value) === 1}
+                                onChange={(e) => handleInputChange(ingressId, section, fieldId, e.target.checked ? "1" : "0")}
+                            />
+                        </div>
+                    </FormGroup>
+                </Col>
+            );
+        }
+    
+        // Handle Interface Type dropdown
+        if (label === "Interface Type") {
+            return (
+                <Col md={2}>
+                    <FormGroup className="p-0">
+                        <Label for={fieldId} className="text-wrap mb-2">{label}</Label>
+                        <Input
+                            id={fieldId}
+                            type="select"
+                            value={editedData[ingressId]?.[section]?.[fieldId] ?? value}
+                            onChange={(e) => handleInputChange(ingressId, section, fieldId, e.target.value)}
+                        >
+                            {INTERFACE_TYPES.map(type => (
+                                <option key={type} value={type}>
+                                    {type.replace(/_/g, ' ')}
+                                </option>
+                            ))}
+                        </Input>
+                    </FormGroup>
+                </Col>
+            );
+        }
+    
+        // Default case for other fields
         return (
             <Col md={2}>
                 <FormGroup className="p-0">
@@ -169,6 +216,27 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     const renderConfigSection = (title, data, ingressId) => {
         if (!data) return null;
         const displayTitle = sectionNameMap[title] || title;
+        
+        // Special handling for top-level fields
+        if (title === "topLevel") {
+            return (
+                <div>
+                    <h6 className="fw-bold">General Configuration</h6>
+                    <Row className="align-items-end">
+                        {Object.entries(data).map(([key, value]) => 
+                            renderConfigField(
+                                ingressId,
+                                "General Configuration",
+                                key,
+                                key,
+                                Array.isArray(value) ? value.join(", ") : String(value)
+                            )
+                        )}
+                    </Row>
+                </div>
+            );
+        }
+    
         return (
             <div>
                 <h6 className="fw-bold">{displayTitle}</h6>
@@ -179,7 +247,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                             displayTitle,
                             key,
                             key,
-                            Array.isArray(value) ? value.join(", ") : String(value)
+                            value === null ? "" : Array.isArray(value) ? value.join(", ") : String(value)
                         )
                     )}
                 </Row>
@@ -188,22 +256,30 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     };
 
     const renderInterfaceContent = (ingressId, config) => {
+        const topLevelFields = {};
+        const nestedSections = {};
+    
+        Object.entries(config).forEach(([key, value]) => {
+            if (typeof value === 'object' && value !== null) {
+                nestedSections[key] = value;
+            } else {
+                topLevelFields[key] = value;
+            }
+        });
+    
         return (
             <Card>
                 <CardBody>
                     <Row>
                         <Col md={12}>
-                            {Object.entries(config).map(([sectionKey, sectionData]) => {
-                                if (typeof sectionData === 'object' && sectionData !== null) {
-                                    return (
-                                        <React.Fragment key={sectionKey}>
-                                            {renderConfigSection(sectionKey, sectionData, ingressId)}
-                                            <hr className="p-1 m-0" />
-                                        </React.Fragment>
-                                    );
-                                }
-                                return null;
-                            })}
+                            {renderConfigSection("topLevel", topLevelFields, ingressId)}
+                            <hr className="p-1 m-0" />
+                            {Object.entries(nestedSections).map(([sectionKey, sectionData]) => (
+                                <React.Fragment key={sectionKey}>
+                                    {renderConfigSection(sectionKey, sectionData, ingressId)}
+                                    <hr className="p-1 m-0" />
+                                </React.Fragment>
+                            ))}
                         </Col>
                     </Row>
                 </CardBody>

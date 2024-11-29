@@ -1,28 +1,26 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
-import { Card, CardBody, Spinner, Button, Input, UncontrolledTooltip } from "reactstrap";
+import { Spinner, Button, Input, UncontrolledTooltip } from "reactstrap";
 import { GET_NOS_INFORMATION } from "../../../../helpers/url_helper";
-import { toast } from 'react-toastify';
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 
 const NOSInformation = () => {
-    const { isAdmin } = useDeviceManagement();
     const [nosData, setNosData] = useState({});
-    const [loading, setLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
     const deviceIpAddress = useParams().id;
 
     const fetchNOSData = async () => {
+        setIsRefreshing(true);
         try {
             const response = await axios.post(GET_NOS_INFORMATION, {
                 deviceId: deviceIpAddress
             });
             setNosData(response);
-            setLoading(false);
+            setIsRefreshing(false);
         } catch (error) {
             console.error("Error fetching NOS data:", error);
-            setLoading(false);
+            setIsRefreshing(false);
         }
     };
 
@@ -40,14 +38,6 @@ const NOSInformation = () => {
             setIsRefreshing(false);
         }
     };
-
-    if (loading) {
-        return (
-            <div className="text-center p-3">
-                <Spinner color="primary" />
-            </div>
-        );
-    }
 
     return (
         <div className="p-2">
@@ -112,7 +102,21 @@ const NOSInformation = () => {
                             color: '#333',
                             fontWeight: '500'
                         }}>Auto Startup:</span>
-                        <span className="fw-bold">{nosData?.ADP?.["Auto Startup"] || "-"}</span>
+                        {isRefreshing ? (
+                            <div style={{ maxWidth: '200px', display: 'flex', justifyContent: 'center' }}>
+                                <Spinner size="sm" color="primary" />
+                            </div>
+                        ) : (
+                            <Input
+                                type="text"
+                                value={nosData?.Auto_Startup || ""}
+                                disabled
+                                style={{
+                                    maxWidth: '200px',
+                                    backgroundColor: '#f8f9fa'
+                                }}
+                            />
+                        )}
                     </div>
                 </div>
                 <div className="col-md-6" style={{ maxWidth: '500px' }}>
@@ -133,7 +137,21 @@ const NOSInformation = () => {
                             color: '#333',
                             fontWeight: '500'
                         }}>Status:</span>
-                        <span className="fw-bold">{nosData?.ADP?.Status || "-"}</span>
+                        {isRefreshing ? (
+                            <div style={{ maxWidth: '200px', display: 'flex', justifyContent: 'center' }}>
+                                <Spinner size="sm" color="primary" />
+                            </div>
+                        ) : (
+                            <Input
+                                type="text"
+                                value={nosData?.Status || ""}
+                                disabled
+                                style={{
+                                    maxWidth: '200px',
+                                    backgroundColor: '#f8f9fa'
+                                }}
+                            />
+                        )}
                     </div>
                 </div>
             </div>

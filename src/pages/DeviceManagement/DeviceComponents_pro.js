@@ -582,7 +582,7 @@ const dispatch = useDispatch();
                             sfcfg
                           </NavLink>
                         </NavItem>
-                        {/* <NavItem>
+                        <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -596,7 +596,7 @@ const dispatch = useDispatch();
                           >
                             NOS Information
                           </NavLink>
-                        </NavItem> */}
+                        </NavItem>
                         {/* <NavItem>
                           <NavLink
                             style={{
