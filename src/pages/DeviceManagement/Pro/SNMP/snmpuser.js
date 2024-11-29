@@ -14,9 +14,9 @@ import { GET_SNMP_USM_USERS, CREATE_SNMP_USM_USERS, DELETE_ONE_SNMP_USM_USERS, D
 import { buttonStyles, iconStyles, snmpInformsStyles } from "../CommonStyle";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 import NoDataFound from "../NoData";
-const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
+const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   const { isAdmin } = useDeviceManagement();
-  const [isAdding, setIsAdding] = useState(false);
+  const [isAdding, setIsAdding] = useState(false); 
 
   useEffect(() => {
     setIsAdding(showAddForm);
@@ -94,6 +94,7 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
           pauseOnFocusLoss: false
         });
         setIsAdding(false);
+        setShowAddForm(false);
         fetchUsers();
       } else {
         toast.error(response?.message || "Failed to add user", {
@@ -332,9 +333,9 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
               <td>{user.userName}</td>
               <td>{user.userMode}</td>
               <td>{user.authMode}</td>
-              <td>{user.password}</td>
+              <td>{"*".repeat(user.password.length)}</td>
               <td>{user.privAuthMode}</td>
-              <td>{user.privPassword}</td>
+              <td>{"*".repeat(user.privPassword.length)}</td>
               {isAdmin && (
               <td>
               

@@ -96,7 +96,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
           "Community Name": communityData.communityName,
           "IP Source": communityData.ipSource || "",
           "View Name": communityData.viewName,
-          "additionalProperties": {}
+
         }
       }
     };

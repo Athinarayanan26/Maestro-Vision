@@ -226,11 +226,13 @@ const IngressGroupStats = forwardRef(function IngressGroupStats({ onSelectionCha
               onMouseLeave={() => setHoveredHeader(false)}
             >
               <th style={{ textAlign: "center" }}>
+              {(hoveredHeader || selectedFields.length > 0) && (
                 <Input
                   type="checkbox"
                   onChange={handleSelectAll}
                   checked={selectedFields.length === interfaces.length * fields.length}
                 />
+              )}
               </th>
               <th style={{ textAlign: "center" }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px' }}>

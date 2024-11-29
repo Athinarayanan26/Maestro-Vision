@@ -61,7 +61,6 @@ const Interface = (props) => {
         }
       } catch (error) {
         console.error('Error fetching interface config:', error);
-        toast.error('Failed to fetch interface configuration');
       } finally {
         setIsLoading(false);
       }
@@ -88,7 +87,6 @@ const Interface = (props) => {
         }
       } catch (error) {
         console.error('Error fetching interface data:', error);
-        toast.error('Failed to fetch interface data');
       } finally {
         setIsLoading(false);
       }
@@ -115,7 +113,6 @@ const Interface = (props) => {
         }
       } catch (error) {
         console.error('Error fetching interface info:', error);
-        toast.error('Failed to fetch interface info');
       } finally {
         setIsLoading(false);
       }

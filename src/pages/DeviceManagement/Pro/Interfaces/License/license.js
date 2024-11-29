@@ -143,13 +143,21 @@ const License = () => {
   const renderInput = (key, value) => {
     if (switchFields.includes(key)) {
       return (
-        <FormGroup switch>
-          <Input
-            type="switch"
-            checked={parseInt(editedData[key] || 0) === 1}
-            onChange={(e) => handleInputChange(key, e.target.checked)}
-          />
-        </FormGroup>
+        <div className="form-check form-switch d-flex align-items-center" style={{ margin: 0 }}>
+        <Input
+          type="switch"
+          className="form-check-input"
+          checked={parseInt(editedData[key] || 0) === 1}
+          onChange={(e) => handleInputChange(key, e.target.checked)}
+          style={{
+            width: '40px',
+            height: '20px',
+            cursor: 'pointer',
+            marginBottom: 0,
+            marginTop: 0
+          }}
+        />
+      </div>
       );
     }
     return (
@@ -173,13 +181,21 @@ const License = () => {
     }
     if (switchFields.includes(key)) {
       return (
-        <FormGroup switch>
-          <Input
-            type="switch"
-            checked={parseInt(value || 0) === 1}
-            readOnly
-          />
-        </FormGroup>
+        <div className="form-check form-switch d-flex align-items-center" style={{ margin: 0 }}>
+        <Input
+          type="switch"
+          className="form-check-input"
+          checked={parseInt(value || 0) === 1}
+          readOnly
+          style={{
+            width: '40px',
+            height: '20px',
+            cursor: 'default',
+            marginBottom: 0,
+            marginTop: 0
+          }}
+        />
+      </div>
       );
     }
     return value.toString();
