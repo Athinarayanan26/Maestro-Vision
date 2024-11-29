@@ -592,6 +592,13 @@ public class AdvancePacketBrokerService {
                 sflow.setDeviceId(deviceId);
             }
 
+            JSONObject sflowStatNode = deviceGetCall.invokeREST(deviceId, "sflow/stat");
+            System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/sflow/stat");
+            sflow.setStat(sflowStatNode.toMap());
+            sFlowRepository.save(sflow);
+            System.out.println("Sflow Stat Data saved successfully");
+
+            sflow = existingSflowOpt.get();
             JSONObject sflowConfigObj = deviceGetCall.invokeREST(deviceId, "sflow/config");
             JSONObject sflowConfigNode = sflowConfigObj;
 
@@ -612,11 +619,9 @@ public class AdvancePacketBrokerService {
                 }
             }
             sflow.setConfig(sflowConfigNode.toMap());
-            JSONObject sflowStatNode = deviceGetCall.invokeREST(deviceId, "sflow/stat");
-            System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/sflow/stat");
-            sflow.setStat(sflowStatNode.toMap());
+
             sFlowRepository.save(sflow);
-            System.out.println("Sflow Data saved successfully");
+            System.out.println("Sflow COnfig Data saved successfully");
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -635,6 +640,13 @@ public class AdvancePacketBrokerService {
                 elag.setDeviceId(deviceId);
             }
 
+            JSONObject elagStatNode = deviceGetCall.invokeREST(deviceId, "elag/stat");
+            System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/elag/stat");
+            elag.setStat(elagStatNode.toMap());
+            elagRepository.save(elag);
+            System.out.println("Elag Stat saved successfully");
+
+            elag = existingElagOpt.get();
             JSONObject elagConfigObj = deviceGetCall.invokeREST(deviceId, "elag/config");
             JSONObject elagConfigNode = elagConfigObj;
 
@@ -654,12 +666,11 @@ public class AdvancePacketBrokerService {
                 }
             }
             elag.setConfig(elagConfigNode.toMap());
-            JSONObject elagStatNode = deviceGetCall.invokeREST(deviceId, "elag/stat");
-            System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/elag/stat");
 
-            elag.setStat(elagStatNode.toMap());
+
+
             elagRepository.save(elag);
-            System.out.println("Elag Data saved successfully");
+            System.out.println("Elag Config Data saved successfully");
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -762,7 +773,11 @@ public class AdvancePacketBrokerService {
                 }
             }
             ingressGroup.setConfig(ingressGroupConfigNode.toMap());
+
             System.out.println("Ingress Group Data saved successfully");
+
+
+            ingressGroupRepository.save(ingressGroup);
 
 
         } catch (Exception e) {
@@ -1030,13 +1045,16 @@ public class AdvancePacketBrokerService {
                     acl.setDeviceId(deviceId);
                 }
 
-                JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
-                System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/acl/common");
-                acl.setCommon(aclCommonNode.toMap());
 
                 JSONObject aclSyncNode = deviceGetCall.invokeREST(deviceId, "acl/sync");
                 System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/acl/sync");
                 acl.setSync(aclSyncNode.toMap());
+                aclRepository.save(acl);
+
+                acl = existingAclOpt.get();
+                JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
+                System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/acl/common");
+                acl.setCommon(aclCommonNode.toMap());
 
                 JSONObject aclRuleGroupObj = deviceGetCall.invokeREST(deviceId, "acl/config");
                 System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/acl/config");
