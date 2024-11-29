@@ -250,7 +250,11 @@ const SNMPIndex = () => {
                             <SNMPCommunity ref={communityRef} showAddForm={showAddForm} />
                         </TabPane>
                         <TabPane tabId="4">
-                            <SNMPUsers ref={usersRef} showAddForm={showAddForm} />
+                            <SNMPUsers
+                                ref={usersRef}
+                                showAddForm={showAddForm}
+                                setShowAddForm={setShowAddForm}
+                            />
                         </TabPane>
                         <TabPane tabId="5">
                             <SNMPTrap ref={trapRef} showAddForm={showAddForm} />

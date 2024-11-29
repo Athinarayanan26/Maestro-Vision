@@ -15,6 +15,9 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
   const [selectedInterfaces, setSelectedInterfaces] = useState([]);
   const [tableLoading, setTableLoading] = useState(false);
   const [savingInterfaces, setSavingInterfaces] = useState({});
+  const [isAnySelected, setIsAnySelected] = useState(false);
+  const [hoveredRow, setHoveredRow] = useState(null);
+
 
   const staticFields = {
     Fec: ["enable", "disable"],
@@ -67,19 +70,18 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
 
   const handleSelectInterface = (interfaceId) => {
     setSelectedInterfaces(prev => {
-      if (prev.includes(interfaceId)) {
-        return prev.filter(id => id !== interfaceId);
-      }
-      return [...prev, interfaceId];
+      const newSelected = prev.includes(interfaceId)
+        ? prev.filter(id => id !== interfaceId)
+        : [...prev, interfaceId];
+      setIsAnySelected(newSelected.length > 0);
+      return newSelected;
     });
   };
 
   const handleSelectAll = (e) => {
-    if (e.target.checked) {
-      setSelectedInterfaces(Object.keys(interfaceData));
-    } else {
-      setSelectedInterfaces([]);
-    }
+    const newSelected = e.target.checked ? Object.keys(interfaceData) : [];
+    setSelectedInterfaces(newSelected);
+    setIsAnySelected(newSelected.length > 0);
   };
 
   const handleFieldChange = (interfaceId, field, value) => {
@@ -144,19 +146,30 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
     <div style={{ ...tableStyles.container, position: 'relative' }}>
       <Table bordered hover className="mb-0" scrollable>
         <thead style={{ position: 'sticky', top: 0, zIndex: 2, backgroundColor: '#fff' }}>
-          <tr>
+        <tr
+            onMouseEnter={() => setHoveredRow('header')}
+            onMouseLeave={() => setHoveredRow(null)}
+          >
             {isAdmin && (
               <th style={{
                 ...tableStyles.stickyLeftCellCheckbox,
                 position: 'sticky',
                 left: 0,
                 zIndex: 3,
-                backgroundColor: '#fff'
+                backgroundColor: '#fff',
+                width: '50px',
+                minWidth: '50px',
+                maxWidth: '50px',
+                padding: '0.5rem 0',
+                textAlign: 'center'
               }}>
-                <Input
+                   <Input
                   type="checkbox"
                   onChange={handleSelectAll}
                   checked={selectedInterfaces.length === Object.keys(interfaceData).length}
+                  style={{
+                    visibility: (hoveredRow === 'header' || isAnySelected) ? 'visible' : 'hidden'
+                  }}
                 />
               </th>
             )}
@@ -202,19 +215,31 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
           {Object.entries(interfaceData)
             .sort(([a], [b]) => sortInterfaces(a, b))
             .map(([interfaceId, data]) => (
-              <tr key={interfaceId}>
+              <tr 
+              key={interfaceId}
+              onMouseEnter={() => setHoveredRow(interfaceId)}
+              onMouseLeave={() => setHoveredRow(null)}
+            >
                 {isAdmin && (
                   <td style={{
                     ...tableStyles.stickyLeftCellCheckbox,
                     position: 'sticky',
                     left: 0,
                     zIndex: 1,
-                    backgroundColor: '#fff'
+                    backgroundColor: '#fff',
+                    width: '50px',
+                    minWidth: '50px',
+                    maxWidth: '50px',
+                    padding: '0.5rem 0',
+                    textAlign: 'center'
                   }}>
-                    <Input
+                      <Input
                       type="checkbox"
                       checked={selectedInterfaces.includes(interfaceId)}
                       onChange={() => handleSelectInterface(interfaceId)}
+                      style={{
+                        visibility: (hoveredRow === interfaceId || isAnySelected) ? 'visible' : 'hidden'
+                      }}
                     />
                   </td>
                 )}

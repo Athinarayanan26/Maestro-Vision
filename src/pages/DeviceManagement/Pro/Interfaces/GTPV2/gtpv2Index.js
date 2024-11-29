@@ -28,7 +28,7 @@ const STATS_FIELDS = [
     "Gtpv2 Num",
     "Modify Bearer Request Num",
     "No Decode Num",
-    "Pgw Dl Trigger Acknowledge Num",
+    "Pgw Dl Trigger Acknowledge Num", 
     "Pgw Dl Trigger Notification Num",
     "Piggyback",
     "Remote Ue Report Notification Num",

@@ -303,32 +303,52 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
 
   const isTrapFormValid = () => {
     const version = newTrap.Version;
-    const requiredFields = [
-      "Trap ID", 
-      "Address", 
-      "Port", 
-      "Version"
-    ];
-
-    // Add version-specific required fields
+    
+    // Basic validation
+    const basicFields = ["Trap ID", "Address", "Port", "Version"];
+    const basicValid = basicFields.every(field => {
+      const isValid = newTrap[field] !== "" && newTrap[field] !== undefined;
+      console.log(`Basic field ${field}:`, isValid, newTrap[field]);
+      return isValid;
+    });
+  
+    // IP validation
+    const ipValid = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(newTrap.Address);
+    console.log('IP Valid:', ipValid);
+  
+    // Port validation
+    const portValid = newTrap.Port >= 0 && newTrap.Port <= 65535;
+    console.log('Port Valid:', portValid);
+  
+    let versionSpecificValid = false;
+  
     if (version === "v2c") {
-      requiredFields.push("Community");
-    } else if (version === "v1" || version === "V1") {
-      requiredFields.push(...[
-        "Engine ID",
-        "User Name",
-        "Auth Mode",
-        "Password",
-        "Priv Auth Mode",
-        "Priv Password"
-      ]);
+      versionSpecificValid = !!newTrap.Community;
+      console.log('v2c Community Valid:', versionSpecificValid);
+    } 
+    else if (version === "v1" || version === "V1") {
+      const requiredFields = ["Engine ID", "User Name", "Auth Mode", "Password"];
+      
+      versionSpecificValid = requiredFields
+        .filter(field => !isFieldDisabled(field))
+        .every(field => {
+          const isValid = newTrap[field] !== "" && newTrap[field] !== undefined;
+          console.log(`v1 field ${field}:`, isValid, newTrap[field]);
+          return isValid;
+        });
     }
-
-    const hasRequiredFields = requiredFields.every(field => newTrap[field] !== "");
-    return hasRequiredFields &&
-      /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(newTrap.Address) &&
-      (!newTrap["Engine ID"] || /^0x.{10,}$/.test(newTrap["Engine ID"])) &&
-      parseInt(newTrap.Port) >= 0 && parseInt(newTrap.Port) <= 65535;
+  
+    const isFormValid = basicValid && ipValid && portValid && versionSpecificValid;
+    console.log('Final Form Valid:', isFormValid, {
+      basicValid,
+      ipValid,
+      portValid,
+      versionSpecificValid,
+      version,
+      newTrap
+    });
+  
+    return isFormValid;
   };
 
   return (

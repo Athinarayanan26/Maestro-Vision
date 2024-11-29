@@ -192,9 +192,9 @@ const SystemSettings = () => {
 
     const inputStyles = {
         width: '200px',
-        height: '32px',
+        height: '36px',
         fontSize: '14px',
-        textAlign: 'center',
+        
         margin: '0 auto'
     };
 
@@ -247,36 +247,59 @@ const SystemSettings = () => {
                 )}
             </div>
 
-            <div>
-                <div style={{ width: '400px' }}>
-                    {/* Slot Settings */}
-                    <div className="mb-4">
+            <div className="card" style={{
+            boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+            borderRadius: '6px',
+            background: '#fff'
+        }}>
+                <div className="card-body">
+             
+                    <div style={{ width: '400px' }}>
+                        {/* Slot Settings */}
                         {[
                             { key: "Control Board Ip", value: editedControlBoardIp, displayValue: slotData["Control Board Ip"], type: 'controlBoardIp' },
-                            { key: "Slot Id", value: editedSlotId, displayValue: slotData["Slot Id"], type: 'slotId' }
+                            { key: "Slot Id", value: editedSlotId, displayValue: slotData["Slot Id"], type: 'slotId' },
+                            { 
+                                key: "System Mode", 
+                                value: selectedMode, 
+                                displayValue: currentMode, 
+                                type: 'mode',
+                                isMode: true 
+                            }
                         ].map((item) => (
                             <div key={item.key} className="mb-3">
-                                <div style={{
-                                    padding: '8px 16px',
-                                    background: '#fff',
-                                    borderRadius: '6px',
-                                    boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-                                }}>
-                                    <div className="d-flex justify-content-between align-items-center">
-                                        <div style={{
-                                            fontSize: '14px',
-                                            color: '#333',
-                                            fontWeight: '500',
-                                            width: '120px'
-                                        }}>
-                                            {item.key}:
-                                        </div>
-                                        <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-                                            {isLoadingSlot ? (
-                                                <div className="d-flex align-items-center justify-content-center" style={{ height: '32px' }}>
-                                                    <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
-                                                </div>
-                                            ) : isEditing ? (
+                                <div className="d-flex justify-content-between align-items-center">
+                                    <div style={{
+                                        fontSize: '14px',
+                                        color: '#333',
+                                        fontWeight: '500',
+                                        width: '120px',
+                                        marginTop:'-6px',
+                                        lineHeight: '1.5'
+                                        
+                                    }}>
+                                        {item.key}:
+                                    </div>
+                                    <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+                                        {(item.isMode ? isLoadingMode : isLoadingSlot) ? (
+                                            <div className="d-flex align-items-center justify-content-center" style={{ height: '32px' }}>
+                                                <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                                            </div>
+                                        ) : isEditing ? (
+                                            item.isMode ? (
+                                                <Form.Select
+                                                    value={selectedMode}
+                                                    onChange={(e) => setSelectedMode(e.target.value)}
+                                                    style={inputStyles}
+                                                    disabled={isSaving}
+                                                >
+                                                    {systemModeOptions.map((option) => (
+                                                        <option key={option} value={option}>
+                                                            {option}
+                                                        </option>
+                                                    ))}
+                                                </Form.Select>
+                                            ) : (
                                                 <div style={{ width: '100%', maxWidth: '200px' }}>
                                                     <Input
                                                         type={item.type === 'slotId' ? 'number' : 'text'}
@@ -289,61 +312,16 @@ const SystemSettings = () => {
                                                     />
                                                     <FormFeedback>{formFeedback[item.type]}</FormFeedback>
                                                 </div>
-                                            ) : (
-                                                <div style={{ ...inputStyles, lineHeight: '32px' }}>
-                                                    {item.displayValue}
-                                                </div>
-                                            )}
-                                        </div>
+                                            )
+                                        ) : (
+                                            <div style={{ ...inputStyles, lineHeight: '32px' }}>
+                                                {item.displayValue}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </div>
                         ))}
-                    </div>
-
-                    {/* Mode Settings */}
-                    <div>
-                        <div style={{
-                            padding: '8px 16px',
-                            background: '#fff',
-                            borderRadius: '6px',
-                            boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-                        }}>
-                            <div className="d-flex justify-content-between align-items-center">
-                                <div style={{
-                                    fontSize: '14px',
-                                    color: '#333',
-                                    fontWeight: '500',
-                                    width: '120px'
-                                }}>
-                                    System Mode:
-                                </div>
-                                <div style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-                                    {isLoadingMode ? (
-                                        <div className="d-flex justify-content-center">
-                                            <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
-                                        </div>
-                                    ) : isEditing ? (
-                                        <Form.Select
-                                            value={selectedMode}
-                                            onChange={(e) => setSelectedMode(e.target.value)}
-                                            style={inputStyles}
-                                            disabled={isSaving}
-                                        >
-                                            {systemModeOptions.map((option) => (
-                                                <option key={option} value={option}>
-                                                    {option}
-                                                </option>
-                                            ))}
-                                        </Form.Select>
-                                    ) : (
-                                        <div style={{ ...inputStyles, lineHeight: '32px' }}>
-                                            {currentMode}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
