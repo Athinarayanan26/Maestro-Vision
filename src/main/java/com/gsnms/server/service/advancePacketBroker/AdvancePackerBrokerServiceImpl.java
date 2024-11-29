@@ -308,7 +308,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
 
             Map<String, Object> mapRequest = mapRequestUtils.getInterfaceList(interfaceConfigListDTO);
-
             String url = "https://" + interfaceConfigListDTO.getDeviceId() + ":2020/rest/v1/interfaces/config/" + interfaceConfigListDTO.getInterfaceId();
             response = getDeviceConnect(mapRequest, interfaceConfigListDTO.getIsUpdate(), url, interfaceConfigListDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
@@ -1199,6 +1198,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     private ResponseEntity<String> getDeviceConnect(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
+        System.out.println("url " + url);
+        System.out.println(" payload " + mapRequest);
         ResponseEntity<String> response = null;
         String status;
         HttpHeaders headers = new HttpHeaders();
@@ -1215,6 +1216,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }catch (HttpClientErrorException | HttpServerErrorException e) {
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
+        System.out.println("response " + response);
         return response;
     }
 /*
@@ -2684,6 +2686,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     private ResponseEntity<String> patchConnect(String value, String url, String deviceId) {
+        System.out.println("url " + url);
+        System.out.println("payload " + value);
         HttpHeaders headers = new HttpHeaders();
         ResponseEntity<String> response = null;
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -2694,6 +2698,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
+        System.out.println("response " + response);
         return response;
     }
 
