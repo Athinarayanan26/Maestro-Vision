@@ -22,7 +22,6 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
     setIsAdding(showAddForm);
   }, [showAddForm]);
 
-  document.title = "MV-NMS | SNMP Users";
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState([]);
@@ -204,16 +203,18 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
           <th>Password {isAdding && <span className="text-danger">*</span>}</th>
           <th>Priv Auth Mode </th>
           <th>Priv Password</th>
+          {isAdmin && (
           <th style={{ position: 'sticky', right: 0, background: 'white', display: 'flex', gap: '4px' }}>
-            {isAdmin && (
+           
               <div>
                 <Button style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }} id="deleteAllBtn" disabled={deleting || users.length === 0} onClick={handleDeleteAll}>
                   {deleting ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
             </Button>
               <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
               </div>
-            )}
+            
           </th>
+          )}
         </tr>
       </thead>
       <tbody>
@@ -292,8 +293,9 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
                 }}
               />
             </td>
+            {isAdmin && (
             <td>
-              {isAdmin && (
+              
                 <div>
                   <Button
                     style={{ ...buttonStyles.iconButton, ...buttonStyles.saveButton }}
@@ -307,8 +309,9 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
                 Save User
                   </UncontrolledTooltip>
                 </div>
-              )}
+             
             </td>
+             )}
           </tr>
         )}
         {loading ? (
@@ -332,8 +335,9 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
               <td>{user.password}</td>
               <td>{user.privAuthMode}</td>
               <td>{user.privPassword}</td>
+              {isAdmin && (
               <td>
-                {isAdmin && (
+              
                   <div>
                     <Button
                       style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
@@ -347,8 +351,9 @@ const SNMPUsers = forwardRef(({ showAddForm }, ref) => {
                       Delete User
                     </UncontrolledTooltip>
                   </div>
-                )}
+               
               </td>
+               )}
             </tr>
           ))
         )}

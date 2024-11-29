@@ -16,9 +16,8 @@ import { GET_SNMP_COMMUNITY, CREATE_SNMP_COMMUNITY_DATA, DELETE_ONE_SNMP_COMMUNI
 import { buttonStyles, iconStyles, snmpInformsStyles } from "../CommonStyle";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 import NoDataFound from "../NoData";
-
 const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
-  document.title = "MV-NMS | SNMP Community";
+  const { isAdmin } = useDeviceManagement();
   const deviceIpAddress = useParams().id;
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,7 +25,6 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
   const [deletingId, setDeletingId] = useState(null);
   const [communities, setCommunities] = useState([]);
   const [hasData, setHasData] = useState(false);
-  const { isAdmin } = useDeviceManagement();
   const [communityData, setCommunityData] = useState({
     communityName: '',
     communityMode: '',
@@ -233,8 +231,9 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
           <th scope="col">Mode {isAdding && <span className="text-danger">*</span>}</th>
           <th scope="col">IP Source</th>
           <th scope="col">View Name {isAdding && <span className="text-danger">*</span>}</th>
+          {isAdmin && (
           <th scope="col" className="hstack gap-2" >
-            {isAdmin && (
+           
               <div>
                 <Button
                   style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
@@ -248,8 +247,9 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
 
                 <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
               </div>
-            )}
+           
           </th>
+           )}
         </tr>
       </thead>
       <tbody>
@@ -303,8 +303,9 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                 <option value="specified_stat">Specified Statistics</option>
               </Input>
             </td>
+            {isAdmin && (
             <td>
-              {isAdmin && (
+             
                 <div>
                   <Button
                     style={{ ...buttonStyles.iconButton, ...buttonStyles.saveButton }}
@@ -319,8 +320,9 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                     Save Community
                   </UncontrolledTooltip>
                 </div>
-              )}
+              
             </td>
+            )}
           </tr>
         )}
         {loading ? (
@@ -342,6 +344,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
               <td>{community.communityMode}</td>
               <td>{community.ipSource || ''}</td>
               <td>{community.viewName}</td>
+              {isAdmin && (
               <td>
                 {isAdmin && (
                   <div>
@@ -359,6 +362,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                   </div>
                 )}
               </td>
+              )}
             </tr>
           ))
         )}

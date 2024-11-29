@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo,useRef } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import moment from 'moment';
 import Select from 'react-select';
-import { UncontrolledTooltip, Card, CardBody, CardTitle, Row, Col } from 'reactstrap';
+import { UncontrolledTooltip, Card, CardBody, CardTitle, Row, Col, Spinner } from 'reactstrap';
 import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { toast } from 'react-toastify';
@@ -207,7 +207,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
         <div className="d-flex justify-content-between align-items-center mb-3">
           <CardTitle tag="h6">
             {title}
-            {loading && <Loadersm />}
+            {loading && <Spinner />}
           </CardTitle>
           <div className="d-flex gap-2">
             <Select
@@ -297,7 +297,7 @@ const HistoricalGraph = ({ deviceId }) => {
         <Row>
           <Col>
             <CardTitle tag="h5" className="text-muted mb-3">
-              Interface Statistics
+              Ingress Group Statistics
             </CardTitle>
           </Col>
         </Row>

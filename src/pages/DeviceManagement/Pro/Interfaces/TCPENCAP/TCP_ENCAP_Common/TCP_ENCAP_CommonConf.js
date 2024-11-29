@@ -26,10 +26,7 @@ const TCP_ENCAP_CommonConf = forwardRef((props, ref) => {
         } catch (error) {
             console.error('Error fetching data:', error);
             setError(error);
-            toast.error('Failed to fetch TCP ENCAP common data', {
-                toastId: 'tcp-encap-common-error',
-                pauseOnFocusLoss: false
-            });
+           
             setLoading(false);
         }
     };
@@ -42,16 +39,7 @@ const TCP_ENCAP_CommonConf = forwardRef((props, ref) => {
         fetchData();
     }, [deviceId]);
 
-    const handleRefresh = async () => {
-        setIsRefreshing(true);
-        try {
-            await fetchData();
-        } catch (error) {
-            console.error('Error refreshing config:', error);
-        } finally {
-            setIsRefreshing(false);
-        }
-    };
+
 
     const handleInputChange = (key, value) => {
         setCommonData(prev => ({
@@ -87,44 +75,6 @@ const TCP_ENCAP_CommonConf = forwardRef((props, ref) => {
 
     return (
         <div className="p-2">
-            <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                gap: '4px',
-                padding: '4px 8px',
-                background: '#fff',
-                borderRadius: '6px',
-                height: '40px',
-                marginBottom: '16px'
-            }}>
-                <Button
-                    id="refreshBtn"
-                    onClick={handleRefresh}
-                    disabled={isRefreshing}
-                    style={{
-                        width: '28px',
-                        height: '28px',
-                        padding: 0,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderRadius: '4px',
-                        background: '#e6f3ff',
-                        border: '1px solid #0d6efd',
-                        color: '#0d6efd'
-                    }}
-                >
-                    {isRefreshing ? (
-                        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                    ) : (
-                        <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
-                    )}
-                </Button>
-                <UncontrolledTooltip placement="bottom" target="refreshBtn">
-                    Refresh Configuration
-                </UncontrolledTooltip>
-            </div>
 
             <Row className="g-3 mb-4">
                 {fields.map((field, index) => (

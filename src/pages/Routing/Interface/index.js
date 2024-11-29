@@ -9,7 +9,7 @@ import {
   Placeholder,
 } from "reactstrap";
 import { useSelector, useDispatch } from "react-redux";
-import { getInterfaceData } from "../../../store/Interfaces/action";
+import { getInterfaceData } from "../../../store/Interfaces/action"; 
 import { Modals } from "../../Layer/XConnect/Modal";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -51,6 +51,52 @@ const Interface = (props) => {
   const [platformName, setPlatformName] = useState("");
   const [tooltipContent, setTooltipContent] = useState(null);
   const [tooltipPosition, setTooltipPosition] = useState(null);
+  const [showLegend, setShowLegend] = useState(false);
+
+  const PortLegend = ({ isOpen, toggle }) => {
+    return (
+      <div className="port-legend-popup" style={{
+        display: isOpen ? 'block' : 'none',
+        position: 'absolute',
+        right: '40px',
+        top: '30px',
+        background: 'white',
+        padding: '15px',
+        borderRadius: '8px',
+        boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+        zIndex: 1000,
+        border: '1px solid #e2e8f0',
+        width: '280px'
+      }}>
+        <div style={{ marginBottom: '15px' }}>
+          {/* Port UP - Admin Up, Oper Up */}
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <img src={PortUP} width={30} height={30} alt="Port Up" />
+            <div style={{ marginLeft: '10px', fontSize: '14px' }}>
+              <div>Admin: Up | Oper: Up</div>
+            </div>
+          </div>
+  
+          {/* Port RED - Admin Up, Oper Down */}
+          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
+            <img src={PortRED} width={30} height={30} alt="Port Red" />
+            <div style={{ marginLeft: '10px', fontSize: '14px' }}>
+              <div>Admin: Up | Oper: Down</div>
+            </div>
+          </div>
+  
+          {/* Port DOWN - Admin Down */}
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <img src={PortDOWN} width={30} height={30} alt="Port Down" />
+            <div style={{ marginLeft: '10px', fontSize: '14px' }}>
+              <div>Admin: Down | Oper: Down</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
 
   useEffect(() => {
     const fetchDeviceStatus = async () => {
@@ -89,7 +135,19 @@ const Interface = (props) => {
     return () => clearInterval(intervalId);
   }, [deviceIpAddress]);
 
-
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (showLegend && !event.target.closest('.port-legend-popup') && 
+          !event.target.closest('.ri-question-line')) {
+        setShowLegend(false);
+      }
+    };
+  
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showLegend]);
 
   
   
@@ -343,6 +401,32 @@ const Interface = (props) => {
     {(platformName.includes('as7712_32x') || platformName.includes('b6510-32c')) ? (
  
 <div style={{ marginBottom: '30px' }}>
+<div style={{ position: 'relative' }}>
+      {/* Legend Icon */}
+      <div style={{ 
+        position: 'absolute', 
+        right: '10px', 
+        top: '5px',
+        cursor: 'pointer',
+        zIndex: 1001
+      }}>
+        <i 
+          className="ri-question-line"
+          style={{ 
+            fontSize: '20px',
+            backgroundColor: '#f1f5f9',
+            padding: '8px',
+            borderRadius: '50%',
+            color: '#64748b'
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowLegend(!showLegend);
+          }}
+        />
+      </div>
+      <PortLegend isOpen={showLegend} toggle={() => setShowLegend(!showLegend)} />
+
     <div style={{
       padding: '25px',
       display: 'flex',
@@ -587,11 +671,37 @@ const Interface = (props) => {
         ))}
       </div>
     </div>
+    </div>
   </div>
 
       ) : platformName.includes('as7326_56x') ? (
 
           <div style={{ marginBottom: '30px' }}>
+            <div style={{ position: 'relative' }}>
+      {/* Legend Icon */}
+      <div style={{ 
+        position: 'absolute', 
+        right: '10px', 
+        top: '5px',
+        cursor: 'pointer',
+        zIndex: 1001
+      }}>
+        <i 
+          className="ri-question-line"
+          style={{ 
+            fontSize: '20px',
+            backgroundColor: '#f1f5f9',
+            padding: '8px',
+            borderRadius: '50%',
+            color: '#64748b'
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowLegend(!showLegend);
+          }}
+        />
+      </div>
+      <PortLegend isOpen={showLegend} toggle={() => setShowLegend(!showLegend)} />
             <div style={{ padding: '25px' }}>
               {/* First Two Rows Container */}
               <div style={{
@@ -1268,9 +1378,35 @@ const Interface = (props) => {
               </div>
             </div>
           </div>
+          </div>
     
       ): platformName.includes('b6510-48v8c') || platformName.includes('w6510-48v8c') ? (
         <div style={{ marginBottom: '30px' }}>
+          <div style={{ position: 'relative' }}>
+      {/* Legend Icon */}
+      <div style={{ 
+        position: 'absolute', 
+        right: '10px', 
+        top: '5px',
+        cursor: 'pointer',
+        zIndex: 1001
+      }}>
+        <i 
+          className="ri-question-line"
+          style={{ 
+            fontSize: '20px',
+            backgroundColor: '#f1f5f9',
+            padding: '8px',
+            borderRadius: '50%',
+            color: '#64748b'
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowLegend(!showLegend);
+          }}
+        />
+      </div>
+      <PortLegend isOpen={showLegend} toggle={() => setShowLegend(!showLegend)} />
           <div style={{ padding: '25px' }}>
             {/* First separate ports by speed */}
             {(() => {
@@ -1766,8 +1902,34 @@ const Interface = (props) => {
             })()}
           </div>
         </div>
+        </div>
       ):   platformName.includes('as5835_54x') ? (
         <div style={{ marginBottom: '30px' }}>
+          <div style={{ position: 'relative' }}>
+      {/* Legend Icon */}
+      <div style={{ 
+        position: 'absolute', 
+        right: '10px', 
+        top: '5px',
+        cursor: 'pointer',
+        zIndex: 1001
+      }}>
+        <i 
+          className="ri-question-line"
+          style={{ 
+            fontSize: '20px',
+            backgroundColor: '#f1f5f9',
+            padding: '8px',
+            borderRadius: '50%',
+            color: '#64748b'
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            setShowLegend(!showLegend);
+          }}
+        />
+      </div>
+      <PortLegend isOpen={showLegend} toggle={() => setShowLegend(!showLegend)} />
           <div style={{ padding: '25px' }}>
             {(() => {
               // Separate ports by speed
@@ -2046,6 +2208,7 @@ const Interface = (props) => {
               );
             })()}
           </div>
+        </div>
         </div>
       ) : 
       (

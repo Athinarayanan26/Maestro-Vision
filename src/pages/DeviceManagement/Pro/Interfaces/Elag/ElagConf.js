@@ -1,13 +1,12 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Input, FormFeedback, Spinner, Popover, PopoverBody, Button } from 'reactstrap';
+import { Table, Input, FormFeedback, Spinner, Popover, PopoverBody, Button } from 'reactstrap';
 import { useParams } from 'react-router-dom';
-import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
+import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG , GET_ELAG_CONFIG , CREATE_ELAG_NEW_CONFIG} from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
-import { AiOutlineClear } from "react-icons/ai";
 import NoDataFound from '../../NoData';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
-const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewElagForm }, ref) {
+const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, ref) {
   const { isAdmin } = useDeviceManagement();
   const [elagInfo, setElagInfo] = useState({});
   const [originalElagInfo, setOriginalElagInfo] = useState({}); // Store original data
@@ -31,7 +30,8 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
     adminStatus: '',
     interfaces: '',
     loadBalanceWeight: '',
-    loadBalanceMode: ''
+    loadBalanceMode: '',
+    isDynamicOrElastic: ''
   });
   const [openPopover, setOpenPopover] = useState('');
 
@@ -48,14 +48,13 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
     setOpenPopover(openPopover === field ? '' : field);
   };
 
-
-
   const initialFormData = {
     elagId: '',
     admin_status: '',
     interfaces: [],
     load_balance_weight: '',
-    load_balance_mode: ''
+    load_balance_mode: '',
+    is_dynamic_or_elastic: ''
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -84,7 +83,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
   const fetchElagInfo = async () => {
     try {
       setIsLoading(true);
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
+      const response = await axios.post(GET_ELAG_CONFIG, {
         deviceId: deviceIpAddress
       });
       setElagInfo(response?.interfaceId || {});
@@ -121,7 +120,8 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
         "Interfaces": elagInfo[elagId]['Interfaces'],
         "Admin Status": elagInfo[elagId]['Admin Status'],
         "Load Balance Mode": elagInfo[elagId]['Load Balance Mode'],
-        "Load Balance Weight": elagInfo[elagId]['Load Balance Weight']
+        "Load Balance Weight": elagInfo[elagId]['Load Balance Weight'],
+        "Is Dynamic Or Elastic": elagInfo[elagId]['Is Dynamic Or Elastic']
       };
 
       // Remove fields without value
@@ -255,7 +255,8 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
           "Interfaces": formData.interfaces,
           "Admin Status": formData.admin_status,
           "Load Balance Mode": formData.load_balance_mode,
-          "Load Balance Weight": formData.load_balance_weight
+          "Load Balance Weight": formData.load_balance_weight,
+          "Is Dynamic Or Elastic": formData.is_dynamic_or_elastic
         }
       };
 
@@ -282,6 +283,11 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
 
   const handleRowSelect = (elagId) => {
     if (selectedRows.includes(elagId)) {
+      // Revert the data to original state when unchecking
+      setElagInfo(prevState => ({
+        ...prevState,
+        [elagId]: originalElagInfo[elagId]
+      }));
       setSelectedRows(selectedRows.filter(row => row !== elagId));
       setEditingIds(prevIds => prevIds.filter(id => id !== elagId));
     } else {
@@ -297,6 +303,8 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
       setSelectedRows(allElagIds);
       setEditingIds(allElagIds);
     } else {
+      // Revert all data to original state when unchecking all
+      setElagInfo(originalElagInfo);
       setSelectedRows([]);
       setEditingIds([]);
     }
@@ -334,7 +342,8 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
           "Interfaces": formData.interfaces,
           "Admin Status": formData.admin_status,
           "Load Balance Mode": formData.load_balance_mode,
-          "Load Balance Weight": formData.load_balance_weight
+          "Load Balance Weight": formData.load_balance_weight,
+          "Is Dynamic Or Elastic": formData.is_dynamic_or_elastic
         };
       }
 
@@ -344,7 +353,8 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
           "Interfaces": elagInfo[elagId]['Interfaces'],
           "Admin Status": elagInfo[elagId]['Admin Status'],
           "Load Balance Mode": elagInfo[elagId]['Load Balance Mode'],
-          "Load Balance Weight": elagInfo[elagId]['Load Balance Weight']
+          "Load Balance Weight": elagInfo[elagId]['Load Balance Weight'],
+          "Is Dynamic Or Elastic": elagInfo[elagId]['Is Dynamic Or Elastic']
         };
 
         // Remove fields without value
@@ -357,7 +367,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
         requestBody[elagId] = elagData;
       });
 
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
+      const response = await axios.post(CREATE_ELAG_NEW_CONFIG, requestBody);
       setSelectedRows([]);
       setEditingIds([]);
       setShowNewElagForm(false);
@@ -378,11 +388,12 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
     const matchesAdminStatus = (info["Admin Status"]?.toString() || '').toLowerCase().includes(filters.adminStatus.toLowerCase());
     const matchesInterfaces = Array.isArray(info.Interfaces) 
       ? info.Interfaces.join(', ').toLowerCase().includes(filters.interfaces.toLowerCase())
-      : filters.interfaces === ''; // Show rows with null interfaces when no filter
+      : filters.interfaces === '';
     const matchesWeight = (info["Load Balance Weight"]?.toString() || '').toLowerCase().includes(filters.loadBalanceWeight.toLowerCase());
     const matchesMode = (info["Load Balance Mode"]?.toString() || '').toLowerCase().includes(filters.loadBalanceMode.toLowerCase());
+    const matchesDynamicElastic = (info["Is Dynamic Or Elastic"]?.toString() || '').toLowerCase().includes(filters.isDynamicOrElastic.toLowerCase());
 
-    return matchesElagId && matchesAdminStatus && matchesInterfaces && matchesWeight && matchesMode;
+    return matchesElagId && matchesAdminStatus && matchesInterfaces && matchesWeight && matchesMode && matchesDynamicElastic;
   });
 
 
@@ -415,6 +426,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                 transition: 'background-color 0.2s ease'
               }}
             >
+              {isAdmin && (
               <th style={{
                 width: '40px',
                 minWidth: '40px',
@@ -429,6 +441,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   }}
                 />
               </th>
+              )}
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('elagId')}>
@@ -564,6 +577,39 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   </PopoverBody>
                 </Popover>
               </th>
+              <th style={{ cursor: 'pointer' }}>
+                <div className="d-flex align-items-center">
+                  <span onClick={() => handleSort('Is Dynamic Or Elastic')}>
+                    Is Dynamic Or Elastic {sortColumn === 'Is Dynamic Or Elastic' && (sortDirection === 'asc' ? '▲' : '▼')}
+                  </span>
+                  <button
+                    className="ms-2 btn btn-sm"
+                    id="isDynamicFilter"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      togglePopover('isDynamicOrElastic');
+                    }}
+                  >
+                    <i className="ri-filter-line"></i>
+                  </button>
+                </div>
+                <Popover
+                  isOpen={openPopover === 'isDynamicOrElastic'}
+                  target="isDynamicFilter"
+                  toggle={() => togglePopover('isDynamicOrElastic')}
+                  trigger="legacy"
+                >
+                  <PopoverBody>
+                    <Input
+                      type="text"
+                      placeholder="Filter Dynamic/Elastic"
+                      value={filters.isDynamicOrElastic}
+                      onChange={(e) => handleFilterChange('isDynamicOrElastic', e.target.value)}
+                    />
+                  </PopoverBody>
+                </Popover>
+              </th>
+              {isAdmin && (
               <th>
                 {(selectedRows.length > 0 || showNewElagForm) && (
                   <Button 
@@ -592,11 +638,13 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   </Button>
                 )}
               </th>
+              )}
             </tr>
           </thead>
           <tbody>
             {showNewElagForm && (
               <tr>
+                {isAdmin && (
                 <td className="align-middle">
                   <Input type="checkbox"
                     checked={true}  // Always checked since it's new
@@ -604,6 +652,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                     style={{ display: 'none' }}
                   />
                 </td>
+                )}
                 <td className="align-middle">
                   <Input
                     type="number"
@@ -674,7 +723,20 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                     <option value="inner_dst_ip">Inner Dst IP</option>
                   </Input>
                 </td>
-
+                <td className="align-middle">
+                  <Input
+                    type="select"
+                    id="is_dynamic_or_elastic"
+                    name="is_dynamic_or_elastic"
+                    value={formData?.is_dynamic_or_elastic}
+                    onChange={handleNewElagInputChange}
+                    disabled={isSubmitting}
+                  >
+                    <option value="">Select Type</option>
+                    <option value="dynamic">Dynamic</option>
+                    <option value="elastic">Elastic</option>
+                  </Input>
+                </td>
               </tr>
             )}
             {isLoading ? (
@@ -692,6 +754,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   backgroundColor: hoveredRow === elagId ? 'rgba(0, 0, 0, 0.02)' : 'transparent'
                 }}
               >
+                {isAdmin && ( 
                 <td style={{ width: '40px', minWidth: '40px', position: 'relative' }} className="align-middle">
                   {/* Show checkbox only on hover OR if any row is selected */}
                   {(hoveredRow === elagId || selectedRows.length > 0) && (
@@ -702,6 +765,7 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                     />
                   )}
                 </td>
+                )}
                 <td className="align-middle">{elagId}</td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (
@@ -767,7 +831,24 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                   )}
                 </td>
                 <td className="align-middle">
-                  {isAdmin && (
+                  {editingIds.includes(elagId) ? (
+                    <Input
+                      type="select"
+                      name="Is Dynamic Or Elastic"
+                      value={elagInfo[elagId]["Is Dynamic Or Elastic"] || ''}
+                      onChange={(e) => handleInputChange(e, elagId)}
+                    >
+                      <option value="">Select Type</option>
+                      <option value="dynamic">Dynamic</option>
+                      <option value="elastic">Elastic</option>
+                    </Input>
+                  ) : (
+                    elagInfo[elagId]["Is Dynamic Or Elastic"] || ''
+                  )}
+                </td>
+                {isAdmin && (
+                <td className="align-middle">
+                 
                   <div className="d-flex">
                     {selectedRows.includes(elagId) ? (
                       // Show only delete button when row is selected
@@ -799,8 +880,9 @@ const Elag = forwardRef(function Elag({ searchTerm, showNewElagForm, setShowNewE
                       </Button>
                     ) : null}
                   </div>
-                  )}
+                 
                 </td>
+                 )}
               </tr>
               ))
             ) : (

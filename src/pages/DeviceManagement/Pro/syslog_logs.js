@@ -11,99 +11,107 @@ import { useDeviceManagement } from '../Context/DeviceManagementContext';
 const SyslogField = ({ label, type, value, onChange, error, placeholder, options, info }) => {
   return (
     <FormGroup>
-      <Label>{label}</Label>
-      {type === 'select' ? (
+      <div style={{
+        padding: '8px 16px',
+        background: '#fff',
+        borderRadius: '6px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+        height: '100%',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+      }}>
         <div style={{
-          padding: '8px 16px',
-          background: '#fff',
-          borderRadius: '6px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '8px',
-          height: '100%',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+          width: '100%'
         }}>
-          <Input
-            type="select"
-            value={value}
-            onChange={onChange}
-            invalid={!!error}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              boxShadow: 'none'
-            }}
-          >
-            <option value="">{placeholder}</option>
-            {options?.map(opt => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </Input>
+          <span style={{
+            fontSize: '14px',
+            color: '#333',
+            fontWeight: '500'
+          }}>
+            {label}
+          </span>
+          <div className="d-flex align-items-center" style={{ margin: 0 }}>
+            {type === 'select' ? (
+              <Input
+                type="select"
+                value={value}
+                onChange={onChange}
+                invalid={!!error}
+                style={{
+                  width: '200px',
+                  height: '32px',
+                  fontSize: '14px',
+                  padding: '4px 8px'
+                }}
+              >
+                <option value="">{placeholder}</option>
+                {options?.map(opt => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </Input>
+            ) : type === 'textarea' ? (
+              <Input
+                type="textarea"
+                rows="20"
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder}
+                invalid={!!error}
+                style={{
+                  width: '100%',
+                  fontSize: '14px',
+                  padding: '8px'
+                }}
+              />
+            ) : (
+              <Input
+                type={type}
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder}
+                invalid={!!error}
+                onFocus={(e) => {
+                  if (type === 'number') {
+                    e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false });
+                  }
+                }}
+                style={{
+                  width: '200px',
+                  height: '32px',
+                  fontSize: '14px',
+                  padding: '4px 8px'
+                }}
+              />
+            )}
+            {info && (
+              <>
+                <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer', background: 'transparent', border: 'none', marginLeft: '8px' }}>
+                  <i className="ri-information-line"></i>
+                </InputGroupText>
+                <UncontrolledPopover trigger="click" placement="right" target={`info-${label}`}>
+                  <PopoverBody>
+                    {Object.entries(info).map(([key, value]) => (
+                      <div key={key}>
+                        <strong>{key}</strong>: {value}<br />
+                      </div>
+                    ))}
+                  </PopoverBody>
+                </UncontrolledPopover>
+              </>
+            )}
+          </div>
         </div>
-      ) : type === 'textarea' ? (
-        <Input
-          type="textarea"
-          rows="20"
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          invalid={!!error}
-        />
-      ) : (
-        <div style={{
-          padding: '8px 16px',
-          background: '#fff',
-          borderRadius: '6px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '8px',
-          height: '100%',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
-        }}>
-          <Input
-            type={type}
-            value={value}
-            onChange={onChange}
-            placeholder={placeholder}
-            invalid={!!error}
-            onFocus={(e) => {
-              if (type === 'number') {
-                e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false });
-              }
-            }}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              boxShadow: 'none'
-            }}
-          />
-          {info && (
-            <>
-              <InputGroupText id={`info-${label}`} style={{ cursor: 'pointer', background: 'transparent', border: 'none' }}>
-                <i className="ri-information-line"></i>
-              </InputGroupText>
-              <UncontrolledPopover trigger="click" placement="right" target={`info-${label}`}>
-                <PopoverBody>
-                  {Object.entries(info).map(([key, value]) => (
-                    <div key={key}>
-                      <strong>{key}</strong>: {value}<br />
-                    </div>
-                  ))}
-                </PopoverBody>
-              </UncontrolledPopover>
-            </>
-          )}
-        </div>
-      )}
-      {error && <FormFeedback>{error}</FormFeedback>}
+        {error && <FormFeedback style={{display: 'block'}}>{error}</FormFeedback>}
+      </div>
     </FormGroup>
   );
 };
 
 const SyslogyLogs_logs = () => {
-  document.title = "MV-NMS | SysLogs";
 
   const [activeTab, setActiveTab] = useState('remote');
   const [loading, setLoading] = useState(false);
@@ -154,35 +162,55 @@ const SyslogyLogs_logs = () => {
     {
       key: 'Facility',
       label: 'Facility',
-      type: 'text',
-      placeholder: 'Enter facility',
-      info: {
-        "all": "all programs",
-        "AUTH": "Authentication module",
-        "CRON": "Timing program",
-        "DAEMON": "background program",
-        "FTP": "ftp program",
-        "KERN": "Kernel",
-        "MAIL": "mail program",
-        "NEWS": "News",
-        "SYSLOG": "syslog process",
-        "USER": "User-defined",
-        "SFprog": "SFprogram"
-      },
+      type: 'select',
+      placeholder: 'Select facility',
+      options: [
+        { value: 'all', label: 'All programs' },
+        { value: 'AUTH', label: 'Authentication module' },
+        { value: 'CRON', label: 'Timing program' },
+        { value: 'DAEMON', label: 'Background program' },
+        { value: 'FTP', label: 'FTP program' },
+        { value: 'KERN', label: 'Kernel' },
+        { value: 'MAIL', label: 'Mail program' },
+        { value: 'NEWS', label: 'News' },
+        { value: 'SYSLOG', label: 'Syslog process' },
+        { value: 'USER', label: 'User-defined' },
+        { value: 'SFprog', label: 'SFprogram' }
+      ],
+      // info: {
+      //   "all": "all programs",
+      //   "AUTH": "Authentication module",
+      //   "CRON": "Timing program",
+      //   "DAEMON": "background program",
+      //   "FTP": "ftp program",
+      //   "KERN": "Kernel",
+      //   "MAIL": "mail program",
+      //   "NEWS": "News",
+      //   "SYSLOG": "syslog process",
+      //   "USER": "User-defined",
+      //   "SFprog": "SFprogram"
+      // },
       isButtonGroup: false
     },
     {
       key: 'Level',
       label: 'Level',
-      type: 'text',
-      placeholder: 'Enter level',
-      info: {
-        "all": "all levels",
-        "INFO": "INFO and above",
-        "NOTICE": "NOTICE and above",
-        "WARNING": "warning and above",
-        "ERR": "Error message"
-      },
+      type: 'select',
+      placeholder: 'Select level',
+      options: [
+        { value: 'all', label: 'All levels' },
+        { value: 'INFO', label: 'INFO and above' },
+        { value: 'NOTICE', label: 'NOTICE and above' },
+        { value: 'WARNING', label: 'Warning and above' },
+        { value: 'ERR', label: 'Error message' }
+      ],
+      // info: {
+      //   "all": "all levels",
+      //   "INFO": "INFO and above",
+      //   "NOTICE": "NOTICE and above",
+      //   "WARNING": "warning and above",
+      //   "ERR": "Error message"
+      // },
       isButtonGroup: false
     }
   ];
@@ -202,10 +230,10 @@ const SyslogyLogs_logs = () => {
       newErrors.proto = "Please select a protocol";
     }
     if (!syslogConfig.Remote[0].Facility) {
-      newErrors.facility = "Please enter a facility";
+      newErrors.facility = "Please select a facility";
     }
     if (!syslogConfig.Remote[0].Level) {
-      newErrors.level = "Please enter a level";
+      newErrors.level = "Please select a level";
     }
 
     setErrors(newErrors);

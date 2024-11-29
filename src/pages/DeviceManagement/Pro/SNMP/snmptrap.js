@@ -16,6 +16,7 @@ import { buttonStyles, tableStyles } from "../CommonStyle";
 import { iconStyles, snmpInformsStyles } from "../CommonStyle";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 import NoDataFound from "../NoData";
+
 // Reusable Input Component
 const SNMPTrapInput = ({ type, value, onChange, placeholder, field, min, max, pattern, disabled }) => {
   if (type === "select") {
@@ -74,7 +75,6 @@ const SNMPTrapInput = ({ type, value, onChange, placeholder, field, min, max, pa
 };
 
 const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
-  document.title = "MV-NMS | SNMP Trap";
   const { id: deviceId } = useParams();
   const [loading, setLoading] = useState(true);
   const [traps, setTraps] = useState([]);
@@ -133,6 +133,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
       if (response) {
         const trapsArray = Object.entries(response).map(([id, trap]) => ({
           id,
+          "Trap ID": id,
           ...trap
         }));
         setTraps(trapsArray);
@@ -343,9 +344,11 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                 )}
               </th>
             ))}
+            {isAdmin && (
             <th style={{ width: "150px", position: 'sticky', right: 0, background: 'white' }}>
               Actions
             </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -378,8 +381,9 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                       />
                     </td>
                   ))}
+                  {isAdmin && (
                   <td style={tableStyles.stickyLeftCell}>
-                    {isAdmin && (
+                   
                     <div style={{ display: 'flex', gap: '8px' }}>
 
                       <Button
@@ -401,8 +405,9 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                         Save Trap
                       </UncontrolledTooltip>
                       </div>
-                    )}
+                    
                   </td>
+                  )}
                 </tr>
               )}
               {traps.length === 0 ? (
@@ -417,8 +422,9 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                     {columns.map((column, colIndex) => (
                       <td key={colIndex}>{trap[column]}</td>
                     ))}
+                    {isAdmin && (
                     <td style={tableStyles.stickyLeftCell}>
-                      {isAdmin && (
+                     
                         <div>
                           <Button
                             style={{
@@ -439,8 +445,9 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                         Delete Trap
                         </UncontrolledTooltip>
                       </div>
-                    )}
+                        
                     </td>
+                    )}
                   </tr>
                 ))
               )}

@@ -9,7 +9,6 @@ import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceMan
 import { buttonStyles } from "../CommonStyle";
 
 const SystemMode = () => {
-    document.title = "MV-NMS | System Mode";
     const [modeData, setModeData] = useState(null);
     const [selectedMode, setSelectedMode] = useState('');
     const [currentMode, setCurrentMode] = useState('');
@@ -132,11 +131,7 @@ const SystemMode = () => {
                         color: '#333',
                         fontWeight: '500'
                     }}>
-                        System Mode: {loading ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px', marginLeft: '8px' }} />
-                        ) : (
-                            <span className="fw-bold">({currentMode})</span>
-                        )}
+                        System Mode: 
                     </span>
                     {loading || isRefreshing ? (
                         <Spinner size="sm" style={{ width: '20px', height: '20px' }} />

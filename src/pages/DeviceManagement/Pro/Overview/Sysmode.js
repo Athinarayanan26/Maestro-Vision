@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Container, Row, Col, Card, CardBody } from 'reactstrap';
-import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
+import {  GET_SYSTEM_MODE_DATA} from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
 
 const Sysmode = () => {
@@ -9,7 +8,7 @@ const Sysmode = () => {
     const deviceIpAddress = useParams().id;
 
     useEffect(() => {
-        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/slot`, {
+        axios.post(GET_SYSTEM_MODE_DATA, {
             deviceId: deviceIpAddress
         })
             .then(response => {

@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useParams } from "react-router-dom";
-import { Table, Button, Spinner, UncontrolledTooltip } from "reactstrap";
+import { Table, Button, Spinner, UncontrolledTooltip, Input } from "reactstrap";
 import Loader from "../../../../../Components/Common/Loader";
 import { GET_SYSTEM_DEBUG_DATA } from "../../../../../helpers/url_helper";
 
 const SysDebug = () => {
-    document.title = "MV-NMS | System Debug";
     const [debugData, setDebugData] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -115,12 +114,16 @@ const SysDebug = () => {
                         {isLoading ? (
                             <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
                         ) : (
-                            <span style={{
-                                fontSize: '14px',
-                                color: '#666'
-                            }}>
-                                {debugData?.["Pre Tasks"] !== null ? debugData?.["Pre Tasks"] : ''}
-                            </span>
+                            <Input
+                                type="text"
+                                value={debugData?.["Pre Tasks"] !== null ? debugData?.["Pre Tasks"] : ''}
+                                disabled
+                                style={{
+                                    width: '200px',
+                                    fontSize: '14px',
+                                    color: '#666'
+                                }}
+                            />
                         )}
                     </div>
                 </div>

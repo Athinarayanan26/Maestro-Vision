@@ -26,7 +26,6 @@ const STATIC_FIELDS = [
 ];
 
 const Sflowstats = forwardRef((props, ref) => {
-  document.title = "MV-NMS | SFLOW Information";
   const { id: deviceId } = useParams();
   const { arrowNavTab, trafficSubTab } = useDeviceManagement();
   const [selectedInterfaces, setSelectedInterfaces] = useState([]);
@@ -134,9 +133,18 @@ const Sflowstats = forwardRef((props, ref) => {
   }));
 
   const filteredInterfaces = Object.entries(sflowStats?.['Interface Id'] || {})
-    .filter(([interfaceName]) =>
-      interfaceName.toLowerCase().includes(interfaceFilter.toLowerCase())
-    );
+  .filter(([interfaceName]) =>
+    interfaceName.toLowerCase().includes(interfaceFilter.toLowerCase())
+  )
+  .sort(([a], [b]) => {
+    const [, letterA = '', numA = 0] = a.match(/([a-zA-Z]+)(\d+)/) || [];
+    const [, letterB = '', numB = 0] = b.match(/([a-zA-Z]+)(\d+)/) || [];
+    
+    if (letterA !== letterB) {
+      return letterA.localeCompare(letterB);
+    }
+    return parseInt(numA) - parseInt(numB);
+  });
 
   // Add select all handler
   const handleSelectAll = (e) => {

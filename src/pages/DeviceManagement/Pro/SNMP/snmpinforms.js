@@ -27,7 +27,6 @@ const validateIPv4 = (ip) => {
 };
 
 const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
-  document.title = "MV-NMS | SNMP Informs";
   const { id: deviceId } = useParams();
   const { isAdmin } = useDeviceManagement();
   const [loading, setLoading] = useState(true);
@@ -391,8 +390,9 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
           <th scope="col" style={snmpInformsStyles.header.cell}>
             Priv Password {isAdding && newInform.Version === 'V1' && <span className="text-danger">*</span>}
           </th>
+          {isAdmin && (
           <th scope="col" style={{ ...snmpInformsStyles.header.actionCell, display: 'flex', gap: '4px' }}>
-            {isAdmin && (
+            
               <div>
                 <Button
                   style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
@@ -404,8 +404,9 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 </Button>
                 <UncontrolledTooltip target="deleteAllBtn">Delete All</UncontrolledTooltip>
               </div>
-            )}
+          
           </th>
+            )}
         </tr>
       </thead>
       <tbody>
@@ -498,8 +499,9 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 data-form-type="other"
               />
             </td>
+            {isAdmin && (
             <td style={{ ...snmpInformsStyles.cell.sticky, display: 'flex', gap: '4px' }}>
-              {isAdmin && (
+             
                 <div>
                   <Button
                     style={{ ...buttonStyles.iconButton, ...buttonStyles.saveButton }}
@@ -517,8 +519,9 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                     Save SNMP Inform
                   </UncontrolledTooltip>
                 </div>
-              )}
+             
             </td>
+            )}
           </tr>
         )}
         {loading ? (
@@ -544,6 +547,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
               <td>{inform["User Name"]}</td>
               <td>{inform["Priv Auth Mode"]}</td>
               <td>{inform["Priv Password"]}</td>
+              {isAdmin && (
               <td style={snmpInformsStyles.cell.sticky}>
                 <Button
                   style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
@@ -561,7 +565,9 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                   Delete SNMP Inform
                 </UncontrolledTooltip>
               </td>
+              )}
             </tr>
+            
           ))
         )}
       </tbody>

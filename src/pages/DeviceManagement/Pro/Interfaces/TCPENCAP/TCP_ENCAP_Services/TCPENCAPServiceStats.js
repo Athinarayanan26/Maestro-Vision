@@ -6,8 +6,10 @@ import { Table, Spinner, UncontrolledTooltip, Button } from 'reactstrap';
 import NoDataFound from '../../../NoData';
 import { toast } from 'react-toastify';
 import { ipReassemblyStyles } from '../../../CommonStyle';
+import { useDeviceManagement } from '../../../../Context/DeviceManagementContext';
 
 const TCP_ENCAP_ServiceStats = React.forwardRef((props, ref) => {
+    const { isAdmin } = useDeviceManagement();
     const [serviceData, setServiceData] = useState(null);
     const [loading, setLoading] = useState(false);
     const [expandedRows, setExpandedRows] = useState({});
@@ -90,7 +92,9 @@ const TCP_ENCAP_ServiceStats = React.forwardRef((props, ref) => {
                             <th scope="col" style={{width: '15%'}}>Total Stream Cnt</th>
                             <th scope="col" style={{width: '15%'}}>Working Stream Cnt</th>
                             <th scope="col" style={{width: '10%'}}>Streams</th>
-                            <th scope="col" style={{width: '5%'}}>Action</th>
+                            {isAdmin && (
+                                <th scope="col" style={{width: '5%'}}>Action</th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
@@ -125,6 +129,7 @@ const TCP_ENCAP_ServiceStats = React.forwardRef((props, ref) => {
                                                 <i className={`ri-arrow-${expandedRows[id] ? 'down' : 'right'}-s-line me-2`}></i>
                                                 {data.Streams?.Streams && Object.keys(data.Streams.Streams).length > 0 ? 'View Streams' : 'No Streams'}
                                             </td>
+                                            {isAdmin && (
                                             <td onClick={(e) => e.stopPropagation()}>
                                                 <Button 
                                                     style={ipReassemblyStyles.clearButton}
@@ -142,6 +147,7 @@ const TCP_ENCAP_ServiceStats = React.forwardRef((props, ref) => {
                                                     Clear Service
                                                 </UncontrolledTooltip>
                                             </td>
+                                            )}
                                         </tr>
                                         <UncontrolledTooltip target={`row-${id}`}>
                                             Click to {expandedRows[id] ? 'collapse' : 'expand'} details

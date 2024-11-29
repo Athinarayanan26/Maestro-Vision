@@ -16,7 +16,6 @@ import {
   ModalFooter,
   ModalHeader,
   Button,
-  UncontrolledTooltip
 } from "reactstrap";
 import { ToastContainer, toast } from "react-toastify";
 import classnames from "classnames";
@@ -63,12 +62,13 @@ import LoadBalance from "../DeviceManagement/Pro/LoadBalance";
 import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
 import { DOMAIN, PORT_8081, PROTOCOL, CLEAR_ALL_SYSTEM_CONFIG } from "../../helpers/url_helper";
 import axios from "axios";
-import { deviceComponentStyles, buttonStyles } from "./Pro/CommonStyle";
+import { deviceComponentStyles, buttonStyles, modalStyles } from "./Pro/CommonStyle";
 import SystemLogs from "./Pro/Overview/SystemLogs";
 import DNSIndex from "./Pro/DNS/DNSIndex";
 import SystemSlot from "./Pro/Overview/SystemSlot";
 import SystemMode from "./Pro/Overview/Systemmode";
 import License from "./Pro/Interfaces/License/license";
+import License_slot_mode from "./Pro/Overview/license_slot_mode";
 import Sfcfg from "./Pro/Overview/sfcfg";
 import NOSInformation from "./Pro/Overview/NOSInformation";
 import VppBasetime from "./Pro/Overview/Vppbasetime";
@@ -155,6 +155,98 @@ const dispatch = useDispatch();
   }, []);
 
   useEffect(() => {
+    let title = "MV-NMS";
+
+    // Main tab titles
+    switch (arrowNavTab) {
+      case "overview":
+        title += " | Overview";
+        break;
+  
+      case "system":
+        switch (systemSubTab) {
+          case "overview": title += " |  Information"; break;
+          case "peripherals": title += " | Peripherals"; break;
+          case "license": title += " | License"; break;
+          case "basic": title += " | Basic CFG"; break;
+          case "sfcfg": title += " | SFCFG"; break;
+          case "syslog": title += " | SysLogs"; break;
+          case "snmp": title += " | SNMP"; break;
+          case "sysdebug": title += " | System Debug"; break;
+          case "sfrestmen": title += " | SF Rest Memory"; break;
+          case "settings": title += " | Settings"; break;
+          default: title += " | System"; break;
+        }
+        break;
+  
+      case "network":
+        switch (networkSubTab) {
+          case "interfaceconfig": title += " | Interface"; break;
+          case "elag": title += " | ELAG"; break;
+          case "tcpipstack": title += " | TCP/IP Stack"; break;
+          case "ipreassembly": title += " | IP Reassembly"; break;
+          case "ingressgroup": title += " | Ingress Group"; break;
+          case "gtp": title += " | GTP"; break;
+          case "sip": title += " | SIP"; break;
+          case "gre": title += " | GRE"; break;
+          default: title += " | Network"; break;
+        }
+        break;
+  
+      case "traffic":
+        switch (trafficSubTab) {
+          case "netflow": title += " | NetFlow"; break;
+          case "sflow": title += " | SFlow"; break;
+          case "flow": title += " | Flow"; break;
+          case "tcpreass": title += " | TCP Reassembly"; break;
+          case "flowregex": title += " | Flow Regex"; break;
+          case "packetBroker": title += " | Packet Broker"; break;
+          case "loadbalance": title += " | Load Balance"; break;
+          default: title += " | Traffic"; break;
+        }
+        break;
+  
+      case "security":
+        switch (securitySubTab) {
+          case "tcpencap": title += " | TCP Encapsulation"; break;
+          default: title += " | Security"; break;
+        }
+        break;
+  
+      case "diagnostics":
+        switch (diagnosticsSubTab) {
+          case "hwdpsk": title += " | HW-DPDK"; break;
+          default: title += " | Diagnostics"; break;
+        }
+        break;
+  
+      case "application":
+        switch (applicationSubTab) {
+          case "dns": title += " | DNS"; break;
+          case "http": title += " | HTTP"; break;
+          default: title += " | Application"; break;
+        }
+        break;
+  
+      case "2": // Optical Monitor tab
+        title += " | Optical Monitor";
+        break;
+  
+      default:
+        title += " | Device Management";
+    }
+    document.title = title;
+  }, [
+    arrowNavTab, 
+    systemSubTab,
+    networkSubTab,
+    trafficSubTab,
+    securitySubTab,
+    diagnosticsSubTab,
+    applicationSubTab
+  ]);
+
+  useEffect(() => {
     const fetchDeviceStatus = async () => {
       try {
         const requestBody = {
@@ -217,13 +309,6 @@ const dispatch = useDispatch();
     }
   }, [user]);
 
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state.Users.usersDataList,
-  }));
-  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUsername = sessionstoragedata.username;
-
-
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
   const hidePacketBroker =
     currentDevice && currentDevice.osVersion === "goldstone";
@@ -245,25 +330,13 @@ const dispatch = useDispatch();
                 <span className="fw-medium">
                   {deviceId}
                   {(hostname !== undefined && hostname !== null && hostname !== "") && 
-                  <span > 
-                    &nbsp;<span style={{ color: '#6c757d',fontWeight:200 }}> | </span>&nbsp;
-                    {hostname}</span>
-                }
-                  </span>
+                    <span>
+                      &nbsp;<span style={deviceComponentStyles.separator}> | </span>&nbsp;
+                      {hostname}
+                    </span>
+                  }
+                </span>
               </div>
-              {/* <div className="ms-3">
-                <Button
-                  id="settingsBtn"
-                  color="link"
-                  className="p-0"
-                  onClick={() => setClearConfigModal(true)}
-                >
-                  <i className="ri-settings-3-line" style={deviceComponentStyles.settingsIcon} />
-                </Button>
-                <UncontrolledTooltip target="settingsBtn">
-                  Clear All Configurations
-                </UncontrolledTooltip>
-              </div> */}
             </div>
           </div>
         </div>
@@ -403,6 +476,7 @@ const dispatch = useDispatch();
                       <Nav tabs>
                         <NavItem>
                           <NavLink
+                          
                             style={{
                               cursor: "pointer",
                               color: "#333",
@@ -452,6 +526,21 @@ const dispatch = useDispatch();
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "basic" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("basic")}
+                          >
+                            Basic CFG
+                          </NavLink>
+                        </NavItem>
+                        {/* <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
                               borderBottom: systemSubTab === "slot" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
@@ -475,7 +564,7 @@ const dispatch = useDispatch();
                           >
                             Mode
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         <NavItem>
                           <NavLink
                             style={{
@@ -582,22 +671,22 @@ const dispatch = useDispatch();
                             Logs
                           </NavLink>
                         </NavItem> */}
-                        <NavItem>
+                         <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: systemSubTab === "users" ? "2px solid #0AB39C" : "none",
+                              borderBottom: systemSubTab === "sfrestmen" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
                             }}
-                            onClick={() => setSystemSubTab("users")}
+                            onClick={() => setSystemSubTab("sfrestmen")}
                           >
-                            Users
+                            SF Rest Memory
                           </NavLink>
                         </NavItem>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -611,7 +700,7 @@ const dispatch = useDispatch();
                           >
                             Settings
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                       </Nav>
                     </div>
 
@@ -625,11 +714,13 @@ const dispatch = useDispatch();
                     {systemSubTab === "syslog" && <SyslogyLogs_logs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
                     {systemSubTab === "sysdebug" && <SysDebug />}
+                    {systemSubTab === "sfrestmen" && <Sfrestmen />}
                     {systemSubTab === "logs" && <SystemLogs />}
-                    {systemSubTab === "users" && <UserMGNT/>}
+                  
                     {systemSubTab === "settings" && <Upgrade/>}
                     {systemSubTab === "nosinformation" && <NOSInformation />}
                     {systemSubTab === "vppbasetime" && <VppBasetime />}
+                    {systemSubTab === "basic" && <License_slot_mode />}
                   </TabPane>
                   {/* Network content */}
                   <TabPane tabId="network">
@@ -849,21 +940,6 @@ const dispatch = useDispatch();
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
-                              borderBottom: trafficSubTab === "sfrestmen" ? "2px solid #0AB39C" : "none",
-                              borderRadius: 0,
-                              transition: "border-bottom 0.2s ease-in-out"
-                            }}
-                            onClick={() => setTrafficSubTab("sfrestmen")}
-                          >
-                            SF Rest Memory
-                          </NavLink>
-                        </NavItem>
-                        <NavItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              backgroundColor: "transparent",
                               borderBottom: trafficSubTab === "packetBroker" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
@@ -924,7 +1000,6 @@ const dispatch = useDispatch();
                       {trafficSubTab === "sflow" && <Statistics />}
                       {trafficSubTab === "tcpreass" && <TCPReassIndex />}
                       {trafficSubTab === "flowregex" && <Flowregex />}
-                      {trafficSubTab === "sfrestmen" && <Sfrestmen />}
                       {trafficSubTab === "flow" && <Flow />}
                       {trafficSubTab === "packetBroker" && <PacketBroker />}
                       {trafficSubTab === "loadbalance" && <LoadBalance />}
@@ -1123,70 +1198,17 @@ const dispatch = useDispatch();
                     </div>
                   </TabPane>
 
-                  <TabPane tabId="2" id="arrow-overview">
-                    {arrowNavTab == 2 ? <OpticalMonitoring /> : ""}
-                  </TabPane>
-
-                  <TabPane tabId="4" id="arrow-contact">
-                  </TabPane>
-                  <TabPane tabId="5" id="arrow-contact">
-                    {/* <DevicePacketBroker /> */}
-                    {hidePacketBroker ? null : arrowNavTab == 5 ? (
-                      // <PacketProkerSetup deviceId={deviceId} />
-                      <PocketBrockerMaplist />
-                    ) : (
-                      ""
-                    )}
-                  </TabPane>
+                  
+                  
 
                   <TabPane tabId="ELAG" id="arrow-contact">
                     {arrowNavTab == "ELAG" ? <ElagIndex /> : ""}
                   </TabPane>
-                  <TabPane tabId="8" id="arrow-contact">
-                    {/* {arrowNavTab == 8 ? <OcnosOspf /> : ""} */}
-                  </TabPane>
-                  <TabPane tabId="9" id="arrow-contact">
-                    {/* {arrowNavTab == 9 ? <OcnosIsis /> : ""} */}
-                  </TabPane>
-                  <TabPane tabId="10" id="arrow-contact">
-                    {/* {arrowNavTab == 10 ? <OcnosLdf /> : ""} */}
-                  </TabPane>
-                  <TabPane tabId="12" id="arrow-overview">
-                    {arrowNavTab == 12 ? <SyslogyLogs_logs /> : ""}
-                  </TabPane>
-                  <TabPane tabId="13" id="arrow-overview">
-                    {arrowNavTab == 13 ? <SyslogyLogs_alarms /> : ""}
-                  </TabPane>
-                  <TabPane tabId="14" id="arrow-contact">
-                    {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
-                  </TabPane>
+                  
                   <TabPane tabId="snmp" id="arrow-contact">
                     {arrowNavTab == 'snmp' ? <SNMPCommunity /> : ""}
                   </TabPane>
-                  <TabPane tabId="16" id="arrow-contact">
-                    {arrowNavTab == 16 ? <SNMPTrap /> : ""}
-                  </TabPane>
-                  <TabPane tabId="17" id="arrow-contact">
-                    {arrowNavTab == 17 ? <UserMGNT /> : ""}
-                  </TabPane>
-                  <TabPane tabId="18" id="arrow-contact">
-                    {arrowNavTab == 18 ? <Upgrade /> : ""}
-                  </TabPane>
-                  <TabPane tabId="20" id="arrow-contact">
-                    {arrowNavTab == 20 ? <RouteEMS /> : ""}
-                  </TabPane>
-                  <TabPane tabId="21" id="arrow-contact">
-                    {arrowNavTab == 21 ? <MgmtIP /> : ""}
-                  </TabPane>
-                  <TabPane tabId="22" id="arrow-contact">
-                    {arrowNavTab == 22 ? <SoftwareLicense /> : ""}
-                  </TabPane>
-                  <TabPane tabId="51" id="arrow-contact">
-                    {arrowNavTab == 51 ? <Statistics /> : ""}
-                  </TabPane>
-                  <TabPane tabId="52" id="arrow-contact">
-                    {arrowNavTab == 52 ? <Netflow /> : ""}
-                  </TabPane>
+                  
                   <TabPane tabId="flowregex" id="arrow-contact">
                     {arrowNavTab == 'flowregex' ? <Flowregex /> : ""}
                   </TabPane>
@@ -1221,30 +1243,24 @@ const dispatch = useDispatch();
         isOpen={clearConfigModal}
         toggle={() => !clearingConfig && setClearConfigModal(false)}
         centered
-        style={{
-          maxWidth: '400px',
-          margin: '1.75rem auto'
-        }}
+        style={modalStyles.container}
       >
         <ModalHeader
           toggle={() => !clearingConfig && setClearConfigModal(false)}
           className="border-bottom"
+          style={modalStyles.header}
         >
-          <div className="d-flex align-items-center">
-            <i className="ri-error-warning-line text-warning me-2 fs-4" />
+          <div style={modalStyles.headerContent}>
+            <i className="ri-error-warning-line text-warning me-2 fs-4" style={modalStyles.warningIcon} />
             Clear All Configurations
           </div>
         </ModalHeader>
-        <ModalBody className="text-center py-4">
+        <ModalBody style={modalStyles.body}>
           <p className="mb-0">Are you sure you want to clear all configurations? This action cannot be undone.</p>
         </ModalBody>
-        <ModalFooter className="border-top">
+        <ModalFooter style={modalStyles.footer}>
           <Button
-            style={{
-              ...buttonStyles.base,
-              ...buttonStyles.resetButton,
-              width: '100px'
-            }}
+            style={modalStyles.cancelButton}
             onClick={() => setClearConfigModal(false)}
             disabled={clearingConfig}
           >
@@ -1252,15 +1268,7 @@ const dispatch = useDispatch();
             Cancel
           </Button>
           <Button
-            style={{
-              ...buttonStyles.base,
-              ...{
-                background: '#ffe6e6',
-                border: '1px solid #ef4444',
-                color: '#ef4444',
-                width: '100px'
-              }
-            }}
+            style={modalStyles.clearButton}
             onClick={handleClearConfig}
             disabled={clearingConfig}
           >

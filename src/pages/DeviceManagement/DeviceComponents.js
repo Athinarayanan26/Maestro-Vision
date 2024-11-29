@@ -307,23 +307,7 @@ const DeviceComponents = (props) => {
                     </NavLink>
                   </NavItem> */}
                       {/* System tab */}
-                      <NavItem>
-                    <NavLink
-                      style={{
-                        cursor: "pointer",
-                        color: "#333",
-                        ...(arrowNavTab === "peripherals" && {
-                          backgroundColor: "transparent",
-                          borderBottom: "2px solid #0AB39C",
-                          borderRadius: 0
-                        })
-                      }}
-                      className="nav-link"
-                      onClick={() => arrowNavToggle("peripherals")}
-                    >
-                      Peripherals
-                    </NavLink>
-                  </NavItem>
+                
                   {deviceName.includes(["goldstone"]) ? (
                     <NavItem>
                       <NavLink
@@ -654,6 +638,21 @@ const DeviceComponents = (props) => {
                               cursor: "pointer",
                               color: "#333",
                               backgroundColor: "transparent",
+                              borderBottom: systemSubTab === "peripherals" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out"
+                            }}
+                            onClick={() => setSystemSubTab("peripherals")}
+                          >
+                            Peripherals
+                          </NavLink>
+                        </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
                               borderBottom: systemSubTab === "snmp" ? "2px solid #0AB39C" : "none",
                               borderRadius: 0,
                               transition: "border-bottom 0.2s ease-in-out"
@@ -700,6 +699,7 @@ const DeviceComponents = (props) => {
                       {systemSubTab === "snmp" && <SNMPCommunity />}
                       {systemSubTab === "users" && <UserMGNT />}
                       {systemSubTab === "settings" && <Upgrade />}
+                      {systemSubTab === "peripherals" && <Peripherals deviceId={deviceId} />}
 
                     </div>
                   </TabPane>
