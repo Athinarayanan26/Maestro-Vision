@@ -33,11 +33,8 @@ public class InterfaceIntfInfoListDTO {
     private InterfacePortInfoDTO port_info;
 
     // Constructor to handle dynamic value map
-    public InterfaceIntfInfoListDTO(Map<String, Object> dynamicValue) {
+    public InterfaceIntfInfoListDTO(Map<String, Object> value) {
         // Iterate over each key (like X8, X9, C1, etc.)
-        for (Map.Entry<String, Object> entry : dynamicValue.entrySet()) {
-            String key = entry.getKey();
-            Map<String, Object> value = (Map<String, Object>) entry.getValue();
 
             // Handle module_info
             if (value.containsKey("module_info")) {
@@ -55,9 +52,8 @@ public class InterfaceIntfInfoListDTO {
             if (value.containsKey("port_info")) {
                 Map<String, Object> portInfoObj = (Map<String, Object>) value.get("port_info");
                 this.port_info = new InterfacePortInfoDTO(portInfoObj);
-            } else {
+            } /*else {
                 System.out.println("Error: port_info is missing for key: " + key);
-            }
-        }
+            }*/
     }
 }
