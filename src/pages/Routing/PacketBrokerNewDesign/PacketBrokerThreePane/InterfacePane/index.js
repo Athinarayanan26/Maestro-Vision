@@ -3,7 +3,7 @@ import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import SimpleBar from "simplebar-react";
 import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
-import { getInterfacesPhyData } from "../../../../../store/AdvancedPacketBroker/action";
+import { getInterfacesPhyData,getInterfacesStatData,getInterfacesConfigData } from "../../../../../store/AdvancedPacketBroker/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge, Spinner } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
@@ -35,13 +35,15 @@ const InterfaceList = React.memo(function InterfaceList() {
         }
 
     }
-
     const [activeTab, setActiveTab] = useState('1');
 
     const toggle = (tab) => {
-        if (activeTab !== tab) {
-            setActiveTab(tab);
-        }
+        if (activeTab !== tab) setActiveTab(tab);
+    };
+
+    const handleClick = (event, tabId) => {
+        event.preventDefault(); // Prevent the default click behavior
+        toggle(tabId); // Custom toggle function
     };
 
     const { interfaceData, portChannelData, InterfaceDataLoading } = useSelector((state) => ({
@@ -50,12 +52,3352 @@ const InterfaceList = React.memo(function InterfaceList() {
         InterfaceDataLoading: state.Interface_reducer.InterfaceDataLoading,
     }), shallowEqual);
     const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
-    const { pro_getinterfacephy, pro_getinterfacephyLoading, pro_actionLoading, pro_getactiondata } = useSelector((state) => ({
+    const { pro_getinterfacephy123,pro_getinterfacephyLoading, pro_actionLoading, pro_getactiondata } = useSelector((state) => ({
         pro_getinterfacephyLoading: state.AdvancedPP_reducer.pro_getinterfacephyLoading,
-        pro_getinterfacephy: state.AdvancedPP_reducer.pro_getinterfacephy["Interface Id"],
+        pro_getinterfacephy123: state.AdvancedPP_reducer.pro_getinterfacephy,
         pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
         pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
+        pro_getinterfacestat: state?.AdvancedPP_reducer?.pro_getinterfacestat
     }));
+
+
+   console.log(pro_getinterfacephy123)
+const netdata = {
+    "ingressId": {
+        "IG48": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[48]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG49": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[49]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG46": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[46]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG47": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[47]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG51": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[51]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG52": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[52]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG50": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[50]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG11": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[11]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG55": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[55]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG12": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[12]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG56": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[56]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG53": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[53]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG10": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[10]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG54": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[54]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG37": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[37]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG38": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[38]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG35": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[35]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG36": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[36]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG39": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[39]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG40": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[40]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG41": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[41]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG44": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[44]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG45": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[45]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG42": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[42]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG43": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[43]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG26": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[26]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG27": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[27]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG24": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[24]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG25": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[25]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG28": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[28]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG29": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[29]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG1": {
+            "Alias": "palc",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[1]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 12,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG3": {
+            "Alias": "group_2",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[3]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG2": {
+            "Alias": "group_1",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [
+                "X1"
+            ],
+            "Ingress Config": {
+                "Acl Rule Group": "[2]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG5": {
+            "Alias": "1",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[5]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG4": {
+            "Alias": "group_9",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[4]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG7": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[7]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG30": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[30]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG6": {
+            "Alias": "17",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[6]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG9": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[9]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG8": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[8]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG33": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[33]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG34": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[34]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG31": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[31]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG32": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[32]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG15": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[15]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG59": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[59]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG16": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[16]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG13": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[13]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG57": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[57]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG14": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[14]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG58": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[58]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG19": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[19]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG17": {
+            "Alias": "group_17",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[17]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG18": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[18]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG62": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[62]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG63": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[63]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG60": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[60]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG61": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[61]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG22": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[22]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG23": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[23]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG20": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[20]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG64": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[64]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        },
+        "IG21": {
+            "Alias": "",
+            "Admin Status": 1,
+            "Deduplication Enable": "0",
+            "Ignore L5 Node": "0",
+            "Interface Type": "normal",
+            "Vid Traf Identification Enable": "0",
+            "Port List": [],
+            "Ingress Config": {
+                "Acl Rule Group": "[21]",
+                "Decode Vxlan Port": [],
+                "Default Action ID": 0,
+                "Tuple Mode": 0,
+                "Vlan Access List": "0",
+                "Rule Group": "1",
+                "Rule To Action": "0",
+                "Accept No Vlan": "true"
+            },
+            "IP Reass Config": {
+                "Ip Reass Cosourcing Drop": "0",
+                "Ip Reass Output Enable": "0",
+                "Ip Reass Layers": "2"
+            },
+            "Tcp Encap Config": {
+                "Listen Port": "",
+                "Passthrough Intf": "",
+                "Passthrough Server Id": "",
+                "Server On": ""
+            },
+            "Tcp Reass Config": {
+                "Inner Enable": "0",
+                "Outer Enable": "0"
+            },
+            "Tcpip Stack Config": {
+                "Mac Addrress": "",
+                "Server Ip List": null,
+                "Tcpip Stack On": ""
+            },
+            "Deduplication Config": null,
+            "Egress Config": {
+                "Add Vlan Id": ""
+            },
+            "Mac": "",
+            "Ipv4 Addr": "",
+            "Ipv6 Addr": "",
+            "Ipv4 Gateway": "",
+            "Ipv6 Gateway": "",
+            "Ipaddr Mask": "",
+            "Arp Send Flag": "0",
+            "Neighbor Discover Flag": "0",
+            "Port Id": ""
+        }
+    }
+}
+const pro_getinterfacephy = netdata['ingressId']
+
     const actionLists = []
     if (pro_getactiondata !== undefined && pro_getactiondata['Id'] !== undefined && !Array.isArray(pro_getactiondata)) {
         Object.keys(pro_getactiondata['Id']).map((idKey) => {
@@ -168,8 +3510,11 @@ const InterfaceList = React.memo(function InterfaceList() {
         setSelectedDevice(deviceId);
         setDeviceId(deviceId);
         setSelectedDeviceOSVersion(osVersion);
+        console.log(deviceId)
+        
         if (deviceId) {
             if (osVersion === 'OCTEONTX') {
+                dispatch(getInterfacesConfigData(deviceId))
                 dispatch(getInterfacesPhyData(deviceId));
                 dispatch(getActionData({ "deviceId": deviceId }))
             } else {
@@ -180,7 +3525,6 @@ const InterfaceList = React.memo(function InterfaceList() {
 
     if (selectedDevice == null) {
         const firstDevice = deviceList.length != 0 ? deviceList[0] : [];
-
         handleDefaultDeviceSelect(firstDevice.deviceId, firstDevice.osVersion)
         setEditMap(null);
     }
@@ -210,7 +3554,7 @@ const InterfaceList = React.memo(function InterfaceList() {
 
     }, [dispatch, EditMap, setEditMap, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
 
-
+console.log(pro_getinterfacephy)
     const filteredInterfaces = useMemo(() => {
         if (selectedDevice && deviceList.find(device => device.deviceId === selectedDevice)?.osVersion === 'OCTEONTX') {
             return Object.keys(pro_getinterfacephy || {})
@@ -227,7 +3571,6 @@ const InterfaceList = React.memo(function InterfaceList() {
         if (removeInterfaceDuplicates) {
             interfaces = interfaces.filter(iface => !nodeLabels.includes(iface.name));
         }
-
         return interfaces;
     }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm, selectedDevice, deviceList, pro_getinterfacephy]);
 
@@ -256,7 +3599,6 @@ const InterfaceList = React.memo(function InterfaceList() {
     }
 
     const renderInterface = useCallback((iface) => {
-        console.log(iface)
         const { name, isLicensed } = iface;
         const displayName = name;
         const className = name.toLowerCase().startsWith('port')
@@ -284,10 +3626,10 @@ const InterfaceList = React.memo(function InterfaceList() {
     }, [onDragStart, selectedDeviceOSVersion]);
 
     const renderActions = useCallback((actionid) => {
-      
-        const name = "Action "+actionid;
+
+        const name = "Action " + actionid;
         const className = "actionidbg-light";
-        const draggable = true ;
+        const draggable = true;
         const cursorStyle = draggable ? 'move' : 'not-allowed';
         return (
             <div
@@ -299,7 +3641,7 @@ const InterfaceList = React.memo(function InterfaceList() {
             >
                 <div className="row">
                     <div className="col d-flex p-2 ml-1">
-                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} > {"Action "+actionid} </span>
+                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} > {"Action " + actionid} </span>
                     </div>
                 </div>
             </div>
@@ -392,17 +3734,19 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                         <NavItem>
                                                                             <NavLink
                                                                                 className={classnames({ active: activeTab === '1' })}
-                                                                                onClick={() => { toggle('1'); }}
+                                                                                onClick={(e) => handleClick(e, '1')} // Handle the click event
+                                                                                style={{ padding: '5px', fontSize: 'smaller' }}
                                                                             >
-                                                                                In
+                                                                                Ingress
                                                                             </NavLink>
                                                                         </NavItem>
                                                                         <NavItem>
                                                                             <NavLink
                                                                                 className={classnames({ active: activeTab === '2' })}
-                                                                                onClick={() => { toggle('2'); }}
+                                                                                onClick={(e) => handleClick(e, '2')} // Handle the click event
+                                                                                style={{ padding: '5px', fontSize: 'smaller' }}
                                                                             >
-                                                                                Out
+                                                                                Egress
                                                                             </NavLink>
                                                                         </NavItem>
                                                                     </Nav>
@@ -419,7 +3763,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                         </TabPane>
                                                                         <TabPane tabId="2">
                                                                             <div>
-                                                                                 <div>
+                                                                                <div>
                                                                                     {actionLists && actionLists.length > 0 ? (
                                                                                         actionLists.map(action => (
                                                                                             renderActions(action)
@@ -427,7 +3771,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                                     ) : (
                                                                                         <p>No actions found</p>
                                                                                     )}
-                                                                                </div> 
+                                                                                </div>
                                                                                 {/* <div>
                                                                                     {actionLists && actionLists.length > 0 ? (
                                                                                         actionLists.map(action => (

@@ -1125,7 +1125,7 @@ const transformedNodes = transformToNewNodes(groupList);
           
           {selectedDeviceOSVersion === 'OCTEONTX' && (
             <>
-              <button onClick={()=>createNewAction()} style={{zIndex:999,position:'absolute',right:'10px',top:'10px'}}>+action</button>
+              {/* <button onClick={()=>createNewAction()} style={{zIndex:999,position:'absolute',right:'10px',top:'10px'}}>+action</button> */}
               <Panel position="top-left" className="d-none d-md-block">Ingress ({fromCount})</Panel>
               <Panel position="top-center" className="d-none d-md-block">Group ({mapCount})</Panel>
               <Panel position="top-right" className="d-none d-md-block">Action ({toCount})</Panel>

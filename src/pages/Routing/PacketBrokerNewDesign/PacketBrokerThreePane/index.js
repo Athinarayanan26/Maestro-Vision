@@ -144,7 +144,7 @@ const AdvancedPacketBroker = () => {
                                     refreshDND={refreshDND}
                                     onRefreshDND={() => setRefreshDND(false)}
                                 />}
-                                <CanvasIndex
+                                {/* <CanvasIndex
                                     shouldFitView={shouldFitView}
                                     onFitViewComplete={() => setShouldFitView(false)}
                                     shouldIncreaseWidth={shouldIncreaseWidth}
@@ -153,7 +153,7 @@ const AdvancedPacketBroker = () => {
                                     onDecreaseWidthComplete={() => setShouldDecreaseWidth(false)}
                                     refreshDND={refreshDND}
                                     onRefreshDND={() => setRefreshDND(false)}
-                                />
+                                /> */}
                             </div>
                             <div style={{ width: '25vw' }}>
                                 <DashboardOverview />

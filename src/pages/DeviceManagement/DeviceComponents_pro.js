@@ -948,7 +948,7 @@ const dispatch = useDispatch();
                             }}  
                             onClick={() => setTrafficSubTab("packetBroker")}
                           >
-                            Packet Broker
+                            ACL
                           </NavLink>
                         </NavItem>
                         
@@ -964,7 +964,7 @@ const dispatch = useDispatch();
                             }}
                             onClick={() => setTrafficSubTab("loadbalance")}
                           >
-                            Load Balance
+                            Actions
                           </NavLink>
                         </NavItem>
                         {/* <NavItem>
