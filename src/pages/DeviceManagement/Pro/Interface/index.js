@@ -448,7 +448,7 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
         const interfaceInfo = interfaceInfoData?.["Interface Id"]?.[port.name];
         // Parse admin and link status
         const adminStatus = interfaceStatus?.["Admin Status"] === "1" || interfaceStatus?.["Admin Status"] === 1;
-        const linkStatus = interfaceStatus?.["Link Status"]?.toLowerCase() === "up";
+        const linkStatus = interfaceInfo?.["Port Info"]?.["Link Status"]?.toLowerCase() === "up";
         const speed = interfaceStatus?.Speed;
       
       
