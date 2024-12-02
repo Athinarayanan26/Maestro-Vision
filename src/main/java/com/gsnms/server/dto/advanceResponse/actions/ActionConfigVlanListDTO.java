@@ -29,7 +29,7 @@ public class ActionConfigVlanListDTO {
 
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
-        this.switchField = stringObjectMap.getOrDefault("switch", "");
+        this.switchField = stringObjectMap.getOrDefault("switch", 0);
 
         this.vlan_load_balance_mode = stringObjectMap.containsKey("vlan_load_balance_mode") ?
                 advanceCommonUtils.convertToString(stringObjectMap.get("vlan_load_balance_mode")) : "";
@@ -37,7 +37,7 @@ public class ActionConfigVlanListDTO {
         this.load_balance_weight = stringObjectMap.containsKey("load_balance_weight") ?
                 advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_weight")) : "";
 
-        this.vlans = stringObjectMap.getOrDefault("switch", "");
+        this.vlans = stringObjectMap.getOrDefault("switch", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

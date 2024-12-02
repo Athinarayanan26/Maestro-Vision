@@ -57,20 +57,20 @@ public class ActionConfigDesensitizeDTO {
 
     public ActionConfigDesensitizeDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("switch", "");
-        this.desensitization_select_mode = obj.containsKey("DesensitizationSelectMode") ? advanceCommonUtils.convertToString(obj.get("desensitizationSelectMode")) : "";
-        this.desensitization_from = obj.getOrDefault("Desensitization_from", "");
-        this.desensitization_to = obj.getOrDefault("Desensitization_to", "");
-        this.desensitization_times = obj.getOrDefault("Desensitization_times", "");
-        this.desensitization_regex = obj.getOrDefault("Desensitization_regex", "");
-        this.desensitization_mode = obj.containsKey("DesensitizationMode") ? advanceCommonUtils.convertToString(obj.get("desensitizationMode")) : "";
-        this.desensitization_set_hex = obj.getOrDefault("Desensitization_set_hex", "");
-        this.desensitization_keyword_offset = obj.getOrDefault("Desensitization_keyword_offset", "");
-        this.desensitization_keyword_length = obj.getOrDefault("Desensitization_keyword_length", "");
-        this.desensitization_offset_type = obj.containsKey("DesensitizationOffsetType") ? advanceCommonUtils.convertToString(obj.get("desensitizationOffsetType")) : "";
-        this.desensitization_offset = obj.getOrDefault("Desensitization_offset", "");
-        this.desensitization_length = obj.getOrDefault("Desensitization_length", "");
-        this.desensitization_rc4_key = obj.containsKey("DesensitizationRc4Key") ? advanceCommonUtils.convertToString(obj.get("desensitizationRc4Key")) : "";
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.desensitization_select_mode = obj.containsKey("DesensitizationSelectMode") ? advanceCommonUtils.convertToString(obj.get("desensitization_select_mode")) : "";
+        this.desensitization_from = obj.getOrDefault("desensitization_from", 0);
+        this.desensitization_to = obj.getOrDefault("desensitization_to", 0);
+        this.desensitization_times = obj.getOrDefault("desensitization_times", 0);
+        this.desensitization_regex = obj.getOrDefault("desensitization_regex", "");
+        this.desensitization_mode = obj.containsKey("DesensitizationMode") ? advanceCommonUtils.convertToString(obj.get("desensitization_mode")) : "";
+        this.desensitization_set_hex = obj.getOrDefault("desensitization_set_hex", 0);
+        this.desensitization_keyword_offset = obj.getOrDefault("desensitization_keyword_offset", 0);
+        this.desensitization_keyword_length = obj.getOrDefault("desensitization_keyword_length", 0);
+        this.desensitization_offset_type = obj.containsKey("DesensitizationOffsetType") ? advanceCommonUtils.convertToString(obj.get("desensitization_offset_type")) : "";
+        this.desensitization_offset = obj.getOrDefault("desensitization_offset", 0);
+        this.desensitization_length = obj.getOrDefault("desensitization_length", 0);
+        this.desensitization_rc4_key = obj.containsKey("DesensitizationRc4Key") ? advanceCommonUtils.convertToString(obj.get("desensitization_rc4_key")) : "";
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -158,22 +158,22 @@ public class ActionConfigDesensitizeDTO {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
         if (this.desensitization_select_mode != null)
-            map.put("DesensitizationSelectMode", this.desensitization_select_mode);
-        if (this.desensitization_from != null) map.put("DesensitizationFrom", this.desensitization_from);
-        if (this.desensitization_to != null) map.put("DesensitizationTo", this.desensitization_to);
-        if (this.desensitization_times != null) map.put("DesensitizationTimes", this.desensitization_times);
-        if (this.desensitization_regex != null) map.put("DesensitizationRegex", this.desensitization_regex);
-        if (this.desensitization_mode != null) map.put("DesensitizationMode", this.desensitization_mode);
-        if (this.desensitization_set_hex != null) map.put("DesensitizationSetHex", this.desensitization_set_hex);
+            map.put("desensitization_select_mode", this.desensitization_select_mode);
+        if (this.desensitization_from != null) map.put("desensitization_from", this.desensitization_from);
+        if (this.desensitization_to != null) map.put("desensitization_to", this.desensitization_to);
+        if (this.desensitization_times != null) map.put("desensitization_times", this.desensitization_times);
+        if (this.desensitization_regex != null) map.put("desensitization_regex", this.desensitization_regex);
+        if (this.desensitization_mode != null) map.put("desensitization_mode", this.desensitization_mode);
+        if (this.desensitization_set_hex != null) map.put("desensitization_set_hex", this.desensitization_set_hex);
         if (this.desensitization_keyword_offset  != null)
-            map.put("DesensitizationKeywordOffset", this.desensitization_keyword_offset);
+            map.put("desensitization_keyword_offset", this.desensitization_keyword_offset);
         if (this.desensitization_keyword_length != null)
-            map.put("DesensitizationKeywordLength", this.desensitization_keyword_length);
+            map.put("desensitization_keyword_length", this.desensitization_keyword_length);
         if (this.desensitization_offset_type != null)
-            map.put("DesensitizationOffsetType", this.desensitization_offset_type);
-        if (this.desensitization_offset != null) map.put("DesensitizationOffset", this.desensitization_offset);
-        if (this.desensitization_length != null) map.put("DesensitizationLength", this.desensitization_length);
-        if (this.desensitization_rc4_key != null) map.put("DesensitizationRc4Key", this.desensitization_rc4_key);
+            map.put("desensitization_offset_type", this.desensitization_offset_type);
+        if (this.desensitization_offset != null) map.put("desensitization_offset", this.desensitization_offset);
+        if (this.desensitization_length != null) map.put("desensitization_length", this.desensitization_length);
+        if (this.desensitization_rc4_key != null) map.put("desensitization_rc4_key", this.desensitization_rc4_key);
         return map;
     }
 }

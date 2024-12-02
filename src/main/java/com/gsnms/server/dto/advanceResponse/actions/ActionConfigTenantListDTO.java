@@ -22,9 +22,9 @@ public class ActionConfigTenantListDTO {
     private Object tenant_id ;
 
     public ActionConfigTenantListDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
-        this.tenant_vni = obj.getOrDefault("TenantVni", "");
-        this.tenant_id = obj.getOrDefault("TenantId", "");
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.tenant_vni = obj.getOrDefault("tenant_vni", 0);
+        this.tenant_id = obj.getOrDefault("tenant_id", "");
 
     }
 
@@ -55,9 +55,9 @@ public class ActionConfigTenantListDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("Switch", this.switchField);
-        if (this.tenant_vni != null) map.put("TenantVni", this.tenant_vni);
-        if (this.tenant_id != null) map.put("TenantId", this.tenant_id);
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.tenant_vni != null) map.put("tenant_vni", this.tenant_vni);
+        if (this.tenant_id != null) map.put("tenant_id", this.tenant_id);
         return map;
     }
 
