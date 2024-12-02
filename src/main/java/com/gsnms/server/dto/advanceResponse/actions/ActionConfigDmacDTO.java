@@ -15,19 +15,20 @@ public class ActionConfigDmacDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "HashModulus")
+    @JsonProperty(value = "Hash Modulus")
     private Object hash_modulus;
 
-    @JsonProperty(value = "IpLen")
+    @JsonProperty(value = "Ip Length")
     private Object ip_len;
 
-    @JsonProperty(value = "FillZeroEnable")
+    @JsonProperty(value = "Fill Zero Enable")
     private Object fill_zero_enable;
+
     public ActionConfigDmacDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("Switch", "");
-        this.hash_modulus = obj.getOrDefault("hashModulus", "");
-        this.ip_len = obj.getOrDefault("ipLen", "");
-        this.fill_zero_enable  = obj.getOrDefault("FillZeroEnable", "");
+        this.switchField = obj.getOrDefault("Switch", 0);
+        this.hash_modulus = obj.getOrDefault("hashModulus", 0);
+        this.ip_len = obj.getOrDefault("ipLen", 0);
+        this.fill_zero_enable  = obj.getOrDefault("FillZeroEnable", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -48,7 +49,7 @@ public class ActionConfigDmacDTO {
                 System.out.println("hash_modulus");
                 resultMap.put("hash_modulus", value);
             }
-            if (key.equals("Ip Len")) {
+            if (key.equals("Ip Length")) {
                 System.out.println("ip_len");
                 resultMap.put("ip_len", value);
             }
@@ -64,10 +65,10 @@ public class ActionConfigDmacDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("Switch", this.switchField);
-        if (this.hash_modulus != null) map.put("HashModulus", this.hash_modulus);
-        if (this.ip_len  != null) map.put("IpLen", this.ip_len);
-        if (this.fill_zero_enable != null) map.put("FillZeroEnable", this.fill_zero_enable);
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.hash_modulus != null) map.put("hash_modulus", this.hash_modulus);
+        if (this.ip_len  != null) map.put("ip_len", this.ip_len);
+        if (this.fill_zero_enable != null) map.put("fill_zero_enable", this.fill_zero_enable);
         return map;
     }
 }
