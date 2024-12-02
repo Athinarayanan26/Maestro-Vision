@@ -16,29 +16,29 @@ public class ActionConfigVxlanDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "vxlanDmac")
+    @JsonProperty(value = "Vxlan Dmac")
     private String vxlan_dmac;
 
-    @JsonProperty(value = "vxlanDip")
+    @JsonProperty(value = "Vxlan Dip")
     private String vxlan_dip ;
 
-    @JsonProperty(value = "vxlanDport")
-    private String vxlan_dport ;
+    @JsonProperty(value = "Vxlan Dport")
+    private Object vxlan_dport ;
 
-    @JsonProperty(value = "vxlanVni")
+    @JsonProperty(value = "Vxlan Vni")
     private Object vxlan_vni;
 
-    @JsonProperty(value = "vxlanDscp")
+    @JsonProperty(value = "Vxlan Dscp")
     private Object vxlan_dscp;
 
     public ActionConfigVxlanDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("switch", "");
-        this.vxlan_dmac = obj.containsKey("vxlanDmac") ? advanceCommonUtils.convertToString(obj.get("vxlanDmac")) : "";
-        this.vxlan_dip = obj.containsKey("vxlanDip") ? advanceCommonUtils.convertToString(obj.get("vxlanDip")) : "";
-        this.vxlan_dport = obj.containsKey("vxlanDport") ? advanceCommonUtils.convertToString(obj.get("vxlanDport")) : "";
-        this.vxlan_vni = obj.getOrDefault("vxlan_vni", "");
-        this.vxlan_dscp = obj.getOrDefault("vxlan_dscp", "");
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.vxlan_dmac = obj.getOrDefault("vxlan_dmac", "").toString();
+        this.vxlan_dip = obj.getOrDefault("vxlan_dip", "").toString();
+        this.vxlan_dport = obj.getOrDefault("vxlan_dport", 0);
+        this.vxlan_vni = obj.getOrDefault("vxlan_vni", 0);
+        this.vxlan_dscp = obj.getOrDefault("vxlan_dscp", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -55,16 +55,16 @@ public class ActionConfigVxlanDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("VxlanDmac")) {
+            if (key.equals("Vxlan Dmac")) {
                 System.out.println("vxlan_dmac");
                 resultMap.put("vxlan_dmac", value);
-            } else if (key.equals("vxlanDip")) {
+            } else if (key.equals("vxlan Dip")) {
                 resultMap.put("vxlan_dip", value);
-            }else if (key.equals("VxlanDport")) {
+            }else if (key.equals("Vxlan Dport")) {
                 resultMap.put("vxlan_dport", value);
-            }else if (key.equals("VxlanVni")) {
+            }else if (key.equals("Vxlan Vni")) {
                 resultMap.put("vxlan_vni", value);
-            }else if (key.equals("VxlanDscp")) {
+            }else if (key.equals("Vxlan Dscp")) {
                 resultMap.put("vxlan_dscp", value);
             }
 
@@ -75,12 +75,12 @@ public class ActionConfigVxlanDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("Switch", this.switchField);
-        if (this.vxlan_dmac != null) map.put("vxlanDmac", this.vxlan_dmac);
-            if (this.vxlan_dip != null) map.put("vxlanDip", this.vxlan_dip);
-        if (this.vxlan_dport != null) map.put("vxlanDport", this.vxlan_dport);
-        if (this.vxlan_vni != null) map.put("vxlanVni", this.vxlan_vni);
-        if (this.vxlan_dscp != null) map.put("vxlanDscp", this.vxlan_dscp);
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.vxlan_dmac != null) map.put("vxlan_dmac", this.vxlan_dmac);
+        if (this.vxlan_dip != null) map.put("vxlan_dip", this.vxlan_dip);
+        if (this.vxlan_dport != null) map.put("vxlan_dport", this.vxlan_dport);
+        if (this.vxlan_vni != null) map.put("vxlan_vni", this.vxlan_vni);
+        if (this.vxlan_dscp != null) map.put("vxlan_dscp", this.vxlan_dscp);
         return map;
     }
 }

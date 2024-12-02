@@ -28,10 +28,10 @@ public class ActionConfigTunnelGreEncapsDTO {
 
     public ActionConfigTunnelGreEncapsDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("Switch", 0);
+        this.switchField = obj.getOrDefault("switch", 0);
         this.gre_dmac = obj.getOrDefault("gre_dmac", "").toString();
         this.gre_dip = obj.getOrDefault("gre_dip", "").toString();
-        this.gre_dscp = obj.getOrDefault("greDscp", "");
+        this.gre_dscp = obj.getOrDefault("gre_dscp", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

@@ -25,10 +25,10 @@ public class ActionConfigDmacDTO {
     private Object fill_zero_enable;
 
     public ActionConfigDmacDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("Switch", 0);
-        this.hash_modulus = obj.getOrDefault("hashModulus", 0);
-        this.ip_len = obj.getOrDefault("ipLen", 0);
-        this.fill_zero_enable  = obj.getOrDefault("FillZeroEnable", 0);
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.hash_modulus = obj.getOrDefault("hash_modulus", 0);
+        this.ip_len = obj.getOrDefault("ip_len", 0);
+        this.fill_zero_enable  = obj.getOrDefault("fill_zero_enable", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

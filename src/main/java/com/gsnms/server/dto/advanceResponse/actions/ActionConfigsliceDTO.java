@@ -16,20 +16,21 @@ public class ActionConfigsliceDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "sliceBytes")
+    @JsonProperty(value = "Slice Bytes")
     private Object slice_bytes;
 
-    @JsonProperty(value = "sliceType")
+    @JsonProperty(value = "Slice Type")
     private String slice_type;
 
-    @JsonProperty(value = "sliceFlagUpdate")
+    @JsonProperty(value = "Slice Flag Update")
     private Object slice_flag_update;
+
     public ActionConfigsliceDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("switch", "");
-        this.slice_bytes = obj.getOrDefault("sliceBytes", "");
-        this.slice_type = obj.containsKey("sliceType") ? advanceCommonUtils.convertToString(obj.get("sliceType")) : "";
-        this.slice_flag_update = obj.getOrDefault("sliceFlagUpdate", "");
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.slice_bytes = obj.getOrDefault("slice_bytes", 0);
+        this.slice_type = obj.getOrDefault("slice_type", "").toString();
+        this.slice_flag_update = obj.getOrDefault("slice_flag_update", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -45,13 +46,13 @@ public class ActionConfigsliceDTO {
             if (key.equals("Switch")) {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
-            } else if (key.equals("SliceBytes")) {
+            } else if (key.equals("Slice Bytes")) {
                 System.out.println("slice_bytes");
                 resultMap.put("slice_bytes", value);
-            } else if (key.equals("sliceType")) {
+            } else if (key.equals("Slice Type")) {
                 System.out.println("sliceType");
                 resultMap.put("slice_type", value);
-            } else if (key.equals("SliceFlagUpdate")) {
+            } else if (key.equals("Slice Flag Update")) {
                 System.out.println("slice_flag_update");
                 resultMap.put("slice_flag_update", value);
             }
@@ -64,8 +65,9 @@ public class ActionConfigsliceDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.slice_bytes != null) map.put("sliceBytes", this.slice_bytes);
-        if (this.slice_type != null) map.put("sliceType", this.slice_type);
+        if (this.slice_bytes != null) map.put("slice_bytes", this.slice_bytes);
+        if (this.slice_type != null) map.put("slice_type", this.slice_type);
+        if (this.slice_flag_update != null) map.put("slice_flag_update", this.slice_flag_update);
         return map;
     }
 }
