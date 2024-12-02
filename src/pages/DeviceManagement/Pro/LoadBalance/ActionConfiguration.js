@@ -222,6 +222,9 @@ const ActionConfiguration = () => {
       if(!Object.keys(requestParams["Id"][values.actionid]['Additional Action']).length > 0){
         delete requestParams["Id"][values.actionid]['Additional Action'];
       }
+      if(!Object.keys(requestParams["Id"][values.actionid]['Basic Action']).length > 0){
+        delete requestParams["Id"][values.actionid]['Basic Action'];
+      }
       dispatch(createActionData(requestParams))
     },
   });
