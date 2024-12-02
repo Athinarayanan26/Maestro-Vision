@@ -12,8 +12,6 @@ const MapInterfaceStats = (props) => {
   const dispatch = useDispatch();
 
 
-  console.log(EditMap, deviceId)
-  console.log(selectedDeviceOSVersion)
   const { pro_getingressstatsdata } = useSelector((state) => ({
     pro_getingressstatsdata: state?.AdvancedPP_reducer?.pro_getingressstatsdata,
   }));
@@ -32,34 +30,30 @@ const MapInterfaceStats = (props) => {
     (state) => state.DevicesListData.devicestatsdata
   );
 
-  console.log(pro_getingressstatsdata)
-  console.log(devicestatsdata)
+
 
   const updateInterfaceListWithMemberPorts = (toInterfaces, portChannelData) => {
     const updatedInterfaces = toInterfaces.map((iface) => {
-      // Check if the interface name matches a port channel
-      const matchingPortChannel = portChannelData?.find(
-        (pc) => pc.name === iface
-      );
-      // If a matching port channel is found, replace interface with memberPorts
-      if (matchingPortChannel) {
-        return matchingPortChannel.memberPorts;
+      if (selectedDeviceOSVersion !== "OCTEONTX"){
+        const matchingPortChannel = portChannelData?.find(
+          (pc) => pc.name === iface
+        );
+        if (matchingPortChannel) {
+          return matchingPortChannel.memberPorts;
+        }
+        return iface;
+      }else{
+        console.log("Octeontx tool port stats")
       }
-      // Otherwise, return the original interface (no changes)
-      return iface;
+
     });
-    // Flatten the updated interface list to ensure it doesn't have nested arrays
     return updatedInterfaces.flat();
   };
 
-  // Count interfaces in "from" and "to"
-  console.log(EditMap)
-  // const fromCount = EditMap && EditMap.from ? EditMap.from.split(',') : [];
-  // const toCount = updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], portChannelData)
-  // const mapid = EditMap?.mapId;
+
   const fromCount = EditMap && EditMap.from ? EditMap.from.split(',') : [];
-  const toCount = updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], portChannelData)
-  const mapid = selectedDeviceOSVersion === "SONIC" ?  EditMap?.mapId : (EditMap !== null && EditMap !== undefined ? EditMap["Group ID"] : [])  //EditMap["Group ID"]
+  const toCount = selectedDeviceOSVersion !== "OCTEONTX" ? updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], portChannelData) : updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], [])
+  const mapid = selectedDeviceOSVersion === "SONIC" ? EditMap?.mapId : (EditMap !== null && EditMap !== undefined ? EditMap["Group ID"] : []) 
 
 
   console.log(fromCount)
@@ -74,27 +68,34 @@ const MapInterfaceStats = (props) => {
     //const toInterfaces = EditMap && EditMap.to ? EditMap.to.split(',') : [];
     const toInterfaces = updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], portChannelData)
     const allInterfaces = [...fromInterfaces, ...toInterfaces];
-
-    const stats = selectedDeviceOSVersion !== "OCTEONTX" ? devicestats?.interfaceStatistics?.filter(stat => allInterfaces.includes(stat.interfaceName)) : devicestats["Id"] && typeof devicestats["Id"] === 'object' 
-    ? Object.keys(devicestats["Id"]).map(key => allInterfaces.includes(key)) 
-    : "";
-console.log(stats)
+    const oncteontxstats = {}
+    const stats = selectedDeviceOSVersion !== "OCTEONTX" ? devicestats?.interfaceStatistics?.filter(stat => allInterfaces.includes(stat.interfaceName)) : devicestats["Id"] && typeof devicestats["Id"] === 'object'
+      ? Object.keys(devicestats["Id"])
+        .filter(key => allInterfaces.includes(key))
+        .map(key =>  {
+          oncteontxstats['interfaceName']=key
+          oncteontxstats['counter']=devicestats["Id"][key]
+          return oncteontxstats;
+        })
+      : "";
     return stats;
   }
 
-  const statistics = getInterfaceStats(EditMap, selectedDeviceOSVersion !== "OCTEONTX" ? devicestatsdata : pro_getingressstatsdata) ;
+  const statistics = getInterfaceStats(EditMap, selectedDeviceOSVersion !== "OCTEONTX" ? devicestatsdata : pro_getingressstatsdata);
 
-//console.log(pro_getingressstatsdata)
+
 
   const filteredData = Array.isArray(statistics)
-    ? statistics.map(({ interfaceName, counter }) => ({
+    ? selectedDeviceOSVersion !== "OCTEONTX" ? statistics.map(({ interfaceName, counter }) => ({
       interfaceName,
       packetIn: counter?.packetIn || 0,
       packetOut: counter?.packetOut || 0,
+    })) : statistics.map(({ interfaceName, counter }) => ({
+      interfaceName, packetIn: counter['In Packets'] || 0, packetOut: counter['Out Packets'] || 0,
     }))
     : [];
 
-   // console.log(filteredData)
+
 
   // Filter interfaceName and packetIn (2 times)
   const packetInData = Array.isArray(filteredData)
