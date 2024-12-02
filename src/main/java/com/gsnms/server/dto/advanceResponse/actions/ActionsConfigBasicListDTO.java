@@ -20,7 +20,7 @@ public class ActionsConfigBasicListDTO {
     private Object interfaces;
 
     @JsonProperty(value = "Elags")
-    private String elags;
+    private Object elags;
 
     @JsonProperty(value = "Load Balance Mode")
     private String load_balance_mode;
@@ -43,8 +43,7 @@ public class ActionsConfigBasicListDTO {
         }
         this.interfaces = dynamicValue.getOrDefault("interfaces", "");
 
-        this.elags = dynamicValue.containsKey("elags") ?
-                advanceCommonUtils.convertToString(dynamicValue.get("elags")) : "";
+        this.elags = dynamicValue.getOrDefault("elags", "");
 
         this.load_balance_mode = dynamicValue.containsKey("load_balance_mode") ?
                 advanceCommonUtils.convertToString(dynamicValue.get("load_balance_mode")) : "";

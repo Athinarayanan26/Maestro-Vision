@@ -78,6 +78,81 @@ public class ActionConfigAdditionalListDTO {
 
     // Constructor to initialize from mapServerObj
     public ActionConfigAdditionalListDTO(Map<String, Object> mapServerObj) {
+        this.erspan_encapsulation = mapServerObj.containsKey("erspan_encapsulation")
+                ? new ActionConfigEncapsListDTO((Map<String, Object>) mapServerObj.get("erspan_encapsulation"))
+                : new ActionConfigEncapsListDTO(new HashMap<>());
+
+        this.add_cpu_vlan = mapServerObj.containsKey("add_cpu_vlan")
+                ? new ActionConfigCpuListDTO((Map<String, Object>) mapServerObj.get("add_cpu_vlan"))
+                : new ActionConfigCpuListDTO(new HashMap<>());
+
+        this.add_vlan = mapServerObj.containsKey("add_vlan")
+                ? new ActionConfigVlanListDTO((Map<String, Object>) mapServerObj.get("add_vlan"))
+                : new ActionConfigVlanListDTO(new HashMap<>());
+
+        this.add_mac_tag = mapServerObj.containsKey("add_mac_tag")
+                ? new ActionConfigMacListDTO((Map<String, Object>) mapServerObj.get("add_mac_tag"))
+                : new ActionConfigMacListDTO(new HashMap<>());
+
+        this.add_tenant_tag = mapServerObj.containsKey("add_tenant_tag")
+                ? new ActionConfigTenantListDTO((Map<String, Object>) mapServerObj.get("add_tenant_tag"))
+                : new ActionConfigTenantListDTO(new HashMap<>());
+
+        this.edit_mac = mapServerObj.containsKey("edit_mac")
+                ? new ActionConfigEditMacDTO((Map<String, Object>) mapServerObj.get("edit_mac"))
+                : new ActionConfigEditMacDTO(new HashMap<>());
+
+        this.designated_strip = mapServerObj.containsKey("designated_strip")
+                ? new ActionConfigStripDTO((Map<String, Object>) mapServerObj.get("designated_strip"))
+                : new ActionConfigStripDTO(new HashMap<>());
+
+        this.vxlan_encapsulation = mapServerObj.containsKey("vxlan_encapsulation")
+                ? new ActionConfigVxlanDTO((Map<String, Object>) mapServerObj.get("vxlan_encapsulation"))
+                : new ActionConfigVxlanDTO(new HashMap<>());
+
+        this.time_stamping = mapServerObj.containsKey("time_stamping")
+                ? new ActionConfigTimeDTO((Map<String, Object>) mapServerObj.get("time_stamping"))
+                : new ActionConfigTimeDTO(new HashMap<>());
+
+        this.slice = mapServerObj.containsKey("slice")
+                ? new ActionConfigsliceDTO((Map<String, Object>) mapServerObj.get("slice"))
+                : new ActionConfigsliceDTO(new HashMap<>());
+
+        this.remove_tunnel_header_vxlan = mapServerObj.containsKey("remove_tunnel_header_vxlan")
+                ? new ActionConfigTunnelVxlanDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_vxlan"))
+                : new ActionConfigTunnelVxlanDTO(new HashMap<>());
+
+        this.remove_tunnel_header_mpls = mapServerObj.containsKey("remove_tunnel_header_mpls")
+                ? new ActionConfigTunnelMplsDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_mpls"))
+                : new ActionConfigTunnelMplsDTO(new HashMap<>());
+
+        this.remove_tunnel_header_vlan = mapServerObj.containsKey("remove_tunnel_header_vlan")
+                ? new ActionConfigTunnelVlanDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_vlan"))
+                : new ActionConfigTunnelVlanDTO(new HashMap<>());
+
+        this.remove_tunnel_header_gre = mapServerObj.containsKey("remove_tunnel_header_gre")
+                ? new ActionConfigTunnelGreDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_gre"))
+                : new ActionConfigTunnelGreDTO(new HashMap<>());
+
+        this.gre_encapsulation = mapServerObj.containsKey("gre_encapsulation")
+                ? new ActionConfigTunnelGreEncapsDTO((Map<String, Object>) mapServerObj.get("gre_encapsulation"))
+                : new ActionConfigTunnelGreEncapsDTO(new HashMap<>());
+
+        this.desensitization = mapServerObj.containsKey("desensitization")
+                ? new ActionConfigDesensitizeDTO((Map<String, Object>) mapServerObj.get("desensitization"))
+                : new ActionConfigDesensitizeDTO(new HashMap<>());
+
+        this.refill_dmac_hash = mapServerObj.containsKey("refill_dmac_hash")
+                ? new ActionConfigDmacDTO((Map<String, Object>) mapServerObj.get("refill_dmac_hash"))
+                : new ActionConfigDmacDTO(new HashMap<>());
+
+        this.sample_output = mapServerObj.containsKey("sample_output")
+                ? new ActionConfigSampleDTO((Map<String, Object>) mapServerObj.get("sample_output"))
+                : new ActionConfigSampleDTO(new HashMap<>());
+    }
+
+
+/*    public ActionConfigAdditionalListDTO(Map<String, Object> mapServerObj) {
 
         if (mapServerObj.containsKey("erspan_encapsulation")) {
             this.erspan_encapsulation = new ActionConfigEncapsListDTO((Map<String, Object>) mapServerObj.get("erspan_encapsulation"));
@@ -133,7 +208,7 @@ public class ActionConfigAdditionalListDTO {
         if (mapServerObj.containsKey("sample_output")) {
             this.sample_output = new ActionConfigSampleDTO((Map<String, Object>) mapServerObj.get("sample_output"));
         }
-    }
+    } */
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributes) {
         System.out.println("sow dynamicKey====" + dynamicAttributes);
