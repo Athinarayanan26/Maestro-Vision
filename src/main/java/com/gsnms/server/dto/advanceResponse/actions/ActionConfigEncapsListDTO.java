@@ -38,7 +38,7 @@ public class ActionConfigEncapsListDTO {
             System.out.println("vlanObj is empty or null.");
         } else {
             AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-            this.switchField = vlanObj.getOrDefault("switch", "");
+            this.switchField = vlanObj.getOrDefault("switch", 0);
 
             this.erspan_dmac = vlanObj.containsKey("erspan_dmac") ?
                     advanceCommonUtils.convertToString(vlanObj.get("erspan_dmac")) : "";
@@ -49,9 +49,9 @@ public class ActionConfigEncapsListDTO {
             this.erspan_type = vlanObj.containsKey("erspan_type") ?
                     advanceCommonUtils.convertToString(vlanObj.get("erspan_type")) : "";
 
-            this.erspan_dscp = vlanObj.getOrDefault("erspan_dscp", "");
+            this.erspan_dscp = vlanObj.getOrDefault("erspan_dscp", 0);
 
-            this.erspan_session_id = vlanObj.getOrDefault("erspan_session_id", "");
+            this.erspan_session_id = vlanObj.getOrDefault("erspan_session_id", 0);
         }
     }
 
