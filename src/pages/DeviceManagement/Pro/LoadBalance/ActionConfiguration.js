@@ -124,8 +124,6 @@ const ActionConfiguration = () => {
 
 
 
-
-
   const createNewAction = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
@@ -146,7 +144,7 @@ const ActionConfiguration = () => {
       const slice = {};["sliceBytes", "sliceType", "sliceFlagUpdate"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
       const time_stamping = {};[""].forEach(param => { if (param in values && values[param]) { (param === 'Time Stamping Switch') ? time_stamping["Switch"] = values[param] : time_stamping[param] = values[param] } });
       const designated_strip = {};["stripTypeOfOffset", "stripOffset", "stripLength"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
-      const add_vlan = {};["Vlan Load Balance Mode", "Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : add_vlan[param] = values[param] } });
+      const add_vlan = {};["Vlan Load Balance Mode", "Add Vlan Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : (param === "Add Vlan Load Balance Weight") ? add_vlan["Add Vlan Load Balance Weight"] = values[param] : add_vlan[param] = values[param] } });
       const add_tenant_tag = {};["TenantVni", "TenantId"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
       const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Dmac", "Erspan Dip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
         if (param in values && values[param]) {
@@ -154,6 +152,25 @@ const ActionConfiguration = () => {
 
         }
       });
+
+
+
+      
+  const createbasicaction = (requestParams, actionid, basic_action) => {
+    console.log(basic_action)
+    if (Object.keys(basic_action).length > 0) {
+      requestParams["Id"][actionid]["Basic Action"] = basic_action
+    }
+  }
+
+  const createadvancedaction = (requestParams, actionid, condition1, condition2, advanced_action) => {
+    if (Object.keys(advanced_action).length > 0) {
+      requestParams["Id"][actionid][condition1][condition2] = advanced_action
+    }
+  }
+
+
+
 
       var interfaceLists = selected.map(item => item.value)
       if (interfaceLists.length > 0) {
@@ -166,35 +183,62 @@ const ActionConfiguration = () => {
       }
       requestParams["Id"][values.actionid] = {}
       requestParams["Id"][values.actionid]["Basic Action"] = {}
-      requestParams["Id"][values.actionid]["Basic Action"] = basic_action
+      //requestParams["Id"][values.actionid]["Basic Action"] = basic_action
+      createbasicaction(requestParams, values.actionid, basic_action);
       requestParams["Id"][values.actionid]["Additional Action"] = {}
-      requestParams["Id"][values.actionid]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation
-      requestParams["Id"][values.actionid]['Additional Action']["Add MAC Tag"] = add_mac_tag
-      requestParams["Id"][values.actionid]['Additional Action']["Sample Output"] = sample_output
-      requestParams["Id"][values.actionid]['Additional Action']["Refill DMAC Hash"] = refill_dmac_hash
-      requestParams["Id"][values.actionid]['Additional Action']["Desensitization"] = desensitization
-      requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header GRE"] = remove_tunnel_header_gre
-      requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header VLAN"] = remove_tunnel_header_vlan
-      requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header VXLAN"] = remove_tunnel_header_vxlan
-      requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header MPLS"] = remove_tunnel_header_mpls
-      requestParams["Id"][values.actionid]['Additional Action']["Slice"] = slice
-      requestParams["Id"][values.actionid]['Additional Action']["Time Stamping"] = time_stamping
-      requestParams["Id"][values.actionid]['Additional Action']["Designated Strip"] = designated_strip
-      requestParams["Id"][values.actionid]['Additional Action']["Add VLAN"] = add_vlan
-      requestParams["Id"][values.actionid]['Additional Action']["Add Tenant Tag"] = add_tenant_tag
-      requestParams["Id"][values.actionid]['Additional Action']["GRE Encapsulation"] = gre_encapsulation
-      requestParams["Id"][values.actionid]['Additional Action']["VXLAN Encapsulation"] = vxlan_encapsulation
+      // requestParams["Id"][values.actionid]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Erspan Encapsulation",erspan_encapsulation)
+      // requestParams["Id"][values.actionid]['Additional Action']["Add MAC Tag"] = add_mac_tag
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Add MAC Tag",add_mac_tag)
+      // requestParams["Id"][values.actionid]['Additional Action']["Sample Output"] = sample_output      
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Sample Output",sample_output)
+      // requestParams["Id"][values.actionid]['Additional Action']["Refill DMAC Hash"] = refill_dmac_hash        
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Refill DMAC Hash",refill_dmac_hash)
+      // requestParams["Id"][values.actionid]['Additional Action']["Desensitization"] = desensitization   
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Desensitization",desensitization)
+      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header GRE"] = remove_tunnel_header_gre
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Remove Tunnel Header GRE",remove_tunnel_header_gre)
+      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header VLAN"] = remove_tunnel_header_vlan
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Remove Tunnel Header VLAN",remove_tunnel_header_vlan)
+      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header VXLAN"] = remove_tunnel_header_vxlan      
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Remove Tunnel Header VXLAN",remove_tunnel_header_vxlan)
+      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header MPLS"] = remove_tunnel_header_mpls    
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Remove Tunnel Header MPLS",remove_tunnel_header_mpls)
+      // requestParams["Id"][values.actionid]['Additional Action']["Slice"] = slice 
+      createadvancedaction(requestParams, values.actionid,"Additional Action","slice",slice)
+      // requestParams["Id"][values.actionid]['Additional Action']["Time Stamping"] = time_stamping
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Time Stamping",time_stamping)
+      // requestParams["Id"][values.actionid]['Additional Action']["Designated Strip"] = designated_strip
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Designated Strip",designated_strip)
+      // requestParams["Id"][values.actionid]['Additional Action']["Add VLAN"] = add_vlan
+      createadvancedaction(requestParams, values.actionid,"Additional Action","add_vlan",add_vlan)
+      // requestParams["Id"][values.actionid]['Additional Action']["Add Tenant Tag"] = add_tenant_tag
+      createadvancedaction(requestParams, values.actionid,"Additional Action","add_vlan",add_vlan)
+      // requestParams["Id"][values.actionid]['Additional Action']["GRE Encapsulation"] = gre_encapsulation
+      createadvancedaction(requestParams, values.actionid,"Additional Action","add_vlan",add_vlan)
+      // requestParams["Id"][values.actionid]['Additional Action']["VXLAN Encapsulation"] = vxlan_encapsulation
+      createadvancedaction(requestParams, values.actionid,"Additional Action","VXLAN Encapsulation",vxlan_encapsulation)
+      //return;
+      if(!Object.keys(requestParams["Id"][values.actionid]['Additional Action']).length > 0){
+        delete requestParams["Id"][values.actionid]['Additional Action'];
+      }
+      if(!Object.keys(requestParams["Id"][values.actionid]['Basic Action']).length > 0){
+        delete requestParams["Id"][values.actionid]['Basic Action'];
+      }
       dispatch(createActionData(requestParams))
     },
   });
 
-  const checkbasicaction = (key,value) => {
+
+
+
+  const checkbasicaction = (key, value) => {
     return editActionData[key] !== undefined && editActionData[key] !== null && editActionData[key][value] !== null ? editActionData[key][value] : ""
   }
-  
-const checkaditionalaction = (key,value,result) => {
-  return editActionData[key] !== undefined && editActionData[key] !== null  && editActionData[key][value] !== null ? editActionData[key][value][result] : ""
-}
+
+  const checkaditionalaction = (key, value, result) => {
+    return editActionData[key] !== undefined && editActionData[key] !== null && editActionData[key][value] !== null ? editActionData[key][value][result] : ""
+  }
 
 
 
@@ -239,36 +283,36 @@ const checkaditionalaction = (key,value,result) => {
       }
       requestParams["Id"][actionId] = {}
       requestParams["Id"][actionId]["Basic Action"] = {}
-      if (basic_action && Object.keys(basic_action).length > 0) {requestParams["Id"][actionId]["Basic Action"] = basic_action}
-        requestParams["Id"][actionId]["Additional Action"] = {}
-        if (erspan_encapsulation && Object.keys(erspan_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation }
-        if (add_mac_tag && Object.keys(add_mac_tag).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add MAC Tag"] = add_mac_tag }
+      if (basic_action && Object.keys(basic_action).length > 0) { requestParams["Id"][actionId]["Basic Action"] = basic_action }
+      requestParams["Id"][actionId]["Additional Action"] = {}
+      if (erspan_encapsulation && Object.keys(erspan_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation }
+      if (add_mac_tag && Object.keys(add_mac_tag).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add MAC Tag"] = add_mac_tag }
 
-        if (sample_output && Object.keys(sample_output).length > 0) { requestParams["Id"][actionId]['Additional Action']["Sample Output"] = sample_output }
-        if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 0) { requestParams["Id"][actionId]['Additional Action']["Refill DMAC Hash"] = refill_dmac_hash }
-        if (desensitization && Object.keys(desensitization).length > 0) { requestParams["Id"][actionId]['Additional Action']["Desensitization"] = desensitization }
-        if (remove_tunnel_header_gre && Object.keys(remove_tunnel_header_gre).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header GRE"] = remove_tunnel_header_gre }
-        if (remove_tunnel_header_vlan && Object.keys(remove_tunnel_header_vlan).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header VLAN"] = remove_tunnel_header_vlan }
-        if (remove_tunnel_header_vxlan && Object.keys(remove_tunnel_header_vxlan).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header VXLAN"] = remove_tunnel_header_vxlan }
-        if (remove_tunnel_header_mpls && Object.keys(remove_tunnel_header_mpls).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header MPLS"] = remove_tunnel_header_mpls }
-        if (slice && Object.keys(slice).length > 0) { requestParams["Id"][actionId]['Additional Action']["Slice"] = slice }
-        if (time_stamping && Object.keys(time_stamping).length > 0) { requestParams["Id"][actionId]['Additional Action']["Time Stamping"] = time_stamping }
-        if (designated_strip && Object.keys(designated_strip).length > 0) { requestParams["Id"][actionId]['Additional Action']["Designated Strip"] = designated_strip }
-        if (add_vlan && Object.keys(add_vlan).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add VLAN"] = add_vlan }
-        if (add_tenant_tag && Object.keys(add_tenant_tag).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add Tenant Tag"] = add_tenant_tag }
-        if (gre_encapsulation && Object.keys(gre_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["GRE Encapsulation"] = gre_encapsulation }
-        if (vxlan_encapsulation && Object.keys(vxlan_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["VXLAN Encapsulation"] = vxlan_encapsulation }
+      if (sample_output && Object.keys(sample_output).length > 0) { requestParams["Id"][actionId]['Additional Action']["Sample Output"] = sample_output }
+      if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 0) { requestParams["Id"][actionId]['Additional Action']["Refill DMAC Hash"] = refill_dmac_hash }
+      if (desensitization && Object.keys(desensitization).length > 0) { requestParams["Id"][actionId]['Additional Action']["Desensitization"] = desensitization }
+      if (remove_tunnel_header_gre && Object.keys(remove_tunnel_header_gre).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header GRE"] = remove_tunnel_header_gre }
+      if (remove_tunnel_header_vlan && Object.keys(remove_tunnel_header_vlan).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header VLAN"] = remove_tunnel_header_vlan }
+      if (remove_tunnel_header_vxlan && Object.keys(remove_tunnel_header_vxlan).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header VXLAN"] = remove_tunnel_header_vxlan }
+      if (remove_tunnel_header_mpls && Object.keys(remove_tunnel_header_mpls).length > 0) { requestParams["Id"][actionId]['Additional Action']["Remove Tunnel Header MPLS"] = remove_tunnel_header_mpls }
+      if (slice && Object.keys(slice).length > 0) { requestParams["Id"][actionId]['Additional Action']["Slice"] = slice }
+      if (time_stamping && Object.keys(time_stamping).length > 0) { requestParams["Id"][actionId]['Additional Action']["Time Stamping"] = time_stamping }
+      if (designated_strip && Object.keys(designated_strip).length > 0) { requestParams["Id"][actionId]['Additional Action']["Designated Strip"] = designated_strip }
+      if (add_vlan && Object.keys(add_vlan).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add VLAN"] = add_vlan }
+      if (add_tenant_tag && Object.keys(add_tenant_tag).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add Tenant Tag"] = add_tenant_tag }
+      if (gre_encapsulation && Object.keys(gre_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["GRE Encapsulation"] = gre_encapsulation }
+      if (vxlan_encapsulation && Object.keys(vxlan_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["VXLAN Encapsulation"] = vxlan_encapsulation }
 
-        if(Object.keys(requestParams["Id"][actionId]["Additional Action"]).length == 0){
-          delete requestParams["Id"][actionId]["Additional Action"];
-        }
-        if(Object.keys(requestParams["Id"][actionId]["Basic Action"]).length == 0){
-          delete requestParams["Id"][actionId]["Basic Action"];
-        }
-        dispatch(updateActionData(requestParams))
+      if (Object.keys(requestParams["Id"][actionId]["Additional Action"]).length == 0) {
+        delete requestParams["Id"][actionId]["Additional Action"];
+      }
+      if (Object.keys(requestParams["Id"][actionId]["Basic Action"]).length == 0) {
+        delete requestParams["Id"][actionId]["Basic Action"];
+      }
+      dispatch(updateActionData(requestParams))
 
-      },
-    });
+    },
+  });
 
 
 
@@ -1472,7 +1516,7 @@ const checkaditionalaction = (key,value,result) => {
                     >
                       <option value="">Select Interface Type</option>
                       {Global_Interface_Type.map((type, index) => (
-                        <option key={index} value={type}  selected={type === (editActionData['Basic Action'] !== undefined && editActionData['Basic Action'] !== null ? editActionData['Basic Action']["Type"]: "") ? true : false}>{type}</option>
+                        <option key={index} value={type} selected={type === (editActionData['Basic Action'] !== undefined && editActionData['Basic Action'] !== null ? editActionData['Basic Action']["Type"] : "") ? true : false}>{type}</option>
                       ))}
                     </select>
 
@@ -1499,7 +1543,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Load Balance Mode"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Basic Action'] !== undefined && editActionData['Basic Action'] !== null ? editActionData['Basic Action']['Load Balance Mode'] : ""}
-                      defaultValue={checkbasicaction("Basic Action","Load Balance Mode")}
+                      defaultValue={checkbasicaction("Basic Action", "Load Balance Mode")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: wrr"
@@ -1514,7 +1558,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Load Balance Weight"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Basic Action'] !== undefined && editActionData['Basic Action'] !== null ? editActionData['Basic Action']['Load Balance Weight'] : ""}
-                      defaultValue={checkbasicaction("Basic Action","Load Balance Weight")}
+                      defaultValue={checkbasicaction("Basic Action", "Load Balance Weight")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 2:1"
@@ -1534,7 +1578,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Erspan Encapsulation Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action'] !== undefined && editActionData['Additional Action'] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Erspan Encapsulation","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -1549,7 +1593,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Erspan Dmac"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dmac'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Erspan Encapsulation","Erspan Dmac")}
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Dmac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66:55:55:55:55:55"
@@ -1565,7 +1609,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Erspan Dip"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dip'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Erspan Encapsulation","Erspan Dip")}
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Dip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
@@ -1598,7 +1642,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Erspan Dscp"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null && editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dscp'] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dscp'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Erspan Encapsulation","Erspan Dscp")}
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Dscp")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-63"
@@ -1613,7 +1657,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Erspan Session Id"
                       className="form-control form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Session Id'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Erspan Encapsulation","Erspan Session Id")}
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Session Id")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1023"
@@ -1633,7 +1677,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Add Tenant Tag Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add Tenant Tag","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -1648,7 +1692,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="TenantVni"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['TenantVni'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add Tenant Tag","TenantVni")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "TenantVni")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-16777215"
@@ -1664,7 +1708,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="TenantId"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['TenantId'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add Tenant Tag","TenantId")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "TenantId")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -1683,7 +1727,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Add VLAN Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add VLAN","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add VLAN", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -1698,7 +1742,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Vlan Load Balance Mode"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Vlan Load Balance Mode'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add VLAN","Vlan Load Balance Mode")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add VLAN", "Vlan Load Balance Mode")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: "
@@ -1714,7 +1758,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Add Vlan Load Balance Weight"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Load Balance Weight'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add VLAN","Load Balance Weight")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add VLAN", "Load Balance Weight")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: normal"
@@ -1729,7 +1773,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Vlans"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Vlans'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add VLAN","Vlans")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add VLAN", "Vlans")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-4096 (multiple value by ,)"
@@ -1754,7 +1798,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Designated Strip Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Designated Strip","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -1769,7 +1813,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="stripTypeOfOffset"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['stripTypeOfOffset'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Designated Strip","stripTypeOfOffset")}
+                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "stripTypeOfOffset")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: "
@@ -1785,7 +1829,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="stripOffset"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['stripOffset'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Designated Strip","stripOffset")}
+                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "stripOffset")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 23"
@@ -1800,7 +1844,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="stripLength"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['stripLength'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Designated Strip","stripLength")}
+                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "stripLength")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 34"
@@ -1824,7 +1868,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Time Stamping Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Time Stamping"] !== null ? editActionData['Additional Action']["Time Stamping"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Time Stamping","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Time Stamping", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -1847,7 +1891,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Slice Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Slice","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Slice", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -1862,7 +1906,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="sliceBytes"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['sliceBytes'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Slice","sliceBytes")}
+                      defaultValue={checkaditionalaction("Additional Action", "Slice", "sliceBytes")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 40-1550"
@@ -1878,7 +1922,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="sliceType"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['sliceType'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Slice","sliceType")}
+                      defaultValue={checkaditionalaction("Additional Action", "Slice", "sliceType")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -1894,7 +1938,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="sliceFlagUpdate"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['sliceFlagUpdate'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Slice","sliceFlagUpdate")}
+                      defaultValue={checkaditionalaction("Additional Action", "Slice", "sliceFlagUpdate")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0"
@@ -1917,7 +1961,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="VXLAN Encapsulation Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","VXLAN Encapsulation","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -1932,7 +1976,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="vxlanDmac"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDmac'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","VXLAN Encapsulation","vxlanDmac")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDmac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -1948,7 +1992,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="vxlanDip"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDip'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","VXLAN Encapsulation","vxlanDip")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -1964,7 +2008,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="vxlanDport"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDport'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","VXLAN Encapsulation","vxlanDport")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDport")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -1980,7 +2024,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="vxlanVni"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanVni'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","VXLAN Encapsulation","vxlanVni")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanVni")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-16777215"
@@ -1995,7 +2039,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="vxlanDscp"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDscp'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","VXLAN Encapsulation","vxlanDscp")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDscp")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-63"
@@ -2018,7 +2062,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Remove Tunnel Header MPLS Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header MPLS"] !== null ? editActionData['Additional Action']["Remove Tunnel Header MPLS"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header MPLS","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header MPLS", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2033,7 +2077,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="mplsLayers"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header MPLS"] !== null ? editActionData['Additional Action']["Remove Tunnel Header MPLS"]['mplsLayers'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header MPLS","mplsLayers")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header MPLS", "mplsLayers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0,0,0,0"
@@ -2057,7 +2101,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Remove Tunnel Header VXLAN Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VXLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VXLAN"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header VXLAN","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VXLAN", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2072,7 +2116,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="vxlanLayers"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VXLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VXLAN"]['vxlanLayers'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header VXLAN","vxlanLayers")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VXLAN", "vxlanLayers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0,0"
@@ -2095,7 +2139,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Remove Tunnel Header VLAN Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VLAN"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header VLAN","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VLAN", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2110,7 +2154,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="VlanLayers"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VLAN"]['VlanLayers'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header VLAN","VlanLayers")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VLAN", "VlanLayers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -2131,7 +2175,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Remove Tunnel Header GRE Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header GRE"] !== null ? editActionData['Additional Action']["Remove Tunnel Header GRE"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header GRE","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header GRE", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2146,7 +2190,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="RemoveTunnelHeaderGreUpdateCrc"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header GRE"] !== null ? editActionData['Additional Action']["Remove Tunnel Header GRE"]['RemoveTunnelHeaderGreUpdateCrc'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Remove Tunnel Header GRE","RemoveTunnelHeaderGreUpdateCrc")}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header GRE", "RemoveTunnelHeaderGreUpdateCrc")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2168,7 +2212,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="GRE Encapsulation Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","GRE Encapsulation","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2183,7 +2227,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="GreDmac"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['GreDmac'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","GRE Encapsulation","GreDmac")}
+                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "GreDmac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -2198,7 +2242,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="GreDip"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['GreDip'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","GRE Encapsulation","GreDip")}
+                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "GreDip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -2220,7 +2264,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Desensitization Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Desensitization","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2254,7 +2298,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="DesensitizationFrom"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationFrom'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Desensitization","DesensitizationFrom")}
+                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationFrom")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 32768 - 32767"
@@ -2269,7 +2313,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="DesensitizationTo"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationTo'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Desensitization","DesensitizationTo")}
+                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationTo")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-65535"
@@ -2284,7 +2328,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="DesensitizationRegex"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationRegex'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Desensitization","DesensitizationRegex")}
+                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationRegex")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: aaa,bbb"
@@ -2299,7 +2343,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="DesensitizationSetHex"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationSetHex'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Desensitization","DesensitizationSetHex")}
+                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationSetHex")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-255"
@@ -2321,7 +2365,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Refill DMAC Hash Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Refill DMAC Hash","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2336,7 +2380,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="HashModulus"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['HashModulus'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Refill DMAC Hash","HashModulus")}
+                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "HashModulus")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1-65535"
@@ -2351,7 +2395,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="IpLen"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['IpLen'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Refill DMAC Hash","IpLen")}
+                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "IpLen")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1-4"
@@ -2366,7 +2410,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="FillZeroEnable"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['FillZeroEnable'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Refill DMAC Hash","FillZeroEnable")}
+                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "FillZeroEnable")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2391,7 +2435,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Sample Output Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Sample Output","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2406,7 +2450,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Sample Output Interval Base"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Sample Output Interval Base'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Sample Output","Sample Output Interval Base")}
+                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval Base")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-65535"
@@ -2421,7 +2465,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Sample Output Interval Start"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Sample Output Interval Start'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Sample Output","Sample Output Interval Start")}
+                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval Start")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-655355"
@@ -2436,7 +2480,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Sample Output Interval End"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Sample Output Interval End'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Sample Output","Sample Output Interval End")}
+                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval End")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-65535"
@@ -2459,7 +2503,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Add MAC Tag Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Switch'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add MAC Tag","Switch")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add MAC Tag", "Switch")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2474,7 +2518,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Mac Tag Port Type"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Mac Tag Port Type'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add MAC Tag","Mac Tag Port Type")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add MAC Tag", "Mac Tag Port Type")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66"
@@ -2489,7 +2533,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Mac Tag Region"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Mac Tag Region'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add MAC Tag","Mac Tag Region")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add MAC Tag", "Mac Tag Region")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66"
@@ -2504,7 +2548,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Mac Tag Small Province"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Mac Tag Small Province'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add MAC Tag","Mac Tag Small Province")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add MAC Tag", "Mac Tag Small Province")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 77"
@@ -2519,7 +2563,7 @@ const checkaditionalaction = (key,value,result) => {
                       id="Mac Tag Big Province"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Mac Tag Big Province'] : ""}
-                      defaultValue = {checkaditionalaction("Additional Action","Add MAC Tag","Mac Tag Big Province")}
+                      defaultValue={checkaditionalaction("Additional Action", "Add MAC Tag", "Mac Tag Big Province")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66"
