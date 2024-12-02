@@ -6,6 +6,8 @@ import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG , GET_ELAG_CONFIG ,
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
+
+
 const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, ref) {
   const { isAdmin } = useDeviceManagement();
   const [elagInfo, setElagInfo] = useState({});

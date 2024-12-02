@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Card,
   CardBody,
@@ -7,6 +7,7 @@ import {
   Row,
   UncontrolledTooltip,
 } from "reactstrap";
+import ElagConfigModal from "./ElagConfigModal";
 import { useSelector, useDispatch } from "react-redux";
 import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { Modals } from "../../../Layer/XConnect/Modal";
@@ -21,7 +22,7 @@ import { useParams } from "react-router-dom";
 import { toast } from 'react-toastify';
 import HistoricalGraph from "./interfaceTrafficChartPro";
 import NoDataFound from "../NoData";
-import {  GET_INTERFACE_STATUS , GET_INTERFACE_INTFCONFIG , GET_INTERFACE_INTFINFO } from "../../../../helpers/url_helper";
+import {  GET_INTERFACE_STATUS , GET_INTERFACE_INTFCONFIG , GET_INTERFACE_INTFINFO, GET_ELAG_CONFIG } from "../../../../helpers/url_helper";
 import axios from "axios";
 import ReactApexChart from "react-apexcharts";
 
@@ -41,82 +42,115 @@ const Interface = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [interfaceConfigData, setInterfaceConfigData] = useState({});
   const [interfaceInfoData, setInterfaceInfoData] = useState({});
-
+  const [elagConfigData, setElagConfigData] = useState({});
+  const [showElagModal, setShowElagModal] = useState(false);
+  const [selectedElag, setSelectedElag] = useState(null);
+  const elagRef = useRef(null);
 
 
    const deviceVersion = "OCTEONTX"
 
+   const fetchElagConfig = async () => {
+    setIsLoading(true);
+    try {
+      const requestBody = {
+        deviceId: deviceIpAddress
+      };
+
+      const response = await axios.post(GET_ELAG_CONFIG, requestBody);
+      if (response) {
+        setElagConfigData(response);
+      }
+    } catch (error) {
+      console.error('Error fetching ELAG config:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Call fetchElagConfig in useEffect
+  useEffect(() => {
+    if (deviceIpAddress) {
+      fetchElagConfig();
+    }
+  }, [deviceIpAddress]);
+
+  const fetchInterfaceConfig = async () => {
+    setIsLoading(true);
+    try {
+      const requestBody = {
+        deviceId: deviceIpAddress
+      };
+
+      const response = await axios.post(GET_INTERFACE_INTFCONFIG, requestBody);
+      if (response) {
+        setInterfaceConfigData(response);
+      }
+    } catch (error) {
+      console.error('Error fetching interface config:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
    useEffect(() => {
-    const fetchInterfaceConfig = async () => {
-      setIsLoading(true);
-      try {
-        const requestBody = {
-          deviceId: deviceIpAddress
-        };
-  
-        const response = await axios.post(GET_INTERFACE_INTFCONFIG, requestBody);
-        if (response) {
-          setInterfaceConfigData(response);
-        }
-      } catch (error) {
-        console.error('Error fetching interface config:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+    
   
     if (deviceIpAddress) {
       fetchInterfaceConfig();
     }
   }, [deviceIpAddress]);
   
+  const fetchInterfaceData = async () => {
+    setIsLoading(true);
+    try {
+      const requestBody = {
+        deviceId: deviceIpAddress
+      };
+
+      const response = await axios.post(GET_INTERFACE_STATUS, requestBody);
+
+      if (response) {
+        setInterfaceStatusData(response);
+      }
+    } catch (error) {
+      console.error('Error fetching interface data:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
    useEffect(() => {
-    const fetchInterfaceData = async () => {
-      setIsLoading(true);
-      try {
-        const requestBody = {
-          deviceId: deviceIpAddress
-        };
-  
-        const response = await axios.post(GET_INTERFACE_STATUS, requestBody);
-  
-        if (response) {
-          setInterfaceStatusData(response);
-        }
-      } catch (error) {
-        console.error('Error fetching interface data:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+   
   
     if (deviceIpAddress) {
       fetchInterfaceData();
     }
   }, [deviceIpAddress, showModal]);
 
-  useEffect(() => {
-    const fetchInterfaceInfo = async () => {
-      setIsLoading(true);
-      try {
-        const requestBody = {
-          deviceId: deviceIpAddress
-        };
-  
-        const response = await axios.post(GET_INTERFACE_INTFINFO, requestBody);
-   
-        
-        if (response) {
-          setInterfaceInfoData(response);
-        }
-      } catch (error) {
-        console.error('Error fetching interface info:', error);
-      } finally {
-        setIsLoading(false);
+
+  const fetchInterfaceInfo = async () => {
+    setIsLoading(true);
+    try {
+      const requestBody = {
+        deviceId: deviceIpAddress
+      };
+
+      const response = await axios.post(GET_INTERFACE_INTFINFO, requestBody);
+ 
+      
+      if (response) {
+        setInterfaceInfoData(response);
       }
-    };
+    } catch (error) {
+      console.error('Error fetching interface info:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    
   
     if (deviceIpAddress) {
       fetchInterfaceInfo();
@@ -125,7 +159,7 @@ const Interface = (props) => {
 
   
   
-  
+
 
   
   const interfaceDataSet = useSelector(
@@ -234,6 +268,38 @@ const calculateLinkStatus = () => {
   return result;
 };
 
+const refreshElagData = async () => {
+  try {
+    const response = await axios.post(GET_ELAG_CONFIG, {
+      deviceId: deviceIpAddress
+    });
+    console.log('Refreshed ELAG config data:', response); // Add log here
+
+    if (response) {
+      setElagConfigData(response);
+      // Also refresh the ELAG table if needed
+      if (elagRef.current) {
+        elagRef.current.refreshElagData();
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching ELAG config:', error);
+    toast.error('Failed to refresh ELAG configuration');
+  }
+};
+
+// Update ElagConfigModal to include the refresh callback
+const handleElagConfigUpdate = async () => {
+  await refreshElagData();
+};
+
+useEffect(() => {
+  if (!showElagModal) {
+    // Refresh ELAG data when modal closes
+    handleElagConfigUpdate();
+  }
+}, [showElagModal]);
+
 // Destructure with the correct property names
 const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus();
   useEffect(() => {
@@ -304,21 +370,21 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
             right: '40px',
             top: '15px',
             background: 'white',
-            padding: '15px',
+            padding: '10px',
             borderRadius: '8px',
             boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
             zIndex: 1000,
             border: '1px solid #e2e8f0',
-            width: '200px'
+            width: '170px'
           }}>
-            <div style={{ marginBottom: '15px' }}>
+            <div >
               <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-                <img src={PortUP} width={30} height={30} alt="Port Up" />
-                <span style={{ marginLeft: '10px', fontSize: '14px' }}>Link Status: Up</span>
+                <img src={PortUP} width={25} height={25} alt="Port Up" />
+                <span style={{ marginLeft: '10px', fontSize: '11px' }}>Link Status: Up</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                <img src={PortRED} width={30} height={30} alt="Port Down" />
-                <span style={{ marginLeft: '10px', fontSize: '14px' }}>Link Status: Down</span>
+                <img src={PortRED} width={25} height={25} alt="Port Down" />
+                <span style={{ marginLeft: '10px', fontSize: '11px' }}>Link Status: Down</span>
               </div>
             </div>
           </div>
@@ -373,6 +439,28 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
       
         return (
           <div style={{ position: 'relative' }}>
+                 <div style={{ 
+            position: 'absolute', 
+            right: '50px', 
+            top: '-10px',
+            cursor: 'pointer',
+            zIndex: 1000
+          }}>
+            <i 
+              className="ri-refresh-line"
+              style={{ 
+                fontSize: '20px',
+                backgroundColor: '#f1f5f9',
+                padding: '8px',
+                borderRadius: '50%',
+                color: '#64748b'
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRefreshAll();
+              }}
+            />
+          </div>
           <div style={{ 
             position: 'absolute', 
             right: '10px', 
@@ -561,6 +649,79 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
         };
       }, [showLegend]);
 
+      const renderElagPorts = () => {
+        if (!elagConfigData?.interfaceId) {
+          return null;
+        }
+      
+        // Convert the object into an array and sort by ELAG ID
+        const elagPorts = Object.entries(elagConfigData.interfaceId)
+          .map(([id, config]) => ({
+            elagId: id,
+            ...config
+          }))
+          .sort((a, b) => Number(a.elagId) - Number(b.elagId));
+      
+        return (
+          <div className="mt-5 mb-5">
+            <div style={{ 
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '20px',
+              paddingLeft: '25px'
+            }}>
+              {elagPorts.map((elag) => (
+                <div
+                  key={elag.elagId}
+                  onClick={() => {
+                    setSelectedElag(elag);
+                    setShowElagModal(true);
+                  }}
+                  style={{
+                    cursor: 'pointer',
+                    width: '45px'
+                  }}
+                >
+                  <div className="d-flex flex-column justify-content-between">
+                    
+                    <img
+                      src={elag["Admin Status"] >= "1" ? PortUP : PortRED}
+                      width={45}
+                      height={45}
+                      alt={`ELAG Port ${elag.elagId}`}
+                    />
+                    <div className="text-center" style={{color:'initial',fontSize:'10px'}}>
+                      <p className="mb-0">ELAG {elag.elagId}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      const handleRefreshAll = async () => {
+        try {
+  
+          
+          // Refresh both interface and ELAG data
+          await Promise.all([
+     
+            fetchElagConfig(),
+            fetchInterfaceConfig(),
+            fetchInterfaceData(),
+            fetchInterfaceInfo(),
+         
+          ]);
+      
+   
+        } catch (error) {
+          console.error('Error refreshing data:', error);
+          toast.error('Failed to refresh data');
+        }
+      };
+
 
   return (
     <React.Fragment>
@@ -613,6 +774,9 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
         <div >
             {renderPortLayout()}
         </div> 
+        <div>
+          {renderElagPorts()} {/* Add this line */}
+        </div>
         <HistoricalGraph deviceId={deviceIpAddress} />
         <div className="mb-12">
             <>
@@ -744,7 +908,17 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
               )}
             </>
         </div>
-
+        <ElagConfigModal
+  isOpen={showElagModal}
+  toggle={() => {
+    setShowElagModal(false);
+    setSelectedElag(null); // Reset selected ELAG when closing
+  }}
+  elagData={selectedElag}
+  deviceID={deviceIpAddress}
+  onConfigUpdate={() => {
+fetchElagConfig()  }}
+/>
           <Modals
             showModal={showModal}
             setShowModal={setShowModal}
