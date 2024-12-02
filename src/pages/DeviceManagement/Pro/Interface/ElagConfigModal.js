@@ -29,6 +29,7 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
 
 
@@ -86,31 +87,37 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
       }
   };
 
-  const handleDelete = async () => {
-    if (window.confirm('Are you sure you want to delete this ELAG configuration?')) {
-      setIsDeleting(true);
-      try {
-        const payload = {
-          deviceId: deviceID,
-          id: elagData.elagId
-        };
   
-        const response = await axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag`, {
-            data: payload  
-          });        
-          if (response) {
-          toast.success("ELAG configuration deleted successfully");
-          await onConfigUpdate(); // This will refresh the UI
-          toggle();
-        }
-      } catch (error) {
-        console.error("Error deleting ELAG configuration:", error);
-        toast.error("Failed to delete ELAG configuration");
-      } finally {
-        setIsDeleting(false);
+const toggleDeleteModal = () => {
+  setIsDeleteModalOpen(!isDeleteModalOpen);
+};
+
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      const payload = {
+        deviceId: deviceID,
+        id: elagData.elagId
+      };
+  
+      const response = await axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag`, {
+        data: payload
+      });
+      if (response) {
+        toast.success("ELAG configuration deleted successfully");
+        await onConfigUpdate(); // This will refresh the UI
+        toggle();
       }
+    } catch (error) {
+      console.error("Error deleting ELAG configuration:", error);
+      toast.error("Failed to delete ELAG configuration");
+    } finally {
+      setIsDeleting(false);
+      toggleDeleteModal();
     }
   };
+  
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -127,6 +134,7 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
 
 
     return (
+      <>
         <Modal isOpen={isOpen} toggle={toggle} size="lg">
         <ModalHeader toggle={toggle}>
           ELAG {elagData?.elagId}
@@ -264,7 +272,7 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
         </Row>
         <div className="d-flex justify-content-end mt-3 gap-2">
   <Button
-    onClick={handleDelete}
+    onClick={toggleDeleteModal}
     disabled={isDeleting || isSaving}
     style={{
       height: '28px',
@@ -324,7 +332,23 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
 </div>
                 </Form>
             </ModalBody>
+            </Modal>
+            <Modal isOpen={isDeleteModalOpen} toggle={toggleDeleteModal}>
+            <ModalHeader toggle={toggleDeleteModal}>Confirm Delete</ModalHeader>
+            <ModalBody>
+                Are you sure you want to delete this ELAG configuration?
+            </ModalBody>
+            <div className="modal-footer">
+                <Button color="secondary" onClick={toggleDeleteModal}>
+                    Cancel
+                </Button>
+                <Button color="danger" onClick={handleDelete}>
+                    Delete
+                </Button>
+            </div>
+       
         </Modal>
+        </>
     );
 };
 
