@@ -58,7 +58,7 @@ public class ActionConfigVxlanDTO {
             if (key.equals("Vxlan Dmac")) {
                 System.out.println("vxlan_dmac");
                 resultMap.put("vxlan_dmac", value);
-            } else if (key.equals("vxlan Dip")) {
+            } else if (key.equals("Vxlan Dip")) {
                 resultMap.put("vxlan_dip", value);
             }else if (key.equals("Vxlan Dport")) {
                 resultMap.put("vxlan_dport", value);

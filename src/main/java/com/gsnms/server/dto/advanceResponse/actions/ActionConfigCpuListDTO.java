@@ -25,18 +25,11 @@ public class ActionConfigCpuListDTO {
     private String cpu_vlan_load_balance_weight;
 
     public ActionConfigCpuListDTO(Map<String, Object> stringObjectMap) {
-        if (stringObjectMap == null || stringObjectMap.isEmpty()) {
-            System.out.println("vlanObj is empty or null.");
-        } else {
-            AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-            this.switchField = stringObjectMap.getOrDefault("switch", 0);
 
-            this.cpu_vlan_interfaces = stringObjectMap.getOrDefault("cpu_vlan_interfaces", "");
-
-            this.cpu_vlan_load_balance_mode = stringObjectMap.getOrDefault("cpu_vlan_load_balance_mode",  "").toString();
-
-            this.cpu_vlan_load_balance_weight = stringObjectMap.getOrDefault("cpu_vlan_load_balance_weight",  "").toString();
-        }
+        this.switchField = stringObjectMap.getOrDefault("switch", 0);
+        this.cpu_vlan_interfaces = stringObjectMap.getOrDefault("cpu_vlan_interfaces", "");
+        this.cpu_vlan_load_balance_mode = stringObjectMap.getOrDefault("cpu_vlan_load_balance_mode",  "").toString();
+        this.cpu_vlan_load_balance_weight = stringObjectMap.getOrDefault("cpu_vlan_load_balance_weight",  "").toString();
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

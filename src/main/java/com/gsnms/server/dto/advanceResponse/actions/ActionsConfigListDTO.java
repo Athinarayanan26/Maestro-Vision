@@ -86,7 +86,7 @@ public class ActionsConfigListDTO {
     @JsonProperty(value = "Additional Action")
     private ActionConfigAdditionalListDTO additional_actions;
 
-    @JsonProperty(value = "Basic Action")
+    @JsonProperty(value = "Basis Action")
     private ActionsConfigBasicListDTO basis_actions;
 
     public ActionsConfigListDTO(Map<String, Object> mapServerObj) {
