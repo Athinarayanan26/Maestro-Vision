@@ -27,7 +27,9 @@ import {
   PRO_UPDATE_ACTION_DATA,  
   PRO_DELETE_ACTION_DATA,  
   PRO_GET_GROUP_DATA,
-  PRO_GET_RULE2ACTION_DATA
+  PRO_GET_RULE2ACTION_DATA,
+  PRO_GET_INGRESS_CONFIG_DATA,
+  PRO_GET_INGRESS_STATS_DATA
 } from "./actionTypes";
 import {
   // Device list
@@ -117,6 +119,15 @@ import {
   getRule2actionInit,
   getRule2actionSuccess,
   getRule2actionFail,
+  
+  // GET INGRESS CONFIG LIST
+  getIngressConfigInit,
+  getIngressConfigSuccess,
+  getIngressConfigFail,  
+  // GET INGRESS STATS LIST
+  getIngressStatsInit,
+  getIngressStatsSuccess,
+  getIngressStatsFail,
 } from "./action";
 
 import {
@@ -145,6 +156,8 @@ import {
   
   pro_get_group_list,
   pro_get_rule2action_list,
+  pro_get_ingress_config_list,
+  pro_get_ingress_stats_list,
 } from "../../helpers/backend_helper";
 // Device list
 function* fetchDeviceList() {
@@ -540,6 +553,49 @@ export function* watchProGetRule2actionData() {
   yield takeEvery(PRO_GET_RULE2ACTION_DATA, onProGetRule2actionList);
 }
 
+
+// GET INGRESS CONFIG
+function* onProGetIngressConfigList({ payload: data }) {
+  try {
+    yield put(getIngressConfigInit());
+    const response = yield call(pro_get_ingress_config_list, data);
+    yield put(getIngressConfigSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message, { autoClose: 1000 });
+    }
+  } catch (error) {
+    yield put(getIngressConfigFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error, { autoClose: 1000 });
+    }
+  }
+}
+export function* watchProGetIngressConfigData() {
+  yield takeEvery(PRO_GET_INGRESS_CONFIG_DATA, onProGetIngressConfigList);
+}
+
+
+// GET INGRESS STATS
+function* onProGetIngressStatsList({ payload: data }) {
+  try {
+    yield put(getIngressStatsInit());
+    const response = yield call(pro_get_ingress_stats_list, data);
+    yield put(getIngressStatsSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message, { autoClose: 1000 });
+    }
+  } catch (error) {
+    yield put(getIngressStatsFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error, { autoClose: 1000 });
+    }
+  }
+}
+export function* watchProGetIngressStatsData() {
+  yield takeEvery(PRO_GET_INGRESS_STATS_DATA, onProGetIngressStatsList);
+}
+
+
 function* AdvancedPacketBrokerSaga() {
   yield all([fork(fetchDeviceList)]);
   yield all([fork(watchProSystemInfo)]);
@@ -566,6 +622,8 @@ function* AdvancedPacketBrokerSaga() {
   
   yield all([fork(watchProGetGroupData)]);
   yield all([fork(watchProGetRule2actionData)]);
+  yield all([fork(watchProGetIngressConfigData)]);
+  yield all([fork(watchProGetIngressStatsData)]);
 }
 
 export default AdvancedPacketBrokerSaga;

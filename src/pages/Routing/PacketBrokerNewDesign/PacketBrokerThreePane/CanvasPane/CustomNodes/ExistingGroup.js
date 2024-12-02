@@ -407,7 +407,7 @@ function ExistingGroup({ data, isConnectable }) {
         {showTooltip && (
           <div style={{
             position: 'absolute',
-            zIndex: 9999,
+            zIndex: 5,
             backgroundColor: '#dfdbdb',
             borderRadius: '0.5rem',
             padding: '0.5rem',

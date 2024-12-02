@@ -22,7 +22,7 @@ import ExistingBezierEdge from "./CustomEdge/ExistingbezierEdge";
 import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import NewBezierEdge from "./CustomEdge/NewEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
-import { getAclConfigData,getGroupData,getInterfacesConfigData,getRule2actionData,pro_getacldata } from "../../../../../store/actions";
+import {getGroupData,getInterfacesStatData,getIngressStatsData,getRule2actionData,getAclConfigData,getIngressConfigData } from "../../../../../store/AdvancedPacketBroker/action";
 import '../styles/reactflow.css';
 import dagre from 'dagre';
 import ConnectionLine from './CustomConnectionLine/connectionLine';
@@ -53,26 +53,33 @@ const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIn
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
 
 
-  const { pro_getgroupdata,pro_getinterfaceconfig,pro_getrule2actiondata } = useSelector((state) => ({
+  const { pro_getacldata,pro_getinterfacestat,pro_getingressstatsdata,pro_getinterfaceconfig,pro_getrule2actiondata ,pro_getingressgroupdata} = useSelector((state) => ({
     pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
     pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
     pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
-    
+    pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
+    pro_getingressgroupdata:state?.AdvancedPP_reducer?.pro_getingressgroupdata,
+    pro_getinterfacestat:state?.AdvancedPP_reducer?.pro_getinterfacestat,
+    pro_getingressstatsdata:state?.AdvancedPP_reducer?.pro_getingressstatsdata,
   }));
 
   useEffect(() => {
     dispatch(getGroupData({"deviceId":deviceId}))
     dispatch(getRule2actionData({"deviceId":deviceId}))
+    dispatch(getIngressConfigData({"deviceId":deviceId}))
+    dispatch(getAclConfigData(deviceId))
+    dispatch(getIngressStatsData({"deviceId":deviceId}))
   }, [dispatch]);
-  useEffect(() => {
-    dispatch(getInterfacesConfigData(deviceId));
-  }, [dispatch]);
+
+console.log(pro_getingressstatsdata)
+
+const findRuleList = (groupid) => {
+  console.log(groupid)
+  return pro_getacldata["aclGroups"] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid]["rules"] !== undefined ? pro_getacldata["aclGroups"]["group_"+groupid]["rules"].length:{} 
+
+}
 
 
-
-  function getInterfaceIds() {
-      return pro_getinterfaceconfig?.keys(pro_getinterfaceconfig["Interface Id"]);    
-  }
   // New group 
   const interfaceParams = (!Array.isArray(pro_getinterfaceconfig) && Object.keys(pro_getinterfaceconfig["Interface Id"]).length !== 0 )? pro_getinterfaceconfig["Interface Id"] : {"Interface Id": {}}
 console.log(interfaceParams)
@@ -238,9 +245,6 @@ Object.keys(mergedEntries).forEach((key, index) => {
   filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
 });
 
-console.log(filteredIngressEgress);
-
-
 
 // ///////////////////////////////////////////////////
 // Initialize the output object
@@ -307,7 +311,7 @@ Object.keys(inputData.Id).forEach(key => {
   });
 });
 
-console.log(outputData);
+
 
 // new method end
 
@@ -328,10 +332,10 @@ console.log(outputData);
 
 
 const groupList = !Array.isArray(outputData)  ? outputData : {}
-console.log(groupList)
+
 
   // Function to transform groupList into newnodes
-  console.log(groupList)
+
 const transformToNewNodes = (groupList) => {
   const newNodes = [];
   let xPosition = 0;
@@ -339,12 +343,12 @@ const transformToNewNodes = (groupList) => {
 
   Object.keys(groupList).forEach(groupKey => {
     const group = groupList[groupKey]['group'];
-    const groupName = group; // e.g., "group_9" -> "Group 9"
+    const groupName = group; 
     const rules = group.rules;
     // Create a new node for each group
     const newNode = {
-      id: `f${Math.floor(Math.random() * 10000)}`,  // Unique ID
-      type: "existingFilter",  // Assuming all are "existingFilter"
+      id: `f${Math.floor(Math.random() * 10000)}`, 
+      type: "existingFilter",  
       position: {
         x: xPosition,
         y: yPosition
@@ -352,14 +356,13 @@ const transformToNewNodes = (groupList) => {
       data: {
         label: "Group "+groupName,
         mapData: {
-          id: `map/${Math.floor(Math.random() * 10000)}`,  // Arbitrary map ID
+          id: `map/${Math.floor(Math.random() * 10000)}`, 
           arangoId: `map/${Math.floor(Math.random() * 10000)}`,
-          deviceId: deviceId,  // Assuming a fixed device ID
+          deviceId: deviceId,  
           'Group ID': groupName,
-          from: groupList[groupKey]["from"], //findInterfacesWithAclRuleGroup1(interfaceParams,groupName),  // Placeholder for "from" value
+          from: groupList[groupKey]["from"], 
           to: String( "Action "+groupList[groupKey]["to"]),
-          Action :groupList[groupKey]['group']["from"],
-          ruleIdList: {} //Object.keys(rules),  // Using rule keys for IDs
+          ruleIdList: findRuleList(groupName) 
         },
         modeofcreation: "Map"
       },
@@ -488,7 +491,7 @@ const transformedNodes = transformToNewNodes(groupList);
       const targetNodeIncomers = getIncomers(targetNode, nodes, edges);
       const targetNodeOutgoers = getOutgoers(targetNode, nodes, edges);
       const validTargetTypes = ['draggedEthernet', 'draggedPortchannel'];
-      console.log(sourceNode.type)
+      
       if (sourceNode.type === 'newFilter' && (targetNode.type === 'newFilter' || targetNode.type === 'existingFilter')) {
         return;
       }
@@ -670,9 +673,9 @@ const transformedNodes = transformToNewNodes(groupList);
       
       } else {
         const fromPorts = mapData?.data?.mapData?.from?.split(',').includes('') ? [] : mapData?.data?.mapData?.from?.split(',');
-     console.log(fromPorts)
+    
         const toPorts = mapData?.data?.mapData?.to?.split(',').includes('') ? [] : mapData?.data?.mapData?.to?.split(',');
-        console.log(toPorts)
+        
         const createNode = (port, type) => {
         const newNode = {
           id: getEID(),

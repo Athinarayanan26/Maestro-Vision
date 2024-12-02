@@ -87,8 +87,8 @@ body {
 
   .fc {
     .fc-toolbar {
-      > * {
-        > * {
+      >* {
+        >* {
           float: none;
         }
       }
@@ -201,6 +201,7 @@ body {
 }
 
 .react-dual-listbox {
+
   input:disabled,
   select:disabled {
     background-color: $input-disabled-bg !important;
@@ -237,6 +238,7 @@ input:-webkit-autofill:active {
   display: inline-flex;
   margin-bottom: 0.6rem;
 }
+
 .device-arragement {
   font-size: 18px !important;
   font-weight: 600 !important;
@@ -259,8 +261,9 @@ input:-webkit-autofill:active {
   transform: translateY(calc(-1.5rem / 5));
   box-shadow: 0 5px 10px rgba(30, 32, 37, 0.12);
 }
+
 // Horizontal menu theme
-.react-flow__node .card{
+.react-flow__node .card {
   z-index: 0;
   //transform: translate(0px, 0px);
   pointer-events: all;
@@ -275,18 +278,21 @@ input:-webkit-autofill:active {
   // box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
   // max-width: 220px !important;
   // min-width: 220px !important;
-  border:none !important;
+  border: none !important;
   box-shadow: none !important;
 }
+
 .react-flow__node .card .row {
   // height: 50px !important;
   // margin-top: -16px !important;
 }
-.react-flow__node .card .row div:nth-child(2) svg{
+
+.react-flow__node .card .row div:nth-child(2) svg {
   margin-top: 30px !important;
   position: absolute !important;
 }
-.trafficonhover{
+
+.trafficonhover {
   position: absolute;
   background-color: antiquewhite;
   border-radius: 4px;
@@ -295,7 +301,8 @@ input:-webkit-autofill:active {
   margin-top: 8px;
   z-index: 9999;
 }
-.trafficonhoverNew{
+
+.trafficonhoverNew {
   position: absolute;
   border-radius: 4px;
   background-image: linear-gradient(#dfdbdb, #fffff9, #dfdbdb);
@@ -303,36 +310,43 @@ input:-webkit-autofill:active {
   box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
   z-index: 9999;
 }
-.react-flow__node .card span strong{
+
+.react-flow__node .card span strong {
   position: absolute;
   margin-top: 42px;
   text-align: center;
   width: 120px;
   font-size: 18px;
 }
-.panelcontroller .card{
+
+.panelcontroller .card {
   border-radius: 0px !important;
   padding: 0px !important;
   margin: 0px !important;
 }
-.interfacepanellist{
+
+.interfacepanellist {
 
   width: 114px;
 }
-.gitval{
+
+.gitval {
   position: absolute;
   width: 100px;
   margin-top: 22px;
 }
-.interfacespeedclass{
+
+.interfacespeedclass {
   text-align: center;
   width: 87px;
   padding-top: 20px;
 }
-.tp40{
-  top:-40px;
+
+.tp40 {
+  top: -40px;
 }
-.deletefilterconfig{
+
+.deletefilterconfig {
   font-size: 1.2em;
   cursor: pointer;
   position: absolute;
@@ -344,7 +358,8 @@ input:-webkit-autofill:active {
   border-radius: 50%;
   border: none;
 }
-.editfilterconfig{
+
+.editfilterconfig {
   font-size: 1.2em;
   cursor: pointer;
   position: absolute;
@@ -355,7 +370,8 @@ input:-webkit-autofill:active {
   border-radius: 50%;
   border: none;
 }
-.editinterfaceconfig{
+
+.editinterfaceconfig {
   font-size: 1.2em;
   cursor: pointer;
   position: absolute;
@@ -366,7 +382,8 @@ input:-webkit-autofill:active {
   border-radius: 50%;
   border: none;
 }
-.mapconfig3dotmenu{
+
+.mapconfig3dotmenu {
   font-size: 1.2em;
   cursor: pointer;
   position: absolute;
@@ -377,9 +394,10 @@ input:-webkit-autofill:active {
   z-index: 9999;
   border-radius: 50%;
   border: none;
-  padding:50x;
+  padding: 50x;
 }
-.deletefilterconfiguration{
+
+.deletefilterconfiguration {
   font-size: 1.2em;
   cursor: pointer;
   position: absolute;
@@ -392,7 +410,7 @@ input:-webkit-autofill:active {
   border: none;
 }
 
-.editmapconfiguration{
+.editmapconfiguration {
   // font-size: 1.2em;
   // cursor: pointer;
   // position: absolute;
@@ -416,7 +434,7 @@ input:-webkit-autofill:active {
   font-size: 25px;
 }
 
-.rightbarpacketbroker{
+.rightbarpacketbroker {
   width: 100%;
   /* margin-top: 15px; */
   user-select: none;
@@ -428,39 +446,44 @@ input:-webkit-autofill:active {
   left: 0;
   right: 0;
 }
-.rightbarpacketbroker .editpanell{
+
+.rightbarpacketbroker .editpanell {
   width: 80%;
   margin: auto;
   margin-top: 2%;
   height: 90% !important;
   overflow: scroll;
 }
-.mapconfigpanel{
-    position:fixed;
-    width: 100%;
-    margin:auto;
-    user-select: none;
-    top:0;
-    bottom:0;
-    left:0;
-    right:0;
-    z-index: 1003;
-    background-color: rgba(0, 0, 0, 0.6);
+
+.mapconfigpanel {
+  position: fixed;
+  width: 100%;
+  margin: auto;
+  user-select: none;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1003;
+  background-color: rgba(0, 0, 0, 0.6);
 }
-.mapconfigpanel .mapconfigpanelinner{
+
+.mapconfigpanel .mapconfigpanelinner {
   width: 80%;
   top: 2%;
   margin: auto !important;
   height: 94% !important;
   overflow: scroll;
-  padding:10px;
+  padding: 10px;
 }
-.existingethernet{
+
+.existingethernet {
   position: absolute;
   width: 120px;
   margin-bottom: 0px;
 }
-.filterImagesvg{
+
+.filterImagesvg {
   display: flex;
   // height: 65px;
   // width: 55px;
@@ -469,37 +492,44 @@ input:-webkit-autofill:active {
   // margin-top: -11px;
   // margin-right: 15px;
 }
-.interfacelistpanel{
+
+.interfacelistpanel {
   background: gainsboro;
 }
-.toolheadingconfig{
+
+.toolheadingconfig {
   font-weight: 100 !important;
   font-size: small;
   color: #878a99 !important;
 }
-.headerpanelmap{
+
+.headerpanelmap {
   // width: 69%;
   // margin: auto;
   width: 580px;
   margin-left: 11%;
 }
-.filtermapbtn{
+
+.filtermapbtn {
   background-image: linear-gradient(#58c4f5, #fffff9, #58c4f5);
   border: 2px outset #dbdbdb !important;
   box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
   width: 114px;
   border-radius: 4px !important;
 }
-.configpannel{
-  background:'#707070 !important'
+
+.configpannel {
+  background: '#707070 !important'
 }
-.trafficstatpopup{
+
+.trafficstatpopup {
   color: #ffb300;
   cursor: pointer;
   font-size: 18px;
   z-index: 1064;
 }
-.filterconnector{
+
+.filterconnector {
   height: 27px;
   width: 27px;
   /* padding: 0px; */
@@ -509,9 +539,10 @@ input:-webkit-autofill:active {
   padding-right: 0px;
   margin-left: 8px;
 }
+
 // popupconfig
 
-.modeSwitcher{
+.modeSwitcher {
   padding: 8px;
   text-decoration: none;
   color: white;
@@ -521,8 +552,8 @@ input:-webkit-autofill:active {
   // border: 0px outset #fbfbfb !important;
 }
 
- 
- 
+
+
 .nav__submenu {
   display: none;
   position: fixed;
@@ -539,75 +570,90 @@ input:-webkit-autofill:active {
   box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
   padding: 3px 5px;
 }
-.nav__submenu-item, .nav__menu-item{
+
+.nav__submenu-item,
+.nav__menu-item {
   text-decoration: none !important;
   list-style-type: none;
 }
+
 .nav__menu-item:hover {
   .nav__submenu {
     display: block;
     list-style-type: none;
   }
 }
-.nav__submenu-item:hover{
+
+.nav__submenu-item:hover {
   background-color: rgb(230, 230, 230);
 }
-.optionIcon{
+
+.optionIcon {
   font-size: 24px;
   color: #635f5f;
   position: absolute;
   margin-left: -21px;
 }
-.react-flow__node .card input{
-  margin-top:13px;
+
+.react-flow__node .card input {
+  margin-top: 13px;
 }
-.mapcreatecancelbtn{
-   padding: 1px 4px;
-   border:none;
-   background-color: rgb(230, 230, 230);
-   border-radius: 0px;
-   color: red;
+
+.mapcreatecancelbtn {
+  padding: 1px 4px;
+  border: none;
+  background-color: rgb(230, 230, 230);
+  border-radius: 0px;
+  color: red;
 }
-.mapcreatecancelbtn:hover{
-   padding: 1px 4px;
-   border:none;
-   background-color: rgb(230, 230, 230);
-   border-radius: 0px;
-   color: red;
+
+.mapcreatecancelbtn:hover {
+  padding: 1px 4px;
+  border: none;
+  background-color: rgb(230, 230, 230);
+  border-radius: 0px;
+  color: red;
 }
-.mapcreatebtn{
-   padding: 1px 4px;
-   border:none;
-   background-color: rgb(230, 230, 230);
-   border-radius: 0px;
-   color: green;
+
+.mapcreatebtn {
+  padding: 1px 4px;
+  border: none;
+  background-color: rgb(230, 230, 230);
+  border-radius: 0px;
+  color: green;
 }
-.ml-1{
-  margin-left:10px;
+
+.ml-1 {
+  margin-left: 10px;
 }
-.ml-2{
-  margin-left:20px;
+
+.ml-2 {
+  margin-left: 20px;
 }
-.mapcreatebtn:hover{
-   padding: 1px 4px;
-   border:none;
-   background-color: rgb(230, 230, 230);
-   border-radius: 0px;
-   color: green;
+
+.mapcreatebtn:hover {
+  padding: 1px 4px;
+  border: none;
+  background-color: rgb(230, 230, 230);
+  border-radius: 0px;
+  color: green;
 }
-.searchiconinterface{
+
+.searchiconinterface {
   position: absolute;
-    left: 19px;
-    top: 4px;
-    color: #8f8f8f;
+  left: 19px;
+  top: 4px;
+  color: #8f8f8f;
 }
-.searchinterfaceinput{
+
+.searchinterfaceinput {
   background: rgb(247, 247, 247);
   height: 30px;
   padding: 5px 5px 5px 24px;
   border-radius: 0px;
 }
-.closemapconfig{
+
+.closemapconfig {
   position: absolute;
   right: 13px;
   font-size: 20px;
@@ -615,12 +661,14 @@ input:-webkit-autofill:active {
   z-index: 1023;
   top: -7px;
 }
-.iconsetup{
+
+.iconsetup {
   width: 26px;
   height: 26px;
   text-align: center;
   padding: 2px;
 }
+
 .dotgreen {
   height: 14px;
   width: 14px;
@@ -628,6 +676,7 @@ input:-webkit-autofill:active {
   border-radius: 50%;
   display: inline-block;
 }
+
 .dotorange {
   height: 14px;
   width: 14px;
@@ -638,13 +687,15 @@ input:-webkit-autofill:active {
 
 
 .success-icon {
-  color: green; /* Change this to your desired success color */
+  color: green;
+  /* Change this to your desired success color */
   position: absolute;
   margin-top: -6px;
 }
 
 .failure-icon {
-  color: red; /* Change this to your desired failure color */
+  color: red;
+  /* Change this to your desired failure color */
   position: absolute;
   margin-top: -6px;
 }
@@ -669,14 +720,15 @@ input:-webkit-autofill:active {
 }
 
 .xmodal-actions {
-  float:right;
+  float: right;
 }
 
 .card .card-header {
   min-height: 36px !important;
 }
-.nav-tabs-custom.card-header-tabs .nav-link{
-  padding:8px 20px !important;
+
+.nav-tabs-custom.card-header-tabs .nav-link {
+  padding: 8px 20px !important;
 }
 
 .hover-effect {
@@ -692,17 +744,19 @@ input:-webkit-autofill:active {
   position: absolute;
   z-index: 1;
   right: 10%;
-  width:400px;
+  width: 400px;
   opacity: 0;
-  padding:20px;
+  padding: 20px;
   transition: opacity 0.3s;
   box-shadow: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
 }
+
 .hover-effect:hover .tooltip {
   visibility: visible;
   opacity: 1;
 }
-.board_refresh_drag_drop{
+
+.board_refresh_drag_drop {
   float: right;
   position: relative;
   right: 37px;
@@ -711,27 +765,48 @@ input:-webkit-autofill:active {
   cursor: pointer;
   font-size: large;
 }
-.with-30{
-  width:24%;
-  float: left; 
-}
-.with-50{
-  width:49%;
-  float: left; 
+
+.with-30 {
+  width: 24%;
+  float: left;
 }
 
+.with-50 {
+  width: 49%;
+  float: left;
+}
 
-.greendot{
+.with-200 {
+  min-width: 200 px !important;
+  width: 200 px !important;
+  float: left;
+}
+
+.greendot {
   display: 'inline-block';
-   width: '10px';
-    height: '10px';
-     border-radius: '50%';
-      background: 'green'; margin-left: '5px'
+  width: '10px';
+  height: '10px';
+  border-radius: '50%';
+  background: 'green';
+  margin-left: '5px'
 }
-.orangedot{
-   display: 'inline-block';
-    width: '10px';
-     height: '10px';
-      border-radius: '50%';
-       background: 'orange'; margin-left: '5px'
+
+.orangedot {
+  display: 'inline-block';
+  width: '10px';
+  height: '10px';
+  border-radius: '50%';
+  background: 'orange';
+  margin-left: '5px'
+}
+
+.rmsc .dropdown-heading {
+  height: 25px !important;
+
+}
+
+.rmsc .dropdown-container {
+  border-radius: 3px !important;
+  width: 200px !important;
+  min-width: 200px !important;
 }
