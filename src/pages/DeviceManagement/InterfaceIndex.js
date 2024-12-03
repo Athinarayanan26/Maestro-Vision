@@ -34,10 +34,7 @@ const InterfaceIndex = ({ deviceId }) => {
                 await interfaceConfigRef.current.handleRefresh();
             } catch (error) {
                 console.error("Error refreshing interface config:", error);
-                toast.error("Failed to refresh interface config", {
-                    toastId: "refresh-config-error-toast",
-                    pauseOnFocusLoss: false
-                });
+             
             } finally {
                 setRefreshingConfig(false);
             }
@@ -51,10 +48,7 @@ const InterfaceIndex = ({ deviceId }) => {
                 await trafficStatsRef.current.handleRefresh();
             } catch (error) {
                 console.error("Error refreshing traffic stats:", error);
-                toast.error("Failed to refresh traffic stats", {
-                    toastId: "refresh-error-toast",
-                    pauseOnFocusLoss: false
-                });
+               
             } finally {
                 setRefreshing(false);
             }

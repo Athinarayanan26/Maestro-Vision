@@ -22,10 +22,7 @@ const ElagIndex = () => {
                 await elagConfigRef.current.handleRefresh();
             } catch (error) {
                 console.error("Error refreshing ELAG config:", error);
-                toast.error("Failed to refresh ELAG config", {
-                    toastId: "refresh-config-error-toast",
-                    pauseOnFocusLoss: false
-                });
+               
             } finally {
                 setRefreshingConfig(false);
             }
@@ -55,10 +52,7 @@ const ElagIndex = () => {
                 await elagStatsRef.current.handleRefresh();
             } catch (error) {
                 console.error("Error refreshing ELAG stats:", error);
-                toast.error("Failed to refresh ELAG stats", {
-                    toastId: "refresh-error-toast",
-                    pauseOnFocusLoss: false
-                });
+               
             } finally {
                 setRefreshing(false);
             }

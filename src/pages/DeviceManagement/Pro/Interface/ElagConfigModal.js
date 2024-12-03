@@ -126,7 +126,6 @@ const toggleDeleteModal = () => {
       
     } catch (error) {
       console.error("Error refreshing configuration:", error);
-      toast.error("Failed to refresh configuration");
     } finally {
       setRefreshing(false);
     }

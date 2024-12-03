@@ -284,7 +284,6 @@ const refreshElagData = async () => {
     }
   } catch (error) {
     console.error('Error fetching ELAG config:', error);
-    toast.error('Failed to refresh ELAG configuration');
   }
 };
 
@@ -718,7 +717,6 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
    
         } catch (error) {
           console.error('Error refreshing data:', error);
-          toast.error('Failed to refresh data');
         }
       };
 

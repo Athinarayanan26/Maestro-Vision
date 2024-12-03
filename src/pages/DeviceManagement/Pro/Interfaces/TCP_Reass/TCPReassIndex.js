@@ -26,10 +26,7 @@ const TCPReassIndex = () => {
                 await tcpReassConfigRef.current.fetchTcpReassConfig();
             } catch (error) {
                 console.error("Error refreshing TCP Reassembly config:", error);
-                toast.error("Failed to refresh config", {
-                    toastId: "refresh-config-error-toast",
-                    pauseOnFocusLoss: false
-                });
+               
             } finally {
                 setRefreshingConfig(false);
             }
@@ -44,10 +41,7 @@ const TCPReassIndex = () => {
                 await tcpReassStatsRef.current.fetchTcpReassStats();
             } catch (error) {
                 console.error("Error refreshing TCP Reassembly stats:", error);
-                toast.error("Failed to refresh stats", {
-                    toastId: "refresh-stats-error-toast",
-                    pauseOnFocusLoss: false
-                });
+              
             } finally {
                 setRefreshing(false);
             }

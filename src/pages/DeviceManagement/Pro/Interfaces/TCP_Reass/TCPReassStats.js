@@ -100,7 +100,6 @@ const TCPReassStats = forwardRef(function TCPReassStats({ searchTerm, counterCle
             setTcpReassStats(response || {});
         } catch (err) {
             setTcpReassStats({});
-         //   toast.error('Failed to refresh TCP Reassembly statistics', { toastId: 'refresh-error', pauseOnFocusLoss: false });
         } finally {
             if (isManualRefresh) {
                 setManualRefreshing(false);

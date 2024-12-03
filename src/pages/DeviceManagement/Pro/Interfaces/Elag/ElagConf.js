@@ -2,7 +2,7 @@ import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'rea
 import axios from 'axios';
 import { Table, Input, FormFeedback, Spinner, Popover, PopoverBody, Button } from 'reactstrap';
 import { useParams } from 'react-router-dom';
-import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG , GET_ELAG_CONFIG , CREATE_ELAG_NEW_CONFIG} from '../../../../../helpers/url_helper';
+import { DOMAIN, PORT_8081, PROTOCOL , GET_ELAG_CONFIG , CREATE_ELAG_NEW_CONFIG} from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
