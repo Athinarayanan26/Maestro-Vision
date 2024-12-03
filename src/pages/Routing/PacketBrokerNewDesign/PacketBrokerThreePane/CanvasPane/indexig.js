@@ -71,7 +71,7 @@ const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIn
     dispatch(getIngressStatsData({"deviceId":deviceId}))
   }, [dispatch]);
 
-console.log(pro_getingressstatsdata)
+
 
 const findRuleList = (groupid) => {
   console.log(groupid)
@@ -103,44 +103,44 @@ function filterDataByRuleToAction(data) {
     );
 }
 
-// Example usage
-const data = {
-    "IG48": { "Ingress Config": { "Rule To Action": {} } },
-    "IG49": { "Ingress Config": { "Rule To Action": {} } },
-    "IG1": { "Ingress Config": { "Rule To Action": { "9": 12 } } },
-    "IG2": { "Ingress Config": { "Rule To Action": { "1": 1 } } },
-    "IG3": { "Ingress Config": { "Rule To Action": {} } }
-};
+// // Example usage
+// const data = {
+//     "IG48": { "Ingress Config": { "Rule To Action": {} } },
+//     "IG49": { "Ingress Config": { "Rule To Action": {} } },
+//     "IG1": { "Ingress Config": { "Rule To Action": { "9": 12 } } },
+//     "IG2": { "Ingress Config": { "Rule To Action": { "1": 1 } } },
+//     "IG3": { "Ingress Config": { "Rule To Action": {} } }
+// };
 
-const filteredData = filterDataByRuleToAction(data);
-console.log(filteredData);
-// Function to dynamically filter all keys and values
-const filterRules = (data) => {
-  let result = {};
+// const filteredData = filterDataByRuleToAction(data);
+// console.log(filteredData);
+// // Function to dynamically filter all keys and values
+// const filterRules = (data) => {
+//   let result = {};
 
-  // Check if 'Id' exists and is an object
-  if (data) {
-      // Iterate through each item in the 'Id' object using Object.keys()
-      Object.keys(data).forEach(id => {
-          const ingressConfig = data[id]["Ingress Config"];
+//   // Check if 'Id' exists and is an object
+//   if (data) {
+//       // Iterate through each item in the 'Id' object using Object.keys()
+//       Object.keys(data).forEach(id => {
+//           const ingressConfig = data[id]["Ingress Config"];
           
-          // Ensure 'Ingress Config' and 'Rule To Action' exist before accessing
-          if (ingressConfig && ingressConfig["Rule To Action"]) {
-              const rules = ingressConfig["Rule To Action"];
+//           // Ensure 'Ingress Config' and 'Rule To Action' exist before accessing
+//           if (ingressConfig && ingressConfig["Rule To Action"]) {
+//               const rules = ingressConfig["Rule To Action"];
               
-              // Add all keys and their values to the result object
-              Object.assign(result, rules);
-          }
-      });
-  }
+//               // Add all keys and their values to the result object
+//               Object.assign(result, rules);
+//           }
+//       });
+//   }
   
-  return result;
-};
+//   return result;
+// };
 
-// Automatically filter and extract all keys and values from "Rule To Action"
-const filtered = filterRules(filteredData);
+// // Automatically filter and extract all keys and values from "Rule To Action"
+// const filtered = filterRules(filteredData);
 
-console.log(filtered);
+// console.log(filtered);
 
 
 
@@ -158,41 +158,9 @@ console.log(filtered);
 
 
 // new method 
-
+console.log(pro_getrule2actiondata)
 const inputData = !Array.isArray(pro_getrule2actiondata) ? pro_getrule2actiondata : {"Id":{}}
 
-
-const inputData1 = {
-  "Id": {
-    "IG48": {
-      "Ingress Config": {
-        "Rule To Action": {}
-      }
-    },
-    "IG28": {
-      "Ingress Config": {
-        "Rule To Action": {
-          "8": 14,
-          "7": 13
-        }
-      }
-    },
-    "IG1": {
-      "Ingress Config": {
-        "Rule To Action": {
-          "9": 12
-        }
-      }
-    },
-    "IG5": {
-      "Ingress Config": {
-        "Rule To Action": {
-          "9": 12
-        }
-      }
-    }
-  }
-};
 
 const result = {};
 
@@ -247,69 +215,38 @@ Object.keys(mergedEntries).forEach((key, index) => {
 
 
 // ///////////////////////////////////////////////////
-// Initialize the output object
-const inputData2 = {
-  "Id": {
-    "IG48": {
-      "Ingress Config": {
-        "Rule To Action": {}
-      }
-    },
-    "IG28": {
-      "Ingress Config": {
-        "Rule To Action": {
-          "8": 14,
-          "7": 13
-        }
-      }
-    },
-    "IG1": {
-      "Ingress Config": {
-        "Rule To Action": {
-          "9": 12
-        }
-      }
-    },
-    "IG5": {
-      "Ingress Config": {
-        "Rule To Action": {
-          "9": 12
-        }
-      }
-    }
-  }
-};
 
-// Initialize the output object
-let outputData = {};
-var mapCount2 = 1;
 
-// Iterate through the inputData to create the desired structure
-Object.keys(inputData.Id).forEach(key => {
-  const ruleToAction = inputData.Id[key]["Ingress Config"]["Rule To Action"];
+// // Initialize the output object
+// let outputData = {};
+// var mapCount2 = 1;
 
-  // Iterate through the rules inside Rule To Action
-  Object.keys(ruleToAction).forEach(group => {
-    const to = ruleToAction[group];
-    const from = key;
+// // Iterate through the inputData to create the desired structure
+// Object.keys(inputData.Id).forEach(key => {
+//   const ruleToAction = inputData.Id[key]["Ingress Config"]["Rule To Action"];
 
-    // Check if this group has already been added to the outputData
-    const existingMap = Object.values(outputData).find(map => map.to === to && map.group === group);
+//   // Iterate through the rules inside Rule To Action
+//   Object.keys(ruleToAction).forEach(group => {
+//     const to = ruleToAction[group];
+//     const from = key;
 
-    if (existingMap) {
-      // If an entry already exists with the same "to" and "group", combine the "from" values
-      existingMap.from = existingMap.from.includes(from) ? existingMap.from : existingMap.from + ',' + from;
-    } else {
-      // Otherwise, create a new map
-      outputData[`map${mapCount2}`] = {
-        from: from,
-        to: to,
-        group: group
-      };
-      mapCount2++;
-    }
-  });
-});
+//     // Check if this group has already been added to the outputData
+//     const existingMap = Object.values(outputData).find(map => map.to === to && map.group === group);
+
+//     if (existingMap) {
+//       // If an entry already exists with the same "to" and "group", combine the "from" values
+//       existingMap.from = existingMap.from.includes(from) ? existingMap.from : existingMap.from + ',' + from;
+//     } else {
+//       // Otherwise, create a new map
+//       outputData[`map${mapCount2}`] = {
+//         from: from,
+//         to: to,
+//         group: group
+//       };
+//       mapCount2++;
+//     }
+//   });
+// });
 
 
 
@@ -331,7 +268,7 @@ Object.keys(inputData.Id).forEach(key => {
 
 
 
-const groupList = !Array.isArray(outputData)  ? outputData : {}
+const groupList = !Array.isArray(result)  ? result : {}
 
 
   // Function to transform groupList into newnodes
@@ -340,7 +277,7 @@ const transformToNewNodes = (groupList) => {
   const newNodes = [];
   let xPosition = 0;
   let yPosition = 0;
-
+console.log(groupList)
   Object.keys(groupList).forEach(groupKey => {
     const group = groupList[groupKey]['group'];
     const groupName = group; 
@@ -829,6 +766,8 @@ const transformedNodes = transformToNewNodes(groupList);
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
+      console.log(allNodes)
+      console.log(allEdges)
     } else {
       const noDataNode = {
         id: 'annotation-1',
