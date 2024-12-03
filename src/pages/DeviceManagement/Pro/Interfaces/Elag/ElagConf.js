@@ -282,6 +282,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
       console.error('Error updating ELAG configurations:', error);
       const errorMessage = error.response?.data?.message || 'Unknown error';
       toast.error(`ELAG configurations update failed: ${errorMessage}`, { autoClose: 2000, toastId: 'elagBulkUpdateError', pauseOnFocusLoss: false });
+      fetchElagInfo();
     } finally {
       setIsSaving(false);
     }

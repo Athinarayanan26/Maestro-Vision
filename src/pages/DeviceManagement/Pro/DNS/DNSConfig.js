@@ -99,17 +99,20 @@ const DNSConfig = forwardRef((props, ref) => {
           toastId: "dns-config-success",
           pauseOnFocusLoss: false
         });
+        await fetchData();
       } else {
         toast.error(responses?.message || "Failed to update DNS configuration", {
           toastId: "dns-config-error",
           pauseOnFocusLoss: false
         });
+        await fetchData();
       }
     } catch (error) {
       toast.error(error?.error || "Failed to update DNS configuration", {
         toastId: "dns-config-error",
         pauseOnFocusLoss: false
       });
+      await fetchData();
     } finally {
       setLoading({agingTime: false, domainName: false});
     }

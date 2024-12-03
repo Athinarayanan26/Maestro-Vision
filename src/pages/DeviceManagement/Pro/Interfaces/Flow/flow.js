@@ -114,10 +114,12 @@ const Flow = () => {
             } else {
                 const errorMessage = response?.message || "Failed to save changes";
                 toast.error(errorMessage, { toastId: 'save-all-error', pauseOnFocusLoss: false });
+                await fetchFlowConfig();
             }
         } catch (error) {
             console.error('Error saving Flow config:', error);
             toast.error("Failed to save changes", { toastId: 'save-all-error', pauseOnFocusLoss: false });
+            await fetchFlowConfig();
         } finally {
             setIsSaving(false);
         }

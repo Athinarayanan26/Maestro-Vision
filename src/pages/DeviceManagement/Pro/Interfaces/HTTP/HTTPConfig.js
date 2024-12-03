@@ -130,6 +130,7 @@ const HTTPConfig = forwardRef((props, ref) => {
                     toastId: "update-error",
                     pauseOnFocusLoss: false
                 });
+                await fetchHttpConfig();
             }
         } catch (error) {
             const errorMessage = error || "Error saving configuration";
@@ -137,6 +138,7 @@ const HTTPConfig = forwardRef((props, ref) => {
                 toastId: "save-error", 
                 pauseOnFocusLoss: false
             });
+            await fetchHttpConfig();
         }
         setIsSaving(false);
     };

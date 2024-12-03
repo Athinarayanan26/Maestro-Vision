@@ -276,12 +276,14 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
             toastId: "save-error",
             pauseOnFocusLoss: false
           });
+          fetchData();
         }
       } catch (error) {
         toast.error(error?.message || "Failed to save Netflow configuration", {
           toastId: "save-error",
           pauseOnFocusLoss: false
         });
+        fetchData();
       } finally {
         setIsSaving(false);
       }

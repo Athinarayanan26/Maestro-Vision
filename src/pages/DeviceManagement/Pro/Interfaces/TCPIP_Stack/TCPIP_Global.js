@@ -59,12 +59,14 @@ const TCPIP_Global = React.forwardRef((props, ref) => {
                     toastId: 'update-tcpip-global-error',
                     pauseOnFocusLoss: false
                 });
+                await fetchData();
             }
         } catch (error) {
             toast.error(error?.message || 'Error saving changes. Please try again.', {
                 toastId: 'update-tcpip-global-error',
                 pauseOnFocusLoss: false
             });
+            await fetchData();
         } finally {
             setIsSaving(false);
         }

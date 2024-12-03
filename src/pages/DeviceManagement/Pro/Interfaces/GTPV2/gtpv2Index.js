@@ -160,10 +160,12 @@ const GTPV2Combined = () => {
                     toastId: 'update-error',
                     pauseOnFocusLoss: false
                 });
+                await fetchGtpv2Config();
             }
         } catch (error) {
             console.error('Error saving GTPV2 config:', error);
             toast.error('Failed to update configuration');
+            await fetchGtpv2Config();
         } finally {
             setIsSaving(false);
         }
@@ -233,6 +235,20 @@ const GTPV2Combined = () => {
     const filteredStats = STATS_FIELDS.filter(field => 
         field.toLowerCase().includes(statsFilter.toLowerCase())
       );
+
+      const handleRefresh = async () => {
+        setRefreshing(true);
+        try {
+            await Promise.all([
+                fetchGtpv2Config(),
+                fetchGtpv2Stats()
+            ]);
+        } catch (error) {
+            console.error('Error refreshing data:', error);
+        } finally {
+            setRefreshing(false);
+        }
+    };
       
 
     return (
@@ -253,7 +269,7 @@ const GTPV2Combined = () => {
                         {/* Refresh Button */}
                         <Button
                             id="refreshButton"
-                            onClick={fetchGtpv2Stats}
+                            onClick={handleRefresh}
                             disabled={refreshing}
                             style={{
                                 width: '28px',

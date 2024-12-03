@@ -110,13 +110,13 @@ function SonicInterfaceConfig(props) {
       [interfaceId]: true
     }));
 
-    toast.loading(`Updating interface configuration for ${interfaceId}...`, {
-      toastId,
-      pauseOnFocusLoss: false,
-      closeButton: true,
-      position: toast.POSITION.TOP_RIGHT,
-      containerId: 'interface-config-toast'
-    });
+    // toast.loading(`Updating interface configuration for ${interfaceId}...`, {
+    //   toastId,
+    //   pauseOnFocusLoss: false,
+    //   closeButton: true,
+    //   position: toast.POSITION.TOP_RIGHT,
+    //   containerId: 'interface-config-toast'
+    // });
     
     try {
       const payload = {

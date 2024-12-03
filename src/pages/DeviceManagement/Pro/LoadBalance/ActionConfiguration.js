@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { MultiSelect } from "react-multi-select-component";
 import { useFormik } from "formik";
 import Loadersm from "../../../../Components/Common/Loadersm";
-import { Global_Interface_Type, Global_Erspan_Type, Global_Basic_Action } from "../../../../common/globalfields"
+import { Global_Interface_Type, Global_Erspan_Type, Global_Basic_Action, Global_Designated_Strip, Global_slice_type, Global_desensitization_offset_type, Global_sample_output_mode, Gloabl_sample_output_layer_type } from "../../../../common/globalfields"
 import ACLMaplist from "./ACLMaplist";
 import ActionGroupForm from "./ActionGroupForm";
 import ActionCreate from "./ActionCreate"
@@ -130,22 +130,36 @@ const ActionConfiguration = () => {
     initialValues: {
     },
     onSubmit: async (values) => {
-      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } });
+      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight","Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } });
+      const add_cpu_vlan = {};
+      ["Cpu Vlan Interfaces", "Cpu Vlan Load Balance Mode", "Cpu Vlan Load Balance Weight"].forEach(param => { 
+        if (param in values && values[param]) { 
+          add_cpu_vlan[param] = values[param]; 
+        } 
+      });
+      const edit_mac = {};
+      ["Edit Mac Source", "Edit Mac Destination", "Edit Mac Type"].forEach(param => { 
+        if (param === "Edit MAC Switch") {
+          edit_mac["Switch"] = values[param];
+        } else if (param in values && values[param]) { 
+          edit_mac[param] = values[param]; 
+        } 
+      });
       const add_mac_tag = {};["Mac Tag Port Type", "Mac Tag Region", "Mac Tag Small Province", "Mac Tag Big Province"].forEach(param => { if (param in values && values[param]) { (param === "Add MAC Tag Switch") ? add_mac_tag["Switch"] = values[param] : add_mac_tag[param] = values[param] } });
-      const sample_output = {};["Sample Output Interval Base", "Sample Output Interval Start", "Sample Output Interval End"].forEach(param => { if (param in values && values[param]) { (param === "Sample Output Switch") ? sample_output["Switch"] = values[param] : sample_output[param] = values[param] } });
-      const refill_dmac_hash = {};["HashModulus", "IpLen", "FillZeroEnable"].forEach(param => { if (param in values && values[param]) { (param === 'Refill DMAC Hash Switch') ? refill_dmac_hash["Switch"] = values[param] : refill_dmac_hash[param] = values[param] } });
-      const desensitization = {};["DesensitizationSelectMode", "DesensitizationFrom", "DesensitizationTo", "DesensitizationRegex", "DesensitizationSetHex"].forEach(param => { if (param in values && values[param]) { (param === "Desensitization Switch") ? desensitization["Switch"] = values[param] : desensitization[param] = values[param] } });
-      const gre_encapsulation = {};["GreDmac", "GreDip"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
-      const remove_tunnel_header_gre = {};["RemoveTunnelHeaderGreUpdateCrc"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header GRE Switch") ? remove_tunnel_header_gre["Switch"] = values[param] : remove_tunnel_header_gre[param] = values[param] } });
-      const remove_tunnel_header_vlan = {};["VlanLayers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header VLAN Switch") ? remove_tunnel_header_vlan["Switch"] = values[param] : remove_tunnel_header_vlan[param] = values[param] } });
-      const remove_tunnel_header_vxlan = {};["vxlanLayers"].forEach(param => { if (param in values && values[param]) { (param === 'Remove Tunnel Header VXLAN Switch') ? remove_tunnel_header_vxlan["Switch"] = values[param] : remove_tunnel_header_vxlan[param] = values[param] } });
-      const remove_tunnel_header_mpls = {};["mplsLayers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header MPLS Switch") ? remove_tunnel_header_mpls["Switch"] = values[param] : remove_tunnel_header_mpls[param] = values[param] } });
-      const vxlan_encapsulation = {};["vxlanDmac", "vxlanDip", "vxlanDport", "vxlanVni", "vxlanDscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
-      const slice = {};["sliceBytes", "sliceType", "sliceFlagUpdate"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
+      const sample_output = {};["Sample Output Interval Base", "Sample Output Interval Start", "Sample Output Interval End","Sample Output Mode","Sample Output Layer Type"].forEach(param => { if (param in values && values[param]) { (param === "Sample Output Switch") ? sample_output["Switch"] = values[param] : sample_output[param] = values[param] } });
+      const refill_dmac_hash = {};["Hash Modulus", "Ip Length", "Fill Zero Enable"].forEach(param => { if (param in values && values[param]) { (param === 'Refill DMAC Hash Switch') ? refill_dmac_hash["Switch"] = values[param] : refill_dmac_hash[param] = values[param] } });
+      const desensitization = {};["Desensitization Select Mode", "Desensitization From", "Desensitization To", "Desensitization Regex","Desensitization Mode", "Desensitization Set Hex","Desensitization Keyword Offset","Desensitization Keyword Length","Desensitization Offset Type","Desensitization Offset","Desensitization Length","Desensitization Rc4 Key"].forEach(param => { if (param in values && values[param]) { (param === "Desensitization Switch") ? desensitization["Switch"] = values[param] : desensitization[param] = values[param] } });
+      const gre_encapsulation = {};["Gre Dmac", "Gre Dip","Gre Dscp"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
+      const remove_tunnel_header_gre = {};["Remove Tunnel Header Gre Update Crc"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header GRE Switch") ? remove_tunnel_header_gre["Switch"] = values[param] : remove_tunnel_header_gre[param] = values[param] } });
+      const remove_tunnel_header_vlan = {};["Vlan Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header VLAN Switch") ? remove_tunnel_header_vlan["Switch"] = values[param] : remove_tunnel_header_vlan[param] = values[param] } });
+      const remove_tunnel_header_vxlan = {};["Vxlan Layers"].forEach(param => { if (param in values && values[param]) { (param === 'Remove Tunnel Header VXLAN Switch') ? remove_tunnel_header_vxlan["Switch"] = values[param] : remove_tunnel_header_vxlan[param] = values[param] } });
+      const remove_tunnel_header_mpls = {};["Mpls Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header MPLS Switch") ? remove_tunnel_header_mpls["Switch"] = values[param] : remove_tunnel_header_mpls[param] = values[param] } });
+      const vxlan_encapsulation = {};["Vxlan Dmac", "Vxlan Dip", "Vxlan Dport", "Vxlan Vni", "Vxlan Dscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
+      const slice = {};["Slice Bytes", "Slice Type", "Slice Flag Update"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
       const time_stamping = {};[""].forEach(param => { if (param in values && values[param]) { (param === 'Time Stamping Switch') ? time_stamping["Switch"] = values[param] : time_stamping[param] = values[param] } });
-      const designated_strip = {};["stripTypeOfOffset", "stripOffset", "stripLength"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
+      const designated_strip = {};["Strip Type Of Offset", "Strip Offset", "Strip Length"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
       const add_vlan = {};["Vlan Load Balance Mode", "Add Vlan Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : (param === "Add Vlan Load Balance Weight") ? add_vlan["Add Vlan Load Balance Weight"] = values[param] : add_vlan[param] = values[param] } });
-      const add_tenant_tag = {};["TenantVni", "TenantId"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
+      const add_tenant_tag = {};["Tenant Vni", "Tenant Id"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
       const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Dmac", "Erspan Dip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
         if (param in values && values[param]) {
           (param === "Erspan Encapsulation Switch") ? erspan_encapsulation["Switch"] = values[param] : erspan_encapsulation[param] = values[param];
@@ -159,7 +173,7 @@ const ActionConfiguration = () => {
   const createbasicaction = (requestParams, actionid, basic_action) => {
     console.log(basic_action)
     if (Object.keys(basic_action).length > 0) {
-      requestParams["Id"][actionid]["Basic Action"] = basic_action
+      requestParams["Id"][actionid]["Basis Action"] = basic_action
     }
   }
 
@@ -182,12 +196,13 @@ const ActionConfiguration = () => {
         "Id": {}
       }
       requestParams["Id"][values.actionid] = {}
-      requestParams["Id"][values.actionid]["Basic Action"] = {}
-      //requestParams["Id"][values.actionid]["Basic Action"] = basic_action
+      requestParams["Id"][values.actionid]["Basis Action"] = {}
+      //requestParams["Id"][values.actionid]["Basis Action"] = basic_action
       createbasicaction(requestParams, values.actionid, basic_action);
       requestParams["Id"][values.actionid]["Additional Action"] = {}
       // requestParams["Id"][values.actionid]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation
       createadvancedaction(requestParams, values.actionid,"Additional Action","Erspan Encapsulation",erspan_encapsulation)
+      createadvancedaction(requestParams, values.actionid, "Additional Action", "Add CPU VLAN", add_cpu_vlan)
       // requestParams["Id"][values.actionid]['Additional Action']["Add MAC Tag"] = add_mac_tag
       createadvancedaction(requestParams, values.actionid,"Additional Action","Add MAC Tag",add_mac_tag)
       // requestParams["Id"][values.actionid]['Additional Action']["Sample Output"] = sample_output      
@@ -205,27 +220,28 @@ const ActionConfiguration = () => {
       // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header MPLS"] = remove_tunnel_header_mpls    
       createadvancedaction(requestParams, values.actionid,"Additional Action","Remove Tunnel Header MPLS",remove_tunnel_header_mpls)
       // requestParams["Id"][values.actionid]['Additional Action']["Slice"] = slice 
-      createadvancedaction(requestParams, values.actionid,"Additional Action","slice",slice)
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Slice",slice)
       // requestParams["Id"][values.actionid]['Additional Action']["Time Stamping"] = time_stamping
       createadvancedaction(requestParams, values.actionid,"Additional Action","Time Stamping",time_stamping)
       // requestParams["Id"][values.actionid]['Additional Action']["Designated Strip"] = designated_strip
       createadvancedaction(requestParams, values.actionid,"Additional Action","Designated Strip",designated_strip)
       // requestParams["Id"][values.actionid]['Additional Action']["Add VLAN"] = add_vlan
-      createadvancedaction(requestParams, values.actionid,"Additional Action","add_vlan",add_vlan)
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Add VLAN",add_vlan)
       // requestParams["Id"][values.actionid]['Additional Action']["Add Tenant Tag"] = add_tenant_tag
-      createadvancedaction(requestParams, values.actionid,"Additional Action","add_vlan",add_vlan)
+      createadvancedaction(requestParams, values.actionid,"Additional Action","Add Tenant Tag", add_tenant_tag)
+      createadvancedaction(requestParams, values.actionid, "Additional Action", "Edit MAC", edit_mac)
       // requestParams["Id"][values.actionid]['Additional Action']["GRE Encapsulation"] = gre_encapsulation
-      createadvancedaction(requestParams, values.actionid,"Additional Action","add_vlan",add_vlan)
+      createadvancedaction(requestParams, values.actionid,"Additional Action","GRE Encapsulation", gre_encapsulation)
       // requestParams["Id"][values.actionid]['Additional Action']["VXLAN Encapsulation"] = vxlan_encapsulation
       createadvancedaction(requestParams, values.actionid,"Additional Action","VXLAN Encapsulation",vxlan_encapsulation)
       //return;
       if(!Object.keys(requestParams["Id"][values.actionid]['Additional Action']).length > 0){
         delete requestParams["Id"][values.actionid]['Additional Action'];
       }
-      if(!Object.keys(requestParams["Id"][values.actionid]['Basic Action']).length > 0){
-        delete requestParams["Id"][values.actionid]['Basic Action'];
+      if(!Object.keys(requestParams["Id"][values.actionid]['Basis Action']).length > 0){
+        delete requestParams["Id"][values.actionid]['Basis Action'];
       }
-      dispatch(createActionData(requestParams))
+   
     },
   });
 
@@ -246,25 +262,43 @@ const ActionConfiguration = () => {
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
     initialValues: {
+     Interfaces: selected.map(item => item.value), 
     },
     onSubmit: async (values) => {
 
-      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } });
+      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight", "Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } }); if (selected.length > 0) {
+        basic_action["Interfaces"] = selected.map(item => item.value);
+      }
+
+      const add_cpu_vlan = {};
+      ["Cpu Vlan Interfaces", "Cpu Vlan Load Balance Mode", "Cpu Vlan Load Balance Weight"].forEach(param => { 
+        if (param in values && values[param]) { 
+          add_cpu_vlan[param] = values[param]; 
+        } 
+      });
+      const edit_mac = {};
+      ["Edit Mac Source", "Edit Mac Destination", "Edit Mac Type"].forEach(param => { 
+        if (param === "Edit MAC Switch") {
+          edit_mac["Switch"] = values[param];
+        } else if (param in values && values[param]) { 
+          edit_mac[param] = values[param]; 
+        } 
+      });
       const add_mac_tag = {};["Mac Tag Port Type", "Mac Tag Region", "Mac Tag Small Province", "Mac Tag Big Province"].forEach(param => { if (param in values && values[param]) { (param === "Add MAC Tag Switch") ? add_mac_tag["Switch"] = values[param] : add_mac_tag[param] = values[param] } });
-      const sample_output = {};["Sample Output Interval Base", "Sample Output Interval Start", "Sample Output Interval End"].forEach(param => { if (param in values && values[param]) { (param === "Sample Output Switch") ? sample_output["Switch"] = values[param] : sample_output[param] = values[param] } });
-      const refill_dmac_hash = {};["HashModulus", "IpLen", "FillZeroEnable"].forEach(param => { if (param in values && values[param]) { (param === 'Refill DMAC Hash Switch') ? refill_dmac_hash["Switch"] = values[param] : refill_dmac_hash[param] = values[param] } });
-      const desensitization = {};["DesensitizationSelectMode", "DesensitizationFrom", "DesensitizationTo", "DesensitizationRegex", "DesensitizationSetHex"].forEach(param => { if (param in values && values[param]) { (param === "Desensitization Switch") ? desensitization["Switch"] = values[param] : desensitization[param] = values[param] } });
-      const gre_encapsulation = {};["GreDmac", "GreDip"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
-      const remove_tunnel_header_gre = {};["RemoveTunnelHeaderGreUpdateCrc"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header GRE Switch") ? remove_tunnel_header_gre["Switch"] = values[param] : remove_tunnel_header_gre[param] = values[param] } });
-      const remove_tunnel_header_vlan = {};["VlanLayers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header VLAN Switch") ? remove_tunnel_header_vlan["Switch"] = values[param] : remove_tunnel_header_vlan[param] = values[param] } });
-      const remove_tunnel_header_vxlan = {};["vxlanLayers"].forEach(param => { if (param in values && values[param]) { (param === 'Remove Tunnel Header VXLAN Switch') ? remove_tunnel_header_vxlan["Switch"] = values[param] : remove_tunnel_header_vxlan[param] = values[param] } });
-      const remove_tunnel_header_mpls = {};["mplsLayers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header MPLS Switch") ? remove_tunnel_header_mpls["Switch"] = values[param] : remove_tunnel_header_mpls[param] = values[param] } });
-      const vxlan_encapsulation = {};["vxlanDmac", "vxlanDip", "vxlanDport", "vxlanVni", "vxlanDscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
-      const slice = {};["sliceBytes", "sliceType", "sliceFlagUpdate"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
+      const sample_output = {};["Sample Output Interval Base", "Sample Output Interval Start", "Sample Output Interval End","Sample Output Mode","Sample Output Layer Type"].forEach(param => { if (param in values && values[param]) { (param === "Sample Output Switch") ? sample_output["Switch"] = values[param] : sample_output[param] = values[param] } });
+      const refill_dmac_hash = {};["Hash Modulus", "Ip Length", "Fill Zero Enable"].forEach(param => { if (param in values && values[param]) { (param === 'Refill DMAC Hash Switch') ? refill_dmac_hash["Switch"] = values[param] : refill_dmac_hash[param] = values[param] } });
+      const desensitization = {};["Desensitization Select Mode", "Desensitization From", "Desensitization To", "Desensitization Regex","Desensitization Mode", "Desensitization Set Hex","Desensitization Keyword Offset","Desensitization Keyword Length","Desensitization Offset Type","Desensitization Offset","Desensitization Length","Desensitization Rc4 Key"].forEach(param => { if (param in values && values[param]) { (param === "Desensitization Switch") ? desensitization["Switch"] = values[param] : desensitization[param] = values[param] } });
+      const gre_encapsulation = {};["Gre Dmac", "Gre Dip","Gre Dscp"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
+      const remove_tunnel_header_gre = {};["Remove Tunnel Header Gre Update Crc"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header GRE Switch") ? remove_tunnel_header_gre["Switch"] = values[param] : remove_tunnel_header_gre[param] = values[param] } });
+      const remove_tunnel_header_vlan = {};["Vlan Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header VLAN Switch") ? remove_tunnel_header_vlan["Switch"] = values[param] : remove_tunnel_header_vlan[param] = values[param] } });
+      const remove_tunnel_header_vxlan = {};["Vxlan Layers"].forEach(param => { if (param in values && values[param]) { (param === 'Remove Tunnel Header VXLAN Switch') ? remove_tunnel_header_vxlan["Switch"] = values[param] : remove_tunnel_header_vxlan[param] = values[param] } });
+      const remove_tunnel_header_mpls = {};["Mpls Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header MPLS Switch") ? remove_tunnel_header_mpls["Switch"] = values[param] : remove_tunnel_header_mpls[param] = values[param] } });
+      const vxlan_encapsulation = {};["Vxlan Dmac", "Vxlan Dip", "Vxlan Dport", "Vxlan Vni", "Vxlan Dscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
+      const slice = {};["Slice Bytes", "Slice Type", "Slice Flag Update"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
       const time_stamping = {};[""].forEach(param => { if (param in values && values[param]) { (param === 'Time Stamping Switch') ? time_stamping["Switch"] = values[param] : time_stamping[param] = values[param] } });
-      const designated_strip = {};["stripTypeOfOffset", "stripOffset", "stripLength"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
+      const designated_strip = {};["Strip Type Of Offset", "Strip Offset", "Strip Length"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
       const add_vlan = {};["Vlan Load Balance Mode", "Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : add_vlan[param] = values[param] } });
-      const add_tenant_tag = {};["TenantVni", "TenantId"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
+      const add_tenant_tag = {};["Tenant Vni", "Tenant Id"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
       const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Dmac", "Erspan Dip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
         if (param in values && values[param]) {
           (param === "Erspan Encapsulation Switch") ? erspan_encapsulation["Switch"] = values[param] : erspan_encapsulation[param] = values[param];
@@ -282,8 +316,8 @@ const ActionConfiguration = () => {
         "Id": {}
       }
       requestParams["Id"][actionId] = {}
-      requestParams["Id"][actionId]["Basic Action"] = {}
-      if (basic_action && Object.keys(basic_action).length > 0) { requestParams["Id"][actionId]["Basic Action"] = basic_action }
+      requestParams["Id"][actionId]["Basis Action"] = {}
+      if (basic_action && Object.keys(basic_action).length > 0) { requestParams["Id"][actionId]["Basis Action"] = basic_action }
       requestParams["Id"][actionId]["Additional Action"] = {}
       if (erspan_encapsulation && Object.keys(erspan_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation }
       if (add_mac_tag && Object.keys(add_mac_tag).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add MAC Tag"] = add_mac_tag }
@@ -306,8 +340,8 @@ const ActionConfiguration = () => {
       if (Object.keys(requestParams["Id"][actionId]["Additional Action"]).length == 0) {
         delete requestParams["Id"][actionId]["Additional Action"];
       }
-      if (Object.keys(requestParams["Id"][actionId]["Basic Action"]).length == 0) {
-        delete requestParams["Id"][actionId]["Basic Action"];
+      if (Object.keys(requestParams["Id"][actionId]["Basis Action"]).length == 0) {
+        delete requestParams["Id"][actionId]["Basis Action"];
       }
       dispatch(updateActionData(requestParams))
 
@@ -316,16 +350,28 @@ const ActionConfiguration = () => {
 
 
 
-  const handleAction = (key) => {
-    setEditActionData(pro_getactiondata["Id"][key] !== undefined ? pro_getactiondata["Id"][key] : { "Id": {} })
-    setActionId(key)
-    setmodal_list2(true)
+const handleAction = (key) => {
+  setEditActionData(pro_getactiondata["Id"][key] !== undefined ? pro_getactiondata["Id"][key] : { "Id": {} })
+  setActionId(key)
+  
+  // Initialize the selected interfaces
+  if (pro_getactiondata["Id"][key]?.["Basis Action"]?.["Interfaces"]) {
+    const initialInterfaces = pro_getactiondata["Id"][key]["Basis Action"]["Interfaces"].map(interfaceitem => ({
+      label: interfaceitem,
+      value: interfaceitem
+    }));
+    setSelected(initialInterfaces);
+  } else {
+    setSelected([]);
   }
+  
+  setmodal_list2(true)
+}
 
 
 
 
-
+  console.log("adfrfrf",checkaditionalaction("Additional Action", "Sample Output", "Sample Output Layer Type"));
 
   return (
     <React.Fragment>
@@ -373,7 +419,7 @@ const ActionConfiguration = () => {
                 </CardHeader>
                 <CardBody>
                   <CardText>
-                    <b>Interfaces:</b> {pro_getactiondata['Id'][key]['Basic Action'] != undefined ? Object.values(pro_getactiondata['Id'][key]['Basic Action']["Interfaces"]).map(function (value) {
+                    <b>Interfaces:</b> {pro_getactiondata['Id'][key]['Basis Action'] != undefined ? Object.values(pro_getactiondata['Id'][key]['Basis Action']["Interfaces"]).map(function (value) {
                       return value + ",";
                     }) : ''}
                   </CardText>
@@ -424,8 +470,8 @@ const ActionConfiguration = () => {
             <ModalBody>
 
               <Row>
-                <h5>Basic Action</h5>
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <h5>Basis Action</h5>
+                <Col md="12 p-3 mb-2" >
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="actionid" className="form-label" style={{ marginBottom: '0px' }}>
                       Action ID
@@ -460,7 +506,7 @@ const ActionConfiguration = () => {
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Admin Status" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
                       Interfaces
                     </label>
 
@@ -498,9 +544,22 @@ const ActionConfiguration = () => {
                       placeholder="Ex: 2:1"
                     />
                   </div>
+                  <div className="mb-1 with-200 ml-1">
+                    <label htmlFor="Elags" className="form-label" style={{ marginBottom: '0px' }}>
+                      Elags
+                    </label>
+                    <input
+                      type="text"
+                      id="Elags"
+                      className="form-control  form-control-sm"
+                      onChange={createNewAction.handleChange}
+                      onBlur={createNewAction.handleBlur}
+                      placeholder="Ex: 2:1"
+                    />
+                  </div>
                 </Col>
                 <h5>Additional Action</h5>
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
 
                   <h5>Erspan Encapsulation</h5>
                   <div className="mb-1 with-200 ml-1">
@@ -588,9 +647,121 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
+                <Col md="12 p-3 mb-2">
+  <h5>Add CPU VLAN</h5>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Add CPU VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
+      Switch
+    </label>
+    <input
+      type="number"
+      id="Add CPU VLAN Switch"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Ex: 0-1"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Cpu Vlan Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
+      Cpu Vlan Interfaces
+    </label>
+    <input
+      type="text"
+      id="Cpu Vlan Interfaces"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter interfaces"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Cpu Vlan Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
+      Cpu Vlan Load Balance Mode
+    </label>
+    <input
+      type="text"
+      id="Cpu Vlan Load Balance Mode"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter load balance mode"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Cpu Vlan Load Balance Weight" className="form-label" style={{ marginBottom: '0px' }}>
+      Cpu Vlan Load Balance Weight
+    </label>
+    <input
+      type="text"
+      id="Cpu Vlan Load Balance Weight"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter load balance weight"
+    />
+  </div>
+</Col>
+<Col md="12 p-3 mb-2">
+  <h5>Edit MAC</h5>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit MAC Switch" className="form-label" style={{ marginBottom: '0px' }}>
+      Switch
+    </label>
+    <input
+      type="number"
+      id="Edit MAC Switch"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Ex: 0-1"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit Mac Source" className="form-label" style={{ marginBottom: '0px' }}>
+      Edit Mac Source
+    </label>
+    <input
+      type="text"
+      id="Edit Mac Source"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter MAC source"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit Mac Destination" className="form-label" style={{ marginBottom: '0px' }}>
+      Edit Mac Destination
+    </label>
+    <input
+      type="text"
+      id="Edit Mac Destination"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter MAC destination"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit Mac Type" className="form-label" style={{ marginBottom: '0px' }}>
+      Edit Mac Type
+    </label>
+    <input
+      type="text"
+      id="Edit Mac Type"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter MAC type"
+    />
+  </div>
+</Col>
 
 
-                <Col md="5 p-3 mb-2" style={{ background: "beige" }}>
+
+
+                <Col md="5 p-3 mb-2" >
                   <h5>Add Tenant Tag</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -606,12 +777,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="TenantVni" className="form-label" style={{ marginBottom: '0px' }}>
-                      TenantVni
+                    <label htmlFor="Tenant Vni" className="form-label" style={{ marginBottom: '0px' }}>
+                      Tenant Vni
                     </label>
                     <input
                       type="number"
-                      id="TenantVni"
+                      id="Tenant Vni"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       defaultValue={0}
@@ -621,12 +792,12 @@ const ActionConfiguration = () => {
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="TenantId" className="form-label" style={{ marginBottom: '0px' }}>
-                      TenantId
+                    <label htmlFor="Tenant Id" className="form-label" style={{ marginBottom: '0px' }}>
+                      Tenant Id
                     </label>
                     <input
                       type="text"
-                      id="TenantId"
+                      id="Tenant Id"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -634,7 +805,7 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
-                <Col md="7 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="7 p-3 mb-2" >
 
                   <h5>Add VLAN</h5>
                   <div className="mb-1 with-200 ml-1">
@@ -698,7 +869,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="8 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="8 p-3 mb-2" >
                   <h5>Designated Strip</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Designated Strip Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -714,26 +885,32 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="stripTypeOfOffset" className="form-label" style={{ marginBottom: '0px' }}>
-                      stripTypeOfOffset
+                    <label htmlFor="Strip Type Of Offset" className="form-label" style={{ marginBottom: '0px' }}>
+                      Strip Type Of Offset
                     </label>
-                    <input
-                      type="text"
-                      id="stripTypeOfOffset"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: "
-                    />
+                    <select
+    id="Strip Type Of Offset"
+    className="form-select form-select-sm"
+    onChange={createNewAction.handleChange}
+    onBlur={createNewAction.handleBlur}
+    name="Strip Type Of Offset"
+  >
+    <option value="">Select Offset Type</option>
+    {Global_Designated_Strip.map((offsetType, index) => (
+      <option key={index} value={offsetType}>
+        {offsetType}
+      </option>
+    ))}
+  </select>
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="stripOffset" className="form-label" style={{ marginBottom: '0px' }}>
-                      stripOffset
+                    <label htmlFor="Strip Offset" className="form-label" style={{ marginBottom: '0px' }}>
+                      Strip Offset
                     </label>
                     <input
                       type="number"
-                      id="stripOffset"
+                      id="Strip Offset"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -741,12 +918,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="stripLength" className="form-label" style={{ marginBottom: '0px' }}>
-                      stripLength
+                    <label htmlFor="Strip Length" className="form-label" style={{ marginBottom: '0px' }}>
+                      Strip Length
                     </label>
                     <input
                       type="number"
-                      id="stripLength"
+                      id="Strip Length"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -759,7 +936,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
 
                   <h5>Time Stamping</h5>
                   <div className="mb-1 with-200 ml-1">
@@ -781,7 +958,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>Slice</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Slice Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -797,12 +974,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="sliceBytes" className="form-label" style={{ marginBottom: '0px' }}>
-                      sliceBytes
+                    <label htmlFor="Slice Bytes" className="form-label" style={{ marginBottom: '0px' }}>
+                      Slice Bytes
                     </label>
                     <input
                       type="number"
-                      id="sliceBytes"
+                      id="Slice Bytes"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -811,26 +988,32 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="sliceType" className="form-label" style={{ marginBottom: '0px' }}>
-                      sliceType
+                    <label htmlFor="Slice Type" className="form-label" style={{ marginBottom: '0px' }}>
+                      Slice Type
                     </label>
-                    <input
-                      type="text"
-                      id="sliceType"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
-                    />
+                    <select
+    id="Slice Type"
+    className="form-select form-select-sm"
+    onChange={createNewAction.handleChange}
+    onBlur={createNewAction.handleBlur}
+    name="Slice Type"
+  >
+    <option value="">Select Slice Type</option>
+    {Global_slice_type.map((sliceType, index) => (
+      <option key={index} value={sliceType}>
+        {sliceType}
+      </option>
+    ))}
+  </select>
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="sliceFlagUpdate" className="form-label" style={{ marginBottom: '0px' }}>
-                      sliceFlagUpdate
+                    <label htmlFor="Slice Flag Update" className="form-label" style={{ marginBottom: '0px' }}>
+                      Slice Flag Update
                     </label>
                     <input
                       type="number"
-                      id="sliceFlagUpdate"
+                      id="Slice Flag Update"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -843,7 +1026,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>VXLAN Encapsulation</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="VXLAN Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -859,12 +1042,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDmac" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDmac
+                    <label htmlFor="Vxlan Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dmac
                     </label>
                     <input
                       type="text"
-                      id="vxlanDmac"
+                      id="Vxlan Dmac"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -873,12 +1056,12 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDip" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDip
+                    <label htmlFor="Vxlan Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dip
                     </label>
                     <input
                       type="text"
-                      id="vxlanDip"
+                      id="Vxlan Dip"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -887,12 +1070,12 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDport" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDport
+                    <label htmlFor="Vxlan Dport" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dport
                     </label>
                     <input
                       type="text"
-                      id="vxlanDport"
+                      id="Vxlan Dport"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -901,12 +1084,12 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanVni" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanVni
+                    <label htmlFor="Vxlan Vni" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Vni
                     </label>
                     <input
                       type="number"
-                      id="vxlanVni"
+                      id="Vxlan Vni"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -914,12 +1097,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDscp" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDscp
+                    <label htmlFor="Vxlan Dscp" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dscp
                     </label>
                     <input
                       type="number"
-                      id="vxlanDscp"
+                      id="Vxlan Dscp"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -932,7 +1115,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
                   <h5>Remove Tunnel Header MPLS</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header MPLS Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -948,12 +1131,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="mplsLayers" className="form-label" style={{ marginBottom: '0px' }}>
-                      mplsLayers
+                    <label htmlFor="Mpls Layers" className="form-label" style={{ marginBottom: '0px' }}>
+                      Mpls Layers
                     </label>
                     <input
                       type="text"
-                      id="mplsLayers"
+                      id="Mpls Layers"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -967,7 +1150,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
                   <h5>Remove Tunnel Header VXLAN</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header VXLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -983,12 +1166,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanLayers" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanLayers
+                    <label htmlFor="Vxlan Layers" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Layers
                     </label>
                     <input
                       type="text"
-                      id="vxlanLayers"
+                      id="Vxlan Layers"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -1001,7 +1184,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
                   <h5>Remove Tunnel Header VLAN</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1017,12 +1200,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="VlanLayers" className="form-label" style={{ marginBottom: '0px' }}>
-                      VlanLayers
+                    <label htmlFor="Vlan Layers" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vlan Layers
                     </label>
                     <input
                       type="text"
-                      id="VlanLayers"
+                      id="Vlan Layers"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -1033,7 +1216,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="6 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="6 p-3 mb-2" >
                   <h5>Remove Tunnel Header GRE</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header GRE Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1049,12 +1232,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="RemoveTunnelHeaderGreUpdateCrc" className="form-label" style={{ marginBottom: '0px' }}>
-                      RemoveTunnelHeaderGreUpdateCrc
+                    <label htmlFor="Remove Tunnel Header Gre Update Crc" className="form-label" style={{ marginBottom: '0px' }}>
+                      Remove Tunnel Header Gre Update Crc
                     </label>
                     <input
                       type="number"
-                      id="RemoveTunnelHeaderGreUpdateCrc"
+                      id="Remove Tunnel Header Gre Update Crc"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -1066,7 +1249,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="6 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="6 p-3 mb-2" >
                   <h5>GRE Encapsulation</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="GRE Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1082,12 +1265,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GreDmac" className="form-label" style={{ marginBottom: '0px' }}>
-                      GreDmac
+                    <label htmlFor="Gre Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                      Gre Dmac
                     </label>
                     <input
                       type="text"
-                      id="GreDmac"
+                      id="Gre Dmac"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -1095,27 +1278,47 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GreDip" className="form-label" style={{ marginBottom: '0px' }}>
-                      GreDip
+                    <label htmlFor="Gre Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                      Gre Dip
                     </label>
                     <input
                       type="text"
-                      id="GreDip"
+                      id="Gre Dip"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: name"
                     />
                   </div>
+                  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Gre Dscp" className="form-label" style={{ marginBottom: '0px' }}>
+      Gre Dscp
+    </label>
+    <input
+      type="number"
+      id="Gre Dscp"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Ex: 0-63"
+    />
+  </div>
                 </Col>
 
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
+            
                   <h5>Desensitization</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Desensitization Switch" className="form-label" style={{ marginBottom: '0px' }}>
+                  <div className="row">
+                  <div className="col-md-2 mb-4">
+                    <label htmlFor="Desensitization Switch" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
                       Switch
                     </label>
                     <input
@@ -1127,82 +1330,258 @@ const ActionConfiguration = () => {
                       placeholder="Ex: 0-1"
                     />
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationSelectMode" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationSelectMode
+                  <div className="col-md-2 mb-4">
+                    <label htmlFor="Desensitization Select Mode" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Desensitization Select Mode
                     </label>
 
                     <select
                       className="form-select form-select-sm"
                       data-trigger
-                      name="DesensitizationSelectMode"
+                      name="Desensitization Select Mode"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      id="DesensitizationSelectMode"
+                      id="Desensitization Select Mode"
                     >
                       <option value="">Select Interface Type</option>
                       <option value="keyword">keyword</option>
                       <option value="customize">customize</option>
                     </select>
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GreDip" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationFrom
+                  <div className="col-md-2 mb-4">
+                    <label htmlFor="Gre Dip" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Desensitization From
                     </label>
                     <input
                       type="number"
-                      id="DesensitizationFrom"
+                      id="Desensitization From"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 32768 - 32767"
                     />
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationTo" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationTo
+                  <div className="col-md-2 mb-4">
+                    <label htmlFor="Desensitization To" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Desensitization To
                     </label>
                     <input
                       type="number"
-                      id="DesensitizationTo"
+                      id="Desensitization To"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-65535"
                     />
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationRegex" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationRegex
+                  <div className="col-md-2 mb-4">
+                    <label htmlFor="Desensitization Times" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Desensitization Times
+                    </label>
+                    <input
+                      type="number"
+                      id="Desensitization Times"
+                      className="form-control  form-control-sm"
+                      onChange={createNewAction.handleChange}
+                      onBlur={createNewAction.handleBlur}
+                      placeholder="Ex: 0-65535"
+                    />
+                  </div>
+                  <div className="col-md-2 mb-4">
+                    <label htmlFor="Desensitization Regex" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Desensitization Regex
                     </label>
                     <input
                       type="text"
-                      id="DesensitizationRegex"
+                      id="Desensitization Regex"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: aaa,bbb"
                     />
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationSetHex" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationSetHex
+                  <div className="col-md-2 mb-4">
+    <label htmlFor="Desensitization Mode" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+      Desensitization Mode
+    </label>
+    <input
+      type="text"
+      id="Desensitization Mode"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter mode"
+    />
+  </div>
+                  <div className="col-md-2 mb-4">
+                    <label htmlFor="Desensitization Set Hex" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Desensitization Set Hex
                     </label>
                     <input
                       type="number"
-                      id="DesensitizationSetHex"
+                      id="Desensitization Set Hex"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-255"
                     />
                   </div>
+                  <div className="col-md-2 mb-4">
+    <label htmlFor="Desensitization Keyword Offset" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+      Desensitization Keyword Offset
+    </label>
+    <input
+      type="number"
+      id="Desensitization Keyword Offset"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter keyword offset"
+    />
+  </div>
+  <div className="col-md-2 mb-4">
+    <label htmlFor="Desensitization Keyword Length" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+      Desensitization Keyword Length
+    </label>
+    <input
+      type="number"
+      id="Desensitization Keyword Length"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter keyword length"
+    />
+  </div>
+  <div className="col-md-2 mb-4">
+    <label htmlFor="Desensitization Offset Type" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+      Desensitization Offset Type
+    </label>
+    <select
+    id="Desensitization Offset Type"
+    className="form-select form-select-sm"
+    onChange={createNewAction.handleChange}
+    onBlur={createNewAction.handleBlur}
+    name="Desensitization Offset Type"
+  >
+    <option value="">Select Offset Type</option>
+    {Global_desensitization_offset_type.map((offsetType, index) => (
+      <option key={index} value={offsetType}>
+        {offsetType}
+      </option>
+    ))}
+  </select>
+  </div>
+  <div className="col-md-2 mb-4">
+    <label htmlFor="Desensitization Offset" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+      Desensitization Offset
+    </label>
+    <input
+      type="number"
+      id="Desensitization Offset"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter offset"
+    />
+  </div>
+  <div className="col-md-2 mb-4">
+    <label htmlFor="Desensitization Length" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+      Desensitization Length
+    </label>
+    <input
+      type="number"
+      id="Desensitization Length"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter length"
+    />
+  </div>
+  <div className="col-md-2 mb-4">
+    <label htmlFor="Desensitization Rc4 Key" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+      Desensitization Rc4 Key
+    </label>
+    <input
+      type="text"
+      id="Desensitization Rc4 Key"
+      className="form-control form-control-sm"
+      onChange={createNewAction.handleChange}
+      onBlur={createNewAction.handleBlur}
+      placeholder="Enter RC4 key"
+    />
+  </div>
+  </div>
                 </Col>
 
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>Refill DMAC Hash</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Refill DMAC Hash Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1218,12 +1597,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="HashModulus" className="form-label" style={{ marginBottom: '0px' }}>
-                      HashModulus
+                    <label htmlFor="Hash Modulus" className="form-label" style={{ marginBottom: '0px' }}>
+                      Hash Modulus
                     </label>
                     <input
                       type="number"
-                      id="HashModulus"
+                      id="Hash Modulus"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -1231,12 +1610,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="IpLen" className="form-label" style={{ marginBottom: '0px' }}>
-                      IpLen
+                    <label htmlFor="Ip Length" className="form-label" style={{ marginBottom: '0px' }}>
+                      Ip Length
                     </label>
                     <input
                       type="number"
-                      id="IpLen"
+                      id="Ip Length"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -1244,12 +1623,12 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="FillZeroEnable" className="form-label" style={{ marginBottom: '0px' }}>
-                      FillZeroEnable
+                    <label htmlFor="Fill Zero Enable" className="form-label" style={{ marginBottom: '0px' }}>
+                      Fill Zero Enable
                     </label>
                     <input
                       type="number"
-                      id="FillZeroEnable"
+                      id="Fill Zero Enable"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -1264,10 +1643,16 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>Sample Output</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Switch" className="form-label" style={{ marginBottom: '0px' }}>
+                  <div className="row">
+                  <div className="col-md-2 mb-2">
+                    <label htmlFor="Sample Output Switch" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
                       Switch
                     </label>
                     <input
@@ -1279,8 +1664,13 @@ const ActionConfiguration = () => {
                       placeholder="Ex: 0-1"
                     />
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Interval Base" className="form-label" style={{ marginBottom: '0px' }}>
+                  <div className="col-md-2 mb-2">
+                    <label htmlFor="Sample Output Interval Base" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
                       Sample Output Interval Base
                     </label>
                     <input
@@ -1292,8 +1682,13 @@ const ActionConfiguration = () => {
                       placeholder="Ex: 0-65535"
                     />
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Interval Start" className="form-label" style={{ marginBottom: '0px' }}>
+                  <div className="col-md-2 mb-2">
+                    <label htmlFor="Sample Output Interval Start" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
                       Sample Output Interval Start
                     </label>
                     <input
@@ -1305,8 +1700,13 @@ const ActionConfiguration = () => {
                       placeholder="Ex: 0-655355"
                     />
                   </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Interval End" className="form-label" style={{ marginBottom: '0px' }}>
+                  <div className="col-md-2 mb-2">
+                    <label htmlFor="Sample Output Interval End" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
                       Sample Output Interval End
                     </label>
                     <input
@@ -1318,13 +1718,62 @@ const ActionConfiguration = () => {
                       placeholder="Ex: 0-65535"
                     />
                   </div>
+                  <div className="col-md-2 mb-2">
+                    <label htmlFor="Sample Output Mode" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Sample Output Mode
+                    </label>
+                    <select
+                      id="Sample Output Mode"
+                      className="form-select form-select-sm"
+                      onChange={createNewAction.handleChange}
+                      onBlur={createNewAction.handleBlur}
+                      name="Sample Output Mode"
+                    >
+                      <option value="">Select Mode</option>
+                      {Global_sample_output_mode.map((mode, index) => (
+                        <option key={index} value={mode}>
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="col-md-2 mb-2">
+                    <label htmlFor="Sample Output Layer Type" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                      Sample Output Layer Type
+                    </label>
+                    <select
+                      id="Sample Output Layer Type"
+                      className="form-select form-select-sm"
+                      onChange={createNewAction.handleChange}
+                      onBlur={createNewAction.handleBlur}
+                      name="Sample Output Layer Type"
+                    >
+                      <option value="">Select Layer Type</option>
+                      {Gloabl_sample_output_layer_type.map((layerType, index) => (
+                        <option key={index} value={layerType}>
+                          {layerType}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  </div>
                 </Col>
 
 
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>Add MAC Tag</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Add MAC Tag Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1485,8 +1934,8 @@ const ActionConfiguration = () => {
             <ModalBody>
 
               <Row>
-                <h5>Basic Action</h5>
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <h5>Basis Action</h5>
+                <Col md="12 p-3 mb-2" >
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="actionid" className="form-label" style={{ marginBottom: '0px' }}>
                       Action ID
@@ -1516,23 +1965,30 @@ const ActionConfiguration = () => {
                     >
                       <option value="">Select Interface Type</option>
                       {Global_Interface_Type.map((type, index) => (
-                        <option key={index} value={type} selected={type === (editActionData['Basic Action'] !== undefined && editActionData['Basic Action'] !== null ? editActionData['Basic Action']["Type"] : "") ? true : false}>{type}</option>
+                        <option key={index} value={type} selected={type === (editActionData['Basis Action'] !== undefined && editActionData['Basis Action'] !== null ? editActionData['Basis Action']["Type"] : "") ? true : false}>{type}</option>
                       ))}
                     </select>
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Admin Status" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
                       Interfaces
                     </label>
 
-                    <MultiSelect
-                      options={options}
-                      value={selected}
-                      onChange={setSelected}
-                      labelledBy={"Select"}
-                      isCreatable={true}
-                    />
+                <MultiSelect
+    options={options}
+    value={selected}
+    onChange={(newSelected) => {
+      setSelected(newSelected);
+      // Update Formik values
+      updateAction.setFieldValue(
+        "Interfaces",
+        newSelected.map(item => item.value)
+      );
+    }}
+    labelledBy="Select Interfaces"
+    isCreatable={true}
+  />
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1542,8 +1998,8 @@ const ActionConfiguration = () => {
                       type="text"
                       id="Load Balance Mode"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Basic Action'] !== undefined && editActionData['Basic Action'] !== null ? editActionData['Basic Action']['Load Balance Mode'] : ""}
-                      defaultValue={checkbasicaction("Basic Action", "Load Balance Mode")}
+                      //defaultValue={editActionData['Basis Action'] !== undefined && editActionData['Basis Action'] !== null ? editActionData['Basis Action']['Load Balance Mode'] : ""}
+                      defaultValue={checkbasicaction("Basis Action", "Load Balance Mode")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: wrr"
@@ -1557,8 +2013,22 @@ const ActionConfiguration = () => {
                       type="text"
                       id="Load Balance Weight"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Basic Action'] !== undefined && editActionData['Basic Action'] !== null ? editActionData['Basic Action']['Load Balance Weight'] : ""}
-                      defaultValue={checkbasicaction("Basic Action", "Load Balance Weight")}
+                      //defaultValue={editActionData['Basis Action'] !== undefined && editActionData['Basis Action'] !== null ? editActionData['Basis Action']['Load Balance Weight'] : ""}
+                      defaultValue={checkbasicaction("Basis Action", "Load Balance Weight")}
+                      onChange={updateAction.handleChange}
+                      onBlur={updateAction.handleBlur}
+                      placeholder="Ex: 2:1"
+                    />
+                  </div>
+                  <div className="mb-1 with-200 ml-1">
+                    <label htmlFor="Elags" className="form-label" style={{ marginBottom: '0px' }}>
+                      Elags
+                    </label>
+                    <input
+                      type="text"
+                      id="Elags"
+                      className="form-control  form-control-sm" 
+                      defaultValue={checkbasicaction("Basis Action", "Elags")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 2:1"
@@ -1566,7 +2036,7 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
                 <h5>Additional Action</h5>
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
 
                   <h5>Erspan Encapsulation</h5>
                   <div className="mb-1 with-200 ml-1">
@@ -1623,6 +2093,7 @@ const ActionConfiguration = () => {
                       className="form-select form-select-sm"
                       data-trigger
                       name="Erspan Type"
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Type")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       id="Erspan Type"
@@ -1664,9 +2135,132 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
+                <Col md="12 p-3 mb-2">
+  <h5>Add CPU VLAN</h5>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Add CPU VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
+      Switch
+    </label>
+    <input
+      type="number"
+      id="Add CPU VLAN Switch"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")}
+
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Ex: 0-1"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Cpu Vlan Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
+      Cpu Vlan Interfaces
+    </label>
+    <input
+      type="text"
+      id="Cpu Vlan Interfaces"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Add CPU VLAN", "Cpu Vlan Interfaces")}
+
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Enter interfaces"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Cpu Vlan Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
+      Cpu Vlan Load Balance Mode
+    </label>
+    <input
+      type="text"
+      id="Cpu Vlan Load Balance Mode"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Add CPU VLAN", "Cpu Vlan Load Balance Mode")}
+
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Enter load balance mode"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Cpu Vlan Load Balance Weight" className="form-label" style={{ marginBottom: '0px' }}>
+      Cpu Vlan Load Balance Weight
+    </label>
+    <input
+      type="text"
+      id="Cpu Vlan Load Balance Weight"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Add CPU VLAN", "Cpu Vlan Load Balance Weight")}
+
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Enter load balance weight"
+    />
+  </div>
+</Col>
+<Col md="12 p-3 mb-2">
+  <h5>Edit MAC</h5>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit MAC Switch" className="form-label" style={{ marginBottom: '0px' }}>
+      Switch
+    </label>
+    <input
+      type="number"
+      id="Edit MAC Switch"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Edit MAC", "Switch")}
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Ex: 0-1"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit Mac Source" className="form-label" style={{ marginBottom: '0px' }}>
+      Edit Mac Source
+    </label>
+    <input
+      type="text"
+      id="Edit Mac Source"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Edit MAC", "Edit Mac Source")}
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Ex: 5e:4d:3c:2b:1a:0"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit Mac Destination" className="form-label" style={{ marginBottom: '0px' }}>
+      Edit Mac Destination
+    </label>
+    <input
+      type="text"
+      id="Edit Mac Destination"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Edit MAC", "Edit Mac Destination")}
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Ex: 5e:4d:3c:2b:1a:0"
+    />
+  </div>
+  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Edit Mac Type" className="form-label" style={{ marginBottom: '0px' }}>
+      Edit Mac Type
+    </label>
+    <select
+      id="Edit Mac Type"
+      className="form-select form-select-sm"
+      defaultValue={checkaditionalaction("Additional Action", "Edit MAC", "Edit Mac Type")}
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+    >
+      <option value="">Select Type</option>
+      <option value="both">both</option>
+    </select>
+  </div>
+</Col>
 
 
-                <Col md="5 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="5 p-3 mb-2" >
                   <h5>Add Tenant Tag</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1684,15 +2278,15 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="TenantVni" className="form-label" style={{ marginBottom: '0px' }}>
-                      TenantVni
+                    <label htmlFor="Tenant Vni" className="form-label" style={{ marginBottom: '0px' }}>
+                      Tenant Vni
                     </label>
                     <input
                       type="number"
-                      id="TenantVni"
+                      id="Tenant Vni"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['TenantVni'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "TenantVni")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['Tenant Vni'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "Tenant Vni")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-16777215"
@@ -1700,22 +2294,22 @@ const ActionConfiguration = () => {
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="TenantId" className="form-label" style={{ marginBottom: '0px' }}>
-                      TenantId
+                    <label htmlFor="Tenant Id" className="form-label" style={{ marginBottom: '0px' }}>
+                      Tenant Id
                     </label>
                     <input
                       type="text"
-                      id="TenantId"
+                      id="Tenant Id"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['TenantId'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "TenantId")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['Tenant Id'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "Tenant Id")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
                     />
                   </div>
                 </Col>
-                <Col md="7 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="7 p-3 mb-2" >
 
                   <h5>Add VLAN</h5>
                   <div className="mb-1 with-200 ml-1">
@@ -1787,7 +2381,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="8 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="8 p-3 mb-2" >
                   <h5>Designated Strip</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Designated Strip Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1805,46 +2399,51 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="stripTypeOfOffset" className="form-label" style={{ marginBottom: '0px' }}>
-                      stripTypeOfOffset
+                    <label htmlFor="Strip Type Of Offset" className="form-label" style={{ marginBottom: '0px' }}>
+                      Strip Type Of Offset
                     </label>
-                    <input
-                      type="text"
-                      id="stripTypeOfOffset"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['stripTypeOfOffset'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "stripTypeOfOffset")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: "
-                    />
+                    <select
+    id="Strip Type Of Offset"
+    className="form-select form-select-sm"
+    value={checkaditionalaction("Additional Action", "Designated Strip", "Strip Type Of Offset")}
+    onChange={updateAction.handleChange}
+    onBlur={updateAction.handleBlur}
+    name="Strip Type Of Offset"
+  >
+    <option value="">Select Offset Type</option>
+    {Global_Designated_Strip.map((offsetType, index) => (
+      <option key={index} value={offsetType}>
+        {offsetType}
+      </option>
+    ))}
+  </select>
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="stripOffset" className="form-label" style={{ marginBottom: '0px' }}>
-                      stripOffset
+                    <label htmlFor="Strip Offset" className="form-label" style={{ marginBottom: '0px' }}>
+                      Strip Offset
                     </label>
                     <input
                       type="number"
-                      id="stripOffset"
+                      id="Strip Offset"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['stripOffset'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "stripOffset")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['Strip Offset'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "Strip Offset")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 23"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="stripLength" className="form-label" style={{ marginBottom: '0px' }}>
-                      stripLength
+                    <label htmlFor="Strip Length" className="form-label" style={{ marginBottom: '0px' }}>
+                      Strip Length
                     </label>
                     <input
                       type="number"
-                      id="stripLength"
+                      id="Strip Length"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['stripLength'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "stripLength")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['Strip Length'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "Strip Length")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 34"
@@ -1856,7 +2455,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
 
                   <h5>Time Stamping</h5>
                   <div className="mb-1 with-200 ml-1">
@@ -1880,7 +2479,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>Slice</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Slice Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1898,15 +2497,15 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="sliceBytes" className="form-label" style={{ marginBottom: '0px' }}>
-                      sliceBytes
+                    <label htmlFor="Slice Bytes" className="form-label" style={{ marginBottom: '0px' }}>
+                      Slice Bytes
                     </label>
                     <input
                       type="number"
-                      id="sliceBytes"
+                      id="Slice Bytes"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['sliceBytes'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Slice", "sliceBytes")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['Slice Bytes'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Slice", "Slice Bytes")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 40-1550"
@@ -1914,31 +2513,36 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="sliceType" className="form-label" style={{ marginBottom: '0px' }}>
-                      sliceType
+                    <label htmlFor="Slice Type" className="form-label" style={{ marginBottom: '0px' }}>
+                      Slice Type
                     </label>
-                    <input
-                      type="text"
-                      id="sliceType"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['sliceType'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Slice", "sliceType")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: name"
-                    />
+                    <select
+    id="Slice Type"
+    className="form-select form-select-sm"
+    defaultValue={checkaditionalaction("Additional Action", "Slice", "Slice Type")}
+    onChange={updateAction.handleChange}
+    onBlur={updateAction.handleBlur}
+    name="Slice Type"
+  >
+    <option value="">Select Slice Type</option>
+    {Global_slice_type.map((sliceType, index) => (
+      <option key={index} value={sliceType}>
+        {sliceType}
+      </option>
+    ))}
+  </select>
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="sliceFlagUpdate" className="form-label" style={{ marginBottom: '0px' }}>
-                      sliceFlagUpdate
+                    <label htmlFor="Slice Flag Update" className="form-label" style={{ marginBottom: '0px' }}>
+                      Slice Flag Update
                     </label>
                     <input
                       type="number"
-                      id="sliceFlagUpdate"
+                      id="Slice Flag Update"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['sliceFlagUpdate'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Slice", "sliceFlagUpdate")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['Slice Flag Update'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Slice", "Slice Flag Update")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0"
@@ -1950,7 +2554,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>VXLAN Encapsulation</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="VXLAN Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1968,15 +2572,15 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDmac" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDmac
+                    <label htmlFor="Vxlan Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dmac
                     </label>
                     <input
                       type="text"
-                      id="vxlanDmac"
+                      id="Vxlan Dmac"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDmac'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDmac")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dmac'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Dmac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -1984,15 +2588,15 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDip" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDip
+                    <label htmlFor="Vxlan Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dip
                     </label>
                     <input
                       type="text"
-                      id="vxlanDip"
+                      id="Vxlan Dip"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDip'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDip")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dip'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Dip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -2000,15 +2604,15 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDport" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDport
+                    <label htmlFor="Vxlan Dport" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dport
                     </label>
                     <input
                       type="text"
-                      id="vxlanDport"
+                      id="Vxlan Dport"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDport'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDport")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dport'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Dport")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -2016,30 +2620,30 @@ const ActionConfiguration = () => {
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanVni" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanVni
+                    <label htmlFor="Vxlan Vni" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Vni
                     </label>
                     <input
                       type="number"
-                      id="vxlanVni"
+                      id="Vxlan Vni"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanVni'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanVni")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Vni'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Vni")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-16777215"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanDscp" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanDscp
+                    <label htmlFor="Vxlan Dscp" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Dscp
                     </label>
                     <input
                       type="number"
-                      id="vxlanDscp"
+                      id="Vxlan Dscp"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['vxlanDscp'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "vxlanDscp")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dscp'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Dscp")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-63"
@@ -2051,7 +2655,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
                   <h5>Remove Tunnel Header MPLS</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header MPLS Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2069,15 +2673,15 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="mplsLayers" className="form-label" style={{ marginBottom: '0px' }}>
-                      mplsLayers
+                    <label htmlFor="Mpls Layers" className="form-label" style={{ marginBottom: '0px' }}>
+                      Mpls Layers
                     </label>
                     <input
                       type="text"
-                      id="mplsLayers"
+                      id="Mpls Layers"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header MPLS"] !== null ? editActionData['Additional Action']["Remove Tunnel Header MPLS"]['mplsLayers'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header MPLS", "mplsLayers")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header MPLS"] !== null ? editActionData['Additional Action']["Remove Tunnel Header MPLS"]['Mpls Layers'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header MPLS", "Mpls Layers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0,0,0,0"
@@ -2090,7 +2694,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
                   <h5>Remove Tunnel Header VXLAN</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header VXLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2108,15 +2712,15 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="vxlanLayers" className="form-label" style={{ marginBottom: '0px' }}>
-                      vxlanLayers
+                    <label htmlFor="Vxlan Layers" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vxlan Layers
                     </label>
                     <input
                       type="text"
-                      id="vxlanLayers"
+                      id="Vxlan Layers"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VXLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VXLAN"]['vxlanLayers'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VXLAN", "vxlanLayers")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VXLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VXLAN"]['Vxlan Layers'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VXLAN", "Vxlan Layers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0,0"
@@ -2128,7 +2732,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="4 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="4 p-3 mb-2" >
                   <h5>Remove Tunnel Header VLAN</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2146,15 +2750,15 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="VlanLayers" className="form-label" style={{ marginBottom: '0px' }}>
-                      VlanLayers
+                    <label htmlFor="Vlan Layers" className="form-label" style={{ marginBottom: '0px' }}>
+                      Vlan Layers
                     </label>
                     <input
                       type="text"
-                      id="VlanLayers"
+                      id="Vlan Layers"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VLAN"]['VlanLayers'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VLAN", "VlanLayers")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VLAN"]['Vlan Layers'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VLAN", "Vlan Layers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -2164,7 +2768,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="6 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="6 p-3 mb-2" >
                   <h5>Remove Tunnel Header GRE</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header GRE Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2182,15 +2786,15 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="RemoveTunnelHeaderGreUpdateCrc" className="form-label" style={{ marginBottom: '0px' }}>
-                      RemoveTunnelHeaderGreUpdateCrc
+                    <label htmlFor="Remove Tunnel Header Gre Update Crc" className="form-label" style={{ marginBottom: '0px' }}>
+                      Remove Tunnel Header Gre Update Crc
                     </label>
                     <input
                       type="number"
-                      id="RemoveTunnelHeaderGreUpdateCrc"
+                      id="Remove Tunnel Header Gre Update Crc"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header GRE"] !== null ? editActionData['Additional Action']["Remove Tunnel Header GRE"]['RemoveTunnelHeaderGreUpdateCrc'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header GRE", "RemoveTunnelHeaderGreUpdateCrc")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header GRE"] !== null ? editActionData['Additional Action']["Remove Tunnel Header GRE"]['Remove Tunnel Header Gre Update Crc'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header GRE", "Remove Tunnel Header Gre Update Crc")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
@@ -2201,7 +2805,7 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="6 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="6 p-3 mb-2" >
                   <h5>GRE Encapsulation</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="GRE Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2219,142 +2823,365 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GreDmac" className="form-label" style={{ marginBottom: '0px' }}>
-                      GreDmac
+                    <label htmlFor="Gre Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                      Gre Dmac
                     </label>
                     <input
                       type="text"
-                      id="GreDmac"
+                      id="Gre Dmac"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['GreDmac'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "GreDmac")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Gre Dmac'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Gre Dmac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GreDip" className="form-label" style={{ marginBottom: '0px' }}>
-                      GreDip
+                    <label htmlFor="Gre Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                      Gre Dip
                     </label>
                     <input
                       type="text"
-                      id="GreDip"
+                      id="Gre Dip"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['GreDip'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "GreDip")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Gre Dip'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Gre Dip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
                     />
                   </div>
+                  <div className="mb-1 with-200 ml-1">
+    <label htmlFor="Gre Dscp" className="form-label" style={{ marginBottom: '0px' }}>
+      Gre Dscp
+    </label>
+    <input
+      type="number"
+      id="Gre Dscp"
+      className="form-control form-control-sm"
+      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Gre Dscp")}
+      onChange={updateAction.handleChange}
+      onBlur={updateAction.handleBlur}
+      placeholder="Ex: 0-63"
+    />
+  </div>
                 </Col>
 
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-4" >
                   <h5>Desensitization</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Desensitization Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="text"
-                      id="Desensitization Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationSelectMode" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationSelectMode
-                    </label>
+                  <div className="row">
+                    {/* First field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Switch" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Switch
+                      </label>
+                      <input
+                        type="text"
+                        id="Desensitization Switch"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Switch")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Ex: 0-1"
+                      />
+                    </div>
 
-                    <select
-                      className="form-select form-select-sm"
-                      data-trigger
-                      name="DesensitizationSelectMode"
+                    {/* Second field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Select Mode" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Select Mode
+                      </label>
+                      <input
+                        type="text"
+                        id="Desensitization Select Mode"
+                        className="form-control form-control-sm"
+                        value={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Select Mode")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Enter select mode"
+                      />
+                    </div>
 
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      id="DesensitizationSelectMode"
-                    >
-                      <option value="">Select Interface Type</option>
-                      <option value="keyword">keyword</option>
-                      <option value="customize">customize</option>
-                    </select>
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GreDip" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationFrom
-                    </label>
-                    <input
-                      type="number"
-                      id="DesensitizationFrom"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationFrom'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationFrom")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 32768 - 32767"
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationTo" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationTo
-                    </label>
-                    <input
-                      type="number"
-                      id="DesensitizationTo"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationTo'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationTo")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-65535"
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationRegex" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationRegex
-                    </label>
-                    <input
-                      type="text"
-                      id="DesensitizationRegex"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationRegex'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationRegex")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: aaa,bbb"
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="DesensitizationSetHex" className="form-label" style={{ marginBottom: '0px' }}>
-                      DesensitizationSetHex
-                    </label>
-                    <input
-                      type="number"
-                      id="DesensitizationSetHex"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Desensitization"] !== null ? editActionData['Additional Action']["Desensitization"]['DesensitizationSetHex'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Desensitization", "DesensitizationSetHex")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-255"
-                    />
+                    {/* Third field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization From" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization From
+                      </label>
+                      <input
+                        type="number"
+                        id="Desensitization From"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization From")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Ex: 32768 - 32767"
+                      />
+                    </div>
+
+                    {/* Fourth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization To" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization To
+                      </label>
+                      <input
+                        type="number"
+                        id="Desensitization To"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization To")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Ex: 0-65535"
+                      />
+                    </div>
+
+                    {/* Fifth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Times" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Times
+                      </label>
+                      <input
+                        type="number"
+                        id="Desensitization Times"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Times")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Ex: 0-65535"
+                      />
+                    </div>
+
+                    {/* Sixth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Regex" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Regex
+                      </label>
+                      <input
+                        type="text"
+                        id="Desensitization Regex"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Regex")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Ex: aaa,bbb"
+                      />
+                    </div>
+
+                    {/* Seventh field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Mode" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Mode
+                      </label>
+                      <select
+                        id="Desensitization Mode"
+                        className="form-select form-select-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Mode")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                      >
+                        <option value="">Select Mode</option>
+                        <option value="set_num">set_num</option>
+                      </select>
+                    </div>
+
+                    {/* Eighth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Set Hex" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Set Hex
+                      </label>
+                      <input
+                        type="number"
+                        id="Desensitization Set Hex"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Set Hex")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Ex: 0-255"
+                      />
+                    </div>
+
+                    {/* Ninth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Keyword Offset" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Keyword Offset
+                      </label>
+                      <input
+                        type="text"
+                        id="Desensitization Keyword Offset"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Keyword Offset")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Enter keyword offset"
+                      />
+                    </div>
+
+                    {/* Tenth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Keyword Length" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Keyword Length
+                      </label>
+                      <input
+                        type="text"
+                        id="Desensitization Keyword Length"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Keyword Length")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Enter keyword length"
+                      />
+                    </div>
+
+                    {/* Eleventh field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Offset Type" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Offset Type
+                      </label>
+                      <select
+                        id="Desensitization Offset Type"
+                        className="form-select form-select-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Offset Type")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        name="Desensitization Offset Type"
+                      >
+                        <option value="">Select Offset Type</option>
+                        {Global_desensitization_offset_type.map((offsetType, index) => (
+                          <option key={index} value={offsetType}>
+                            {offsetType}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Twelfth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Offset" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Offset
+                      </label>
+                      <input
+                        type="number"
+                        id="Desensitization Offset"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Offset")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Enter offset"
+                      />
+                    </div>
+
+                    {/* Thirteenth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Length" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Length
+                      </label>
+                      <input
+                        type="number"
+                        id="Desensitization Length"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Length")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Enter length"
+                      />
+                    </div>
+
+                    {/* Fourteenth field */}
+                    <div className="col-md-2 mb-4">
+                      <label htmlFor="Desensitization Rc4 Key" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+                        Desensitization Rc4 Key
+                      </label>
+                      <input
+                        type="text"
+                        id="Desensitization Rc4 Key"
+                        className="form-control form-control-sm"
+                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Rc4 Key")}
+                        onChange={updateAction.handleChange}
+                        onBlur={updateAction.handleBlur}
+                        placeholder="Enter RC4 key"
+                      />
+                    </div>
                   </div>
                 </Col>
 
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+
+                <Col md="12 p-3 mb-2" >
                   <h5>Refill DMAC Hash</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Refill DMAC Hash Switch" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2372,50 +3199,51 @@ const ActionConfiguration = () => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="HashModulus" className="form-label" style={{ marginBottom: '0px' }}>
-                      HashModulus
+                    <label htmlFor="Hash Modulus" className="form-label" style={{ marginBottom: '0px' }}>
+                      Hash Modulus
                     </label>
                     <input
                       type="number"
-                      id="HashModulus"
+                      id="Hash Modulus"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['HashModulus'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "HashModulus")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Hash Modulus'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "Hash Modulus")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1-65535"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="IpLen" className="form-label" style={{ marginBottom: '0px' }}>
-                      IpLen
+                    <label htmlFor="Ip Length" className="form-label" style={{ marginBottom: '0px' }}>
+                      Ip Length
                     </label>
                     <input
                       type="number"
-                      id="IpLen"
+                      id="Ip Length"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['IpLen'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "IpLen")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Ip Length'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "Ip Length")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1-4"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="FillZeroEnable" className="form-label" style={{ marginBottom: '0px' }}>
-                      FillZeroEnable
+                    <label htmlFor="Fill Zero Enable" className="form-label" style={{ marginBottom: '0px' }}>
+                      Fill Zero Enable
                     </label>
                     <input
                       type="number"
-                      id="FillZeroEnable"
+                      id="Fill Zero Enable"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['FillZeroEnable'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "FillZeroEnable")}
+                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Fill Zero Enable'] : ""}
+                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "Fill Zero Enable")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
+                  
                 </Col>
 
 
@@ -2424,75 +3252,148 @@ const ActionConfiguration = () => {
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
-                  <h5>Sample Output</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Sample Output Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Interval Base" className="form-label" style={{ marginBottom: '0px' }}>
-                      Sample Output Interval Base
-                    </label>
-                    <input
-                      type="number"
-                      id="Sample Output Interval Base"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Sample Output Interval Base'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval Base")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-65535"
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Interval Start" className="form-label" style={{ marginBottom: '0px' }}>
-                      Sample Output Interval Start
-                    </label>
-                    <input
-                      type="number"
-                      id="Sample Output Interval Start"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Sample Output Interval Start'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval Start")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-655355"
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Sample Output Interval End" className="form-label" style={{ marginBottom: '0px' }}>
-                      Sample Output Interval End
-                    </label>
-                    <input
-                      type="number"
-                      id="Sample Output Interval End"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Sample Output"] !== null ? editActionData['Additional Action']["Sample Output"]['Sample Output Interval End'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval End")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-65535"
-                    />
-                  </div>
-                </Col>
+                <Col md="12 p-3 mb-2" >
+  <h5>Sample Output</h5>
+  <div className="row">
+    <div className="col-md-2 mb-2">
+      <label htmlFor="Sample Output Switch" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+        Switch
+      </label>
+      <input
+        type="number"
+        id="Sample Output Switch"
+        className="form-control form-control-sm"
+        defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Switch")}
+        onChange={updateAction.handleChange}
+        onBlur={updateAction.handleBlur}
+        placeholder="Ex: 0-1"
+      />
+    </div>
+
+    <div className="col-md-2 mb-2">
+      <label htmlFor="Sample Output Interval Base" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+        Sample Output Interval Base
+      </label>
+      <input
+        type="number"
+        id="Sample Output Interval Base"
+        className="form-control form-control-sm"
+        defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval Base")}
+        onChange={updateAction.handleChange}
+        onBlur={updateAction.handleBlur}
+        placeholder="Ex: 0-65535"
+      />
+    </div>
+
+    <div className="col-md-2 mb-2">
+      <label htmlFor="Sample Output Interval Start" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+        Sample Output Interval Start
+      </label>
+      <input
+        type="number"
+        id="Sample Output Interval Start"
+        className="form-control form-control-sm"
+        defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval Start")}
+        onChange={updateAction.handleChange}
+        onBlur={updateAction.handleBlur}
+        placeholder="Ex: 0-655355"
+      />
+    </div>
+
+    <div className="col-md-2 mb-2">
+      <label htmlFor="Sample Output Interval End" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+        Sample Output Interval End
+      </label>
+      <input
+        type="number"
+        id="Sample Output Interval End"
+        className="form-control form-control-sm"
+        defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Interval End")}
+        onChange={updateAction.handleChange}
+        onBlur={updateAction.handleBlur}
+        placeholder="Ex: 0-65535"
+      />
+    </div>
+
+    <div className="col-md-2 mb-2">
+      <label htmlFor="Sample Output Mode" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+       Sample Output Mode
+      </label>
+      <select
+        id="Sample Output Mode"
+        className="form-select form-select-sm"
+        defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Mode")}
+        onChange={updateAction.handleChange}
+        onBlur={updateAction.handleBlur}
+        name="Sample Output Mode"
+      >
+        <option value="">Select Output Mode</option>
+        {Global_sample_output_mode.map((mode, index) => (
+          <option key={index} value={mode}>
+            {mode}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div className="col-md-2 mb-2">
+      <label htmlFor="Sample Output Layer Type" className="form-label" style={{
+                        marginBottom: '0px',
+                        height: '40px',  // Fixed height for labels
+                        display: 'flex',
+                        alignItems: 'flex-start'
+                      }}>
+       Sample Output Layer Type
+      </label>
+      <select
+        id="Sample Output Layer Type"
+        className="form-select form-select-sm"
+        defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Sample Output Layer Type")}
+        onChange={updateAction.handleChange}
+        onBlur={updateAction.handleBlur}
+        name="Sample Output Layer Type"
+      >
+        <option value="">Select Layer Type</option>
+        {Gloabl_sample_output_layer_type.map((layerType, index) => (
+          <option key={index} value={layerType}>
+            {layerType}
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+</Col>
 
 
 
 
 
-                <Col md="12 p-3 mb-2" style={{ background: "beige" }}>
+                <Col md="12 p-3 mb-2" >
                   <h5>Add MAC Tag</h5>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Add MAC Tag Switch" className="form-label" style={{ marginBottom: '0px' }}>

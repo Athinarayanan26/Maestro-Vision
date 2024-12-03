@@ -118,6 +118,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
           toastId: `error-${interfaceId}`,
           pauseOnFocusLoss: false
         });
+        await fetchInterfaceConfig();
       }
     } catch (error) {
       console.error("Error saving interface config:", error);
@@ -125,6 +126,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
         toastId: `error-${interfaceId}`,
         pauseOnFocusLoss: false
       });
+      await fetchInterfaceConfig();
     } finally {
       setSavingInterfaces(prev => ({ ...prev, [interfaceId]: false }));
     }

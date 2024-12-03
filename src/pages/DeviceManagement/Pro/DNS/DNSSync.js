@@ -72,17 +72,20 @@ const DNSSync = forwardRef((props, ref) => {
           toastId: "dns-sync-success",
           pauseOnFocusLoss: false
         });
+        await fetchData()
       } else {
         toast.error(response?.message || "Failed to update DNS Sync", {
           toastId: "dns-sync-error",
           pauseOnFocusLoss: false
         });
+        await fetchData()
       }
     } catch (error) {
       toast.error(error?.message || "Failed to update DNS Sync", {
         toastId: "dns-sync-error",
         pauseOnFocusLoss: false
       });
+      await fetchData()
     } finally {
       setSaveLoading(false);
     }

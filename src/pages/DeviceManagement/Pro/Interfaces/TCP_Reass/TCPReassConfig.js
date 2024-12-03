@@ -169,10 +169,12 @@ const TCPReassConf = React.forwardRef(function TCPReassConf({ searchTerm }, ref)
       } else {
         const errorMessage = response?.message || "Failed to update configuration";
         toast.error(errorMessage, { toastId: "update-error", pauseOnFocusLoss: false });
+        fetchTCPReassInfo();
       }
     } catch (error) {
       console.error("Error updating fields:", error);
       toast.error("Failed to update configuration", { toastId: "update-error", pauseOnFocusLoss: false });
+      fetchTCPReassInfo();
     } finally {
       setIsSaving(false);
     }

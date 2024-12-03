@@ -170,12 +170,14 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                         toastId: "ingress-update-error",
                         pauseOnFocusLoss: false
                     });
+                    await fetchIngressGroupConfig();
                 }
             } catch (error) {
                 toast.error("Update failed", {
                     toastId: "ingress-update-error",
                     pauseOnFocusLoss: false
                 });
+                await fetchIngressGroupConfig();
             }
         },
         fetchIngressGroupConfig

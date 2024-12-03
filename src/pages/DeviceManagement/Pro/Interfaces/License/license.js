@@ -112,9 +112,11 @@ const License = () => {
         setLicenseData(editedData);
         setEditMode(false);
       } else {
+        fetchLicenseData();
         toast.error(response?.message || "Failed to update license data", { toastId: "update-error", pauseOnFocusLoss: false });
       }
     } catch (error) {
+      fetchLicenseData()
       console.error("Error saving license data:", error);
       toast.error("Failed to update license data", { toastId: "update-error", pauseOnFocusLoss: false });
     }

@@ -114,6 +114,7 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
           toastId: "update-flowregex-error",
           pauseOnFocusLoss: false
         });
+        dispatch(getFlowregexConfigData(deviceIpAddress));
         return false;
       }
     } catch (error) {
@@ -122,6 +123,7 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
         toastId: "update-flowregex-error",
         pauseOnFocusLoss: false
       });
+      dispatch(getFlowregexConfigData(deviceIpAddress));
       return false;
     }
   };

@@ -35,6 +35,7 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
 
   useEffect(() => {
     if (elagData) {
+      // Force a reset of form data with the new elagData
       setFormData({
         elagId: elagData.elagId || "",
         "Admin Status": elagData["Admin Status"] || "",
@@ -42,6 +43,16 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
         "Load Balance Weight": elagData["Load Balance Weight"] || "",
         "Load Balance Mode": elagData["Load Balance Mode"] || "",
         "Is Dynamic Or Elastic": elagData["Is Dynamic Or Elastic"] || "dynamic"
+      });
+    } else {
+      // Reset form when elagData is null/undefined
+      setFormData({
+        elagId: "",
+        "Admin Status": "",
+        "Interfaces": [],
+        "Load Balance Weight": "",
+        "Load Balance Mode": "",
+        "Is Dynamic Or Elastic": "dynamic"
       });
     }
   }, [elagData]);
@@ -57,6 +68,7 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSaving(true); 
+    const originalData = { ...elagData };
 
     try {
       const payload = {
@@ -75,14 +87,28 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
       const response = await axios.post(CREATE_NEW_ELAG_CONFIG, payload);
       if (response) {
         toast.success("ELAG configuration updated successfully");
-        await onConfigUpdate();
+        // await onConfigUpdate();
         toggle();
       }
     } catch (error) {
+      // await onConfigUpdate();
       console.error("Error updating ELAG configuration:", error);
       toast.error("Failed to update ELAG configuration");
+      setFormData({
+        elagId: originalData.elagId || "",
+        "Admin Status": originalData["Admin Status"] || "",
+        "Interfaces": originalData.Interfaces || [],
+        "Load Balance Weight": originalData["Load Balance Weight"] || "",
+        "Load Balance Mode": originalData["Load Balance Mode"] || "",
+        "Is Dynamic Or Elastic": originalData["Is Dynamic Or Elastic"] || "dynamic"
+      });
+      
+      console.log("Failed save");
+      
+      handleRefresh();
     }
     finally {
+      
         setIsSaving(false); 
       }
   };
@@ -122,8 +148,17 @@ const toggleDeleteModal = () => {
   const handleRefresh = async () => {
     setRefreshing(true);
     try {
-      await onConfigUpdate(); 
+      await onConfigUpdate(); // Get the latest data
       
+      // Explicitly reset form data to match the refreshed elagData
+      setFormData({
+        elagId: elagData.elagId || "",
+        "Admin Status": elagData["Admin Status"] || "",
+        "Interfaces": elagData.Interfaces || [],
+        "Load Balance Weight": elagData["Load Balance Weight"] || "",
+        "Load Balance Mode": elagData["Load Balance Mode"] || "",
+        "Is Dynamic Or Elastic": elagData["Is Dynamic Or Elastic"] || "dynamic"
+      });
     } catch (error) {
       console.error("Error refreshing configuration:", error);
     } finally {

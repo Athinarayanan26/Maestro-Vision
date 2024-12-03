@@ -116,6 +116,7 @@ const SystemSettings = () => {
                         toastId: "slot-update-error",
                         pauseOnFocusLoss: false
                     });
+                    fetchSlotData();
                 }
             }
 
@@ -137,6 +138,7 @@ const SystemSettings = () => {
                         toastId: "mode-update-error",
                         pauseOnFocusLoss: false
                     });
+                    fetchModeData();
                 }
             }
             setIsEditing(false);
@@ -145,6 +147,8 @@ const SystemSettings = () => {
                 toastId: "update-error",
                 pauseOnFocusLoss: false
             });
+            fetchModeData();
+            fetchSlotData();
         } finally {
             setIsSaving(false);
         }
