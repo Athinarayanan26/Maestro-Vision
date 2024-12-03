@@ -11,6 +11,8 @@ import { toast } from 'react-toastify';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../helpers/url_helper';
 import Loadersm from '../../../../Components/Common/Loadersm';
 import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext'
+import { GET_INGRESS_GROUP_STATUS } from '../../../../helpers/url_helper';
+
 
 // Base chart options used across all graphs
 const baseChartOptions = {
@@ -83,28 +85,41 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
   const [historicalData, setHistoricalData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [selectedInterface, setSelectedInterface] = useState(null);
+  const [ingressGroups, setIngressGroups] = useState([]);
   const intervalRef = useRef(null);
 
   const { arrowNavTab } = useDeviceManagement();
 
 
-  const interfaceDataSet = useSelector(
-    (state) => state.AdvancedPP_reducer?.pro_getinterfaceconfig
-  );
 
-  const interfaces = useMemo(() => {
-    if (!interfaceDataSet?.["Interface Id"]) return [];
-    return Object.keys(interfaceDataSet["Interface Id"]).map(key => ({
-      value: key,
-      label: key
-    }));
-  }, [interfaceDataSet]);
 
   useEffect(() => {
-    if (interfaces.length > 0 && !selectedInterface) {
-      setSelectedInterface(interfaces[0].value);
+    const fetchIngressGroups = async () => {
+      try {
+        const response = await axios.post(GET_INGRESS_GROUP_STATUS, { deviceId : deviceId });
+        if (response) {
+          // Assuming the API returns an array of ingress groups
+          const groups = Object.keys(response).map(key => ({
+            value: key,
+            label: key
+          }));
+          setIngressGroups(groups);
+          
+          // Set default selection if not already set
+          if (!selectedInterface && groups.length > 0) {
+            setSelectedInterface(groups[0].value);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching ingress groups:", error);
+      
+      }
+    };
+
+    if (deviceId) {
+      fetchIngressGroups();
     }
-  }, [interfaces]);
+  }, [deviceId]);
 
  
   useEffect(() => {
@@ -122,7 +137,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
       setLoading(true);
       try {
         const response = await axios.post(
-          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/historicaldata`,
+          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress/historicaldata`,
           {
             deviceId: deviceId,
             filterBy: timeRange === 'all' ? null : timeRange,
@@ -155,7 +170,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/historicaldata`,
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress/historicaldata`,
         {
           deviceId,
           filterBy: timeRange === 'all' ? null : timeRange,
@@ -177,7 +192,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
   
     return historicalData
       .map(item => {
-        const interfaceData = item['Interface Id']?.[selectedInterface];
+        const interfaceData = item['Ingress Id']?.[selectedInterface];
         if (!interfaceData?.Timestamp) return null;
   
         return {
@@ -211,8 +226,8 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
           </CardTitle>
           <div className="d-flex gap-2">
             <Select
-              options={interfaces}
-              value={interfaces.find(opt => opt.value === selectedInterface)}
+              options={ingressGroups}
+              value={ingressGroups.find(opt => opt.value === selectedInterface)}
               onChange={(option) => setSelectedInterface(option.value)}
               placeholder="Select"
               styles={{
@@ -254,7 +269,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
                   padding: '4px', // Reduced padding
                 }),
               }}
-              isDisabled={interfaces.length === 0}
+              isDisabled={ingressGroups.length === 0}
             />
              <select
             className="form-select form-select-sm" // Added form-select-sm for smaller height

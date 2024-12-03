@@ -439,3 +439,4 @@ $ModLoad imudp.so'
 };
 
 export default SyslogyLogs_logs;
+
