@@ -9,10 +9,7 @@ import {
 } from '../../../../helpers/url_helper';
 import { Spinner, Input, FormFeedback } from 'reactstrap';
 import { toast } from 'react-toastify';
-import { useDeviceManagement } from '../../Context/DeviceManagementContext';
-
 const DNSConfig = forwardRef((props, ref) => {
-  const { isAdmin } = useDeviceManagement();
   const { id: deviceId } = useParams();
   const [data, setData] = useState({
     "Aging Time": "",
@@ -98,18 +95,18 @@ const DNSConfig = forwardRef((props, ref) => {
       const allSuccess = Object.values(responses).every(res => res?.statusCode === 200);
       
       if (allSuccess) {
-        toast.success("DNS configuration updated successfully", {
+        toast.success(responses?.message || "DNS configuration updated successfully", {
           toastId: "dns-config-success",
           pauseOnFocusLoss: false
         });
       } else {
-        toast.error("Failed to update DNS configuration", {
+        toast.error(responses?.message || "Failed to update DNS configuration", {
           toastId: "dns-config-error",
           pauseOnFocusLoss: false
         });
       }
     } catch (error) {
-      toast.error("Failed to update DNS configuration", {
+      toast.error(error?.error || "Failed to update DNS configuration", {
         toastId: "dns-config-error",
         pauseOnFocusLoss: false
       });

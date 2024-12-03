@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
 import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 
 // Login Redux States
 import {

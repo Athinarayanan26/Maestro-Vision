@@ -68,7 +68,7 @@ const DNSSync = forwardRef((props, ref) => {
       });
       
       if (response?.statusCode === 200) {
-        toast.success("DNS Sync updated successfully", {
+        toast.success(response?.message || "DNS Sync updated successfully", {
           toastId: "dns-sync-success",
           pauseOnFocusLoss: false
         });
@@ -79,7 +79,7 @@ const DNSSync = forwardRef((props, ref) => {
         });
       }
     } catch (error) {
-      toast.error("Failed to update DNS Sync", {
+      toast.error(error?.message || "Failed to update DNS Sync", {
         toastId: "dns-sync-error",
         pauseOnFocusLoss: false
       });

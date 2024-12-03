@@ -1,6 +1,5 @@
 import React, { useState, useRef } from 'react';
 import { Col, Button, UncontrolledTooltip, Spinner } from 'reactstrap';
-import { toast } from 'react-toastify';
 import Netflowconfig from './Netflowconfig';
 import Netflowstats from './Netflowstats';
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
@@ -20,16 +19,10 @@ const Netflow = () => {
             setIsSaving(true);
             try {
                 await configRef.current.handleSave();
-                toast.success("Configuration saved successfully", {
-                    toastId: "save-success-toast",
-                    pauseOnFocusLoss: false
-                });
+               
             } catch (error) {
                 console.error("Error saving configuration:", error);
-                toast.error("Failed to save configuration", {
-                    toastId: "save-error-toast",
-                    pauseOnFocusLoss: false
-                });
+               
             } finally {
                 setIsSaving(false);
             }

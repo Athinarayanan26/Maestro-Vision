@@ -310,7 +310,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                                         <Input
                                             type="text"
                                             value={editedValues[id]?.['Passthrough Intf']}
-                                            placeholder="null"
+                                            placeholder=""
                                             onChange={(e) => handleInputChange(id, 'Passthrough Intf', e.target.value)}
                                         />
                                     ) : (

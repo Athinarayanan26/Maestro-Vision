@@ -32,15 +32,6 @@ const ElagIndex = () => {
         }
     };
 
-
-    const toggleView = () => {
-        setActiveTab(activeTab === 'stats' ? 'config' : 'stats');
-    };
-
-    const handleSearch = (e) => {
-        setSearchTerm(e.target.value);
-    };
-
     const handleAddElag = () => {
         setShowNewElagForm(true);
     };
