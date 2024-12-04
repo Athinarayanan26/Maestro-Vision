@@ -6,12 +6,14 @@ import { toast } from 'react-toastify';
 import axios from "axios";
 import { useDispatch, useSelector } from 'react-redux';
 import { UPDATE_MAP, DELETE_MAP } from "../../../../../../helpers/url_helper";
-import { getRule2actionData } from "../../../../../../store/actions";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
 import '../../styles/rulePopover.css';
+import {getGroupData,getIngressStatsData,getRule2actionData,getAclConfigData,getIngressConfigData } from "../../../../../../store/AdvancedPacketBroker/action";
 
 function ExistingGroup({ data, isConnectable }) {
+
+console.log(data)
   const mapList = [
     {
       "id": "f3205",
@@ -201,15 +203,17 @@ function ExistingGroup({ data, isConnectable }) {
       }
     }
   ]
-  const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
+
+  
+
+
 
   const { events, setEvents, setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, setConfigModal, MapNodeINandOut, setMapNodeINandOut, currentPage, setCurrentPage, totalPages, setTotalPages, itemsPerPage } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const nodeId = useNodeId();
   const [loading, setLoading] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const [ExistingFromNode, setExistingFromNode] = useState(currentMap?.from);
-  const [ExistingToNode, setExistingToNode] = useState(currentMap?.to);
+
   const [isDeleted, setIsDeleted] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
   const [showEditIcon, setShowEditIcon] = useState(false);
@@ -227,6 +231,202 @@ function ExistingGroup({ data, isConnectable }) {
       setShowEditIcon(true);
     }
   });
+
+
+
+
+
+
+
+
+
+
+
+
+  const { pro_getacldata,pro_getinterfaceconfig,pro_getrule2actiondata } = useSelector((state) => ({
+    pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
+    pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
+    pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
+    pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
+    pro_getingressstatsdata:state?.AdvancedPP_reducer?.pro_getingressstatsdata,
+  }));
+
+  useEffect(() => {
+    dispatch(getGroupData({"deviceId":deviceId}))
+    dispatch(getRule2actionData({"deviceId":deviceId}))
+    dispatch(getIngressConfigData({"deviceId":deviceId}))
+    dispatch(getAclConfigData(deviceId))
+    dispatch(getIngressStatsData({"deviceId":deviceId}))
+  }, [dispatch,deviceId]);
+
+
+
+
+
+
+
+
+  const findRuleList = (groupid) => {
+    return pro_getacldata["aclGroups"] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid]["rules"] !== undefined ? pro_getacldata["aclGroups"]["group_"+groupid]["rules"].length:{} 
+  }
+    const interfaceParams = (!Array.isArray(pro_getinterfaceconfig) && Object.keys(pro_getinterfaceconfig["Interface Id"]).length !== 0 )? pro_getinterfaceconfig["Interface Id"] : {"Interface Id": {}}
+  console.log(pro_getrule2actiondata)
+  console.log(Object.keys(pro_getrule2actiondata).length)
+  //const inputData = !Array.isArray(pro_getrule2actiondata.Id) && pro_getrule2actiondata.Id !== undefined && pro_getrule2actiondata.Id !== null  ? pro_getrule2actiondata : {}
+  
+const inputData = {"Id":{}}
+  
+  const result = {};
+  
+  
+  // Step 1: Process each ID to create result object
+  if(Object.keys(inputData).length > 0 ){
+    Object.keys(inputData.Id || {}).forEach(id => {
+      const rules = inputData.Id[id]["Ingress Config"]["Rule To Action"];
+      
+      Object.keys(rules).forEach(group => {
+        const to = rules[group];
+        
+        if (result[id]) {
+          result[id].from += `,${id}`;
+        } else {
+          result[id] = {
+            from: id,
+            to: to,
+            group: group
+          };
+        }
+      });
+    });
+  }
+  
+  
+  // Step 2: Dynamically merge entries with the same "to" and "group" values
+  const mergedEntries = {};
+  let mapCounter = 1;
+  
+  if(Object.keys(pro_getrule2actiondata).length > 0){
+    Object.keys(result).forEach(id => {
+      const { to, group } = result[id];
+    
+      const key = `${to}-${group}`;
+      if (mergedEntries[key]) {
+        mergedEntries[key].from += `,${id}`;
+      } else {
+        mergedEntries[key] = {
+          from: id,
+          to: to,
+          group: group
+        };
+      }
+    });
+  }
+
+ 
+  
+  const filteredIngressEgress = {};
+  Object.keys(mergedEntries).forEach((key, index) => {
+    filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
+  });
+  console.log(!Array.isArray(result)  ? result : {})
+  const groupList = !Array.isArray(result)  ? result : {}
+  console.log(groupList)
+  const transformToNewNodes = (groupList) => {
+    const newNodes = [];
+    let xPosition = 0;
+    let yPosition = 0;
+    Object.keys(groupList).forEach(groupKey => {
+      const group = groupList[groupKey]['group'];
+      const groupName = group; 
+      const rules = group.rules;
+      // Create a new node for each group
+      const newNode = {
+        id: `f${Math.floor(Math.random() * 10000)}`, 
+        type: "existingFilter",  
+        position: {
+          x: xPosition,
+          y: yPosition
+        },
+        data: {
+          label: "Group "+groupName,
+          mapData: {
+            id: `map/${Math.floor(Math.random() * 10000)}`, 
+            arangoId: `map/${Math.floor(Math.random() * 10000)}`,
+            deviceId: deviceId,  
+            'Group ID': groupName,
+            from: groupList[groupKey]["from"], 
+            to: String( "Action "+groupList[groupKey]["to"]),
+            ruleIdList: findRuleList(groupName) 
+          },
+          modeofcreation: "Map"
+        },
+        selected: false,
+        deletable: false,
+        selectable: true,
+        draggable: false,
+        connectable: true,
+        targetPosition: "left",
+        sourcePosition: "right",
+        measured: {
+          width: 86,
+          height: 101
+        },
+        style: {
+          zIndex: 1
+        }
+      };
+  
+      // Add the node to the array
+      newNodes.push(newNode);
+  
+      // Update positions for next node
+      yPosition += 220; // Increment y-position for the next group
+    });
+  
+    return newNodes;
+  };
+  
+  // Transform the data
+  const transformedNodes = transformToNewNodes(groupList);
+  console.log(transformedNodes)
+
+  const transformedData = transformedNodes.map(item => ({
+    id: `759${Math.floor(Math.random() * 1000)}`, // generating a unique id, can be adjusted as needed
+    arangoId: item.data.mapData.arangoId,
+    deviceId: item.data.mapData.deviceId,
+    mapId: `map/${Math.floor(Math.random() * 1000)}`, // mapId generation can be customized
+    from: item.data.mapData.from,
+    to: item.data.mapData.to,
+    pushVlan: null,
+    description: null,
+    isCLI: true,
+    ruleIdList: [item.data.mapData["Group ID"]] // group ID as ruleIdList
+  }));
+
+
+
+
+  const currentMap = transformedData.find(map => map.mapId === data.mapData.mapId);
+
+  const [ExistingFromNode, setExistingFromNode] = useState(currentMap?.from);
+  const [ExistingToNode, setExistingToNode] = useState(currentMap?.to);
+
+
+
+
+
+
+
+
+
+  console.log(transformedData)
+
+
+
+
+
+
+
 
 
   useEffect(() => {

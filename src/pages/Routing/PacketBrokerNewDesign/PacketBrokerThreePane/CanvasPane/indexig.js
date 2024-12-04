@@ -48,8 +48,20 @@ const edgeTypes = {
 
 const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIncreaseWidthComplete, shouldDecreaseWidth, onDecreaseWidthComplete, refreshDND, onRefreshDND }) => {
   const dispatch = useDispatch();
-  const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, selectedDeviceOSVersion, setEditMap, deviceId, setMapNodeINandOut, MapNodeINandOut, NewMapNodeINandOut, setNewMapNodeINandOut , mapCount , fromCount , toCount , selectedDevice} = useAdvancedPacketBroker();
+  const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode,setDeviceId, deletenode, setDeleteNode, EditMap, selectedDeviceOSVersion, setEditMap, deviceId, setMapNodeINandOut, MapNodeINandOut, NewMapNodeINandOut, setNewMapNodeINandOut , mapCount , fromCount , toCount , selectedDevice} = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
+
+console.log(deviceId)
+console.log(selectedDevice)
+
+  useEffect(() => {
+    dispatch(getGroupData({"deviceId":deviceId}))
+    dispatch(getRule2actionData({"deviceId":deviceId}))
+    dispatch(getIngressConfigData({"deviceId":deviceId}))
+    dispatch(getAclConfigData(deviceId))
+    dispatch(getIngressStatsData({"deviceId":deviceId}))
+  }, [dispatch,deviceId]);
+
   const { pro_getacldata,pro_getinterfaceconfig,pro_getrule2actiondata } = useSelector((state) => ({
     pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
     pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
@@ -58,46 +70,40 @@ const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIn
     pro_getingressstatsdata:state?.AdvancedPP_reducer?.pro_getingressstatsdata,
   }));
 
-  useEffect(() => {
-    dispatch(getGroupData({"deviceId":deviceId}))
-    dispatch(getRule2actionData({"deviceId":deviceId}))
-    dispatch(getIngressConfigData({"deviceId":deviceId}))
-    dispatch(getAclConfigData(deviceId))
-    dispatch(getIngressStatsData({"deviceId":deviceId}))
-  }, [dispatch]);
-
-
 
 const findRuleList = (groupid) => {
   return pro_getacldata["aclGroups"] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid]["rules"] !== undefined ? pro_getacldata["aclGroups"]["group_"+groupid]["rules"].length:{} 
 }
-  const interfaceParams = (!Array.isArray(pro_getinterfaceconfig) && Object.keys(pro_getinterfaceconfig["Interface Id"]).length !== 0 )? pro_getinterfaceconfig["Interface Id"] : {"Interface Id": {}}
 
-const inputData = !Array.isArray(pro_getrule2actiondata) ? pro_getrule2actiondata : {"Id":{}}
+const inputData = pro_getrule2actiondata && !Array.isArray(pro_getrule2actiondata) && pro_getrule2actiondata !== undefined && pro_getrule2actiondata !== null  ? pro_getrule2actiondata : {"Id":{}}
+
+
+
 
 
 const result = {};
 
 // Step 1: Process each ID to create result object
-Object.keys(inputData.Id).forEach(id => {
-  const rules = inputData.Id[id]["Ingress Config"]["Rule To Action"];
-  
-  Object.keys(rules).forEach(group => {
-    const to = rules[group];
+if(Object.keys(pro_getrule2actiondata).length > 0 ){
+  Object.keys(inputData.Id || {}).forEach(id => {
+    const rules = inputData.Id[id]["Ingress Config"]["Rule To Action"];
     
-    // Create or update the result object with "from", "to", and "group"
-    if (result[id]) {
-      // Append to the "from" value if entry already exists
-      result[id].from += `,${id}`;
-    } else {
-      result[id] = {
-        from: id,
-        to: to,
-        group: group
-      };
-    }
+    Object.keys(rules).forEach(group => {
+      const to = rules[group];
+      
+      if (result[id]) {
+        result[id].from += `,${id}`;
+      } else {
+        result[id] = {
+          from: id,
+          to: to,
+          group: group
+        };
+      }
+    });
   });
-});
+}
+
 
 // Step 2: Dynamically merge entries with the same "to" and "group" values
 const mergedEntries = {};
@@ -106,10 +112,7 @@ let mapCounter = 1;
 Object.keys(result).forEach(id => {
   const { to, group } = result[id];
 
-  // Create a unique key for each "to"-"group" pair
   const key = `${to}-${group}`;
-
-  // If this "to"-"group" pair already exists, merge the "from" values
   if (mergedEntries[key]) {
     mergedEntries[key].from += `,${id}`;
   } else {
@@ -125,8 +128,8 @@ const filteredIngressEgress = {};
 Object.keys(mergedEntries).forEach((key, index) => {
   filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
 });
-
-const groupList = !Array.isArray(result)  ? result : {}
+console.log(!Array.isArray(result)  ? result : {})
+const groupList = !Array.isArray({result})  ? result : {}
 
 const transformToNewNodes = (groupList) => {
   const newNodes = [];
@@ -185,6 +188,7 @@ const transformToNewNodes = (groupList) => {
 
 // Transform the data
 const transformedNodes = transformToNewNodes(groupList);
+console.log(transformedNodes)
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
   );
@@ -546,6 +550,11 @@ const transformedNodes = transformToNewNodes(groupList);
         };
     };
   }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]);
+
+
+
+
+
   useEffect(() => {
     const errorHandler = (e) => {
       if (
@@ -568,47 +577,51 @@ const transformedNodes = transformToNewNodes(groupList);
       window.removeEventListener("error", errorHandler);
     };
   }, []);
-  useEffect(() => {
-    if (transformedNodes.length > 0) {
-      let allNodes = [];
-      let allEdges = [];
-      transformedNodes.forEach((map, index) => {
-        const result = createMapNodesAndEdges(map, allNodes, allEdges);
-        allNodes = result?.nodes;
-        allEdges = result?.edges;
-        if (index === 0) {
-          if(EditMap == null){
-            setEditMap(map);
-          }
-        }
-      });
-      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
-      setNodes(layoutedNodes);
-      setEdges(layoutedEdges);
-    } else {
-      const container = reactFlowWrapper.current;
-      const containerWidth = container?.offsetWidth || 1000;
-      const containerHeight = container?.offsetHeight || 800;
-      const centerX = (containerWidth / 2) - 150; 
-      const centerY = (containerHeight / 2) - 30;  
 
-      const noDataNode = {
-        id: 'annotation-1',
-        type: 'annotation',
-        draggable: false,
-        selectable: false,
-        data: {
-          label: 'No Action found. Create new action.',
-        },
-        position: { x: 0, y: 0 },
-        style: {
-          zIndex: 1000,
-          textAlign: 'center'
-        }
-      };
-      setNodes([noDataNode]);
-      setEdges([]);
-    }
+
+  
+  useEffect(() => {
+
+      if (transformedNodes.length > 0) {
+        let allNodes = [];
+        let allEdges = [];
+        transformedNodes.forEach((map, index) => {
+          const result = createMapNodesAndEdges(map, allNodes, allEdges);
+          allNodes = result?.nodes;
+          allEdges = result?.edges;
+          if (index === 0) {
+            if(EditMap == null){
+              setEditMap(map);
+            }
+          }
+        });
+        const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
+        setNodes(layoutedNodes);
+        setEdges(layoutedEdges);
+      } else {
+        const container = reactFlowWrapper.current;
+        const containerWidth = container?.offsetWidth || 1000;
+        const containerHeight = container?.offsetHeight || 800;
+        const centerX = (containerWidth / 2) - 150; 
+        const centerY = (containerHeight / 2) - 30;  
+  
+        const noDataNode = {
+          id: 'annotation-1',
+          type: 'annotation',
+          draggable: false,
+          selectable: false,
+          data: {
+            label: 'No Action found. Create new action.',
+          },
+          position: { x: 0, y: 0 },
+          style: {
+            zIndex: 1000,
+            textAlign: 'center'
+          }
+        };
+        setNodes([noDataNode]);
+        setEdges([]);
+      }
   }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId, setEditMap, setCenter]);
 
   const onDrop = useCallback(
