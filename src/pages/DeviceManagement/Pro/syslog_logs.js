@@ -237,9 +237,6 @@ const SyslogyLogs_logs = () => {
   const handleSave = async () => {
     if (activeTab === "remote" && !validateRemoteForm()) return;
 
-    const toastId = toast.loading(`Updating ${activeTab} syslog configuration...`, {
-      pauseOnFocusLoss: false
-    });
     setUpdateLoading(true);
 
     try {
@@ -258,29 +255,20 @@ const SyslogyLogs_logs = () => {
       const response = await axios.post(UPDATE_SYSLOG_CONFIG, payload);
 
       if (response?.statusCode === 200) {
-        toast.update(toastId, {
-          render: `Successfully updated ${activeTab} syslog configuration`,
-          type: "success",
-          isLoading: false,
-          autoClose: 3000,
-          pauseOnFocusLoss: false
+        toast.success(`Successfully updated ${activeTab} syslog configuration`, {
+          pauseOnFocusLoss: false,
+          autoClose: 3000
         });
       } else {
-        toast.update(toastId, {
-          render: response?.message || `Failed to update ${activeTab} configuration`,
-          type: "error",
-          isLoading: false,
-          autoClose: 3000,
-          pauseOnFocusLoss: false
+        toast.error(response?.message || `Failed to update ${activeTab} configuration`, {
+          pauseOnFocusLoss: false,
+          autoClose: 3000
         });
       }
     } catch (error) {
-      toast.update(toastId, {
-        render: `Error updating ${activeTab} configuration`,
-        type: "error",
-        isLoading: false,
-        autoClose: 3000,
-        pauseOnFocusLoss: false
+      toast.error(`Error updating ${activeTab} configuration`, {
+        pauseOnFocusLoss: false,
+        autoClose: 3000
       });
     } finally {
       setUpdateLoading(false);
