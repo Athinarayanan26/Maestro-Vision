@@ -14,7 +14,6 @@ import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import DraggedEthernet from "./CustomNodes/draggedEthernet";
 import DraggedPortchannel from "./CustomNodes/draggedPortchannel";
 import ExistingFilter from "./CustomNodes/ExistingGroup";
-//import NewFilter from "./CustomNodes/NewFilter";
 import NewFilter from "./CustomNodes/NewGroup";
 import ExistingEthernet from "./CustomNodes/ExistingIG";
 import ExistingPortchannel from "./CustomNodes/ExistingPortchannel";
@@ -22,7 +21,7 @@ import ExistingBezierEdge from "./CustomEdge/ExistingbezierEdge";
 import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import NewBezierEdge from "./CustomEdge/NewEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
-import {getGroupData,getInterfacesStatData,getIngressStatsData,getRule2actionData,getAclConfigData,getIngressConfigData } from "../../../../../store/AdvancedPacketBroker/action";
+import {getGroupData,getIngressStatsData,getRule2actionData,getAclConfigData,getIngressConfigData } from "../../../../../store/AdvancedPacketBroker/action";
 import '../styles/reactflow.css';
 import dagre from 'dagre';
 import ConnectionLine from './CustomConnectionLine/connectionLine';
@@ -74,91 +73,10 @@ const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIn
 
 
 const findRuleList = (groupid) => {
-  console.log(groupid)
   return pro_getacldata["aclGroups"] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid]["rules"] !== undefined ? pro_getacldata["aclGroups"]["group_"+groupid]["rules"].length:{} 
-
 }
-
-
-  // New group 
   const interfaceParams = (!Array.isArray(pro_getinterfaceconfig) && Object.keys(pro_getinterfaceconfig["Interface Id"]).length !== 0 )? pro_getinterfaceconfig["Interface Id"] : {"Interface Id": {}}
-console.log(interfaceParams)
-const findInterfacesWithAclRuleGroup1 = (data,interid) => {
-  return Object.keys(data)
-  .filter(key => 
-      data[key] && 
-      data[key]["Ingress Config"] && 
-      data[key]["Ingress Config"]["Acl Rule Group"] === interid
-  )
-  .join(', ');// Join the filtered results into a comma-separated string
-};
 
-
-function filterDataByRuleToAction(data) {
-    // Filter the data to only include entries where "Rule To Action" is not an empty object
-    return Object.fromEntries(
-        Object.entries(data).filter(([key, value]) => 
-            Object.keys(value['Ingress Config']['Rule To Action']).length > 0
-        )
-    );
-}
-
-// // Example usage
-// const data = {
-//     "IG48": { "Ingress Config": { "Rule To Action": {} } },
-//     "IG49": { "Ingress Config": { "Rule To Action": {} } },
-//     "IG1": { "Ingress Config": { "Rule To Action": { "9": 12 } } },
-//     "IG2": { "Ingress Config": { "Rule To Action": { "1": 1 } } },
-//     "IG3": { "Ingress Config": { "Rule To Action": {} } }
-// };
-
-// const filteredData = filterDataByRuleToAction(data);
-// console.log(filteredData);
-// // Function to dynamically filter all keys and values
-// const filterRules = (data) => {
-//   let result = {};
-
-//   // Check if 'Id' exists and is an object
-//   if (data) {
-//       // Iterate through each item in the 'Id' object using Object.keys()
-//       Object.keys(data).forEach(id => {
-//           const ingressConfig = data[id]["Ingress Config"];
-          
-//           // Ensure 'Ingress Config' and 'Rule To Action' exist before accessing
-//           if (ingressConfig && ingressConfig["Rule To Action"]) {
-//               const rules = ingressConfig["Rule To Action"];
-              
-//               // Add all keys and their values to the result object
-//               Object.assign(result, rules);
-//           }
-//       });
-//   }
-  
-//   return result;
-// };
-
-// // Automatically filter and extract all keys and values from "Rule To Action"
-// const filtered = filterRules(filteredData);
-
-// console.log(filtered);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// new method 
-console.log(pro_getrule2actiondata)
 const inputData = !Array.isArray(pro_getrule2actiondata) ? pro_getrule2actiondata : {"Id":{}}
 
 
@@ -207,77 +125,17 @@ Object.keys(result).forEach(id => {
   }
 });
 
-// Step 3: Map merged entries to map1, map2, map3, ...
 const filteredIngressEgress = {};
 Object.keys(mergedEntries).forEach((key, index) => {
   filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
 });
 
-
-// ///////////////////////////////////////////////////
-
-
-// // Initialize the output object
-// let outputData = {};
-// var mapCount2 = 1;
-
-// // Iterate through the inputData to create the desired structure
-// Object.keys(inputData.Id).forEach(key => {
-//   const ruleToAction = inputData.Id[key]["Ingress Config"]["Rule To Action"];
-
-//   // Iterate through the rules inside Rule To Action
-//   Object.keys(ruleToAction).forEach(group => {
-//     const to = ruleToAction[group];
-//     const from = key;
-
-//     // Check if this group has already been added to the outputData
-//     const existingMap = Object.values(outputData).find(map => map.to === to && map.group === group);
-
-//     if (existingMap) {
-//       // If an entry already exists with the same "to" and "group", combine the "from" values
-//       existingMap.from = existingMap.from.includes(from) ? existingMap.from : existingMap.from + ',' + from;
-//     } else {
-//       // Otherwise, create a new map
-//       outputData[`map${mapCount2}`] = {
-//         from: from,
-//         to: to,
-//         group: group
-//       };
-//       mapCount2++;
-//     }
-//   });
-// });
-
-
-
-// new method end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const groupList = !Array.isArray(result)  ? result : {}
-
-
-  // Function to transform groupList into newnodes
 
 const transformToNewNodes = (groupList) => {
   const newNodes = [];
   let xPosition = 0;
   let yPosition = 0;
-console.log(groupList)
   Object.keys(groupList).forEach(groupKey => {
     const group = groupList[groupKey]['group'];
     const groupName = group; 
@@ -575,33 +433,6 @@ const transformedNodes = transformToNewNodes(groupList);
     [nodes, edges, MapNodeINandOut, setNodes, setEdges]
   );
 
- 
-  const onCreateAction = useCallback(
-    
-    (params) => {
-
-
-   
-        // Create a new filter node
-        const newFilterNode = {
-          id: getFId(),
-          type: 'newFilter',
-          // position: {
-          //   x: (sourceNode.position.x + targetNode.position.x) / 2,
-          //   y: (sourceNode.position.y + targetNode.position.y) / 2,
-          // },
-          position: { x: Math.random() * 400, y: Math.random() * 400 },
-          data: { label: 'New Filter' },
-        };
-
-        setNodes((nds) => [...nds, newFilterNode]);
-
-       // return;
-      },
-
-    [nodes, edges, MapNodeINandOut, setNodes, setEdges]
-  ); 
-
   const createMapNodesAndEdges = useMemo(() => {
     return (mapData, allExistingNodes, allExistingEdges) => {
 
@@ -691,7 +522,7 @@ const transformedNodes = transformToNewNodes(groupList);
           },
           data: {
             ...fromNode,
-            ...interfaceData, // Include interface state data
+            ...interfaceData,
           },
         };
       });
@@ -749,11 +580,10 @@ const transformedNodes = transformToNewNodes(groupList);
     };
   }, []);
   useEffect(() => {
-    if   (transformedNodes.length > 0) {
+    if (transformedNodes.length > 0) {
       let allNodes = [];
       let allEdges = [];
       transformedNodes.forEach((map, index) => {
-     
         const result = createMapNodesAndEdges(map, allNodes, allEdges);
         allNodes = result?.nodes;
         allEdges = result?.edges;
@@ -766,21 +596,27 @@ const transformedNodes = transformToNewNodes(groupList);
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
-      console.log(allNodes)
-      console.log(allEdges)
     } else {
+      const container = reactFlowWrapper.current;
+      const containerWidth = container?.offsetWidth || 1000;
+      const containerHeight = container?.offsetHeight || 800;
+      const centerX = (containerWidth / 2) - 150; 
+      const centerY = (containerHeight / 2) - 30;  
+
       const noDataNode = {
         id: 'annotation-1',
         type: 'annotation',
         draggable: false,
         selectable: false,
         data: {
-          label:
-            'No Action found. Create new action.',
+          label: 'No Action found. Create new action.',
         },
-        position: { x: -80, y: -30 },
+        position: { x: centerX, y: centerY },
+        style: {
+          zIndex: 1000,
+          textAlign: 'center'
+        }
       };
-     // fitView();
       setNodes([noDataNode]);
       setEdges([]);
     }
@@ -821,7 +657,7 @@ const transformedNodes = transformToNewNodes(groupList);
         });
       }
     },
-    [screenToFlowPosition, setDroppedNode, setNodes, edges, fitView]
+    [screenToFlowPosition, setDroppedNode, setNodes, edges]
   );
 
   useEffect(() => {
@@ -873,13 +709,7 @@ const transformedNodes = transformToNewNodes(groupList);
       })
     );
   }, [EditMap, nodes, setEdges]);
-  const handleEdgeMouseEnter = useCallback((edge) => {
-    setHoveredEdgeId(edge.id);
-  }, []);
 
-  const handleEdgeMouseLeave = useCallback(() => {
-    setHoveredEdgeId(null);
-  }, []);
 
   const onEdgeUpdate = useCallback((oldEdge, newConnection) => {
     return {
@@ -891,28 +721,9 @@ const transformedNodes = transformToNewNodes(groupList);
     };
   }, [hoveredEdgeId]);
 
-  const handleNodeMouseEnter = useCallback((event, node) => {
-    setNodes((nds) => nds.map((n) => {
-      if (n.id === node.id) {
-        return { ...n, style: { ...n.style, zIndex: 1000 } };
-      }
-      return n;
-    }));
-  }, [setNodes]);
-
-  const handleNodeMouseLeave = useCallback(() => {
-    setNodes((nds) => nds.map((n) => {
-      return { ...n, style: { ...n.style, zIndex: 1 } };
-    }));
-  }, [setNodes]);
-
-  const handleTransform = useCallback(() => {
-    setViewport({ x: 40, y: 60, zoom: 0.7 }, { duration: 600 });
-  }, [setViewport]);
 
   const handleFitView = useCallback(() => {
     setViewport({ x: 10, y: 60, zoom: 0.7 }, { duration: 800 });
-   // onFitViewComplete();
   }, [useReactFlow, onFitViewComplete]);
 
   const handleIncreaseWidth = useCallback(() => {
@@ -933,12 +744,6 @@ const transformedNodes = transformToNewNodes(groupList);
     onDecreaseWidthComplete();
   }, [setNodeWidth, setNodes, nodeWidth, onDecreaseWidthComplete]);
 
-  // useEffect(() => {
-  //   if (shouldFitView) {
-  //     handleFitView();
-  //   }
-  // }, [shouldFitView, handleFitView]);
-
   useEffect(() => {
     if (shouldIncreaseWidth) {
       handleIncreaseWidth();
@@ -956,10 +761,8 @@ const transformedNodes = transformToNewNodes(groupList);
       const screenWidth = window.innerWidth;
       if (screenWidth < 1220) {
         setNodeWidth(300);
-       // handleFitView();
       } else if (screenWidth > 1220) {
         setNodeWidth(420);
-       // handleFitView();
       }
     };
 
@@ -970,16 +773,12 @@ const transformedNodes = transformToNewNodes(groupList);
     };
   }, [handleFitView, setNodeWidth]);
 
-  // useEffect(() => {
-  //   fitView({ padding: 0.2, includeHiddenNodes: false });
-  // }, [nodeWidth, fitView]);
-
   useEffect(() => {
     if (refreshDND && deviceId) {
       clearGraphData();
       const fetchData = async () => {
         if (selectedDeviceOSVersion === 'OCTEONTX') {
-          await dispatch(getAclConfigData(deviceId));
+          await dispatch(getAclConfigData({deviceId:deviceId}));
         } else {
           await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
           await dispatch(getDeviceStatsInfoAction(deviceId));
@@ -1005,19 +804,6 @@ const transformedNodes = transformToNewNodes(groupList);
     setEvents(event.type);
   };
 
- const createNewAction = () =>{
-  const newNode = {
-    id: `${nodes.length + 1}`,
-    type: 'existingFilter',
-    data: { label: `Action ${nodes.length + 1}` },
-    position: { x: Math.random() * 400, y: Math.random() * 400 },
-  };
-
-  setNodes((nds) => [...nds, newNode]);
-
- // onCreateAction()
-  //onConnect()
- }
 
 
 
@@ -1049,7 +835,7 @@ const transformedNodes = transformToNewNodes(groupList);
           panOnScroll={true}
           onNodesChange={(changes) => setNodes((nds) => applyNodeChanges(changes, nds))}
           onEdgesChange={(changes) => setEdges((eds) => applyEdgeChanges(changes, eds))}
-          panOnDrag={false}
+          panOnDrag={true}
           edgeTypes={edgeTypes}
           selectionMode={"partial"}
           panOnScrollMode={"free"}
@@ -1062,12 +848,10 @@ const transformedNodes = transformToNewNodes(groupList);
           }}
           connectionLineComponent={ConnectionLine}
           connectionMode={ConnectionMode.Loose}
-          //fitView
         >
           
           {selectedDeviceOSVersion === 'OCTEONTX' && (
             <>
-              {/* <button onClick={()=>createNewAction()} style={{zIndex:999,position:'absolute',right:'10px',top:'10px'}}>+action</button> */}
               <Panel position="top-left" className="d-none d-md-block">Ingress ({fromCount})</Panel>
               <Panel position="top-center" className="d-none d-md-block">Group ({mapCount})</Panel>
               <Panel position="top-right" className="d-none d-md-block">Action ({toCount})</Panel>

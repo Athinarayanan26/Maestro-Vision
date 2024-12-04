@@ -50,7 +50,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
           id: key,
           communityName: value["Community Name"],
           communityMode: value["Community Mode"],
-          ipSource: value["IP Source"], // Removed default fallback
+          ipSource: value["IP Source"],
           viewName: value["View Name"]
         }));
         setCommunities(communitiesArray);
@@ -78,7 +78,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
   };
 
   const handleAddCommunity = async () => {
-    if (communityData.ipSource && !validateIPAddress(communityData.ipSource)) {
+    if (!validateIPAddress(communityData.ipSource)) {
       toast.error("Invalid IP address format", {
         toastId: 'ip-error',
         pauseOnFocusLoss: false
@@ -94,7 +94,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         [communityData.communityName]: {
           "Community Mode": communityData.communityMode,
           "Community Name": communityData.communityName,
-          "IP Source": communityData.ipSource || "",
+          "IP Source": communityData.ipSource,
           "View Name": communityData.viewName,
 
         }
@@ -197,7 +197,8 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
     return communityData.communityName?.trim() !== "" &&
       communityData.communityMode?.trim() !== "" &&
       communityData.viewName?.trim() !== "" &&
-      (!communityData.ipSource || validateIPAddress(communityData.ipSource));
+      communityData.ipSource?.trim() !== "" &&
+      validateIPAddress(communityData.ipSource);
   };
 
   const hasUnsavedChanges = () => {
@@ -229,7 +230,7 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
         <tr>
           <th scope="col">Community Name {isAdding && <span className="text-danger">*</span>}</th>
           <th scope="col">Mode {isAdding && <span className="text-danger">*</span>}</th>
-          <th scope="col">IP Source</th>
+          <th scope="col">IP Source {isAdding && <span className="text-danger">*</span>}</th>
           <th scope="col">View Name {isAdding && <span className="text-danger">*</span>}</th>
           {isAdmin && (
           <th scope="col" className="hstack gap-2" >
@@ -279,15 +280,15 @@ const SNMPCommunity = forwardRef(({ showAddForm }, ref) => {
                 type="text"
                 value={communityData.ipSource}
                 onChange={e => setCommunityData({ ...communityData, ipSource: e.target.value })}
-                placeholder="Enter IP Source (Optional)"
+                placeholder="Enter IP Source"
                 autoComplete="off"
                 name={`ip-source-${Math.random()}`}
                 data-form-type="other"
                 autoFill="off"
                 onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                invalid={communityData.ipSource && !validateIPAddress(communityData.ipSource)}
+                invalid={!communityData.ipSource || !validateIPAddress(communityData.ipSource)}
               />
-              {communityData.ipSource && !validateIPAddress(communityData.ipSource) &&
+              {(!communityData.ipSource || !validateIPAddress(communityData.ipSource)) &&
                 <FormFeedback>Please enter a valid IPv4 address or "default"</FormFeedback>
               }
             </td>

@@ -361,7 +361,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
           ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet'),
           data: {
             ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet').data,
-            ...interfaceData, // Include interface state data
+            ...interfaceData, 
           },
         };
       }) || [];
@@ -372,7 +372,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
           ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet'),
           data: {
             ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet').data,
-            ...interfaceData, // Include interface state data
+            ...interfaceData, 
           },
         };
       });
@@ -412,7 +412,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
           },
           data: {
             ...fromNode,
-            ...interfaceData, // Include interface state data
+            ...interfaceData,
           },
         };
       });

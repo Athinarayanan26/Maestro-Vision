@@ -252,7 +252,6 @@ const SyslogyLogs_logs = () => {
         payload.Remote = [syslogConfig.Remote[0]];
         payload["Rsyslog Config"] = "null";
       } else {
-        payload.Remote = [];
         payload["Rsyslog Config"] = syslogConfig["Rsyslog Config"];
       }
 
@@ -439,4 +438,3 @@ $ModLoad imudp.so'
 };
 
 export default SyslogyLogs_logs;
-

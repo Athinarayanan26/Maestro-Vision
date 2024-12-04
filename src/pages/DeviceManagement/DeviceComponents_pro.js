@@ -316,7 +316,7 @@ const dispatch = useDispatch();
     currentDevice && currentDevice.osVersion === "goldstone";
   return (
     <>
-      <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
+      <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" stacked  />
       <Container fluid style={deviceComponentStyles.container}>
         <div style={deviceComponentStyles.tabContainer}>
           <div style={deviceComponentStyles.tabWrapper}>

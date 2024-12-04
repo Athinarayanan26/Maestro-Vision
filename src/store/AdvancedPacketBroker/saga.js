@@ -334,14 +334,14 @@ function* onProGetAclConfig({ payload: data }) {
     yield put(getAclConfigInit());
     const response = yield call(PRO_GET_ACL_DATA, { deviceId: data });
     yield put(getAclConfigSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message, { autoClose: 1000 });
-    }
+    // if (response.message != undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
   } catch (error) {
     yield put(getAclConfigFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error, { autoClose: 1000 });
-    }
+    // if (error != undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
   }
 }
 export function* watchProAclConfig() {
@@ -372,14 +372,14 @@ function* onProGetACLRule({ payload: data }) {
     yield put(getAclRuleInit());
     const response = yield call(pro_get_acl_rule, data);
     yield put(getAclRuleSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message, { autoClose: 1000 });
-    }
+    // if (response.message != undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
   } catch (error) {
     yield put(getAclRuleFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error, { autoClose: 1000 });
-    }
+    // if (error != undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
   }
 }
 export function* watchProGetAclRuleData() {
@@ -432,14 +432,14 @@ function* onProGetActionList({ payload: data }) {
     yield put(getActionInit());
     const response = yield call(pro_get_action_list, data);
     yield put(getActionSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message, { autoClose: 1000 });
-    }
+    // if (response.message != undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
   } catch (error) {
     yield put(getActionFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error, { autoClose: 1000 });
-    }
+    // if (error != undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
   }
 }
 export function* watchProGetActionData() {
@@ -518,14 +518,14 @@ function* onProGetGroupList({ payload: data }) {
     yield put(getGroupInit());
     const response = yield call(pro_get_group_list, data);
     yield put(getGroupSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message, { autoClose: 1000 });
-    }
+    // if (response.message != undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
   } catch (error) {
     yield put(getGroupFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error, { autoClose: 1000 });
-    }
+    // if (error != undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
   }
 }
 export function* watchProGetGroupData() {
@@ -539,14 +539,14 @@ function* onProGetRule2actionList({ payload: data }) {
     yield put(getRule2actionInit());
     const response = yield call(pro_get_rule2action_list, data);
     yield put(getRule2actionSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message, { autoClose: 1000 });
-    }
+    // if (response.message != undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
   } catch (error) {
     yield put(getRule2actionFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error, { autoClose: 1000 });
-    }
+    // if (error != undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
   }
 }
 export function* watchProGetRule2actionData() {
@@ -560,14 +560,14 @@ function* onProGetIngressConfigList({ payload: data }) {
     yield put(getIngressConfigInit());
     const response = yield call(pro_get_ingress_config_list, data);
     yield put(getIngressConfigSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message, { autoClose: 1000 });
-    }
+    // if (response.message != undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
   } catch (error) {
     yield put(getIngressConfigFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error, { autoClose: 1000 });
-    }
+    // if (error != undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
   }
 }
 export function* watchProGetIngressConfigData() {
@@ -581,14 +581,14 @@ function* onProGetIngressStatsList({ payload: data }) {
     yield put(getIngressStatsInit());
     const response = yield call(pro_get_ingress_stats_list, data);
     yield put(getIngressStatsSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message, { autoClose: 1000 });
-    }
+    // if (response.message != undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
   } catch (error) {
     yield put(getIngressStatsFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error, { autoClose: 1000 });
-    }
+    // if (error != undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
   }
 }
 export function* watchProGetIngressStatsData() {
