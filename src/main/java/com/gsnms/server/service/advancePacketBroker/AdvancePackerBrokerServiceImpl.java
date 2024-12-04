@@ -2690,11 +2690,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         System.out.println("payload " + value);
         HttpHeaders headers = new HttpHeaders();
         ResponseEntity<String> response = null;
+        String status;
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> requestEntity = new HttpEntity<>(value, headers);
         try {
-            advanceCommonUtils.getUserLogin(deviceId);
+            String login = advanceCommonUtils.getUserLogin(deviceId);
             response = restTemplate.exchange(url, HttpMethod.PATCH, requestEntity, String.class);
+            System.out.println("response in try"+response);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
@@ -3306,6 +3308,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
+        }
+        catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
         }
     }
 
