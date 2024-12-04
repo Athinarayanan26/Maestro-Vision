@@ -48,17 +48,13 @@ const edgeTypes = {
 
 const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIncreaseWidthComplete, shouldDecreaseWidth, onDecreaseWidthComplete, refreshDND, onRefreshDND }) => {
   const dispatch = useDispatch();
-  const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, selectedDeviceOSVersion, setEditMap, deviceId, setMapNodeINandOut, MapNodeINandOut, NewMapNodeINandOut, setNewMapNodeINandOut , mapCount , fromCount , toCount } = useAdvancedPacketBroker();
+  const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, selectedDeviceOSVersion, setEditMap, deviceId, setMapNodeINandOut, MapNodeINandOut, NewMapNodeINandOut, setNewMapNodeINandOut , mapCount , fromCount , toCount , selectedDevice} = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
-
-
-  const { pro_getacldata,pro_getinterfacestat,pro_getingressstatsdata,pro_getinterfaceconfig,pro_getrule2actiondata ,pro_getingressgroupdata} = useSelector((state) => ({
+  const { pro_getacldata,pro_getinterfaceconfig,pro_getrule2actiondata } = useSelector((state) => ({
     pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
     pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
     pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-    pro_getingressgroupdata:state?.AdvancedPP_reducer?.pro_getingressgroupdata,
-    pro_getinterfacestat:state?.AdvancedPP_reducer?.pro_getinterfacestat,
     pro_getingressstatsdata:state?.AdvancedPP_reducer?.pro_getingressstatsdata,
   }));
 
@@ -435,11 +431,6 @@ const transformedNodes = transformToNewNodes(groupList);
 
   const createMapNodesAndEdges = useMemo(() => {
     return (mapData, allExistingNodes, allExistingEdges) => {
-
-      if (selectedDeviceOSVersion === 'OCTEONTX123') {
-        const ruleNodes = [];
-      
-      } else {
         const fromPorts = mapData?.data?.mapData?.from?.split(',').includes('') ? [] : mapData?.data?.mapData?.from?.split(',');
     
         const toPorts = mapData?.data?.mapData?.to?.split(',').includes('') ? [] : mapData?.data?.mapData?.to?.split(',');
@@ -553,10 +544,8 @@ const transformedNodes = transformToNewNodes(groupList);
           nodes: [...allExistingNodes, ...fromNodes, ...toNodes],
           edges: [...allExistingEdges, ...edgesFromTo, ...edgesMapToF],
         };
-
-      }
     };
-  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata, selectedDeviceOSVersion]);
+  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]);
   useEffect(() => {
     const errorHandler = (e) => {
       if (
@@ -611,7 +600,7 @@ const transformedNodes = transformToNewNodes(groupList);
         data: {
           label: 'No Action found. Create new action.',
         },
-        position: { x: centerX, y: centerY },
+        position: { x: 0, y: 0 },
         style: {
           zIndex: 1000,
           textAlign: 'center'
@@ -721,11 +710,6 @@ const transformedNodes = transformToNewNodes(groupList);
     };
   }, [hoveredEdgeId]);
 
-
-  const handleFitView = useCallback(() => {
-    setViewport({ x: 10, y: 60, zoom: 0.7 }, { duration: 800 });
-  }, [useReactFlow, onFitViewComplete]);
-
   const handleIncreaseWidth = useCallback(() => {
     setNodeWidth((prevWidth) => Math.min(prevWidth + 20, 500));
     setNodes((nds) => nds.map((node) => ({
@@ -771,18 +755,13 @@ const transformedNodes = transformToNewNodes(groupList);
     return () => {
       window.removeEventListener('resize', handleResize);
     };
-  }, [handleFitView, setNodeWidth]);
+  }, [ setNodeWidth]);
 
   useEffect(() => {
     if (refreshDND && deviceId) {
       clearGraphData();
       const fetchData = async () => {
-        if (selectedDeviceOSVersion === 'OCTEONTX') {
           await dispatch(getAclConfigData({deviceId:deviceId}));
-        } else {
-          await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-          await dispatch(getDeviceStatsInfoAction(deviceId));
-        }
       };
       fetchData();
       onRefreshDND();
@@ -848,6 +827,12 @@ const transformedNodes = transformToNewNodes(groupList);
           }}
           connectionLineComponent={ConnectionLine}
           connectionMode={ConnectionMode.Loose}
+         fitView
+          fitViewOptions={{
+            padding: 200,
+            minZoom: 0.7,
+            maxZoom: 0.7
+          }}
         >
           
           {selectedDeviceOSVersion === 'OCTEONTX' && (

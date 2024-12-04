@@ -117,9 +117,6 @@ const AdvancedPacketBroker = () => {
                     <div style={{ flex: 1, userSelect: 'none' }}>
                         <div style={{ display: 'flex', flexDirection: 'row' }}>
                             <div style={{ flex: 1 }}>
-                                {/* <div onClick={RefreshDND} className='board_refresh_drag_drop'>
-                                    <i className="ri-refresh-line"></i>
-                                </div> */}
                                
                                 {(selectedDeviceOSVersion === "OCTEONTX") ? <>
                                     <CanvasIndexOcteontx
@@ -144,16 +141,6 @@ const AdvancedPacketBroker = () => {
                                     refreshDND={refreshDND}
                                     onRefreshDND={() => setRefreshDND(false)}
                                 />}
-                                {/* <CanvasIndex
-                                    shouldFitView={shouldFitView}
-                                    onFitViewComplete={() => setShouldFitView(false)}
-                                    shouldIncreaseWidth={shouldIncreaseWidth}
-                                    onIncreaseWidthComplete={() => setShouldIncreaseWidth(false)}
-                                    shouldDecreaseWidth={shouldDecreaseWidth}
-                                    onDecreaseWidthComplete={() => setShouldDecreaseWidth(false)}
-                                    refreshDND={refreshDND}
-                                    onRefreshDND={() => setRefreshDND(false)}
-                                /> */}
                             </div>
                             <div style={{ width: '25vw' }}>
                                 <DashboardOverview />

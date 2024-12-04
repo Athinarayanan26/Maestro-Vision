@@ -5,7 +5,7 @@ import { Row, Col } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { getDeviceStatsInfoAction } from "../../../../../../store/actions";
 import { getIngressStatsData } from "../../../../../../store/AdvancedPacketBroker/action";
-
+import NoDataFound from "../../../../../DeviceManagement/Pro/NoData";
 const MapInterfaceStats = (props) => {
   const { EditMap, deviceId, selectedDeviceOSVersion } = useAdvancedPacketBroker();
   const portChannelData = useSelector((state) => state?.Interface_reducer?.interfaceData?.portChannelDTOList);
@@ -54,18 +54,9 @@ const MapInterfaceStats = (props) => {
   const fromCount = EditMap && EditMap.from ? EditMap.from.split(',') : [];
   const toCount = selectedDeviceOSVersion !== "OCTEONTX" ? updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], portChannelData) : updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], [])
   const mapid = selectedDeviceOSVersion === "SONIC" ? EditMap?.mapId : (EditMap !== null && EditMap !== undefined ? EditMap["Group ID"] : []) 
-
-
-  console.log(fromCount)
-  console.log(toCount)
-  console.log(mapid)
-
-
   function getInterfaceStats(EditMap, devicestats) {
     const fromInterfaces = EditMap && EditMap.from ? EditMap.from.split(',') : [];
     const toPortChannelInterface = portChannelData && portChannelData != undefined ? portChannelData.map((portChannel) => { return portChannel.memberPorts }) : [];
-
-    //const toInterfaces = EditMap && EditMap.to ? EditMap.to.split(',') : [];
     const toInterfaces = updateInterfaceListWithMemberPorts(EditMap && EditMap.to ? EditMap.to.split(',') : [], portChannelData)
     const allInterfaces = [...fromInterfaces, ...toInterfaces];
     const oncteontxstats = {}
@@ -97,7 +88,6 @@ const MapInterfaceStats = (props) => {
 
 
 
-  // Filter interfaceName and packetIn (2 times)
   const packetInData = Array.isArray(filteredData)
     ? filteredData.map(({ interfaceName, packetIn }) => ({
       x: fromCount.includes(interfaceName) ? interfaceName : "",
@@ -105,7 +95,6 @@ const MapInterfaceStats = (props) => {
     }))
     : [];
 
-  // Filter interfaceName and packetOut (3 times)
   const packetOutData = Array.isArray(filteredData)
     ? filteredData.map(({ interfaceName, packetOut }) => ({
       x: toCount.includes(interfaceName) ? interfaceName : "",
@@ -123,7 +112,7 @@ const MapInterfaceStats = (props) => {
               <ColumnChart mapid={mapid} packetIn={packetInData} packetOut={packetOutData} filterdata={finalfilteredData} incount={fromCount.length} outcount={toCount.length} />
 
             </> : <>
-              <p>No data found.</p>
+              <NoDataFound />
             </>}
           </div>
         </Col>
