@@ -1993,10 +1993,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 // Save updated system data
                 system.setSysmode(mapFromDb);
                 systemRepository.save(system);
-                return ResponseEntity.ok(status);
+              //  return ResponseEntity.ok(status);
+                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
             }
 
-            return ResponseEntity.ok(status);
+            //return ResponseEntity.ok(status);
+            return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
 
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
