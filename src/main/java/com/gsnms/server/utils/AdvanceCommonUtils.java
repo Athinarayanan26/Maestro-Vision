@@ -209,28 +209,16 @@ public class AdvanceCommonUtils {
         try {
             ServerApplication.disableSSLVerification();
             Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(device);
+            AdvanceDeviceEntity advanceDeviceEntity;
             if (devicesEntityOptional.isPresent()) {
-                AdvanceDeviceEntity advanceDeviceEntity = devicesEntityOptional.get();
-                return restTemplate.postForObject(
-                        "https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(),
-                        null,
-                        String.class
-                );
+                advanceDeviceEntity = devicesEntityOptional.get();
+                return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
             }
         } catch (Exception e) {
-            System.out.println("Device details: " + device);
             LOGGER.error("Error while getting Login into device: " + device, e);
-            try {
-                // Create a JSON response in string format
-                ObjectMapper objectMapper = new ObjectMapper();
-                BaseResponseDTO responseDTO = new BaseResponseDTO("Unauthorized", 500);
-                return objectMapper.writeValueAsString(responseDTO);
-            } catch (com.fasterxml.jackson.core.JsonProcessingException jsonEx) {
-                LOGGER.error("Error serializing response DTO", jsonEx);
-                return "{\"message\":\"Unauthorized\",\"statusCode\":500}"; // Fallback string
-            }
+
         }
-        return "{\"message\":\"Device not found\",\"statusCode\":404}";
+        return device;
     }
 
 
