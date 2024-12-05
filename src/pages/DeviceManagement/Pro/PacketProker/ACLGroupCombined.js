@@ -3,7 +3,7 @@ import { Row, Col, Button, Input, UncontrolledTooltip, Nav, NavItem, NavLink, Ta
 import { RiAddLine, RiDeleteBin6Line, RiRefreshLine } from 'react-icons/ri';
 import classnames from 'classnames';
 
-const ACLGroupCombined = ({ groupid, addRuleData, deviceId ,payload, onPayloadChange}) => {
+const ACLGroupCombined = ({ groupid, addRuleData, deviceId , onPayloadChange}) => {
     const [ruleConfigs, setRuleConfigs] = useState([{ ruleType: '', id: addRuleData.values?.rule_ids }]);
     const [activeTab, setActiveTab] = useState('0');
     const [payload, setPayload] = useState({});

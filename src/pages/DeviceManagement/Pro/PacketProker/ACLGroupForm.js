@@ -30,6 +30,9 @@ const ACLGroupForm = ({ groupid }) => {
     const [isOpen, setIsOpen] = useState(false);
     const closeModal = () => setIsOpen(false);
 
+    // Add new state for combined payload
+    const [combinedPayload, setCombinedPayload] = useState(null);
+
     const { pro_aclLoading, pro_getaclruledata } = useSelector((state) => ({
         pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
         pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
@@ -64,17 +67,23 @@ const ACLGroupForm = ({ groupid }) => {
 
 
     const addRuleData = useFormik({
-
-        // enableReinitialize : use this flag when initial values needs to be changed
         enableReinitialize: false,
         initialValues: {
             rule_ids: '',
         },
         onSubmit: async (values) => {
+            // If rule type is combined, use the combinedPayload
+            if (ruleType === "combined") {
+                if (combinedPayload) {
+                    dispatch(addAclRuleData(combinedPayload));
+                }
+                return;
+            }
+
+            // Original logic for other rule types
             var ruleid = String(values.rule_ids)
             delete values.rule_ids;
-            var requestParams = {}
-            requestParams = {
+            var requestParams = {
                 "deviceId": deviceIpAddress,
                 "isUpdate": false,
                 "aclGroups": {
@@ -89,7 +98,6 @@ const ACLGroupForm = ({ groupid }) => {
                 }
             }
             requestParams.aclGroups[groupid] = requestParams.aclGroups.group_id;
-
             requestParams.aclGroups[groupid].rules[ruleid] = requestParams.aclGroups[groupid].rules.ruleid;
             delete requestParams.aclGroups[groupid].rules.ruleid;
             delete requestParams.aclGroups.group_id;
@@ -718,7 +726,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                 deviceId={deviceIpAddress}
                                                 groupid={groupid}
                                                 addRuleData={addRuleData}
-                                                payload={payload}
+                                                onPayloadChange={(payload) => setCombinedPayload(payload)}
                                             />
                                         ) : <></>}
                                         {ruleType === "ipset4" ? <>
