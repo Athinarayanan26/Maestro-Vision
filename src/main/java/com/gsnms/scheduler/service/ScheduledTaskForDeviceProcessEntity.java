@@ -71,9 +71,19 @@ public class ScheduledTaskForDeviceProcessEntity {
                 }
             });
         }
+        if (((Collection<?>) advanceList).size() > 0) {
+            advanceList.forEach(device -> {
+                if (device.getDeviceId() != null) {
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+                        advancePacketBrokerService.updateDeviceStatus(device.getDeviceId());
+                    }
+                }
+            });
+        }
 
         if (((Collection<?>) advanceList).size() > 0) {
             advanceList.forEach(device -> {
+
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
 

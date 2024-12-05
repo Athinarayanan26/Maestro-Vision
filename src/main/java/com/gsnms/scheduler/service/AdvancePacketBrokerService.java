@@ -2,6 +2,7 @@ package com.gsnms.scheduler.service;
 
 import com.arangodb.ArangoDB;
 import com.arangodb.entity.BaseDocument;
+import com.gsnms.scheduler.dto.DevicePingStatusDTO;
 import com.gsnms.scheduler.entity.advancePacketBroker.*;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.advancePacketBroker.*;
@@ -29,6 +30,8 @@ import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
 import com.arangodb.ArangoCollection;
+
+import static com.gsnms.scheduler.utils.CommonUtils.getIpPing;
 
 @Service
 public class AdvancePacketBrokerService {
@@ -137,6 +140,29 @@ public class AdvancePacketBrokerService {
             LOGGER.error(e.getMessage(), e);
         }
     }
+
+    @Async
+    public String updateDeviceStatus(String deviceId) {
+        try {
+            if (advancePBDeviceRepository == null) {
+                System.out.println("Repository is not initialized");
+                return null;
+            }
+
+            Optional<AdvancePBDeviceEntity> devicesEntityOptional = advancePBDeviceRepository.findByDeviceId(deviceId);
+            DevicePingStatusDTO pingStatus = getIpPing(deviceId);
+            if (devicesEntityOptional.isPresent()) {
+                AdvancePBDeviceEntity advanceDeviceEntity = devicesEntityOptional.get();
+                advanceDeviceEntity.setStatus(pingStatus.getStatus());
+                advancePBDeviceRepository.save(advanceDeviceEntity);
+            }
+            return pingStatus.getStatus();
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+        }
+        return null;
+    }
+
 
     @Async
     public void updateNetflow(String deviceId) {
