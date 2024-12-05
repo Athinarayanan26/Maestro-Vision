@@ -1,1034 +1,349 @@
-// App.js
-import { React, useEffect, useState } from "react";
+import React, { useState } from 'react';
+import { Row, Col, Button, Input, UncontrolledTooltip, Nav, NavItem, NavLink, TabContent, TabPane, FormFeedback, Spinner } from 'reactstrap';
+import { RiAddLine, RiDeleteBin6Line, RiRefreshLine } from 'react-icons/ri';
 import classnames from 'classnames';
-import { useParams } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { FaEdit, FaEraser, FaTrashAlt } from "react-icons/fa";
-import "./table.css"
-import { useFormik } from "formik";
-import Loadersm from "../../../../Components/Common/Loadersm"
-import { getAclConfigData, addAclRuleData, getAclRuleData, deleteAclRuleData, updateAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
-import {
-    UncontrolledTooltip,
-    ModalBody,
-    ModalFooter, Row, Col, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, CardTitle, CardText, Button, Card
-} from "reactstrap";
-import { Table, TableBody, tr, td } from "@mui/material";
-const ACLGroupCombined = ({ groupid }) => {
 
+const ACLGroupCombined = ({ groupid, addRuleData, deviceId ,payload, onPayloadChange}) => {
+    const [ruleConfigs, setRuleConfigs] = useState([{ ruleType: '', id: addRuleData.values?.rule_ids }]);
+    const [activeTab, setActiveTab] = useState('0');
+    const [payload, setPayload] = useState({});
+    const [ruleFormData, setRuleFormData] = useState({});
+    const [isLoading, setIsLoading] = useState(false);
+    const AVAILABLE_RULE_TYPES = [
+        { value: 'l2', label: 'L2' },
+        { value: 'tuple4', label: 'Tuple 4' },
+        { value: 'tuple6', label: 'Tuple 6' },
+        { value: 'ipset4', label: 'IPSET 4' },
+        { value: 'ipset6', label: 'IPSET 6' },
+        { value: 'packet_type', label: 'Packet Type' },
+        { value: 'imsi', label: 'IMSI' },
+        { value: 'url', label: 'URL' },
+        { value: 'tcpflag', label: 'TCPFLAG' },
+        { value: 'regex', label: 'Regex' }
+    ];
 
-    const dispatch = useDispatch();
-    const deviceIpAddress = useParams().id;
-    const deviceOsVersion = useParams().osVersion;
-    const [activeTab, setActiveTab] = useState('1');
-    const [modal_list, setmodal_list] = useState(false);
-    const [modal_update_list, setmodal_update_list] = useState(false);
-    const [showModals, setShowModals] = useState(false);
-    const [ruleid, setRuleid] = useState('');
-    const [ruleType, setRuleType] = useState("l2");
-    const [updateRuleType, setUpdateRuleType] = useState("l2");
-    const [updateRuleConfig, setUpdateRuleConfig] = useState({})
-    const [updateRuleId, setUpdateRuleId] = useState("")
-    const tog_list = () => {
-        setmodal_list(!modal_list);
+    const RULE_TYPE_FIELDS = {
+        tuple4: [
+            { name: 'Dip', type: 'text', placeholder: 'Enter Destination IP' },
+            { name: 'Dip Mask', type: 'number', min: 0, max: 32 },
+            { name: 'Dport Max', type: 'number', min: 0, max: 65535 },
+            { name: 'Dport Min', type: 'number', min: 0, max: 65535 },
+            { name: 'Proto Max', type: 'number', min: 0, max: 255 },
+            { name: 'Proto Min', type: 'number', min: 0, max: 255 },
+            { name: 'Sip', type: 'text', placeholder: 'Enter Source IP' },
+            { name: 'Sip Mask', type: 'number', min: 0, max: 32 },
+            { name: 'Sport Max', type: 'number', min: 0, max: 65535 },
+            { name: 'Sport Min', type: 'number', min: 0, max: 65535 },
+            { name: 'Vlan Max', type: 'number', min: 0, max: 4095 },
+            { name: 'Vlan Min', type: 'number', min: 0, max: 4095 }
+        ],
+        l2: [
+            { name: 'Dmac', type: 'text', placeholder: 'Enter Destination MAC' },
+            { name: 'Ether Type', type: 'text', placeholder: 'Enter Ether Type' },
+            { name: 'Smac', type: 'text', placeholder: 'Enter Source MAC' },
+            { name: 'Vlan L1', type: 'number', min: 0, max: 4095 },
+            { name: 'Vlan L2', type: 'number', min: 0, max: 4095 },
+            { name: 'Vlan L3', type: 'number', min: 0, max: 4095 },
+            { name: 'Vlan L4', type: 'number', min: 0, max: 4095 }
+        ],
+        packet_type: [
+            { name: 'Packet Type', type: 'select', options: ['vxlan', 'tcp', 'udp'] }
+        ]
     };
 
-    const [isOpen, setIsOpen] = useState(false);
-    const closeModal = () => setIsOpen(false);
+    const updateParentFormValues = (configs) => {
+        const payload = {
+            deviceId: deviceId,
+            isUpdate: "false", 
+            aclGroups: {
+                [groupid]: {
+                    rules: {
+                        [addRuleData.values?.rule_ids]: {
+                            "Rule Type": "combined",
+                            "Rule Cfg": configs.map(rule => ({
+                                "Rule Type": rule.ruleType,
+                                "Rule Cfg": ruleFormData[addRuleData.values?.rule_ids] || {}
+                            }))
+                        }
+                    }
+                }
+            }
+        };
 
-    const { pro_aclLoading, pro_getacldata, pro_getaclruledata } = useSelector((state) => ({
-        pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
-        pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-        pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
-    }));
+        onPayloadChange(payload);
 
+        if (addRuleData && addRuleData.setFieldValue) {
+            addRuleData.setFieldValue('rulecombined', JSON.stringify(payload));
+        }
+    };
 
+    const addNewRule = () => {
+        const hasEmptyRule = ruleConfigs.some(rule => !rule.ruleType);
+        
+        if (!hasEmptyRule && ruleConfigs.length < 10) {
+            const newConfigs = [...ruleConfigs, { ruleType: '', id: addRuleData.values?.rule_ids }];
+            setRuleConfigs(newConfigs);
+            updateParentFormValues(newConfigs);
+            setActiveTab((ruleConfigs.length).toString());
+        }
+    };
 
-    useEffect(() => {
-        dispatch(getAclConfigData(deviceIpAddress));
-        dispatch(getAclRuleData({
-            "deviceId": deviceIpAddress,
-            "group": groupid
+    const removeRule = (id, index) => {
+        const newConfigs = ruleConfigs.filter((_, idx) => idx !== index);
+        setRuleConfigs(newConfigs);
+        updateParentFormValues(newConfigs);
+        setActiveTab(Math.max(0, index - 1).toString());
+    };
+
+    const handleRuleTypeChange = (id, value, index) => {
+        const newConfigs = ruleConfigs.map((rule, idx) => 
+            idx === index ? { ...rule, ruleType: value } : rule
+        );
+        setRuleConfigs(newConfigs);
+        updateParentFormValues(newConfigs);
+    };
+
+    const resetRule = () => {
+        setRuleFormData(prev => ({
+            ...prev,
+            [addRuleData.values?.rule_ids]: {}
         }));
-
-    }, [dispatch, deviceIpAddress]);
-
-    useEffect(() => {
-        if (!pro_aclLoading) {
-            dispatch(getAclRuleData({
-                "deviceId": deviceIpAddress,
-                "group": groupid
-            }));
-        }
-    }, [!pro_aclLoading]);
-
-
-
-    // Tabs
-    const toggle = (tab) => {
-        if (activeTab !== tab) {
-            setActiveTab(tab);
-        }
+        
+        const newConfigs = ruleConfigs.map(rule => ({
+            ...rule,
+            "Rule Cfg": {}
+        }));
+        
+        updateParentFormValues(newConfigs);
     };
 
-
-    const addRuleData = useFormik({
-        // enableReinitialize : use this flag when initial values needs to be changed
-        enableReinitialize: false,
-        initialValues: {
-            rule_ids: '',
-        },
-        onSubmit: async (values) => {
-            var ruleid = String(values.rule_ids)
-            delete values.rule_ids;
-            var requestParams = {}
-            requestParams = {
-                "deviceId": deviceIpAddress,
-                "isUpdate": false,
-                "aclGroups": {
-                    group_id: {
-                        "rules": {
-                            ruleid: {
-                                "Rule Cfg": values,
-                                "Rule Type": ruleType
-                            }
-                        }
-                    }
-                }
+    const handleFieldChange = (fieldName, value) => {
+        if (fieldName === 'Ether Type') {
+            if (!/^(0[0-9A-Fa-f]{4}|any)$/.test(value)) {
+                return;
             }
-            requestParams.aclGroups[groupid] = requestParams.aclGroups.group_id;
+        }
 
-            requestParams.aclGroups[groupid].rules[ruleid] = requestParams.aclGroups[groupid].rules.ruleid;
-            delete requestParams.aclGroups[groupid].rules.ruleid;
-            delete requestParams.aclGroups.group_id;
-            dispatch(addAclRuleData(requestParams));
-        },
-    });
-
-
-    const onDeleteRule = (ruleid) => {
-        dispatch(deleteAclRuleData(
-            {
-                "deviceId": deviceIpAddress,
-                "group": groupid.split('_')[1],
-                "index": ruleid
+        if (fieldName.startsWith('Vlan')) {
+            const numValue = parseInt(value);
+            if (!(value === 'any' || value === '0' || (numValue >= 1 && numValue <= 4095))) {
+                return;
             }
-        ))
-    }
+        }
 
-
-
-
-
-    const updateRuleData = useFormik({
-        // enableReinitialize : use this flag when initial values needs to be changed
-        enableReinitialize: true,
-        initialValues: {
-        },
-        onSubmit: async (values) => {
-            var ruleid = String(values.rule_ids)
-            delete values.rule_ids;
-            const requestParams = {
-                "deviceId": deviceIpAddress,
-                "isUpdate": true,
-                "aclGroups": {
-                    groupid: {
-                        "rules": {
-                            updateRuleId: {
-                                "Rule Cfg": values,
-                                "Rule Type": updateRuleType
-                            }
-                        }
-                    }
-                }
+        if (fieldName === 'regex') {
+            if (!/^"[^"]+",("[^"]+")*$/.test(value)) {
+                return;
             }
+        }
 
+        if (fieldName === 'combined_regex') {
+            if (!/^[!&0-9]+$/.test(value)) {
+                return;
+            }
+        }
 
+        const formattedFieldName = fieldName.replace(/\s+/g, ' ');
+        
+        setRuleFormData(prev => ({
+            ...prev,
+            [addRuleData.values?.rule_ids]: {
+                ...prev[addRuleData.values?.rule_ids],
+                [formattedFieldName]: value
+            }
+        }));
+        
+        const updatedConfigs = ruleConfigs.map(rule => ({
+            ...rule,
+            "Rule Cfg": {
+                ...ruleFormData[addRuleData.values?.rule_ids],
+                [formattedFieldName]: value
+            }
+        }));
+        
+        updateParentFormValues(updatedConfigs);
+    };
 
-            requestParams.aclGroups[groupid] = requestParams.aclGroups.groupid;
+    const renderRuleFields = (ruleConfig) => {
+        const fields = RULE_TYPE_FIELDS[ruleConfig.ruleType];
+        if (!fields) return null;
 
-            requestParams.aclGroups[groupid].rules[updateRuleId] = requestParams.aclGroups[groupid].rules.updateRuleId;
-            delete requestParams.aclGroups[groupid].rules.updateRuleId;
-            delete requestParams.aclGroups.groupid;
-            //return; 
-            dispatch(updateAclRuleData(requestParams));
-        },
-    });
+        return (
+            <Row>
+                {fields.map(field => (
+                    <Col md="6" key={field.name}>
+                        <div style={{
+                            padding: '8px 16px',
+                            background: '#fff',
+                            borderRadius: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '8px',
+                            height: '100%',
+                            boxShadow: '0 2px 4px rgba(0,0,0,0.05)'
+                        }}>
+                            <span style={{
+                                fontSize: '14px',
+                                color: '#333',
+                                fontWeight: '500'
+                            }}>
+                                {field.name}
+                            </span>
+                            {isLoading ? (
+                                <Spinner size="sm" style={{ width: '20px', height: '20px' }} />
+                            ) : (
+                                field.type === 'select' ? (
+                                    <Input
+                                        type="select"
+                                        value={ruleFormData[addRuleData.values?.rule_ids]?.[field.name] || ''}
+                                        onChange={(e) => handleFieldChange(field.name, e.target.value)}
+                                        style={{
+                                            width: '200px',
+                                            height: '36px'
+                                        }}
+                                    >
+                                        <option value="">Select {field.name}</option>
+                                        {field.options.map(opt => (
+                                            <option key={opt} value={opt}>{opt}</option>
+                                        ))}
+                                    </Input>
+                                ) : (
+                                    <Input
+                                        type={field.type}
+                                        placeholder={field.placeholder}
+                                        value={ruleFormData[addRuleData.values?.rule_ids]?.[field.name] || ''}
+                                        onChange={(e) => handleFieldChange(field.name, e.target.value)}
+                                        min={field.min}
+                                        max={field.max}
+                                        onFocus={(e) => field.type === 'number' && e.target.addEventListener("wheel", function(e) { e.preventDefault() }, { passive: false })}
+                                        style={{
+                                            width: '200px',
+                                            height: '36px'
+                                        }}
+                                    />
+                                )
+                            )}
+                            {field.type === 'number' && (
+                                <FormFeedback>
+                                    Value must be between {field.min} and {field.max}
+                                </FormFeedback>
+                            )}
+                        </div>
+                    </Col>
+                ))}
+            </Row>
+        );
+    };
 
+    const selectedRuleTypes = ruleConfigs.map(rule => rule.ruleType).filter(Boolean);
+
+    const getAvailableRuleTypes = (currentRuleType) => {
+        return AVAILABLE_RULE_TYPES.filter(type => 
+            !selectedRuleTypes.includes(type.value) || type.value === currentRuleType
+        );
+    };
 
     return (
-        <div className="p-3">
-            <div>
-                        <form
-                            className="tablelist-form"  
-                            onSubmit={(e) => {
-                                e.preventDefault();
-                                addRuleData.handleSubmit();
-                                return false;
-                            }}
-                            action="#"
-                        >
-                           
-
-                                <Row>
-                                    <Col md="6">
-                                        <div className="mb-1 with-50">
-                                            <label htmlFor="rule_id" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Rule Id
-                                            </label>
-                                            <input
-                                                type="text"
-                                                id="rule_ids"
-                                                className="form-control  form-control-sm"
-                                                onChange={addRuleData.handleChange}
-                                                onBlur={addRuleData.handleBlur}
-                                                placeholder="Rule Id"
-                                                required
-                                            />
-                                        </div>
-                                        <div className="mb-1 with-50  ml-1">
-                                            <label htmlFor="rule_type" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Rule Type
-                                            </label>
-                                            <select
-                                                className="form-select form-select-sm"
-                                                data-trigger
-                                                name="rule_type"
-                                                onChange={() => {
-                                                    setRuleType(document.getElementById("rule_type").value);
-
-                                                }}
-                                                onBlur={addRuleData.handleBlur}
-                                                id="rule_type"
-                                                required
+        <div className="rule-container">
+                    <Row className="mb-3">
+                        <Col md="12">
+                            <div className="d-flex align-items-center mb-2">
+                                <Nav tabs className="flex-grow-1">
+                                    {ruleConfigs.map((rule, index) => (
+                                        <NavItem key={index} style={{padding: '2px'}}>
+                                            <NavLink
+                                                style={{padding: '3px'}}
+                                                className={classnames({ active: activeTab === index.toString() })}
+                                                onClick={() => setActiveTab(index.toString())}
                                             >
-                                                <option value="" default>Select...</option>
-                                                <option value="l2">L2</option>
-                                                <option value="tuple4">Tuple 4</option>
-                                                <option value="tuple6">Tuple 6</option>
-                                               
-                                                <option value="ipset4">IPSET 4</option>
-                                                <option value="ipset6">IPSET 6</option>
-                                                <option value="packet_type">Packet Type</option>
-                                                <option value="imsi">IMSI</option>
-                                                <option value="url">URL</option>
-                                                <option value="tcpflag">TCPFLAG</option>
-                                                <option value="regex">Regex</option>
-                                            </select>
+                                                <div className="d-flex align-items-center gap-2">
+                                                    <Input
+                                                        type="select"
+                                                        value={rule.ruleType}
+                                                        onChange={(e) => handleRuleTypeChange(rule.id, e.target.value, index)}
+                                                        onClick={(e) => e.stopPropagation()}
+                                                        style={{
+                                                            width: '120px',
+                                                            height: '35px',
+                                                            fontSize: '12px',
+                                                            padding: '0px 10px'
+                                                        }}
+                                                    >
+                                                        <option value="">Select Rule...</option>
+                                                        {getAvailableRuleTypes(rule.ruleType).map(type => (
+                                                            <option key={type.value} value={type.value}>
+                                                                {type.label}
+                                                            </option>
+                                                        ))}
+                                                    </Input>
+                                                    <RiRefreshLine
+                                                        className="reset-icon"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            resetRule();
+                                                        }}
+                                                        id={`resetRule${index}`}
+                                                    />
+                                                    <UncontrolledTooltip placement="top" target={`resetRule${index}`}>
+                                                        Reset rule
+                                                    </UncontrolledTooltip>
+                                                    {index > 0 && (
+                                                        <>
+                                                            <RiDeleteBin6Line 
+                                                                className="delete-icon" 
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    removeRule(rule.id, index);
+                                                                }}
+                                                                id={`deleteRule${index}`}
+                                                            />
+                                                            <UncontrolledTooltip placement="top" target={`deleteRule${index}`}>
+                                                                Remove rule
+                                                            </UncontrolledTooltip>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </NavLink>
+                                        </NavItem>
+                                    ))}
+                                </Nav>
+                                <Button 
+                                    color="primary" 
+                                    size="sm"
+                                    onClick={addNewRule}
+                                    disabled={ruleConfigs.length >= 10 || ruleConfigs.some(rule => !rule.ruleType)}
+                                    id="addRuleBtn"
+                                    className="ms-2"
+                                >
+                                    <RiAddLine className="me-1" />
+                                </Button>
+                                <UncontrolledTooltip placement="top" target="addRuleBtn">
+                                    {ruleConfigs.some(rule => !rule.ruleType) 
+                                        ? "Please select rule type for existing tab" 
+                                        : "Add new rule (max 10)"}
+                                </UncontrolledTooltip>
+                            </div>
+
+                            <TabContent activeTab={activeTab}>
+                                {ruleConfigs.map((ruleConfig, index) => (
+                                    <TabPane key={index} tabId={index.toString()}>
+                                        <div className="mt-3">
+                                            {ruleConfig.ruleType && renderRuleFields(ruleConfig)}
                                         </div>
-                                    </Col></Row>
-                                <Row>
-                                    <Col md="12">
+                                    </TabPane>
+                                ))}
+                            </TabContent>
+                        </Col>
+                    </Row>
 
-                                        {ruleType === "l2" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Dmac
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="Dmac"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 00:1A:2B:3C:4D:5E"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30  ml-1">
-                                                <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Smac
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="Smac"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 00:1A:2B:3C:4D:5E"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30  ml-1">
-                                                <label htmlFor="email" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Ether Type
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="Ether Type"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0XXXX or any"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Vlan L1
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    id="Vlan L1"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 1-4095 or any or 0"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Vlan L2
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    id="Vlan L2"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 123"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Vlan L3
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    id="Vlan L3"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 123"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Vlan L4
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    id="Vlan L4"
-                                                    className="form-control  form-control-sm  form-control  form-control-sm-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 123"
-                                                    required
-                                                />
-                                            </div>
-
-                                        </> : <></>}
-                                        {ruleType === "tuple4" ? <>
-
-                                            <Col md="12">
-
-                                                <div className="mb-1 with-30">
-                                                    <label htmlFor="sip" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        sip
-                                                    </label>
-                                                    <input
-                                                        type="text"
-                                                        id="sip"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 192.168.1.1"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="sip_mask" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        sip_mask
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="sip_mask"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-32"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="dip" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        dip
-                                                    </label>
-                                                    <input
-                                                        type="text"
-                                                        id="dip"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 2.2.2.2"
-                                                        required
-                                                    />
-                                                </div>
-
-
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="dip_mask" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        dip_mask
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="dip_mask"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-32"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="mb-1 with-30 ">
-                                                    <label htmlFor="proto_min" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        proto_min
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="proto_min"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-255"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="proto_max" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        proto_max
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="proto_max"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-255"
-                                                        required
-                                                    />
-                                                </div>
-
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="sport_min" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        sport_min
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="sport_min"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-65535"
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="sport_max" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        sport_max
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="sport_max"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-65535"
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="mb-1 with-30">
-                                                    <label htmlFor="dport_min" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        dport_min
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="dport_min"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-65535"
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="dport_max" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        dport_max
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="dport_max"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-65535"
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="vlan_min" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        vlan_min
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="vlan_min"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-4095"
-                                                        required
-                                                    />
-                                                </div>
-                                                <div className="mb-1 with-30 ml-1">
-                                                    <label htmlFor="vlan_max" className="form-label" style={{ marginBottom: '0px' }}>
-                                                        vlan_max
-                                                    </label>
-                                                    <input
-                                                        type="number"
-                                                        id="vlan_max"
-                                                        className="form-control  form-control-sm"
-                                                        onChange={addRuleData.handleChange}
-                                                        onBlur={addRuleData.handleBlur}
-                                                        placeholder="Ex: 0-4095"
-                                                        required
-                                                    />
-                                                </div>
-                                            </Col>
-                                        </> : <></>}
-                                        {ruleType === "tuple6" ? <>
-
-
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sip
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sip"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 192.168.1.1"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sip_mask
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sip_mask"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-128"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dip
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dip"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-128"
-                                                    required
-                                                />
-                                            </div>
-
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dip_mask
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dip_mask"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-32"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    proto_min
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="proto_min"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-255"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    proto_max
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="proto_max"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-255"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sport_min
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sport_min"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sport_max
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sport_max"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dport_min
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dport_min"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dport_max
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dport_max"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    vlan_min
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="vlan_min"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-4095"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    vlan_max
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="vlan_max"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-4095"
-                                                    required
-                                                />
-                                            </div>
-
-                                        </> : <></>}
-                                       
-                                        {ruleType === "ipset4" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sip
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sip"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 116.79.219.77"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dip
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dip"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 2.2.2.2"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sport
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sport"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dport
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dport"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    proto
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="proto"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-255"
-                                                    required
-                                                />
-                                            </div>
-                                        </> : <></>}
-                                        {ruleType === "ipset6" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sip
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sip"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 2001:db8::1"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dip
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dip"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 2001:db8::1"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    sport
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="sport"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    dport
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="dport"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-65535"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    proto
-                                                </label>
-                                                <input
-                                                    type="tel"
-                                                    id="proto"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 0-255"
-                                                    required
-                                                />
-                                            </div>
-
-                                        </> : <></>}
-                                        {ruleType === "packet_type" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    packet_type
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="packet_type"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: vxlan"
-                                                    required
-                                                />
-                                            </div>
-                                            <Col md="12 d-flex">
-                                                <Table>
-                                                    <TableBody>
-                                                        <tr>
-                                                            <td width="200px">Highest priority type</td>
-                                                            <td>netflow_template,netflow_data,sflow,decrypted</td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td>Normal type</td>
-                                                            <td>error, vlan, mpls, gre, vxlan, ssl_tls, ipip, ip6, ip6ip, ip6ip6, teredo, ipsec_ah,ipsec_esp,gtpu,gtpv0,gtpv1,gtpv2,http,http2,sip,rtp, rtcp gtpu, gtpv0, gtpv1, gtpv2, http, http2, sip, rtp, rtcp, diameter, sgs_ap,s1ap,ngap,ftp,pop3,smtp,dns,radius,coap,pptp,2tp, https, icmp, bgp, ospf, isis, gtp, sctp</td>
-                                                        </tr>
-                                                    </TableBody>
-                                                </Table>
-                                            </Col>
-                                        </> : <></>}
-                                        {ruleType === "imsi" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    imsi
-                                                </label>
-                                                <input
-                                                    type="number"
-                                                    id="imsi"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 3104101234567890"
-                                                    required
-                                                />
-                                            </div>
-                                        </> : <></>}
-                                        {ruleType === "url" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    url
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="url"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: http://www.example.com/index.html"
-                                                    required
-                                                />
-                                            </div>
-                                           
-                                        </> : <></>}
-                                        {ruleType === "tcpflag" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    flags
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="flags"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: SYN, ACK"
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30 ml-1">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    payload_len
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="payload_len"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: 123"
-                                                    required
-                                                />
-                                            </div>
-                                        </> : <></>}
-                                        {ruleType === "regex" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    regex
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="regex"
-                                                    className="form-control  form-control-sm"
-                                                    defaultValue=""
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder='Ex: "abc","def","hij"'
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="mb-1 with-30  ml-1">
-                                                <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    combined_regex
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="combined_regex"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: !200&100"
-                                                    required
-                                                />
-                                            </div>
-
-                                            <div className="mb-1 with-30  ml-1">
-                                                <label htmlFor="role" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Search Type
-                                                </label>
-                                                <select
-                                                    className="form-select form-select-sm"
-                                                    data-trigger
-                                                    name="role"
-                                                    onChange={() => {
-                                                        setRuleType(document.getElementById("rule_type123").value)
-                                                    }}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    id="rule_type123"
-                                                    required
-                                                >
-
-                                                    <option value="full_packet">full_packet</option>
-                                                    <option value="solid_window">solid_window</option>
-                                                    <option value="float_window">float_window</option>
-                                                </select>
-                                            </div>
-                                            <div className="mb-1 with-30  ml-1">
-                                                <label htmlFor="role" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    search_start_type
-                                                </label>
-                                                <select
-                                                    className="form-select form-select-sm"
-                                                    data-trigger
-                                                    name="role"
-                                                    onChange={() => {
-                                                        setRuleType(document.getElementById("rule_type123").value)
-                                                    }}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    id="rule_type123"
-                                                    required
-                                                >
-
-                                                    <option value="from_l2_load">from_l2_load</option>
-                                                    <option value="from_l3_load">from_l3_load</option>
-                                                    <option value="from_l4_load">from_l4_load</option>
-                                                </select>
-                                            </div>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    search_area
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="search_area"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: [60,100],[120-200],[250-300]"
-                                                    required
-                                                />
-                                            </div>
-                                        </> : <></>}
-
-                                    </Col>
-                                </Row>
-                           
-                           
-                        </form>
-            </div>
+                    <input 
+                        type="hidden"
+                        id="rulecombined"
+                        name="rulecombined"
+                        value={JSON.stringify(ruleConfigs)}
+                    />
+              
         </div>
     );
 };

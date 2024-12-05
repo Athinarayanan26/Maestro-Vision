@@ -11,41 +11,29 @@ import { useFormik } from "formik";
 import Loadersm from "../../../../Components/Common/Loadersm"
 import { getAclConfigData, addAclRuleData, getAclRuleData, deleteAclRuleData, updateAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
 import {
-    UncontrolledTooltip, 
+    UncontrolledTooltip,
     ModalBody,
     ModalFooter, Row, Col, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, CardTitle, CardText, Button, Card
 } from "reactstrap";
 import { Table, TableBody, tr, td } from "@mui/material";
 import ACLGroupCombined from "./ACLGroupCombined";
 const ACLGroupForm = ({ groupid }) => {
-
-
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    const deviceOsVersion = useParams().osVersion;
     const [activeTab, setActiveTab] = useState('1');
-    const [modal_list, setmodal_list] = useState(false);
     const [modal_update_list, setmodal_update_list] = useState(false);
-    const [showModals, setShowModals] = useState(false);
-    const [ruleid, setRuleid] = useState('');
     const [ruleType, setRuleType] = useState("l2");
     const [updateRuleType, setUpdateRuleType] = useState("l2");
     const [updateRuleConfig, setUpdateRuleConfig] = useState({})
     const [updateRuleId, setUpdateRuleId] = useState("")
-    const tog_list = () => {
-        setmodal_list(!modal_list);
-    };
 
     const [isOpen, setIsOpen] = useState(false);
     const closeModal = () => setIsOpen(false);
 
-    const { pro_aclLoading, pro_getacldata, pro_getaclruledata } = useSelector((state) => ({
+    const { pro_aclLoading, pro_getaclruledata } = useSelector((state) => ({
         pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
-        pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
         pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
     }));
-
-
 
     useEffect(() => {
         dispatch(getAclConfigData(deviceIpAddress));
@@ -76,6 +64,7 @@ const ACLGroupForm = ({ groupid }) => {
 
 
     const addRuleData = useFormik({
+
         // enableReinitialize : use this flag when initial values needs to be changed
         enableReinitialize: false,
         initialValues: {
@@ -112,7 +101,7 @@ const ACLGroupForm = ({ groupid }) => {
     const onDeleteRule = (ruleid) => {
         dispatch(deleteAclRuleData(
             {
-                "deviceId": "10.200.10.131",
+                "deviceId": deviceIpAddress,
                 "group": groupid.split('_')[1],
                 "index": ruleid
             }
@@ -726,9 +715,10 @@ const ACLGroupForm = ({ groupid }) => {
                                         </> : <></>}
                                         {ruleType === "combined" ? (
                                             <ACLGroupCombined
-                                                deviceIpAddress={deviceIpAddress}
+                                                deviceId={deviceIpAddress}
                                                 groupid={groupid}
                                                 addRuleData={addRuleData}
+                                                payload={payload}
                                             />
                                         ) : <></>}
                                         {ruleType === "ipset4" ? <>
