@@ -114,4 +114,6 @@ public interface DeviceService {
 
     ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
 
+    ResponseEntity<List<LldpDTO>> getLldpResponse();
+
 }
