@@ -49,42 +49,50 @@ public class AclConfigGroupRuleDTO {
             case "tuple6":
                 Map<String, Object> listRuleTypeObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleTupleDTO(listRuleTypeObj);
-                System.out.println("=====this.rule_cfg ========"+this.rule_cfg );
                 break;
+
             case "ipset4":
             case "ipset6":
                 Map<String, Object> ipsetObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleIpsetDTO(ipsetObj);
                 break;
+
             case "l2":
                 System.out.println("l222");
                 Map<String, Object> l2Obj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleL2DTO(l2Obj);
                 break;
+
             case "regex":
                 Map<String, Object> regexObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleRegexDTO(regexObj);
                 break;
+
             case "packet_type":
                 Map<String, Object> packetObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRulePacketDTO(packetObj);
                 break;
+
             case "imsi":
                 Map<String, Object> imsiObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleImsiDTO(imsiObj);
                 break;
+
             case "url":
                 Map<String, Object> urlObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleUrlDTO(urlObj);
                 break;
+
             case "tcp_flag":
                 Map<String, Object> tcpObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleTcpDTO(tcpObj);
                 break;
+
             case "combined":
                 Map<String, Object> combinedObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj);
                 break;
+
             default:
                 throw new IllegalArgumentException("Unknown rule_type: " + this.rule_type);
         }
@@ -183,7 +191,6 @@ public class AclConfigGroupRuleDTO {
 
             case "tuple4":
             case "tuple6":
-                System.out.println("coming inside tuple");
                 AclConfigGroupRuleTupleDTO tupleValue = new AclConfigGroupRuleTupleDTO((Map<String, Object>) ruleCfg);
                 ruleCfgMap = tupleValue.toMap((Map<String, Object>) ruleCfg);
                 break;

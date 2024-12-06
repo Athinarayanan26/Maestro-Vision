@@ -2,6 +2,7 @@
 
 package com.gsnms.server.dto.advanceResponse.acl;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,6 +14,7 @@ import java.util.Map;
 @NoArgsConstructor
 public class AclConfigGroupsNoDTO {
 
+    @JsonProperty(value = "Rules")
     private Map<String, AclConfigGroupRuleDTO> rules = new HashMap<>();
     public AclConfigGroupsNoDTO(Map<String, Object> sflowMap) {
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
@@ -32,5 +34,4 @@ public class AclConfigGroupsNoDTO {
             }
         }
     }
-
 }
