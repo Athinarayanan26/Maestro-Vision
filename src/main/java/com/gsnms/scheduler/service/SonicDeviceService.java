@@ -171,6 +171,18 @@ public class SonicDeviceService {
             if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
                 lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
+                JSONObject lldpJson = new JSONObject(lldpStr);
+                String systemName = lldpJson.optJSONObject("lldp")
+                        .optJSONObject("state")
+                        .optString("system-name", "unknown");
+
+                String systemDescription = lldpJson.optJSONObject("lldp")
+                        .optJSONObject("state")
+                        .optString("system-description", "unknown");
+
+                device.setSystemName(systemName);
+                device.setSystemDescription(systemDescription);
+
                 for (int i = 0; i < lldpList.length(); i++) {
                     JSONObject lldpObj = lldpList.getJSONObject(i);
                     sonicLLDPResponseDTOList.add(new SonicLLDPResponseDTO(lldpObj));
