@@ -11,15 +11,17 @@ import java.util.Map;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+
 public class ActionConfigTunnelGreDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "RemoveTunnelHeaderGreUpdateCrc")
-    private Object remove_tunnel_header_gre_update_crc;
+    @JsonProperty(value = "Remove Tunnel Header Gre Update Crc")
+    private Object flag_remove_tunnel_header_gre_update_crc;
+
     public ActionConfigTunnelGreDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
-        this.remove_tunnel_header_gre_update_crc = obj.getOrDefault("RemoveTunnelHeaderGreUpdateCrc", "");
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.flag_remove_tunnel_header_gre_update_crc = obj.getOrDefault("flag_remove_tunnel_header_gre_update_crc", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -38,7 +40,7 @@ public class ActionConfigTunnelGreDTO {
             }
             if (key.equals("Remove Tunnel Header Gre Update Crc")) {
                 System.out.println("remove_tunnel_header_gre_update_crc");
-                resultMap.put("remove_tunnel_header_gre_update_crc", value);
+                resultMap.put("flag_remove_tunnel_header_gre_update_crc", value);
             }
 
         }
@@ -48,7 +50,7 @@ public class ActionConfigTunnelGreDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.remove_tunnel_header_gre_update_crc != null) map.put("RemoveTunnelHeaderGreUpdateCrc", this.remove_tunnel_header_gre_update_crc);
+        if (this.flag_remove_tunnel_header_gre_update_crc != null) map.put("flag_remove_tunnel_header_gre_update_crc", this.flag_remove_tunnel_header_gre_update_crc);
         return map;
     }
 

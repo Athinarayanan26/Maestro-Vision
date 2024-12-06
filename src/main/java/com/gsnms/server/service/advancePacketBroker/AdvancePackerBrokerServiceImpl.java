@@ -1993,17 +1993,16 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 // Save updated system data
                 system.setSysmode(mapFromDb);
                 systemRepository.save(system);
-                return ResponseEntity.ok(status);
+              //  return ResponseEntity.ok(status);
+                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
             }
 
-            return ResponseEntity.ok(status);
+            //return ResponseEntity.ok(status);
+            return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
 
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
-        } catch (Exception e) {
-            System.err.println("Unexpected Error: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Unexpected Error: " + e.getMessage());
         }
     }
 
@@ -2690,11 +2689,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         System.out.println("payload " + value);
         HttpHeaders headers = new HttpHeaders();
         ResponseEntity<String> response = null;
+        String status;
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> requestEntity = new HttpEntity<>(value, headers);
         try {
-            advanceCommonUtils.getUserLogin(deviceId);
+            String login = advanceCommonUtils.getUserLogin(deviceId);
             response = restTemplate.exchange(url, HttpMethod.PATCH, requestEntity, String.class);
+            System.out.println("response in try"+response);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
@@ -3306,6 +3307,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
+        }
+        catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
         }
     }
 

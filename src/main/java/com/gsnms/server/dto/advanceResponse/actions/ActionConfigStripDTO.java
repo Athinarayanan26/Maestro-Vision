@@ -16,21 +16,21 @@ public class ActionConfigStripDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "stripTypeOfOffset")
+    @JsonProperty(value = "Strip Type Of Offset")
     private String strip_type_of_offset ;
 
-    @JsonProperty(value = "stripOffset")
-    private String strip_offset ;
+    @JsonProperty(value = "Strip Offset")
+    private Object strip_offset ;
 
-    @JsonProperty(value = "stripLength")
-    private String strip_length;
+    @JsonProperty(value = "Strip Length")
+    private Object strip_length;
 
     public ActionConfigStripDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("switch", "");
-        this.strip_type_of_offset = obj.containsKey("stripTypeOfOffset") ? advanceCommonUtils.convertToString(obj.get("stripTypeOfOffset")) : "";
-        this.strip_offset = obj.containsKey("stripOffset") ? advanceCommonUtils.convertToString(obj.get("stripOffset")) : "";
-        this.strip_length = obj.containsKey("stripLength") ? advanceCommonUtils.convertToString(obj.get("stripLength")) : "";
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.strip_type_of_offset = obj.getOrDefault("strip_type_of_offset", "").toString();
+        this.strip_offset = obj.getOrDefault("strip_offset", 0);
+        this.strip_length = obj.getOrDefault("strip_length", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -46,15 +46,11 @@ public class ActionConfigStripDTO {
             if (key.equals("Switch")) {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
-            }
-            if (key.equals("tenantVni")) {
-                System.out.println("sample_output_mode");
-                resultMap.put("tenant_vni", value);
-            } else if (key.equals("StripTypeOfOffset")) {
+            } else if (key.equals("Strip Type Of Offset")) {
                 resultMap.put("strip_type_of_offset", value);
-            }else if (key.equals("StripOffset")) {
+            }else if (key.equals("Strip Offset")) {
                 resultMap.put("strip_offset", value);
-            }else if (key.equals("StripLength")) {
+            }else if (key.equals("Strip Length")) {
                 resultMap.put("strip_length", value);
             }
 
@@ -65,9 +61,9 @@ public class ActionConfigStripDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.strip_type_of_offset != null) map.put("stripTypeOfOffset", this.strip_type_of_offset);
-        if (this.strip_offset != null) map.put("stripOffset", this.strip_offset);
-        if (this.strip_length != null) map.put("stripLength", this.strip_length);
+        if (this.strip_type_of_offset != null) map.put("strip_type_of_offset", this.strip_type_of_offset);
+        if (this.strip_offset != null) map.put("strip_offset", this.strip_offset);
+        if (this.strip_length != null) map.put("strip_length", this.strip_length);
         return map;
     }
 

@@ -15,17 +15,16 @@ public class ActionConfigTenantListDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "TenantVni")
+    @JsonProperty(value = "Tenant Vni")
     private Object tenant_vni ;
 
-    @JsonProperty(value = "TenantId")
+    @JsonProperty(value = "Tenant Id")
     private Object tenant_id ;
 
     public ActionConfigTenantListDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
-        this.tenant_vni = obj.getOrDefault("TenantVni", "");
-        this.tenant_id = obj.getOrDefault("TenantId", "");
-
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.tenant_vni = obj.getOrDefault("tenant_vni", 0);
+        this.tenant_id = obj.getOrDefault("tenant_id", "");
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -42,10 +41,10 @@ public class ActionConfigTenantListDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("TenantVni")) {
+            if (key.equals("Tenant Vni")) {
                 System.out.println("sample_output_mode");
                 resultMap.put("tenant_vni", value);
-            } else if (key.equals("TenantId")) {
+            } else if (key.equals("Tenant Id")) {
                 resultMap.put("tenant_id", value);
             }
 
@@ -55,10 +54,9 @@ public class ActionConfigTenantListDTO {
     }
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        if (this.switchField != null) map.put("Switch", this.switchField);
-        if (this.tenant_vni != null) map.put("TenantVni", this.tenant_vni);
-        if (this.tenant_id != null) map.put("TenantId", this.tenant_id);
+        if (this.switchField != null) map.put("switch", this.switchField);
+        if (this.tenant_vni != null) map.put("tenant_vni", this.tenant_vni);
+        if (this.tenant_id != null) map.put("tenant_id", this.tenant_id);
         return map;
     }
-
 }

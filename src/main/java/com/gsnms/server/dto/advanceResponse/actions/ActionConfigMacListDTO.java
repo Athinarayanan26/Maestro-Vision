@@ -31,11 +31,11 @@ public class ActionConfigMacListDTO {
 
     public ActionConfigMacListDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("switch", "");  // using 'switchField' instead of 'switch'
-        this.mac_tag_port_type = obj.getOrDefault("Mac Tag Port Type", "");
-        this.mac_tag_region = obj.getOrDefault("Mac Tag Region", "");
-        this.mac_tag_small_province = obj.getOrDefault("Mac Tag Small Province", "");
-        this.mac_tag_big_province = obj.getOrDefault("Mac Tag Big Province", "");
+        this.switchField = obj.getOrDefault("switch", 0);  // using 'switchField' instead of 'switch'
+        this.mac_tag_port_type = obj.getOrDefault("mac_tag_port_type", 0);
+        this.mac_tag_region = obj.getOrDefault("mac_tag_region", 0);
+        this.mac_tag_small_province = obj.getOrDefault("mac_tag_small_province", 0);
+        this.mac_tag_big_province = obj.getOrDefault("mac_tag_big_province", 0);
 
     }
 
@@ -73,12 +73,12 @@ public class ActionConfigMacListDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.mac_tag_port_type != null) map.put("Mac Tag Port Type", this.mac_tag_port_type);
-        if (this.mac_tag_region != null) map.put("Mac Tag Region", this.mac_tag_region);
+        if (this.mac_tag_port_type != null) map.put("mac_tag_port_type", this.mac_tag_port_type);
+        if (this.mac_tag_region != null) map.put("mac_tag_region", this.mac_tag_region);
         if (this.mac_tag_small_province != null)
-            map.put("Mac Tag Small Province", this.mac_tag_small_province);
+            map.put("mac_tag_small_province", this.mac_tag_small_province);
         if (this.mac_tag_big_province != null)
-            map.put("Mac Tag Big Province", this.mac_tag_big_province);
+            map.put("mac_tag_big_province", this.mac_tag_big_province);
         return map;
     }
 }

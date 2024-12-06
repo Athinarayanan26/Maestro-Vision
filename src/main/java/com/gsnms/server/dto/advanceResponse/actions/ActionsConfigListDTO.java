@@ -86,10 +86,19 @@ public class ActionsConfigListDTO {
     @JsonProperty(value = "Additional Action")
     private ActionConfigAdditionalListDTO additional_actions;
 
-    @JsonProperty(value = "Basic Action")
+    @JsonProperty(value = "Basis Action")
     private ActionsConfigBasicListDTO basis_actions;
 
     public ActionsConfigListDTO(Map<String, Object> mapServerObj) {
+        this.additional_actions = mapServerObj.containsKey("additional_actions")
+                ? new ActionConfigAdditionalListDTO((Map<String, Object>) mapServerObj.get("additional_actions"))
+                : new ActionConfigAdditionalListDTO(new HashMap<>());
+
+        this.basis_actions = mapServerObj.containsKey("basis_actions")
+                ? new ActionsConfigBasicListDTO((Map<String, Object>) mapServerObj.get("basis_actions"))
+                : new ActionsConfigBasicListDTO(new HashMap<>());
+    }
+/*
         if (mapServerObj.containsKey("additional_actions")) {
             Map<String, Object> mapAdditionalObj = (Map<String, Object>) mapServerObj.get("additional_actions");
             this.additional_actions = new ActionConfigAdditionalListDTO(mapAdditionalObj);
@@ -99,7 +108,7 @@ public class ActionsConfigListDTO {
             Map<String, Object> mapBasisObj = (Map<String, Object>) mapServerObj.get("basis_actions");
             this.basis_actions = new ActionsConfigBasicListDTO(mapBasisObj);
         }
-    }
+    }*/
 
 
 
