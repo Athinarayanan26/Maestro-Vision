@@ -32,6 +32,8 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -182,6 +184,8 @@ public class SonicDeviceService {
 
                 device.setSystemName(systemName);
                 device.setSystemDescription(systemDescription);
+
+                extractVersionAndModel(systemDescription, device); //Set version and systemModel
 
                 for (int i = 0; i < lldpList.length(); i++) {
                     JSONObject lldpObj = lldpList.getJSONObject(i);
@@ -1046,6 +1050,68 @@ public class SonicDeviceService {
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
+        }
+    }
+    private void extractVersionAndModel(String description, DevicesEntity device) {
+        if (description != null && !description.isEmpty()) {
+            // If the description contains SONiC, extract SONiC version and model
+            if (description.contains("SONiC")) {
+                // Regex for version (SONiC)
+                String versionPattern = "SONiC\\.[\\w.-]+";
+                // Regex for system model (HwSku)
+                String modelPattern = "HwSku:\\s*([\\w.-]+)";
+
+                // Extract version for SONiC
+                Pattern versionRegex = Pattern.compile(versionPattern);
+                Matcher versionMatcher = versionRegex.matcher(description);
+                if (versionMatcher.find()) {
+                    device.setVersion(versionMatcher.group());
+                } else {
+                    device.setVersion("null");
+                }
+
+                // Extract system model for SONiC
+                Pattern modelRegex = Pattern.compile(modelPattern);
+                Matcher modelMatcher = modelRegex.matcher(description);
+                if (modelMatcher.find()) {
+                    device.setSystemModel(modelMatcher.group(1));
+                } else {
+                    device.setSystemModel("null");
+                }
+
+            } else if (description.contains("Cisco IOS Software")) {
+                // Regex for Cisco model
+                //String modelPattern = "Cisco IOS Software, ([\\w-]+)";
+                // Regex for Cisco version
+                String versionPattern = "Version ([\\d.\\(\\)\\w-]+)";
+
+                /* Extract model for Cisco
+                Pattern modelRegex = Pattern.compile(modelPattern);
+                Matcher modelMatcher = modelRegex.matcher(description);
+                if (modelMatcher.find()) {
+                    device.setSystemModel(modelMatcher.group(1));
+                } else {*/
+                    device.setSystemModel("null");
+                //}
+
+                // Extract version for Cisco
+                Pattern versionRegex = Pattern.compile(versionPattern);
+                Matcher versionMatcher = versionRegex.matcher(description);
+                if (versionMatcher.find()) {
+                    device.setVersion("Cisco IOS Software-V" + versionMatcher.group(1));
+                } else {
+                    device.setVersion("null");
+                }
+
+            } else {
+                // If neither SONiC nor Cisco, set to null
+                device.setVersion("null");
+                device.setSystemModel("null");
+            }
+        } else {
+            // If description is empty or null, set to null
+            device.setVersion("null");
+            device.setSystemModel("null");
         }
     }
 }
