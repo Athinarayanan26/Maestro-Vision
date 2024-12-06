@@ -33,21 +33,4 @@ public class AclConfigGroupsNoDTO {
         }
     }
 
-    public AclConfigGroupsNoDTO(Map<String, Object> dynamicValue, String isUpdate) {
-        for (Map.Entry<String, Object> entry : dynamicValue.entrySet()) {
-            String key = entry.getKey();
-            Object value = entry.getValue();
-            if (value instanceof Map) {
-                if (value != null) {
-                    Map<String, Object> mapValue = (Map<String, Object>) value;
-                    AclConfigGroupRuleDTO interfaceDTO = new AclConfigGroupRuleDTO(mapValue, isUpdate);
-                    this.rules.put(key, interfaceDTO);
-                } else {
-                    System.out.println("the  value of the key is empty");
-                }
-            } else {
-                System.err.println("Unexpected value type for key: " + key);
-            }
-        }
-    }
 }
