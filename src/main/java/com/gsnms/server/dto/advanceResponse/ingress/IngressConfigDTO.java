@@ -36,8 +36,11 @@ public class IngressConfigDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
 
+
+    @JsonProperty("Ingress Params")
     private Map<String, Object> ingressParams = new HashMap<>();
 
+    @JsonProperty("Ingress Id")
     private Map<String, IngressConfigListDTO> ingressId = new HashMap<>();
 
     public IngressConfigDTO(Map<String, Object> sflowMap) {

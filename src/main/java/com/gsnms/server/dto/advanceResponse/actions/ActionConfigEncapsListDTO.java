@@ -17,10 +17,10 @@ public class ActionConfigEncapsListDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "Erspan Dmac")
+    @JsonProperty(value = "Erspan Destination Mac")
     private String erspan_dmac;
 
-    @JsonProperty(value = "Erspan Dip")
+    @JsonProperty(value = "Erspan Destination Ip")
     private String erspan_dip;
 
     @JsonProperty(value = "Erspan Type")
@@ -58,10 +58,10 @@ public class ActionConfigEncapsListDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("Erspan Dmac")) {
+            if (key.equals("Erspan Destination Mac")) {
                 System.out.println("erspan_dmac");
                 resultMap.put("erspan_dmac", value);
-            } else if (key.equals("Erspan Dip")) {
+            } else if (key.equals("Erspan Destination Ip")) {
                 resultMap.put("erspan_dip", value);
             } else if (key.equals("Erspan Type")) {
                 resultMap.put("erspan_type", value);
