@@ -16,13 +16,13 @@ public class ActionConfigVxlanDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "Vxlan Dmac")
+    @JsonProperty(value = "Vxlan Destination Mac")
     private String vxlan_dmac;
 
-    @JsonProperty(value = "Vxlan Dip")
+    @JsonProperty(value = "Vxlan Destination Ip")
     private String vxlan_dip ;
 
-    @JsonProperty(value = "Vxlan Dport")
+    @JsonProperty(value = "Vxlan Destination Port")
     private Object vxlan_dport ;
 
     @JsonProperty(value = "Vxlan Vni")
@@ -55,12 +55,12 @@ public class ActionConfigVxlanDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("Vxlan Dmac")) {
+            if (key.equals("Vxlan Destination Mac")) {
                 System.out.println("vxlan_dmac");
                 resultMap.put("vxlan_dmac", value);
-            } else if (key.equals("Vxlan Dip")) {
+            } else if (key.equals("Vxlan Destination Ip")) {
                 resultMap.put("vxlan_dip", value);
-            }else if (key.equals("Vxlan Dport")) {
+            }else if (key.equals("Vxlan Destination Port")) {
                 resultMap.put("vxlan_dport", value);
             }else if (key.equals("Vxlan Vni")) {
                 resultMap.put("vxlan_vni", value);

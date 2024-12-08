@@ -53,4 +53,10 @@ public class DevicesEntity {
 
     private List<SonicPortChannelInterfaceList> portChannelInterfaceList;
 
+    private List<LldpEntity> lldp;
+
+    private String systemDescription;
+
+    private String systemName;
+
 }

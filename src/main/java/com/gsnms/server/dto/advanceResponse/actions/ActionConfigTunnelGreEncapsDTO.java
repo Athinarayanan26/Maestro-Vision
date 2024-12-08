@@ -17,10 +17,10 @@ public class ActionConfigTunnelGreEncapsDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "Gre Dmac")
+    @JsonProperty(value = "Gre Destination Mac")
     private String gre_dmac;
 
-    @JsonProperty(value = "Gre Dip")
+    @JsonProperty(value = "Gre Destination Ip")
     private String gre_dip ;
 
     @JsonProperty(value = "Gre Dscp")
@@ -48,11 +48,11 @@ public class ActionConfigTunnelGreEncapsDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("Gre Dmac")) {
+            if (key.equals("Gre Destination Mac")) {
                 System.out.println("gre_dmac");
                 resultMap.put("gre_dmac", value);
             }
-            if (key.equals("Gre Dip")) {
+            if (key.equals("Gre Destination Ip")) {
                 System.out.println("gre_dip");
                 resultMap.put("gre_dip", value);
             }

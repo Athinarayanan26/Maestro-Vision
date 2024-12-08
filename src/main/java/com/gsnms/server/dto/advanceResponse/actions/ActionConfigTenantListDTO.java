@@ -25,7 +25,6 @@ public class ActionConfigTenantListDTO {
         this.switchField = obj.getOrDefault("switch", 0);
         this.tenant_vni = obj.getOrDefault("tenant_vni", 0);
         this.tenant_id = obj.getOrDefault("tenant_id", "");
-
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

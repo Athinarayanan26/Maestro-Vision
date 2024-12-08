@@ -12,6 +12,7 @@ import java.util.Map;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+
 public class ActionConfigsliceDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;

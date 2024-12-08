@@ -159,7 +159,10 @@ public class DeviceServiceImpl implements DeviceService {
     private TcpipStackRepository tcpipStackRepository;
     @Autowired
     private TcpReassRepository tcpReassRepository;
-
+    @Autowired
+    private LldpRepository lldpRepository;
+    @Autowired
+    private DeviceRepository devicesRepository;
 
     public static String toJsonString(Map<String, String> map) {
         try {
@@ -1996,5 +1999,31 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
 
+    public ResponseEntity<List<LldpDTO>> getLldpResponse() {
+        List<LldpDTO> lldpResponseDTOList = new ArrayList<>();
 
+        Iterable<DevicesEntity> devicesEntities = devicesRepository.findAll();
+
+        devicesEntities.forEach(device -> {
+            if (device.getLldp() != null) {
+                String systemName = device.getSystemName();
+                String systemDescription = device.getSystemDescription();
+                List<LldpEntity> filteredLldpEntities = new ArrayList<>();
+                for (LldpEntity lldpEntity : device.getLldp()) {
+                    if (lldpEntity.getName().startsWith("Ethernet")) {
+                        filteredLldpEntities.add(lldpEntity);
+                    }
+                }
+                if (!filteredLldpEntities.isEmpty()) {
+                    lldpResponseDTOList.add(new LldpDTO(
+                            device.getDeviceId(),
+                            systemName,
+                            systemDescription,
+                            filteredLldpEntities
+                    ));
+                }
+            }
+        });
+        return ResponseEntity.ok(lldpResponseDTOList);
+    }
 }
