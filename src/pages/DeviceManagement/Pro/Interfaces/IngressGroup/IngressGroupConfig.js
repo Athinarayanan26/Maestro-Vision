@@ -48,14 +48,15 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             const response = await axios.post(GET_INGRESS_GROUP_CONFIG_DATA, {
                 deviceId: deviceId
             });
-            setConfigData(response?.ingressId || {});
-            if (response.ingressId && Object.keys(response.ingressId).length > 0) {
-                const firstInterface = Object.keys(response.ingressId)[0];
+            setConfigData(response?.["Ingress Id"] || {});
+            if (response?.["Ingress Id"] && Object.keys(response["Ingress Id"]).length > 0) {
+                const firstInterface = Object.keys(response["Ingress Id"])[0];
                 if (!selectedInterfaces.length) {
                     setSelectedInterfaces([firstInterface]);
                     setActiveTab(firstInterface);
                 }
             }
+            
             setEditedData({}); // Reset edited values on refresh
             setLoading(false);
         } catch (error) {
@@ -150,7 +151,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 const payload = {
                     deviceId,
                     isUpdate: "true",
-                    ingressId: transformedData
+                    ["Ingress Id"]: transformedData
                 };
            
                
