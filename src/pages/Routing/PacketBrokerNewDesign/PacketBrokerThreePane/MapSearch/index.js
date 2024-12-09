@@ -11,7 +11,7 @@ import axios from "axios";
 import SimpleBar from "simplebar-react";
 import { GET_RULE_DATA_BY_ID, DELETE_MAP } from "../../../../../helpers/url_helper";
 import { toast } from "react-toastify";
-
+import NoDataFound from "../../../../../pages/DeviceManagement/Pro/NoData";
 const MapSearch = () => {
     const dispatch = useDispatch();
     const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal, isAdmin, deviceId, currentPage, setCurrentPage, totalPages, setTotalPages, itemsPerPage } = useAdvancedPacketBroker();
@@ -305,10 +305,7 @@ const MapSearch = () => {
                     <div>
                         <ListGroup >
                             {filteredResults?.length === 0 ? (
-                                <ListGroupItem className="text-center align-items-center" style={{ minHeight: '300px', alignContent: 'center' }}>
-                                    <i className="ri-information-2-line" style={{ fontSize: '48px', color: '#ccc' }}></i>
-                                    <p className="mt-2">No data found</p>
-                                </ListGroupItem>
+                                <NoDataFound />
                             ) : (
                                 <>
 

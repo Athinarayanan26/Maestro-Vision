@@ -11,41 +11,32 @@ import { useFormik } from "formik";
 import Loadersm from "../../../../Components/Common/Loadersm"
 import { getAclConfigData, addAclRuleData, getAclRuleData, deleteAclRuleData, updateAclRuleData } from "../../../../store/AdvancedPacketBroker/action";
 import {
-    UncontrolledTooltip, 
+    UncontrolledTooltip,
     ModalBody,
     ModalFooter, Row, Col, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, CardTitle, CardText, Button, Card
 } from "reactstrap";
 import { Table, TableBody, tr, td } from "@mui/material";
-
+import ACLGroupCombined from "./ACLGroupCombined";
 const ACLGroupForm = ({ groupid }) => {
-
-
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    const deviceOsVersion = useParams().osVersion;
     const [activeTab, setActiveTab] = useState('1');
-    const [modal_list, setmodal_list] = useState(false);
     const [modal_update_list, setmodal_update_list] = useState(false);
-    const [showModals, setShowModals] = useState(false);
-    const [ruleid, setRuleid] = useState('');
     const [ruleType, setRuleType] = useState("l2");
     const [updateRuleType, setUpdateRuleType] = useState("l2");
     const [updateRuleConfig, setUpdateRuleConfig] = useState({})
     const [updateRuleId, setUpdateRuleId] = useState("")
-    const tog_list = () => {
-        setmodal_list(!modal_list);
-    };
-    
-  const [isOpen, setIsOpen] = useState(false);
+
+    const [isOpen, setIsOpen] = useState(false);
     const closeModal = () => setIsOpen(false);
 
-    const { pro_aclLoading, pro_getacldata, pro_getaclruledata } = useSelector((state) => ({
+    // Add new state for combined payload
+    const [combinedPayload, setCombinedPayload] = useState(null);
+
+    const { pro_aclLoading, pro_getaclruledata } = useSelector((state) => ({
         pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
-        pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
         pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
     }));
-
-
 
     useEffect(() => {
         dispatch(getAclConfigData(deviceIpAddress));
@@ -76,16 +67,23 @@ const ACLGroupForm = ({ groupid }) => {
 
 
     const addRuleData = useFormik({
-        // enableReinitialize : use this flag when initial values needs to be changed
         enableReinitialize: false,
         initialValues: {
             rule_ids: '',
         },
         onSubmit: async (values) => {
+            // If rule type is combined, use the combinedPayload
+            if (ruleType === "combined") {
+                if (combinedPayload) {
+                    dispatch(addAclRuleData(combinedPayload));
+                }
+                return;
+            }
+
+            // Original logic for other rule types
             var ruleid = String(values.rule_ids)
             delete values.rule_ids;
-            var requestParams = {}
-             requestParams = {
+            var requestParams = {
                 "deviceId": deviceIpAddress,
                 "isUpdate": false,
                 "aclGroups": {
@@ -100,7 +98,6 @@ const ACLGroupForm = ({ groupid }) => {
                 }
             }
             requestParams.aclGroups[groupid] = requestParams.aclGroups.group_id;
-
             requestParams.aclGroups[groupid].rules[ruleid] = requestParams.aclGroups[groupid].rules.ruleid;
             delete requestParams.aclGroups[groupid].rules.ruleid;
             delete requestParams.aclGroups.group_id;
@@ -112,7 +109,7 @@ const ACLGroupForm = ({ groupid }) => {
     const onDeleteRule = (ruleid) => {
         dispatch(deleteAclRuleData(
             {
-                "deviceId": "10.200.10.131",
+                "deviceId": deviceIpAddress,
                 "group": groupid.split('_')[1],
                 "index": ruleid
             }
@@ -195,7 +192,7 @@ const ACLGroupForm = ({ groupid }) => {
                     <TabPane tabId="1" className='p-2' >
 
                         {/* Create rule form */}
-                       
+
                         <form
                             className="tablelist-form"
                             onSubmit={(e) => {
@@ -260,7 +257,7 @@ const ACLGroupForm = ({ groupid }) => {
                                         {ruleType === "l2" ? <>
                                             <div className="mb-1 with-30">
                                                 <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Dmac
+                                                    Dmac
                                                 </label>
                                                 <input
                                                     type="text"
@@ -274,7 +271,7 @@ const ACLGroupForm = ({ groupid }) => {
                                             </div>
                                             <div className="mb-1 with-30  ml-1">
                                                 <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Smac
+                                                    Smac
                                                 </label>
                                                 <input
                                                     type="text"
@@ -289,7 +286,7 @@ const ACLGroupForm = ({ groupid }) => {
 
                                             <div className="mb-1 with-30  ml-1">
                                                 <label htmlFor="email" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Ether Type
+                                                    Ether Type
                                                 </label>
                                                 <input
                                                     type="text"
@@ -304,7 +301,7 @@ const ACLGroupForm = ({ groupid }) => {
 
                                             <div className="mb-1 with-30 ml-1">
                                                 <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Vlan L1
+                                                    Vlan L1
                                                 </label>
                                                 <input
                                                     type="number"
@@ -319,7 +316,7 @@ const ACLGroupForm = ({ groupid }) => {
 
                                             <div className="mb-1 with-30">
                                                 <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Vlan L2
+                                                    Vlan L2
                                                 </label>
                                                 <input
                                                     type="number"
@@ -334,7 +331,7 @@ const ACLGroupForm = ({ groupid }) => {
 
                                             <div className="mb-1 with-30 ml-1">
                                                 <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Vlan L3
+                                                    Vlan L3
                                                 </label>
                                                 <input
                                                     type="number"
@@ -349,7 +346,7 @@ const ACLGroupForm = ({ groupid }) => {
 
                                             <div className="mb-1 with-30 ml-1">
                                                 <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
-                                                Vlan L4
+                                                    Vlan L4
                                                 </label>
                                                 <input
                                                     type="number"
@@ -724,22 +721,14 @@ const ACLGroupForm = ({ groupid }) => {
                                             </div>
 
                                         </> : <></>}
-                                        {ruleType === "combined" ? <>
-                                            <div className="mb-1 with-30">
-                                                <label htmlFor="password" className="form-label" style={{ marginBottom: '0px' }}>
-                                                    Rule
-                                                </label>
-                                                <input
-                                                    type="text"
-                                                    id="rulecombined"
-                                                    className="form-control  form-control-sm"
-                                                    onChange={addRuleData.handleChange}
-                                                    onBlur={addRuleData.handleBlur}
-                                                    placeholder="Ex: [0.......N] "
-                                                    required
-                                                />
-                                            </div>
-                                        </> : <></>}
+                                        {ruleType === "combined" ? (
+                                            <ACLGroupCombined
+                                                deviceId={deviceIpAddress}
+                                                groupid={groupid}
+                                                addRuleData={addRuleData}
+                                                onPayloadChange={(payload) => setCombinedPayload(payload)}
+                                            />
+                                        ) : <></>}
                                         {ruleType === "ipset4" ? <>
                                             <div className="mb-1 with-30">
                                                 <label htmlFor="phoneNumber" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1294,7 +1283,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                 type="text"
                                                                 id="dmac"
                                                                 className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dmac : ""}                                                                
+                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dmac : ""}
                                                                 onChange={updateRuleData.handleChange}
                                                                 onBlur={updateRuleData.handleBlur}
                                                                 placeholder="Ex: 00:1A:2B:3C:4D:5E"
@@ -1410,7 +1399,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="text"
                                                                     id="sip"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sip : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sip : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 192.168.1.1"
@@ -1426,7 +1415,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="sip_mask"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sip_mask : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sip_mask : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-32"
@@ -1442,7 +1431,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="text"
                                                                     id="dip"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dip : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dip : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 2.2.2.2"
@@ -1459,7 +1448,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="dip_mask"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dip_mask : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dip_mask : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-32"
@@ -1475,7 +1464,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="proto_min"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.proto_min : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.proto_min : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-255"
@@ -1491,7 +1480,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="proto_max"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.proto_max : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.proto_max : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-255"
@@ -1507,7 +1496,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="sport_min"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sport_min : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sport_min : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-65535"
@@ -1522,7 +1511,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="sport_max"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sport_max : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.sport_max : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-65535"
@@ -1537,7 +1526,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="dport_min"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dport_min : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dport_min : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-65535"
@@ -1552,7 +1541,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="dport_max"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dport_max : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.dport_max : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-65535"
@@ -1567,7 +1556,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="vlan_min"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.vlan_min : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.vlan_min : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-4095"
@@ -1582,7 +1571,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                                     type="number"
                                                                     id="vlan_max"
                                                                     className="form-control  form-control-sm"
-                                                                defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.vlan_max : ""}
+                                                                    defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.vlan_max : ""}
                                                                     onChange={updateRuleData.handleChange}
                                                                     onBlur={updateRuleData.handleBlur}
                                                                     placeholder="Ex: 0-4095"
@@ -2083,7 +2072,7 @@ const ACLGroupForm = ({ groupid }) => {
                                                             <input
                                                                 type="text"
                                                                 id="regex"
-                                                                className="form-control  form-control-sm"                                                                
+                                                                className="form-control  form-control-sm"
                                                                 defaultValue={updateRuleConfig !== undefined ? updateRuleConfig?.rule_cfg?.regex : ""}
                                                                 onChange={updateRuleData.handleChange}
                                                                 onBlur={updateRuleData.handleBlur}
@@ -2193,9 +2182,9 @@ const ACLGroupForm = ({ groupid }) => {
 
 
                             </Col>
-                            
+
                         </Row>
-                        
+
                     </TabPane>
                     {/* <TabPane tabId="3" className='p-2' >
                         rule stats diagram

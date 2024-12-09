@@ -300,40 +300,6 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   );
   const createMapNodesAndEdges = useMemo(() => {
     return (mapData, allExistingNodes, allExistingEdges) => {
-      if (selectedDeviceOSVersion === 'OCTEONTX') {
-        const ruleNodes = [];
-        Object.entries(acldata || {}).forEach(([groupKey, groupData]) => {
-          if (groupData.Id) {
-            Object.entries(groupData.Id).forEach(([ruleId, ruleData]) => {
-              const newNode = {
-                id: getFId(),
-                type: 'existingFilter',
-                position: { x: 0, y: 0 },
-                data: {
-                  label: `${groupKey} - Rule ${ruleId}`,
-                  ruleData: ruleData,
-                  groupKey: groupKey,
-                  ruleId: ruleId,
-                  modeofcreation: 'Map',
-                },
-                selected: false,
-                deletable: false,
-                selectable: true,
-                draggable: false,
-                connectable: true,
-              };
-              ruleNodes.push(newNode);
-            });
-          }
-        });
-
-        allExistingNodes.push(...ruleNodes);
-
-        return {
-          nodes: allExistingNodes,
-          edges: allExistingEdges,
-        };
-      } else {
       const fromPorts = mapData?.from?.split(',');
       const toPorts = mapData?.to ? mapData?.to?.split(',') : [];
       const createNode = (port, type) => {
@@ -444,9 +410,9 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
         nodes: [...allExistingNodes, ...fromNodes, ...toNodes],
         edges: [...allExistingEdges, ...edgesFromTo, ...edgesMapToF],
       };
-      }
-    };
-  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata, selectedDeviceOSVersion, acldata]);
+    }
+    
+  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]);
   useEffect(() => {
     const errorHandler = (e) => {
       if (
@@ -685,20 +651,14 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     };
   }, [handleFitView, setNodeWidth]);
 
-  // useEffect(() => {
-  //   fitView({ padding: 0.2, includeHiddenNodes: false });
-  // }, [nodeWidth, fitView]);
 
   useEffect(() => {
     if (refreshDND && deviceId) {
       clearGraphData();
       const fetchData = async () => {
-        if (selectedDeviceOSVersion === 'OCTEONTX') {
-          await dispatch(getAclConfigData(deviceId));
-        } else {
           await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
           await dispatch(getDeviceStatsInfoAction(deviceId));
-        }
+
       };
       fetchData();
       onRefreshDND();
@@ -760,7 +720,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
           }}
           connectionLineComponent={ConnectionLine}
           connectionMode={ConnectionMode.Loose}
-          //fitView
+          fitView={{ padding: 200, includeHiddenNodes: false }}
         >
           {selectedDeviceOSVersion !== 'OCTEONTX' && (
             <>

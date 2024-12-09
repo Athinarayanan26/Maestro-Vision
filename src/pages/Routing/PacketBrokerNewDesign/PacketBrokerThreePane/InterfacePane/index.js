@@ -183,7 +183,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         if (deviceId) {
             if (osVersion === 'OCTEONTX') {
                 dispatch(getIngressConfigData(deviceId));
-                dispatch(getActionData({ "deviceId": deviceId }));
+                dispatch(getActionData({ deviceId: deviceId }));
                 dispatch(getAclConfigData({deviceId:deviceId}));
             } else {
                 dispatch(getInterfaceData(deviceId));
@@ -193,7 +193,6 @@ const InterfaceList = React.memo(function InterfaceList() {
 
     if (selectedDevice == null) {
         const firstDevice = deviceList.length != 0 ? deviceList[0] : [];
-        //console.log(firstDevice.deviceId, firstDevice.osVersion)
         handleDefaultDeviceSelect(firstDevice.deviceId, firstDevice.osVersion)
         setEditMap(null);
     }
@@ -212,21 +211,10 @@ const InterfaceList = React.memo(function InterfaceList() {
                 dispatch(getInterfaceData(deviceId));
             }
         }
-        // if(EditMap == null){
-        //     if(mapList.length > 0) {            
-        //         mapList.forEach((map, index) => {                
-        //             if (index === 0) {
-        //                 setEditMap(map);
-        //             }
-        //           });
-        //     }
-        // }
 
     }, [dispatch, EditMap, setEditMap, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
 
-    
-    //console.log(pro_getinterfacephy)
-    const filteredInterfaces = useMemo(() => {
+        const filteredInterfaces = useMemo(() => {
         if (selectedDevice && deviceList.find(device => device.deviceId === selectedDevice)?.osVersion === 'OCTEONTX') {
             return Object.keys(pro_getinterfacephy || {})
                 .filter(name => name.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -443,27 +431,6 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                                         <p>No actions found</p>
                                                                                     )}
                                                                                 </div>
-                                                                                {/* <div>
-                                                                                    {actionLists && actionLists.length > 0 ? (
-                                                                                        actionLists.map(action => (
-                                                                                            <div key={action}>
-                                                                                                <div
-                                                                                                    key={action}
-                                                                                                    draggable={true}
-                                                                                                    style={{ cursor: 'move', width: 'auto' }}
-                                                                                                >
-                                                                                                    <div className="row">
-                                                                                                        <div className="col d-flex p-2 ml-1">
-                                                                                                            <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >Action {action}</span>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        ))
-                                                                                    ) : (
-                                                                                        <p>No actions found</p>
-                                                                                    )}
-                                                                                </div> */}
                                                                             </div>
                                                                         </TabPane>
                                                                     </TabContent>
