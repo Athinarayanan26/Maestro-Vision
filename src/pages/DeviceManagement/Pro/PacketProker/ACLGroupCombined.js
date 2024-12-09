@@ -61,7 +61,15 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
             { name: 'Vlan Max', type: 'number', min: 0, max: 4095, placeholder: 'Ex: 4095' }
         ],
         packet_type: [
-            { name: 'Packet Type', type: 'select', options: ['vxlan', 'tcp', 'udp'] }
+            {
+                name: 'Packet Type',
+                type: 'select',
+                options: [
+                    'gtpv1-cdr', 'gtpv2-cdr', 'n11-cdr', 'n2-cdr', 'gtpu-bear', 'ggsn-bear', 
+                    'gtpu', 'n3', 's1-u', 'gn-u', 'gtpv0', 'gtpv1', 'gtpv2', 
+                    'http2', 'sip', 'rtp', 'rtcp', 'diameter', 'sgsap', 's1ap'
+                ]
+            }
         ],
 
         ipset4: [
@@ -96,21 +104,23 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
 
         regex: [
             { name: 'regex', type: 'text', placeholder: 'Ex: "abc","def","hij"' },
-            { name: 'combined_regex', type: 'text', placeholder: 'Ex: !200&100' },
-            { name: 'search_type', type: 'select', options: ['full_packet', 'solid_window', 'float_window'] },
-            { name: 'search_start_type', type: 'select', options: ['from_l2_load', 'from_l3_load', 'from_l4_load'] },
-            { name: 'search_area', type: 'text', placeholder: 'Ex: [60,100],[120-200],[250-300]' }
+            { name: 'Search Area', type: 'text', placeholder: 'Ex: [60,100],[120-200],[250-300]' },
+            { name: 'Search Type', type: 'select', options: ['full_packet', 'solid_window', 'float_window'] },
+            { name: 'Search Start Type', type: 'select', options: ['from_l2_load', 'from_l3_load', 'from_l4_load'] },
+            { name: 'Combined Regex', type: 'text', placeholder: 'Ex: 1&3' },
+            { name: 'Regex', type: 'text', placeholder: 'Ex: 1,3' }
         ]
     };
 
     const updateParentFormValues = (ruleType, ruleData) => {
+
         const payload = {
             deviceId: deviceId,
             isUpdate: false,
             aclGroups: {
                 [groupid]: {
                     rules: {
-                        [addRuleData.values?.rule_ids]: {
+                        [parseInt(addRuleData.values?.rule_ids)]: {
                             "Rule Type": "combined",
                             "Rule Cfg": [{
                                 "Rule Type": ruleType,

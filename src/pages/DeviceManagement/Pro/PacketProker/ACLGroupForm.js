@@ -72,7 +72,6 @@ const ACLGroupForm = ({ groupid }) => {
             rule_ids: '',
         },
         onSubmit: async (values) => {
-            // If rule type is combined, use the combinedPayload
             if (ruleType === "combined") {
                 if (combinedPayload) {
                     dispatch(addAclRuleData(combinedPayload));
