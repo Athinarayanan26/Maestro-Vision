@@ -363,11 +363,6 @@ const UserManagement = (props) => {
                             key={column.key}
                           >
                             {column.label}
-                            {/* {sortConfig.key === column.key && (
-                              <span>
-                                {sortConfig.direction === 'ascending' ? ' ↑' : ' ↓'}
-                              </span>
-                            )} */}
                           </th>
                         ))}
                         <th scope="col" className="text-center"></th>

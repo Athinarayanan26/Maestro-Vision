@@ -9,26 +9,11 @@ const PacketBroker = () => {
     const [activeTab, setActiveTab] = useState('config');
     const configRef = useRef();
     const statsRef = useRef();
-    const [isSaving, setIsSaving] = useState(false);
-    const [isClearing, setIsClearing] = useState(false);
     const [isReloading, setIsReloading] = useState(false);
     const [hasConfigChanges, setHasConfigChanges] = useState(false);
     const [hasStatsSelected, setHasStatsSelected] = useState(false);
 
-    const handleReload = async () => {
-        setIsReloading(true);
-        try {
-            if (activeTab === 'config' && configRef.current) {
-                await configRef.current.fetchData();
-            } else if (activeTab === 'stats' && statsRef.current) {
-                await statsRef.current.fetchData();
-            }
-        } catch (error) {
-            console.error("Error reloading data:", error);
-        } finally {
-            setIsReloading(false);
-        }
-    };
+
 
     return (
         <React.Fragment>
@@ -104,33 +89,6 @@ const PacketBroker = () => {
                         margin: '0 4px'
                     }}></div>
 
-                    {/* Reload Button */}
-                    {/* <Button
-                        id="reloadButton"
-                        onClick={handleReload}
-                        disabled={isReloading}
-                        style={{
-                            width: '28px',
-                            height: '28px',
-                            padding: 0,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '4px',
-                            background: '#e6f3ff',
-                            border: '1px solid #0d6efd',
-                            color: '#0d6efd'
-                        }}
-                    >
-                        {isReloading ? (
-                            <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
-                        ) : (
-                            <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
-                        )}
-                    </Button>
-                    <UncontrolledTooltip placement="bottom" target="reloadButton">
-                        Reload Data
-                    </UncontrolledTooltip> */}
                 </div>
 
                 {/* Content Components */}
