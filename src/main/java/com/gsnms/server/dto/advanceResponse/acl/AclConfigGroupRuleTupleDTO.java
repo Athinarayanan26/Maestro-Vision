@@ -61,6 +61,19 @@ public class AclConfigGroupRuleTupleDTO {
         this.dport_max = listRuleTypeObj.containsKey("dport_max") ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("dport_max")) : 0;
         this.vlan_min = listRuleTypeObj.containsKey("vlan_min") ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("vlan_min")) : 0;
         this.vlan_max = listRuleTypeObj.containsKey("vlan_max") ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("vlan_max")) : 0;
+
+//        this.dip = (String) listRuleTypeObj.getOrDefault("dip", listRuleTypeObj.get("Destination Ip"));
+//        this.dip_mask = (Integer) listRuleTypeObj.getOrDefault("dip_mask", listRuleTypeObj.get("Destination Ip Mask"));
+//        this.dport_max = (Integer) listRuleTypeObj.getOrDefault("dport_max", listRuleTypeObj.get("Destination Port Max"));
+//        this.dport_min = (Integer) listRuleTypeObj.getOrDefault("dport_min", listRuleTypeObj.get("Destination Port Min"));
+//        this.proto_max = (Integer) listRuleTypeObj.getOrDefault("proto_max", listRuleTypeObj.get("Proto Max"));
+//        this.proto_min = (Integer) listRuleTypeObj.getOrDefault("proto_min", listRuleTypeObj.get("Proto Min"));
+//        this.sip = (String) listRuleTypeObj.getOrDefault("sip", listRuleTypeObj.get("Source Ip"));
+//        this.sip_mask = (Integer) listRuleTypeObj.getOrDefault("sip_mask", listRuleTypeObj.get("Source Ip Mask"));
+//        this.sport_max = (Integer) listRuleTypeObj.getOrDefault("sport_max", listRuleTypeObj.get("Source Port Max"));
+//        this.sport_min = (Integer) listRuleTypeObj.getOrDefault("sport_min", listRuleTypeObj.get("Source Port Min"));
+//        this.vlan_max = (Integer) listRuleTypeObj.getOrDefault("vlan_max", listRuleTypeObj.get("Vlan Max"));
+//        this.vlan_min = (Integer) listRuleTypeObj.getOrDefault("vlan_min", listRuleTypeObj.get("Vlan Min"));
     }
 
     public AclConfigGroupRuleTupleDTO(Map<String, Object> listRuleTypeObj, String isUpdate) {
@@ -80,7 +93,6 @@ public class AclConfigGroupRuleTupleDTO {
 
     public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
         Map<String, Object> resultMap = new HashMap<>();
-        System.out.println("======originalRuleCfg========" + originalRuleCfg);
 
 
         if (originalRuleCfg.containsKey("Destination Ip")) {

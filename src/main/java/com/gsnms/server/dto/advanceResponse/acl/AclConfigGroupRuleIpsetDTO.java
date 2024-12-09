@@ -31,7 +31,6 @@ public class AclConfigGroupRuleIpsetDTO {
     private int proto;
 
     public AclConfigGroupRuleIpsetDTO(Map<String, Object> listRuleTypeObj) {
-        System.out.print("====listRuleTypeObj======"+listRuleTypeObj);
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
         this.sip = advanceCommonUtils.convertToString(listRuleTypeObj.getOrDefault("sip", listRuleTypeObj.getOrDefault("sip", "")));
