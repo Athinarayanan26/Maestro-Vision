@@ -6,7 +6,6 @@ import java.util.Map;
 
 public class IngressStatusDTO {
 
-    // Removed the @JsonProperty annotation here, just keeping the map
     private Map<String, IngressStatusListDTO> interfaceId = new HashMap<>();
 
     public IngressStatusDTO(Map<String, Object> sflowMap) {
@@ -30,11 +29,5 @@ public class IngressStatusDTO {
                 System.err.println("Unexpected value type for key: " + key);
             }
         }
-    }
-
-    // Use @JsonAnyGetter to serialize the map directly
-    @JsonAnyGetter
-    public Map<String, IngressStatusListDTO> getInterfaceId() {
-        return interfaceId;
     }
 }

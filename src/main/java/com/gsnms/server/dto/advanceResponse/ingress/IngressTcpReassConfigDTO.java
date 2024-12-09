@@ -14,14 +14,16 @@ import java.util.Map;
 @NoArgsConstructor
 public class IngressTcpReassConfigDTO {
     @JsonProperty(value = "Inner Enable")
-    private String inner_enable;
+    private Object inner_enable;
     @JsonProperty(value = "Outer Enable")
-    private String outer_enable;
+    private Object outer_enable;
 
   //  public IngressTcpReassConfigDTO() {}
     public IngressTcpReassConfigDTO(Map<String, Object> dynamicValue) {
-        this.inner_enable = getStringFromMap(dynamicValue, "inner_enable");
-        this.outer_enable = getStringFromMap(dynamicValue, "outer_enable");
+
+        this.inner_enable = dynamicValue.getOrDefault("inner_enable", 0);
+        this.outer_enable = dynamicValue.getOrDefault("outer_enable", 0);
+
     }
 
     private String getStringFromMap(Map<String, Object> map, String key) {
@@ -35,14 +37,11 @@ public class IngressTcpReassConfigDTO {
         for (Map.Entry<String, Object> entry : dynamicAttributesValue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value: " + key + ", " + value);
 
             // Update the resultMap based on keys
             if (key.equals("Inner Enable")) {
-                System.out.println("Updating inner_enable");
                 resultMap.put("inner_enable", value);
             } else if (key.equals("Outer Enable")) {
-                System.out.println("Updating outer_enable");
                 resultMap.put("outer_enable", value);
             }
         }

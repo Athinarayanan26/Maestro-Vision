@@ -24,18 +24,13 @@ public class IngressDeduplicationStatDTO {
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
-            //    System.out.println("valueeeeeeedynamicAttributes"+dynamicAttributes);
             resultMap = new HashMap<>();
             if (key.equals("Same Pkt")) {
-                System.out.println("same_pkt");
                 resultMap.put("same_pkt", value);
             } else if (key.equals("Input Pkt")) {
-                System.out.println("input_pkt");
                 resultMap.put("input_pkt", value);
             }
         }
-        System.out.println("mapping resut"+resultMap);
         return resultMap;
     }
 }

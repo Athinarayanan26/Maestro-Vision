@@ -240,15 +240,7 @@ public class IngressStatDTO {
     // Using @JsonAnyGetter only on getIngressParams() to handle dynamic properties
     @JsonAnyGetter
     public Map<String, Object> getIngressParams() {
-        System.out.println("====getActionsParams====");
         return ingressParams;
-    }
-
-    @JsonAnySetter
-    public void setIngressParams(String key, Object value) {
-        System.out.println("====setIngressParams====");
-        ingressParams.put(key, value);
-        System.out.println("=ingressParams====" + ingressParams);
     }
 }
 

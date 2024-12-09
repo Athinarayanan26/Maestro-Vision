@@ -28,16 +28,16 @@ public class IngressConfigListDTO {
     private Object admin_status;
 
     @JsonProperty(value = "Deduplication Enable")
-    private String deduplication_enable;
+    private Object deduplication_enable;
 
     @JsonProperty(value = "Ignore L5 Node")
-    private String ignore_l5_node;
+    private Object ignore_l5_node;
 
     @JsonProperty(value = "Interface Type")
     private String interface_type;
 
     @JsonProperty(value = "Vid Traf Identification Enable")
-    private String vid_traf_identification_enable;
+    private Object vid_traf_identification_enable;
 
     @JsonProperty(value = "Port List")
     private Object port_list;
@@ -85,7 +85,6 @@ public class IngressConfigListDTO {
     @JsonProperty("Port Id")
     private Object port_id;
 
-    // public IngressConfigListDTO () {}
 
 
     public IngressConfigListDTO(Map<String, Object> dynamicValue) {
@@ -106,8 +105,15 @@ public class IngressConfigListDTO {
             this.admin_status = 1; // Default value if not a number
         }
 
-        this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
-        this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
+      //  Object deduplication = dynamicValue.getOrDefault("deduplication_enable", "0");
+
+        this.deduplication_enable = dynamicValue.getOrDefault("deduplication_enable", 1);
+        this.ignore_l5_node = dynamicValue.getOrDefault("ignore_l5_node", 0);
+
+
+
+//        this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
+      //  this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
         this.interface_type = getStringFromMap(dynamicValue, "interface_type");
 
         if (interface_type instanceof String) {
@@ -122,7 +128,7 @@ public class IngressConfigListDTO {
         }
 
         this.port_list = dynamicValue.get("port_list");
-        this.vid_traf_identification_enable = getStringFromMap(dynamicValue, "vid_traf_identification_enable");
+        this.vid_traf_identification_enable = dynamicValue.getOrDefault("vid_traf_identification_enable", 0);
 
         Map<String, Object> ingressObj = (Map<String, Object>) dynamicValue.get("ingress_config");
         this.ingress_config = new IngressIngressConfigDTO(ingressObj  != null ? ingressObj : new HashMap<>());
@@ -256,7 +262,6 @@ public class IngressConfigListDTO {
                         nestedMap = ip_reass_config.toMap(remainingAttributes);
                         break;
                     case "Tcp Encap Config":
-                        System.out.println("Tcp Encap Configgggggg");
                         this.tcp_encap_config = new IngressTcpEncapConfigDTO(new HashMap<>());
                         nestedMap = tcp_encap_config.toMap(remainingAttributes);
                         break;
@@ -318,7 +323,7 @@ public class IngressConfigListDTO {
                         finalResult.put("/deduplication_enable", value); // Add to finalResult
                         break;
                     case "Ignore L5 Node":
-                        this.ignore_l5_node = value.toString();
+                        this.ignore_l5_node = value;
                         finalResult.put("/ignore_l5_node", value); // Add to finalResult
                         break;
                     case "Interface Type":
@@ -406,7 +411,6 @@ public class IngressConfigListDTO {
                         extractedKey = this.tcp_encap_config.toMap(nestedAttributes).keySet().iterator().next();
 
                         finalResult.put("/tcp_encap_config/" + extractedKey, value);
-                        System.out.println("finalResult"+finalResult);
                         break;
 
                     case "Tcp Reass Config":
@@ -429,8 +433,11 @@ public class IngressConfigListDTO {
                         if (this.deduplication_config == null) {
                             this.deduplication_config = new IngressDeduplicationDTO(new HashMap<>());
                         }
-                        extractedKey = this.deduplication_config.toMap(nestedAttributes).keySet().iterator().next();
-                        finalResult.put("/deduplication_config/" + extractedKey, value);
+                        else {
+                            this.deduplication_config = new IngressDeduplicationDTO(new HashMap<>());
+                            extractedKey = this.deduplication_config.toMap(nestedAttributes).keySet().iterator().next();
+                            finalResult.put("/deduplication_config/" + extractedKey, value);
+                        }
                         break;
 
                     case "Egress Config":
