@@ -47,7 +47,7 @@ const ACLConfiguration = () => {
         <div style={{ display: 'ruby' }}>
 
 
-          {!Array.isArray(pro_getacldata) ? 
+        {!Array.isArray(pro_getacldata) && pro_getacldata['aclGroups']  !== undefined && pro_getacldata['aclGroups'] !== null ?
           Object.keys(pro_getacldata['aclGroups']).map((key, value, index) => (
             <Card
               style={{
