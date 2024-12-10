@@ -83,7 +83,7 @@ const ACLGroupForm = ({ groupid }) => {
             var requestParams = {
                 "deviceId": deviceIpAddress,
                 "isUpdate": false,
-                "aclGroups": {
+                "AclGroups": {
                     group_id: {
                         "rules": {
                             ruleid: {
@@ -128,7 +128,7 @@ const ACLGroupForm = ({ groupid }) => {
             const requestParams = {
                 "deviceId": deviceIpAddress,
                 "isUpdate": true,
-                "aclGroups": {
+                "AclGroups": {
                     groupid: {
                         "rules": {
                             updateRuleId: {
