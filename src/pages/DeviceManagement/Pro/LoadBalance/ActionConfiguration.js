@@ -37,7 +37,8 @@ const ActionConfiguration = () => {
   const deviceIpAddress = useParams().id;
 
   const [selectedFromOptions, setSelectedFromOptions] = useState(null);
-
+  const [selectedCpuVlanInterfaces, setSelectedCpuVlanInterfaces] = useState([]);
+  const [selectedEditCpuVlanInterfaces, setSelectedEditCpuVlanInterfaces] = useState([]);
   const [editActionData, setEditActionData] = useState({});
   const [actionId, setActionId] = useState({});
   const [modal_list, setmodal_list] = useState(false);
@@ -130,13 +131,19 @@ const ActionConfiguration = () => {
     initialValues: {
     },
     onSubmit: async (values) => {
-      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight","Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } });
+      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight","Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } });  
+      if (values.Elags) {
+        basic_action["Elags"] = values.Elags.split(',').map(num => parseInt(num.trim()));
+      }
       const add_cpu_vlan = {};
       ["Cpu Vlan Interfaces", "Cpu Vlan Load Balance Mode", "Cpu Vlan Load Balance Weight"].forEach(param => { 
         if (param in values && values[param]) { 
           add_cpu_vlan[param] = values[param]; 
         } 
       });
+      if (selectedCpuVlanInterfaces.length > 0) {
+        add_cpu_vlan["Cpu Vlan Interfaces"] = selectedCpuVlanInterfaces.map(item => item.value);
+      }
       const edit_mac = {};
       ["Edit Mac Source", "Edit Mac Destination", "Edit Mac Type"].forEach(param => { 
         if (param === "Edit MAC Switch") {
@@ -148,19 +155,60 @@ const ActionConfiguration = () => {
       const add_mac_tag = {};["Mac Tag Port Type", "Mac Tag Region", "Mac Tag Small Province", "Mac Tag Big Province"].forEach(param => { if (param in values && values[param]) { (param === "Add MAC Tag Switch") ? add_mac_tag["Switch"] = values[param] : add_mac_tag[param] = values[param] } });
       const sample_output = {};["Sample Output Interval Base", "Sample Output Interval Start", "Sample Output Interval End","Sample Output Mode","Sample Output Layer Type"].forEach(param => { if (param in values && values[param]) { (param === "Sample Output Switch") ? sample_output["Switch"] = values[param] : sample_output[param] = values[param] } });
       const refill_dmac_hash = {};["Hash Modulus", "Ip Length", "Fill Zero Enable"].forEach(param => { if (param in values && values[param]) { (param === 'Refill DMAC Hash Switch') ? refill_dmac_hash["Switch"] = values[param] : refill_dmac_hash[param] = values[param] } });
-      const desensitization = {};["Desensitization Select Mode", "Desensitization From", "Desensitization To", "Desensitization Regex","Desensitization Mode", "Desensitization Set Hex","Desensitization Keyword Offset","Desensitization Keyword Length","Desensitization Offset Type","Desensitization Offset","Desensitization Length","Desensitization Rc4 Key"].forEach(param => { if (param in values && values[param]) { (param === "Desensitization Switch") ? desensitization["Switch"] = values[param] : desensitization[param] = values[param] } });
-      const gre_encapsulation = {};["Gre Dmac", "Gre Dip","Gre Dscp"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
+      const desensitization = {};["Desensitization Select Mode", "Desensitization From", "Desensitization To","Desensitization Times", "Desensitization Regex","Desensitization Mode", "Desensitization Set Hex","Desensitization Keyword Offset","Desensitization Keyword Length","Desensitization Offset Type","Desensitization Offset","Desensitization Length","Desensitization Rc4 Key"].forEach(param => { if (param in values && values[param]) { (param === "Desensitization Switch") ? desensitization["Switch"] = values[param] : desensitization[param] = values[param] } });
+      if (values["Desensitization Regex"]) {
+        desensitization["Desensitization Regex"] = values["Desensitization Regex"]
+          .split(',')
+          .map(str => str.trim());
+      }
+      if (values["Desensitization Keyword Offset"]) {
+        desensitization["Desensitization Keyword Offset"] = values["Desensitization Keyword Offset"]
+          .split(',')
+          .map(num => parseInt(num.trim()));
+      }
+  
+      // Convert Keyword Length string to array of integers
+      if (values["Desensitization Keyword Length"]) {
+        desensitization["Desensitization Keyword Length"] = values["Desensitization Keyword Length"]
+          .split(',')
+          .map(num => parseInt(num.trim()));
+      }
+      const gre_encapsulation = {};["Gre Destination Mac", "Gre Destination Ip","Gre Dscp"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
       const remove_tunnel_header_gre = {};["Remove Tunnel Header Gre Update Crc"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header GRE Switch") ? remove_tunnel_header_gre["Switch"] = values[param] : remove_tunnel_header_gre[param] = values[param] } });
       const remove_tunnel_header_vlan = {};["Vlan Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header VLAN Switch") ? remove_tunnel_header_vlan["Switch"] = values[param] : remove_tunnel_header_vlan[param] = values[param] } });
+      if (values["Vlan Layers"]) {
+        remove_tunnel_header_vlan["Vlan Layers"] = values["Vlan Layers"].split(',').map(num => parseInt(num.trim()));
+      }
       const remove_tunnel_header_vxlan = {};["Vxlan Layers"].forEach(param => { if (param in values && values[param]) { (param === 'Remove Tunnel Header VXLAN Switch') ? remove_tunnel_header_vxlan["Switch"] = values[param] : remove_tunnel_header_vxlan[param] = values[param] } });
+      if (values["Vxlan Layers"]) {
+        remove_tunnel_header_vxlan["Vxlan Layers"] = values["Vxlan Layers"].split(',').map(num => parseInt(num.trim()));
+      }
       const remove_tunnel_header_mpls = {};["Mpls Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header MPLS Switch") ? remove_tunnel_header_mpls["Switch"] = values[param] : remove_tunnel_header_mpls[param] = values[param] } });
-      const vxlan_encapsulation = {};["Vxlan Dmac", "Vxlan Dip", "Vxlan Dport", "Vxlan Vni", "Vxlan Dscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
+      if (values["Mpls Layers"]) {
+        remove_tunnel_header_mpls["Mpls Layers"] = values["Mpls Layers"].split(',').map(num => parseInt(num.trim()));
+      }
+      const vxlan_encapsulation = {};["Vxlan Destination Mac", "Vxlan Destination Ip", "Vxlan Destination Port", "Vxlan Vni", "Vxlan Dscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
       const slice = {};["Slice Bytes", "Slice Type", "Slice Flag Update"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
       const time_stamping = {};[""].forEach(param => { if (param in values && values[param]) { (param === 'Time Stamping Switch') ? time_stamping["Switch"] = values[param] : time_stamping[param] = values[param] } });
       const designated_strip = {};["Strip Type Of Offset", "Strip Offset", "Strip Length"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
-      const add_vlan = {};["Vlan Load Balance Mode", "Add Vlan Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : (param === "Add Vlan Load Balance Weight") ? add_vlan["Add Vlan Load Balance Weight"] = values[param] : add_vlan[param] = values[param] } });
+      const add_vlan = {};
+      ["Vlan Load Balance Mode", "Add Vlan Load Balance Weight"].forEach(param => { 
+        if (param in values && values[param]) { 
+          add_vlan[param] = values[param]; 
+        } 
+      });
+  
+      // Convert Vlans string to array of integers
+      if (values.Vlans) {
+        add_vlan["Vlans"] = values.Vlans.split(',').map(num => parseInt(num.trim()));
+      }
+  
+      // Handle switch separately
+      if (values["Add VLAN Switch"]) {
+        add_vlan["Switch"] = values["Add VLAN Switch"];
+      }      
       const add_tenant_tag = {};["Tenant Vni", "Tenant Id"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
-      const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Dmac", "Erspan Dip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
+      const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Destination Mac", "Erspan Destination Ip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
         if (param in values && values[param]) {
           (param === "Erspan Encapsulation Switch") ? erspan_encapsulation["Switch"] = values[param] : erspan_encapsulation[param] = values[param];
 
@@ -241,6 +289,8 @@ const ActionConfiguration = () => {
       if(!Object.keys(requestParams["Id"][values.actionid]['Basis Action']).length > 0){
         delete requestParams["Id"][values.actionid]['Basis Action'];
       }
+      dispatch(createActionData(requestParams))
+
    
     },
   });
@@ -256,18 +306,34 @@ const ActionConfiguration = () => {
     return editActionData[key] !== undefined && editActionData[key] !== null && editActionData[key][value] !== null ? editActionData[key][value][result] : ""
   }
 
+  useEffect(() => {
+    if (editActionData?.["Additional Action"]?.["Add CPU VLAN"]?.["Cpu Vlan Interfaces"]) {
+      const initialCpuVlanInterfaces = editActionData["Additional Action"]["Add CPU VLAN"]["Cpu Vlan Interfaces"].map(interfaceItem => ({
+        label: interfaceItem,
+        value: interfaceItem
+      }));
+      setSelectedEditCpuVlanInterfaces(initialCpuVlanInterfaces);
+    } else {
+      setSelectedEditCpuVlanInterfaces([]);
+    }
+  }, [editActionData]);
+
 
 
   const updateAction = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
     initialValues: {
-     Interfaces: selected.map(item => item.value), 
+     
     },
     onSubmit: async (values) => {
 
-      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight", "Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } }); if (selected.length > 0) {
+      const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight", "Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } }); 
+      if (selected.length > 0) {
         basic_action["Interfaces"] = selected.map(item => item.value);
+      }
+      if (values.Elags) {
+        basic_action["Elags"] = values.Elags.split(',').map(num => parseInt(num.trim()));
       }
 
       const add_cpu_vlan = {};
@@ -276,6 +342,9 @@ const ActionConfiguration = () => {
           add_cpu_vlan[param] = values[param]; 
         } 
       });
+      if (selectedEditCpuVlanInterfaces.length > 0) {
+        add_cpu_vlan["Cpu Vlan Interfaces"] = selectedEditCpuVlanInterfaces.map(item => item.value);
+      }
       const edit_mac = {};
       ["Edit Mac Source", "Edit Mac Destination", "Edit Mac Type"].forEach(param => { 
         if (param === "Edit MAC Switch") {
@@ -288,18 +357,60 @@ const ActionConfiguration = () => {
       const sample_output = {};["Sample Output Interval Base", "Sample Output Interval Start", "Sample Output Interval End","Sample Output Mode","Sample Output Layer Type"].forEach(param => { if (param in values && values[param]) { (param === "Sample Output Switch") ? sample_output["Switch"] = values[param] : sample_output[param] = values[param] } });
       const refill_dmac_hash = {};["Hash Modulus", "Ip Length", "Fill Zero Enable"].forEach(param => { if (param in values && values[param]) { (param === 'Refill DMAC Hash Switch') ? refill_dmac_hash["Switch"] = values[param] : refill_dmac_hash[param] = values[param] } });
       const desensitization = {};["Desensitization Select Mode", "Desensitization From", "Desensitization To", "Desensitization Regex","Desensitization Mode", "Desensitization Set Hex","Desensitization Keyword Offset","Desensitization Keyword Length","Desensitization Offset Type","Desensitization Offset","Desensitization Length","Desensitization Rc4 Key"].forEach(param => { if (param in values && values[param]) { (param === "Desensitization Switch") ? desensitization["Switch"] = values[param] : desensitization[param] = values[param] } });
-      const gre_encapsulation = {};["Gre Dmac", "Gre Dip","Gre Dscp"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
+      if (values["Desensitization Regex"]) {
+        desensitization["Desensitization Regex"] = values["Desensitization Regex"]
+          .split(',')
+          .map(str => str.trim());
+      }
+       // Convert Keyword Offset string to array of integers
+    if (values["Desensitization Keyword Offset"]) {
+      desensitization["Desensitization Keyword Offset"] = values["Desensitization Keyword Offset"]
+        .split(',')
+        .map(num => parseInt(num.trim()));
+    }
+
+    // Convert Keyword Length string to array of integers
+    if (values["Desensitization Keyword Length"]) {
+      desensitization["Desensitization Keyword Length"] = values["Desensitization Keyword Length"]
+        .split(',')
+        .map(num => parseInt(num.trim()));
+    }
+      const gre_encapsulation = {};["Gre Destination Mac", "Gre Destination Ip","Gre Dscp"].forEach(param => { if (param in values && values[param]) { (param === "GRE Encapsulation Switch") ? gre_encapsulation["Switch"] = values[param] : gre_encapsulation[param] = values[param] } });
       const remove_tunnel_header_gre = {};["Remove Tunnel Header Gre Update Crc"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header GRE Switch") ? remove_tunnel_header_gre["Switch"] = values[param] : remove_tunnel_header_gre[param] = values[param] } });
       const remove_tunnel_header_vlan = {};["Vlan Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header VLAN Switch") ? remove_tunnel_header_vlan["Switch"] = values[param] : remove_tunnel_header_vlan[param] = values[param] } });
+      if (values["Vlan Layers"]) {
+        remove_tunnel_header_vlan["Vlan Layers"] = values["Vlan Layers"].split(',').map(num => parseInt(num.trim()));
+      }
       const remove_tunnel_header_vxlan = {};["Vxlan Layers"].forEach(param => { if (param in values && values[param]) { (param === 'Remove Tunnel Header VXLAN Switch') ? remove_tunnel_header_vxlan["Switch"] = values[param] : remove_tunnel_header_vxlan[param] = values[param] } });
+      if (values["Vxlan Layers"]) {
+        remove_tunnel_header_vxlan["Vxlan Layers"] = values["Vxlan Layers"].split(',').map(num => parseInt(num.trim()));
+      }
       const remove_tunnel_header_mpls = {};["Mpls Layers"].forEach(param => { if (param in values && values[param]) { (param === "Remove Tunnel Header MPLS Switch") ? remove_tunnel_header_mpls["Switch"] = values[param] : remove_tunnel_header_mpls[param] = values[param] } });
-      const vxlan_encapsulation = {};["Vxlan Dmac", "Vxlan Dip", "Vxlan Dport", "Vxlan Vni", "Vxlan Dscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
+      if (values["Mpls Layers"]) {
+        remove_tunnel_header_mpls["Mpls Layers"] = values["Mpls Layers"].split(',').map(num => parseInt(num.trim()));
+      }
+      const vxlan_encapsulation = {};["Vxlan Destination Mac", "Vxlan Destination Ip", "Vxlan Destination Port", "Vxlan Vni", "Vxlan Dscp"].forEach(param => { if (param in values && values[param]) { (param === "VXLAN Encapsulation Switch") ? vxlan_encapsulation["Switch"] = values[param] : vxlan_encapsulation[param] = values[param] } });
       const slice = {};["Slice Bytes", "Slice Type", "Slice Flag Update"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
       const time_stamping = {};[""].forEach(param => { if (param in values && values[param]) { (param === 'Time Stamping Switch') ? time_stamping["Switch"] = values[param] : time_stamping[param] = values[param] } });
       const designated_strip = {};["Strip Type Of Offset", "Strip Offset", "Strip Length"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
-      const add_vlan = {};["Vlan Load Balance Mode", "Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : add_vlan[param] = values[param] } });
+      const add_vlan = {};
+      ["Vlan Load Balance Mode", "Add Vlan Load Balance Weight"].forEach(param => { 
+        if (param in values && values[param]) { 
+          add_vlan[param] = values[param]; 
+        } 
+      });
+  
+      // Convert Vlans string to array of integers
+      if (values.Vlans) {
+        add_vlan["Vlans"] = values.Vlans.split(',').map(num => parseInt(num.trim()));
+      }
+  
+      // Handle switch separately
+      if (values["Add VLAN Switch"]) {
+        add_vlan["Switch"] = values["Add VLAN Switch"];
+      }      
       const add_tenant_tag = {};["Tenant Vni", "Tenant Id"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
-      const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Dmac", "Erspan Dip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
+      const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Destination Mac", "Erspan Destination Ip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
         if (param in values && values[param]) {
           (param === "Erspan Encapsulation Switch") ? erspan_encapsulation["Switch"] = values[param] : erspan_encapsulation[param] = values[param];
 
@@ -321,7 +432,9 @@ const ActionConfiguration = () => {
       requestParams["Id"][actionId]["Additional Action"] = {}
       if (erspan_encapsulation && Object.keys(erspan_encapsulation).length > 0) { requestParams["Id"][actionId]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation }
       if (add_mac_tag && Object.keys(add_mac_tag).length > 0) { requestParams["Id"][actionId]['Additional Action']["Add MAC Tag"] = add_mac_tag }
-
+      if (add_cpu_vlan && Object.keys(add_cpu_vlan).length > 0) { 
+        requestParams["Id"][actionId]['Additional Action']["Add CPU VLAN"] = add_cpu_vlan;
+      }
       if (sample_output && Object.keys(sample_output).length > 0) { requestParams["Id"][actionId]['Additional Action']["Sample Output"] = sample_output }
       if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 0) { requestParams["Id"][actionId]['Additional Action']["Refill DMAC Hash"] = refill_dmac_hash }
       if (desensitization && Object.keys(desensitization).length > 0) { requestParams["Id"][actionId]['Additional Action']["Desensitization"] = desensitization }
@@ -364,6 +477,17 @@ const handleAction = (key) => {
   } else {
     setSelected([]);
   }
+
+  // Initialize CPU VLAN interfaces
+  if (pro_getactiondata["Id"][key]?.["Additional Action"]?.["Add CPU VLAN"]?.["Cpu Vlan Interfaces"]) {
+    const initialCpuVlanInterfaces = pro_getactiondata["Id"][key]["Additional Action"]["Add CPU VLAN"]["Cpu Vlan Interfaces"].map(interfaceitem => ({
+      label: interfaceitem,
+      value: interfaceitem
+    }));
+    setSelectedEditCpuVlanInterfaces(initialCpuVlanInterfaces);
+  } else {
+    setSelectedEditCpuVlanInterfaces([]);
+  }
   
   setmodal_list2(true)
 }
@@ -373,7 +497,7 @@ const handleAction = (key) => {
   return (
     <React.Fragment>
       <div style={{ padding: '10px' }}>
-        <button onClick={() => setmodal_list(true)} className="btn btn-success btn-sm float-right" style={{ position: 'absolute', right: '20px' }}>Add Action</button>
+        <button onClick={() => setmodal_list(true)} className="btn btn-success btn-sm float-right" style={{ position: 'absolute', right: '20px' }}>Add</button>
         <div style={{ display: 'ruby' }}>
 
 
@@ -508,12 +632,15 @@ const handleAction = (key) => {
                     </label>
 
                     <MultiSelect
-                      options={options}
-                      value={selected}
-                      onChange={setSelected}
-                      labelledBy={"Select"}
-                      isCreatable={true}
-                    />
+    options={options.sort((a, b) => {
+      // Natural string comparison for any type of interface names
+      return a.value.localeCompare(b.value, undefined, { numeric: true });
+    })}
+    value={selected}
+    onChange={setSelected}
+    labelledBy="Select"
+    isCreatable={true}
+/>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
@@ -551,7 +678,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 2:1"
+                      placeholder="Ex: 2,1"
                     />
                   </div>
                 </Col>
@@ -573,12 +700,12 @@ const handleAction = (key) => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Erspan Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Erspan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Erspan Dmac
                     </label>
                     <input
                       type="text"
-                      id="Erspan Dmac"
+                      id="Erspan Destination Mac"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -587,12 +714,12 @@ const handleAction = (key) => {
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Erspan Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Erspan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
                       Erspan Dip
                     </label>
                     <input
                       type="text"
-                      id="Erspan Dip"
+                      id="Erspan Destination Ip"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -660,18 +787,19 @@ const handleAction = (key) => {
     />
   </div>
   <div className="mb-1 with-200 ml-1">
-    <label htmlFor="Cpu Vlan Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
-      Cpu Vlan Interfaces
-    </label>
-    <input
-      type="text"
-      id="Cpu Vlan Interfaces"
-      className="form-control form-control-sm"
-      onChange={createNewAction.handleChange}
-      onBlur={createNewAction.handleBlur}
-      placeholder="Enter interfaces"
-    />
-  </div>
+  <label htmlFor="Cpu Vlan Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
+    Cpu Vlan Interfaces
+  </label>
+  <MultiSelect
+    options={options.sort((a, b) => {
+      return a.value.localeCompare(b.value, undefined, { numeric: true });
+    })}
+    value={selectedCpuVlanInterfaces}
+    onChange={setSelectedCpuVlanInterfaces}
+    labelledBy="Select CPU VLAN Interfaces"
+    isCreatable={true}
+  />
+</div>
   <div className="mb-1 with-200 ml-1">
     <label htmlFor="Cpu Vlan Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
       Cpu Vlan Load Balance Mode
@@ -798,7 +926,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 1"
                     />
                   </div>
                 </Col>
@@ -810,7 +938,7 @@ const handleAction = (key) => {
                       Switch
                     </label>
                     <input
-                      type="text"
+                      type="number"
                       id="Add VLAN Switch"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
@@ -1039,44 +1167,44 @@ const handleAction = (key) => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Vxlan Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Vxlan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Vxlan Dmac
                     </label>
                     <input
                       type="text"
-                      id="Vxlan Dmac"
+                      id="Vxlan Destination Mac"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder =" Ex: 66:55:55:55:55:55"
                     />
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Vxlan Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Vxlan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
                       Vxlan Dip
                     </label>
                     <input
                       type="text"
-                      id="Vxlan Dip"
+                      id="Vxlan Destination Ip"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 192.168.1.100"
                     />
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Vxlan Dport" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Vxlan Destination Port" className="form-label" style={{ marginBottom: '0px' }}>
                       Vxlan Dport
                     </label>
                     <input
-                      type="text"
-                      id="Vxlan Dport"
+                      type="number"
+                      id="Vxlan Destination Port"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 1"
                     />
                   </div>
 
@@ -1137,7 +1265,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0,0,0,0"
+                      placeholder="Ex: 0 - 16"
                     />
                   </div>
 
@@ -1172,7 +1300,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0,0"
+                      placeholder="Ex: 0 - 3"
                     />
                   </div>
 
@@ -1206,7 +1334,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 0 - 15"
                     />
                   </div>
                 </Col>
@@ -1262,29 +1390,29 @@ const handleAction = (key) => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Gre Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Gre Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Gre Dmac
                     </label>
                     <input
                       type="text"
-                      id="Gre Dmac"
+                      id="Gre Destination Mac"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 66:55:55:55:55:55"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Gre Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Gre Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
                       Gre Dip
                     </label>
                     <input
                       type="text"
-                      id="Gre Dip"
+                      id="Gre Destination Ip"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 192.168.1.100"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1351,7 +1479,7 @@ const handleAction = (key) => {
                     </select>
                   </div>
                   <div className="col-md-2 mb-4">
-                    <label htmlFor="Gre Dip" className="form-label" style={{
+                    <label htmlFor="Gre Destination Ip" className="form-label" style={{
                         marginBottom: '0px',
                         height: '40px',  // Fixed height for labels
                         display: 'flex',
@@ -1365,7 +1493,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 32768 - 32767"
+                      placeholder="Ex: -32768 - 32767"
                     />
                   </div>
                   <div className="col-md-2 mb-4">
@@ -1401,7 +1529,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-65535"
+                      placeholder="Ex: 0-255"
                     />
                   </div>
                   <div className="col-md-2 mb-4">
@@ -1419,7 +1547,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: aaa,bbb"
+                      placeholder='Ex: ["aaa","bbb"] '
                     />
                   </div>
                   <div className="col-md-2 mb-4">
@@ -1468,12 +1596,12 @@ const handleAction = (key) => {
       Desensitization Keyword Offset
     </label>
     <input
-      type="number"
+      type="text"
       id="Desensitization Keyword Offset"
       className="form-control form-control-sm"
       onChange={createNewAction.handleChange}
       onBlur={createNewAction.handleBlur}
-      placeholder="Enter keyword offset"
+      placeholder="0-65535"
     />
   </div>
   <div className="col-md-2 mb-4">
@@ -1486,12 +1614,12 @@ const handleAction = (key) => {
       Desensitization Keyword Length
     </label>
     <input
-      type="number"
+      type="text"
       id="Desensitization Keyword Length"
       className="form-control form-control-sm"
       onChange={createNewAction.handleChange}
       onBlur={createNewAction.handleBlur}
-      placeholder="Enter keyword length"
+      placeholder="0-65535"
     />
   </div>
   <div className="col-md-2 mb-4">
@@ -1694,7 +1822,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-655355"
+                      placeholder="Ex: 0-65535"
                     />
                   </div>
                   <div className="col-md-2 mb-2">
@@ -1732,7 +1860,7 @@ const handleAction = (key) => {
                       name="Sample Output Mode"
                     >
                       <option value="">Select Mode</option>
-                      {Global_sample_output_mode.map((mode, index) => (
+                      {Gloabl_sample_output_layer_type.map((mode, index) => (
                         <option key={index} value={mode}>
                           {mode}
                         </option>
@@ -1756,7 +1884,7 @@ const handleAction = (key) => {
                       name="Sample Output Layer Type"
                     >
                       <option value="">Select Layer Type</option>
-                      {Gloabl_sample_output_layer_type.map((layerType, index) => (
+                      {Global_sample_output_mode.map((layerType, index) => (
                         <option key={index} value={layerType}>
                           {layerType}
                         </option>
@@ -1795,7 +1923,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 66"
+                      placeholder="Ex: 0 - 255"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1808,7 +1936,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 66"
+                      placeholder="Ex: 0 - 15"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1821,7 +1949,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 77"
+                      placeholder="Ex: 0 - 1023"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1834,7 +1962,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 66"
+                      placeholder="Ex: 0 - 1023"
                     />
                   </div>
                 </Col>
@@ -1972,12 +2100,23 @@ const handleAction = (key) => {
                       Interfaces
                     </label>
 
-                <MultiSelect
-    options={options}
+                    <MultiSelect
+    options={options.sort((a, b) => {
+      // Extract first character and remaining part
+      const aFirst = a.value.charAt(0);
+      const bFirst = b.value.charAt(0);
+      
+      // First sort by the first character
+      if (aFirst !== bFirst) {
+        return a.value.localeCompare(b.value);
+      }
+      
+      // If first characters are same, do natural sort for rest of string
+      return a.value.localeCompare(b.value, undefined, { numeric: true });
+    })}
     value={selected}
     onChange={(newSelected) => {
       setSelected(newSelected);
-      // Update Formik values
       updateAction.setFieldValue(
         "Interfaces",
         newSelected.map(item => item.value)
@@ -1985,7 +2124,7 @@ const handleAction = (key) => {
     }}
     labelledBy="Select Interfaces"
     isCreatable={true}
-  />
+/>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2028,7 +2167,7 @@ const handleAction = (key) => {
                       defaultValue={checkbasicaction("Basis Action", "Elags")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 2:1"
+                      placeholder="Ex: 2,1"
                     />
                   </div>
                 </Col>
@@ -2052,15 +2191,15 @@ const handleAction = (key) => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Erspan Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Erspan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Erspan Dmac
                     </label>
                     <input
                       type="text"
-                      id="Erspan Dmac"
+                      id="Erspan Destination Mac"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dmac'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Dmac")}
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Destination Mac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66:55:55:55:55:55"
@@ -2068,15 +2207,15 @@ const handleAction = (key) => {
 
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Erspan Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Erspan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
                       Erspan Dip
                     </label>
                     <input
                       type="text"
-                      id="Erspan Dip"
+                      id="Erspan Destination Ip"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dip'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Dip")}
+                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Erspan Destination Ip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
@@ -2150,20 +2289,19 @@ const handleAction = (key) => {
     />
   </div>
   <div className="mb-1 with-200 ml-1">
-    <label htmlFor="Cpu Vlan Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
-      Cpu Vlan Interfaces
-    </label>
-    <input
-      type="text"
-      id="Cpu Vlan Interfaces"
-      className="form-control form-control-sm"
-      defaultValue={checkaditionalaction("Additional Action", "Add CPU VLAN", "Cpu Vlan Interfaces")}
-
-      onChange={updateAction.handleChange}
-      onBlur={updateAction.handleBlur}
-      placeholder="Enter interfaces"
-    />
-  </div>
+  <label htmlFor="Cpu Vlan Interfaces" className="form-label" style={{ marginBottom: '0px' }}>
+    Cpu Vlan Interfaces
+  </label>
+  <MultiSelect
+    options={options.sort((a, b) => {
+      return a.value.localeCompare(b.value, undefined, { numeric: true });
+    })}
+    value={selectedEditCpuVlanInterfaces}
+    onChange={setSelectedEditCpuVlanInterfaces}
+    labelledBy="Select CPU VLAN Interfaces"
+    isCreatable={true}
+  />
+</div>
   <div className="mb-1 with-200 ml-1">
     <label htmlFor="Cpu Vlan Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
       Cpu Vlan Load Balance Mode
@@ -2302,7 +2440,7 @@ const handleAction = (key) => {
                       defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "Tenant Id")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 1"
                     />
                   </div>
                 </Col>
@@ -2314,7 +2452,7 @@ const handleAction = (key) => {
                       Switch
                     </label>
                     <input
-                      type="text"
+                      type="number"
                       id="Add VLAN Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Switch'] : ""}
@@ -2569,50 +2707,50 @@ const handleAction = (key) => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Vxlan Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Vxlan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Vxlan Dmac
                     </label>
                     <input
                       type="text"
-                      id="Vxlan Dmac"
+                      id="Vxlan Destination Mac"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dmac'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Dmac")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Destination Mac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 66:55:55:55:55:55"
                     />
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Vxlan Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Vxlan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
                       Vxlan Dip
                     </label>
                     <input
                       type="text"
-                      id="Vxlan Dip"
+                      id="Vxlan Destination Ip"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dip'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Dip")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Destination Ip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 192.168.1.100"
                     />
                   </div>
 
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Vxlan Dport" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Vxlan Destination Port" className="form-label" style={{ marginBottom: '0px' }}>
                       Vxlan Dport
                     </label>
                     <input
-                      type="text"
-                      id="Vxlan Dport"
+                      type="number"
+                      id="Vxlan Destination Port"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dport'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Dport")}
+                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Vxlan Destination Port")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 1"
                     />
                   </div>
 
@@ -2681,7 +2819,7 @@ const handleAction = (key) => {
                       defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header MPLS", "Mpls Layers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0,0,0,0"
+                      placeholder="Ex: 0 - 16"
                     />
                   </div>
 
@@ -2720,7 +2858,7 @@ const handleAction = (key) => {
                       defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VXLAN", "Vxlan Layers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0,0"
+                      placeholder="Ex: 0 - 3"
                     />
                   </div>
 
@@ -2758,7 +2896,7 @@ const handleAction = (key) => {
                       defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VLAN", "Vlan Layers")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 0 - 16"
                     />
                   </div>
                 </Col>
@@ -2820,30 +2958,30 @@ const handleAction = (key) => {
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Gre Dmac" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Gre Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Gre Dmac
                     </label>
                     <input
                       type="text"
-                      id="Gre Dmac"
+                      id="Gre Destination Mac"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Gre Dmac'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Gre Dmac")}
+                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Gre Destination Mac")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: name"
+                      placeholder="Ex: 66:55:55:55:55:55"
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Gre Dip" className="form-label" style={{ marginBottom: '0px' }}>
+                    <label htmlFor="Gre Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
                       Gre Dip
                     </label>
                     <input
                       type="text"
-                      id="Gre Dip"
+                      id="Gre Destination Ip"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Gre Dip'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Gre Dip")}
+                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Gre Destination Ip")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
@@ -2894,24 +3032,28 @@ const handleAction = (key) => {
 
                     {/* Second field */}
                     <div className="col-md-2 mb-4">
-                      <label htmlFor="Desensitization Select Mode" className="form-label" style={{
-                        marginBottom: '0px',
-                        height: '40px',  // Fixed height for labels
-                        display: 'flex',
-                        alignItems: 'flex-start'
-                      }}>
-                        Desensitization Select Mode
-                      </label>
-                      <input
-                        type="text"
-                        id="Desensitization Select Mode"
-                        className="form-control form-control-sm"
-                        value={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Select Mode")}
-                        onChange={updateAction.handleChange}
-                        onBlur={updateAction.handleBlur}
-                        placeholder="Enter select mode"
-                      />
-                    </div>
+  <label htmlFor="Desensitization Select Mode" className="form-label" style={{
+    marginBottom: '0px',
+    height: '40px',
+    display: 'flex',
+    alignItems: 'flex-start'
+  }}>
+    Desensitization Select Mode
+  </label>
+  <select
+    className="form-select form-select-sm"
+    data-trigger
+    name="Desensitization Select Mode"
+    id="Desensitization Select Mode"
+    defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Select Mode") || ""}
+    onChange={updateAction.handleChange}
+    onBlur={updateAction.handleBlur}
+  >
+    <option value="">Select Interface Type</option>
+    <option value="keyword">keyword</option>
+    <option value="customize">customize</option>
+  </select>
+</div>
 
                     {/* Third field */}
                     <div className="col-md-2 mb-4">
@@ -2993,7 +3135,7 @@ const handleAction = (key) => {
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Regex")}
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
-                        placeholder="Ex: aaa,bbb"
+                        placeholder='Ex: ["aaa","bbb"]'
                       />
                     </div>
 
@@ -3057,7 +3199,7 @@ const handleAction = (key) => {
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Keyword Offset")}
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
-                        placeholder="Enter keyword offset"
+                        placeholder="0-65535"
                       />
                     </div>
 
@@ -3078,7 +3220,7 @@ const handleAction = (key) => {
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Keyword Length")}
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
-                        placeholder="Enter keyword length"
+                        placeholder="0-65535"
                       />
                     </div>
 
@@ -3350,7 +3492,7 @@ const handleAction = (key) => {
         name="Sample Output Mode"
       >
         <option value="">Select Output Mode</option>
-        {Global_sample_output_mode.map((mode, index) => (
+        {Gloabl_sample_output_layer_type.map((mode, index) => (
           <option key={index} value={mode}>
             {mode}
           </option>
@@ -3376,7 +3518,7 @@ const handleAction = (key) => {
         name="Sample Output Layer Type"
       >
         <option value="">Select Layer Type</option>
-        {Gloabl_sample_output_layer_type.map((layerType, index) => (
+        {Global_sample_output_mode.map((layerType, index) => (
           <option key={index} value={layerType}>
             {layerType}
           </option>

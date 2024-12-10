@@ -266,7 +266,7 @@ const License = () => {
               <tbody>
                 {Object.entries(licenseData).slice(0, Math.ceil(Object.entries(licenseData).length / 3)).map(([key, value], index) => (
                   <tr key={index}>
-                    <td style={{fontWeight: 'bold'}}>{key}</td>
+                    <td style={{fontWeight: '600'}}>{key}</td>
                     <td style={{color: '#666', wordBreak: 'break-all'}}>
                       {editMode ? renderInput(key, value) : renderValue(key, value)}
                     </td>
@@ -282,7 +282,7 @@ const License = () => {
               <tbody>
                 {Object.entries(licenseData).slice(Math.ceil(Object.entries(licenseData).length / 3), Math.ceil(2 * Object.entries(licenseData).length / 3)).map(([key, value], index) => (
                   <tr key={index}>
-                    <td style={{fontWeight: 'bold'}}>{key}</td>
+                    <td style={{fontWeight: '600'}}>{key}</td>
                     <td style={{color: '#666', wordBreak: 'break-all'}}>
                       {editMode ? renderInput(key, value) : renderValue(key, value)}
                     </td>
@@ -298,7 +298,7 @@ const License = () => {
               <tbody>
                 {Object.entries(licenseData).slice(Math.ceil(2 * Object.entries(licenseData).length / 3)).map(([key, value], index) => (
                   <tr key={index}>
-                    <td style={{fontWeight: 'bold'}}>{key}</td>
+                    <td style={{fontWeight: '600'}}>{key}</td>
                     <td style={{color: '#666', wordBreak: 'break-all'}}>
                       {editMode ? renderInput(key, value) : renderValue(key, value)}
                     </td>
