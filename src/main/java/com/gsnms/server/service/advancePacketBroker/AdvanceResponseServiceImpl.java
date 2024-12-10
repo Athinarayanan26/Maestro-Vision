@@ -1,15 +1,14 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.gsnms.server.dto.DeviceIfRequestDTO;
 import com.gsnms.server.dto.InterfaceStatisticsDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 
-import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
-import com.gsnms.server.dto.advanceResponse.acl.AclSyncDTO;
-
-import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.*;
 
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
@@ -56,10 +55,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class AdvanceResponseServiceImpl implements AdvanceResponseService {
@@ -749,8 +745,8 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            AclConfigDTO systemDTO = new AclConfigDTO(mapDataObj);
-            return ResponseEntity.ok(systemDTO);
+            AclConfigDTO aclDTO = new AclConfigDTO(mapDataObj);
+            return ResponseEntity.ok(aclDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
@@ -1221,7 +1217,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }*/
 
-
     @Override
     public ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String id) {
         try {
@@ -1235,27 +1230,33 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LOGGER.info("Retrieved config for device ID {}: {}", deviceId, mapDataObj);
 
             // Check for the group key dynamically based on available groups in config
-            String targetGroupKey = id; // Set to the group key you want to retrieve
-            if (!mapDataObj.containsKey(targetGroupKey)) {
-                return ResponseEntity.status(404).body("Group '" + targetGroupKey + "' not found in config for device ID: " + deviceId);
+            if (!mapDataObj.containsKey(id)) {
+                return ResponseEntity.status(404).body("Group '" + id + "' not found in config for device ID: " + deviceId);
             }
 
-            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get(targetGroupKey);
+            // Extract the `group` field and `groupIdData`
+            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get(id);
+            LOGGER.info("Group ID data: {}", groupIdData);
 
-            // Check for the specific rule ID within the selected group
-          /*  String targetRuleId = "8"; // Set to the rule ID you want to retrieve
-            if (groupIdData == null || !groupIdData.containsKey(targetRuleId)) {
-                return ResponseEntity.status(404).body("Rule ID '" + targetRuleId + "' not found in '" + targetGroupKey + "' for device ID: " + deviceId);
-            }*/
+            // Fetch group information (e.g., "group_38") from the input or some source
+            String groupKey = id; // You can dynamically fetch this if needed, e.g., from another part of the request
 
-            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData;
-            return ResponseEntity.ok(groupIdByRule);
+            // Wrap the `groupIdData` inside the `group`
+            Map<String, Object> wrappedData = new HashMap<>();
+            wrappedData.put(groupKey, groupIdData);
+
+
+            // Convert to DTO or return as-is
+            AclConfigDTO aclConfigDTO = new AclConfigDTO(wrappedData);
+
+            return ResponseEntity.ok(aclConfigDTO);
 
         } catch (Exception e) {
             LOGGER.error("Error converting ACL get by group ID to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
+
 
 
 

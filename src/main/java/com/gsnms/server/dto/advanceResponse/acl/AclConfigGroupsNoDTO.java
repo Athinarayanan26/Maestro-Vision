@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -17,6 +18,7 @@ public class AclConfigGroupsNoDTO {
     @JsonProperty(value = "Rules")
     private Map<String, AclConfigGroupRuleDTO> rules = new HashMap<>();
     public AclConfigGroupsNoDTO(Map<String, Object> sflowMap) {
+
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
@@ -32,6 +34,8 @@ public class AclConfigGroupsNoDTO {
             } else {
                 System.err.println("Unexpected value type for key: " + key);
             }
+
         }
     }
+
 }

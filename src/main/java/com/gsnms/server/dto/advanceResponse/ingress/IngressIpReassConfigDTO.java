@@ -8,19 +8,21 @@ import java.util.Map;
 
 public class IngressIpReassConfigDTO {
     @JsonProperty(value = "Ip Reass Cosourcing Drop")
-    private String ip_reass_cosourcing_drop;
+    private Object ip_reass_cosourcing_drop;
     @JsonProperty(value = "Ip Reass Output Enable")
-    private String ip_reass_output_enable;
+    private Object ip_reass_output_enable;
     @JsonProperty(value = "Ip Reass Layers")
-    private String ip_reass_layers;
+    private Object ip_reass_layers;
 
    // public IngressIpReassConfigDTO() {}
 
     @JsonCreator
     public IngressIpReassConfigDTO(Map<String, Object> jsonObject) {
-        this.ip_reass_cosourcing_drop = getStringFromMap(jsonObject, "ip_reass_cosourcing_drop");
-        this.ip_reass_output_enable = getStringFromMap(jsonObject, "ip_reass_output_enable");
-        this.ip_reass_layers = getStringFromMap(jsonObject, "ip_reass_layers");
+
+        this.ip_reass_cosourcing_drop = jsonObject.getOrDefault("ip_reass_cosourcing_drop", 0);
+        this.ip_reass_output_enable = jsonObject.getOrDefault("ip_reass_output_enable", 0);
+        this.ip_reass_layers = jsonObject.getOrDefault("ip_reass_layers", 0);
+
     }
 
     private String getStringFromMap(Map<String, Object> map, String key) {
@@ -28,20 +30,15 @@ public class IngressIpReassConfigDTO {
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("ip reass sowmi"+dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value: " + key + ", " + value);
             if (key.equals("Ip Reass Cosourcing Drop")) {
-                System.out.println("ip_reass_cosourcing_drop");
                 resultMap.put("ip_reass_cosourcing_drop", value);
             } else if (key.equals("Ip Reass Output Enable")) {
-                System.out.println("ip_reass_output_enable");
                 resultMap.put("ip_reass_output_enable", value);
             } else if (key.equals("Ip Reass Layers")) {
-                System.out.println("ip_reass_layers");
                 resultMap.put("ip_reass_layers", value);
             }
         }

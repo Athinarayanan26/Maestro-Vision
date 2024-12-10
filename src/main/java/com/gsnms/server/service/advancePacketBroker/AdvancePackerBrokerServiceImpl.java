@@ -1347,22 +1347,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         return response;
     }
 
-    private ResponseEntity<String> newConfigConnects(Map<String, Object> mapRequest, String url, String deviceId, Boolean isUpdate) {
-        ResponseEntity<String> response;
-        String status;
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
-        if (isUpdate != null && isUpdate) {
-            String login = advanceCommonUtils.getUserLogin(deviceId);
-            response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
-        } else {
-            String login = advanceCommonUtils.getUserLogin(deviceId);
-            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-        }
-        return response;
-    }
-
 
     @Override
     public ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerDTO configDTO) {
@@ -1834,10 +1818,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
 
             // Connect to the external service
-            response = newConfigConnect(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
-            String status = response.getBody();
+            response = getDeviceConnect(mapRequest, Boolean.valueOf(configDTO.getIsUpdate()), url, configDTO.getDeviceId());
 
-            // Handle successful response
             if (response != null && response.getStatusCode() == HttpStatus.OK ||
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
                     response.getStatusCode() == HttpStatus.CREATED) {

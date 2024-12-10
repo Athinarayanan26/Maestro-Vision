@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.commons.codec.language.bm.RuleType;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,26 +23,19 @@ public class AclConfigGroupRuleDTO {
 
 
     public AclConfigGroupRuleDTO(Map<String, Object> listRuleObj) {
-        System.out.println("checking");
-        System.out.println("checking"+listRuleObj);
+
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        System.out.println("list rule" +listRuleObj.get("rule_type"));
         this.rule_type = listRuleObj.containsKey("rule_type") ? advanceCommonUtils.convertToString(listRuleObj.get("rule_type")) : "";
-        System.out.println("this.rule"+this.rule_type + ","+ rule_type);
         if (rule_type instanceof String) {
             String direction = (String) rule_type;
-            System.out.println("this.rule"+this.rule_type);
             if (isValidRule(direction)) {
                 this.rule_type = direction;
             } else {
-                System.out.println("1s else" );
                 this.rule_type = "";
             }
         } else {
-            System.out.println("2nd else" );
             this.rule_type = "";
         }
-        System.out.println("this.rule"+this.rule_type);
         switch (this.rule_type) {
             case "tuple4":
             case "tuple6":
@@ -58,7 +50,6 @@ public class AclConfigGroupRuleDTO {
                 break;
 
             case "l2":
-                System.out.println("l222");
                 Map<String, Object> l2Obj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleL2DTO(l2Obj);
                 break;
@@ -89,7 +80,9 @@ public class AclConfigGroupRuleDTO {
                 break;
 
             case "combined":
-                Map<String, Object> combinedObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
+
+                List<Map<String, Object>> combinedObj = (List<Map<String, Object>>) listRuleObj.get("rule_cfg");
+
                 this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj);
                 break;
 
@@ -98,6 +91,7 @@ public class AclConfigGroupRuleDTO {
         }
 
     }
+
 
 
     private boolean isValidRule(String direction) {
@@ -118,7 +112,6 @@ public class AclConfigGroupRuleDTO {
 
 
     public Object toMap() {
-        System.out.println("===mapping=====");
         Map<String, Object> resultMap = new HashMap<>();
 
         Map<String, Object> finalMap = new HashMap<>();
@@ -175,7 +168,6 @@ public class AclConfigGroupRuleDTO {
 
     private Map<String, Object> getRuleCfgMap(String ruleType, Object ruleCfg) {
 
-        System.out.println("ruleType & rulecfg"+ruleType+","+ruleCfg);
         if (ruleCfg == null) {
             return null;
         }
@@ -196,7 +188,6 @@ public class AclConfigGroupRuleDTO {
                 break;
 
             case "l2":
-                System.out.println("Processing L2 rule configuration");
                 AclConfigGroupRuleL2DTO l2Value = new AclConfigGroupRuleL2DTO((Map<String, Object>) ruleCfg);
                 ruleCfgMap = l2Value.toMap((Map<String, Object>) ruleCfg);
                 break;
