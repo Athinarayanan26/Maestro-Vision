@@ -79,7 +79,7 @@ const ACLConfiguration = () => {
               </CardHeader>
               <CardBody>
                 <CardText>
-                  <b>Rules:</b> {pro_getacldata['aclGroups'][key]['rules'] != undefined ? Object.keys(pro_getacldata['aclGroups'][key]['rules']).length : ''}
+                  <b>Rules:</b> {pro_getacldata['AclGroups'][key]['Rules'] != undefined ? Object.keys(pro_getacldata['AclGroups'][key]['Rules']).length : ''}
                 </CardText>
               </CardBody>
             </Card>
