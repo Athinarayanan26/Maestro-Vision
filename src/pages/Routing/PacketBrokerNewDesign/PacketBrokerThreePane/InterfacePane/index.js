@@ -3,17 +3,18 @@ import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import SimpleBar from "simplebar-react";
 import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
-import { getActionData, getIngressConfigData , getAclConfigData} from "../../../../../store/AdvancedPacketBroker/action";
+import { getActionData, getIngressConfigData, getAclConfigData } from "../../../../../store/AdvancedPacketBroker/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
-import { Input, Card, CardBody, Label,  Button, Spinner } from "reactstrap";
+import { Input, Card, CardBody, Label, Button, Spinner } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 import { Nav, NavItem, NavLink, TabContent, TabPane } from "reactstrap";
 import { GoDotFill } from "react-icons/go";
 import classnames from 'classnames';
+import CreateAction from "./CreateAction";
 import "react-toastify/dist/ReactToastify.css";
 const InterfaceList = React.memo(function InterfaceList() {
-    const { EditMap, setEditMap, selectedDevice, setSelectedDevice, setDeviceId, allNodes, removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
+    const { EditMap, setEditMap, selectedDevice, setSelectedDevice,deviceId, setDeviceId, allNodes, removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -22,7 +23,13 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [totalPages, setTotalPages] = useState(1);
     const [pageInput, setPageInput] = useState("");
     const [isLoading, setIsLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState('1');
+    const [actionForm,setActionForm]=useState(false);
+    const [deviceChange,setDeviceChange]=useState(null);
 
+
+
+console.log(actionForm)
     const dispatch = useDispatch();
 
 
@@ -34,14 +41,13 @@ const InterfaceList = React.memo(function InterfaceList() {
         }
 
     }
-    const [activeTab, setActiveTab] = useState('1');
 
     const toggle = (tab) => {
         if (activeTab !== tab) setActiveTab(tab);
     };
 
     const handleClick = (event, tabId) => {
-        event.preventDefault(); // Prevent the default click behavior
+        //event.preventDefault(); // Prevent the default click behavior
         toggle(tabId); // Custom toggle function
     };
 
@@ -50,7 +56,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         portChannelData: state.Interface_reducer.interfaceData?.portChannelDTOList,
         InterfaceDataLoading: state.Interface_reducer.InterfaceDataLoading,
     }), shallowEqual);
-    const {  pro_getinterfacephyLoading, pro_getactiondata, pro_getingressgroupdata } = useSelector((state) => ({
+    const { pro_getinterfacephyLoading, pro_getactiondata, pro_getingressgroupdata } = useSelector((state) => ({
         pro_getinterfacephyLoading: state.AdvancedPP_reducer.pro_getinterfacephyLoading,
         pro_getinterfacephy123: state.AdvancedPP_reducer.pro_getinterfacephy,
         pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
@@ -60,10 +66,9 @@ const InterfaceList = React.memo(function InterfaceList() {
     }));
 
     useEffect(() => {
-        dispatch(getIngressConfigData("10.200.10.11"))
-    }, [dispatch])
-
-    const pro_getinterfacephy = pro_getingressgroupdata !== undefined ? pro_getingressgroupdata['ingressId'] : []
+        dispatch(getIngressConfigData(selectedDevice))
+    }, [selectedDevice])
+    const pro_getinterfacephy = pro_getingressgroupdata !== undefined ? pro_getingressgroupdata['Ingress Id'] : []
 
     const actionLists = []
     if (pro_getactiondata !== undefined && pro_getactiondata['Id'] !== undefined && !Array.isArray(pro_getactiondata)) {
@@ -178,13 +183,13 @@ const InterfaceList = React.memo(function InterfaceList() {
         setSelectedDevice(deviceId);
         setDeviceId(deviceId);
         setSelectedDeviceOSVersion(osVersion);
-       
+
 
         if (deviceId) {
             if (osVersion === 'OCTEONTX') {
                 dispatch(getIngressConfigData(deviceId));
                 dispatch(getActionData({ deviceId: deviceId }));
-                dispatch(getAclConfigData({deviceId:deviceId}));
+                dispatch(getAclConfigData({ deviceId: deviceId }));
             } else {
                 dispatch(getInterfaceData(deviceId));
             }
@@ -214,7 +219,8 @@ const InterfaceList = React.memo(function InterfaceList() {
 
     }, [dispatch, EditMap, setEditMap, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
 
-        const filteredInterfaces = useMemo(() => {
+    const filteredInterfaces = useMemo(() => {
+        console.log(pro_getinterfacephy)
         if (selectedDevice && deviceList.find(device => device.deviceId === selectedDevice)?.osVersion === 'OCTEONTX') {
             return Object.keys(pro_getinterfacephy || {})
                 .filter(name => name.toLowerCase().includes(searchTerm.toLowerCase()))
@@ -393,7 +399,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                         <NavItem>
                                                                             <NavLink
                                                                                 className={classnames({ active: activeTab === '1' })}
-                                                                                onClick={(e) => handleClick(e, '1')} // Handle the click event
+                                                                                onClick={(e) => {e.stopPropagation();handleClick(e, '1');}} // Handle the click event
                                                                                 style={{ padding: '5px', fontSize: 'smaller' }}
                                                                             >
                                                                                 Ingress
@@ -402,7 +408,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                         <NavItem>
                                                                             <NavLink
                                                                                 className={classnames({ active: activeTab === '2' })}
-                                                                                onClick={(e) => handleClick(e, '2')} // Handle the click event
+                                                                                onClick={(e) =>{e.stopPropagation(); handleClick(e, '2')}} // Handle the click event
                                                                                 style={{ padding: '5px', fontSize: 'smaller' }}
                                                                             >
                                                                                 Egress
@@ -412,6 +418,7 @@ const InterfaceList = React.memo(function InterfaceList() {
 
                                                                     <TabContent activeTab={activeTab}>
                                                                         <TabPane tabId="1">
+                                       
                                                                             {pro_getinterfacephyLoading ? (
                                                                                 <div className="text-center">
                                                                                     <Spinner color="primary" />
@@ -421,8 +428,10 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                             )}
                                                                         </TabPane>
                                                                         <TabPane tabId="2">
-                                                                            <div>
+                                                                        <button onClick={()=>{setActionForm(true);}}  className="btn btn-success mb-2 btn-sm float-right" style={{ position: 'initial',marginTop:'10px'}}>+ Action</button>
+        
                                                                                 <div>
+                                                                              
                                                                                     {actionLists && actionLists.length > 0 ? (
                                                                                         actionLists.map(action => (
                                                                                             renderActions(action)
@@ -431,7 +440,6 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                                                         <p>No actions found</p>
                                                                                     )}
                                                                                 </div>
-                                                                            </div>
                                                                         </TabPane>
                                                                     </TabContent>
                                                                 </div>
@@ -455,6 +463,8 @@ const InterfaceList = React.memo(function InterfaceList() {
                             )}
                         </SimpleBar>
                     </div>
+                    <CreateAction actionForm={actionForm}/>
+                   
                     <div className="hstack d-flex pe-1 ps-1">
                         <span >{currentPage}/{totalPages}</span>&nbsp;
                         <Button className="me-1 " size="sm" style={{ width: '12px', height: '16px', padding: '0px' }} onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>◀</Button>
@@ -477,7 +487,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                 </div>
             </CardBody>
         </Card>
-    ), [filteredInterfaces, renderInterface, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, handleDeviceSelect, currentPage, totalPages, pageInput, InterfaceDataLoading, pro_getinterfacephyLoading, isLoading]);
+    ), [pro_getingressgroupdata,activeTab,actionForm,filteredInterfaces, renderInterface,deviceId, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, handleDeviceSelect, currentPage, totalPages, pageInput, InterfaceDataLoading, pro_getinterfacephyLoading, isLoading]);
 });
 
 export default InterfaceList;

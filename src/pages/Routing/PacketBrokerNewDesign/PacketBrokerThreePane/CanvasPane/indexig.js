@@ -13,6 +13,7 @@ import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import DraggedEthernet from "./CustomNodes/draggedEthernet";
 import DraggedPortchannel from "./CustomNodes/draggedPortchannel";
+import axios from "axios";
 import ExistingFilter from "./CustomNodes/ExistingGroup";
 import NewFilter from "./CustomNodes/NewGroup";
 import ExistingEthernet from "./CustomNodes/ExistingIG";
@@ -21,9 +22,11 @@ import ExistingBezierEdge from "./CustomEdge/ExistingbezierEdge";
 import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import NewBezierEdge from "./CustomEdge/NewEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
-import {getGroupData,getIngressStatsData,getRule2actionData,getAclConfigData,getIngressConfigData } from "../../../../../store/AdvancedPacketBroker/action";
+import {getGroupData,getIngressStatsData,getRule2actionData,getAclConfigData,getIngressConfigData,getActionData } from "../../../../../store/AdvancedPacketBroker/action";
 import '../styles/reactflow.css';
 import dagre from 'dagre';
+import {  GET_INTERFACE_STATUS , GET_INTERFACE_INTFCONFIG , GET_INTERFACE_INTFINFO, GET_ELAG_CONFIG } from "../../../../../helpers/url_helper";
+
 import ConnectionLine from './CustomConnectionLine/connectionLine';
 import { toast } from 'react-toastify';
 let id = 0;
@@ -51,24 +54,44 @@ const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIn
   const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode,setDeviceId, deletenode, setDeleteNode, EditMap, selectedDeviceOSVersion, setEditMap, deviceId, setMapNodeINandOut, MapNodeINandOut, NewMapNodeINandOut, setNewMapNodeINandOut , mapCount , fromCount , toCount , selectedDevice} = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
 
-console.log(deviceId)
-console.log(selectedDevice)
+  const [elagConfigData, setElagConfigData] = useState({});
+
 
   useEffect(() => {
     dispatch(getGroupData({"deviceId":deviceId}))
     dispatch(getRule2actionData({"deviceId":deviceId}))
     dispatch(getIngressConfigData({"deviceId":deviceId}))
     dispatch(getAclConfigData(deviceId))
+    dispatch(getActionData({ "deviceId": deviceId }));
     dispatch(getIngressStatsData({"deviceId":deviceId}))
+
+    const fetchElagConfig = async () => {
+      try {
+        const requestBody = {
+          deviceId: deviceId
+        };
+    
+        const response = await axios.post(GET_ELAG_CONFIG, requestBody);
+        if (response) {
+          setElagConfigData(response);
+        }
+      } catch (error) {
+        console.error('Error fetching ELAG config:', error);
+      }
+    };
+    fetchElagConfig()
+
   }, [dispatch,deviceId]);
 
-  const { pro_getacldata,pro_getinterfaceconfig,pro_getrule2actiondata } = useSelector((state) => ({
+  const { pro_getacldata,pro_getinterfaceconfig,pro_getrule2actiondata,pro_getactiondata } = useSelector((state) => ({
     pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
     pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
     pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
     pro_getingressstatsdata:state?.AdvancedPP_reducer?.pro_getingressstatsdata,
+    pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
   }));
+
 
 
 const findRuleList = (groupid) => {
@@ -83,6 +106,37 @@ const inputData = pro_getrule2actiondata && !Array.isArray(pro_getrule2actiondat
 
 const result = {};
 
+
+console.log(elagConfigData)
+const findActionElagPorts = (elagname) => {
+  const toportlist = []
+  if (elagConfigData["interfaceId"] !== undefined && elagConfigData["interfaceId"][elagname] !== undefined && elagConfigData["interfaceId"][elagname]["Interfaces"] !== undefined) {
+    elagConfigData["interfaceId"][elagname]["Interfaces"].map(interfaceitem => (
+      toportlist.push(interfaceitem)
+    ));
+  }
+  
+  console.log(toportlist)
+  return toportlist.join(",");
+}
+
+const findActionInterfacesPorts = (actionid) => {
+
+  const toportlist = []
+  if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]?.["Basis Action"]?.["Interfaces"] !== undefined) {
+    pro_getactiondata["Id"][actionid]["Basis Action"]["Interfaces"].map(interfaceitem => (
+      toportlist.push(interfaceitem)
+    ));
+  }
+  if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"] !== undefined) {
+  
+    ([pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"]]).map(interfaceitem => (
+      toportlist.push(findActionElagPorts(interfaceitem))
+    ));
+  }
+  console.log(toportlist)
+  return toportlist.filter(item => item !== "");
+}
 // Step 1: Process each ID to create result object
 if(Object.keys(pro_getrule2actiondata).length > 0 ){
   Object.keys(inputData.Id || {}).forEach(id => {
@@ -96,7 +150,7 @@ if(Object.keys(pro_getrule2actiondata).length > 0 ){
       } else {
         result[id] = {
           from: id,
-          to: to,
+          to: findActionInterfacesPorts(to).join(","),
           group: group
         };
       }
@@ -106,29 +160,53 @@ if(Object.keys(pro_getrule2actiondata).length > 0 ){
 
 
 // Step 2: Dynamically merge entries with the same "to" and "group" values
-const mergedEntries = {};
-let mapCounter = 1;
+// const mergedEntries = {};
+// let mapCounter = 1;
 
-Object.keys(result).forEach(id => {
-  const { to, group } = result[id];
+// Object.keys(result).forEach(id => {
+//   const { to, group } = result[id];
 
-  const key = `${to}-${group}`;
-  if (mergedEntries[key]) {
-    mergedEntries[key].from += `,${id}`;
-  } else {
-    mergedEntries[key] = {
-      from: id,
-      to: to,
-      group: group
-    };
-  }
-});
+//   const key = `${to}-${group}`;
+//   if (mergedEntries[key]) {
+//     mergedEntries[key].from += `,${id}`;
+//   } else {
+//     mergedEntries[key] = {
+//       from: id,
+//       to: findActionInterfacesPorts(to)+findActionElagPorts("22"),
+//       group: group
+//     };
+//   }
+// });
 
-const filteredIngressEgress = {};
-Object.keys(mergedEntries).forEach((key, index) => {
-  filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
-});
+// const filteredIngressEgress = {};
+// Object.keys(mergedEntries).forEach((key, index) => {
+//   filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
+// });
 console.log(!Array.isArray(result)  ? result : {})
+
+const newdata = {
+  "IG8": {
+      "from": "IG10,IG20",
+      "to": 5,
+      "group": "2"
+  },
+  "IG1": {
+      "from": "IG1",
+      "to": 5,
+      "group": "2"
+  },
+  "IG2": {
+      "from": "IG2",
+      "to": 1,
+      "group": "1"
+  },
+  "IG5": {
+      "from": "IG5",
+      "to": 3,
+      "group": "3"
+  }
+}
+
 const groupList = !Array.isArray({result})  ? result : {}
 
 const transformToNewNodes = (groupList) => {
@@ -148,14 +226,14 @@ const transformToNewNodes = (groupList) => {
         y: yPosition
       },
       data: {
-        label: "Group "+groupName,
+        label: "Map "+groupName,
         mapData: {
           id: `map/${Math.floor(Math.random() * 10000)}`, 
           arangoId: `map/${Math.floor(Math.random() * 10000)}`,
           deviceId: deviceId,  
-          'Group ID': groupName,
+          'Map ID': groupName,
           from: groupList[groupKey]["from"], 
-          to: String( "Action "+groupList[groupKey]["to"]),
+          to: String(groupList[groupKey]["to"]),
           ruleIdList: findRuleList(groupName) 
         },
         modeofcreation: "Map"
@@ -850,9 +928,9 @@ console.log(transformedNodes)
           
           {selectedDeviceOSVersion === 'OCTEONTX' && (
             <>
-              <Panel position="top-left" className="d-none d-md-block">Ingress ({fromCount})</Panel>
-              <Panel position="top-center" className="d-none d-md-block">Group ({mapCount})</Panel>
-              <Panel position="top-right" className="d-none d-md-block">Action ({toCount})</Panel>
+              <Panel position="top-left" className="d-none d-md-block">Network Ports ({fromCount})</Panel>
+              <Panel position="top-center" className="d-none d-md-block">Dynamic Filter ({mapCount})</Panel>
+              <Panel position="top-right" className="d-none d-md-block">Tool Ports ({toCount})</Panel>
             </>
           )}
           <Background variant="dots" gap={20} size={1} style={{ background: '#fffdfd' }} />

@@ -370,9 +370,6 @@ const handleAction = (key) => {
 
 
 
-
-  console.log("adfrfrf",checkaditionalaction("Additional Action", "Sample Output", "Sample Output Layer Type"));
-
   return (
     <React.Fragment>
       <div style={{ padding: '10px' }}>
