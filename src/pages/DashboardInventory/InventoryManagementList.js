@@ -1375,7 +1375,7 @@ const handleNextPage = () => {
                                 cursor: 'pointer'
                               }}
                             >
-                              <BsThreeDotsVertical />
+                              <BsThreeDotsVertical size={18} />
                             </button>
 
                             {showActionMenu && (
@@ -1644,7 +1644,7 @@ const handleNextPage = () => {
                               </td>
 
                               <td>
-                                
+
                               </td>
                             </tr>
                           ))
