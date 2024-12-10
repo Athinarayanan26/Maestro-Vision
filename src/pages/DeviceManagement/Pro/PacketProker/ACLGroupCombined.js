@@ -8,7 +8,7 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
     const [ruleFormData, setRuleFormData] = useState({});
     const [isLoading, setIsLoading] = useState(false);
     const [activeRuleTypes, setActiveRuleTypes] = useState(['l2']); // Start with L2 rule type
-
+    const [invalidFields, setInvalidFields] = useState({});
     const RULE_TYPES = [
         { value: 'l2', label: 'L2' },
         { value: 'tuple4', label: 'Tuple 4' }, 
@@ -148,16 +148,6 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
     };
 
     const handleFieldChange = (ruleType, fieldName, value) => {
-        if (fieldName === 'Ether Type' && !/^(0[0-9A-Fa-f]{4}|any)$/.test(value)) {
-            return;
-        }
-
-        if (fieldName.startsWith('Vlan')) {
-            const numValue = parseInt(value);
-            if (!(value === 'any' || value === '0' || (numValue >= 1 && numValue <= 4095))) {
-                return;
-            }
-        }
 
         const formattedFieldName = fieldName.replace(/\s+/g, ' ');
 
@@ -321,7 +311,7 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
                                     id={`addRule${type.value}`}
                                 >
                                     <RiAddLine className="me-1" />
-                                    {type.label}
+                                    Add {type.label}
                                 </Button>
                             );
                         }

@@ -47,7 +47,7 @@ const ACLConfiguration = () => {
         <div style={{ display: 'ruby' }}>
 
 
-          {!Array.isArray(pro_getacldata) && pro_getacldata['AclGroups'] !== undefined  && pro_getacldata['AclGroups'] !== null ? 
+        {!Array.isArray(pro_getacldata) && pro_getacldata['AclGroups']  !== undefined && pro_getacldata['AclGroups'] !== null ?
           Object.keys(pro_getacldata['AclGroups']).map((key, value, index) => (
             <Card
               style={{
@@ -79,7 +79,7 @@ const ACLConfiguration = () => {
               </CardHeader>
               <CardBody>
                 <CardText>
-                  <b>Rules:</b> {pro_getacldata['AclGroups'][key]['Rules'] != undefined ? Object.keys(pro_getacldata['AclGroups'][key]['Rules']).length : ''}
+                  <b>Rules:</b> {pro_getacldata['aclGroups'][key]['rules'] != undefined ? Object.keys(pro_getacldata['aclGroups'][key]['rules']).length : ''}
                 </CardText>
               </CardBody>
             </Card>

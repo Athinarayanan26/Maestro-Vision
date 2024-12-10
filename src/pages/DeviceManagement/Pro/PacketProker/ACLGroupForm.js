@@ -3,9 +3,7 @@ import { React, useEffect, useState } from "react";
 import classnames from 'classnames';
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { FaEdit, FaEraser, FaTrashAlt } from "react-icons/fa";
-import Modals from "../../Pro/Modal"
-import { toast } from "react-toastify";
+import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import "./table.css"
 import { useFormik } from "formik";
 import Loadersm from "../../../../Components/Common/Loadersm"
@@ -13,9 +11,9 @@ import { getAclConfigData, addAclRuleData, getAclRuleData, deleteAclRuleData, up
 import {
     UncontrolledTooltip,
     ModalBody,
-    ModalFooter, Row, Col, Nav, NavItem, NavLink, Spinner, TabContent, TabPane, CardTitle, CardText, Button, Card
+    ModalFooter, Row, Col, Nav, NavItem, NavLink, TabContent, TabPane,
 } from "reactstrap";
-import { Table, TableBody, tr, td } from "@mui/material";
+import { Table, TableBody} from "@mui/material";
 import ACLGroupCombined from "./ACLGroupCombined";
 const ACLGroupForm = ({ groupid }) => {
     const dispatch = useDispatch();
@@ -85,7 +83,7 @@ const ACLGroupForm = ({ groupid }) => {
             var requestParams = {
                 "deviceId": deviceIpAddress,
                 "isUpdate": false,
-                "aclGroups": {
+                "AclGroups": {
                     group_id: {
                         "rules": {
                             ruleid: {
@@ -130,7 +128,7 @@ const ACLGroupForm = ({ groupid }) => {
             const requestParams = {
                 "deviceId": deviceIpAddress,
                 "isUpdate": true,
-                "aclGroups": {
+                "AclGroups": {
                     groupid: {
                         "rules": {
                             updateRuleId: {
@@ -209,7 +207,9 @@ const ACLGroupForm = ({ groupid }) => {
                                             <label htmlFor="rule_id" className="form-label" style={{ marginBottom: '0px' }}>
                                                 Rule Id
                                             </label>
+                                           
                                             <input
+
                                                 type="text"
                                                 id="rule_ids"
                                                 className="form-control  form-control-sm"
