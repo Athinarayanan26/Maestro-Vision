@@ -2008,18 +2008,22 @@ public class DeviceServiceImpl implements DeviceService {
             if (device.getLldp() != null) {
                 String systemName = device.getSystemName();
                 String systemDescription = device.getSystemDescription();
+                String version = device.getVersion();
+                String systemModel = device.getSystemModel();
                 List<LldpEntity> filteredLldpEntities = new ArrayList<>();
                 for (LldpEntity lldpEntity : device.getLldp()) {
                     if (lldpEntity.getName().startsWith("Ethernet")) {
                         filteredLldpEntities.add(lldpEntity);
                     }
+
+
+
+
                 }
                 if (!filteredLldpEntities.isEmpty()) {
-                    lldpResponseDTOList.add(new LldpDTO(
-                            device.getDeviceId(),
-                            systemName,
-                            systemDescription,
-                            filteredLldpEntities
+                    lldpResponseDTOList.add(new LldpDTO(device.getDeviceId(),
+                            systemName, systemDescription, version,
+                            systemModel, filteredLldpEntities
                     ));
                 }
             }

@@ -59,4 +59,8 @@ public class DevicesEntity {
 
     private String systemName;
 
+    private String version;
+
+    private String systemModel;
+
 }

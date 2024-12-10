@@ -17,6 +17,8 @@ public class LldpStateEntity {
     private String chassisId;
     private String age;
     private String managementAddress;
+    private String version;
+    private String systemModel;
 }
 
 
