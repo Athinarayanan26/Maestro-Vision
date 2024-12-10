@@ -603,7 +603,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: number"
+                      placeholder="Ex: 1 - 128"
                       required
                     />
                   </div>
@@ -701,7 +701,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Erspan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
-                      Erspan Dmac
+                      Erspan Desensitization Mac
                     </label>
                     <input
                       type="text"
@@ -715,7 +715,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Erspan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
-                      Erspan Dip
+                      Erspan Desensitization Ip
                     </label>
                     <input
                       type="text"
@@ -1168,7 +1168,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Vxlan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
-                      Vxlan Dmac
+                      Vxlan Desensitization Mac
                     </label>
                     <input
                       type="text"
@@ -1182,7 +1182,7 @@ const handleAction = (key) => {
 
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Vxlan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
-                      Vxlan Dip
+                      Vxlan Desensitization Ip
                     </label>
                     <input
                       type="text"
@@ -1196,7 +1196,7 @@ const handleAction = (key) => {
 
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Vxlan Destination Port" className="form-label" style={{ marginBottom: '0px' }}>
-                      Vxlan Dport
+                      Vxlan Destination Port
                     </label>
                     <input
                       type="number"
@@ -1391,7 +1391,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Gre Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
-                      Gre Dmac
+                      Gre Desensitization Mac
                     </label>
                     <input
                       type="text"
@@ -1404,7 +1404,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Gre Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
-                      Gre Dip
+                      Gre Desensitization Ip
                     </label>
                     <input
                       type="text"
@@ -1547,7 +1547,7 @@ const handleAction = (key) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder='Ex: ["aaa","bbb"] '
+                      placeholder='Ex: "aaa","bbb" '
                     />
                   </div>
                   <div className="col-md-2 mb-4">
@@ -2072,7 +2072,7 @@ const handleAction = (key) => {
                       defaultValue={actionId}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: number"
+                      placeholder="Ex: 1 - 128"
                       readOnly
                     />
                   </div>
@@ -2192,7 +2192,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Erspan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
-                      Erspan Dmac
+                      Erspan Desensitization Mac
                     </label>
                     <input
                       type="text"
@@ -2208,7 +2208,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Erspan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
-                      Erspan Dip
+                      Erspan Desensitization Ip
                     </label>
                     <input
                       type="text"
@@ -2708,7 +2708,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Vxlan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
-                      Vxlan Dmac
+                      Vxlan Desensitization Mac
                     </label>
                     <input
                       type="text"
@@ -2724,7 +2724,7 @@ const handleAction = (key) => {
 
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Vxlan Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
-                      Vxlan Dip
+                      Vxlan Desensitization Ip
                     </label>
                     <input
                       type="text"
@@ -2740,7 +2740,7 @@ const handleAction = (key) => {
 
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Vxlan Destination Port" className="form-label" style={{ marginBottom: '0px' }}>
-                      Vxlan Dport
+                      Vxlan Destination Port
                     </label>
                     <input
                       type="number"
@@ -2959,7 +2959,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Gre Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
-                      Gre Dmac
+                      Gre Desensitization Mac
                     </label>
                     <input
                       type="text"
@@ -2974,7 +2974,7 @@ const handleAction = (key) => {
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Gre Destination Ip" className="form-label" style={{ marginBottom: '0px' }}>
-                      Gre Dip
+                      Gre Desensitization Ip
                     </label>
                     <input
                       type="text"
@@ -3135,7 +3135,7 @@ const handleAction = (key) => {
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Regex")}
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
-                        placeholder='Ex: ["aaa","bbb"]'
+                        placeholder='Ex: "aaa","bbb"'
                       />
                     </div>
 
