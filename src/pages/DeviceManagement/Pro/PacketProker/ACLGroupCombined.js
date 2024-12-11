@@ -4,11 +4,10 @@ import { RiDeleteBin6Line, RiRefreshLine, RiAddLine } from 'react-icons/ri';
 import classnames from 'classnames';
 import { buttonStyles } from '../CommonStyle';
 
-const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) => {
+const ACLGroupCombined = () => {
     const [ruleFormData, setRuleFormData] = useState({});
     const [isLoading, setIsLoading] = useState(false);
     const [activeRuleTypes, setActiveRuleTypes] = useState(['l2']); // Start with L2 rule type
-    const [invalidFields, setInvalidFields] = useState({});
     const RULE_TYPES = [
         { value: 'l2', label: 'L2' },
         { value: 'tuple4', label: 'Tuple 4' }, 
@@ -112,56 +111,27 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
         ]
     };
 
-    const updateParentFormValues = (ruleType, ruleData) => {
-
-        const payload = {
-            deviceId: deviceId,
-            isUpdate: false,
-            aclGroups: {
-                [groupid]: {
-                    rules: {
-                        [parseInt(addRuleData.values?.rule_ids)]: {
-                            "Rule Type": "combined",
-                            "Rule Cfg": [{
-                                "Rule Type": ruleType,
-                                "Rule Cfg": ruleData || {}
-                            }]
-                        }
-                    }
-                }
-            }
-        };
-
-        onPayloadChange(payload);
-
-        if (addRuleData && addRuleData.setFieldValue) {
-            addRuleData.setFieldValue('rulecombined', JSON.stringify(payload));
-        }
-    };
-
     const resetRule = (ruleType) => {
         setRuleFormData(prev => ({
             ...prev,
             [ruleType]: {}
         }));
-        updateParentFormValues(ruleType, {});
     };
 
     const handleFieldChange = (ruleType, fieldName, value) => {
-
         const formattedFieldName = fieldName.replace(/\s+/g, ' ');
 
-        const newRuleData = {
-            ...ruleFormData[ruleType],
-            [formattedFieldName]: value
-        };
+        setRuleFormData(prev => {
+            const newRuleData = {
+                ...prev[ruleType],
+                [formattedFieldName]: value
+            };
 
-        setRuleFormData(prev => ({
-            ...prev,
-            [ruleType]: newRuleData
-        }));
-
-        updateParentFormValues(ruleType, newRuleData);
+            return {
+                ...prev,
+                [ruleType]: newRuleData
+            };
+        });
     };
 
     const addRuleType = (selectedType) => {
@@ -291,7 +261,6 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
                     </React.Fragment>
                 ))}
 
-
                 <input
                     type="hidden"
                     id="rulecombined"
@@ -319,7 +288,6 @@ const ACLGroupCombined = ({ groupid, addRuleData, deviceId, onPayloadChange }) =
                     })}
                 </div>
             )}
-
         </div>
     );
 };
