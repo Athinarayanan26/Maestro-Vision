@@ -107,7 +107,7 @@ public class IngressConfigListDTO {
 
       //  Object deduplication = dynamicValue.getOrDefault("deduplication_enable", "0");
 
-        this.deduplication_enable = dynamicValue.getOrDefault("deduplication_enable", 1);
+        this.deduplication_enable = dynamicValue.getOrDefault("deduplication_enable", 0);
         this.ignore_l5_node = dynamicValue.getOrDefault("ignore_l5_node", 0);
 
 
@@ -145,13 +145,9 @@ public class IngressConfigListDTO {
         Map<String, Object> tcpStackConfig = (Map<String, Object>) dynamicValue.get("tcpip_stack_config");
         this.tcpip_stack_config = new IngressTcpIpStackConfigDTO(tcpStackConfig != null ? tcpStackConfig : new HashMap<>());
 
-        if(this.deduplication_enable!= null && (this.deduplication_enable).equals("1")) {
-            Map<String, Object> deDuplicationConfig = (Map<String, Object>) dynamicValue.get("deduplication_config");
-            this.deduplication_config = new IngressDeduplicationDTO(deDuplicationConfig != null ? deDuplicationConfig : new HashMap<>());
-        }
-        else {
-            this.deduplication_config = null;
-        }
+        Map<String, Object> deDuplicationConfig = (Map<String, Object>) dynamicValue.get("deduplication_config");
+        this.deduplication_config = new IngressDeduplicationDTO(deDuplicationConfig != null ? deDuplicationConfig : new HashMap<>());
+
         Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
         this.egress_config = new IngressEgressDTO(egressConfig != null ? egressConfig : new HashMap<>());
 
