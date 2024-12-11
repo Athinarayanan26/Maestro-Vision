@@ -322,7 +322,7 @@ const ACLGroupForm = ({ groupid }) => {
     return (
       <Row>
         {fields.map(field => (
-          <Col md={4} key={field.name} className="mb-3">
+          <Col md={4} key={field.name} className="mb-1">
             <FormGroup>
               <Label>{field.name}</Label>
               {field.type === 'select' ? (
