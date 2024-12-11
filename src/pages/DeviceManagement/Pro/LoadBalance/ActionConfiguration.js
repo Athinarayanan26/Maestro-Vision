@@ -51,6 +51,25 @@ const ActionConfiguration = () => {
   const tog_list2 = () => {
     setmodal_list2(!modal_list2);
   };
+   // Add state variables for all switches
+   const [erspanSwitchValue, setErspanSwitchValue] = useState(0);
+   const [cpuVlanSwitchValue, setCpuVlanSwitchValue] = useState(0);
+   const [editMacSwitchValue, setEditMacSwitchValue] = useState(0);
+   const [tenantTagSwitchValue, setTenantTagSwitchValue] = useState(0);
+   const [vlanSwitchValue, setVlanSwitchValue] = useState(0);
+   const [designatedStripSwitchValue, setDesignatedStripSwitchValue] = useState(0);
+   const [timeStampingSwitchValue, setTimeStampingSwitchValue] = useState(0);
+   const [sliceSwitchValue, setSliceSwitchValue] = useState(0);
+   const [vxlanEncapSwitchValue, setVxlanEncapSwitchValue] = useState(0);
+   const [removeMplsSwitchValue, setRemoveMplsSwitchValue] = useState(0);
+   const [removeVxlanSwitchValue, setRemoveVxlanSwitchValue] = useState(0);
+   const [removeVlanSwitchValue, setRemoveVlanSwitchValue] = useState(0);
+   const [removeGreSwitchValue, setRemoveGreSwitchValue] = useState(0);
+   const [greEncapSwitchValue, setGreEncapSwitchValue] = useState(0);
+   const [desensitizationSwitchValue, setDesensitizationSwitchValue] = useState(0);
+   const [refillDmacSwitchValue, setRefillDmacSwitchValue] = useState(0);
+   const [sampleOutputSwitchValue, setSampleOutputSwitchValue] = useState(0);
+   const [macTagSwitchValue, setMacTagSwitchValue] = useState(0);
 
   const { pro_actionLoading, pro_getactiondata, pro_getsflowconfig } = useSelector((state) => ({
     pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
@@ -341,6 +360,30 @@ const ActionConfiguration = () => {
     }
   }, [editActionData]);
 
+  
+
+  // Update the useEffect to handle initial value
+  useEffect(() => {
+    setErspanSwitchValue(Number(checkaditionalaction("Additional Action", "Erspan Encapsulation", "Switch")) || 0);
+    setCpuVlanSwitchValue(Number(checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")) || 0);
+    setEditMacSwitchValue(Number(checkaditionalaction("Additional Action", "Edit MAC", "Switch")) || 0);
+    setTenantTagSwitchValue(Number(checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")) || 0);
+    setVlanSwitchValue(Number(checkaditionalaction("Additional Action", "Add VLAN", "Switch")) || 0);
+    setDesignatedStripSwitchValue(Number(checkaditionalaction("Additional Action", "Designated Strip", "Switch")) || 0);
+    setTimeStampingSwitchValue(Number(checkaditionalaction("Additional Action", "Time Stamping", "Switch")) || 0);
+    setSliceSwitchValue(Number(checkaditionalaction("Additional Action", "Slice", "Switch")) || 0);
+    setVxlanEncapSwitchValue(Number(checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Switch")) || 0);
+    setRemoveMplsSwitchValue(Number(checkaditionalaction("Additional Action", "Remove Tunnel Header MPLS", "Switch")) || 0);
+    setRemoveVxlanSwitchValue(Number(checkaditionalaction("Additional Action", "Remove Tunnel Header VXLAN", "Switch")) || 0);
+    setRemoveVlanSwitchValue(Number(checkaditionalaction("Additional Action", "Remove Tunnel Header VLAN", "Switch")) || 0);
+    setRemoveGreSwitchValue(Number(checkaditionalaction("Additional Action", "Remove Tunnel Header GRE", "Switch")) || 0);
+    setGreEncapSwitchValue(Number(checkaditionalaction("Additional Action", "GRE Encapsulation", "Switch")) || 0);
+    setDesensitizationSwitchValue(Number(checkaditionalaction("Additional Action", "Desensitization", "Switch")) || 0);
+    setRefillDmacSwitchValue(Number(checkaditionalaction("Additional Action", "Refill DMAC Hash", "Switch")) || 0);
+    setSampleOutputSwitchValue(Number(checkaditionalaction("Additional Action", "Sample Output", "Switch")) || 0);
+    setMacTagSwitchValue(Number(checkaditionalaction("Additional Action", "Add MAC Tag", "Switch")) || 0);
+  }, [editActionData]);
+
 
 
   const updateAction = useFormik({
@@ -484,6 +527,18 @@ const ActionConfiguration = () => {
     },
   });
 
+  const handleSwitchChange = (value, setter, section) => {
+    const numValue = Number(value);
+    if (numValue === 0 || numValue === 1) {
+      setter(numValue);
+      updateAction.handleChange({
+        target: {
+          id: `${section} Switch`,
+          value: numValue
+        }
+      });
+    }
+  };
 
 
 const handleAction = (key) => {
@@ -2207,10 +2262,11 @@ const handleAction = (key) => {
                       id="Erspan Encapsulation Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action'] !== undefined && editActionData['Additional Action'] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Erspan Encapsulation", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={erspanSwitchValue}
+      onChange={(e) => handleSwitchChange(e.target.value, setErspanSwitchValue, "Erspan Encapsulation")}
+      onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
+                     
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2226,6 +2282,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66:55:55:55:55:55"
+                      disabled={erspanSwitchValue !== 1}
                     />
 
                   </div>
@@ -2242,6 +2299,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
+                      disabled={erspanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2256,6 +2314,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       id="Erspan Type"
+                      disabled={erspanSwitchValue !== 1}
                     >
                       <option value="">Select Erspan Type</option>
                       {Global_Erspan_Type.map((type, index) => (
@@ -2276,6 +2335,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-63"
+                      disabled={erspanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2291,6 +2351,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1023"
+                      disabled={erspanSwitchValue !== 1}
                     />
                   </div>
                 </Col>
@@ -2304,9 +2365,8 @@ const handleAction = (key) => {
       type="number"
       id="Add CPU VLAN Switch"
       className="form-control form-control-sm"
-      defaultValue={checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")}
-
-      onChange={updateAction.handleChange}
+      defaultValue={cpuVlanSwitchValue}
+      onChange={(e) => handleSwitchChange(e.target.value, setCpuVlanSwitchValue, "Add CPU VLAN")}
       onBlur={updateAction.handleBlur}
       placeholder="Ex: 0-1"
     />
@@ -2323,6 +2383,7 @@ const handleAction = (key) => {
     onChange={setSelectedEditCpuVlanInterfaces}
     labelledBy="Select CPU VLAN Interfaces"
     isCreatable={true}
+    disabled={cpuVlanSwitchValue !== 1}
   />
 </div>
   <div className="mb-1 with-200 ml-1">
@@ -2338,7 +2399,8 @@ const handleAction = (key) => {
       onChange={updateAction.handleChange}
       onBlur={updateAction.handleBlur}
       placeholder="Enter load balance mode"
-    />
+      disabled={cpuVlanSwitchValue !== 1}
+      />
   </div>
   <div className="mb-1 with-200 ml-1">
     <label htmlFor="Cpu Vlan Load Balance Weight" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2353,7 +2415,8 @@ const handleAction = (key) => {
       onChange={updateAction.handleChange}
       onBlur={updateAction.handleBlur}
       placeholder="Enter load balance weight"
-    />
+      disabled={cpuVlanSwitchValue !== 1}
+      />
   </div>
 </Col>
 <Col md="12 p-3 mb-2">
@@ -2366,8 +2429,8 @@ const handleAction = (key) => {
       type="number"
       id="Edit MAC Switch"
       className="form-control form-control-sm"
-      defaultValue={checkaditionalaction("Additional Action", "Edit MAC", "Switch")}
-      onChange={updateAction.handleChange}
+      defaultValue={editMacSwitchValue}
+      onChange={(e) => handleSwitchChange(e.target.value, setEditMacSwitchValue, "Edit MAC")}
       onBlur={updateAction.handleBlur}
       placeholder="Ex: 0-1"
     />
@@ -2384,6 +2447,7 @@ const handleAction = (key) => {
       onChange={updateAction.handleChange}
       onBlur={updateAction.handleBlur}
       placeholder="Ex: 5e:4d:3c:2b:1a:0"
+      disabled={editMacSwitchValue !== 1}
     />
   </div>
   <div className="mb-1 with-200 ml-1">
@@ -2398,6 +2462,8 @@ const handleAction = (key) => {
       onChange={updateAction.handleChange}
       onBlur={updateAction.handleBlur}
       placeholder="Ex: 5e:4d:3c:2b:1a:0"
+      disabled={editMacSwitchValue !== 1}
+
     />
   </div>
   <div className="mb-1 with-200 ml-1">
@@ -2410,6 +2476,8 @@ const handleAction = (key) => {
       defaultValue={checkaditionalaction("Additional Action", "Edit MAC", "Edit Mac Type")}
       onChange={updateAction.handleChange}
       onBlur={updateAction.handleBlur}
+      disabled={editMacSwitchValue !== 1}
+
     >
       <option value="">Select Type</option>
       <option value="both">both</option>
@@ -2429,9 +2497,9 @@ const handleAction = (key) => {
                       id="Add Tenant Tag Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={tenantTagSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setTenantTagSwitchValue, "Add Tenant Tag")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2448,6 +2516,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-16777215"
+                      disabled={tenantTagSwitchValue !== 1}
                     />
 
                   </div>
@@ -2464,6 +2533,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1"
+                      disabled={tenantTagSwitchValue !== 1}
                     />
                   </div>
                 </Col>
@@ -2479,9 +2549,9 @@ const handleAction = (key) => {
                       id="Add VLAN Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Add VLAN", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={vlanSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setVlanSwitchValue, "Add VLAN")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2498,6 +2568,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: "
+                      disabled={vlanSwitchValue !== 1}
                     />
 
                   </div>
@@ -2514,6 +2585,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: normal"
+                      disabled={vlanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2529,6 +2601,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-4096 (multiple value by ,)"
+                      disabled={vlanSwitchValue !== 1}
                     />
                   </div>
                 </Col>
@@ -2550,8 +2623,8 @@ const handleAction = (key) => {
                       id="Designated Strip Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Designated Strip", "Switch")}
-                      onChange={updateAction.handleChange}
+                      defaultValue={designatedStripSwitchValue}
+                      onChange={(e) => handleSwitchChange(e.target.value, setDesignatedStripSwitchValue, "Designated Strip")}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
@@ -2567,6 +2640,7 @@ const handleAction = (key) => {
     onChange={updateAction.handleChange}
     onBlur={updateAction.handleBlur}
     name="Strip Type Of Offset"
+    disabled={designatedStripSwitchValue !== 1}
   >
     <option value="">Select Offset Type</option>
     {Global_Designated_Strip.map((offsetType, index) => (
@@ -2590,6 +2664,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 23"
+                      disabled={designatedStripSwitchValue !== 1}
+
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2605,6 +2681,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 34"
+                      disabled={designatedStripSwitchValue !== 1}
+
                     />
                   </div>
                 </Col>
@@ -2625,9 +2703,9 @@ const handleAction = (key) => {
                       id="Time Stamping Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Time Stamping"] !== null ? editActionData['Additional Action']["Time Stamping"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Time Stamping", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={timeStampingSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setTimeStampingSwitchValue, "Time Stamping")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2648,10 +2726,11 @@ const handleAction = (key) => {
                       id="Slice Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Slice", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={sliceSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setSliceSwitchValue, "Slice")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
+                    
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2667,6 +2746,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 40-1550"
+                      disabled={sliceSwitchValue !== 1}
+
                     />
                   </div>
 
@@ -2681,6 +2762,8 @@ const handleAction = (key) => {
     onChange={updateAction.handleChange}
     onBlur={updateAction.handleBlur}
     name="Slice Type"
+    disabled={sliceSwitchValue !== 1}
+
   >
     <option value="">Select Slice Type</option>
     {Global_slice_type.map((sliceType, index) => (
@@ -2704,6 +2787,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0"
+                      disabled={sliceSwitchValue !== 1}
+
                     />
                   </div>
                 </Col>
@@ -2723,9 +2808,9 @@ const handleAction = (key) => {
                       id="VXLAN Encapsulation Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "VXLAN Encapsulation", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={vxlanEncapSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setVxlanEncapSwitchValue, "VXLAN Encapsulation")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2742,6 +2827,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66:55:55:55:55:55"
+                      disabled={vxlanEncapSwitchValue !== 1}
                     />
                   </div>
 
@@ -2758,6 +2844,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
+                      disabled={vxlanEncapSwitchValue !== 1}
+
                     />
                   </div>
 
@@ -2774,6 +2862,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1"
+                      disabled={vxlanEncapSwitchValue !== 1}
+
                     />
                   </div>
 
@@ -2790,6 +2880,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-16777215"
+                      disabled={vxlanEncapSwitchValue !== 1}
+
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2805,6 +2897,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-63"
+                      disabled={vxlanEncapSwitchValue !== 1}
+
                     />
                   </div>
                 </Col>
@@ -2824,8 +2918,8 @@ const handleAction = (key) => {
                       id="Remove Tunnel Header MPLS Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header MPLS"] !== null ? editActionData['Additional Action']["Remove Tunnel Header MPLS"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header MPLS", "Switch")}
-                      onChange={updateAction.handleChange}
+                      defaultValue={removeMplsSwitchValue}
+                      onChange={(e) => handleSwitchChange(e.target.value, setRemoveMplsSwitchValue, "Remove Tunnel Header MPLS")}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
@@ -2843,6 +2937,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0 - 16"
+                      disabled={removeMplsSwitchValue !== 1}
                     />
                   </div>
 
@@ -2863,9 +2958,9 @@ const handleAction = (key) => {
                       id="Remove Tunnel Header VXLAN Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VXLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VXLAN"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VXLAN", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={removeVxlanSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setRemoveVxlanSwitchValue, "Remove Tunnel Header VXLAN")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2882,6 +2977,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0 - 3"
+                      disabled={removeVxlanSwitchValue !== 1}
                     />
                   </div>
 
@@ -2901,9 +2997,9 @@ const handleAction = (key) => {
                       id="Remove Tunnel Header VLAN Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VLAN"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header VLAN", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={removeVlanSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setRemoveVlanSwitchValue, "Remove Tunnel Header VLAN")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2920,6 +3016,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0 - 16"
+                      disabled={removeVlanSwitchValue !== 1}
                     />
                   </div>
                 </Col>
@@ -2937,9 +3034,9 @@ const handleAction = (key) => {
                       id="Remove Tunnel Header GRE Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header GRE"] !== null ? editActionData['Additional Action']["Remove Tunnel Header GRE"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Remove Tunnel Header GRE", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={removeGreSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setRemoveGreSwitchValue, "Remove Tunnel Header GRE")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2956,6 +3053,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
+                      disabled={removeGreSwitchValue !== 1}
                     />
                   </div>
                 </Col>
@@ -2974,9 +3072,9 @@ const handleAction = (key) => {
                       id="GRE Encapsulation Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "GRE Encapsulation", "Switch")}
-                      onChange={updateAction.handleChange}
-                      onBlur={updateAction.handleBlur}
+                      defaultValue={greEncapSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setGreEncapSwitchValue, "GRE Encapsulation")}
+    onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
                   </div>
@@ -2993,6 +3091,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66:55:55:55:55:55"
+                      disabled={greEncapSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3008,6 +3107,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: name"
+                      disabled={greEncapSwitchValue !== 1}
+
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3022,6 +3123,8 @@ const handleAction = (key) => {
       onChange={updateAction.handleChange}
       onBlur={updateAction.handleBlur}
       placeholder="Ex: 0-63"
+      disabled={greEncapSwitchValue !== 1}
+
     />
   </div>
                 </Col>
@@ -3046,9 +3149,9 @@ const handleAction = (key) => {
                         type="text"
                         id="Desensitization Switch"
                         className="form-control form-control-sm"
-                        defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Switch")}
-                        onChange={updateAction.handleChange}
-                        onBlur={updateAction.handleBlur}
+                        defaultValue={desensitizationSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setDesensitizationSwitchValue, "Desensitization")}
+    onBlur={updateAction.handleBlur}
                         placeholder="Ex: 0-1"
                       />
                     </div>
@@ -3071,6 +3174,7 @@ const handleAction = (key) => {
     defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Select Mode") || ""}
     onChange={updateAction.handleChange}
     onBlur={updateAction.handleBlur}
+    disabled={desensitizationSwitchValue !== 1}
   >
     <option value="">Select Interface Type</option>
     <option value="keyword">keyword</option>
@@ -3096,6 +3200,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 32768 - 32767"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3117,6 +3223,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 0-65535"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3138,6 +3246,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 0-65535"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3159,6 +3269,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder='Ex: "aaa","bbb"'
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3178,6 +3290,8 @@ const handleAction = (key) => {
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Mode")}
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
+                        disabled={desensitizationSwitchValue !== 1}
+
                       >
                         <option value="">Select Mode</option>
                         <option value="set_num">set_num</option>
@@ -3202,6 +3316,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 0-255"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3223,6 +3339,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="0-65535"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3244,6 +3362,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="0-65535"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3264,6 +3384,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         name="Desensitization Offset Type"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       >
                         <option value="">Select Offset Type</option>
                         {Global_desensitization_offset_type.map((offsetType, index) => (
@@ -3292,6 +3414,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="Enter offset"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3313,6 +3437,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="Enter length"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
 
@@ -3334,6 +3460,8 @@ const handleAction = (key) => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         placeholder="Enter RC4 key"
+                        disabled={desensitizationSwitchValue !== 1}
+
                       />
                     </div>
                   </div>
@@ -3354,8 +3482,8 @@ const handleAction = (key) => {
                       id="Refill DMAC Hash Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Refill DMAC Hash", "Switch")}
-                      onChange={updateAction.handleChange}
+                      defaultValue={refillDmacSwitchValue}
+                      onChange={(e) => handleSwitchChange(e.target.value, setRefillDmacSwitchValue, "Refill DMAC Hash")}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
@@ -3373,6 +3501,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1-65535"
+                      disabled={refillDmacSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3388,6 +3517,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1-4"
+                      disabled={refillDmacSwitchValue !== 1}
+
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3403,6 +3534,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
+                      disabled={refillDmacSwitchValue !== 1}
+
                     />
                   </div>
                   
@@ -3430,9 +3563,9 @@ const handleAction = (key) => {
         type="number"
         id="Sample Output Switch"
         className="form-control form-control-sm"
-        defaultValue={checkaditionalaction("Additional Action", "Sample Output", "Switch")}
-        onChange={updateAction.handleChange}
-        onBlur={updateAction.handleBlur}
+        defaultValue={sampleOutputSwitchValue}
+    onChange={(e) => handleSwitchChange(e.target.value, setSampleOutputSwitchValue, "Sample Output")}
+    onBlur={updateAction.handleBlur}
         placeholder="Ex: 0-1"
       />
     </div>
@@ -3454,6 +3587,7 @@ const handleAction = (key) => {
         onChange={updateAction.handleChange}
         onBlur={updateAction.handleBlur}
         placeholder="Ex: 0-65535"
+        disabled={sampleOutputSwitchValue !== 1}
       />
     </div>
 
@@ -3474,6 +3608,8 @@ const handleAction = (key) => {
         onChange={updateAction.handleChange}
         onBlur={updateAction.handleBlur}
         placeholder="Ex: 0-655355"
+        disabled={sampleOutputSwitchValue !== 1}
+
       />
     </div>
 
@@ -3494,6 +3630,8 @@ const handleAction = (key) => {
         onChange={updateAction.handleChange}
         onBlur={updateAction.handleBlur}
         placeholder="Ex: 0-65535"
+        disabled={sampleOutputSwitchValue !== 1}
+
       />
     </div>
 
@@ -3513,6 +3651,8 @@ const handleAction = (key) => {
         onChange={updateAction.handleChange}
         onBlur={updateAction.handleBlur}
         name="Sample Output Mode"
+        disabled={sampleOutputSwitchValue !== 1}
+
       >
         <option value="">Select Output Mode</option>
         {Gloabl_sample_output_layer_type.map((mode, index) => (
@@ -3539,6 +3679,8 @@ const handleAction = (key) => {
         onChange={updateAction.handleChange}
         onBlur={updateAction.handleBlur}
         name="Sample Output Layer Type"
+        disabled={sampleOutputSwitchValue !== 1}
+
       >
         <option value="">Select Layer Type</option>
         {Global_sample_output_mode.map((layerType, index) => (
@@ -3566,8 +3708,8 @@ const handleAction = (key) => {
                       id="Add MAC Tag Switch"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Switch'] : ""}
-                      defaultValue={checkaditionalaction("Additional Action", "Add MAC Tag", "Switch")}
-                      onChange={updateAction.handleChange}
+                      defaultValue={macTagSwitchValue}
+                      onChange={(e) => handleSwitchChange(e.target.value, setMacTagSwitchValue, "Add MAC Tag")}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                     />
@@ -3585,6 +3727,7 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3600,6 +3743,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66"
+                      disabled={macTagSwitchValue !== 1}
+
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3615,6 +3760,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 77"
+                      disabled={macTagSwitchValue !== 1}
+
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3630,6 +3777,8 @@ const handleAction = (key) => {
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 66"
+                      disabled={macTagSwitchValue !== 1}
+
                     />
                   </div>
                 </Col>
