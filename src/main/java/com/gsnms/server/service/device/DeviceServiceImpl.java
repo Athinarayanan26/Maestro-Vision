@@ -132,8 +132,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private LicenseRepository licenseRepository;
     @Autowired
-    private MemCheckRepository memCheckRepository;
-    @Autowired
     private NetflowRepository netflowRepository;
     @Autowired
     private RuleToActionRepository ruleToActionRepository;
@@ -326,7 +324,6 @@ public class DeviceServiceImpl implements DeviceService {
                     interfaceStatsRepository.deleteByDeviceId(deviceId);
                     ipReassRepository.deleteByDeviceId(deviceId);
                     licenseRepository.deleteByDeviceId(deviceId);
-                    memCheckRepository.deleteByDeviceId(deviceId);
                     netflowRepository.deleteByDeviceId(deviceId);
                     ruleToActionRepository.deleteByDeviceId(deviceId);
                     sflowRepository.deleteByDeviceId(deviceId);

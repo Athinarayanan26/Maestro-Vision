@@ -18,6 +18,8 @@ public class SysDebugEntity {
 
     @ArangoId
     private String arangoId;
+
     private String deviceId;
+
     private Object memcheck;
 }

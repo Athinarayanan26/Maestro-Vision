@@ -131,9 +131,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     RuleToActionRepository ruleToActionRepository;
 
     @Autowired
-    MemCheckRepository memCheckRepository;
-
-    @Autowired
     IngressRepository ingressRepository;
 
     @Autowired
@@ -659,15 +656,13 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SysDebugEntity entity = sysDebugRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getMemcheck();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
-            return ResponseEntity.ok(systemDTO);
+            MemCheckDTO memCheckDTO = new MemCheckDTO(mapDataObj);
+            return ResponseEntity.ok(memCheckDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting System Debug to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
-
-
 
     @Override
     public ResponseEntity<Object> getSipConfig(String deviceId) {
@@ -1013,20 +1008,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             RuleToActionEntity entity = ruleToActionRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
             Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(mapDataObj);
-            return ResponseEntity.ok(systemDTO);
-        } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
-            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public ResponseEntity<Object> getMemCheck(String deviceId) {
-        try {
-            MemCheckEntity entity =memCheckRepository.findByDeviceId(deviceId).get();
-            String mapObj = entity.getPre_tasks();
-            //Map<String, Object> mapDataObj = (Map<String, Object>) entity.getPre_tasks();
-            MemCheckDTO systemDTO = new MemCheckDTO(mapObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

@@ -122,9 +122,6 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getRuleToActionConfig(String deviceId);
 
-    ResponseEntity<Object> getMemCheck(String deviceId);
-
-
     ResponseEntity<Object> getIngressGroup(String deviceId);
 
     ResponseEntity<Object> getIngressGroupStat(String deviceId);

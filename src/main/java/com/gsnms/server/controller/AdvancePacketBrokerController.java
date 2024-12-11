@@ -484,9 +484,9 @@ public class AdvancePacketBrokerController {
 
     }
 
-    @PostMapping("debug/mem_check") //Checked
-    public ResponseEntity<Object> MemCheckDTO(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getMemCheck(baseDTO.getDeviceId());
+    @PostMapping("/debug/mem_check") //Checked
+    public ResponseEntity<Object> getSystemDebug(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemDebug(baseDTO.getDeviceId());
     }
 
     @PostMapping("/gre/config") //Checked
@@ -498,8 +498,6 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> addAclConfig(@RequestBody AclConfigDTO configDTO) {
         return advanceService.addAclConfig(configDTO);
     }
-
-
 
     @PostMapping("/acl/setconfigrulemap") //Checked
     public ResponseEntity<Object> setAclConfigRuleMap(@RequestBody AclConfigRuleMapDTO configDTO) {
@@ -786,10 +784,6 @@ public class AdvancePacketBrokerController {
     @PostMapping("/interface/setingress")
     public ResponseEntity<Object> setInterfaceIngressConfig(@RequestBody InterfaceIngressConfigDTO interfaceDTO) {
         return advanceService.setInterfaceIngressConfig(interfaceDTO);
-    }
-
-    public ResponseEntity<Object> getSystemDebug(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getSystemDebug(baseDTO.getDeviceId());
     }
 
     //UN CHECKED SET CODES.............................................
