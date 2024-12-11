@@ -155,9 +155,9 @@ public class IngressConfigListDTO {
         Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
         this.egress_config = new IngressEgressDTO(egressConfig != null ? egressConfig : new HashMap<>());
 
-        this.arp_send_flag = dynamicValue.getOrDefault("arp_send_flag", "0");
-        this.neighbor_discover_flag = dynamicValue.getOrDefault("neighbor_discover_flag", "0");
-        this.port_id = dynamicValue.getOrDefault("port_id", "");
+        this.arp_send_flag = dynamicValue.getOrDefault("arp_send_flag", 0);
+        this.neighbor_discover_flag = dynamicValue.getOrDefault("neighbor_discover_flag", 0);
+        this.port_id = dynamicValue.getOrDefault("port_id", 0);
 
         this.mac = dynamicValue.containsKey("mac") ?advanceCommonUtils.convertToString(dynamicValue.get("mac")) : "";
         this.ipv4_addr = dynamicValue.containsKey("ipv4_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_addr")) : "";
