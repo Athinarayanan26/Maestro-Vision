@@ -35,6 +35,7 @@ import { CardTitle, Modal, CardText, Button, Card, CardBody, CardHeader, CardLin
 const ActionConfiguration = () => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
+  const [deletedActionId, setDeletedActionId] = useState(null);
 
   const [selectedFromOptions, setSelectedFromOptions] = useState(null);
   const [selectedCpuVlanInterfaces, setSelectedCpuVlanInterfaces] = useState([]);
@@ -113,14 +114,36 @@ const ActionConfiguration = () => {
 
 
 
-  const handleDelete = (groupid) => {
 
+  
+  useEffect(() => {
+    if (deletedActionId && pro_actionLoading === false) {
+
+      dispatch(getActionData({ "deviceId": deviceIpAddress }));
+      setDeletedActionId(null); // Reset only after loading is complete
+    }
+  }, [deletedActionId, pro_actionLoading, deviceIpAddress]);
+  
+  // 3. Update the delete handler
+  const handleDelete = (groupid) => {
+    console.log('Delete initiated for action ID:', groupid);
+    setDeletedActionId(groupid);
     dispatch(deleteActionData({
       "deviceId": deviceIpAddress,
       "id": parseInt(groupid)
-    }))
-  }
-
+    }));
+  };
+  
+  // Effect for handling deletion and refresh
+  useEffect(() => {
+   if (deletedActionId && !pro_actionLoading) {
+ 
+      dispatch(getActionData({ "deviceId": deviceIpAddress }));
+      setDeletedActionId(null);
+    
+    }
+  }, [pro_actionLoading, deletedActionId]);
+  
 
 
 
@@ -502,7 +525,7 @@ const handleAction = (key) => {
 
 
           {!Array.isArray(pro_getactiondata) ?
-            Object.keys(pro_getactiondata['Id']).map((key, value, index) => (
+            Object.keys(pro_getactiondata?.Id).map((key, actionId) => (
               <Card
                 style={{
                   width: '14rem',
@@ -511,7 +534,7 @@ const handleAction = (key) => {
                   marginBottom: '3px',
                   marginRight: '6px'
                 }}
-                key={index}
+                key={actionId}
               >
                 <CardHeader
                   style={{
@@ -1433,7 +1456,7 @@ const handleAction = (key) => {
 
 
 
-                <Col md="12 p-3 mb-2" >
+                <Col md="12 p-3 mb-1" >
             
                   <h5>Desensitization</h5>
                   <div className="row">
@@ -3006,7 +3029,7 @@ const handleAction = (key) => {
 
 
 
-                <Col md="12 p-3 mb-4" >
+                <Col md="12 p-3 mb-1" >
                   <h5>Desensitization</h5>
                   <div className="row">
                     {/* First field */}
