@@ -1,17 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import ACLGroupForm from "./ACLGroupForm";
-import { FaEdit } from "react-icons/fa";
-
 import { useParams } from "react-router-dom";
-
 import { IoMdClose } from "react-icons/io";
 import { getAclConfigData } from "../../../../store/AdvancedPacketBroker/action";
-
 import "react-toastify/dist/ReactToastify.css";
 import { CardTitle, Modal, CardText, Card, CardBody, CardHeader } from "reactstrap";
 import { UncontrolledTooltip } from "reactstrap";
-
+import { systemInfoStyles } from "../CommonStyle";
 
 const ACLConfiguration = () => {
   const dispatch = useDispatch();
@@ -53,23 +49,24 @@ const ACLConfiguration = () => {
               <Card
                 style={{
                   width: '14rem',
-                  borderRadius: '0px',
+                  borderRadius: '4px',
                   marginTop: '3px',
                   marginBottom: '3px',
                   marginRight: '6px'
+                
                 }}
                 key={index}
               >
                 <CardHeader style={{ minHeight: '36px' }}>
                   <CardTitle tag="h5" style={{ margin: '0px' }}>
-                    {key}
-                    <div className="d-flex justify-content-end fs-14" style={{ position: "absolute", right: "20px", top: "8px" }}>
+                    {key.replace('_', ' ')}
+                    <div className="d-flex justify-content-end fs-14" style={{ position: "absolute", right: "10px", top: "4px" }}>
                       <button
                         id={`editGroup${index}`}
-                        className="btn p-1"
+                        style={{...systemInfoStyles.editButton }}
                         onClick={() => handleGroup(key)}
                       >
-                        <i className="ri-edit-line text-primary" />
+                        <i className="ri-edit-line" />
                       </button>
                       <UncontrolledTooltip placement="top" target={`editGroup${index}`}>
                         Edit Group
@@ -113,8 +110,5 @@ const ACLConfiguration = () => {
     </React.Fragment>
   );
 };
-
-
-
 
 export default ACLConfiguration;

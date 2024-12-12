@@ -4,10 +4,13 @@ import { useDispatch } from 'react-redux';
 import { Input, Button, Spinner, Row, Col, Form, FormGroup, Label, Nav, NavItem, UncontrolledTooltip } from 'reactstrap';
 import { toast } from 'react-toastify';
 import { buttonStyles } from '../CommonStyle';
+import SimpleBar from 'simplebar-react';
 import 'react-toastify/dist/ReactToastify.css';
+import 'simplebar-react/dist/simplebar.min.css';
 import axios from 'axios';
 import { PRO_GET_ACL_RULE_URL, PRO_ADD_ACL_RULE_URL, PRO_UPDATE_ACL_RULE_URL, PRO_DELETE_ACL_RULE_URL } from '../../../../helpers/url_helper';
 import { RiAddLine, RiRefreshLine, RiSaveLine, RiCloseLine } from 'react-icons/ri';
+import { RiBrush2Line } from 'react-icons/ri';
 import Select from 'react-select';
 
 const ACLGroupForm = ({ groupid }) => {
@@ -18,6 +21,7 @@ const ACLGroupForm = ({ groupid }) => {
   const [ruleType, setRuleType] = useState('l2');
   const [ruleId, setRuleId] = useState('');
   const [formData, setFormData] = useState({});
+  const [initialFormData, setInitialFormData] = useState({});
   const [groupData, setGroupData] = useState(null);
   const [isEdit, setIsEdit] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -34,9 +38,9 @@ const ACLGroupForm = ({ groupid }) => {
         deviceId,
         group: groupid
       });
-     
-        setGroupData(response);
-    
+
+      setGroupData(response);
+
     } catch (error) {
       console.error('Error fetching group data:', error);
     }
@@ -65,14 +69,36 @@ const ACLGroupForm = ({ groupid }) => {
     setRuleId(index);
     setRuleType(rule['Rule Type']);
     setFormData(rule['Rule Cfg']);
+    setInitialFormData(rule['Rule Cfg']);
   };
 
   const handleCloseForm = () => {
     setShowForm(false);
     setFormData({});
+    setInitialFormData({});
     setRuleId('');
     setRuleType('l2');
     setIsEdit(false);
+  };
+
+  const handleResetType = (typeValue) => {
+    const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
+    const fieldNames = fieldsToReset.map(field => field.name);
+    
+    const newFormData = { ...formData };
+    fieldNames.forEach(fieldName => {
+      delete newFormData[fieldName];
+    });
+    
+    setFormData(newFormData);
+  };
+
+  const handleGlobalReset = () => {
+    setFormData({});
+    if (ruleType === 'combined') {
+      setCombinedRules([]);
+      setSelectedRuleTypes([]);
+    }
   };
 
   const RULE_TYPES = [
@@ -86,7 +112,7 @@ const ACLGroupForm = ({ groupid }) => {
     { value: 'url', label: 'URL' },
     { value: 'tcpflag', label: 'TCP Flag' },
     { value: 'regex', label: 'Regex' },
-    { value: 'combined', label: 'Combined'}
+    { value: 'combined', label: 'Combined' }
   ];
 
   const RULE_TYPE_OPTIONS = RULE_TYPES.map(type => ({
@@ -183,7 +209,7 @@ const ACLGroupForm = ({ groupid }) => {
       const newType = e.target.value;
       setRuleType(newType);
       setFormData({});
-      
+
       if (newType === 'combined') {
         setSelectedRuleTypes([]);
         setCombinedRules([]);
@@ -202,6 +228,21 @@ const ACLGroupForm = ({ groupid }) => {
     }));
   };
 
+  const hasChanges = () => {
+    if (!isEdit) return true;
+    return JSON.stringify(formData) !== JSON.stringify(initialFormData);
+  };
+
+  const isFormValid = () => {
+    if (!ruleId.trim()) return false;
+
+    if (ruleType === 'combined') {
+      if (!selectedRuleTypes.length) return false;
+      return hasFormData(formData);
+    }
+    return hasFormData(formData);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -218,7 +259,7 @@ const ACLGroupForm = ({ groupid }) => {
     setIsLoading(true);
     try {
       let payload;
-      
+
       if (ruleType === 'combined') {
         const currentTypeData = selectedRuleTypes.length > 0 ? {
           "Rule Cfg": formData,
@@ -260,7 +301,7 @@ const ACLGroupForm = ({ groupid }) => {
 
       const url = isEdit ? PRO_UPDATE_ACL_RULE_URL : PRO_ADD_ACL_RULE_URL;
       const response = await axios.post(url, payload);
-      
+
       if (response?.statusCode === 200) {
         toast.success(response?.message || `Rule ${isEdit ? 'updated' : 'added'} successfully`);
         handleCloseForm();
@@ -275,34 +316,96 @@ const ACLGroupForm = ({ groupid }) => {
     }
   };
 
+  const hasFormData = (data) => {
+    return Object.keys(data).length > 0 && Object.values(data).some(value => value !== '');
+  };
+
+  const hasTypeFormData = (typeValue) => {
+    const fieldsToCheck = RULE_TYPE_FIELDS[typeValue] || [];
+    const fieldNames = fieldsToCheck.map(field => field.name);
+    
+    return fieldNames.some(fieldName => {
+      const value = formData[fieldName];
+      return value !== undefined && value !== '';
+    });
+  };
+
   const renderFormFields = () => {
     if (ruleType === 'combined') {
       return (
         <>
           {selectedRuleTypes.map((type, index) => (
-            <div key={index} className="border p-3 mb-3">
-              <Button
+            <div key={index} className="position-relative border p-3 mb-3 mt-3">
+              <div
                 style={{
-                  background: '#e6f3ff',
-                  border: '1px solid #0d6efd',
-                  color: '#0d6efd',
-                  padding: '4px 10px',
-                  borderRadius: '4px',
-                  marginBottom: '10px'
+                  position: 'absolute',
+                  top: '-12px',
+                  left: '10px',
+                  background: 'white',
+                  padding: '0 5px'
                 }}
               >
-                {type.label}
-              </Button>
+                <span style={{
+                  color: '#0d6efd',
+                  fontWeight: '500'
+                }}>
+                  <strong>{type.label}</strong>
+                </span>
+              </div>
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '-12px',
+                  right: '10px',
+                  background: 'white',
+                  padding: '0 5px'
+                }}
+              >
+                <Button
+                  id={`resetBtn${index}`}
+                  onClick={() => handleResetType(type.value)}
+                  disabled={!hasTypeFormData(type.value)}
+                  style={{
+                    ...buttonStyles.base,
+                    background: '#fff3cd',
+                    border: '1px solid #ffc107',
+                    color: '#ffc107',
+                    opacity: !hasTypeFormData(type.value) ? 0.6 : 1
+                  }}
+                >
+                  <RiBrush2Line style={{ fontSize: '14px' }} />
+                </Button>
+                <UncontrolledTooltip placement="bottom" target={`resetBtn${index}`}>
+                  Reset {type.label} Fields
+                </UncontrolledTooltip>
+              </div>
+
               {renderTypeSpecificFields(type.value)}
+
             </div>
           ))}
 
           {combinedRules.length > 0 && (
             <div className="mt-4">
-              <h6>Added Rules:</h6>
+
               {combinedRules.map((rule, index) => (
-                <div key={index} className="border p-1 mb-1">
-                  <strong>{rule["Rule Type"]}</strong>
+                <div key={index} className="position-relative border p-3 mb-2">
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '-12px',
+                      left: '10px',
+                      background: 'white',
+                      padding: '0 5px'
+                    }}
+                  >
+                    <span style={{
+                      color: '#0d6efd',
+                      fontWeight: '500'
+                    }}>
+                      {RULE_TYPES.find(t => t.value === rule["Rule Type"])?.label}
+                    </span>
+                  </div>
                   <pre>{JSON.stringify(rule["Rule Cfg"], null, 2)}</pre>
                 </div>
               ))}
@@ -312,7 +415,13 @@ const ACLGroupForm = ({ groupid }) => {
       );
     }
 
-    return renderTypeSpecificFields(ruleType);
+    return (
+      <div>
+
+        {renderTypeSpecificFields(ruleType)}
+
+      </div>
+    );
   };
 
   const renderTypeSpecificFields = (type) => {
@@ -322,7 +431,7 @@ const ACLGroupForm = ({ groupid }) => {
     return (
       <Row>
         {fields.map(field => (
-          <Col md={4} key={field.name} className="mb-1">
+          <Col md={3} key={field.name} className="mb-1">
             <FormGroup>
               <Label>{field.name}</Label>
               {field.type === 'select' ? (
@@ -371,11 +480,11 @@ const ACLGroupForm = ({ groupid }) => {
             >
               Config
             </Button>
-            <div className="mx-2" style={{width: '1px', height: '24px', background: '#e0e0e0'}}></div>
+            <div className="mx-2" style={{ width: '1px', height: '24px', background: '#e0e0e0' }}></div>
             <Button
               style={{
                 ...buttonStyles.base,
-                background: activeTab === 'stats' ? '#f0f7ff' : 'transparent', 
+                background: activeTab === 'stats' ? '#f0f7ff' : 'transparent',
                 border: `1px solid ${activeTab === 'stats' ? '#0d6efd' : '#e0e0e0'}`,
                 color: activeTab === 'stats' ? '#0d6efd' : '#666',
                 fontWeight: activeTab === 'stats' ? '500' : '400'
@@ -441,7 +550,7 @@ const ACLGroupForm = ({ groupid }) => {
                 <Button
                   id={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
                   onClick={handleSubmit}
-                  disabled={isLoading}
+                  disabled={isLoading || (isEdit && !hasChanges()) || !isFormValid()}
                   style={{
                     width: '28px',
                     height: '28px',
@@ -452,7 +561,8 @@ const ACLGroupForm = ({ groupid }) => {
                     borderRadius: '4px',
                     background: '#e6fff0',
                     border: '1px solid #10b981',
-                    color: '#10b981'
+                    color: '#10b981',
+                    opacity: isLoading || (isEdit && !hasChanges()) || !isFormValid() ? 0.6 : 1
                   }}
                 >
                   {isLoading ? (
@@ -463,6 +573,30 @@ const ACLGroupForm = ({ groupid }) => {
                 </Button>
                 <UncontrolledTooltip placement="bottom" target={isEdit ? "updateRuleBtn" : "saveRuleBtn"}>
                   {isEdit ? "Update Rule" : "Save Rule"}
+                </UncontrolledTooltip>
+
+                <Button
+                  id="globalResetBtn"
+                  onClick={handleGlobalReset}
+                  disabled={!hasFormData(formData) && (!ruleType === 'combined' || combinedRules.length === 0)}
+                  style={{
+                    width: '28px',
+                    height: '28px',
+                    padding: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '4px',
+                    background: '#fff3cd',
+                    border: '1px solid #ffc107',
+                    color: '#ffc107',
+                    opacity: (!hasFormData(formData) && (!ruleType === 'combined' || combinedRules.length === 0)) ? 0.6 : 1
+                  }}
+                >
+                  <RiBrush2Line style={{ fontSize: '14px' }} />
+                </Button>
+                <UncontrolledTooltip placement="bottom" target="globalResetBtn">
+                  Reset All Fields
                 </UncontrolledTooltip>
 
                 <Button
@@ -487,6 +621,7 @@ const ACLGroupForm = ({ groupid }) => {
                 <UncontrolledTooltip placement="bottom" target="closeFormBtn">
                   Cancel
                 </UncontrolledTooltip>
+
               </>
             )}
           </div>
@@ -526,8 +661,10 @@ const ACLGroupForm = ({ groupid }) => {
                       </Input>
                     </FormGroup>
                   </Col>
+
+
                   {ruleType === 'combined' && (
-                    <Col md={6}>
+                    <Col md={5}>
                       <FormGroup>
                         <Label>Select Rule Types</Label>
                         <Select
@@ -540,10 +677,14 @@ const ACLGroupForm = ({ groupid }) => {
                         />
                       </FormGroup>
                     </Col>
+
                   )}
+
                 </Row>
 
-                {renderFormFields()}
+                <SimpleBar style={{ maxHeight: 'calc(100vh - 250px)' }}>
+                  {renderFormFields()}
+                </SimpleBar>
               </Form>
             )}
 
@@ -556,7 +697,7 @@ const ACLGroupForm = ({ groupid }) => {
                       <strong>Rule {index}</strong> - Type: {rule['Rule Type']}
                     </div>
                     <div className="d-flex gap-2">
-                      <Button 
+                      <Button
                         id={`editBtn${index}`}
                         onClick={() => handleEdit(rule, index)}
                         style={{
@@ -619,6 +760,7 @@ const ACLGroupForm = ({ groupid }) => {
       <div className="p-4">
         {renderContent()}
       </div>
+
     </div>
   );
 };
