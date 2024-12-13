@@ -4,6 +4,7 @@
   "homepage": ".",
   "private": true,
   "dependencies": {
+    "@antv/g6": "^3.7.1",
     "@dagrejs/dagre": "^1.1.4",
     "@emotion/styled": "^11.11.0",
     "@mui/icons-material": "^5.11.16",
@@ -26,6 +27,7 @@
     "list.js": "^2.3.1",
     "moment": "^2.29.4",
     "moment-timezone": "^0.5.43",
+    "randomcolor": "^0.6.2",
     "react": "^18.3.1",
     "react-apexcharts": "1.4.0",
     "react-bootstrap": "^2.7.2",
