@@ -38,9 +38,8 @@ const CreateAction = (actionForm) => {
   const [actionId, setActionId] = useState({});
   const [modal_list, setmodal_list] = useState(actionForm);
   const tog_list = () => {
-    setmodal_list(!modal_list);
+    setmodal_list(!actionForm);
   };
-
 
   const { pro_actionLoading, pro_getactiondata, pro_getsflowconfig } = useSelector((state) => ({
     pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
@@ -118,7 +117,7 @@ const CreateAction = (actionForm) => {
     setActionId(key)
     
     // Initialize the selected interfaces
-    if (pro_getactiondata["Id"][key]?.["Basis Action"]?.["Interfaces"]) {
+    if (pro_getactiondata["Id"][key]?.["Basis Action"]?.["Interfaces"] !== undefined) {
       const initialInterfaces = pro_getactiondata["Id"][key]["Basis Action"]["Interfaces"].map(interfaceitem => ({
         label: interfaceitem,
         value: interfaceitem

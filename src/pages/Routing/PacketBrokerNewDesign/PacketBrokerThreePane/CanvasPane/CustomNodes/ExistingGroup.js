@@ -13,198 +13,6 @@ import {getGroupData,getIngressStatsData,getRule2actionData,getAclConfigData,get
 
 function ExistingGroup({ data, isConnectable }) {
 
-console.log(data)
-  const mapList = [
-    {
-      "id": "f3205",
-      "type": "existingFilter",
-      "position": {
-        "x": 0,
-        "y": 0
-      },
-      "data": {
-        "label": "Group 9",
-        "mapData": {
-          "id": "map/2286",
-          "arangoId": "map/3333",
-          "deviceId": "10.200.10.190",
-          "mapId": "group_9",
-          "from": "IG48, IG49",
-          "pushVlan": null,
-          "description": "",
-          "isCLI": false,
-          "ruleIdList": [
-            "2"
-          ]
-        },
-        "modeofcreation": "Map"
-      },
-      "selected": false,
-      "deletable": false,
-      "selectable": true,
-      "draggable": false,
-      "connectable": true,
-      "targetPosition": "left",
-      "sourcePosition": "right",
-      "measured": {
-        "width": 86,
-        "height": 101
-      },
-      "style": {
-        "zIndex": 1
-      }
-    },
-    {
-      "id": "f7787",
-      "type": "existingFilter",
-      "position": {
-        "x": 0,
-        "y": 220
-      },
-      "data": {
-        "label": "Group 8",
-        "mapData": {
-          "id": "map/438",
-          "arangoId": "map/1273",
-          "deviceId": "10.200.10.190",
-          "mapId": "group_8",
-          "from": "",
-          "pushVlan": null,
-          "description": "",
-          "isCLI": false,
-          "ruleIdList": []
-        },
-        "modeofcreation": "Map"
-      },
-      "selected": false,
-      "deletable": false,
-      "selectable": true,
-      "draggable": false,
-      "connectable": true,
-      "targetPosition": "left",
-      "sourcePosition": "right",
-      "measured": {
-        "width": 86,
-        "height": 101
-      },
-      "style": {
-        "zIndex": 1
-      }
-    },
-    {
-      "id": "f9290",
-      "type": "existingFilter",
-      "position": {
-        "x": 0,
-        "y": 440
-      },
-      "data": {
-        "label": "Group 39",
-        "mapData": {
-          "id": "map/3489",
-          "arangoId": "map/4248",
-          "deviceId": "10.200.10.190",
-          "mapId": "group_39",
-          "from": "",
-          "pushVlan": null,
-          "description": "",
-          "isCLI": false,
-          "ruleIdList": []
-        },
-        "modeofcreation": "Map"
-      },
-      "selected": false,
-      "deletable": false,
-      "selectable": true,
-      "draggable": false,
-      "connectable": true,
-      "targetPosition": "left",
-      "sourcePosition": "right",
-      "measured": {
-        "width": 86,
-        "height": 101
-      },
-      "style": {
-        "zIndex": 1
-      }
-    },
-    {
-      "id": "f3474",
-      "type": "existingFilter",
-      "position": {
-        "x": 0,
-        "y": 660
-      },
-      "data": {
-        "label": "Group 5",
-        "mapData": {
-          "id": "map/3422",
-          "arangoId": "map/5156",
-          "deviceId": "10.200.10.190",
-          "mapId": "group_5",
-          "from": "",
-          "pushVlan": null,
-          "description": "",
-          "isCLI": false,
-          "ruleIdList": []
-        },
-        "modeofcreation": "Map"
-      },
-      "selected": false,
-      "deletable": false,
-      "selectable": true,
-      "draggable": false,
-      "connectable": true,
-      "targetPosition": "left",
-      "sourcePosition": "right",
-      "measured": {
-        "width": 86,
-        "height": 101
-      },
-      "style": {
-        "zIndex": 1
-      }
-    },
-    {
-      "id": "f3862",
-      "type": "existingFilter",
-      "position": {
-        "x": 0,
-        "y": 880
-      },
-      "data": {
-        "label": "Group 4",
-        "mapData": {
-          "id": "map/1119",
-          "arangoId": "map/7764",
-          "deviceId": "10.200.10.190",
-          "mapId": "group_4",
-          "from": "",
-          "pushVlan": null,
-          "description": "",
-          "isCLI": false,
-          "ruleIdList": []
-        },
-        "modeofcreation": "Map"
-      },
-      "selected": false,
-      "deletable": false,
-      "selectable": true,
-      "draggable": false,
-      "connectable": true,
-      "targetPosition": "left",
-      "sourcePosition": "right",
-      "measured": {
-        "width": 86,
-        "height": 101
-      },
-      "style": {
-        "zIndex": 1
-      }
-    }
-  ]
-
-  
 
 
 
@@ -270,11 +78,9 @@ console.log(data)
     return pro_getacldata["aclGroups"] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid]["rules"] !== undefined ? pro_getacldata["aclGroups"]["group_"+groupid]["rules"].length:{} 
   }
     const interfaceParams = (!Array.isArray(pro_getinterfaceconfig) && Object.keys(pro_getinterfaceconfig["Interface Id"]).length !== 0 )? pro_getinterfaceconfig["Interface Id"] : {"Interface Id": {}}
-  console.log(pro_getrule2actiondata)
-  console.log(Object.keys(pro_getrule2actiondata).length)
-  //const inputData = !Array.isArray(pro_getrule2actiondata.Id) && pro_getrule2actiondata.Id !== undefined && pro_getrule2actiondata.Id !== null  ? pro_getrule2actiondata : {}
-  
-const inputData = {"Id":{}}
+
+  const inputData = !Array.isArray(pro_getrule2actiondata.Id) && pro_getrule2actiondata.Id !== undefined && pro_getrule2actiondata.Id !== null && Object.keys(pro_getrule2actiondata).length > 0 ? pro_getrule2actiondata : {}
+
   
   const result = {};
   
@@ -590,6 +396,9 @@ const inputData = {"Id":{}}
                   <ul className="nav__submenu">
                     <li className="nav__submenu-item " onClick={handleEditClick}>
                       <a><i className="ri-pencil-fill"></i> Edit</a>
+                    </li>
+                    <li className="nav__submenu-item ">
+                      <a><i className="ri-pencil-fill"></i> Action</a>
                     </li>
                     <li className="nav__submenu-item " onClick={handleStats}>
                       <a><i className="ri-line-chart-fill"></i> Stats</a>

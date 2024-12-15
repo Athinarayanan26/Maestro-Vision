@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useAdvancedPacketBroker } from "../Context/Context";
-import { ReactFlow, Panel,useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, getIncomers, getOutgoers, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
+import { ReactFlow, Panel,useReactFlow, useNodesState , useEdgesState, ReactFlowProvider, ConnectionMode, Background, getIncomers, getOutgoers, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
 import { Row, CardBody, Card, Spinner } from "reactstrap";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
@@ -56,7 +56,6 @@ const DeviceManagentSetupFlow = ({  onFitViewComplete, shouldIncreaseWidth, onIn
 
   const [elagConfigData, setElagConfigData] = useState({});
 
-
   useEffect(() => {
     dispatch(getGroupData({"deviceId":deviceId}))
     dispatch(getRule2actionData({"deviceId":deviceId}))
@@ -98,16 +97,13 @@ const findRuleList = (groupid) => {
   return pro_getacldata["aclGroups"] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid] !== undefined && pro_getacldata["aclGroups"]["group_"+groupid]["rules"] !== undefined ? pro_getacldata["aclGroups"]["group_"+groupid]["rules"].length:{} 
 }
 
-const inputData = pro_getrule2actiondata && !Array.isArray(pro_getrule2actiondata) && pro_getrule2actiondata !== undefined && pro_getrule2actiondata !== null  ? pro_getrule2actiondata : {"Id":{}}
-
-
+const inputData = pro_getrule2actiondata && !Array.isArray(pro_getrule2actiondata) && pro_getrule2actiondata !== undefined && pro_getrule2actiondata !== null && pro_getrule2actiondata.length > 0  ? pro_getrule2actiondata : {"Id":{}}
 
 
 
 const result = {};
 
 
-console.log(elagConfigData)
 const findActionElagPorts = (elagname) => {
   const toportlist = []
   if (elagConfigData["interfaceId"] !== undefined && elagConfigData["interfaceId"][elagname] !== undefined && elagConfigData["interfaceId"][elagname]["Interfaces"] !== undefined) {
@@ -115,30 +111,55 @@ const findActionElagPorts = (elagname) => {
       toportlist.push(interfaceitem)
     ));
   }
+
   
-  console.log(toportlist)
   return toportlist.join(",");
 }
 
 const findActionInterfacesPorts = (actionid) => {
 
-  const toportlist = []
-  if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]?.["Basis Action"]?.["Interfaces"] !== undefined) {
-    pro_getactiondata["Id"][actionid]["Basis Action"]["Interfaces"].map(interfaceitem => (
-      toportlist.push(interfaceitem)
-    ));
-  }
-  if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"] !== undefined) {
   
-    ([pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"]]).map(interfaceitem => (
-      toportlist.push(findActionElagPorts(interfaceitem))
-    ));
+  const toportlist = []
+
+
+  const interfaceslist =  pro_getactiondata.Id[actionid]["Basis Action"].Interfaces;
+
+
+  if (interfaceslist && Array.isArray(interfaceslist)) {
+    interfaceslist.map(item => {
+        toportlist.push(item)
+      });
   }
-  console.log(toportlist)
+
+  const elags = pro_getactiondata.Id[actionid]["Basis Action"].Elags;
+
+
+  if (elags && Array.isArray(elags)) {
+    elags.map(item => {
+        toportlist.push(findActionElagPorts(item))
+      });
+  }
+
+  
+
+
+  // if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]?.["Basis Action"]?.["Interfaces"] !== undefined) {
+  //   pro_getactiondata["Id"][actionid]["Basis Action"]["Interfaces"].map(interfaceitem => (
+  //     toportlist.push(interfaceitem)
+  //   ));
+  // }
+  // if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"] !== undefined) {
+  
+  //   ([pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"]]).map(interfaceitem => (
+  //     toportlist.push(findActionElagPorts(interfaceitem))
+  //   ));
+  // }
+
+  
   return toportlist.filter(item => item !== "");
 }
 // Step 1: Process each ID to create result object
-if(Object.keys(pro_getrule2actiondata).length > 0 ){
+if(Object.keys(inputData).length > 0 ){
   Object.keys(inputData.Id || {}).forEach(id => {
     const rules = inputData.Id[id]["Ingress Config"]["Rule To Action"];
     
@@ -182,7 +203,8 @@ if(Object.keys(pro_getrule2actiondata).length > 0 ){
 // Object.keys(mergedEntries).forEach((key, index) => {
 //   filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
 // });
-console.log(!Array.isArray(result)  ? result : {})
+
+
 
 const newdata = {
   "IG8": {
@@ -266,7 +288,8 @@ const transformToNewNodes = (groupList) => {
 
 // Transform the data
 const transformedNodes = transformToNewNodes(groupList);
-console.log(transformedNodes)
+
+
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
   );
@@ -512,6 +535,7 @@ console.log(transformedNodes)
   );
 
   const createMapNodesAndEdges = useMemo(() => {
+
     return (mapData, allExistingNodes, allExistingEdges) => {
         const fromPorts = mapData?.data?.mapData?.from?.split(',').includes('') ? [] : mapData?.data?.mapData?.from?.split(',');
     
@@ -700,6 +724,10 @@ console.log(transformedNodes)
         setNodes([noDataNode]);
         setEdges([]);
       }
+      // if(Object.keys(pro_getrule2actiondata).length < 1){
+      //   setNodes([]);
+      //   setEdges([]);
+      // }
   }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId, setEditMap, setCenter]);
 
   const onDrop = useCallback(
@@ -713,7 +741,8 @@ console.log(transformedNodes)
           x: event.clientX,
           y: event.clientY,
         });
-        console.log(interfaceData)
+
+        
         let nodeType = 'draggedEthernet';
         if (interfaceData.name.startsWith('PortChannel')) {
           nodeType = 'draggedPortchannel';
@@ -875,6 +904,8 @@ console.log(transformedNodes)
   };
 
 
+console.log(nodes)
+console.log(edges)
 
 
   return (

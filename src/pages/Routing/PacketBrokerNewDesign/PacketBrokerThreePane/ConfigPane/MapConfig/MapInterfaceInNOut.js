@@ -15,7 +15,6 @@ const MapInterfaceStats = (props) => {
   const { pro_getingressstatsdata } = useSelector((state) => ({
     pro_getingressstatsdata: state?.AdvancedPP_reducer?.pro_getingressstatsdata,
   }));
-
   useEffect(() => {
     if (deviceId) {
       if (selectedDeviceOSVersion === "OCTEONTX") {
@@ -44,6 +43,7 @@ const MapInterfaceStats = (props) => {
         return iface;
       }else{
         console.log("Octeontx tool port stats")
+        
       }
 
     });
