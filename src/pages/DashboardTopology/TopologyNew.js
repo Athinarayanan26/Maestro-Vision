@@ -6,6 +6,7 @@ import RouterSelected from '../../assets/images/YellowRouter__2_-removebg-previe
 import { AiOutlineFullscreenExit } from "react-icons/ai";
 import { BiSolidToggleLeft, BiSolidToggleRight } from "react-icons/bi";
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 const controlsContainerStyle = {
   position: 'absolute',
@@ -122,6 +123,7 @@ const toggleContainerStyle = {
 
 
 const Graph = () => {
+  const navigate = useNavigate();
   const ref = useRef(null);
   const graphRef = useRef(null);
   const [showLabels, setShowLabels] = useState(true);
@@ -139,7 +141,7 @@ const Graph = () => {
     const fetchLLDPData = async () => {
       try {
         const response = await axios.get('http://localhost:8081/device/lldp');
-        
+    
         setLldpData(response);
       } catch (error) {
         console.error('Error fetching LLDP data:', error);
@@ -285,7 +287,11 @@ const isNeighborOnlyNode = (nodeId) => {
       };
 
       const nodes = new Set();
+      const isMainDevice = (nodeId) => {
+        return lldpData.some(device => device.deviceId === nodeId);
+      };
       const edges = [];
+      const nodesMap = new Map(); // Use a Map to ensure unique nodes
       const connectionMap = new Map();
 
       // Process LLDP data to extract nodes and edges
@@ -294,7 +300,9 @@ const isNeighborOnlyNode = (nodeId) => {
         nodes.add({
           id: device.deviceId,
           label: nodeLabel,
-      
+          isMainDevice: true  ,
+          systemName: device.systemName,
+          deviceId: device.deviceId
         });
 
         device.lldp.forEach(interfaceitem => {
@@ -303,7 +311,9 @@ const isNeighborOnlyNode = (nodeId) => {
             nodes.add({
               id: neighbor.state.managementAddress,
               label: neighborLabel,
-            
+              isMainDevice: false ,
+              systemName: neighbor.state.systemName,
+          deviceId: neighbor.state.managementAddress
             });
   
 
@@ -381,6 +391,8 @@ const isNeighborOnlyNode = (nodeId) => {
       };
 
    
+      console.log("data",data)
+      
       
 
       const width = ref.current.scrollWidth ;
@@ -448,7 +460,9 @@ const isNeighborOnlyNode = (nodeId) => {
           type: "image",
           img: Router,
           size: 200,
-        
+          style: {
+            cursor: 'pointer'  // Set a default cursor
+          },
           labelCfg: {
             position: 'bottom',
             offset: 10,
@@ -474,7 +488,7 @@ const isNeighborOnlyNode = (nodeId) => {
         const { item } = evt;
         const model = item.getModel();
         const tooltip = document.createElement('div');
-        
+
         Object.assign(tooltip.style, {
           position: 'absolute',
           backgroundColor: '#ffffff',
@@ -530,7 +544,7 @@ const isNeighborOnlyNode = (nodeId) => {
               border-bottom: 1px solid #eaeaea;
               padding-bottom: 4px;
             ">
-              Device Details
+        Device Details ${isMainDevice(model.id) ? '<span style="color: #1890ff">(Click to manage)</span>' : ''}
             </div>
             <div style="display: grid; gap: 4px;">
               <div style="display: flex; gap: 8px;">
@@ -755,11 +769,29 @@ const isNeighborOnlyNode = (nodeId) => {
         }
       });
 
+     
+      graphRef.current.on('node:click', (evt) => {
+        const { item } = evt;
+        const model = item.getModel();
+        
+        const tooltip = item.get('tooltip');
+        if (tooltip && tooltip.parentNode) {
+          tooltip.parentNode.removeChild(tooltip);
+          item.set('tooltip', null);
+        }
+
+        if (isMainDevice(model.id)) {
+          navigate(`/device/${model.id}/sonic`);
+        }
+      });
+
       graphRef.current.data(data);
       graphRef.current.render();
-      setTimeout(() => {
-        graphRef.current.fitView();
-      }, 100);
+      graphRef.current.on('afterlayout', () => {
+        if (graphRef.current) {
+          graphRef.current.fitView();
+        }
+      });
       graphRef.current.on('afterrender', () => {
         graphRef.current.fitView();
       });
