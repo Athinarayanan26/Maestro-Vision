@@ -5,7 +5,6 @@ db._create("acl");
 db._create("actions");
 db._create("alarms");
 db._create("alarm_events");
-db._create("advance_events");
 db._create("apbdevices");
 db._create("advance_device_license");
 db._create("device_license");

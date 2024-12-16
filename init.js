@@ -66,9 +66,14 @@ db._create("tcp_reass");
 db._create("tcpip_stack");
 db._create("user_alert");
 db._create("users");
-db.users.save(
-{"_class":"com.gsnms.server.entity.UserEntity","email":"admin@ecinetworks.com","password":"$2a$10$HU6HCdDeKXP.McQS1fVj0OzGzekRsQs.LC3z.9LXlordmjt197dmG","roles":["ROLE_ADMIN"],"username":"admin@ecinetworks.com", "isCli": true}
-);
+db.users.save({
+  "_class": "com.gsnms.server.entity.UserEntity",
+  "email": "admin@palcnetworks.com",
+  "password": "$2a$10$HU6HCdDeKXP.McQS1fVj0OzGzekRsQs.LC3z.9LXlordmjt197dmG",
+  "roles": ["ROLE_ADMIN"],
+  "username": "admin@palcnetworks.com",
+  "isCli": true
+});
 db.polling_interval_entity.save(
 {"_class": "com.gsnms.server.entity.PollingIntervalEntity","devicePollingInterval": 15,"deviceProcessPollingInterval": 30}
 );
