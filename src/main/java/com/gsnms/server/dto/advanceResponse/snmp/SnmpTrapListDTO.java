@@ -115,7 +115,7 @@ public class SnmpTrapListDTO {
     }
 
     private boolean isValidVersion(String version) {
-        return "v1".equals(version) || "V1".equals(version) || "v2c".equals(version);
+        return "v1".equals(version) || "v3".equals(version) || "v2c".equals(version);
     }
 
     public Object toMap() {
