@@ -50,8 +50,6 @@ public class CommonUtils {
     @Autowired
     private PollingIntervalRepository pollingIntervalRepository;
     @Autowired
-    private DeviceService deviceService;
-    @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
     @Autowired
     private UsersRepository usersRepository;
