@@ -29,6 +29,7 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   const [users, setUsers] = useState([]);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deletingUserId, setDeletingUserId] = useState(null);
 
   const [newUser, setNewUser] = useState({
     userName: "",
@@ -140,11 +141,13 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   };
 
   const handleDeleteUser = async (userId) => {
-    setDeleting(true);
+    setDeletingUserId(userId);
     try {
-      const response = await axios.post(DELETE_ONE_SNMP_USM_USERS, {
-        deviceId,
-        id: userId
+      const response = await axios.delete(DELETE_ONE_SNMP_USM_USERS, {
+        data: {
+          deviceId,
+          id: userId
+        }
       });
       if (response?.statusCode === 200) {
         toast.success("User deleted successfully", {
@@ -164,14 +167,16 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
         pauseOnFocusLoss: false
       });
     } finally {
-      setDeleting(false);
+      setDeletingUserId(null);
     }
   };
 
   const handleDeleteAll = async () => {
     setDeleting(true);
     try {
-      const response = await axios.post(DELETE_ALL_SNMP_USM_USERS, { deviceId });
+      const response = await axios.delete(DELETE_ALL_SNMP_USM_USERS, {
+        data: { deviceId }
+      });
       if (response?.statusCode === 200) {
         toast.success("All users deleted successfully", {
           toastId: 'delete-all-success',
@@ -377,10 +382,10 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
                     <Button
                       style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
                   onClick={() => handleDeleteUser(user.id)}
-                  disabled={deleting}
+                  disabled={deleting || deletingUserId === user.id}
                   id={`deleteBtn-${index}`}
                 >
-                  {deleting ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                  {deletingUserId === user.id ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
                 </Button>
                 <UncontrolledTooltip placement="top" target={`deleteBtn-${index}`}>
                       Delete User
