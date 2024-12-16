@@ -157,7 +157,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
 
     // Validation rules
     if (field === "Port") {
-      value = Math.min(Math.max(parseInt(value) || 0, 0), 65535);
+      value = Math.min(Math.max(parseInt(value) || 0, 0), 65535).toString(); // Convert to string
     }
     if (field === "Engine ID" && !value.startsWith("0x")) {
       value = "0x" + value;
@@ -178,12 +178,14 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
         Object.entries(trapData).filter(([field]) => !isFieldDisabled(field))
       );
 
+      // Ensure Port is sent as string
       const payload = {
         deviceId,
         isUpdate: false,
         traps: {
           [trapId]: {
-            ...filteredTrap
+            ...filteredTrap,
+            Port: filteredTrap.Port.toString() // Ensure Port is string
           }
         }
       };
