@@ -29,19 +29,19 @@ public class SnmpTrapListDTO {
     private String engined;
 
     @JsonProperty(value = "User Name")
-    private String userName;
+    private String user_name;
 
     @JsonProperty(value = "Auth Mode")
-    private String authMode;
+    private String auth_mode;
 
     @JsonProperty(value = "Password")
     private String password;
 
     @JsonProperty(value = "Priv Auth Mode")
-    private String privAuthMode;
+    private String priv_auth_mode;
 
     @JsonProperty(value = "Priv Password")
-    private String privPassword;
+    private String priv_password;
 
     public SnmpTrapListDTO(Map<String, Object> stringObjectMap) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
@@ -75,35 +75,35 @@ public class SnmpTrapListDTO {
 
         this.community = stringObjectMap.containsKey("community") ? advanceCommonUtils.convertToString(stringObjectMap.get("community")) : "";
         this.engined = stringObjectMap.containsKey("engined") ? advanceCommonUtils.convertToString(stringObjectMap.get("engined")) : "";
-        this.userName = stringObjectMap.containsKey("user_name") ? advanceCommonUtils.convertToString(stringObjectMap.get("user_name")) : "";
-        this.authMode = stringObjectMap.containsKey("auth_mode") ? advanceCommonUtils.convertToString(stringObjectMap.get("auth_mode")) : "";
+        this.user_name = stringObjectMap.containsKey("user_name") ? advanceCommonUtils.convertToString(stringObjectMap.get("user_name")) : "";
+        this.auth_mode = stringObjectMap.containsKey("auth_mode") ? advanceCommonUtils.convertToString(stringObjectMap.get("auth_mode")) : "";
 
-        if (authMode instanceof String) {
-            String mode = (String) authMode;
+        if (auth_mode instanceof String) {
+            String mode = (String) auth_mode;
             if (isValidMode(mode)) {
-                this.authMode = mode;
+                this.auth_mode = mode;
             } else {
-                this.authMode = ""; // or any other default value
+                this.auth_mode = ""; // or any other default value
             }
         } else {
-            this.authMode = ""; // Default value if not a string or invalid
+            this.auth_mode = ""; // Default value if not a string or invalid
         }
 
         this.password = stringObjectMap.containsKey("password") ? advanceCommonUtils.convertToString(stringObjectMap.get("password")) : "";
-        this.privAuthMode = stringObjectMap.containsKey("priv_auth_mode") ? advanceCommonUtils.convertToString(stringObjectMap.get("priv_auth_mode")) : "";
+        this.priv_auth_mode = stringObjectMap.containsKey("priv_auth_mode") ? advanceCommonUtils.convertToString(stringObjectMap.get("priv_auth_mode")) : "";
 
-        if (privAuthMode instanceof String) {
-            String mode = (String) privAuthMode;
+        if (priv_auth_mode instanceof String) {
+            String mode = (String) priv_auth_mode;
             if (isValidPrivMode(mode)) {
-                this.privAuthMode = mode;
+                this.priv_auth_mode = mode;
             } else {
-                this.privAuthMode = ""; // or any other default value
+                this.priv_auth_mode = ""; // or any other default value
             }
         } else {
-            this.privAuthMode = ""; // Default value if not a string or invalid
+            this.priv_auth_mode = ""; // Default value if not a string or invalid
         }
 
-        this.privPassword = stringObjectMap.containsKey("priv_password") ? advanceCommonUtils.convertToString(stringObjectMap.get("priv_password")) : "";
+        this.priv_password = stringObjectMap.containsKey("priv_password") ? advanceCommonUtils.convertToString(stringObjectMap.get("priv_password")) : "";
     }
 
     private boolean isValidPrivMode(String mode) {
@@ -140,24 +140,24 @@ public class SnmpTrapListDTO {
             map.put("version", this.version);
         }
 
-        if (this.userName != null) {
-            map.put("userName", this.userName);
+        if (this.user_name != null) {
+            map.put("user_name", this.user_name);
         }
 
-        if (this.authMode != null) {
-            map.put("authMode", this.authMode);
+        if (this.auth_mode != null) {
+            map.put("auth_mode", this.auth_mode);
         }
 
         if (this.password != null) {
             map.put("password", this.password);
         }
 
-        if (this.privAuthMode != null) {
-            map.put("privAuthMode", this.privAuthMode);
+        if (this.priv_auth_mode != null) {
+            map.put("priv_auth_mode", this.priv_auth_mode);
         }
 
-        if (this.privPassword != null) {
-            map.put("privPassword", this.privPassword);
+        if (this.priv_password != null) {
+            map.put("priv_password", this.priv_password);
         }
 
         return map;
