@@ -209,12 +209,14 @@ const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
                     toastId: "update-error-global",
                     pauseOnFocusLoss: false
                 });
+                fetchData();
             }
         } catch (error) {
             toast.error("Failed to update configurations", {
                 toastId: "update-error-global",
                 pauseOnFocusLoss: false
             });
+            fetchData();
         } finally {
             setSavingRows(false);
         }

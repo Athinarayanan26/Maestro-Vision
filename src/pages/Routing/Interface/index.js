@@ -58,34 +58,34 @@ const Interface = (props) => {
         right: '40px',
         top: '30px',
         background: 'white',
-        padding: '15px',
+        padding: '10px',
         borderRadius: '8px',
         boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
         zIndex: 1000,
         border: '1px solid #e2e8f0',
-        width: '280px'
+        width: '220px'
       }}>
-        <div style={{ marginBottom: '15px' }}>
+        <div >
           {/* Port UP - Admin Up, Oper Up */}
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <img src={PortUP} width={30} height={30} alt="Port Up" />
-            <div style={{ marginLeft: '10px', fontSize: '14px' }}>
+            <img src={PortUP} width={25} height={25} alt="Port Up" />
+            <div style={{ marginLeft: '10px', fontSize: '11px' }}>
               <div>Admin: Up | Oper: Up</div>
             </div>
           </div>
   
           {/* Port RED - Admin Up, Oper Down */}
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-            <img src={PortRED} width={30} height={30} alt="Port Red" />
-            <div style={{ marginLeft: '10px', fontSize: '14px' }}>
+            <img src={PortRED} width={25} height={25} alt="Port Red" />
+            <div style={{ marginLeft: '10px', fontSize: '11px' }}>
               <div>Admin: Up | Oper: Down</div>
             </div>
           </div>
   
           {/* Port DOWN - Admin Down */}
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <img src={PortDOWN} width={30} height={30} alt="Port Down" />
-            <div style={{ marginLeft: '10px', fontSize: '14px' }}>
+            <img src={PortDOWN} width={25} height={25} alt="Port Down" />
+            <div style={{ marginLeft: '10px', fontSize: '11px' }}>
               <div>Admin: Down | Oper: Down</div>
             </div>
           </div>

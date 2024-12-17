@@ -79,10 +79,12 @@ const SIP = () => {
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || "Failed to save changes";
                 toast.error(errorMessage, { toastId: 'save-all-error', pauseOnFocusLoss: false });
+                await fetchSipConfig();
             }
         } catch (error) {
             console.error('Error saving SIP config:', error);
             toast.error("Failed to save all changes", { toastId: 'save-all-error', pauseOnFocusLoss: false });
+            await fetchSipConfig();
         } finally {
             setIsSaving(false);
         }

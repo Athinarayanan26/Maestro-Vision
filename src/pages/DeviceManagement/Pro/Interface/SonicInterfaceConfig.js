@@ -9,7 +9,11 @@ import {
   Button,
   Spinner,
   UncontrolledTooltip,
-  FormFeedback
+  FormFeedback,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Form
 } from "reactstrap";
 import { toast } from "react-toastify";
 import { UPDATE_INTF_CONFIG, GET_INTERFACE_INTFCONFIG } from "../../../../helpers/url_helper";
@@ -41,6 +45,10 @@ function SonicInterfaceConfig(props) {
     }
   }, [props.showModal, props.goldstonemodalProps?.name]);
 
+  useEffect(() => {
+    console.log('InterfaceConfig updated:', interfaceConfig);
+  }, [interfaceConfig]);
+
   const fetchInterfaceData = async () => {
     setLoading(true);
     try {
@@ -54,12 +62,14 @@ function SonicInterfaceConfig(props) {
         
         const currentInterface = interfaces[props.goldstonemodalProps?.name];
         if (currentInterface) {
-          setInterfaceConfig(prev => ({
-            ...prev,
+          setInterfaceConfig({
+            deviceId: deviceId,
+            isUpdate: true,
+            id: props.goldstonemodalProps?.name,
             Fec: currentInterface.Fec,
             Mode: currentInterface.Mode,
             Speed: currentInterface.Speed?.toString()
-          }));
+          });
         }
       }
     } catch (error) {
@@ -100,13 +110,13 @@ function SonicInterfaceConfig(props) {
       [interfaceId]: true
     }));
 
-    toast.loading(`Updating interface configuration for ${interfaceId}...`, {
-      toastId,
-      pauseOnFocusLoss: false,
-      closeButton: true,
-      position: toast.POSITION.TOP_RIGHT,
-      containerId: 'interface-config-toast'
-    });
+    // toast.loading(`Updating interface configuration for ${interfaceId}...`, {
+    //   toastId,
+    //   pauseOnFocusLoss: false,
+    //   closeButton: true,
+    //   position: toast.POSITION.TOP_RIGHT,
+    //   containerId: 'interface-config-toast'
+    // });
     
     try {
       const payload = {
@@ -127,6 +137,7 @@ function SonicInterfaceConfig(props) {
         payload.Speed = parseInt(interfaceConfig.Speed);
       }
 
+      console.log('Sending payload:', payload);
       const response = await axios.post(UPDATE_INTF_CONFIG, payload);
 
       if (response?.statusCode === 200) {
@@ -180,159 +191,141 @@ function SonicInterfaceConfig(props) {
   };
 
   return (
-    <Modal
-      isOpen={props.showModal}
-      toggle={() => props.setShowModal(false)}
-      centered
-      size="sm"
-      style={{...syslogStyles.container, maxWidth: '300px'}}
+    <Modal isOpen={props.showModal} toggle={() => props.setShowModal(false)} size="lg">
+<ModalHeader toggle={() => props.setShowModal(false)}>
+
+      {props.goldstonemodalProps?.name}
+   
+    <Button
+      id="refreshBtn"
+      onClick={handleRefresh}
+      disabled={refreshing}
+      style={{
+        marginLeft: '10px',
+        height: '28px',
+        width: '28px',
+        padding: 0,
+        gap: '5px',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#e6f3ff',
+        border: '1px solid #0d6efd',
+        color: '#0d6efd'
+      }}
     >
-      <div className="modal-header">
-        <h5 className="modal-title">
-          <span style={{
-            ...buttonStyles.base,
-            background: '#e6f3ff',
-            border: '1px solid #0d6efd', 
-            color: '#0d6efd',
-            padding: '4px 8px',
-            fontSize: '12px'
-          }}>
-            {props.goldstonemodalProps?.name}
-          </span>
-        </h5>
-        <Button
-            id="refreshBtn"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            style={{...buttonStyles.iconButton, ...buttonStyles.refreshButton}}
+      {refreshing ? (
+        <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
+      ) : (
+        <i className="ri-refresh-line" />
+      )}
+    </Button>
+    <UncontrolledTooltip placement="bottom" target="refreshBtn">
+      Refresh Configuration
+    </UncontrolledTooltip>
+
+</ModalHeader>
+  
+    <ModalBody>
+      {loading ? (
+        <div className="text-center p-3">
+          <Spinner size="sm" />
+        </div>
+      ) : (
+        <Form>
+        <Row>
+          <Col md={6}>
+            <FormGroup>
+              <Label>Speed</Label>
+              <Input
+                type="select"
+                id="Speed"
+                value={interfaceConfig.Speed}
+                onChange={handleInputChange}
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                className="form-control"
+              >
+                {getSpeedOptions().map(speed => (
+                  <option key={speed} value={speed}>{speed}</option>
+                ))}
+              </Input>
+            </FormGroup>
+          </Col>
+          <Col md={6}>
+            <FormGroup>
+              <Label>FEC</Label>
+              <Input
+                type="select"
+                id="Fec"
+                value={interfaceConfig.Fec}
+                onChange={handleInputChange}
+                className="form-control"
+              >
+                <option value="enable">Enable</option>
+                <option value="disable">Disable</option>
+              </Input>
+            </FormGroup>
+          </Col>
+        </Row>
+        <Row>
+          <Col md={6}>
+            <FormGroup>
+              <Label>Mode</Label>
+              <Input
+                type="select"
+                id="Mode"
+                value={interfaceConfig.Mode}
+                onChange={handleInputChange}
+                className="form-control"
+              >
+                <option value="tx-rx">tx-rx</option>
+                <option value="txforce">txforce</option>
+                <option value="loopback">loopback</option>
+              </Input>
+            </FormGroup>
+          </Col>
+          {/* Add another metric here if needed */}
+        </Row>
+      </Form>
+      )}
+    </ModalBody>
+        
+    <ModalFooter>
+      {isAdmin && (
+        <>
+          <Button
+            id="saveBtn"
+            onClick={handleSubmit}
+            disabled={savingInterface[props.goldstonemodalProps?.name] || loading}
+            style={{
+              width: '58px',
+              height: '28px',
+              padding: 0,
+              gap: '5px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: '4px',
+              background: '#e6fff0',
+              border: '1px solid #10b981',
+              color: '#10b981'
+            }}
           >
-            {refreshing ? (
-              <Spinner size="sm" style={syslogStyles.spinner} />
+            {savingInterface[props.goldstonemodalProps?.name] ? (
+              <Spinner size="sm" style={{ width: '14px', height: '14px' }} />
             ) : (
-              <i className="ri-refresh-line" style={syslogStyles.icon}></i>
+              <>
+                <i className="ri-save-line" style={{ fontSize: '14px' }} />
+                Save
+              </>
             )}
           </Button>
-          <UncontrolledTooltip placement="bottom" target="refreshBtn">
-            Refresh Configuration
+          <UncontrolledTooltip placement="bottom" target="saveBtn">
+            Save Configuration
           </UncontrolledTooltip>
-        <button
-          type="button"
-          className="btn-close"
-          onClick={() => props.setShowModal(false)}
-          disabled={savingInterface[props.goldstonemodalProps?.name]}
-        />
-       
-      </div>
-      <div className="modal-body">
-        {loading ? (
-          <div className="text-center p-3">
-            <Spinner size="sm" />
-          </div>
-        ) : (
-          <Row>
-            <Col md={12}>
-              <FormGroup>
-                <Label>Speed</Label>
-                <div className="input-group">
-                  <Input
-                    type="select"
-                    id="Speed"
-                    value={interfaceConfig.Speed}
-                    onChange={handleInputChange}
-                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                    className="form-control"
-                    style={{
-                      borderRadius: "4px",
-                      backgroundColor: "#f8f9fa",
-                      border: "1px solid #ced4da",
-                      padding: "0.375rem 0.75rem",
-                      fontSize: "0.875rem",
-                      height: "calc(1.5em + 0.75rem + 2px)"
-                    }}
-                  >
-                    {getSpeedOptions().map(speed => (
-                      <option key={speed} value={speed}>{speed}</option>
-                    ))}
-                  </Input>
-                </div>
-              </FormGroup>
-
-              <FormGroup>
-                <Label>FEC</Label>
-                <div className="input-group">
-                  <Input
-                    type="select"
-                    id="Fec"
-                    value={interfaceConfig.Fec}
-                    onChange={handleInputChange}
-                    className="form-control"
-                    style={{
-                      borderRadius: "4px",
-                      backgroundColor: "#f8f9fa",
-                      border: "1px solid #ced4da",
-                      padding: "0.375rem 0.75rem",
-                      fontSize: "0.875rem",
-                      height: "calc(1.5em + 0.75rem + 2px)"
-                    }}
-                  >
-                    <option value="enable">Enable</option>
-                    <option value="disable">Disable</option>
-                  </Input>
-                </div>
-              </FormGroup>
-
-                    
-              <FormGroup>
-                <Label>Mode</Label>
-                <div className="input-group">
-                  <Input
-                    type="select"
-                    id="Mode"
-                    value={interfaceConfig.Mode}
-                    onChange={handleInputChange}
-                    className="form-control"
-                    style={{
-                      borderRadius: "4px",
-                      backgroundColor: "#f8f9fa",
-                      border: "1px solid #ced4da",
-                      padding: "0.375rem 0.75rem",
-                      fontSize: "0.875rem",
-                      height: "calc(1.5em + 0.75rem + 2px)"
-                    }}
-                  >
-                    <option value="tx-rx">tx-rx</option>
-                    <option value="txforce">txforce</option>
-                    <option value="loopback">loopback</option>
-                  </Input>
-                </div>
-              </FormGroup>
-            </Col>
-          </Row>
-        )}
-      </div>
-      
-      <div className="modal-footer" style={syslogStyles.toolbar}>
-        {isAdmin && (
-          <>
-            <Button
-              id="saveBtn"
-              onClick={handleSubmit}
-              disabled={savingInterface[props.goldstonemodalProps?.name] || loading}
-              style={syslogStyles.saveButton}
-            >
-              {savingInterface[props.goldstonemodalProps?.name] ? (
-                <Spinner size="sm" style={syslogStyles.spinner} />
-              ) : (
-                <i className="ri-save-line" style={syslogStyles.icon}></i>
-              )}
-            </Button>
-            <UncontrolledTooltip placement="bottom" target="saveBtn">
-              Save Configuration
-            </UncontrolledTooltip>
-          </>
-        )}
-      </div>
-    </Modal>
+        </>
+      )}
+    </ModalFooter>
+  </Modal>
   );
 }
 

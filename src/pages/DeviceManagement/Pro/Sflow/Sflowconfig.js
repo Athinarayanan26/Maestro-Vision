@@ -235,6 +235,7 @@ const Sflowconfig = forwardRef((props, ref) => {
           toastId: "config-update-error",
           pauseOnFocusLoss: false
         });
+        await fetchData();
       } finally {
         setIsSaving(false);
       }

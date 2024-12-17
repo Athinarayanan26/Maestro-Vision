@@ -89,11 +89,18 @@ import {
   PRO_GET_GROUP_INIT,
   PRO_GET_GROUP_SUCCESS,
   PRO_GET_GROUP_FAIL, 
-   // get RULE 2ACTION list
-  PRO_GET_RULE2ACTION_INIT,
-  PRO_GET_RULE2ACTION_SUCCESS,
-  PRO_GET_RULE2ACTION_FAIL,
-
+  // get RULE 2ACTION list
+ PRO_GET_RULE2ACTION_INIT,
+ PRO_GET_RULE2ACTION_SUCCESS,
+ PRO_GET_RULE2ACTION_FAIL,
+ // get Ingress group list
+PRO_GET_INGRESS_CONFIG_INIT,
+PRO_GET_INGRESS_CONFIG_SUCCESS,
+PRO_GET_INGRESS_CONFIG_FAIL,
+ // get Ingress stats list
+ PRO_GET_INGRESS_STATS_INIT,
+ PRO_GET_INGRESS_STATS_SUCCESS,
+ PRO_GET_INGRESS_STATS_FAIL,
 
 } from "./actionTypes";
 
@@ -124,7 +131,9 @@ const INIT_STATE = {
   pro_deleteaclruledata: [],
   
   pro_getgroupdata: [], 
-   pro_getrule2actiondata: [],
+  pro_getrule2actiondata: [],
+  pro_getingressgroupdata: [],
+  pro_getingressstatsdata: [],
   error: {}
 };
 
@@ -534,6 +543,8 @@ case PRO_UPDATE_ACL_RULE_FAIL:
           pro_groupLoading: false,
           error: action.payload,
         };
+
+
   // rule2action
   case PRO_GET_RULE2ACTION_INIT:
     return {
@@ -554,7 +565,48 @@ case PRO_UPDATE_ACL_RULE_FAIL:
       error: action.payload,
     };
       
+ 
+  // Get Ingress Group config
+  case PRO_GET_INGRESS_CONFIG_INIT:
+    return {
+      ...state,
+      pro_ingressgroupLoading: true,
+    };
 
+  case PRO_GET_INGRESS_CONFIG_SUCCESS:
+    return {
+      ...state,
+      pro_ingressgroupLoading: false,
+      pro_getingressgroupdata: action.payload,
+    };
+  case PRO_GET_INGRESS_CONFIG_FAIL:
+    return {
+      ...state,
+      pro_ingressgroupLoading: false,
+      error: action.payload,
+    };
+  
+  // Get Ingress Stats config
+  case PRO_GET_INGRESS_STATS_INIT:
+    return {
+      ...state,
+      pro_ingressgroupLoading: true,
+    };
+
+  case PRO_GET_INGRESS_STATS_SUCCESS:
+    return {
+      ...state,
+      pro_ingressgroupLoading: false,
+      pro_getingressstatsdata: action.payload,
+    };
+  case PRO_GET_INGRESS_STATS_FAIL:
+    return {
+      ...state,
+      pro_ingressgroupLoading: false,
+      error: action.payload,
+    };     
+
+    
     default:
       return {
         ...state,
@@ -562,9 +614,10 @@ case PRO_UPDATE_ACL_RULE_FAIL:
         pro_aclLoading: undefined,
         pro_actionLoading: undefined,
         pro_groupLoading: undefined,
-        pro_getnetflowstatLoading: false,
-        pro_getnetflowconfigLoading: false,
-        pro_rule2actioinLoading:false,
+        pro_getnetflowstatLoading: undefined,
+        pro_getnetflowconfigLoading: undefined,
+        pro_rule2actioinLoading:undefined,
+        pro_ingressgroupLoading:undefined,
       };
   }
 };

@@ -2,10 +2,12 @@ import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'rea
 import axios from 'axios';
 import { Table, Input, FormFeedback, Spinner, Popover, PopoverBody, Button } from 'reactstrap';
 import { useParams } from 'react-router-dom';
-import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG , GET_ELAG_CONFIG , CREATE_ELAG_NEW_CONFIG} from '../../../../../helpers/url_helper';
+import { DOMAIN, PORT_8081, PROTOCOL , GET_ELAG_CONFIG , CREATE_ELAG_NEW_CONFIG} from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
+
+
 const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, ref) {
   const { isAdmin } = useDeviceManagement();
   const [elagInfo, setElagInfo] = useState({});
@@ -21,7 +23,6 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [deletingIds, setDeletingIds] = useState([]);
-  const [updatingIds, setUpdatingIds] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
   const [hoveredRow, setHoveredRow] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -108,49 +109,6 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
     }));
   };
 
-  const handleSubmit = async (elagId) => {
-    setUpdatingIds(prevIds => [...prevIds, elagId]);
-    try {
-      const requestBody = {
-        deviceId: deviceIpAddress,
-        isUpdate: true,
-      };
-
-      const elagData = {
-        "Interfaces": elagInfo[elagId]['Interfaces'],
-        "Admin Status": elagInfo[elagId]['Admin Status'],
-        "Load Balance Mode": elagInfo[elagId]['Load Balance Mode'],
-        "Load Balance Weight": elagInfo[elagId]['Load Balance Weight'],
-        "Is Dynamic Or Elastic": elagInfo[elagId]['Is Dynamic Or Elastic']
-      };
-
-      // Remove fields without value
-      Object.keys(elagData).forEach(key => {
-        if (!elagData[key]) {
-          delete elagData[key];
-        }
-      });
-
-      requestBody[elagId] = elagData;
-
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
-
-      setEditingIds(prevIds => prevIds.filter(id => id !== elagId));
-      fetchElagInfo();
-      toast.success(`ELAG ${elagId} updated successfully`, { autoClose: 2000, toastId: 'elagUpdateSuccess', pauseOnFocusLoss: false });
-
-    } catch (error) {
-      console.error('Error updating ELAG:', error);
-      toast.error(`ELAG ${elagId} update failed`, { autoClose: 2000, toastId: 'elagUpdateError', pauseOnFocusLoss: false });
-    } finally {
-      setUpdatingIds(prevIds => prevIds.filter(id => id !== elagId));
-    }
-  };
-
-  const handleEdit = (elagId) => {
-    setEditingIds(prevIds => [...prevIds, elagId]);
-  };
-
   const handleDelete = async (elagId) => {
     setDeletingIds(prevIds => [...prevIds, elagId]);
     try {
@@ -164,7 +122,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
       if (response?.statusCode === 200) {
         toast.success(`ELAG ${elagId} deleted successfully`, { autoClose: 2000, toastId: 'elagDeleteSuccess', pauseOnFocusLoss: false });
       } else {
-        const errorMessage = JSON.parse(response?.message)?.errval || 'Deletion failed';
+        const errorMessage = response?.message || 'Unknown error';
         toast.error(`ELAG ${elagId} deletion failed: ${errorMessage}`, { autoClose: 2000, toastId: 'elagDeleteError', pauseOnFocusLoss: false });
       }
     } catch (error) {
@@ -174,15 +132,6 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
       fetchElagInfo();
       setDeletingIds(prevIds => prevIds.filter(id => id !== elagId));
     }
-  };
-
-  const handleCancel = (elagId) => {
-    // Revert data to original state for the specific elagId
-    setElagInfo(prevState => ({
-      ...prevState,
-      [elagId]: originalElagInfo[elagId]
-    }));
-    setEditingIds(prevIds => prevIds.filter(id => id !== elagId));
   };
 
   const handleSort = (column) => {
@@ -221,59 +170,6 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
       [name]: error
     }));
   };
-
-  const handleNewElagSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitted(true);
-    setShowAllErrors(true);
-
-    const errors = {};
-    Object.keys(formData).forEach(key => {
-      if (formData[key] === '' && (key === 'elagId' || key === 'admin_status' || key === 'interfaces')) {
-        errors[key] = `${key} is required`;
-      }
-    });
-
-    const elagIdValue = parseInt(formData.elagId);
-    if (isNaN(elagIdValue) || elagIdValue < 0 || elagIdValue > 64) {
-      errors.elagId = 'ELAG ID must be between 0 and 64';
-    }
-
-    setFormErrors(errors);
-
-    if (Object.keys(errors).length > 0) {
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    try {
-      const requestBody = {
-        deviceId: deviceIpAddress,
-        isUpdate: false,
-        [formData.elagId]: {
-          "Interfaces": formData.interfaces,
-          "Admin Status": formData.admin_status,
-          "Load Balance Mode": formData.load_balance_mode,
-          "Load Balance Weight": formData.load_balance_weight,
-          "Is Dynamic Or Elastic": formData.is_dynamic_or_elastic
-        }
-      };
-
-      const response = await axios.post(CREATE_NEW_ELAG_CONFIG, requestBody);
-      setShowNewElagForm(false);
-      resetForm();
-      fetchElagInfo();
-      toast.success(`ELAG ${formData.elagId} created successfully`, { pauseOnFocusLoss: false, toastId: 'elagCreateSuccess', autoClose: 3000 });
-    } catch (error) {
-      console.error('Error creating new ELAG:', error);
-      const errorMessage = JSON.parse(error.response?.data?.message || '{}')?.errval || 'Unknown error';
-      toast.error(`ELAG ${formData.elagId} creation failed: ${errorMessage}`, { pauseOnFocusLoss: false, toastId: 'elagCreateError', autoClose: 3000 });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const resetForm = () => {
     setFormData(initialFormData);
     setFormErrors({});
@@ -368,16 +264,25 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
       });
 
       const response = await axios.post(CREATE_ELAG_NEW_CONFIG, requestBody);
+      
+      if (response?.statusCode === 200) {
+        toast.success(`ELAG configurations updated successfully`, { autoClose: 2000, toastId: 'elagBulkUpdateSuccess', pauseOnFocusLoss: false });
+      } else {
+        const errorMessage = response?.message || 'Unknown error';
+        toast.error(`ELAG configurations update failed: ${errorMessage}`, { autoClose: 2000, toastId: 'elagBulkUpdateError', pauseOnFocusLoss: false });
+      }
+
       setSelectedRows([]);
       setEditingIds([]);
       setShowNewElagForm(false);
       resetForm();
       fetchElagInfo();
-      toast.success(`ELAG configurations updated successfully`, { autoClose: 2000, toastId: 'elagBulkUpdateSuccess', pauseOnFocusLoss: false });
+      
     } catch (error) {
       console.error('Error updating ELAG configurations:', error);
-      const errorMessage = JSON.parse(error.response?.data?.message || '{}')?.errval || 'Unknown error';
+      const errorMessage = error.response?.data?.message || 'Unknown error';
       toast.error(`ELAG configurations update failed: ${errorMessage}`, { autoClose: 2000, toastId: 'elagBulkUpdateError', pauseOnFocusLoss: false });
+      fetchElagInfo();
     } finally {
       setIsSaving(false);
     }

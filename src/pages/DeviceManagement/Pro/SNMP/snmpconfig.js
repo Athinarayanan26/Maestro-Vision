@@ -110,12 +110,14 @@ const SNMPConfiguration = forwardRef((props, ref) => {
             toastId: "snmp-update-error",
             pauseOnFocusLoss: false
           });
+          await fetchData(); 
         }
       } catch (error) {
         toast.error(error.message || "Failed to update SNMP Configuration", {
           toastId: "snmp-update-error",
           pauseOnFocusLoss: false
         });
+        await fetchData(); 
       } finally {
         setIsLoading(false);
       }

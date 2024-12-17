@@ -10,12 +10,9 @@ const ACLStats = () => {
     pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,
   }));
 
-
-
-
   return (
     <React.Fragment>
-      <div>456      </div>
+      <div>      </div>
     </React.Fragment>
   );
 };

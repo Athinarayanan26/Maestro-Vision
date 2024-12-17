@@ -1358,8 +1358,10 @@ const handleNextPage = () => {
                             </Popover>
                           </div>
                         </th>
-
-                        <th className="action" style={{ minWidth: '150px', padding: '12px 16px', marginLeft: '20px' }}>
+                        <th>
+                
+                </th>
+                        <th className="action" style={{ minWidth: '50px', padding: '12px 16px', marginLeft: '20px' }}>
                           <div style={{ position: 'relative', display: 'inline-block' }}>
                             <button
                               className="btn btn-sm btn-icon p-0"
@@ -1373,7 +1375,7 @@ const handleNextPage = () => {
                                 cursor: 'pointer'
                               }}
                             >
-                              <BsThreeDotsVertical />
+                              <BsThreeDotsVertical size={18} />
                             </button>
 
                             {showActionMenu && (
@@ -1385,7 +1387,7 @@ const handleNextPage = () => {
                                   style={{
                                     position: "absolute",
                                     top: '30px',
-                                    right: 20,
+                                    right: 120,
                                     zIndex: 1000,
                                   }}
                                 >
@@ -1419,6 +1421,7 @@ const handleNextPage = () => {
                             )}
                           </div>
                         </th>
+                    
                       </tr>
                     </thead>
 
@@ -1638,6 +1641,10 @@ const handleNextPage = () => {
                                     </>
                                   )}
                                 </div>
+                              </td>
+
+                              <td>
+
                               </td>
                             </tr>
                           ))

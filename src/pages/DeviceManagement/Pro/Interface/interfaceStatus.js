@@ -120,7 +120,7 @@ const InterfaceStatus = forwardRef((props, ref) => {
   });
 
   const renderModuleInfoTable = () => (
-    <Table bordered style={{ position: "relative", marginBottom: "2rem" }}>
+    <Table bordered striped style={{ position: "relative", }}>
       <thead style={{
         position: "sticky",
         top: 0,
@@ -186,7 +186,7 @@ const InterfaceStatus = forwardRef((props, ref) => {
   );
 
   const renderPortInfoTable = () => (
-    <Table bordered style={{ position: "relative" }}>
+    <Table bordered striped style={{ position: "relative", }}>
       <thead style={{
         position: "sticky",
         top: 0,
@@ -242,18 +242,20 @@ const InterfaceStatus = forwardRef((props, ref) => {
   return (
     <div style={{ position: "relative" }}>
       <div style={{ marginBottom: "2rem" }}>
+      <div style={{marginBottom:'40px'}}>
+        <h5>Port Information :</h5>
+        <div style={{ height: "calc(120vh - 220px)", overflowY: "auto", overflowX: "auto", border: "1px solid #dee2e6", borderRadius: "4px" }}>
+          {renderPortInfoTable()}
+        </div>
+      </div>
+
         <h5>Module Information :</h5>
-        <div style={{ height: "calc(150vh - 250px)", overflowY: "auto", overflowX: "auto", border: "1px solid #dee2e6", borderRadius: "4px" }}>
+        <div style={{ height: "calc(120vh - 220px)", overflowY: "auto", overflowX: "auto", border: "1px solid #dee2e6", borderRadius: "4px" }}>
           {renderModuleInfoTable()}
         </div>
       </div>
 
-      <div>
-        <h5>Port Information :</h5>
-        <div style={{ height: "calc(150vh - 250px)", overflowY: "auto", overflowX: "auto", border: "1px solid #dee2e6", borderRadius: "4px" }}>
-          {renderPortInfoTable()}
-        </div>
-      </div>
+  
     </div>
   );
 });

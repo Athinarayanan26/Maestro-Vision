@@ -118,24 +118,27 @@ const HTTPConfig = forwardRef((props, ref) => {
                         pauseOnFocusLoss: false
                     });
                 } else {
-                    toast.success("Configuration updated successfully", {
+                    toast.success(response?.message || "Configuration updated successfully", {
                         toastId: "update-success",
                         pauseOnFocusLoss: false
                     });
                 }
                 await fetchHttpConfig();
             } else {
-                toast.error(response?.message || "Update failed", {
+                console.log('response', response);
+                toast.error(response?.error || "Internal Server Error", {
                     toastId: "update-error",
                     pauseOnFocusLoss: false
                 });
+                await fetchHttpConfig();
             }
         } catch (error) {
-            console.error('Error saving HTTP config:', error);
-            toast.error("Error saving configuration", {
-                toastId: "save-error",
+            const errorMessage = error || "Error saving configuration";
+            toast.error(errorMessage, {
+                toastId: "save-error", 
                 pauseOnFocusLoss: false
             });
+            await fetchHttpConfig();
         }
         setIsSaving(false);
     };

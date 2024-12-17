@@ -139,12 +139,14 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                     toastId: 'update-error',
                     pauseOnFocusLoss: false
                 });
+                fetchData();
             }
         } catch (error) {
             toast.error("Failed to update configuration", {
                 toastId: 'update-error',
                 pauseOnFocusLoss: false
             });
+            fetchData();
         } finally {
             setSaving(false);
         }
@@ -310,7 +312,7 @@ const TCP_ENCAP_PanelConf = React.forwardRef((props, ref) => {
                                         <Input
                                             type="text"
                                             value={editedValues[id]?.['Passthrough Intf']}
-                                            placeholder="null"
+                                            placeholder=""
                                             onChange={(e) => handleInputChange(id, 'Passthrough Intf', e.target.value)}
                                         />
                                     ) : (

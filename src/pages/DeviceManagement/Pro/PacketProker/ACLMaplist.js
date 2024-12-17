@@ -6,6 +6,6 @@ import { isEmpty } from "lodash";
 import Loadersm from "../../../../Components/Common/Loadersm";
 
 const ACLMaplist = () => {
-     <p>123</p>
+     <p></p>
 };
 export default ACLMaplist;

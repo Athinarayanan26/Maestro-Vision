@@ -1021,7 +1021,7 @@ export const deleteAllMemberPorts = (mapid) =>
 export const deleteParticularPort = (portid) => api.create(url.DELETE_PARTICULAR_PORT, portid);
 //Getting Data for Overview page in Configuration Page and Third Pane
 export const getOverviewData = (deviceId) => {
-  return api.create(url.OVERVIEW_DATA_NMS, deviceId) 
+  return api.create(url.OVERVIEW_DATA_NMS, deviceId)
 };
 
 
@@ -1039,7 +1039,7 @@ export const pro_get_acl_rule = (data) => {
   return api.create(url.PRO_GET_ACL_RULE_URL, data);
 };
 export const pro_delete_acl_rule = (data) => {
-  return api.delete(url.PRO_DELETE_ACL_RULE_URL, {data});
+  return api.delete(url.PRO_DELETE_ACL_RULE_URL, { data });
 };
 
 export const pro_update_acl_rule = (data) => {
@@ -1069,4 +1069,14 @@ export const pro_get_group_list = (data) => {
 
 export const pro_get_rule2action_list = (data) => {
   return api.create(url.PRO_GET_RULE2ACTION_URL, data);
+};
+
+//====================================================
+//==================== Ingress Config ===========================
+//====================================================
+export const pro_get_ingress_config_list = (data) => {
+  return api.create(url.GET_INGRESS_GROUP_CONFIG_DATA, data);
+}
+export const pro_get_ingress_stats_list = (data) => {
+  return api.create(url.GET_INGRESS_GROUP_STATS_DATA, data);
 };

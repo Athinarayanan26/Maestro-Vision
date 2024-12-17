@@ -198,7 +198,7 @@ const IPReass = () => {
             </Row>
 
             <div style={ipReassemblyStyles.container}>
-                <Table bordered hover>
+                <Table bordered striped hover>
                     <thead>
                         <tr
                             onMouseEnter={() => setIsHeaderHovered(true)}

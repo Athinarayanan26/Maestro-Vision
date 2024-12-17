@@ -5,6 +5,7 @@ import { getFlowregexConfigData } from "../../../../store/AdvancedPacketBroker/a
 import { toast } from "react-toastify";
 import { Input, FormFeedback, Spinner, Button, UncontrolledTooltip } from "reactstrap";
 import { UPDATE_FLOWREGEX_CONFIG_DATA } from "../../../../helpers/url_helper";
+import axios from "axios";
 
 const FlowregexConfig = React.forwardRef((props, ref) => {
 
@@ -99,17 +100,9 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
     };
 
     try {
-      const response = await fetch(UPDATE_FLOWREGEX_CONFIG_DATA, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload)
-      });
+      const response = await axios.post(UPDATE_FLOWREGEX_CONFIG_DATA, payload);
 
-      const data = await response.json();
-
-      if (data.statusCode === 200) {
+      if (response?.statusCode === 200) {
         toast.success("Successfully updated configuration", {
           toastId: "update-flowregex-success",
           pauseOnFocusLoss: false
@@ -117,17 +110,20 @@ const FlowregexConfig = React.forwardRef((props, ref) => {
         dispatch(getFlowregexConfigData(deviceIpAddress));
         return true;
       } else {
-        toast.error(data.message, {
+        toast.error(response?.message || "Failed to update configuration", {
           toastId: "update-flowregex-error",
           pauseOnFocusLoss: false
         });
+        dispatch(getFlowregexConfigData(deviceIpAddress));
         return false;
       }
     } catch (error) {
-      toast.error("Something went wrong", {
+      console.log('error', error);
+      toast.error(error?.message || "Something went wrong", {
         toastId: "update-flowregex-error",
         pauseOnFocusLoss: false
       });
+      dispatch(getFlowregexConfigData(deviceIpAddress));
       return false;
     }
   };

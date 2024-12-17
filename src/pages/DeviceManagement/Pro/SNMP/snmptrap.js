@@ -25,7 +25,7 @@ const SNMPTrapInput = ({ type, value, onChange, placeholder, field, min, max, pa
       options = [
         { value: "v1", label: "v1" },
         { value: "v2c", label: "v2c" },
-        { value: "V1", label: "V1" }
+        { value: "v3", label: "v3" }
       ];
     } else if (field === "Auth Mode") {
       options = [
@@ -157,7 +157,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
 
     // Validation rules
     if (field === "Port") {
-      value = Math.min(Math.max(parseInt(value) || 0, 0), 65535);
+      value = Math.min(Math.max(parseInt(value) || 0, 0), 65535).toString(); // Convert to string
     }
     if (field === "Engine ID" && !value.startsWith("0x")) {
       value = "0x" + value;
@@ -178,12 +178,14 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
         Object.entries(trapData).filter(([field]) => !isFieldDisabled(field))
       );
 
+      // Ensure Port is sent as string
       const payload = {
         deviceId,
         isUpdate: false,
         traps: {
           [trapId]: {
-            ...filteredTrap
+            ...filteredTrap,
+            Port: filteredTrap.Port.toString() // Ensure Port is string
           }
         }
       };
@@ -268,11 +270,11 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
   const isFieldDisabled = (field) => {
     const version = newTrap.Version;
     
-    if (version === "v2c") {
+    if (version === "v1" || version === "v2c") {
       return ["Engine ID", "User Name", "Auth Mode", "Password", "Priv Auth Mode", "Priv Password"].includes(field);
     }
     
-    if (version === "v1" || version === "V1") {
+    if (version === "v3") {
       return field === "Community";
     }
     
@@ -280,20 +282,17 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
   };
 
   const shouldShowAsterisk = (column) => {
-    // Don't show asterisk if field is disabled based on version
     if (isFieldDisabled(column)) {
       return false;
     }
-
-    // Show asterisk for required fields based on version
     const version = newTrap.Version;
     const commonRequired = ["Trap ID", "Address", "Port", "Version"];
     
-    if (version === "v2c") {
+    if (version === "v1" || version === "v2c") {
       return [...commonRequired, "Community"].includes(column);
     }
     
-    if (version === "v1" || version === "V1") {
+    if (version === "v3") {
       return [...commonRequired, "Engine ID", "User Name", "Auth Mode", 
         "Password", "Priv Auth Mode", "Priv Password"].includes(column);
     }
@@ -306,49 +305,25 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
     
     // Basic validation
     const basicFields = ["Trap ID", "Address", "Port", "Version"];
-    const basicValid = basicFields.every(field => {
-      const isValid = newTrap[field] !== "" && newTrap[field] !== undefined;
-      console.log(`Basic field ${field}:`, isValid, newTrap[field]);
-      return isValid;
-    });
+    const basicValid = basicFields.every(field => newTrap[field] !== "" && newTrap[field] !== undefined);
   
     // IP validation
     const ipValid = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(newTrap.Address);
-    console.log('IP Valid:', ipValid);
   
     // Port validation
     const portValid = newTrap.Port >= 0 && newTrap.Port <= 65535;
-    console.log('Port Valid:', portValid);
   
     let versionSpecificValid = false;
   
-    if (version === "v2c") {
+    if (version === "v1" || version === "v2c") {
       versionSpecificValid = !!newTrap.Community;
-      console.log('v2c Community Valid:', versionSpecificValid);
     } 
-    else if (version === "v1" || version === "V1") {
-      const requiredFields = ["Engine ID", "User Name", "Auth Mode", "Password"];
-      
-      versionSpecificValid = requiredFields
-        .filter(field => !isFieldDisabled(field))
-        .every(field => {
-          const isValid = newTrap[field] !== "" && newTrap[field] !== undefined;
-          console.log(`v1 field ${field}:`, isValid, newTrap[field]);
-          return isValid;
-        });
+    else if (version === "v3") {
+      const requiredFields = ["Engine ID", "User Name", "Auth Mode", "Password", "Priv Auth Mode", "Priv Password"];
+      versionSpecificValid = requiredFields.every(field => newTrap[field] !== "" && newTrap[field] !== undefined);
     }
-  
-    const isFormValid = basicValid && ipValid && portValid && versionSpecificValid;
-    console.log('Final Form Valid:', isFormValid, {
-      basicValid,
-      ipValid,
-      portValid,
-      versionSpecificValid,
-      version,
-      newTrap
-    });
-  
-    return isFormValid;
+
+    return basicValid && ipValid && portValid && versionSpecificValid;
   };
 
   return (

@@ -154,7 +154,6 @@ const IndividualGraph = ({ title, renderChart, deviceId }) => {
       setHistoricalData(response);
     } catch (error) {
       console.error("Error refreshing data:", error);
-      toast.error("Failed to refresh data");
     }
   };
 

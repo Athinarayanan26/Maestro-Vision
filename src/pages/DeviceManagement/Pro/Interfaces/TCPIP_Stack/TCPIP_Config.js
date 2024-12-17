@@ -138,7 +138,7 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             });
 
             if (response?.statusCode === 200) {
-                toast.success('Changes saved successfully', { id: "tcpip-save-success", pauseOnFocusLoss: false });
+                toast.success(response?.message || 'Changes saved successfully', { id: "tcpip-save-success", pauseOnFocusLoss: false });
                 await fetchData();
                 setSelectedRows([]);
                 setEditedValues({});
@@ -147,7 +147,7 @@ const TCPIP_Config = React.forwardRef((props, ref) => {
             }
         } catch (error) {
             console.error('Error saving changes:', error);
-            toast.error('Failed to save changes', { id: "tcpip-save-error", pauseOnFocusLoss: false });
+            toast.error(error?.message || 'Failed to save changes', { id: "tcpip-save-error", pauseOnFocusLoss: false });
         } finally {
             setIsSaving(false);
         }

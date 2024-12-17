@@ -89,13 +89,13 @@ const Sfcfg = () => {
                             <tbody>
                                 {rows.map((row, rowIndex) => (
                                     <tr key={rowIndex}>
-                                        <td style={{fontWeight: 'bold'}}>{row[0].key}</td>
+                                        <td style={{fontWeight: '600'}}>{row[0].key}</td>
                                         <td style={{color: '#666', wordBreak: 'break-all'}}>
                                             {typeof row[0].value === 'boolean' ? row[0].value.toString() : row[0].value}
                                         </td>
                                         {row[1] && (
                                             <>
-                                                <td style={{fontWeight: 'bold'}}>{row[1].key}</td>
+                                                <td style={{fontWeight: '600'}}>{row[1].key}</td>
                                                 <td style={{color: '#666', wordBreak: 'break-all'}}>
                                                     {typeof row[1].value === 'boolean' ? row[1].value.toString() : row[1].value}
                                                 </td>

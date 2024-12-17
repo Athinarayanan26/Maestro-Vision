@@ -76,10 +76,12 @@ const GRE = () => {
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || "Failed to save changes";
                 toast.error(errorMessage, { toastId: 'save-all-error', pauseOnFocusLoss: false });
+                await fetchGreConfig();
             }
         } catch (error) {
             console.error('Error saving GRE config:', error);
             toast.error("Failed to save all changes", { toastId: 'save-all-error', pauseOnFocusLoss: false });
+            await fetchGreConfig();
         } finally {
             setIsSaving(false);
         }

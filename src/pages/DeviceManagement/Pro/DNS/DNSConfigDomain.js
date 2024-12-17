@@ -37,7 +37,7 @@ const DNSConfigDomain = forwardRef((props, ref) => {
       });
       
       if (response?.statusCode === 200) {
-        toast.success("DNS Domain configuration updated successfully", {
+        toast.success(response?.message || "DNS Domain configuration updated successfully", {
           toastId: "dns-domain-success",
           pauseOnFocusLoss: false
         });
@@ -48,7 +48,7 @@ const DNSConfigDomain = forwardRef((props, ref) => {
         });
       }
     } catch (error) {
-      toast.error("Failed to update DNS Domain configuration", {
+      toast.error(error?.error || "Failed to update DNS Domain configuration", {
         toastId: "dns-domain-error",
         pauseOnFocusLoss: false
       });

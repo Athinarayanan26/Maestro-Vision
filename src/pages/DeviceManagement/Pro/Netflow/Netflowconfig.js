@@ -2,8 +2,7 @@ import React, { useState, useEffect, forwardRef, useImperativeHandle } from "rea
 import Loader from "../../../../Components/Common/Loader";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { UPDATE_NETFLOW_CONFIG_DATA } from "../../../../helpers/url_helper";
-import { getNetflowConfigData } from "../../../../store/AdvancedPacketBroker/action";
+import { UPDATE_NETFLOW_CONFIG_DATA, PRO_GET_NETFLOW_CONFIG_URL } from "../../../../helpers/url_helper";
 import { toast } from "react-toastify";
 import axios from "axios";
 import {
@@ -14,23 +13,19 @@ import {
   Input,
   FormFeedback
 } from "reactstrap";
-import NoDataFound from "../NoData";
 import { GET_INGRESS_GROUP_STATUS } from "../../../../helpers/url_helper";
 
 
 const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isReloading }, ref) {
-  const dispatch = useDispatch();
   const { id: deviceId } = useParams();
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({});
   const [modifiedFields, setModifiedFields] = useState({});
   const [validationErrors, setValidationErrors] = useState({});
   const [interfaceOptions, setInterfaceOptions] = useState([]);
-
-
-  const netflowConfig = useSelector(state => state.AdvancedPP_reducer.pro_getnetflowconfig);
-  const isLoading = useSelector(state => state.AdvancedPP_reducer?.pro_getnetflowstatLoading);
-
+  const [isLoading, setIsLoading] = useState(false);
+  const [netflowConfig, setNetflowConfig] = useState({});
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const validations = {
     "Version": { type: "int", range: "1-10" },
     "Netflow Enable": { type: "int", default: "0" },
@@ -78,7 +73,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
   useEffect(() => {
     fetchData();
-  }, [dispatch]);
+  }, []);
 
   useEffect(() => {
     if (netflowConfig) {
@@ -109,8 +104,27 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     }
   }, [netflowConfig]);
 
-  const fetchData = () => {
-    dispatch(getNetflowConfigData(deviceId));
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      const response = await axios.post(PRO_GET_NETFLOW_CONFIG_URL, { deviceId: deviceId });
+      if (response) {
+        setNetflowConfig(response);
+      } else {
+        toast.error("Failed to fetch netflow configuration", {
+          toastId: "fetch-error",
+          pauseOnFocusLoss: false
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching netflow config:', error);
+      toast.error(error?.message || "Failed to fetch netflow configuration", {
+        toastId: "fetch-error",
+        pauseOnFocusLoss: false
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const validateField = (field, value) => {
@@ -251,37 +265,36 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
         const response = await axios.post(UPDATE_NETFLOW_CONFIG_DATA, payload);
 
         if (response?.statusCode === 200) {
-          toast.success("Netflow Configuration saved successfully", {
+          toast.success(response?.message || "Netflow Configuration saved successfully", {
             toastId: "save-success",
             pauseOnFocusLoss: false
           });
-          fetchData();
+         fetchData();
           setModifiedFields({});
         } else {
           toast.error(response?.message || "Failed to save Netflow configuration", {
             toastId: "save-error",
             pauseOnFocusLoss: false
           });
+          fetchData();
         }
       } catch (error) {
-        toast.error("Failed to save Netflow configuration", {
+        toast.error(error?.message || "Failed to save Netflow configuration", {
           toastId: "save-error",
           pauseOnFocusLoss: false
         });
+        fetchData();
       } finally {
         setIsSaving(false);
       }
     },
-    fetchData: () => {
-      dispatch(getNetflowConfigData(deviceId));
-    }
   }));
 
   useEffect(() => {
     onConfigChange(Object.keys(modifiedFields).length > 0);
   }, [modifiedFields, onConfigChange]);
 
-  if (isLoading || isReloading) return <Loader />;
+  if (isLoading || isReloading || !netflowConfig) return <Loader />;
 
 
   return (

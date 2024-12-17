@@ -13,6 +13,8 @@ import {
   Row,
   UncontrolledTooltip,
 } from "reactstrap";
+import Graph from "./TopologyNew";
+import GraphComponent from "./TopologyNew";
 
 const DashboardTopology = () => {
   document.title = "MV-NMS" + " | Topology Viewer";
@@ -47,7 +49,8 @@ const DashboardTopology = () => {
                   Topology with device connection details
                 </UncontrolledTooltip>
                 <CardBody>
-                  <TopologyViewer />
+                  {/* <TopologyViewer /> */}
+                  <GraphComponent/>
                 </CardBody>
               </Card>
             </Col>

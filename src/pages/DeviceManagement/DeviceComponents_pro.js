@@ -73,6 +73,7 @@ import Sfcfg from "./Pro/Overview/sfcfg";
 import NOSInformation from "./Pro/Overview/NOSInformation";
 import VppBasetime from "./Pro/Overview/Vppbasetime";
 import { useDeviceManagement } from "./Context/DeviceManagementContext";
+import SftmIndex from "./Pro/SF_TM/SftmIndex";
 
 
 const DeviceComponents_pro = (props) => {
@@ -191,6 +192,7 @@ const dispatch = useDispatch();
           case "gtp": title += " | GTP"; break;
           case "sip": title += " | SIP"; break;
           case "gre": title += " | GRE"; break;
+          case "sf_tm": title += " | SF TM"; break;
           default: title += " | Network"; break;
         }
         break;
@@ -202,7 +204,7 @@ const dispatch = useDispatch();
           case "flow": title += " | Flow"; break;
           case "tcpreass": title += " | TCP Reassembly"; break;
           case "flowregex": title += " | Flow Regex"; break;
-          case "packetBroker": title += " | Packet Broker"; break;
+          case "packetBroker": title += " | ACL"; break;
           case "loadbalance": title += " | Load Balance"; break;
           default: title += " | Traffic"; break;
         }
@@ -316,7 +318,7 @@ const dispatch = useDispatch();
     currentDevice && currentDevice.osVersion === "goldstone";
   return (
     <>
-      <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" />
+      <ToastContainer autoClose={3000} pauseOnFocusLoss={false} pauseOnHover={true} position="top-right" stacked  />
       <Container fluid style={deviceComponentStyles.container}>
         <div style={deviceComponentStyles.tabContainer}>
           <div style={deviceComponentStyles.tabWrapper}>
@@ -849,6 +851,21 @@ const dispatch = useDispatch();
                             GRE
                           </NavLink>
                         </NavItem>
+                        <NavItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              backgroundColor: "transparent",
+                              borderBottom: networkSubTab === "sf_tm" ? "2px solid #0AB39C" : "none",
+                              borderRadius: 0,
+                              transition: "border-bottom 0.2s ease-in-out",
+                            }}
+                            onClick={() => setNetworkSubTab("sf_tm")}
+                          >
+                            SF TM
+                          </NavLink>
+                        </NavItem>
                       </Nav>
                       {networkSubTab === "interfaceconfig" && <InterfaceIndex />}
                       {networkSubTab === "elag" && <ElagIndex />}
@@ -858,6 +875,7 @@ const dispatch = useDispatch();
                       {networkSubTab === "gtp" && <GTPV2Index />}
                       {networkSubTab === "sip" && <SIP />}
                       {networkSubTab === "gre" && <GRE />}
+                      {networkSubTab === "sf_tm" && <SftmIndex />}
                     </div>
                   </TabPane>
 
@@ -948,7 +966,7 @@ const dispatch = useDispatch();
                             }}  
                             onClick={() => setTrafficSubTab("packetBroker")}
                           >
-                            Packet Broker
+                            ACL
                           </NavLink>
                         </NavItem>
                         
@@ -964,7 +982,7 @@ const dispatch = useDispatch();
                             }}
                             onClick={() => setTrafficSubTab("loadbalance")}
                           >
-                            Load Balance
+                            Actions
                           </NavLink>
                         </NavItem>
                         {/* <NavItem>

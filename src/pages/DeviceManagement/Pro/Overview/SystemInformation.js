@@ -81,13 +81,13 @@ const SystemInformation = () => {
               <tbody>
                 {rows.map((row, rowIndex) => (
                   <tr key={rowIndex}>
-                    <td style={{fontWeight: 'bold'}}>{row[0][0]}</td>
+                    <td style={{fontWeight: '600'}}>{row[0][0]}</td>
                     <td style={{color: '#666', wordBreak: 'break-all'}}>
                       {typeof row[0][1] === 'object' ? JSON.stringify(row[0][1]) : row[0][1]?.toString()}
                     </td>
                     {row[1] && (
                       <>
-                        <td style={{fontWeight: 'bold'}}>{row[1][0]}</td>
+                        <td style={{fontWeight: '600'}}>{row[1][0]}</td>
                         <td style={{color: '#666', wordBreak: 'break-all'}}>
                           {typeof row[1][1] === 'object' ? JSON.stringify(row[1][1]) : row[1][1]?.toString()}
                         </td>

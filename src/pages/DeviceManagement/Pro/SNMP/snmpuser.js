@@ -9,11 +9,13 @@ import {
   Input,
   Button,
   Spinner,
+  FormFeedback
 } from "reactstrap";
 import { GET_SNMP_USM_USERS, CREATE_SNMP_USM_USERS, DELETE_ONE_SNMP_USM_USERS, DELETE_ALL_SNMP_USM_USERS } from "../../../../helpers/url_helper";
 import { buttonStyles, iconStyles, snmpInformsStyles } from "../CommonStyle";
 import { useDeviceManagement } from '../../Context/DeviceManagementContext';
 import NoDataFound from "../NoData";
+
 const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   const { isAdmin } = useDeviceManagement();
   const [isAdding, setIsAdding] = useState(false); 
@@ -27,6 +29,7 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   const [users, setUsers] = useState([]);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deletingUserId, setDeletingUserId] = useState(null);
 
   const [newUser, setNewUser] = useState({
     userName: "",
@@ -37,9 +40,35 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
     privPassword: ""
   });
 
+  const [validationErrors, setValidationErrors] = useState({});
+
   useEffect(() => {
     fetchUsers();
   }, [deviceId]);
+
+  const validateForm = () => {
+    const errors = {};
+    if (!newUser.userName.trim()) {
+      errors.userName = "User Name is required";
+    }
+    if (!newUser.userMode) {
+      errors.userMode = "User Mode is required";
+    }
+    if (!newUser.authMode) {
+      errors.authMode = "Auth Mode is required";
+    }
+    if (!newUser.password.trim()) {
+      errors.password = "Password is required";
+    }
+    if (!newUser.privAuthMode) {
+      errors.privAuthMode = "Priv Auth Mode is required";
+    }
+    if (!newUser.privPassword.trim()) {
+      errors.privPassword = "Priv Password is required";
+    }
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const fetchUsers = async () => {
     try {
@@ -63,6 +92,10 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   };
 
   const handleAddUser = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
     setSaving(true);
     try {
       const userDetails = {
@@ -70,14 +103,9 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
         "User Mode": newUser.userMode,
         "Auth Mode": newUser.authMode,
         "Password": newUser.password,
+        "Priv Auth Mode": newUser.privAuthMode,
+        "Priv Password": newUser.privPassword
       };
-
-      if (newUser.privAuthMode) {
-        userDetails["Priv Auth Mode"] = newUser.privAuthMode;
-      }
-      if (newUser.privPassword) {
-        userDetails["Priv Password"] = newUser.privPassword;
-      }
 
       const payload = {
         deviceId,
@@ -113,11 +141,13 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   };
 
   const handleDeleteUser = async (userId) => {
-    setDeleting(true);
+    setDeletingUserId(userId);
     try {
-      const response = await axios.post(DELETE_ONE_SNMP_USM_USERS, {
-        deviceId,
-        id: userId
+      const response = await axios.delete(DELETE_ONE_SNMP_USM_USERS, {
+        data: {
+          deviceId,
+          id: userId
+        }
       });
       if (response?.statusCode === 200) {
         toast.success("User deleted successfully", {
@@ -137,14 +167,16 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
         pauseOnFocusLoss: false
       });
     } finally {
-      setDeleting(false);
+      setDeletingUserId(null);
     }
   };
 
   const handleDeleteAll = async () => {
     setDeleting(true);
     try {
-      const response = await axios.post(DELETE_ALL_SNMP_USM_USERS, { deviceId });
+      const response = await axios.delete(DELETE_ALL_SNMP_USM_USERS, {
+        data: { deviceId }
+      });
       if (response?.statusCode === 200) {
         toast.success("All users deleted successfully", {
           toastId: 'delete-all-success',
@@ -168,10 +200,7 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
   };
 
   const isUserFormValid = () => {
-    const requiredFields = ['userName', 'userMode', 'authMode', 'password'];
-    return requiredFields.every(field => newUser[field]?.trim() !== "") &&
-      (newUser.privAuthMode === "" ||
-        (newUser.privAuthMode !== "" && newUser.privPassword?.trim() !== ""));
+    return Object.values(newUser).every(value => value.trim() !== "");
   };
 
   const handleAddCancel = () => {
@@ -184,6 +213,7 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
       privAuthMode: "",
       privPassword: ""
     });
+    setValidationErrors({});
   };
 
   useImperativeHandle(ref, () => ({
@@ -198,12 +228,12 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
     <Table className="align-middle mb-0" bordered>
       <thead>
         <tr>
-          <th>User Name {isAdding && <span className="text-danger">*</span>}</th>
-          <th>User Mode {isAdding && <span className="text-danger">*</span>}</th>
-          <th>Auth Mode {isAdding && <span className="text-danger">*</span>}</th>
-          <th>Password {isAdding && <span className="text-danger">*</span>}</th>
-          <th>Priv Auth Mode </th>
-          <th>Priv Password</th>
+          <th>User Name <span className="text-danger">*</span></th>
+          <th>User Mode <span className="text-danger">*</span></th>
+          <th>Auth Mode <span className="text-danger">*</span></th>
+          <th>Password <span className="text-danger">*</span></th>
+          <th>Priv Auth Mode <span className="text-danger">*</span></th>
+          <th>Priv Password <span className="text-danger">*</span></th>
           {isAdmin && (
           <th style={{ position: 'sticky', right: 0, background: 'white', display: 'flex', gap: '4px' }}>
            
@@ -226,29 +256,35 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
                 placeholder="User Name"
                 value={newUser.userName}
                 onChange={e => setNewUser({ ...newUser, userName: e.target.value })}
+                invalid={!!validationErrors.userName}
               />
+              <FormFeedback>{validationErrors.userName}</FormFeedback>
             </td>
             <td>
               <Input
                 type="select"
                 value={newUser.userMode}
                 onChange={e => setNewUser({ ...newUser, userMode: e.target.value })}
+                invalid={!!validationErrors.userMode}
               >
                 <option value="">Select Mode</option>
                 <option value="rwuser">RW User</option>
                 <option value="rouser">RO User</option>
               </Input>
+              <FormFeedback>{validationErrors.userMode}</FormFeedback>
             </td>
             <td>
               <Input
                 type="select"
                 value={newUser.authMode}
                 onChange={e => setNewUser({ ...newUser, authMode: e.target.value })}
+                invalid={!!validationErrors.authMode}
               >
                 <option value="">Select Auth Mode</option>
                 <option value="MD5">MD5</option>
                 <option value="SHA">SHA</option>
               </Input>
+              <FormFeedback>{validationErrors.authMode}</FormFeedback>
             </td>
             <td>
               <Input
@@ -260,22 +296,25 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
                 readOnly
                 onFocus={(e) => {
                   e.target.removeAttribute('readonly');
-                  // Fix for mobile Safari
                   e.target.blur();
                   e.target.focus();
                 }}
+                invalid={!!validationErrors.password}
               />
+              <FormFeedback>{validationErrors.password}</FormFeedback>
             </td>
             <td>
               <Input
                 type="select"
                 value={newUser.privAuthMode}
                 onChange={e => setNewUser({ ...newUser, privAuthMode: e.target.value })}
+                invalid={!!validationErrors.privAuthMode}
               >
                 <option value="">Select Priv Auth Mode</option>
                 <option value="DES">DES</option>
                 <option value="AES">AES</option>
               </Input>
+              <FormFeedback>{validationErrors.privAuthMode}</FormFeedback>
             </td>
             <td>
               <Input
@@ -285,14 +324,14 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
                 onChange={e => setNewUser({ ...newUser, privPassword: e.target.value })}
                 autoComplete="new-password"
                 readOnly
-
                 onFocus={(e) => {
                   e.target.removeAttribute('readonly');
-                  // Fix for mobile Safari
                   e.target.blur();
                   e.target.focus();
                 }}
+                invalid={!!validationErrors.privPassword}
               />
+              <FormFeedback>{validationErrors.privPassword}</FormFeedback>
             </td>
             {isAdmin && (
             <td>
@@ -343,10 +382,10 @@ const SNMPUsers = forwardRef(({ showAddForm , setShowAddForm}, ref) => {
                     <Button
                       style={{ ...buttonStyles.iconButton, ...snmpInformsStyles.deleteButton }}
                   onClick={() => handleDeleteUser(user.id)}
-                  disabled={deleting}
+                  disabled={deleting || deletingUserId === user.id}
                   id={`deleteBtn-${index}`}
                 >
-                  {deleting ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
+                  {deletingUserId === user.id ? <Spinner size="sm" style={iconStyles.spinner} /> : <i className="ri-delete-bin-line" style={iconStyles.base} />}
                 </Button>
                 <UncontrolledTooltip placement="top" target={`deleteBtn-${index}`}>
                       Delete User

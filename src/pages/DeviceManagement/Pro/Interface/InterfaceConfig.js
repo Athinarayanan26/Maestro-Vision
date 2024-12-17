@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { Card, CardBody, Table, Input, Button, Spinner, UncontrolledTooltip } from "reactstrap";
 import { toast } from "react-toastify";
 import { GET_INTERFACE_INTFCONFIG, UPDATE_INTF_CONFIG } from "../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
@@ -8,7 +7,6 @@ import { useParams } from "react-router-dom";
 const InterfaceConfig = () => {
   const { id: deviceId } = useParams();
   const [interfaceData, setInterfaceData] = useState({});
-  const [selectedInterfaces, setSelectedInterfaces] = useState([]);
   const [editedData, setEditedData] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [savingInterfaces, setSavingInterfaces] = useState({});
@@ -37,10 +35,7 @@ const InterfaceConfig = () => {
       setInterfaceData(response["Interface Id"] || {});
     } catch (error) {
       console.error("Error fetching interface config:", error);
-      toast.error("Failed to fetch interface configuration", {
-        toastId: "fetch-error",
-        pauseOnFocusLoss: false
-      });
+     
     } finally {
       setIsLoading(false);
     }

@@ -47,25 +47,26 @@ const TCPIP_Global = React.forwardRef((props, ref) => {
             });
             
             if (response?.statusCode === 200) {
-                toast.success('TCP Default MSS updated successfully', {
+                toast.success(response?.message || 'TCP Default MSS updated successfully', {
                     toastId: 'update-tcpip-global-success',
                     pauseOnFocusLoss: false
                 });
                 await fetchData();
                 setIsEditing(false);
             } else {
-                const errorMessage = JSON.parse(response?.message)?.errval || 'Error saving changes. Please try again.';
+                const errorMessage = response?.message || 'Error saving changes. Please try again.';
                 toast.error(errorMessage, {
                     toastId: 'update-tcpip-global-error',
                     pauseOnFocusLoss: false
                 });
+                await fetchData();
             }
         } catch (error) {
-            console.error('Error updating data:', error);
-            toast.error('Error saving changes. Please try again.', {
+            toast.error(error?.message || 'Error saving changes. Please try again.', {
                 toastId: 'update-tcpip-global-error',
                 pauseOnFocusLoss: false
             });
+            await fetchData();
         } finally {
             setIsSaving(false);
         }
