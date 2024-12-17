@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Input, Button, Spinner, Row, Col, Form, FormGroup, Label, Nav, NavItem, UncontrolledTooltip } from 'reactstrap';
+import { Input, Button, Spinner, Row, Col, Form, FormGroup, Label, Nav, NavItem, UncontrolledTooltip, FormFeedback } from 'reactstrap';
 import { toast } from 'react-toastify';
 import { buttonStyles } from '../CommonStyle';
 import SimpleBar from 'simplebar-react';
@@ -14,10 +14,10 @@ import Select from 'react-select';
 const ACLRuleConfig = ({ deviceId, groupid, selectedRule, groupData, onRefresh, onClose }) => {
     console.log(selectedRule, 'selectedRule')
     const [isLoading, setIsLoading] = useState(false);
-    const [ruleType, setRuleType] = useState(selectedRule?.ruleType || 'l2');
+    const [ruleType, setRuleType] = useState(selectedRule?.ruleType || '');
     const [ruleId, setRuleId] = useState(selectedRule?.index?.toString() || '');
-    const [formData, setFormData] = useState(selectedRule?.ruleCfg || {});
-    const [initialFormData, setInitialFormData] = useState(selectedRule?.ruleCfg || {});
+    const [formData, setFormData] = useState({});
+    const [initialFormData, setInitialFormData] = useState({});
     const [isEdit, setIsEdit] = useState(!!selectedRule);
     const [showForm, setShowForm] = useState(true);
     const [selectedRuleTypes, setSelectedRuleTypes] = useState([]);
@@ -47,9 +47,19 @@ const ACLRuleConfig = ({ deviceId, groupid, selectedRule, groupData, onRefresh, 
                 setRuleType(selectedRule.ruleType);
                 setRuleId(selectedRule.index.toString());
 
-                const ruleConfig = typeof selectedRule.ruleCfg === 'object' ?
-                    selectedRule.ruleCfg : {};
-
+                const ruleConfig = {};
+                if (selectedRule.ruleCfg && typeof selectedRule.ruleCfg === 'object') {
+                    Object.entries(selectedRule.ruleCfg).forEach(([key, value]) => {
+                        const field = RULE_TYPE_FIELDS[selectedRule.ruleType]?.find(f => f.name === key);
+                        if (field) {
+                            if (value === null || value === undefined || value === '') {
+                                ruleConfig[key] = '';
+                            } else {
+                                ruleConfig[key] = field.type === 'number' ? Number(value) : value;
+                            }
+                        }
+                    });
+                }
                 setFormData(ruleConfig);
                 setInitialFormData(ruleConfig);
             }
@@ -173,9 +183,13 @@ const ACLRuleConfig = ({ deviceId, groupid, selectedRule, groupData, onRefresh, 
                 name: 'Packet Type',
                 type: 'select',
                 options: [
-                    'gtpv1-cdr', 'gtpv2-cdr', 'n11-cdr', 'n2-cdr', 'gtpu-bear', 'ggsn-bear',
-                    'gtpu', 'n3', 's1-u', 'gn-u', 'gtpv0', 'gtpv1', 'gtpv2',
-                    'http2', 'sip', 'rtp', 'rtcp', 'diameter', 'sgsap', 's1ap'
+                    'netflow_template', 'netflow_data', 'sflow', 'decrypted', 'error',
+                    'vlan', 'mpls', 'gre', 'vxlan', 'ssl_tls', 'ipip', 'ip6', 'ip6ip',
+                    'ip6ip6', 'teredo', 'ipsec_ah', 'ipsec_esp', 'gtpu', 'gtpv0',
+                    'gtpv1', 'gtpv2', 'http', 'http2', 'sip', 'rtp', 'rtcp',
+                    'diameter', 'sgs_ap', 's1ap', 'ngap', 'ftp', 'pop3', 'smtp',
+                    'dns', 'radius', 'coap', 'pptp', '2tp', 'https', 'icmp', 'bgp',
+                    'ospf', 'isis', 'gtp', 'sctp'
                 ]
             }
         ],
@@ -218,9 +232,17 @@ const ACLRuleConfig = ({ deviceId, groupid, selectedRule, groupData, onRefresh, 
     };
 
     const handleInputChange = (field, value) => {
+        const fieldDef = RULE_TYPE_FIELDS[ruleType]?.find(f => f.name === field);
+        let processedValue = value;
+
+        if (fieldDef && fieldDef.type === 'number') {
+            processedValue = value === '' ? '' : 
+                Math.min(Math.max(Number(value), fieldDef.min || 0), fieldDef.max || Infinity);
+        }
+
         setFormData(prev => ({
             ...prev,
-            [field]: value
+            [field]: processedValue
         }));
     };
 
@@ -443,12 +465,19 @@ const ACLRuleConfig = ({ deviceId, groupid, selectedRule, groupData, onRefresh, 
                                 <Input
                                     type={field.type}
                                     placeholder={field.placeholder}
-                                    value={formData[field.name] || ''}
+                                    value={formData[field.name] ?? ''}
                                     onChange={(e) => handleInputChange(field.name, e.target.value)}
                                     min={field.min}
                                     max={field.max}
                                     onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                    invalid={field.type === 'number' && formData[field.name] !== '' && 
+                                        (formData[field.name] < field.min || formData[field.name] > field.max)}
                                 />
+                            )}
+                            {field.type === 'number' && (
+                                <FormFeedback>
+                                    Value must be between {field.min} and {field.max}
+                                </FormFeedback>
                             )}
                         </FormGroup>
                     </Col>
@@ -571,10 +600,7 @@ const ACLRuleConfig = ({ deviceId, groupid, selectedRule, groupData, onRefresh, 
                                     Reset All Fields
                                 </UncontrolledTooltip>
                             </Col>
-
-
                         </Row>
-
                         <SimpleBar style={{ maxHeight: 'calc(100% - 80px)', marginTop: '20px' }}>
                             {renderFormFields()}
                         </SimpleBar>
