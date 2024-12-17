@@ -37,7 +37,9 @@ public class InterfacesEntity {
 //
 //    private Object interfacestatus;
 //
-//    private Object phyinfo;
+    private Object phyStat;
+
+    private Object phyConfig;
 
     private Object intfconfig;
 

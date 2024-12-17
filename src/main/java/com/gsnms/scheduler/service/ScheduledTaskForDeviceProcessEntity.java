@@ -99,14 +99,14 @@ public class ScheduledTaskForDeviceProcessEntity {
                         advancePacketBrokerService.updateGtpv2(device.getDeviceId());
                         advancePacketBrokerService.updateSip(device.getDeviceId());
                         advancePacketBrokerService.updateIpReass(device.getDeviceId());
-                        advancePacketBrokerService.updateTcpipStack(device.getDeviceId());
+                        //advancePacketBrokerService.updateTcpipStack(device.getDeviceId());
                         advancePacketBrokerService.updateSysDebug(device.getDeviceId());
                         advancePacketBrokerService.updateGre(device.getDeviceId());
                         advancePacketBrokerService.updateLicense(device.getDeviceId());
                         advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
                         advancePacketBrokerService.updateAcl(device.getDeviceId());
                         advancePacketBrokerService.updateSnmp(device.getDeviceId());
-                        advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
+                        //advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
                         advancePacketBrokerService.updateActions(device.getDeviceId());
                         advancePacketBrokerService.updateHwDpdk(device.getDeviceId());
                         advancePacketBrokerService.updateDns(device.getDeviceId());

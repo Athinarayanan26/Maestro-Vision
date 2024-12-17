@@ -931,7 +931,6 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateInterfaces(String deviceId) {
 
-
         // Interfaces
         try {
             Optional<InterfacesEntity> existingInterfacesOpt = interfaceRepository.findByDeviceId(deviceId);
@@ -971,17 +970,42 @@ public class AdvancePacketBrokerService {
             JSONObject interfacesStatusNode = deviceGetCall.invokeREST(deviceId, "interfaces/status");
             interfaces.setInterfacestatus(interfacesStatusNode.toMap());
 
-            JSONObject interfacesPhyinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/phy_info");
-            interfaces.setPhyinfo(interfacesPhyinfoNode.toMap());
-
              */
+
+            JSONObject interfacesPhystatNode = deviceGetCall.invokeREST(deviceId, "interfaces/phy_stat");
+            interfaces.setPhyStat(interfacesPhystatNode.toMap());
+
+//            interfaces = existingInterfacesOpt.get();
+//            JSONObject interfacesPhyConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/phy_config");
+//            JSONObject interfacesPhyConfigNode = interfacesPhyConfigObj;
 //
+//            String substring = "/interfaces/phy_config/";
+//            List<String> extractedValues = new ArrayList<>();
+//            System.out.println("====extracted values=====" + extractedValues);
+//            for (String key : interfacesPhyConfigObj.keySet()) {
+//                System.out.println("====entered loop=====");
+//                if (interfacesPhyConfigObj.get(key) instanceof String) {
+//                    System.out.println("====entered if=====");
+//                    String value = interfacesPhyConfigObj.getString(key);
+//                    int index = value.indexOf(substring);
+//                    if (index != -1) {
+//                        System.out.println("====entered next if=====");
+//                        String extractedValue = value.substring(index + substring.length());
+//                        extractedValues.add(extractedValue);
+//                        JSONObject interfacesConfigIntf = deviceGetCall.invokeREST(deviceId, "interfaces/phy_config/" + extractedValue);
+//                        merge(interfacesPhyConfigNode, interfacesConfigIntf);
+//                        System.out.println("====merger=====" + interfacesPhyConfigNode);
+//                    }
+//                }
+//            }
+//            interfaces.setPhyConfig(interfacesPhyConfigNode.toMap());
+//            System.out.println("====final=====" + interfaces);
+
             JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
             interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
 
             JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
             interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
-
 
             interfaceRepository.save(interfaces);
             System.out.println("Interface config and Info Saved successfully");
