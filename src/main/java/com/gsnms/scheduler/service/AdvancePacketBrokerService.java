@@ -975,31 +975,24 @@ public class AdvancePacketBrokerService {
             JSONObject interfacesPhystatNode = deviceGetCall.invokeREST(deviceId, "interfaces/phy_stat");
             interfaces.setPhyStat(interfacesPhystatNode.toMap());
 
-//            interfaces = existingInterfacesOpt.get();
-//            JSONObject interfacesPhyConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/phy_config");
-//            JSONObject interfacesPhyConfigNode = interfacesPhyConfigObj;
-//
-//            String substring = "/interfaces/phy_config/";
-//            List<String> extractedValues = new ArrayList<>();
-//            System.out.println("====extracted values=====" + extractedValues);
-//            for (String key : interfacesPhyConfigObj.keySet()) {
-//                System.out.println("====entered loop=====");
-//                if (interfacesPhyConfigObj.get(key) instanceof String) {
-//                    System.out.println("====entered if=====");
-//                    String value = interfacesPhyConfigObj.getString(key);
-//                    int index = value.indexOf(substring);
-//                    if (index != -1) {
-//                        System.out.println("====entered next if=====");
-//                        String extractedValue = value.substring(index + substring.length());
-//                        extractedValues.add(extractedValue);
-//                        JSONObject interfacesConfigIntf = deviceGetCall.invokeREST(deviceId, "interfaces/phy_config/" + extractedValue);
-//                        merge(interfacesPhyConfigNode, interfacesConfigIntf);
-//                        System.out.println("====merger=====" + interfacesPhyConfigNode);
-//                    }
-//                }
-//            }
-//            interfaces.setPhyConfig(interfacesPhyConfigNode.toMap());
-//            System.out.println("====final=====" + interfaces);
+            JSONObject phyConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/phy_config");
+            JSONObject phyConfigNode = phyConfigObj;
+
+            String substring = "/interfaces/phy_config/";
+            List<String> extractedValues = new ArrayList<>();
+            for (String key : phyConfigObj.keySet()) {
+                if (phyConfigObj.get(key) instanceof String) {
+                    String value = phyConfigObj.getString(key);
+                    int index = value.indexOf(substring);
+                    if (index != -1) {
+                        String extractedValue = value.substring(index + substring.length());
+                        extractedValues.add(extractedValue);
+                        JSONObject phyConfigIntf = deviceGetCall.invokeREST(deviceId, "interfaces/phy_config/" + extractedValue);
+                        phyConfigNode.put(extractedValue, phyConfigIntf);
+                    }
+                }
+            }
+            interfaces.setPhyConfig(phyConfigNode.toMap());
 
             JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
             interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
@@ -1008,7 +1001,6 @@ public class AdvancePacketBrokerService {
             interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
 
             interfaceRepository.save(interfaces);
-            System.out.println("Interface config and Info Saved successfully");
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
