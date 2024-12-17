@@ -9,8 +9,8 @@ const SftmCommon = forwardRef(({ showToast }, ref) => {
     const { isAdmin } = useDeviceManagement();
     const deviceId = useParams().id;
     const [sftmCommon, setSftmCommon] = useState({
-        "Phy Port Cnt": 0,
-        "Tm Grp Cnt": 0,
+        "Phy Port Cnt": "",
+        "Tm Grp Cnt": "",
         "Feature On": false
     });
     const [isLoading, setIsLoading] = useState(true);
