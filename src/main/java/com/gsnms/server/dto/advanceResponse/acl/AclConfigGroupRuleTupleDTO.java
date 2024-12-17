@@ -21,7 +21,7 @@ public class AclConfigGroupRuleTupleDTO {
     @JsonProperty(value = "Destination Port Min")
     private Integer dport_min;
 
-    @JsonProperty(value = "Destionation Port Max")
+    @JsonProperty(value = "Destination Port Max")
     private Integer dport_max;
     @JsonProperty(value = "Proto Min")
     private Integer proto_min;
