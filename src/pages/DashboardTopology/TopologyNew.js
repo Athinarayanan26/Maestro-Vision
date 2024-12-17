@@ -6,6 +6,7 @@ import RouterSelected from '../../assets/images/YellowRouter__2_-removebg-previe
 import { AiOutlineFullscreenExit } from "react-icons/ai";
 import { BiSolidToggleLeft, BiSolidToggleRight } from "react-icons/bi";
 import axios from 'axios';
+import { PROTOCOL, DOMAIN, PORT_8081 } from '../../helpers/url_helper';
 import { useNavigate } from 'react-router-dom';
 
 const controlsContainerStyle = {
@@ -140,8 +141,7 @@ const Graph = () => {
   useEffect(() => {
     const fetchLLDPData = async () => {
       try {
-        const response = await axios.get('http://localhost:8081/device/lldp');
-    
+        const response = await axios.get(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/lldp`);    
         setLldpData(response);
       } catch (error) {
         console.error('Error fetching LLDP data:', error);
