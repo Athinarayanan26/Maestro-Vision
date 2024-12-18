@@ -141,7 +141,725 @@ const Graph = () => {
     const fetchLLDPData = async () => {
       try {
         const response = await axios.get('http://localhost:8081/device/lldp');
-    
+        const response1 = [
+          {
+            "deviceId": "10.200.10.150",
+            "systemName": "Sonic",
+            "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241106.152103-f6b7196c1 - HwSku: Accton-AS7326-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd65",
+            "version": "SONiC.RELEASE_DPB.3.0-20241106.152103-f6b7196c1",
+            "systemModel": "Accton-AS7326-56X",
+            "lldp": [
+        {
+                    "name": "Ethernet69",
+                    "neighborsList": [
+                        {
+                            "id": "10",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_10",
+                                "portDescription": "Ethernet49",
+                                "portId": "hundredGigE20",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d1",
+                                "age": "0 day, 05:30:15",
+                                "managementAddress": "10.200.10.152",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet60",
+                    "neighborsList": [
+                        {
+                            "id": "1",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7712-32X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_01",
+                                "portDescription": "Ethernet40",
+                                "portId": "hundredGigE11",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:c8",
+                                "age": "0 day, 02:18:48",
+                                "managementAddress": "10.200.10.145",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet61",
+                    "neighborsList": [
+                        {
+                            "id": "2",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_02",
+                                "portDescription": "Ethernet41",
+                                "portId": "hundredGigE12",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:c9",
+                                "age": "0 day, 03:15:22",
+                                "managementAddress": "10.200.10.146",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet62",
+                    "neighborsList": [
+                        {
+                            "id": "3",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_03",
+                                "portDescription": "Ethernet42",
+                                "portId": "hundredGigE13",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:ca",
+                                "age": "0 day, 02:45:18",
+                                "managementAddress": "10.200.10.147",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet63",
+                    "neighborsList": [
+                        {
+                            "id": "4",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_04",
+                                "portDescription": "Ethernet43",
+                                "portId": "hundredGigE14",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cb",
+                                "age": "0 day, 03:20:40",
+                                "managementAddress": "10.200.10.148",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet64",
+                    "neighborsList": [
+                        {
+                            "id": "5",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemName": "PFS_9AG_NEXT_PFS_05",
+                                "portDescription": "Ethernet44",
+                                "portId": "hundredGigE15",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cc",
+                                "age": "0 day, 04:00:45",
+                                "managementAddress": "10.200.10.149",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet65",
+                    "neighborsList": [
+                        {
+                            "id": "6",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_06",
+                                "portDescription": "Ethernet45",
+                                "portId": "hundredGigE16",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cd",
+                                "age": "0 day, 04:15:30",
+                                "managementAddress": "10.200.10.150",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet66",
+                    "neighborsList": [
+                        {
+                            "id": "7",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_07",
+                                "portDescription": "Ethernet46",
+                                "portId": "hundredGigE17",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:ce",
+                                "age": "0 day, 04:30:10",
+                                "managementAddress": "10.200.10.151",
+                  "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": null
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet67",
+                    "neighborsList": [
+                        {
+                            "id": "8",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_08",
+                                "portDescription": "Ethernet47",
+                                "portId": "hundredGigE18",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cf",
+                                "age": "0 day, 04:45:40",
+                                "managementAddress": "10.200.10.152",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet68",
+                    "neighborsList": [
+                        {
+                            "id": "9",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_09",
+                                "portDescription": "Ethernet48",
+                                "portId": "hundredGigE19",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d0",
+                                "age": "0 day, 05:00:30",
+                                "managementAddress": "10.200.10.153",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet69",
+                    "neighborsList": [
+                        {
+                            "id": "10",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_10",
+                                "portDescription": "Ethernet49",
+                                "portId": "hundredGigE20",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d1",
+                                "age": "0 day, 05:30:15",
+                                "managementAddress": "10.200.10.151",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "deviceId": "10.200.10.151",
+            "systemName": "Sonic",
+            "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241106.152103-f6b7196c1 - HwSku: Accton-AS7326-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd65",
+            "version": "SONiC.RELEASE_DPB.3.0-20241106.152103-f6b7196c1",
+            "systemModel": "Accton-AS7326-56X",
+        "lldp": [
+                {
+                    "name": "Ethernet69",
+                    "neighborsList": [
+                        {
+                            "id": "10",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_10",
+                                "portDescription": "Ethernet49",
+                                "portId": "hundredGigE20",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d1",
+                                "age": "0 day, 05:30:15",
+                                "managementAddress": "10.200.10.152",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+          {
+                    "name": "Ethernet60",
+                    "neighborsList": [
+                        {
+                            "id": "1",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7712-32X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_01",
+                                "portDescription": "Ethernet40",
+                                "portId": "hundredGigE11",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:c8",
+                                "age": "0 day, 02:18:48",
+                                "managementAddress": "10.200.10.245",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet61",
+                    "neighborsList": [
+                        {
+                            "id": "2",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_02",
+                                "portDescription": "Ethernet41",
+                                "portId": "hundredGigE12",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:c9",
+                                "age": "0 day, 03:15:22",
+                                "managementAddress": "10.200.10.246",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet62",
+                    "neighborsList": [
+                        {
+                            "id": "3",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_03",
+                                "portDescription": "Ethernet42",
+                                "portId": "hundredGigE13",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:ca",
+                                "age": "0 day, 02:45:18",
+                                "managementAddress": "10.200.10.247",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet63",
+                    "neighborsList": [
+                        {
+                            "id": "4",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_04",
+                                "portDescription": "Ethernet43",
+                                "portId": "hundredGigE14",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cb",
+                                "age": "0 day, 03:20:40",
+                                "managementAddress": "10.200.10.248",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet64",
+                    "neighborsList": [
+                        {
+                            "id": "5",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemName": "PFS_9AG_NEXT_PFS_05",
+                                "portDescription": "Ethernet44",
+                                "portId": "hundredGigE15",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cc",
+                                "age": "0 day, 04:00:45",
+                                "managementAddress": "10.200.10.249",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet65",
+                    "neighborsList": [
+                        {
+                            "id": "6",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_06",
+                                "portDescription": "Ethernet45",
+                                "portId": "hundredGigE16",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cd",
+                                "age": "0 day, 04:15:30",
+                                "managementAddress": "10.200.10.250",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet66",
+                    "neighborsList": [
+                        {
+                            "id": "7",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_07",
+                                "portDescription": "Ethernet46",
+                                "portId": "hundredGigE17",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:ce",
+                                "age": "0 day, 04:30:10",
+                                "managementAddress": "10.200.10.251",
+                  "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": null
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet67",
+                    "neighborsList": [
+                        {
+                            "id": "8",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_08",
+                                "portDescription": "Ethernet47",
+                                "portId": "hundredGigE18",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cf",
+                                "age": "0 day, 04:45:40",
+                                "managementAddress": "10.200.10.252",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet68",
+                    "neighborsList": [
+                        {
+                            "id": "9",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_09",
+                                "portDescription": "Ethernet48",
+                                "portId": "hundredGigE19",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d0",
+                                "age": "0 day, 05:00:30",
+                                "managementAddress": "10.200.10.253",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet69",
+                    "neighborsList": [
+                        {
+                            "id": "10",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_10",
+                                "portDescription": "Ethernet49",
+                                "portId": "hundredGigE20",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d1",
+                                "age": "0 day, 05:30:15",
+                                "managementAddress": "10.200.10.150",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                }
+            ]
+          },
+        {
+            "deviceId": "10.200.10.152",
+            "systemName": "Sonic",
+            "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241106.152103-f6b7196c1 - HwSku: Accton-AS7326-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd65",
+            "version": "SONiC.RELEASE_DPB.3.0-20241106.152103-f6b7196c1",
+            "systemModel": "Accton-AS7326-56X",
+        "lldp": [
+        {
+                    "name": "Ethernet69",
+                    "neighborsList": [
+                        {
+                            "id": "10",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_10",
+                                "portDescription": "Ethernet49",
+                                "portId": "hundredGigE20",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d1",
+                                "age": "0 day, 05:30:15",
+                                "managementAddress": "10.200.10.151",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet60",
+                    "neighborsList": [
+                        {
+                            "id": "1",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7712-32X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_01",
+                                "portDescription": "Ethernet40",
+                                "portId": "hundredGigE11",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:c8",
+                                "age": "0 day, 02:18:48",
+                                "managementAddress": "10.200.10.345",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet61",
+                    "neighborsList": [
+                        {
+                            "id": "2",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_02",
+                                "portDescription": "Ethernet41",
+                                "portId": "hundredGigE12",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:c9",
+                                "age": "0 day, 03:15:22",
+                                "managementAddress": "10.200.10.346",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet62",
+                    "neighborsList": [
+                        {
+                            "id": "3",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_03",
+                                "portDescription": "Ethernet42",
+                                "portId": "hundredGigE13",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:ca",
+                                "age": "0 day, 02:45:18",
+                                "managementAddress": "10.200.10.347",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet63",
+                    "neighborsList": [
+                        {
+                            "id": "4",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_04",
+                                "portDescription": "Ethernet43",
+                                "portId": "hundredGigE14",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cb",
+                                "age": "0 day, 03:20:40",
+                                "managementAddress": "10.200.10.348",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet64",
+                    "neighborsList": [
+                        {
+                            "id": "5",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemName": "PFS_9AG_NEXT_PFS_05",
+                                "portDescription": "Ethernet44",
+                                "portId": "hundredGigE15",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cc",
+                                "age": "0 day, 04:00:45",
+                                "managementAddress": "10.200.10.349",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet65",
+                    "neighborsList": [
+                        {
+                            "id": "6",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_06",
+                                "portDescription": "Ethernet45",
+                                "portId": "hundredGigE16",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cd",
+                                "age": "0 day, 04:15:30",
+                                "managementAddress": "10.200.10.350",
+                                "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": "null"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet66",
+                    "neighborsList": [
+                        {
+                            "id": "7",
+                            "state": {
+                                "systemDescription": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_07",
+                                "portDescription": "Ethernet46",
+                                "portId": "hundredGigE17",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:ce",
+                                "age": "0 day, 04:30:10",
+                                "managementAddress": "10.200.10.351",
+                  "version": "Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(2)E6, RELEASE SOFTWARE (fc3)",
+                                "systemModel": null
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet67",
+                    "neighborsList": [
+                        {
+                            "id": "8",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_08",
+                                "portDescription": "Ethernet47",
+                                "portId": "hundredGigE18",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:cf",
+                                "age": "0 day, 04:45:40",
+                                "managementAddress": "10.200.10.352",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet68",
+                    "neighborsList": [
+                        {
+                            "id": "9",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_09",
+                                "portDescription": "Ethernet48",
+                                "portId": "hundredGigE19",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d0",
+                                "age": "0 day, 05:00:30",
+                                "managementAddress": "10.200.10.353",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Ethernet69",
+                    "neighborsList": [
+                        {
+                            "id": "10",
+                            "state": {
+                                "systemDescription": "SONiC Software Version: SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1 - HwSku: Accton-AS7730-56X - Distribution: Debian 11.11 - Kernel: 5.10.0-18-2-amd64",
+                                "portIdType": "LOCAL",
+                                "systemName": "PFS_9AG_NEXT_PFS_10",
+                                "portDescription": "Ethernet49",
+                                "portId": "hundredGigE20",
+                                "chassisIdType": "MAC_ADDRESS",
+                                "chassisId": "3c:2c:99:67:58:d1",
+                                "age": "0 day, 05:30:15",
+                                "managementAddress": "10.200.10.150",
+                                "version": "SONiC.RELEASE_DPB.3.0-20241108.082218-f6b7196c1",
+                                "systemModel": "Accton-AS7730-56X"
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+        ] 
         setLldpData(response);
       } catch (error) {
         console.error('Error fetching LLDP data:', error);
@@ -428,33 +1146,67 @@ const isNeighborOnlyNode = (nodeId) => {
         //     }
         //   }
         // },
+        // layout: {
+        //   type: 'force',
+        //   preventOverlap: true,      // Prevent node overlap
+        //   nodeSpacing: 300,          // Minimum space between nodes
+        //   linkDistance: 200,         // Ideal edge length
+        //   nodeStrength: -300,        // Node repulsion strength (-ve for repulsion)
+        //   edgeStrength: 0.8,         // Edge elasticity
+        //   gravity: 0.1,              // Global gravity pull
+        //   alpha: 0.3,                // Force strength (lower means more stable)
+        //   alphaDecay: 0.028,         // Cooling rate
+        //   alphaMin: 0.001,           // Minimum alpha (stop threshold)
+        //   forceSimulation: null,
+        //   clustering: true,          // Enable clustering
+        //   clusterNodeStrength: 200,  // Cluster center gravity
+        //   // Optional: center the source nodes (PacketMaestro)
+        //   workerEnabled: true,       // Enable web worker for better performance
+        //   // tick: () => {
+        //   //   const nodes = graphRef.current.getNodes();
+        //   //   nodes.forEach(node => {
+        //   //     const model = node.getModel();
+        //   //     // If it's a source node (PacketMaestro), try to keep it more centered
+        //   //     if (lldpData.some(device => device.deviceId === model.id)) {
+        //   //       model.fx = ref.current.scrollWidth / 2;  // Fix X position to center
+        //   //       model.fy = ref.current.scrollHeight / 3; // Fix Y position to upper third
+        //   //     }
+        //   //   });
+        //   // }
+        // },
         layout: {
           type: 'force',
-          preventOverlap: true,      // Prevent node overlap
-          nodeSpacing: 300,          // Minimum space between nodes
-          linkDistance: 200,         // Ideal edge length
-          nodeStrength: -300,        // Node repulsion strength (-ve for repulsion)
-          edgeStrength: 0.8,         // Edge elasticity
-          gravity: 0.1,              // Global gravity pull
-          alpha: 0.3,                // Force strength (lower means more stable)
-          alphaDecay: 0.028,         // Cooling rate
-          alphaMin: 0.001,           // Minimum alpha (stop threshold)
+          preventOverlap: true,
+          nodeSpacing: 200,          // Reduced from 300 to allow more natural clustering
+          linkDistance: 200,
+          nodeStrength: -100,        // Reduced strength to allow more movement
+          edgeStrength: 0.3,         // Reduced to make edges more elastic
+          gravity: 0.5,              // Increased gravity to pull nodes together more
+          alpha: 0.9,                // Increased initial force
+          alphaDecay: 0.01,          // Slower decay for more movement
+          alphaMin: 0.001,
           forceSimulation: null,
-          clustering: true,          // Enable clustering
-          clusterNodeStrength: 200,  // Cluster center gravity
-          // Optional: center the source nodes (PacketMaestro)
-          workerEnabled: true,       // Enable web worker for better performance
-          // tick: () => {
-          //   const nodes = graphRef.current.getNodes();
-          //   nodes.forEach(node => {
-          //     const model = node.getModel();
-          //     // If it's a source node (PacketMaestro), try to keep it more centered
-          //     if (lldpData.some(device => device.deviceId === model.id)) {
-          //       model.fx = ref.current.scrollWidth / 2;  // Fix X position to center
-          //       model.fy = ref.current.scrollHeight / 3; // Fix Y position to upper third
-          //     }
-          //   });
-          // }
+          clustering: false,         // Disabled clustering for more natural layout
+          workerEnabled: true,
+          // Add these parameters for better force simulation
+          coulombDisScale: 0.005,    // Adjust repulsion scaling
+          damping: 0.9,             // Add damping for smoother movement
+          maxSpeed: 1000,           // Increased max speed for initial layout
+          minMovement: 0.1,         // Reduced minimum movement threshold
+          // Optional: center the main nodes
+          onTick: () => {
+            const nodes = graphRef.current.getNodes();
+            nodes.forEach(node => {
+              const model = node.getModel();
+              if (lldpData.some(device => device.deviceId === model.id)) {
+                // Apply slight centering force to main nodes
+                const dx = width / 2 - model.x;
+                const dy = height / 2 - model.y;
+                model.x += dx * 0.01;
+                model.y += dy * 0.01;
+              }
+            });
+          }
         },
         defaultNode: {
           type: "image",
