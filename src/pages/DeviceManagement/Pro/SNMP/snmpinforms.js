@@ -40,10 +40,12 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
   const [newInform, setNewInform] = useState({
     informId: "",
     Address: "",
-    Community: "",
     Port: "",
     Version: "",
+    Community: "",
     "User Name": "",
+    "Auth Mode": "",
+    "Password": "",
     "Priv Auth Mode": "",
     "Priv Password": ""
   });
@@ -69,8 +71,8 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
       }
       case 'Version': {
         if (!value) return 'Version is required';
-        if (!['v2c', 'V1'].includes(value)) {
-          return 'Version must be v2c or V1';
+        if (!['v1', 'v2c', 'v3'].includes(value)) {
+          return 'Version must be v1, v2c or v3';
         }
         return '';
       }
@@ -80,24 +82,19 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
         }
         return '';
       }
-      case 'User Name': {
-        if (newInform.Version === 'V1' && !value) {
-          return 'Username is required for V1';
-        }
-        return '';
-      }
-      case 'Priv Auth Mode': {
-        if (newInform.Version === 'V1') {
-          if (!value) return 'Auth mode is required for V1';
-          if (!['DES', 'AES'].includes(value)) {
-            return 'Auth mode must be DES or AES';
-          }
-        }
-        return '';
-      }
+      case 'User Name':
+      case 'Password':
+      case 'Auth Mode':
+      case 'Priv Auth Mode':
       case 'Priv Password': {
-        if (newInform.Version === 'V1' && !value) {
-          return 'Password is required for V1';
+        if (['v1', 'v3'].includes(newInform.Version) && !value) {
+          return `${name} is required for ${newInform.Version}`;
+        }
+        if (name === 'Auth Mode' && value && !['SHA', 'MD5'].includes(value)) {
+          return 'Auth Mode must be SHA or MD5';
+        }
+        if (name === 'Priv Auth Mode' && value && !['DES', 'AES'].includes(value)) {
+          return 'Priv Auth Mode must be DES or AES';
         }
         return '';
       }
@@ -207,22 +204,21 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
   const handleInputChange = (e, field) => {
     const value = e.target.value;
 
-    // Clear V1-specific fields when switching to v2c and vice versa
     if (field === 'Version') {
       const newFields = {
         ...newInform,
         [field]: value,
         ...(value === 'v2c' ? {
           "User Name": "",
+          "Auth Mode": "",
+          "Password": "",
           "Priv Auth Mode": "",
           "Priv Password": "",
-        } : {
+        } : value === 'v1' || value === 'v3' ? {
           "Community": "",
-        })
+        } : {})
       };
       setNewInform(newFields);
-
-      // Clear validation errors when switching versions
       setValidationErrors({});
     } else {
       setNewInform(prev => ({ ...prev, [field]: value }));
@@ -261,13 +257,14 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
         informs: {
           [newInform.informId]: {
             Address: newInform.Address,
-            //Port: parseInt(newInform.Port, 10),
-            Port: newInform.Port, // Send port as string
+            Port: newInform.Port,
             Version: newInform.Version,
             ...(newInform.Version === 'v2c' ? {
               Community: newInform.Community
             } : {
               "User Name": newInform["User Name"],
+              "Auth Mode": newInform["Auth Mode"],
+              "Password": newInform["Password"],
               "Priv Auth Mode": newInform["Priv Auth Mode"],
               "Priv Password": newInform["Priv Password"]
             })
@@ -306,10 +303,12 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
     setNewInform({
       informId: "",
       Address: "",
-      Community: "",
       Port: "",
       Version: "",
+      Community: "",
       "User Name": "",
+      "Auth Mode": "",
+      "Password": "",
       "Priv Auth Mode": "",
       "Priv Password": ""
     });
@@ -321,10 +320,12 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
     setNewInform({
       informId: "",
       Address: "",
-      Community: "",
       Port: "",
       Version: "",
+      Community: "",
       "User Name": "",
+      "Auth Mode": "",
+      "Password": "",
       "Priv Auth Mode": "",
       "Priv Password": ""
     });
@@ -340,8 +341,10 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
     // Version-specific validation
     const isVersionSpecificValid = newInform.Version === 'v2c' ?
       newInform.Community?.trim() !== "" :
-      newInform.Version === 'V1' ?
+      newInform.Version === 'v1' || newInform.Version === 'v3' ?
         newInform["User Name"]?.trim() !== "" &&
+        newInform["Auth Mode"]?.trim() !== "" &&
+        newInform["Password"]?.trim() !== "" &&
         newInform["Priv Auth Mode"]?.trim() !== "" &&
         newInform["Priv Password"]?.trim() !== "" :
         false;
@@ -352,7 +355,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
       if (newInform.Version === 'v2c' && ['User Name', 'Priv Auth Mode', 'Priv Password'].includes(key)) {
         return; // Skip V1 fields when v2c is selected
       }
-      if (newInform.Version === 'V1' && key === 'Community') {
+      if (newInform.Version === 'v1' || newInform.Version === 'v3' && key === 'Community') {
         return; // Skip Community field when V1 is selected
       }
       const error = validateField(key, newInform[key]);
@@ -382,13 +385,19 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
             Community {isAdding && newInform.Version === 'v2c' && <span className="text-danger">*</span>}
           </th>
           <th scope="col" style={snmpInformsStyles.header.cell}>
-            User Name {isAdding && newInform.Version === 'V1' && <span className="text-danger">*</span>}
+            User Name {isAdding && ['v1', 'v3'].includes(newInform.Version) && <span className="text-danger">*</span>}
           </th>
           <th scope="col" style={snmpInformsStyles.header.cell}>
-            Priv Auth Mode {isAdding && newInform.Version === 'V1' && <span className="text-danger">*</span>}
+            Auth Mode {isAdding && ['v1', 'v3'].includes(newInform.Version) && <span className="text-danger">*</span>}
           </th>
           <th scope="col" style={snmpInformsStyles.header.cell}>
-            Priv Password {isAdding && newInform.Version === 'V1' && <span className="text-danger">*</span>}
+            Password {isAdding && ['v1', 'v3'].includes(newInform.Version) && <span className="text-danger">*</span>}
+          </th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>
+            Priv Auth Mode {isAdding && ['v1', 'v3'].includes(newInform.Version) && <span className="text-danger">*</span>}
+          </th>
+          <th scope="col" style={snmpInformsStyles.header.cell}>
+            Priv Password {isAdding && ['v1', 'v3'].includes(newInform.Version) && <span className="text-danger">*</span>}
           </th>
           {isAdmin && (
           <th scope="col" style={{ ...snmpInformsStyles.header.actionCell, display: 'flex', gap: '4px' }}>
@@ -451,7 +460,8 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
               >
                 <option value="">Select Version</option>
                 <option value="v2c">v2c</option>
-                <option value="V1">V1</option>
+                <option value="v1">v1</option>
+                <option value="v3">v3</option>
               </Input>
             </td>
             <td>
@@ -469,8 +479,32 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 value={newInform["User Name"]}
                 onChange={(e) => handleInputChange(e, "User Name")}
                 placeholder="User Name"
-                disabled={newInform.Version !== 'V1'}
+                disabled={newInform.Version !== 'v1' && newInform.Version !== 'v3'}
                 autoComplete="new-username"
+                autoFill="off"
+                data-form-type="other"
+              />
+            </td>
+            <td>
+              <Input
+                type="select"
+                value={newInform["Auth Mode"]}
+                onChange={(e) => handleInputChange(e, "Auth Mode")}
+                disabled={newInform.Version !== 'v1' && newInform.Version !== 'v3'}
+              >
+                <option value="">Select Auth Mode</option>
+                <option value="SHA">SHA</option>
+                <option value="MD5">MD5</option>
+              </Input>
+            </td>
+            <td>
+              <Input
+                type="password"
+                value={newInform["Password"]}
+                onChange={(e) => handleInputChange(e, "Password")}
+                placeholder="Password"
+                disabled={newInform.Version !== 'v1' && newInform.Version !== 'v3'}
+                autoComplete="new-password"
                 autoFill="off"
                 data-form-type="other"
               />
@@ -480,7 +514,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 type="select"
                 value={newInform["Priv Auth Mode"]}
                 onChange={(e) => handleInputChange(e, "Priv Auth Mode")}
-                disabled={newInform.Version !== 'V1'}
+                disabled={newInform.Version !== 'v1' && newInform.Version !== 'v3'}
               >
                 <option value="">Select Auth Mode</option>
                 <option value="DES">DES</option>
@@ -493,7 +527,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
                 value={newInform["Priv Password"]}
                 onChange={(e) => handleInputChange(e, "Priv Password")}
                 placeholder="Priv Password"
-                disabled={newInform.Version !== 'V1'}
+                disabled={newInform.Version !== 'v1' && newInform.Version !== 'v3'}
                 autoComplete="new-password"
                 autoFill="off"
                 data-form-type="other"
@@ -532,7 +566,7 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
           </tr>
         ) : informs.length === 0 ? (
           <tr>
-            <td colSpan="9" className="text-center">
+            <td colSpan="11" className="text-center">
              <NoDataFound/>
             </td>
           </tr>
@@ -545,6 +579,8 @@ const SNMPInforms = forwardRef(({ showAddForm }, ref) => {
               <td>{inform.Version}</td>
               <td>{inform.Community}</td>
               <td>{inform["User Name"]}</td>
+              <td>{inform["Auth Mode"]}</td>
+              <td>{inform["Password"]}</td>
               <td>{inform["Priv Auth Mode"]}</td>
               <td>{inform["Priv Password"]}</td>
               {isAdmin && (

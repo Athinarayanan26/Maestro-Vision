@@ -92,7 +92,6 @@ const ACLGroupForm = ({ groupid }) => {
       }
     };
     setSelectedRule(ruleData);
-    console.log('Selected Rule Data:', ruleData);
     toggleModal();
   };
 
