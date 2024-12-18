@@ -95,7 +95,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         setmodal_list(!actionForm);
       };
     useEffect(() => {
-        dispatch(getIngressConfigData(selectedDevice))
+        dispatch(getIngressConfigData({deviceId:selectedDevice}))
     }, [selectedDevice])
 
     console.log(pro_getingressgroupdata !== undefined ? pro_getingressgroupdata['Ingress Id']:"")
@@ -222,7 +222,7 @@ const InterfaceList = React.memo(function InterfaceList() {
             if (osVersion === 'OCTEONTX') {
                 dispatch(getIngressConfigData(deviceId));
                 dispatch(getActionData({ deviceId: deviceId }));
-                dispatch(getAclConfigData({ deviceId: deviceId }));
+                dispatch(getAclConfigData( deviceId ));
             } else {
                 dispatch(getInterfaceData(deviceId));
             }

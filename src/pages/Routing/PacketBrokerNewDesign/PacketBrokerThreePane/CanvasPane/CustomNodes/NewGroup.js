@@ -26,15 +26,10 @@ function NewGroup({ data, isConnectable }) {
   }, [data, setEditMap]);
 
   const nodeId = useNodeId();
-  console.log('nodeId', nodeId);
-  console.log('selectedGroup', selectedGroup);
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
   const incomerNode = incomers?.map((incomer) => incomer?.data?.name).join(',');
   const outgoerNode = outgoers?.map((outgoer) => outgoer?.data?.name).join(',');
-
-  console.log('incomerNode', incomerNode);
-  console.log('outgoerNode', outgoerNode);
 
   useEffect(() => {
     dispatch(getAclConfigData(selectedDevice));
