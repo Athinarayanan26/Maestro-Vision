@@ -150,11 +150,16 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfaceStatus(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/interface/phystat") //Checked
+    public ResponseEntity<Object> getInterfacePhyStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePhyStat(baseDTO.getDeviceId());
+    }
+/*
     @PostMapping("/interface/phy") //Checked
     public ResponseEntity<Object> getInterfacePhysicalInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfacePhysicalInfo(baseDTO.getDeviceId());
     }
-
+*/
 
     @PostMapping("/interface/intfconfig") //Checked          //INTERFACE MODULE
     public ResponseEntity<Object> getInterfaceintfConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
