@@ -335,6 +335,21 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
     @Override
+    public ResponseEntity<Object> getInterfacePhyStat(String deviceId) {
+        try {
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getPhyStat();
+
+            InterfacePhyStatDTO interfaceDTO = new InterfacePhyStatDTO(dynamicMap);
+            return ResponseEntity.ok(interfaceDTO);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting InterfacePhyStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
     public ResponseEntity<Object> getIngressStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
         try {
             Iterable<InterfaceStatisticsEntity> interfaceStatisticsEntityIterable;
@@ -377,7 +392,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
-
+/*
     @Override
     public ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId) {
         try {
@@ -393,7 +408,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
-
+*/
     @Override
     public ResponseEntity<Object> getSystemFrestMem(String deviceId) {
         try {

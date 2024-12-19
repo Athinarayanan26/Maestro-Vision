@@ -28,7 +28,7 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
 
-    ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId);
+    // ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId);
 
     ResponseEntity<Object> getSystemFrestMem(String deviceId);
 
@@ -143,4 +143,6 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getInterfaceintfConfig(String deviceId);
 
     ResponseEntity<Object> getInterfaceintfInfo(String deviceId);
+
+    ResponseEntity<Object> getInterfacePhyStat(String deviceId);
 }
