@@ -620,6 +620,7 @@ public class SonicDeviceService {
                         mapEntity.setTo(mapResponseDTO.getTo());
                         mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
                         mapEntity.setIsCLI(true);
+                        mapEntity.setDescription(mapResponseDTO.getDescription());
                         newMapList.add(mapEntity);
                     }
                     if (existingMapIdList.contains(mapResponseDTO.getMapId())) {
@@ -642,6 +643,7 @@ public class SonicDeviceService {
                                 existingMapEntity.setFrom(mapResponseDTO.getFrom());
                                 existingMapEntity.setTo(mapResponseDTO.getTo());
                                 existingMapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                                existingMapEntity.setDescription(mapResponseDTO.getDescription());
                                 newMapList.add(existingMapEntity);
                             }
                         }
