@@ -132,6 +132,8 @@ public class AdvancePacketBrokerService {
     @Autowired
     private SystemStatisticsRepository systemStatisticsRepository;
 
+    @Autowired
+    private LldpRepository lldpRepository;
     @Async
     public void updateDeviceStatistic(String deviceId) {
         try {
@@ -1000,7 +1002,52 @@ public class AdvancePacketBrokerService {
             JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
             interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
 
+//            JSONObject pcapConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/pcap_config");
+//            JSONObject pcapConfigNode = new JSONObject(pcapConfigObj.toString());
+//
+//            String pcap_substring = "/interfaces/pcap_config/";
+//            List<String> pcap_extractedValues = new ArrayList<>();
+//
+//            for (String key_pcap : pcapConfigObj.keySet()) {
+//                Object valueObj = pcapConfigObj.get(key_pcap);
+//
+//                if (valueObj instanceof String) {
+//                    String value = (String) valueObj;
+//                    int index_pcap = value.indexOf(pcap_substring);
+//                    if (index_pcap != -1) {
+//                        String pcap_extractedValue = value.substring(index_pcap + pcap_substring.length());
+//                        pcap_extractedValues.add(pcap_extractedValue);
+//                            JSONObject pcapConfigIntf = deviceGetCall.invokeREST(deviceId, "interfaces/pcap_config/" + pcap_extractedValue);
+//                            pcapConfigNode.put(pcap_extractedValue, pcapConfigIntf);
+//                    }
+//                }
+//            }
+//            interfaces.setPcapConfig(pcapConfigNode.toMap());
+
+            JSONObject pcapStatusObj = deviceGetCall.invokeREST(deviceId, "interfaces/pcap_status");
+            JSONObject pcapStatusNode = new JSONObject(pcapStatusObj.toString());
+
+            String pcapstatus_substring = "/interfaces/pcap_status/";
+            List<String> pcapstatus_extractedValues = new ArrayList<>();
+
+            for (String key_pcap : pcapStatusObj.keySet()) {
+                Object valueObj = pcapStatusObj.get(key_pcap);
+
+                if (valueObj instanceof String) {
+                    String value = (String) valueObj;
+                    int index_pcapstatus = value.indexOf(pcapstatus_substring);
+                    if (index_pcapstatus != -1) {
+                        String pcapstatus_extractedValue = value.substring(index_pcapstatus + pcapstatus_substring.length());
+                        pcapstatus_extractedValues.add(pcapstatus_extractedValue);
+                        JSONObject pcapConfigIntf = deviceGetCall.invokeREST(deviceId, "interfaces/pcap_status/" + pcapstatus_extractedValue);
+                        pcapStatusNode.put(pcapstatus_extractedValue, pcapConfigIntf);
+                    }
+                }
+            }
+            interfaces.setPcapStatus(pcapStatusNode.toMap());
+
             interfaceRepository.save(interfaces);
+
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1588,4 +1635,30 @@ public class AdvancePacketBrokerService {
         }
             return mainObject;
         }
+
+    @Async
+    public void updateLldp(String deviceId) {
+        // lldp
+        try {
+            Optional<LldpEntity> existingLldpOpt = lldpRepository.findByDeviceId(deviceId);
+            LldpEntity lldp;
+            if (existingLldpOpt.isPresent()) {
+                lldp = existingLldpOpt.get();
+            } else {
+                lldp = new LldpEntity();
+                lldp.setDeviceId(deviceId);
+            }
+
+            JSONObject lldpConfigNode = deviceGetCall.invokeREST(deviceId, "lldp/config");
+            lldp.setConfig(lldpConfigNode.toMap());
+
+            JSONObject lldpStatNode = deviceGetCall.invokeREST(deviceId, "lldp/stat");
+            lldp.setStat(lldpStatNode.toMap());
+
+            lldpRepository.save(lldp);
+            System.out.println("Lldp Data saved successfully");
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+        }
+    }
 }

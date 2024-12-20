@@ -36,7 +36,7 @@ public class InterfacesEntity {
 //    private Object stat;
 //
 //    private Object interfacestatus;
-//
+
     private Object phyStat;
 
     private Object phyConfig;
@@ -45,4 +45,7 @@ public class InterfacesEntity {
 
     private Object intfinfo;
 
+    private Object pcapConfig;
+
+    private Object pcapStatus;
 }
