@@ -740,9 +740,7 @@ export default function PacketBrokerSetup(props) {
     <ReactFlowProvider>
       <Card>
         <CardBody className='p-1'>
-          <div className="card border shadow-none mb-lg-0">
             <DeviceManagentSetupFlow {...props} />
-          </div>
         </CardBody>
       </Card>
     </ReactFlowProvider>

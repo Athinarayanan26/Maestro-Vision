@@ -19,7 +19,7 @@ const MIN_HEIGHT = 500;
 
 const AdvancedPacketBroker = () => {
     document.title = "MV-NMS | Dashboard";
-    const { selectedDeviceOSVersion,deviceId, ConfigModal, setConfigModal, setEditMap, setEditRuleData } = useAdvancedPacketBroker();
+    const { selectedDeviceOSVersion, deviceId, ConfigModal, setConfigModal, setEditMap, setEditRuleData } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [shouldFitView, setShouldFitView] = useState(false);
     const [shouldIncreaseWidth, setShouldIncreaseWidth] = useState(false);
@@ -97,29 +97,51 @@ const AdvancedPacketBroker = () => {
                         <MapSearch />
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{ width: '25vw' }}>
-                        <Button outline color="primary" className="btn-icon" onClick={triggerFitView}>
-                            <MdFitScreen />
+                        <Button color="primary" className="btn-icon" onClick={triggerFitView} style={{
+                            borderRadius: '25px',
+                            height: '32px',
+                            width: '40px',
+                            border: 'none',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            background: '#e6f3ff',
+                            border: '1px solid #0d6efd',
+                            color: '#0d6efd'
+                        }}>
+                            <MdFitScreen style={{ color: '#0d6efd' }} />
                         </Button>
-                        <Button outline color="primary" className="btn-icon" onClick={RefreshDND}>
-                            <i className="ri-refresh-line"></i>
+                        <Button color="primary" className="btn-icon" onClick={RefreshDND} style={{
+                            borderRadius: '25px',
+                            height: '32px',
+                            width: '40px',
+                            border: 'none',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            background: '#e6f3ff',
+                            border: '1px solid #0d6efd',
+                            color: '#0d6efd'
+                        }}>
+                            <i className="ri-refresh-line" style={{ color: '#0d6efd' }}></i>
                         </Button>
                     </div>
                 </div>
-
-                <div className='gap-1 panelcontroller' style={{ display: 'flex', flexDirection: 'row' }}>
-                    {Admin && (
-                        <div style={{ width: '12vw', userSelect: 'none' }}>
-                            <div className=' interfacelistpanel'>
-                                <InterfaceList />
+                <div >
+                    <div style={{ display: 'flex', flexDirection: 'row' }}>
+                        {Admin && (
+                            <div style={{ width: '12vw', userSelect: 'none' }}>
+                                <div className=' interfacelistpanel'>
+                                    <InterfaceList />
+                                </div>
                             </div>
-                        </div>
-                    )}
-                    <div style={{ flex: 1, userSelect: 'none' }}>
-                        <div style={{ display: 'flex', flexDirection: 'row' }}>
-                            <div style={{ flex: 1 }}>
-                               
-                                {(selectedDeviceOSVersion === "OCTEONTX") ? <>
-                                    <CanvasIndexOcteontx
+                        )}
+                        <div style={{ flex: 1 }}>
+
+                            {(selectedDeviceOSVersion === "OCTEONTX") ? <>
+                                <CanvasIndexOcteontx
                                     shouldFitView={shouldFitView}
                                     onFitViewComplete={() => setShouldFitView(false)}
                                     shouldIncreaseWidth={shouldIncreaseWidth}
@@ -129,8 +151,8 @@ const AdvancedPacketBroker = () => {
                                     refreshDND={refreshDND}
                                     onRefreshDND={() => setRefreshDND(false)}
                                 />
-                                </>                                
-                                : 
+                            </>
+                                :
                                 <CanvasIndex
                                     shouldFitView={shouldFitView}
                                     onFitViewComplete={() => setShouldFitView(false)}
@@ -141,13 +163,13 @@ const AdvancedPacketBroker = () => {
                                     refreshDND={refreshDND}
                                     onRefreshDND={() => setRefreshDND(false)}
                                 />}
-                            </div>
-                            <div style={{ width: '25vw' }}>
-                                <DashboardOverview />
-                            </div>
+                        </div>
+                        <div style={{ width: '25vw' }}>
+                            <DashboardOverview />
                         </div>
                     </div>
                 </div>
+
                 <Modal
                     size="xl"
                     isOpen={ConfigModal}

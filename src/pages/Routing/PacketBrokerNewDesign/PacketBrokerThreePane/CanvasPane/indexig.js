@@ -90,23 +90,11 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
     pro_getingressstatsdata: state?.AdvancedPP_reducer?.pro_getingressstatsdata,
     pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
   }));
-
-  console.log(pro_getactiondata, "pro_getactiondata")
-  console.log(pro_getacldata, "pro_getacldata")
-  console.log(pro_getrule2actiondata, "pro_getrule2actiondata")
-
-
   const findRuleList = (groupid) => {
     return pro_getacldata["aclGroups"] !== undefined && pro_getacldata["aclGroups"]["group_" + groupid] !== undefined && pro_getacldata["aclGroups"]["group_" + groupid]["rules"] !== undefined ? pro_getacldata["aclGroups"]["group_" + groupid]["rules"].length : {}
   }
-
   const inputData = pro_getrule2actiondata && !Array.isArray(pro_getrule2actiondata) && pro_getrule2actiondata !== undefined && pro_getrule2actiondata !== null && pro_getrule2actiondata.length > 0 ? pro_getrule2actiondata : { "Id": {} }
-
-
-
   const result = {};
-
-
   const findActionElagPorts = (elagname) => {
     const toportlist = []
     if (elagConfigData["interfaceId"] !== undefined && elagConfigData["interfaceId"][elagname] !== undefined && elagConfigData["interfaceId"][elagname]["Interfaces"] !== undefined) {
@@ -114,54 +102,25 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
         toportlist.push(interfaceitem)
       ));
     }
-
-
     return toportlist.join(",");
   }
-
   const findActionInterfacesPorts = (actionid) => {
-
-
     const toportlist = []
-
-
     const interfaceslist = pro_getactiondata.Id[actionid]["Basis Action"].Interfaces;
-
-
     if (interfaceslist && Array.isArray(interfaceslist)) {
       interfaceslist.map(item => {
         toportlist.push(item)
       });
     }
-
     const elags = pro_getactiondata.Id[actionid]["Basis Action"].Elags;
-
-
     if (elags && Array.isArray(elags)) {
       elags.map(item => {
         toportlist.push(findActionElagPorts(item))
       });
     }
-
-
-
-
-    // if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]?.["Basis Action"]?.["Interfaces"] !== undefined) {
-    //   pro_getactiondata["Id"][actionid]["Basis Action"]["Interfaces"].map(interfaceitem => (
-    //     toportlist.push(interfaceitem)
-    //   ));
-    // }
-    // if (pro_getactiondata["Id"] !== undefined && pro_getactiondata["Id"][actionid] !== undefined && pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"] !== undefined) {
-
-    //   ([pro_getactiondata["Id"][actionid]["Basis Action"]["Elags"]]).map(interfaceitem => (
-    //     toportlist.push(findActionElagPorts(interfaceitem))
-    //   ));
-    // }
-
-
+  
     return toportlist.filter(item => item !== "");
   }
-  // Step 1: Process each ID to create result object
   if (Object.keys(inputData).length > 0) {
     Object.keys(inputData.Id || {}).forEach(id => {
       const rules = inputData.Id[id]["Ingress Config"]["Rule To Action"];
@@ -182,56 +141,6 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
     });
   }
 
-
-  // Step 2: Dynamically merge entries with the same "to" and "group" values
-  // const mergedEntries = {};
-  // let mapCounter = 1;
-
-  // Object.keys(result).forEach(id => {
-  //   const { to, group } = result[id];
-
-  //   const key = `${to}-${group}`;
-  //   if (mergedEntries[key]) {
-  //     mergedEntries[key].from += `,${id}`;
-  //   } else {
-  //     mergedEntries[key] = {
-  //       from: id,
-  //       to: findActionInterfacesPorts(to)+findActionElagPorts("22"),
-  //       group: group
-  //     };
-  //   }
-  // });
-
-  // const filteredIngressEgress = {};
-  // Object.keys(mergedEntries).forEach((key, index) => {
-  //   filteredIngressEgress[`map${index + 1}`] = mergedEntries[key];
-  // });
-
-
-
-  const newdata = {
-    "IG8": {
-      "from": "IG10,IG20",
-      "to": 5,
-      "group": "2"
-    },
-    "IG1": {
-      "from": "IG1",
-      "to": 5,
-      "group": "2"
-    },
-    "IG2": {
-      "from": "IG2",
-      "to": 1,
-      "group": "1"
-    },
-    "IG5": {
-      "from": "IG5",
-      "to": 3,
-      "group": "3"
-    }
-  }
-
   const groupList = !Array.isArray({ result }) ? result : {}
 
   const transformToNewNodes = (groupList) => {
@@ -242,7 +151,6 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
       const group = groupList[groupKey]['group'];
       const groupName = group;
       const rules = group.rules;
-      // Create a new node for each group
       const newNode = {
         id: `f${Math.floor(Math.random() * 10000)}`,
         type: "existingFilter",
@@ -278,21 +186,13 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
           zIndex: 1
         }
       };
-
-      // Add the node to the array
       newNodes.push(newNode);
-
-      // Update positions for next node
-      yPosition += 220; // Increment y-position for the next group
+      yPosition += 220;
     });
 
     return newNodes;
   };
-
-  // Transform the data
   const transformedNodes = transformToNewNodes(groupList);
-
-
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
   );
@@ -383,7 +283,7 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
           pauseOnHover: false,
           draggable: false,
         });
-        return; // Prevent the connection
+        return;
       }
       const sourceNodeIncomers = getIncomers(sourceNode, nodes, edges);
       const sourceNodeOutgoers = getOutgoers(sourceNode, nodes, edges);
@@ -408,7 +308,6 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
           targetNode.type === 'draggedEthernet' ||
           targetNode.type === 'existingPortchannel' ||
           targetNode.type === 'draggedPortchannel')) {
-        // Create a new filter node
         const newFilterNode = {
           id: getFId(),
           type: 'newFilter',
@@ -928,7 +827,7 @@ const DeviceManagentSetupFlow = ({ onFitViewComplete, shouldIncreaseWidth, onInc
           maxZoom={0.7}
           nodes={nodes} // newnodes
           nodeTypes={nodeTypes}
-          edges={edges} // newedges
+          edges={edges}
           //onEdgeMouseEnter={handleEdgeMouseEnter}
           //onEdgeMouseLeave={handleEdgeMouseLeave}
           //onNodeMouseEnter={handleNodeMouseEnter}
@@ -978,10 +877,7 @@ export default function PacketBrokerSetup(props) {
     <ReactFlowProvider>
       <Card>
         <CardBody className='p-1'>
-          <div className="card border shadow-none mb-lg-0">
-
             <DeviceManagentSetupFlow {...props} />
-          </div>
         </CardBody>
       </Card>
     </ReactFlowProvider>

@@ -46,6 +46,9 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [IndexTab, setIndexTab] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
+  const [expandedDevices, setExpandedDevices] = useState({});
   const itemsPerPage = 20;
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
   const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);
@@ -146,8 +149,14 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setCurrentPage,
     totalPages,
     setTotalPages,
-    itemsPerPage
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal,SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData, fromCount, toCount, MapNodeINandOut, NewMapNodeINandOut , events , mapCount , fromCount , toCount , currentPage , totalPages , itemsPerPage ]);
+    itemsPerPage,
+    expandedDevices,
+    setExpandedDevices,
+    searchTerm,
+    setSearchTerm,
+    deviceSearchTerm,
+    setDeviceSearchTerm
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal,SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData, fromCount, toCount, MapNodeINandOut, NewMapNodeINandOut , events , mapCount , fromCount , toCount , currentPage , totalPages , itemsPerPage , expandedDevices , searchTerm  , deviceSearchTerm  ]);
 
 
 
