@@ -2,6 +2,7 @@ package com.gsnms.scheduler.service;
 
 import com.arangodb.ArangoDB;
 import com.arangodb.entity.BaseDocument;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.DevicePingStatusDTO;
 import com.gsnms.scheduler.entity.advancePacketBroker.*;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
@@ -1367,8 +1368,14 @@ public class AdvancePacketBrokerService {
     }
 
     private void processAndSaveAclConfig(JSONObject aclConfigIntf, String key, String deviceId, AclEntity acl, JSONObject groupNodesave) {
+
+        JSONObject groupRulesJson = new JSONObject();
+        List<JSONObject> trimmedResponsesList = new ArrayList<>();
+
         for (String groupKey : aclConfigIntf.keySet()) {
+
             JSONObject groupNode = aclConfigIntf.getJSONObject(groupKey);
+
             // Store the empty group directly in groupNodesave if no rules are found
             if (groupNode.isEmpty()) {
                 LOGGER.info("Empty groupNode for key: " + groupKey + ", storing as empty.");
@@ -1384,18 +1391,39 @@ public class AdvancePacketBrokerService {
                         LOGGER.warn("Received empty response for key: " + nestedKey + " at endpoint: " + endpoint);
                         JSONObject emptyResponse = new JSONObject();
                         emptyResponse.put(nestedKey, JSONObject.NULL); // Store as a null value
-                        mergeacl(groupNodesave, emptyResponse);
+                        groupRulesJson.put(nestedKey, emptyResponse);
                     } else {
-                        mergeacl(groupNodesave, apiResponse);
+                        if (apiResponse.has(groupKey)) {
+                            JSONObject trimmedResponse = apiResponse.getJSONObject(groupKey);  // Extract the nested content
+                            trimmedResponsesList.add(trimmedResponse);
+                        }
                     }
                 }
+
+                // Create a nested object structure and add it to groupRulesJson
+                for (JSONObject trimmedResponse : trimmedResponsesList) {
+                    for (String nestedKey : trimmedResponse.keySet()) {
+                        groupRulesJson.put(nestedKey, trimmedResponse.get(nestedKey));
+                    }
+                }
+                groupNodesave.put(groupKey, groupRulesJson);
             }
 
             // Save data in the DB, whether empty or not
             if (!groupNodesave.isEmpty()) {
-                JSONObject existingConfig = acl.getConfig() != null ? new JSONObject(acl.getConfig()) : new JSONObject();
-                mergeacl(existingConfig, groupNodesave);
-                acl.setConfig(existingConfig.toMap());
+                ObjectMapper objectMapper = new ObjectMapper();
+                Map<String, Object> configMap;
+
+                if (acl.getConfig() != null) {
+                    // Convert entity to Map using Jackson
+                    configMap = objectMapper.convertValue(acl.getConfig(), Map.class);
+                } else {
+                    configMap = new HashMap<>();
+                }
+                JSONObject jsonObject = new JSONObject(configMap);
+                mergeAcl(jsonObject, groupNodesave);
+                acl.setConfig(jsonObject.toMap());
+
                 try {
                     aclRepository.save(acl);
                     System.out.println("ACL Config saved successfully");
@@ -1406,9 +1434,17 @@ public class AdvancePacketBrokerService {
         }
     }
 
-    private void mergeacl(JSONObject target, JSONObject source) {
+    private void mergeAcl(JSONObject target, JSONObject source) {
         for (String key : source.keySet()) {
-            target.put(key, source.get(key));
+            if (target.has(key) && target.get(key) instanceof JSONObject && source.get(key) instanceof JSONObject) {
+                // Merge nested objects
+                JSONObject targetNested = target.getJSONObject(key);
+                JSONObject sourceNested = source.getJSONObject(key);
+                mergeAcl(targetNested, sourceNested); // Recursive call for nested merge
+            } else {
+                // Directly put if key doesn't exist or is not an object
+                target.put(key, source.get(key));
+            }
         }
     }
 
