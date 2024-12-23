@@ -10,8 +10,6 @@ import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 import { Nav, NavItem, NavLink, TabContent, TabPane } from "reactstrap";
 import { GoDotFill } from "react-icons/go";
-import classnames from 'classnames';
-import CreateAction from "./CreateAction";
 import "react-toastify/dist/ReactToastify.css";
 import { MultiSelect } from "react-multi-select-component";
 import { useFormik } from "formik";

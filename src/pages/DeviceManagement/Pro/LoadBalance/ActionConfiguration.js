@@ -2,41 +2,26 @@ import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { MultiSelect } from "react-multi-select-component";
 import { useFormik } from "formik";
-import Loadersm from "../../../../Components/Common/Loadersm";
-import { Global_Interface_Type, Global_Erspan_Type, Global_Basic_Action, Global_Designated_Strip, Global_slice_type, Global_desensitization_offset_type, Global_sample_output_mode, Gloabl_sample_output_layer_type } from "../../../../common/globalfields"
-import ACLMaplist from "./ACLMaplist";
-import ActionGroupForm from "./ActionGroupForm";
-import ActionCreate from "./ActionCreate"
-import { FaEdit, FaEye, FaTrashAlt } from "react-icons/fa";
-import { GET_ELAG_STATS, CLEAR_ELAG_STATS } from '../../../../helpers/url_helper';
+import { Global_Interface_Type, Global_Erspan_Type, Global_Designated_Strip, Global_slice_type, Global_desensitization_offset_type, Global_sample_output_mode, Gloabl_sample_output_layer_type } from "../../../../common/globalfields"
+import { GET_ELAG_STATS } from '../../../../helpers/url_helper';
 import axios from 'axios';
 import {
-  Spinner,
-  Input,
-  FormGroup,
-  Label,
   ModalFooter,
   Row,
   Col,
   ModalHeader,
   ModalBody,
-  UncontrolledTooltip
+  Card
 } from "reactstrap";
 import { useParams } from "react-router-dom";
-
-import { IoMdClose } from "react-icons/io";
 import { getActionData, deleteActionData, updateActionData, getSflowConfigData, createActionData } from "../../../../store/AdvancedPacketBroker/action";
-
-import "react-toastify/dist/ReactToastify.css";
-import { toast } from "react-toastify";
-import { CardTitle, Modal, CardText, Button, Card, CardBody, CardHeader, CardLink } from "reactstrap";
-
+import { CardTitle, Modal, CardText, CardBody, CardHeader } from "reactstrap";
+import { DeleteButton, EditButton , AddButton } from "../CommonStyle";
 
 const ActionConfiguration = () => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [deletedActionId, setDeletedActionId] = useState(null);
-
   const [selectedFromOptions, setSelectedFromOptions] = useState(null);
   const [selectedCpuVlanInterfaces, setSelectedCpuVlanInterfaces] = useState([]);
   const [selectedEditCpuVlanInterfaces, setSelectedEditCpuVlanInterfaces] = useState([]);
@@ -51,7 +36,6 @@ const ActionConfiguration = () => {
   const tog_list2 = () => {
     setmodal_list2(!modal_list2);
   };
-  // Add state variables for all switches
   const [erspanSwitchValue, setErspanSwitchValue] = useState(0);
   const [cpuVlanSwitchValue, setCpuVlanSwitchValue] = useState(0);
   const [editMacSwitchValue, setEditMacSwitchValue] = useState(0);
@@ -94,8 +78,6 @@ const ActionConfiguration = () => {
     const fetchData = async () => {
       try {
         const response = await axios.post(GET_ELAG_STATS, { deviceId: deviceIpAddress });
-
-        //setSelectedElag(response.Id); // Update the state with the fetched data
         setSelectedFromOptions(response !== undefined && response !== null && !Array.isArray(response) ? response.Id : {})
       } catch (error) {
         console.log('Error fetching data');
@@ -114,27 +96,8 @@ const ActionConfiguration = () => {
     }
 
   }, [!pro_actionLoading]);
-
-
-
   const options = transformInputToOutput(pro_getsflowconfig["Interface Id"])
-
   const [selected, setSelected] = useState([]);
-  const [selectedElag, setSelectedElag] = useState([]);
-
-
-  console.log(pro_getactiondata)
-
-
-  //  ACL Group
-
-
-  // ACL Group end
-
-
-
-
-
   useEffect(() => {
     if (deletedActionId && pro_actionLoading === false) {
 
@@ -145,7 +108,6 @@ const ActionConfiguration = () => {
 
   // 3. Update the delete handler
   const handleDelete = (groupid) => {
-    console.log('Delete initiated for action ID:', groupid);
     setDeletedActionId(groupid);
     dispatch(deleteActionData({
       "deviceId": deviceIpAddress,
@@ -391,9 +353,6 @@ const ActionConfiguration = () => {
     },
   });
 
-
-
-
   const checkbasicaction = (key, value) => {
     return editActionData[key] !== undefined && editActionData[key] !== null && editActionData[key][value] !== null ? editActionData[key][value] : ""
   }
@@ -413,8 +372,6 @@ const ActionConfiguration = () => {
       setSelectedEditCpuVlanInterfaces([]);
     }
   }, [editActionData]);
-
-
 
   // Update the useEffect to handle initial value
   useEffect(() => {
@@ -596,7 +553,7 @@ const ActionConfiguration = () => {
       if (macTagSwitchValue !== undefined) {
         add_mac_tag["Switch"] = macTagSwitchValue;
       }
-      
+
       const requestParams = {
         "deviceId": deviceIpAddress,
         "isUpdate": true,
@@ -907,50 +864,40 @@ const ActionConfiguration = () => {
     setmodal_list2(true)
   }
 
-
-
   return (
     <React.Fragment>
       <div style={{ padding: '10px' }}>
-        <button onClick={() => setmodal_list(true)} className="btn btn-success btn-sm float-right" style={{ position: 'absolute', right: '20px' }}>Add</button>
+        <button onClick={() => setmodal_list(true)} className="btn btn-success btn-sm float-right" style={{ position: 'absolute', right: '20px', ...AddButton}}><i className="ri-add-line" /></button>
         <div style={{ display: 'ruby' }}>
-
-
           {!Array.isArray(pro_getactiondata) ?
             Object.keys(pro_getactiondata?.Id).map((key, actionId) => (
               <Card
                 style={{
                   width: '14rem',
-                  borderRadius: '0px',
+                  borderRadius: '4px',
                   marginTop: '3px',
                   marginBottom: '3px',
                   marginRight: '6px'
                 }}
                 key={actionId}
               >
-                <CardHeader
-                  style={{
-                    minHeight: '36px'
-                  }}>
-                  <CardTitle tag="h5" style={{ margin: '0px' }}>
-                    Action : {key}
-                    <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "30px", top: "0px" }}>
-                      <button
-                        className="btn p-1 text-success"
-                        onClick={() => handleAction(key)}
-                      >
-                        <FaEdit />
-                      </button></div>
-                    <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "4px", top: "0px" }}>
-                      <button
-                        className="btn p-1 text-danger"
-                        onClick={() => handleDelete(key)}
-                      >
-                        <FaTrashAlt />
-                      </button></div>
+                <CardHeader className="d-flex justify-content-between">
+                  <CardTitle tag="h5" >
+                    <span>Action : {key}</span>
                   </CardTitle>
-                  <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "20px" }}>
-
+                  <div className="d-flex justify-content-end gap-1">
+                    <button
+                      onClick={() => handleAction(key)}
+                      style={{ ...EditButton }}
+                    >
+                      <i className="ri-edit-line" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(key)}
+                      style={{ ...DeleteButton }}
+                    >
+                      <i className="ri-delete-bin-line" />
+                    </button>
                   </div>
                 </CardHeader>
                 <CardBody>
@@ -964,20 +911,11 @@ const ActionConfiguration = () => {
             ))
             : ''
           }
-
         </div>
       </div>
-
-
-
-
       {/* create new action form */}
 
-
-
-
       <>
-
         <Modal
           isOpen={modal_list}
           toggle={() => {
@@ -1024,21 +962,21 @@ const ActionConfiguration = () => {
                         // Get the current value and the key being pressed
                         const currentValue = e.target.value;
                         const newChar = e.key;
-                        
+
                         // Only allow digits
                         if (!/^\d$/.test(newChar)) {
                           e.preventDefault();
                           return;
                         }
-                  
+
                         // Calculate what the new value would be
                         const newValue = currentValue + newChar;
-                        
+
                         // Prevent if the result would be outside 1-128
                         if (parseInt(newValue) < 1 || parseInt(newValue) > 128) {
                           e.preventDefault();
                         }
-                        
+
                         // Prevent if length would exceed 3 digits
                         if (currentValue.length >= 3) {
                           e.preventDefault();
@@ -1061,12 +999,12 @@ const ActionConfiguration = () => {
                         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                           e.preventDefault();
                         }
-                        
+
                         // Allow backspace and delete
                         if (e.key === 'Backspace' || e.key === 'Delete') {
                           return;
                         }
-                        
+
                         // Prevent any other non-numeric input
                         if (!/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
                           e.preventDefault();
@@ -1082,7 +1020,7 @@ const ActionConfiguration = () => {
                         }
                       }}
                     />
-                  
+
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Type" className="form-label" style={{ marginBottom: '0px' }}>
@@ -2932,42 +2870,8 @@ const ActionConfiguration = () => {
         </Modal>
       </>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       {/* update action form */}
-
-
       <>
-
         <Modal
           isOpen={modal_list2}
           toggle={() => {
@@ -5012,28 +4916,28 @@ const ActionConfiguration = () => {
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 0-1"
                       pattern="[0-1]"
-                        onKeyPress={(e) => {
-                          // Prevent any key press that isn't 0 or 1
-                          if (e.key !== '0' && e.key !== '1') {
-                            e.preventDefault();
-                          }
-                          // Also prevent if there's already a digit
-                          if (e.target.value.length > 0) {
-                            e.preventDefault();
-                          }
-                        }}
-                        onPaste={(e) => {
-                          // Prevent paste
+                      onKeyPress={(e) => {
+                        // Prevent any key press that isn't 0 or 1
+                        if (e.key !== '0' && e.key !== '1') {
                           e.preventDefault();
+                        }
+                        // Also prevent if there's already a digit
+                        if (e.target.value.length > 0) {
+                          e.preventDefault();
+                        }
+                      }}
+                      onPaste={(e) => {
+                        // Prevent paste
+                        e.preventDefault();
 
-                        }}
-                        onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                        onKeyDown={(e) => {
-                          // Prevent up/down arrow keys
-                          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                            e.preventDefault();
-                          }
-                        }}
+                      }}
+                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
+                      onKeyDown={(e) => {
+                        // Prevent up/down arrow keys
+                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                          e.preventDefault();
+                        }
+                      }}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -5128,11 +5032,6 @@ const ActionConfiguration = () => {
           </form>
         </Modal>
       </>
-
-
-
-
-
 
     </React.Fragment>
   );
