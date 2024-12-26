@@ -1,6 +1,9 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.json.JSONArray;
 
 import java.util.ArrayList;
@@ -8,6 +11,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+
+@Data
+@NoArgsConstructor
 public class IngressIngressConfigDTO {
 
     @JsonProperty(value = "Acl Rule Group")
@@ -31,8 +37,6 @@ public class IngressIngressConfigDTO {
 
     @JsonProperty(value = "Accept No Vlan")
     private Object accept_no_vlan;
-
-    public IngressIngressConfigDTO() {}
 
     public IngressIngressConfigDTO(Map<String, Object> jsonObject) {
         this.acl_rule_group = getArrayFromMap(jsonObject, "acl_rule_group");
