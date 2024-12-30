@@ -945,6 +945,12 @@ public class AdvancePacketBrokerService {
                 interfaces.setDeviceId(deviceId);
             }
 
+            JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
+            interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
+
+            JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
+            interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
+
             /*
             JSONObject interfacesConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/config");
             JSONObject interfacesConfigNode = interfacesConfigObj;
@@ -996,12 +1002,6 @@ public class AdvancePacketBrokerService {
                 }
             }
             interfaces.setPhyConfig(phyConfigNode.toMap());
-
-            JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
-            interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
-
-            JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
-            interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
 
 //            JSONObject pcapConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/pcap_config");
 //            JSONObject pcapConfigNode = new JSONObject(pcapConfigObj.toString());
@@ -1563,7 +1563,7 @@ public class AdvancePacketBrokerService {
             syslog.setConfig(syslogConfigNode.toMap());
 
             syslogRepository.save(syslog);
-            System.out.println("Syslof Data saved successfully");
+            System.out.println("Syslog Data saved successfully");
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
