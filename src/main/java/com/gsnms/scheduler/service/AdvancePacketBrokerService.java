@@ -600,6 +600,44 @@ public class AdvancePacketBrokerService {
         @Async
     public void updateSystem(String deviceId) {
         try {
+                Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
+                SystemEntity system;
+                if (existingSystemOpt.isPresent()) {
+                    system = existingSystemOpt.get();
+                } else {
+                    system = new SystemEntity();
+                    system.setDeviceId(deviceId);
+                }
+
+                // Fetch additional system info and store it in the system entity
+                JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
+                system.setInfo(systemInfoNode.toMap());
+                System.out.println("System Info :::");
+                JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
+                system.setSlot(systemSlotNode.toMap());
+                JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
+                system.setSystemstatus(systemSystemstatusNode.toMap());
+                updateSystemStat(deviceId, systemSystemstatusNode.toMap());
+                JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
+                system.setSfcfg(systemSfcfgNode.toMap());
+                JSONObject systemSfrestmemNode = deviceGetCall.invokeREST(deviceId, "system/sfrestmem");
+                system.setSfrestmem(systemSfrestmemNode.toMap());
+                JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
+                system.setSysmode(systemSysmodeNode.toMap());
+                JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
+                system.setSystemConfigStatus(systemConfigStatusNode.toMap());
+                JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
+                system.setFusionNos(systemFusionNosNode.toMap());
+
+                // Save the updated system info to the database
+                systemRepository.save(system);
+                System.out.println("System Info Data saved successfully");
+
+        } catch (Exception e) {
+                LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
+        }
+
+        try {
             // Fetch the tar file from system/config API as byte array
             byte[] tarFileBytes = deviceGetCall.invokeRESTByte(deviceId, "system/config");
             System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/system/config");
@@ -684,42 +722,8 @@ public class AdvancePacketBrokerService {
         systems.setConfig(sysConfMap);
 
         // Save the data to the database
+        System.out.println("System Config Data saved successfully");
         systemRepository.save(systems);
-
-        try {
-            Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
-            SystemEntity system;
-            if (existingSystemOpt.isPresent()) {
-                system = existingSystemOpt.get();
-            } else {
-                system = new SystemEntity();
-                system.setDeviceId(deviceId);
-            }
-
-            // Fetch additional system info and store it in the system entity
-            JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
-            system.setInfo(systemInfoNode.toMap());
-            JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
-            system.setSlot(systemSlotNode.toMap());
-            JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
-            system.setSystemstatus(systemSystemstatusNode.toMap());
-            updateSystemStat(deviceId, systemSystemstatusNode.toMap());
-            JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
-            system.setSfcfg(systemSfcfgNode.toMap());
-            JSONObject systemSfrestmemNode = deviceGetCall.invokeREST(deviceId, "system/sfrestmem");
-            system.setSfrestmem(systemSfrestmemNode.toMap());
-            JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
-            system.setSysmode(systemSysmodeNode.toMap());
-            JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
-            system.setSystemConfigStatus(systemConfigStatusNode.toMap());
-            JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
-            system.setFusionNos(systemFusionNosNode.toMap());
-
-            // Save the updated system info to the database
-            systemRepository.save(system);
-        } catch (Exception e) {
-            LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
-        }
     }
 
     public void updateSystemStat(String deviceId, Map<String, Object> systemStats) {
@@ -776,7 +780,7 @@ public class AdvancePacketBrokerService {
             sflow.setConfig(sflowConfigNode.toMap());
 
             sFlowRepository.save(sflow);
-            System.out.println("Sflow COnfig Data saved successfully");
+            System.out.println("Sflow Config Data saved successfully");
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -945,6 +949,17 @@ public class AdvancePacketBrokerService {
                 interfaces.setDeviceId(deviceId);
             }
 
+            JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
+            interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
+
+            JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
+            interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
+
+            interfaceRepository.save(interfaces);
+            System.out.println("Interface config and Info Data updated successfully");
+
+            interfaces = existingInterfacesOpt.get();
+
             /*
             JSONObject interfacesConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/config");
             JSONObject interfacesConfigNode = interfacesConfigObj;
@@ -997,12 +1012,6 @@ public class AdvancePacketBrokerService {
             }
             interfaces.setPhyConfig(phyConfigNode.toMap());
 
-            JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
-            interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
-
-            JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
-            interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
-
 //            JSONObject pcapConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/pcap_config");
 //            JSONObject pcapConfigNode = new JSONObject(pcapConfigObj.toString());
 //
@@ -1048,6 +1057,7 @@ public class AdvancePacketBrokerService {
             interfaces.setPcapStatus(pcapStatusNode.toMap());
 
             interfaceRepository.save(interfaces);
+            System.out.println("Interface pcap status, phy config and stats updated successfully");
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -1563,7 +1573,7 @@ public class AdvancePacketBrokerService {
             syslog.setConfig(syslogConfigNode.toMap());
 
             syslogRepository.save(syslog);
-            System.out.println("Syslof Data saved successfully");
+            System.out.println("Syslog Data saved successfully");
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
