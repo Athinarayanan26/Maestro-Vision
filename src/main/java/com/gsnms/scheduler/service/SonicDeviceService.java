@@ -382,11 +382,11 @@ public class SonicDeviceService {
         stat.setTimestamp(now); // Update timestamp when interfaces change
 
         interfaceStatisticsRepository.save(stat);
+        LOGGER.info("Interface Statistics (Historical) Saved for Device: " + device.getDeviceId());
         interfaceStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
 
     }
     private void updateInterfaces(JSONArray interfaces, DevicesEntity device) {
-        System.out.println("......INSIDE UPDATE INTERFACES.....");
         List<InterfacesEntity> interfacesList = new ArrayList<>();
         List<InterfaceEdgeEntity> interfaceEdgeList = new ArrayList<>();
         InterfacesEntity interfaceFrom;
@@ -470,13 +470,13 @@ public class SonicDeviceService {
         }
         interfacesRepository.saveAll(interfacesList);
         interfaceEdgeRepository.saveAll(interfaceEdgeList);
+        LOGGER.info("Interfaces and interface edges Saved for Device: " + deviceId);
         LOGGER.info(Constants.INTERFACE_SAVED);
     }
 
     @Async
     public void updateSonicDeviceSystemProcessInfo(DevicesEntity device) {
         try {
-
             SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
             PlatformDTO platformDTO = new PlatformDTO();
             Set<CustomOidResponseDTO> customOidResponseDTOList = new HashSet<>();
@@ -547,6 +547,7 @@ public class SonicDeviceService {
             deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
+            LOGGER.info("Device Process Info Saved for Device: " + device.getDeviceId());
             deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(1, ChronoUnit.HOURS));
         } catch (Exception e) {
             e.printStackTrace();
@@ -705,6 +706,7 @@ public class SonicDeviceService {
             }
         }
         ruleRepository.saveAll(ruleEntityList);
+        LOGGER.info("Sonic Packet Broker Info Saved for Device: " + deviceId);
 
         //save config
         saveConfig(deviceId);
@@ -758,6 +760,7 @@ public class SonicDeviceService {
                     portChannelEntityList.add(portChannelEntity);
                 }
                 portChannelRepository.saveAll(portChannelEntityList);
+                LOGGER.info("Sonic Packet Broker Port Channel Info Saved for Device: " + deviceId);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -835,6 +838,7 @@ public class SonicDeviceService {
                 });
 
                 if (!newSNMPTrapEntityList.isEmpty()) snmpTrapRepository.saveAll(newSNMPTrapEntityList);
+                LOGGER.info("SNMP Trap Saved for Device: " + deviceId);
 
                 // Deleting the traps which are not present in CLI
                 if (!deletedVersionList.isEmpty()) {
@@ -899,7 +903,6 @@ public class SonicDeviceService {
         try {
             // Fetch user data from device
             String userListStr = restTemplate.getForObject("http://" + deviceId + ":9898/user", String.class);
-            System.out.println("Users info from device: " + userListStr);
 
             if (userListStr != null && !userListStr.contains("errval")) {
                 JSONArray userArray = new JSONArray(userListStr);
@@ -945,6 +948,7 @@ public class SonicDeviceService {
                 // Save new and updated users, and delete obsolete users
                 if (!usersToSave.isEmpty()) {
                     usersRepository.saveAll(usersToSave);
+                    LOGGER.info("User Details Saved for Device: " + deviceId);
                 }
                 if (!usersToDelete.isEmpty()) {
                     usersRepository.deleteAll(usersToDelete);
@@ -979,9 +983,11 @@ public class SonicDeviceService {
                 // Delete records not present in updates
                 snmpCommunityEntityList.removeIf(snmpCommunityEntity -> !updateSnmpResponse.containsKey(snmpCommunityEntity.getCommunity()));
 
-                if (!snmpCommunityEntityList.isEmpty())
+                if (!snmpCommunityEntityList.isEmpty()) {
                     // Save or update all snmp community
                     snmpCommunityRepository.saveAll(snmpCommunityEntityList);
+                    LOGGER.info("SNMP Community Saved for Device: " + deviceId);
+                }
 
                 if (!entitiesToDelete.isEmpty())
                     // delete snmp community
@@ -1018,6 +1024,7 @@ public class SonicDeviceService {
                     }
                 });
                 if (!routeEntityList.isEmpty()) routeRepository.saveAll(routeEntityList);
+                LOGGER.info("Sonic Route Saved for Device: " + deviceId);
 
                 //Deleting the maps which are not present in CLI
                 if (!deletedRouteList.isEmpty()) {
@@ -1048,6 +1055,7 @@ public class SonicDeviceService {
                 Optional<ImageEntity> imageEntityOptional = imageRepository.findByDeviceId(deviceId);
                 ImageEntity imageEntity = ImageEntity.getImageObj(imageEntityOptional, imageObj, deviceId);
                 imageRepository.save(imageEntity);
+                LOGGER.info("Sonic Image Info saved for Device: " + deviceId);
             }
         } catch (Exception e) {
             e.printStackTrace();
