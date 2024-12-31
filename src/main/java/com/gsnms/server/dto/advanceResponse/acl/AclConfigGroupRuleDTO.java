@@ -27,7 +27,7 @@ public class AclConfigGroupRuleDTO {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.rule_type = listRuleObj.containsKey("rule_type") ? advanceCommonUtils.convertToString(listRuleObj.get("rule_type")) : "";
         if (rule_type instanceof String) {
-            String direction = (String) rule_type;
+            String direction =  rule_type;
             if (isValidRule(direction)) {
                 this.rule_type = direction;
             } else {
@@ -36,6 +36,7 @@ public class AclConfigGroupRuleDTO {
         } else {
             this.rule_type = "";
         }
+
         switch (this.rule_type) {
             case "tuple4":
             case "tuple6":
@@ -79,12 +80,19 @@ public class AclConfigGroupRuleDTO {
                 this.rule_cfg = new AclConfigGroupRuleTcpDTO(tcpObj);
                 break;
 
+            case "gre":
+
+                Map<String, Object> greobj = (Map<String, Object>) listRuleObj.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleGreDTO(greobj);
+                break;
+
             case "combined":
 
                 List<Map<String, Object>> combinedObj = (List<Map<String, Object>>) listRuleObj.get("rule_cfg");
 
                 this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj);
                 break;
+
 
             default:
                 throw new IllegalArgumentException("Unknown rule_type: " + this.rule_type);
@@ -95,7 +103,7 @@ public class AclConfigGroupRuleDTO {
 
 
     private boolean isValidRule(String direction) {
-        return "tuple4".equals(direction) || "tuple6".equals(direction) || "ipset4".equals(direction) || "ipset6".equals(direction) || "l2".equals(direction) || "regex".equals(direction) || "packet_type".equals(direction) || "imsi".equals(direction) || "url".equals(direction) || "tcpflag".equals(direction) || "combined".equals(direction);
+        return "tuple4".equals(direction) || "tuple6".equals(direction) || "ipset4".equals(direction) || "ipset6".equals(direction) || "l2".equals(direction) || "regex".equals(direction) || "packet_type".equals(direction) || "imsi".equals(direction) || "url".equals(direction) || "tcpflag".equals(direction) || "combined".equals(direction) || "gre".equals(direction);
     }
 
 
@@ -215,6 +223,10 @@ public class AclConfigGroupRuleDTO {
             case "tcpflag":
                 AclConfigGroupRuleTcpDTO tcpValue = new AclConfigGroupRuleTcpDTO((Map<String, Object>) ruleCfg);
                 ruleCfgMap = tcpValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+            case "gre":
+                AclConfigGroupRuleGreDTO greValue = new AclConfigGroupRuleGreDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = greValue.toMap((Map<String, Object>) ruleCfg);
                 break;
 
             default:

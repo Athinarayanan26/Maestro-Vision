@@ -66,6 +66,8 @@ public class IngressConfigDTO {
 
     public Map<String, Object> toMap() {
 
+        System.out.println("mapping to");
+
         Map<String, Object> map = new HashMap<>();
         Map<String, Object> modifiedSflowParams = new HashMap<>();
         Map<String, Object> combMap = new HashMap<>();
@@ -105,12 +107,15 @@ public class IngressConfigDTO {
 
 
     @JsonAnyGetter
-
     public Map<String, Object> getIngressParams() {
         return ingressParams;
     }
 
+
    public Map<String, Object> toPutMap() {
+
+
+        System.out.println("mapping");
          Map<String, Object> map = new HashMap<>();
 
          for (Map.Entry<String, IngressConfigListDTO> entry : ingressId.entrySet()) {

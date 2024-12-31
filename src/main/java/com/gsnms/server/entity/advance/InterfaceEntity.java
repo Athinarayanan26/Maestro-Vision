@@ -36,4 +36,6 @@ public class InterfaceEntity {
 
     private Object phyConfig;
 
+    private Object pcapStatus;
+
 }

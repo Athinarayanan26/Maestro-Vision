@@ -176,6 +176,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfaceintfInfo(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/interface/pcap_status") //Checked          //INTERFACE MODULE
+    public ResponseEntity<Object> getInterfacePcapStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePcapStatus(baseDTO.getDeviceId());
+    }
+
     @PostMapping("/netflow/config") //Checked              //Module netflow
     public ResponseEntity<Object> getNflowConfig(@RequestBody AdvanceDeviceBaseDTO deviceBaseDTO) {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());

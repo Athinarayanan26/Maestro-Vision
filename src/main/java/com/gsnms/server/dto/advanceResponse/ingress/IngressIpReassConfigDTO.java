@@ -2,10 +2,14 @@ package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
+@Data
+@NoArgsConstructor
 public class IngressIpReassConfigDTO {
     @JsonProperty(value = "Ip Reass Cosourcing Drop")
     private Object ip_reass_cosourcing_drop;
@@ -14,7 +18,6 @@ public class IngressIpReassConfigDTO {
     @JsonProperty(value = "Ip Reass Layers")
     private Object ip_reass_layers;
 
-   // public IngressIpReassConfigDTO() {}
 
     @JsonCreator
     public IngressIpReassConfigDTO(Map<String, Object> jsonObject) {
