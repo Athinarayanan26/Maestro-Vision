@@ -32,6 +32,7 @@ db._create("interfaces");
 db._create("ip_reass");
 db._create("ipDraft");
 db._create("license");
+db._create("lldp");
 db._create("map");
 db._create("map_entity");
 db._create("netflow");
@@ -71,7 +72,7 @@ db.users.save({
   "email": "admin@palcnetworks.com",
   "password": "$2a$10$HU6HCdDeKXP.McQS1fVj0OzGzekRsQs.LC3z.9LXlordmjt197dmG",
   "roles": ["ROLE_ADMIN"],
-  "username": "admin@palcnetworks.com",
+  "username": "admin@ecinetworks.com",
   "isCli": true
 });
 db.polling_interval_entity.save(
