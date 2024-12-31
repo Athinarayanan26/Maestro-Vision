@@ -612,7 +612,9 @@ public class AdvancePacketBrokerService {
                 // Fetch additional system info and store it in the system entity
                 JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
                 system.setInfo(systemInfoNode.toMap());
-                System.out.println("System Info :::");
+                systemRepository.save(system);
+                System.out.println("System Info Data saved successfully");
+
                 JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
                 system.setSlot(systemSlotNode.toMap());
                 JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
@@ -631,7 +633,7 @@ public class AdvancePacketBrokerService {
 
                 // Save the updated system info to the database
                 systemRepository.save(system);
-                System.out.println("System Info Data saved successfully");
+                System.out.println("System Other Data saved successfully");
 
         } catch (Exception e) {
                 LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
