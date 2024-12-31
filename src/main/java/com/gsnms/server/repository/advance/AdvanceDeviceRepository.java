@@ -1,5 +1,6 @@
 package com.gsnms.server.repository.advance;
 
+import com.arangodb.springframework.annotation.Query;
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import org.springframework.data.domain.Page;
@@ -28,5 +29,7 @@ public interface AdvanceDeviceRepository extends ArangoRepository<AdvanceDeviceE
     // Delete by deviceId directly
     void deleteByDeviceId(String deviceId);
 
+    @Query("FOR d IN apbdevices RETURN d.deviceId")
+    List<String> findAllDeviceIds();
 }
 
