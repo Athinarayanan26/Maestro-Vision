@@ -1087,6 +1087,22 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
 
     @Override
+    public ResponseEntity<Object> getInterfacePcapStatus(String deviceId) {
+        try {
+            InterfaceEntity system = interfaceRepository.findByDeviceId(deviceId).get();
+            System.out.println("-->" + system.getConfig());
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getPcapStatus();
+            System.out.println("**" + stringObjectMap);
+            InterfacePcapStatusDTO systemDTO = new InterfacePcapStatusDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting Ingress Group to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+
+    @Override
     public ResponseEntity<Object> getIngressGroupStat(String deviceId) {
         try {
             IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
