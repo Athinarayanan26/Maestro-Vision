@@ -49,6 +49,8 @@ public class SystemEntity {
 
     private Object FusionNos;
 
+    private Object syncdrop;
+
     //private Object parsedData;
 
     private Map<String, String> parsedData;
