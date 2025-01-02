@@ -630,6 +630,8 @@ public class AdvancePacketBrokerService {
                 system.setSystemConfigStatus(systemConfigStatusNode.toMap());
                 JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
                 system.setFusionNos(systemFusionNosNode.toMap());
+                JSONObject systemSyncDropNode = deviceGetCall.invokeREST(deviceId, "system/sync_drop");
+                system.setSyncdrop(systemSyncDropNode.toMap());
 
                 // Save the updated system info to the database
                 systemRepository.save(system);
