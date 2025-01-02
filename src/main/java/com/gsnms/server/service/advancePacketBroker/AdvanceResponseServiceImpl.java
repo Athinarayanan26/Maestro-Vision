@@ -1253,7 +1253,16 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
-
-
-
+    @Override
+    public ResponseEntity<Object> getInterfacePhyConfig(String deviceId) {
+        try {
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getPhyConfig();
+            InterfacePhyConfigDTO interfaceDTO = new InterfacePhyConfigDTO(dynamicMap);
+            return ResponseEntity.ok(interfaceDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting InterfacePhyConfig to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
 }

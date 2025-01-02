@@ -229,4 +229,8 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> updateInterfacesConfig(InterfaceConfigDTO deviceBaseDTO);
 
   //  ResponseEntity<Object> setInterfaceIntfMode(InterfaceIntfConfigListDTO interfaceintfConfigListDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteInterfacePhyConfig(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<Object> setInterfacePhyConfig(InterfacePhyConfigDTO configDTO);
 }

@@ -145,4 +145,6 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getInterfaceintfInfo(String deviceId);
 
     ResponseEntity<Object> getInterfacePhyStat(String deviceId);
+
+    ResponseEntity<Object> getInterfacePhyConfig(String deviceId);
 }

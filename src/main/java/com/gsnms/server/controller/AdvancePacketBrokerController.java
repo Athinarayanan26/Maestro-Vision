@@ -943,4 +943,20 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSystemFusionnos(baseDTO.getDeviceId());
     }
 
+    @DeleteMapping("/interfaces/phyconfig")
+    public ResponseEntity<BaseResponseDTO> deleteInterfacePhyConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteInterfacePhyConfig(baseDTO);
+    }
+
+
+    @PostMapping("/interfaces/setphyconfig")
+    public ResponseEntity<Object> setInterfacePhyConfig(@RequestBody InterfacePhyConfigDTO configDTO) {
+        return advanceService.setInterfacePhyConfig(configDTO);
+    }
+
+    @PostMapping("/interfaces/phyconfig")
+    public ResponseEntity<Object> getInterfacePhyConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePhyConfig(baseDTO.getDeviceId());
+    }
+
 }
