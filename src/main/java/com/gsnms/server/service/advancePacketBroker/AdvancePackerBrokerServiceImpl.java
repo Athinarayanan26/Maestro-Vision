@@ -35,6 +35,7 @@ import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
 import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemSyncDropDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
@@ -2643,6 +2644,57 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (Exception e) {
             System.err.println("Unexpected Error: " + e.getMessage());
             throw e;
+        }
+    }
+
+
+    @Override
+    public ResponseEntity<Object> setSystemSyncdrop(SystemSyncDropDTO systemSyncDropDTO) {
+        ResponseEntity<String> response;
+        try {
+            // Convert DTO to a request map
+            Map<String, Object> mapRequest = systemSyncDropDTO.toMap();
+            String url = "https://" + systemSyncDropDTO.getDeviceId() + ":2020/rest/v1/system/sync_drop";
+
+            // Send request to the device
+            response = getDeviceConnect(mapRequest, systemSyncDropDTO.getIsUpdate(), url, systemSyncDropDTO.getDeviceId());
+            String status = response.getBody();
+
+            // Check the response status
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(systemSyncDropDTO.getDeviceId());
+                SystemEntity system;
+
+                // Fetch or initialize the system entity
+                if (existingSystemOpt.isPresent()) {
+                    system = existingSystemOpt.get();
+                } else {
+                    system = new SystemEntity();
+                    system.setDeviceId(systemSyncDropDTO.getDeviceId());
+                }
+
+                // Handle sysmode data
+                Map<String, Object> mapFromDb = (Map<String, Object>) system.getSyncdrop();
+                if (mapFromDb == null) {
+                    mapFromDb = new HashMap<>();
+                }
+
+                // Merge the maps
+                mapFromDb = dbMapforsystem(mapRequest, mapFromDb);
+
+                // Save updated system data
+                system.setSysmode(mapFromDb);
+                systemRepository.save(system);
+                //  return ResponseEntity.ok(status);
+                return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
+            }
+
+            //return ResponseEntity.ok(status);
+            return ResponseEntity.ok(new BaseResponseDTO("Updated Successfully", 200));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            return ResponseEntity.status(e.getStatusCode()).body(e.getResponseBodyAsString());
         }
     }
 

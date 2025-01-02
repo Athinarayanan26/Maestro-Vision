@@ -1,6 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -88,8 +88,6 @@ public class IngressDeduplicationDTO {
 
     @JsonProperty(value = "Deduplication No Care Payload")
     private Object deduplication_no_care_payload;
-
-
 
 
     public IngressDeduplicationDTO(Map<String, Object> deDuplicationConfig) {
@@ -334,15 +332,6 @@ public class IngressDeduplicationDTO {
         if (this.deduplication_max_node_num != null) {
             map.put("deduplication_max_node_num", this.deduplication_max_node_num);
         }
-
-
-
-
-
-
-
-
-
 
         if (this.deduplication_no_care_flags_8 != null) {
             map.put("deduplication_no_care_flags_8", this.deduplication_no_care_flags_8);

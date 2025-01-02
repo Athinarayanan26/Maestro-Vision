@@ -29,6 +29,7 @@ import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
 import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemSyncDropDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
@@ -175,6 +176,17 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getInterfaceintfInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceintfInfo(baseDTO.getDeviceId());
     }
+
+    @PostMapping("/interface/pcap_status") //Checked          //INTERFACE MODULE
+    public ResponseEntity<Object> getInterfacePcapStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePcapStatus(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/lldp/getconfig") //Checked          //INTERFACE MODULE
+    public ResponseEntity<Object> getlldpconfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getlldpconfig(baseDTO.getDeviceId());
+    }
+
 
     @PostMapping("/netflow/config") //Checked              //Module netflow
     public ResponseEntity<Object> getNflowConfig(@RequestBody AdvanceDeviceBaseDTO deviceBaseDTO) {
@@ -631,6 +643,16 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/config/status")
     public ResponseEntity<Object> getSystemCfgSts(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemCfgSts(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/sync_drop")
+    public ResponseEntity<Object> getSystemSyncdrop(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemSyncdrop(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/setsync_drop") //Checked             //Module netflow patch
+    public ResponseEntity<Object> setSystemSyncdrop(@RequestBody SystemSyncDropDTO deviceBaseDTO) {
+        return advanceService.setSystemSyncdrop(deviceBaseDTO);
     }
 
     @PostMapping("/system/clearallconfig") //Checked  //INTERFACE MODULE
