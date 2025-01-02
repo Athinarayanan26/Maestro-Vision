@@ -147,4 +147,8 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getInterfacePhyStat(String deviceId);
 
     ResponseEntity<Object> getInterfacePcapStatus(String deviceId);
+
+    ResponseEntity<Object> getlldpconfig(String deviceId);
+
+    ResponseEntity<Object> getSystemSyncdrop(String deviceId);
 }

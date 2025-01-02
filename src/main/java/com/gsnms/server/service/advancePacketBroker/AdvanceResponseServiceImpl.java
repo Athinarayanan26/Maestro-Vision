@@ -30,6 +30,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressStatusDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseRawTextDTO;
+import com.gsnms.server.dto.advanceResponse.lldp.LldpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.memcheck.MemCheckDTO;
 import com.gsnms.server.dto.advanceResponse.rule2action.Rule2ActionConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
@@ -45,6 +46,7 @@ import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.sftm.SftmCommonDTO;
 import com.gsnms.server.entity.InterfaceStatisticsEntity;
+import com.gsnms.server.entity.LldpEntity;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
 import org.slf4j.Logger;
@@ -144,6 +146,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Autowired
     SystemStatsRepository systemStatsRepository;
+
+
+    @Autowired
+    AdvLldpRepository lldpRepository;
 
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
@@ -1101,6 +1107,33 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
+    @Override
+    public ResponseEntity<Object> getlldpconfig(String deviceId) {
+        try {
+            AdvlldpEntity lldp = lldpRepository.findByDeviceId(deviceId).get();
+            System.out.println("-->" + lldp.getConfig());
+            Map<String, Object> stringObjectMap = (Map<String, Object>) lldp.getConfig();
+            System.out.println("**" + stringObjectMap);
+            LldpConfigDTO systemDTO = new LldpConfigDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting Ingress Group to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSystemSyncdrop(String deviceId) {
+        try {
+            SystemEntity system = systemRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getSyncdrop();
+            SystemSyncDropDTO systemDTO = new SystemSyncDropDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting Ingress Group to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
 
     @Override
     public ResponseEntity<Object> getIngressGroupStat(String deviceId) {
