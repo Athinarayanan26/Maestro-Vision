@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document(collection = "syslog")
+@Document(collection = "sfrsyslog")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

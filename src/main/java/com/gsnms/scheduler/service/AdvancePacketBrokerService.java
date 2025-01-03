@@ -125,9 +125,6 @@ public class AdvancePacketBrokerService {
     private SyslogRepository syslogRepository;
 
     @Autowired
-    private LogRepository logRepository;
-
-    @Autowired
     private InterfaceStatsRepository interfaceStatisticsRepository;
 
     @Autowired
@@ -148,16 +145,18 @@ public class AdvancePacketBrokerService {
     public String updateDeviceStatus(String deviceId) {
         try {
             if (advancePBDeviceRepository == null) {
-                System.out.println("Repository is not initialized");
+                LOGGER.info("Repository is not initialized");
                 return null;
             }
-
             Optional<AdvancePBDeviceEntity> devicesEntityOptional = advancePBDeviceRepository.findByDeviceId(deviceId);
             DevicePingStatusDTO pingStatus = getIpPing(deviceId);
             if (devicesEntityOptional.isPresent()) {
                 AdvancePBDeviceEntity advanceDeviceEntity = devicesEntityOptional.get();
                 advanceDeviceEntity.setStatus(pingStatus.getStatus());
-                advancePBDeviceRepository.save(advanceDeviceEntity);
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    advancePBDeviceRepository.save(advanceDeviceEntity);
+                    LOGGER.info("Update Device Status : " + deviceId);
+                }
             }
             return pingStatus.getStatus();
         } catch (Exception e) {
@@ -184,8 +183,10 @@ public class AdvancePacketBrokerService {
             netflow.setConfig(netflowConfigNode.toMap());
             JSONObject netflowStatNode = deviceGetCall.invokeREST(deviceId, "netflow/stat");
             netflow.setStat(netflowStatNode.toMap());
-            netFlowRepository.save(netflow);
-            System.out.println("Netflow Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                netFlowRepository.save(netflow);
+                LOGGER.info("Netflow Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -208,8 +209,10 @@ public class AdvancePacketBrokerService {
             flowRegex.setConfig(flowRegexConfigNode.toMap());
             JSONObject flowRegexStatNode = deviceGetCall.invokeREST(deviceId, "flow_regex/stat");
             flowRegex.setStat(flowRegexStatNode.toMap());
-            flowRegexRepository.save(flowRegex);
-            System.out.println("Flow Regex Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                flowRegexRepository.save(flowRegex);
+                LOGGER.info("Flow Regex Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -232,7 +235,10 @@ public class AdvancePacketBrokerService {
             tcpReass.setConfig(tcpReassConfigNode.toMap());
             JSONObject tcpReassStatNode = deviceGetCall.invokeREST(deviceId, "tcp_reass/stat");
             tcpReass.setStat(tcpReassStatNode.toMap());
-            tcpReassRepository.save(tcpReass);
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                tcpReassRepository.save(tcpReass);
+                LOGGER.info("TCP Reass Data Saved : "+ deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -255,8 +261,10 @@ public class AdvancePacketBrokerService {
             http.setConfig(httpConfigNode.toMap());
             JSONObject httpStatNode = deviceGetCall.invokeREST(deviceId, "http/stat");
             http.setStat(httpStatNode.toMap());
-            httpRepository.save(http);
-            System.out.println("HTTP Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                httpRepository.save(http);
+                LOGGER.info("HTTP Data saved : " + deviceId);
+            }
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -281,8 +289,10 @@ public class AdvancePacketBrokerService {
             gtpv2.setConfig(gtpv2ConfigNode.toMap());
             JSONObject gtpv2StatNode = deviceGetCall.invokeREST(deviceId, "gtpv2/stat");
             gtpv2.setStat(gtpv2StatNode.toMap());
-            gtpv2Repository.save(gtpv2);
-            System.out.println("gtpv2 Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                gtpv2Repository.save(gtpv2);
+                LOGGER.info("gtpv2 Data saved : "+ deviceId);
+            }
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -306,8 +316,10 @@ public class AdvancePacketBrokerService {
             sip.setConfig(sipConfigNode.toMap());
             JSONObject sipStatNode = deviceGetCall.invokeREST(deviceId, "sip/stat");
             sip.setStat(sipStatNode.toMap());
-            sipRepository.save(sip);
-            System.out.println("SIP Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                sipRepository.save(sip);
+                LOGGER.info("SIP Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -328,9 +340,10 @@ public class AdvancePacketBrokerService {
 
             JSONObject ipReassStatNode = deviceGetCall.invokeREST(deviceId, "ip_reass/stat");
             ipReass.setStat(ipReassStatNode.toMap());
-            ipReassRepository.save(ipReass);
-            System.out.println("ipReass Data saved successfully");
-
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                ipReassRepository.save(ipReass);
+                LOGGER.info("IpReass Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -351,8 +364,10 @@ public class AdvancePacketBrokerService {
 
             JSONObject sysDebugMemcheckNode = deviceGetCall.invokeREST(deviceId, "debug/mem_check");
             sysDebug.setMemcheck(sysDebugMemcheckNode.toMap());
-            sysDebugRepository.save(sysDebug);
-            System.out.println("SysDebug Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                sysDebugRepository.save(sysDebug);
+                LOGGER.info("SysDebug Data saved : " + deviceId);
+            }
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -374,8 +389,10 @@ public class AdvancePacketBrokerService {
 
             JSONObject greConfigNode = deviceGetCall.invokeREST(deviceId, "gre/config");
             gre.setConfig(greConfigNode.toMap());
-            greRepository.save(gre);
-            System.out.println("Gre Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                greRepository.save(gre);
+                LOGGER.info("Gre Data saved : " + deviceId);
+            }
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -421,10 +438,10 @@ public class AdvancePacketBrokerService {
             }
 
             // Save the updated license entity
-            licenseRepository.save(license);
-            System.out.println("License Data saved successfully");
-//            LOGGER.info("License entity updated and saved for deviceId: " + deviceId);
-
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                licenseRepository.save(license);
+                LOGGER.info("License Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error("Error updating license for deviceId: " + deviceId + ", " + e.getMessage(), e);
         }
@@ -454,150 +471,7 @@ public class AdvancePacketBrokerService {
         return licenseMap;
     }
 
-//    @Async
-//    public void updateSystem(String deviceId) {
-//        try {
-//            // Step 1: Fetch and store additional system info first
-//            fetchAndStoreAdditionalSystemInfo(deviceId);
-//
-//            // Step 2: Fetch and process the system/config tar file at the end
-//            fetchAndProcessSystemConfig(deviceId);
-//
-//        } catch (Exception e) {
-//            LOGGER.error("Error updating system configuration for device: " + deviceId, e);
-//        }
-//    }
-//
-//    private void fetchAndStoreAdditionalSystemInfo(String deviceId) {
-//        try {
-//            Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
-//            SystemEntity system = existingSystemOpt.orElseGet(() -> {
-//                SystemEntity newSystem = new SystemEntity();
-//                newSystem.setDeviceId(deviceId);
-//                return newSystem;
-//            });
-//
-//            JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
-//            system.setInfo(systemInfoNode.toMap());
-//
-//            JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
-//            system.setSlot(systemSlotNode.toMap());
-//
-//            JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
-//            system.setSystemstatus(systemSystemstatusNode.toMap());
-//            updateSystemStat(deviceId, systemSystemstatusNode.toMap());
-//
-//            JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
-//            system.setSfcfg(systemSfcfgNode.toMap());
-//
-//            JSONObject systemSfrestmemNode = deviceGetCall.invokeREST(deviceId, "system/sfrestmem");
-//            system.setSfrestmem(systemSfrestmemNode.toMap());
-//
-//            JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
-//            system.setSysmode(systemSysmodeNode.toMap());
-//
-//            JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
-//            system.setSystemConfigStatus(systemConfigStatusNode.toMap());
-//
-//            JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
-//            system.setFusionNos(systemFusionNosNode.toMap());
-//
-//            systemRepository.save(system);
-//            System.out.println("======= Saved =======");
-//
-//        } catch (Exception e) {
-//            LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
-//        }
-//    }
-//
-//    private void fetchAndProcessSystemConfig(String deviceId) throws IOException {
-//        // Fetch the tar file from system/config API as byte array
-//        byte[] tarFileBytes = deviceGetCall.invokeRESTByte(deviceId, "system/config");
-//        System.out.println("Fetching data from https://" + deviceId + ":2020/rest/v1/system/config");
-//
-//        if (tarFileBytes == null || tarFileBytes.length == 0) {
-//            throw new RuntimeException("Failed to fetch the system config tar file.");
-//        }
-//
-//        // Save the tar file temporarily to a local path
-//        Path tempTarFilePath = Files.createTempFile("system_config_", ".tar.gz");
-//        Files.write(tempTarFilePath, tarFileBytes);
-//
-//        // Extract and categorize the content of the tar file
-//        Map<String, Map<String, String>> parsedFilesContent = extractTarFile(tempTarFilePath.toFile());
-//
-//        // Remove temporary tar file after processing
-//        Files.deleteIfExists(tempTarFilePath);
-//
-//        // Store the parsed data into the database
-//        storeParsedConfigData(deviceId, parsedFilesContent);
-//    }
-//
-//
-//        // Method to extract the contents of a tar file and categorize them dynamically
-//    private Map<String, Map<String, String>> extractTarFile(File tarFile) throws IOException {
-//        Map<String, Map<String, String>> categorizedData = new HashMap<>();
-//
-//        try (FileInputStream fis = new FileInputStream(tarFile);
-//             BufferedInputStream bis = new BufferedInputStream(fis);
-//             GzipCompressorInputStream gis = new GzipCompressorInputStream(bis);
-//             TarArchiveInputStream tis = new TarArchiveInputStream(gis)) {
-//
-//            TarArchiveEntry entry;
-//            while ((entry = tis.getNextTarEntry()) != null) {
-//                if (entry.isDirectory()) continue; // Skip directories
-//
-//                // Read file content
-//                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-//                byte[] buffer = new byte[4096];
-//                int len;
-//                while ((len = tis.read(buffer)) != -1) {
-//                    baos.write(buffer, 0, len);
-//                }
-//                String content = baos.toString("UTF-8");
-//
-//                // Determine the category dynamically based on the file's path
-//                String category = getCategoryFromPath(entry.getName());
-//                categorizedData
-//                        .computeIfAbsent(category, k -> new HashMap<>())
-//                        .put(entry.getName(), content);
-//            }
-//        }
-//
-//        return categorizedData;
-//    }
-//
-//    // Helper method to determine the category based on file path or name
-//    private String getCategoryFromPath(String filePath) {
-//        String[] pathParts = filePath.split("/");
-//        if (pathParts.length > 2) {
-//            return pathParts[1];
-//        }
-//        return "unknown";
-//    }
-//
-//    private void storeParsedConfigData(String deviceId, Map<String, Map<String, String>> parsedData) {
-//        Optional<SystemEntity> existingSysOpt = systemRepository.findByDeviceId(deviceId);
-//        SystemEntity systems;
-//        if (existingSysOpt.isPresent()) {
-//            systems = existingSysOpt.get();
-//        } else {
-//            systems = new SystemEntity();
-//            systems.setDeviceId(deviceId);
-//        }
-//
-//        // Store the parsed data under the 'sys_conf' field
-//        Map<String, Object> sysConfMap = new HashMap<>();
-//        sysConfMap.put("sys_conf", parsedData);
-//        systems.setConfig(sysConfMap);
-//
-//        // Save the data to the database
-//        systemRepository.save(systems);
-//        System.out.println("======= Saved tar =======");
-//    }
-
-
-        @Async
+    @Async
     public void updateSystem(String deviceId) {
         try {
                 Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
@@ -612,8 +486,10 @@ public class AdvancePacketBrokerService {
                 // Fetch additional system info and store it in the system entity
                 JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
                 system.setInfo(systemInfoNode.toMap());
-                systemRepository.save(system);
-                System.out.println("System Info Data saved successfully");
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    systemRepository.save(system);
+                    LOGGER.info("System Info Data saved : " + deviceId);
+                }
 
                 JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
                 system.setSlot(systemSlotNode.toMap());
@@ -634,8 +510,10 @@ public class AdvancePacketBrokerService {
                 system.setSyncdrop(systemSyncDropNode.toMap());
 
                 // Save the updated system info to the database
-                systemRepository.save(system);
-                System.out.println("System Other Data saved successfully");
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    systemRepository.save(system);
+                    LOGGER.info("System Other Data saved : " + deviceId);
+                }
 
         } catch (Exception e) {
                 LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
@@ -644,7 +522,7 @@ public class AdvancePacketBrokerService {
         try {
             // Fetch the tar file from system/config API as byte array
             byte[] tarFileBytes = deviceGetCall.invokeRESTByte(deviceId, "system/config");
-            System.out.println("fetching data from https://" + deviceId +":2020/rest/v1/system/config");
+            LOGGER.info("fetching data from https://" + deviceId +":2020/rest/v1/system/config");
             if (tarFileBytes == null || tarFileBytes.length == 0) {
                 throw new RuntimeException("Failed to fetch the system config tar file.");
             }
@@ -726,8 +604,10 @@ public class AdvancePacketBrokerService {
         systems.setConfig(sysConfMap);
 
         // Save the data to the database
-        System.out.println("System Config Data saved successfully");
-        systemRepository.save(systems);
+        if (advancePBDeviceRepository.existsById(deviceId)) {
+            LOGGER.info("System Config Data saved : " + deviceId);
+            systemRepository.save(systems);
+        }
     }
 
     public void updateSystemStat(String deviceId, Map<String, Object> systemStats) {
@@ -739,7 +619,10 @@ public class AdvancePacketBrokerService {
         stat.setSystems(systemStats);
         stat.setTimestamp(now);
 
-        systemStatisticsRepository.save(stat);
+        if (advancePBDeviceRepository.existsById(deviceId)) {
+            systemStatisticsRepository.save(stat);
+            LOGGER.info("System Stat (Historical) Data Saved : " + deviceId);
+        }
         systemStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
 
     }
@@ -759,8 +642,10 @@ public class AdvancePacketBrokerService {
 
             JSONObject sflowStatNode = deviceGetCall.invokeREST(deviceId, "sflow/stat");
             sflow.setStat(sflowStatNode.toMap());
-            sFlowRepository.save(sflow);
-            System.out.println("Sflow Stat Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                sFlowRepository.save(sflow);
+                LOGGER.info("Sflow Stat Data saved : " + deviceId);
+            }
 
             sflow = existingSflowOpt.get();
             JSONObject sflowConfigObj = deviceGetCall.invokeREST(deviceId, "sflow/config");
@@ -783,8 +668,10 @@ public class AdvancePacketBrokerService {
             }
             sflow.setConfig(sflowConfigNode.toMap());
 
-            sFlowRepository.save(sflow);
-            System.out.println("Sflow Config Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                sFlowRepository.save(sflow);
+                LOGGER.info("Sflow Config Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -805,8 +692,10 @@ public class AdvancePacketBrokerService {
 
             JSONObject elagStatNode = deviceGetCall.invokeREST(deviceId, "elag/stat");
             elag.setStat(elagStatNode.toMap());
-            elagRepository.save(elag);
-            System.out.println("Elag Stat saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                elagRepository.save(elag);
+                LOGGER.info("Elag Stat saved : " + deviceId);
+            }
 
             elag = existingElagOpt.get();
             JSONObject elagConfigObj = deviceGetCall.invokeREST(deviceId, "elag/config");
@@ -827,11 +716,10 @@ public class AdvancePacketBrokerService {
                 }
             }
             elag.setConfig(elagConfigNode.toMap());
-
-
-
-            elagRepository.save(elag);
-            System.out.println("Elag Config Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                elagRepository.save(elag);
+                LOGGER.info("Elag Config Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -876,8 +764,10 @@ public class AdvancePacketBrokerService {
 
             JSONObject tcpipStackGlobalcfgNode = deviceGetCall.invokeREST(deviceId, "tcpip_stack/globalcfg");
             tcpipStack.setGlobalcfg(tcpipStackGlobalcfgNode.toMap());
-            tcpipStackRepository.save(tcpipStack);
-            System.out.println("Tcp Ip Stack Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                tcpipStackRepository.save(tcpipStack);
+                LOGGER.info("Tcp Ip Stack Data saved : " + deviceId);
+            }
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -898,17 +788,15 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
-
             updateIngressStat(deviceId, ingressGroupStatNode.toMap());
-
             ingressGroup.setStat(ingressGroupStatNode.toMap());
-
             JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
-
             ingressGroup.setGroupstatus(ingressGroupStatusNode.toMap());
 
-            ingressGroupRepository.save(ingressGroup);
-            System.out.println("Ingress Group Stat and Status Data updated successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                ingressGroupRepository.save(ingressGroup);
+                LOGGER.info("Ingress Group Stat and Status Data updated : " + deviceId);
+            }
 
             ingressGroup = existingIngressGroupOpt.get();
             JSONObject ingressGroupConfigObj = deviceGetCall.invokeREST(deviceId, "ingress_group/config");
@@ -929,11 +817,10 @@ public class AdvancePacketBrokerService {
                 }
             }
             ingressGroup.setConfig(ingressGroupConfigNode.toMap());
-
-            ingressGroupRepository.save(ingressGroup);
-            System.out.println("Ingress Group Config Data saved successfully");
-
-
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                ingressGroupRepository.save(ingressGroup);
+                LOGGER.info("Ingress Group Config Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -955,13 +842,12 @@ public class AdvancePacketBrokerService {
 
             JSONObject interfacesIntfconfigNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_config");
             interfaces.setIntfconfig(interfacesIntfconfigNode.toMap());
-
             JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
             interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
-
-            interfaceRepository.save(interfaces);
-            System.out.println("Interface config and Info Data updated successfully");
-
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                interfaceRepository.save(interfaces);
+                LOGGER.info("Interface config and Info Data updated : " + deviceId);
+            }
             interfaces = existingInterfacesOpt.get();
 
             /*
@@ -1059,16 +945,14 @@ public class AdvancePacketBrokerService {
                 }
             }
             interfaces.setPcapStatus(pcapStatusNode.toMap());
-
-            interfaceRepository.save(interfaces);
-            System.out.println("Interface pcap status, phy config and stats updated successfully");
-
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                interfaceRepository.save(interfaces);
+                LOGGER.info("Interface pcap status, phy config and stats updated : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
     }
-
-
 
     public void updateIngressStat(String deviceId, Map<String, Object> interfaceStats) {
 
@@ -1079,8 +963,10 @@ public class AdvancePacketBrokerService {
         stat.setInterfaces(interfaceStats);
         stat.setTimestamp(now);
 
-        interfaceStatisticsRepository.save(stat);
-        System.out.println("Ingress Group Historical data saved successfully");
+        if (advancePBDeviceRepository.existsById(deviceId)) {
+            interfaceStatisticsRepository.save(stat);
+            LOGGER.info("Ingress Group Historical data saved : " + deviceId);
+        }
         interfaceStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
     }
 
@@ -1240,8 +1126,10 @@ public class AdvancePacketBrokerService {
             }
 
             // Save SNMP data to the repository
-            snmpRepository.save(snmp);
-            System.out.println("SNMP data saved successfully.");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                snmpRepository.save(snmp);
+                LOGGER.info("SNMP data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error("Error updating SNMP data for device: " + deviceId, e);
         }
@@ -1263,11 +1151,12 @@ public class AdvancePacketBrokerService {
                     acl.setDeviceId(deviceId);
                 }
 
-
                 JSONObject aclSyncNode = deviceGetCall.invokeREST(deviceId, "acl/sync");
                 acl.setSync(aclSyncNode.toMap());
-                aclRepository.save(acl);
-                System.out.println("ACl Sync Data saved successfully");
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    aclRepository.save(acl);
+                    LOGGER.info("ACl Sync Data saved : " + deviceId);
+                }
 
                 acl = existingAclOpt.get();
                 JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
@@ -1319,11 +1208,12 @@ public class AdvancePacketBrokerService {
                         LOGGER.error("Error while getting acl/config?group=" + groupKey + " for device: " + deviceId, e);
                     }
                 }
-
-                // Set the accumulated rule groups to the ACL entity
                 acl.setRuleGroup(ruleGroupMap);
-                aclRepository.save(acl);
-                System.out.println("Acl Common and Rule Group Data saved successfully");
+
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    aclRepository.save(acl);
+                    LOGGER.info("Acl Common and Rule Group Data saved : " + deviceId);
+                }
             } catch (Exception e) {
                 LOGGER.error(e.getMessage(), e);
             }
@@ -1338,7 +1228,6 @@ public class AdvancePacketBrokerService {
             if (deviceProcessingMap.putIfAbsent(deviceId, Boolean.TRUE) != null) {
                 return; // Exit the method as it's already being processed
             }
-
             try {
                 Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
                 AclEntity acl = existingAclOpt.orElseGet(() -> {
@@ -1439,8 +1328,10 @@ public class AdvancePacketBrokerService {
                 acl.setConfig(jsonObject.toMap());
 
                 try {
-                    aclRepository.save(acl);
-                    System.out.println("ACL Config saved successfully");
+                    if (advancePBDeviceRepository.existsById(deviceId)) {
+                        aclRepository.save(acl);
+                        LOGGER.info("ACL " + groupKey + " Config saved : " + deviceId);
+                    }
                 } catch (Exception e) {
                     LOGGER.error("Error saving AclEntity: ", e);
                 }
@@ -1491,8 +1382,10 @@ public class AdvancePacketBrokerService {
             JSONObject tcpEncapCommonNode = deviceGetCall.invokeREST(deviceId, "tcp_encap/common");
             tcpEncap.setCommon(tcpEncapCommonNode.toMap());
 
-            tcpEncapRepository.save(tcpEncap);
-            System.out.println("Tcp Encap Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                tcpEncapRepository.save(tcpEncap);
+                LOGGER.info("Tcp Encap Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1529,9 +1422,10 @@ public class AdvancePacketBrokerService {
                 }
             }
             actions.setConfig(actionsConfigNode.toMap());
-            // Save the updated entity back to the repository
-            actionsRepository.save(actions);
-            System.out.println("Actions Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                actionsRepository.save(actions);
+                LOGGER.info("Actions Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1553,8 +1447,10 @@ public class AdvancePacketBrokerService {
             JSONObject hwDpdkStatNode = deviceGetCall.invokeREST(deviceId, "hw_dpdk/stat");
             hwDpdk.setStat(hwDpdkStatNode.toMap());
 
-            hwDpdkRepository.save(hwDpdk);
-            System.out.println("HwDpDk Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                hwDpdkRepository.save(hwDpdk);
+                LOGGER.info("HwDpDk Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1576,8 +1472,10 @@ public class AdvancePacketBrokerService {
             JSONObject syslogConfigNode = deviceGetCall.invokeREST(deviceId, "sfrsyslog/config");
             syslog.setConfig(syslogConfigNode.toMap());
 
-            syslogRepository.save(syslog);
-            System.out.println("Syslog Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                syslogRepository.save(syslog);
+                LOGGER.info("Sfrsyslog Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1605,8 +1503,10 @@ public class AdvancePacketBrokerService {
             JSONObject dnsSyncNode = deviceGetCall.invokeREST(deviceId, "video_ip_manage/sync");
             dns.setSync(dnsSyncNode.toMap());
 
-            dnsRepository.save(dns);
-            System.out.println("DNS Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                dnsRepository.save(dns);
+                LOGGER.info("DNS Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1627,8 +1527,10 @@ public class AdvancePacketBrokerService {
             JSONObject ruleConfigNode = deviceGetCall.invokeREST(deviceId, "rule2action/config");
             rule.setConfig(ruleConfigNode.toMap());
 
-            ruleRepository.save(rule);
-            System.out.println("Rule2Action Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                ruleRepository.save(rule);
+                LOGGER.info("Rule2Action Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1649,8 +1551,10 @@ public class AdvancePacketBrokerService {
             JSONObject sfTmCommonNode = deviceGetCall.invokeREST(deviceId, "sf_tm/common");
             sfTm.setCommon(sfTmCommonNode.toMap());
 
-            sfTmRepository.save(sfTm);
-            System.out.println("Sftm Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                sfTmRepository.save(sfTm);
+                LOGGER.info("Sftm Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1672,8 +1576,10 @@ public class AdvancePacketBrokerService {
             JSONObject flowConfigNode = deviceGetCall.invokeREST(deviceId, "flow/config");
             flow.setConfig(flowConfigNode.toMap());
 
-            flowRepository.save(flow);
-            System.out.println("Flow Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                flowRepository.save(flow);
+                LOGGER.info("Flow Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -1705,8 +1611,10 @@ public class AdvancePacketBrokerService {
             JSONObject lldpStatNode = deviceGetCall.invokeREST(deviceId, "lldp/stat");
             lldp.setStat(lldpStatNode.toMap());
 
-            lldpRepository.save(lldp);
-            System.out.println("Lldp Data saved successfully");
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                lldpRepository.save(lldp);
+                LOGGER.info("Lldp Data saved : " + deviceId);
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
