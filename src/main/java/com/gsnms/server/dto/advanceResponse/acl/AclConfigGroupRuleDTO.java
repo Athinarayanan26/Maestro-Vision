@@ -75,7 +75,7 @@ public class AclConfigGroupRuleDTO {
                 this.rule_cfg = new AclConfigGroupRuleUrlDTO(urlObj);
                 break;
 
-            case "tcp_flag":
+            case "tcpflag":
                 Map<String, Object> tcpObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleTcpDTO(tcpObj);
                 break;

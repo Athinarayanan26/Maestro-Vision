@@ -69,7 +69,7 @@ public class AclConfigRuleMapListDTO {
             result.put("Priority", this.priority); // Use lowercase "priority"
         }
         if (match_mode != null) {
-            result.put("Match Mode", this.priority); // Include match_mode
+            result.put("Match Mode", this.match_mode); // Include match_mode
         }
         return result;
     }
