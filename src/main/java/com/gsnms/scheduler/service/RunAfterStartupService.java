@@ -1,5 +1,6 @@
 package com.gsnms.scheduler.service;
 
+import com.gsnms.scheduler.service.advance.AdvanceDeviceService;
 import com.gsnms.scheduler.service.device.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -25,6 +26,9 @@ public class RunAfterStartupService {
     private DeviceService deviceService;
 
     @Autowired
+    private AdvanceDeviceService advanceDeviceService;
+
+    @Autowired
     private ScheduledTaskForAclEntity scheduledTaskForAclEntity;
 
     @EventListener(ApplicationReadyEvent.class)
@@ -43,6 +47,11 @@ public class RunAfterStartupService {
     @Scheduled(cron = "0 */1 * * * *")
     public void updateDeviceOSVersions() throws IOException {
         deviceService.syncDevices();
+    }
+
+    @Scheduled(cron = "0 */1 * * * *")
+    public void updateAdvanceDeviceOSVersions() throws IOException {
+        advanceDeviceService.advancesyncDevices();
     }
 
 }
