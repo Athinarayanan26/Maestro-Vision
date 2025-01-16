@@ -32,10 +32,7 @@ public class LldpStatListDTO {
     private Object time;
 
     public LldpStatListDTO(Map<String, Object> obj) {
-<<<<<<< HEAD
-=======
 
->>>>>>> c297a35a892c75daa70497c6dcf11cd18e0a0eb1
         this.via = obj.getOrDefault("via", "").toString();
         this.rid = obj.getOrDefault("rid", 0);
         this.ttl = obj.getOrDefault("ttl", 0);
