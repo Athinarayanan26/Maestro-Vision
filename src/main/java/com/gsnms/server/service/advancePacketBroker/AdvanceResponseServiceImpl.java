@@ -30,7 +30,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressStatusDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseRawTextDTO;
-import com.gsnms.server.dto.advanceResponse.lldp.LldpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.lldp.*;
 import com.gsnms.server.dto.advanceResponse.memcheck.MemCheckDTO;
 import com.gsnms.server.dto.advanceResponse.rule2action.Rule2ActionConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
@@ -1080,6 +1080,19 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting Lldp Config to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getLldpStats(String deviceId) {
+        try {
+            AdvlldpEntity lldp = lldpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) lldp.getStat();
+            LldpStatDTO lldpStatDTO = new LldpStatDTO(stringObjectMap);
+            return ResponseEntity.ok(lldpStatDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting Lldp Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }

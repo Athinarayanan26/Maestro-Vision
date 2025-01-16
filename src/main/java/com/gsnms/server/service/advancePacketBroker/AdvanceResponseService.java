@@ -152,5 +152,7 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getlldpconfig(String deviceId);
 
+    ResponseEntity<Object> getLldpStats(String deviceId);
+
     ResponseEntity<Object> getSystemSyncdrop(String deviceId);
 }
