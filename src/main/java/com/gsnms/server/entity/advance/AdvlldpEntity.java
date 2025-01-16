@@ -23,5 +23,5 @@ public class AdvlldpEntity {
 
     private Object config;
 
-    private Object status;
+    private Object stat;
 }

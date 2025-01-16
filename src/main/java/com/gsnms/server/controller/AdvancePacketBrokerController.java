@@ -182,11 +182,15 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfacePcapStatus(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/lldp/getconfig") //Checked          //INTERFACE MODULE
+    @PostMapping("/lldp/getconfig") //Checked
     public ResponseEntity<Object> getlldpconfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getlldpconfig(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/lldp/getstats")
+    public ResponseEntity<Object> getLldpStats(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getLldpStats(baseDTO.getDeviceId());
+    }
 
     @PostMapping("/netflow/config") //Checked              //Module netflow
     public ResponseEntity<Object> getNflowConfig(@RequestBody AdvanceDeviceBaseDTO deviceBaseDTO) {
