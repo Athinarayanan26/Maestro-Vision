@@ -147,7 +147,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Autowired
     SystemStatsRepository systemStatsRepository;
 
-
     @Autowired
     AdvLldpRepository lldpRepository;
 
@@ -159,8 +158,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO(mapDataObj);
             return ResponseEntity.ok(netflowConfigDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting netflowConfig to JSON", e);
-
+            LOGGER.error("Error converting Netflow Config to JSON", e);
         }
         return null;
     }
@@ -173,7 +171,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             NetflowStatDTO netflowDTO = new NetflowStatDTO(netflowMap);
             return ResponseEntity.ok(netflowDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting netflowStat to JSON", e);
+            LOGGER.error("Error converting Netflow Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage()); // Return error response
         }
     }
@@ -183,11 +181,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SflowEntity sflowEntity = sflowRepository.findByDeviceId(deviceId).get();
             Map<String, Object> sflowMap = (Map<String, Object>) sflowEntity.getConfig();
-//            System.out.println("==================sflowMAP========= " + sflowMap);
             SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(sflowMap);
             return ResponseEntity.ok(sflowConfigDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowConfig to JSON", e);
+            LOGGER.error("Error converting Sflow Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -197,13 +194,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SflowEntity sflowEntity = sflowRepository.findByDeviceId(deviceId).get();
             Map<String, Object> sflowMap = (Map<String, Object>) sflowEntity.getStat();
-//            System.out.println("==================sflowMAP========= " + sflowMap);
             SflowStatDTO sflowConfigDTO = new SflowStatDTO(sflowMap);
             return ResponseEntity.ok(sflowConfigDTO);
-//            System.out.println("==================sflowMAP========= " + sflowMap);
-
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Sflow Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -211,13 +205,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getSystemInfo(String deviceId) {
         try {
-
             SystemEntity systemEntity = systemRepository.findByDeviceId(deviceId).get();
             Map<String, Object> systemMap = (Map<String, Object>) systemEntity.getInfo();
             SystemInfoDTO systemInfoDTO = new SystemInfoDTO(systemMap);
             return ResponseEntity.ok(systemInfoDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting netflowConfig to JSON", e);
+            LOGGER.error("Error converting System Info to JSON", e);
 //            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
 
         }
@@ -239,13 +232,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getSystemStatus(String deviceId) {
         try {
-
             SystemEntity systemEntity = systemRepository.findByDeviceId(deviceId).get();
             Map<String, Object> systemMap = (Map<String, Object>) systemEntity.getSystemstatus();
             SystemStatusDTO systemInfoDTO = new SystemStatusDTO(systemMap);
             return ResponseEntity.ok(systemInfoDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting netflowConfig to JSON", e);
+            LOGGER.error("Error converting System Status to JSON", e);
 //            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
 
         }
@@ -268,19 +260,15 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             }
 
             for (SystemStatEntity entity : systemStatisticsEntityIterable) {
-                System.out.println("time stamp"+entity.getTimestamp());
                 Map<String, Object> dynamicMap = (Map<String, Object>) entity.getSystems();
                 systemStatDTOList.add(new SystemStatusDTO(dynamicMap, entity.getTimestamp()));
             }
-
             return ResponseEntity.ok(systemStatDTOList);
-
         } catch (Exception e) {
-            LOGGER.error("Error converting system Stat to JSON", e);
+            LOGGER.error("Error converting System Stat(Historical) to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
-
 
     @Override
     public ResponseEntity<Object> getInterfaceConfig(String deviceId) {
@@ -290,7 +278,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             InterfaceConfigDTO interfaceConfigDTO = new InterfaceConfigDTO(dynamicMap);
             return ResponseEntity.ok(interfaceConfigDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting InterfaceConfig to JSON", e);
+            LOGGER.error("Error converting Interface Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -305,7 +293,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.ok(interfaceConfigDTO);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting InterfaceInftConfig to JSON", e);
+            LOGGER.error("Error converting Interface InftConfig to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -316,12 +304,11 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
             Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getIntfinfo();
 
-            System.out.println("dynamic map"+dynamicMap);
             InterfaceIntfInfoDTO interfaceConfigDTO = new InterfaceIntfInfoDTO(dynamicMap);
             return ResponseEntity.ok(interfaceConfigDTO);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting interfaceinftconfig to JSON", e);
+            LOGGER.error("Error converting interface inftconfig to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -336,7 +323,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.ok(interfaceDTO);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Interface Stats to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -378,7 +365,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.ok(interfaceStatDTOList);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting Interface Stat to JSON", e);
+            LOGGER.error("Error converting Interface Stat(Historical) to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -388,13 +375,11 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
             Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getInterfacestatus();
-//            System.out.println("==================sflowMAP========= " + sflowMap);
             InterfaceStatusDTO interfaceDTO = new InterfaceStatusDTO(dynamicMap);
             return ResponseEntity.ok(interfaceDTO);
-//            System.out.println("==================sflowMAP========= " + sflowMap);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Interface Status to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -410,7 +395,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 //            System.out.println("==================sflowMAP========= " + sflowMap);
 
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting InterfacePhysicalInfo to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -423,7 +408,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemSfrestMemDTO systemDTO = new SystemSfrestMemDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting SystemFrestMem to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -436,7 +421,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemModeDTO systemDTO = new SystemModeDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting SystemMode to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -449,7 +434,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemSlotDTO systemDTO = new SystemSlotDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting SystemSlot to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -462,22 +447,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting System Sfcfg to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
-}
+    }
 
-
-
-
-
-
-
-
-
-
-
-        @Override
+    @Override
     public ResponseEntity<Object> getTcpReassConfig(String deviceId) {
         try {
             TcpReassEntity tcpReassEntity = tcpReassRepository.findByDeviceId(deviceId).get();
@@ -485,7 +460,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpReassConfigDTO systemDTO = new TcpReassConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpReass Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -498,7 +473,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpReassStatDTO systemDTO = new TcpReassStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpReass Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -511,7 +486,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             FlowConfigDTO systemDTO = new FlowConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Flow Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -524,7 +499,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpIpConfigDTO systemDTO = new TcpIpConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpIp Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -537,7 +512,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpIpCommonDTO systemDTO = new TcpIpCommonDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpIp Common to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -550,7 +525,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpIpGlobalCfgDTO systemDTO = new TcpIpGlobalCfgDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpIp GlobalCfg to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -563,7 +538,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             Gtpv2ConfigDTO systemDTO = new Gtpv2ConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Gtpv Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -576,7 +551,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             Gtpv2StatDTO systemDTO = new Gtpv2StatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Gtpv Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -589,7 +564,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             ElagConfigDTO systemDTO = new ElagConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting ElagConfig to JSON", e);
+            LOGGER.error("Error converting Elag Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -602,7 +577,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             ElagStatDTO systemDTO = new ElagStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Elag Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -615,7 +590,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             FlowRegexConfigDTO systemDTO = new FlowRegexConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting FlowRegex Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -628,7 +603,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             FlowRegexStatDTO systemDTO = new FlowRegexStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting FlowRegex Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -641,7 +616,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             HttpConfigDTO systemDTO = new HttpConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Http Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -654,7 +629,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             HttpStatDTO systemDTO = new HttpStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Http Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -667,7 +642,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             HwDpdkStatDTO systemDTO = new HwDpdkStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Hwdpdk Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -693,7 +668,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SipConfigDTO systemDTO = new SipConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Sip Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -706,7 +681,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SipStatDTO systemDTO = new SipStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Sip Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -719,7 +694,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             IpReassStatDTO systemDTO = new IpReassStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting IpReass Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -732,7 +707,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             GreConfigDTO systemDTO = new GreConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Gre Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -749,7 +724,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LicenseAllDTO systemDTO = new LicenseAllDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting License to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -764,7 +739,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             AclConfigDTO aclDTO = new AclConfigDTO(mapDataObj);
             return ResponseEntity.ok(aclDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Acl Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -777,7 +752,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Acl Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -790,7 +765,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Acl Common to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -803,7 +778,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Acl Runtime to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -816,7 +791,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             AclSyncDTO systemDTO = new AclSyncDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting AclSync to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -829,7 +804,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SnmpConfigDTO systemDTO = new SnmpConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Snmp Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -842,7 +817,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SnmpCommunityDTO systemDTO = new SnmpCommunityDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Snmp Community to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -855,7 +830,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SnmpInformDTO systemDTO = new SnmpInformDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Snmp Inform to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -868,7 +843,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SnmpTrapsDTO systemDTO = new SnmpTrapsDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Snmp Trap to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -881,7 +856,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SnmpUsmUserDTO systemDTO = new SnmpUsmUserDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Snmp Usm to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -894,7 +869,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpEncapConfigServerDTO systemDTO = new TcpEncapConfigServerDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpEncap Config Servers to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -907,7 +882,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpEncapConfigIntfDTO systemDTO = new TcpEncapConfigIntfDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpEncap Config Intf to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -915,14 +890,13 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Override
     public ResponseEntity<Object> getTcpEncapStatServer(String deviceId) {
-        System.out.println("----enter=====");
         try {
             TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat_servers();
             TcpEncapStatServersDTO systemDTO = new TcpEncapStatServersDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpEncap Stat Server to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -933,8 +907,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId)
                     .orElseThrow(() -> new RuntimeException("Device ID not found"));
 
-            System.out.println("Entity for TCP: " + entity);
-
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat_intf();
 
             if (mapDataObj == null) {
@@ -943,11 +915,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
             // Log each key-value type in mapDataObj for debugging
             mapDataObj.forEach((key, value) -> {
-                System.out.println("Key: " + key + ", Value Type: " + (value != null ? value.getClass().getName() : "null"));
+                LOGGER.info("Key: " + key + ", Value Type: " + (value != null ? value.getClass().getName() : "null"));
             });
 
             TcpEncapStatServersDTO systemDTO = new TcpEncapStatServersDTO(mapDataObj);
-            System.out.println("DTO System: " + systemDTO);
 
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
@@ -955,8 +926,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
-
-
 
     @Override
     public ResponseEntity<Object> getTcpEncapCommon(String deviceId) {
@@ -966,7 +935,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpEncapCommonDTO systemDTO = new TcpEncapCommonDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting TcpEncap Common to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -979,7 +948,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             DnsConfigAgeDTO systemDTO = new DnsConfigAgeDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Dns Config Age to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -992,7 +961,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             DnsConfigDomainDTO systemDTO = new DnsConfigDomainDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Dns Config Domain to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1005,7 +974,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             DnsSyncDTO systemDTO = new DnsSyncDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Dns Sync to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1018,7 +987,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             ActionsConfigDTO systemDTO = new ActionsConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Action Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1031,7 +1000,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting RuleToAction Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1045,14 +1014,13 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemStsCfgDTO systemDTO = new SystemStsCfgDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting SystemCfgSts to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }*/
 
     @Override
     public ResponseEntity<Object> getSystemCfgSts(String deviceId) {
-        System.out.println("====deviceId===" + deviceId);
         try {
             Optional<SystemEntity> systemEntityOpt = systemRepository.findByDeviceId(deviceId);
             if (!systemEntityOpt.isPresent()) {
@@ -1069,7 +1037,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemStsCfgDTO systemDTO = new SystemStsCfgDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting SystemCfgSts to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1080,9 +1048,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getIngressGroup(String deviceId) {
         try {
             IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
-            System.out.println("-->" + system.getConfig());
             Map<String, Object> stringObjectMap = (Map<String, Object>) system.getConfig();
-            System.out.println("**" + stringObjectMap);
             IngressConfigDTO systemDTO = new IngressConfigDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
@@ -1096,13 +1062,11 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getInterfacePcapStatus(String deviceId) {
         try {
             InterfaceEntity system = interfaceRepository.findByDeviceId(deviceId).get();
-            System.out.println("-->" + system.getConfig());
             Map<String, Object> stringObjectMap = (Map<String, Object>) system.getPcapStatus();
-            System.out.println("**" + stringObjectMap);
             InterfacePcapStatusDTO systemDTO = new InterfacePcapStatusDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting Ingress Group to JSON", e);
+            LOGGER.error("Error converting Interface Pcap Status to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1111,13 +1075,11 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getlldpconfig(String deviceId) {
         try {
             AdvlldpEntity lldp = lldpRepository.findByDeviceId(deviceId).get();
-            System.out.println("-->" + lldp.getConfig());
             Map<String, Object> stringObjectMap = (Map<String, Object>) lldp.getConfig();
-            System.out.println("**" + stringObjectMap);
             LldpConfigDTO systemDTO = new LldpConfigDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting Ingress Group to JSON", e);
+            LOGGER.error("Error converting Lldp Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1130,7 +1092,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemSyncDropDTO systemDTO = new SystemSyncDropDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting Ingress Group to JSON", e);
+            LOGGER.error("Error converting System Syncdrop to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1143,7 +1105,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             IngressStatDTO systemDTO = new IngressStatDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting IngressGroup Stat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1155,7 +1117,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             IngressStatusDTO systemDTO = new IngressStatusDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting IngressGroup Status to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1168,7 +1130,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SftmCommonDTO systemDTO = new SftmCommonDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting Sftm Common to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1181,11 +1143,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SyslogConfigDTO systemDTO = new SyslogConfigDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting SfrSyslog Config to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
-
 
     @Override
     public ResponseEntity<Object> getAclConfigRuleMap(String deviceId) {
@@ -1195,11 +1156,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             AclConfigRuleMapDTO aclDTO = new AclConfigRuleMapDTO(stringObjectMap);
             return ResponseEntity.ok(aclDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting AclConfig RuleMap to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
-
 
     @Override
     public ResponseEntity<Object> getAllLicenseRawTxt(String deviceId) {
@@ -1213,7 +1173,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LicenseRawTextDTO systemDTO = new LicenseRawTextDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting sflowStat to JSON", e);
+            LOGGER.error("Error converting License RawTxt to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1310,7 +1270,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             InterfacePhyConfigDTO interfaceDTO = new InterfacePhyConfigDTO(dynamicMap);
             return ResponseEntity.ok(interfaceDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting InterfacePhyConfig to JSON", e);
+            LOGGER.error("Error converting Interface PhyConfig to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
