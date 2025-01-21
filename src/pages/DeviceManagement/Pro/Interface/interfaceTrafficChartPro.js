@@ -8,7 +8,7 @@ import { UncontrolledTooltip, Card, CardBody, CardTitle, Row, Col, Spinner } fro
 import { useSelector } from 'react-redux';
 import axios from 'axios';
 import { toast } from 'react-toastify';
-import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../helpers/url_helper';
+import { DOMAIN, GET_INGRESS_GROUP_STATS_DATA, PORT_8081, PROTOCOL } from '../../../../helpers/url_helper';
 import Loadersm from '../../../../Components/Common/Loadersm';
 import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext'
 import { GET_INGRESS_GROUP_STATUS } from '../../../../helpers/url_helper';
@@ -96,15 +96,15 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
   useEffect(() => {
     const fetchIngressGroups = async () => {
       try {
-        const response = await axios.post(GET_INGRESS_GROUP_STATUS, { deviceId : deviceId });
-        if (response) {
-          // Assuming the API returns an array of ingress groups
-          const groups = Object.keys(response).map(key => ({
+        const response = await axios.post(GET_INGRESS_GROUP_STATS_DATA, { deviceId });
+        if (response && response && response.Id) {
+          // Extract ingress group IDs from the "Id" key
+          const groups = Object.keys(response.Id).map((key) => ({
             value: key,
             label: key
           }));
           setIngressGroups(groups);
-          
+  
           // Set default selection if not already set
           if (!selectedInterface && groups.length > 0) {
             setSelectedInterface(groups[0].value);
@@ -112,14 +112,14 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
         }
       } catch (error) {
         console.error("Error fetching ingress groups:", error);
-      
       }
     };
-
+  
     if (deviceId) {
       fetchIngressGroups();
     }
-  }, [deviceId]);
+  }, [deviceId, selectedInterface]);
+  
 
  
   useEffect(() => {
@@ -132,25 +132,43 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
     }
 
     const fetchHistoricalData = async () => {
-      if (!selectedInterface) return;
+      console.log('fetchHistoricalData called with:', {
+        deviceId,
+        selectedInterface,
+        timeRange,
+        arrowNavTab
+      });
+    
+      if (!selectedInterface) {
+        console.log('No selectedInterface, returning early');
+        return;
+      }
       
       setLoading(true);
       try {
+        console.log('Making API call to:', `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/historicaldata`);
+        console.log('Request payload:', {
+          deviceId: deviceId,
+          filterBy: timeRange === 'all' ? null : timeRange,
+          name: selectedInterface
+        });
+    
         const response = await axios.post(
-          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress/historicaldata`,
+          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/historicaldata`,
           {
             deviceId: deviceId,
             filterBy: timeRange === 'all' ? null : timeRange,
             name: selectedInterface
           }
         );
+        console.log('API Response:', response);
         setHistoricalData(response || []);
       } catch (err) {
         console.error("Error fetching historical data:", err);
       } finally {
         setLoading(false);
       }
-    };
+    };    
 
     fetchHistoricalData();
 
@@ -170,7 +188,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
     setLoading(true);
     try {
       const response = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress/historicaldata`,
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/historicaldata`,
         {
           deviceId,
           filterBy: timeRange === 'all' ? null : timeRange,
@@ -192,7 +210,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
   
     return historicalData
       .map(item => {
-        const interfaceData = item['Ingress Id']?.[selectedInterface];
+        const interfaceData = item['Interface Id']?.[selectedInterface];
         if (!interfaceData?.Timestamp) return null;
   
         return {
@@ -594,6 +612,7 @@ const HistoricalGraph = ({ deviceId }) => {
               deviceId={deviceId}
               title="Current Bandwidth Usage"
               renderChart={(data) => (
+                
                 <ReactApexChart
                   options={{
                     ...baseChartOptions,
