@@ -104,6 +104,8 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private AclRepository aclRepository;
     @Autowired
+    private AclConfigRepository aclConfigRepository;
+    @Autowired
     private ActionsRepository actionsRepository;
     @Autowired
     private AdvanceAlarmRepository advanceAlarmRepository;
@@ -313,6 +315,7 @@ public class DeviceServiceImpl implements DeviceService {
 
                 if (!advdevicesEntityList.isEmpty()) {
                     aclRepository.deleteByDeviceId(deviceId);
+                    aclConfigRepository.deleteByDeviceId(deviceId);
                     actionsRepository.deleteByDeviceId(deviceId);
                     advanceAlarmRepository.deleteByDeviceId(deviceId);
                     dnsRepository.deleteByDeviceId(deviceId);

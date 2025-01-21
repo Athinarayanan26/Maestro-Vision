@@ -137,6 +137,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Autowired
     private AclRepository aclRepository;
     @Autowired
+    private AclConfigRepository aclConfigRepository;
+    @Autowired
     private ActionsRepository actionsRepository;
 
     public static String toJsonString(Map<String, Object> map) {
@@ -1849,9 +1851,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
                     response.getStatusCode() == HttpStatus.CREATED) {
 
-                Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(configDTO.getDeviceId());
-                AclEntity acl = existingAclOpt.orElseGet(() -> {
-                    AclEntity newAcl = new AclEntity();
+                Optional<AclConfigEntity> existingAclOpt = aclConfigRepository.findByDeviceId(configDTO.getDeviceId());
+                AclConfigEntity acl = existingAclOpt.orElseGet(() -> {
+                    AclConfigEntity newAcl = new AclConfigEntity();
                     newAcl.setDeviceId(configDTO.getDeviceId());
                     return newAcl;
                 });
@@ -1878,7 +1880,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
                 // Save updated configuration to the database
                 acl.setConfig(mapFromDb);
-                aclRepository.save(acl);
+                aclConfigRepository.save(acl);
 
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             }

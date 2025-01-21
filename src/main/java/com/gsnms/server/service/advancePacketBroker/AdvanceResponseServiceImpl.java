@@ -118,6 +118,9 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     AclRepository aclRepository;
 
     @Autowired
+    AclConfigRepository aclConfigRepository;
+
+    @Autowired
     SnmpRepository snmpRepository;
 
     @Autowired
@@ -734,7 +737,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getAclConfig(String deviceId) {
         try {
-            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            AclConfigEntity entity = aclConfigRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
             AclConfigDTO aclDTO = new AclConfigDTO(mapDataObj);
             return ResponseEntity.ok(aclDTO);
