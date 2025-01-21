@@ -49,7 +49,6 @@ public class SystemStatusDTO {
     }
 
     public SystemStatusDTO(Map<String, Object> systemMap,Instant timestamp) {
-        System.out.println("time stamp dto==="+timestamp);
         Map<String, Object> sysCpuObj = (Map<String, Object>) systemMap.get("cpu");
         this.cpu = SystemCpuDTO.getCpu(sysCpuObj);
 
