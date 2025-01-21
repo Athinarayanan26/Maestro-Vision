@@ -12,7 +12,7 @@ import java.util.Map;
 //@NoArgsConstructor
 
 public class InterfaceStatDTO {
-    @JsonProperty(value = "Ingress Id") //this is for Dynamic interface name list
+    @JsonProperty(value = "Interface Id") //this is for Dynamic interface name list
     private Map<String, InterfaceStatListDTO> ingressId = new HashMap<>();
 
     public InterfaceStatDTO(Map<String, Object> dynamicMap) {
