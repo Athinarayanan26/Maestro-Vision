@@ -134,9 +134,9 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getInterfaceStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceStat(baseDTO.getDeviceId());
     }
-    @PostMapping("/ingress/historicaldata")
+    @PostMapping("/interface/historicaldata")
     public ResponseEntity<Object> getInterfaceStatistics(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getIngressStatisticsWithFilter(deviceIfRequestDTO);
+        return advanceResponseService.getInterfaceStatisticsWithFilter(deviceIfRequestDTO);
     }
     @PostMapping("/interface/clearAllStat") //Checked  //INTERFACE MODULE
     public ResponseEntity<Object> clearAllStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
