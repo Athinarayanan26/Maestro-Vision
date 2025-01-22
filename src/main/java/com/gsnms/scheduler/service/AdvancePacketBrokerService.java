@@ -131,6 +131,9 @@ public class AdvancePacketBrokerService {
     private SystemStatisticsRepository systemStatisticsRepository;
 
     @Autowired
+    private AclConfigRepository aclConfigRepository;
+
+    @Autowired
     private LldpRepository lldpRepository;
     @Async
     public void updateDeviceStatistic(String deviceId) {
@@ -1139,7 +1142,6 @@ public class AdvancePacketBrokerService {
 
     @Async
     public void updateAcl(String deviceId) {
-        synchronized (lock) {
             // acl
             try {
                 Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
@@ -1217,24 +1219,23 @@ public class AdvancePacketBrokerService {
             } catch (Exception e) {
                 LOGGER.error(e.getMessage(), e);
             }
-        }
     }
 
     private final ConcurrentMap<String, Boolean> deviceProcessingMap = new ConcurrentHashMap<>();
 
     @Async
     public void updateAclConfig(String deviceId) {
-        synchronized (lock) {
             if (deviceProcessingMap.putIfAbsent(deviceId, Boolean.TRUE) != null) {
                 return; // Exit the method as it's already being processed
             }
             try {
-                Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
-                AclEntity acl = existingAclOpt.orElseGet(() -> {
-                    AclEntity newAcl = new AclEntity();
+                Optional<AclConfigEntity> existingAclOpt = aclConfigRepository.findByDeviceId(deviceId);
+                AclConfigEntity acl = existingAclOpt.orElseGet(() -> {
+                    AclConfigEntity newAcl = new AclConfigEntity();
                     newAcl.setDeviceId(deviceId);
                     return newAcl;
                 });
+
 
             JSONObject aclConfigObj = deviceGetCall.invokeRESTnew(deviceId, "acl/config");
                 String substring = "/acl/config/";
@@ -1267,10 +1268,9 @@ public class AdvancePacketBrokerService {
                 // Remove deviceId from map after processing is complete
                 deviceProcessingMap.remove(deviceId);
             }
-        }
     }
 
-    private void processAndSaveAclConfig(JSONObject aclConfigIntf, String key, String deviceId, AclEntity acl, JSONObject groupNodesave) {
+    private void processAndSaveAclConfig(JSONObject aclConfigIntf, String key, String deviceId, AclConfigEntity acl, JSONObject groupNodesave) {
 
         JSONObject groupRulesJson = new JSONObject();
         List<JSONObject> trimmedResponsesList = new ArrayList<>();
@@ -1329,11 +1329,11 @@ public class AdvancePacketBrokerService {
 
                 try {
                     if (advancePBDeviceRepository.existsById(deviceId)) {
-                        aclRepository.save(acl);
+                        aclConfigRepository.save(acl);
                         LOGGER.info("ACL " + groupKey + " Config saved : " + deviceId);
                     }
                 } catch (Exception e) {
-                    LOGGER.error("Error saving AclEntity: ", e);
+                    LOGGER.error("Error saving AclConfigEntity: ", e);
                 }
             }
         }
