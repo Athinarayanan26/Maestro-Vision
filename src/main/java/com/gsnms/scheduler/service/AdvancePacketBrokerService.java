@@ -808,6 +808,10 @@ public class AdvancePacketBrokerService {
             String substring = "/ingress_group/config/";
             List<String> extractedValues = new ArrayList<>();
             for (String key : ingressGroupConfigObj.keySet()) {
+                if (!advancePBDeviceRepository.existsById(deviceId)) {
+                    LOGGER.warn("Device ID deleted during Ingress Config processing: " + deviceId + ". Exiting loop.");
+                    break; // Exit the loop if the device ID is no longer found
+                }
                 if (ingressGroupConfigObj.get(key) instanceof String) {
                     String value = ingressGroupConfigObj.getString(key);
                     int index = value.indexOf(substring);
@@ -1143,6 +1147,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateAcl(String deviceId) {
             // acl
+
             try {
                 Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
                 AclEntity acl;
@@ -1163,6 +1168,11 @@ public class AdvancePacketBrokerService {
                 acl = existingAclOpt.get();
                 JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
                 acl.setCommon(aclCommonNode.toMap());
+
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    aclRepository.save(acl);
+                    LOGGER.info("Acl Common and Rule Group Data saved : " + deviceId);
+                }
 
                 JSONObject aclRuleGroupObj = deviceGetCall.invokeREST(deviceId, "acl/config");
                 Set<String> processedKeys = new HashSet<>();
@@ -1244,6 +1254,11 @@ public class AdvancePacketBrokerService {
                 JSONObject groupNodesave = new JSONObject(); // Initialize once here to store all merged data
 
                 for (String key : aclConfigObj.keySet()) {
+
+                    if (!advancePBDeviceRepository.existsById(deviceId)) {
+                        LOGGER.warn("Device ID deleted during ACL config processing: " + deviceId + ". Exiting loop.");
+                        break; // Exit the loop if the device ID is no longer found
+                    }
                     if (processedKeys.contains(key)) {
                         continue;
                     }
