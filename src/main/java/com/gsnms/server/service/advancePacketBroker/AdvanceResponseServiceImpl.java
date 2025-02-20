@@ -1,6 +1,7 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.gsnms.server.dto.DeviceIfRequestDTO;
@@ -11,6 +12,7 @@ import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.acl.*;
 
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
+import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
@@ -25,6 +27,7 @@ import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.hwDpdk.HwDpdkStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatusDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.*;
@@ -52,9 +55,11 @@ import com.gsnms.server.repository.advance.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -1045,8 +1050,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
-
-
     @Override
     public ResponseEntity<Object> getIngressGroup(String deviceId) {
         try {
@@ -1060,6 +1063,64 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
+
+    @Override
+    public ResponseEntity<Object> getParticularIngressGroup(String deviceId, String id) {
+        try {
+            IngressEntity system = ingressRepository.findByDeviceId(deviceId)
+                    .orElseThrow(() -> new RuntimeException("Device ID not found: " + deviceId));
+
+            Map<String, Object> configMap = (Map<String, Object>) system.getConfig();
+            if (configMap == null || !configMap.containsKey(id)) {
+                throw new RuntimeException("Ingress Group id " + id +" not found for device ID: " + deviceId);
+            }
+
+            Object ingressConfig = configMap.get(id);
+            if (!(ingressConfig instanceof Map)) {
+                throw new RuntimeException("Invalid IG48 format for device ID: " + deviceId);
+            }
+
+            IngressConfigListDTO ingressDTO = new IngressConfigListDTO((Map<String, Object>) ingressConfig);
+            return ResponseEntity.ok(ingressDTO);
+
+        } catch (RuntimeException e) {
+            LOGGER.warn(e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (Exception e) {
+            LOGGER.error("Error processing Ingress Group IG48 for device ID: {}", deviceId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getActionParitucularConfig(String deviceId, String id) {
+        try {
+            ActionsEntity system = actionsRepository.findByDeviceId(deviceId)
+                    .orElseThrow(() -> new RuntimeException("Device ID not found: " + deviceId));
+
+            Map<String, Object> configMap = (Map<String, Object>) system.getConfig();
+            if (configMap == null || !configMap.containsKey(id)) {
+                throw new RuntimeException("Actions id " + id +" not found for device ID: " + deviceId);
+            }
+
+            Object actionsConfig = configMap.get(id);
+            if (!(actionsConfig instanceof Map)) {
+                throw new RuntimeException("Invalid IG48 format for device ID: " + deviceId);
+            }
+
+            ActionsConfigListDTO actionsDTO = new ActionsConfigListDTO((Map<String, Object>) actionsConfig);
+            return ResponseEntity.ok(actionsDTO);
+
+        } catch (RuntimeException e) {
+            LOGGER.warn(e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        } catch (Exception e) {
+            LOGGER.error("Error processing Ingress Group IG48 for device ID: {}", deviceId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error processing request: " + e.getMessage());
+        }
+    }
 
     @Override
     public ResponseEntity<Object> getInterfacePcapStatus(String deviceId) {
@@ -1241,7 +1302,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String id) {
         try {
-            AclEntity entity = aclRepository.findByDeviceId(deviceId).orElse(null);
+            AclConfigEntity entity = aclConfigRepository.findByDeviceId(deviceId).orElse(null);
 
             if (entity == null || entity.getConfig() == null) {
                 return ResponseEntity.status(404).body("Config not found for device ID: " + deviceId);

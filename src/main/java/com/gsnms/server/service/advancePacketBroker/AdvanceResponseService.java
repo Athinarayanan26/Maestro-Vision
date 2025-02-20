@@ -155,4 +155,9 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getLldpStats(String deviceId);
 
     ResponseEntity<Object> getSystemSyncdrop(String deviceId);
+
+    ResponseEntity<Object> getParticularIngressGroup(String deviceId, String id);
+
+    ResponseEntity<Object> getActionParitucularConfig(String deviceId, String id);
+
 }

@@ -464,6 +464,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getActionConfig(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/actions/particularconfig") //Checked
+    public ResponseEntity<Object> getActionParitucularConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getActionParitucularConfig(baseDTO.getDeviceId(),baseDTO.getId());
+    }
+
     @PostMapping("/actions") //Checked             //Module netflow patch
     public ResponseEntity<Object> updateActionsConfig(@RequestBody ActionsConfigDTO deviceBaseDTO) {
         return advanceService.updateActionsConfig(deviceBaseDTO);
@@ -572,6 +577,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/ingress_group/config") //Checked
     public ResponseEntity<Object> getIngressGroup(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/ingress_group/particularconfig") //Checked
+    public ResponseEntity<Object> getParticularIngressGroup(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getParticularIngressGroup(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
 

@@ -1,10 +1,26 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.HashMap;
 import java.util.Map;
 
+@AllArgsConstructor
+
+
+
+@Data
+//@AllArgsConstructor
+@NoArgsConstructor
+
 public class IngressStatusDTO {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
 
     private Map<String, IngressStatusListDTO> interfaceId = new HashMap<>();
 
