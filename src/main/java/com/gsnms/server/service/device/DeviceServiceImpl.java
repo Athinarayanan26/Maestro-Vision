@@ -750,13 +750,15 @@ public class DeviceServiceImpl implements DeviceService {
             pollingIntervalEntity.setDeviceProcessPollingInterval(devicePollingRequestDTO.getDevicePollingProcessInterval());
         if (devicePollingRequestDTO.getSyslogId() != null) {
             pollingIntervalEntity.setSyslogId(devicePollingRequestDTO.getSyslogId());
-            pollingIntervalRepository.save(pollingIntervalEntity);
+           // pollingIntervalRepository.save(pollingIntervalEntity);
 
             List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
 
             // Update System log polling interval
             commonUtils.updateSysLogsWithDevice(devicePollingRequestDTO.getSyslogId(), devicesEntityList);
+          //  pollingIntervalRepository.save(pollingIntervalEntity);
         }
+        pollingIntervalRepository.save(pollingIntervalEntity);
         return ResponseEntity.ok(new BaseResponseDTO("Given polling details is updated successfully", 200));
     }
 
