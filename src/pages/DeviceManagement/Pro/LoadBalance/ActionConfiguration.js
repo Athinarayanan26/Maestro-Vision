@@ -2712,9 +2712,9 @@ const ActionConfiguration = () => {
                         name="Sample Output Mode"
                       >
                         <option value="">Select Mode</option>
-                        {Gloabl_sample_output_layer_type.map((mode, index) => (
-                          <option key={index} value={mode}>
-                            {mode}
+                        {Global_sample_output_mode.map((layerType, index) => (
+                          <option key={index} value={layerType}>
+                            {layerType}
                           </option>
                         ))}
                       </select>
@@ -2736,9 +2736,9 @@ const ActionConfiguration = () => {
                         name="Sample Output Layer Type"
                       >
                         <option value="">Select Layer Type</option>
-                        {Global_sample_output_mode.map((layerType, index) => (
-                          <option key={index} value={layerType}>
-                            {layerType}
+                        {Gloabl_sample_output_layer_type.map((mode, index) => (
+                          <option key={index} value={mode}>
+                            {mode}
                           </option>
                         ))}
                       </select>
