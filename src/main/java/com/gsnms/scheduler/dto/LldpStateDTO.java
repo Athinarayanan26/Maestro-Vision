@@ -45,7 +45,7 @@ public class LldpStateDTO {
             this.chassisIdType = stateObj.has("chassis-id-type") ? stateObj.getString("chassis-id-type") : "";
             this.chassisId = stateObj.has("chassis-id") ? stateObj.getString("chassis-id") : "";
             this.age = stateObj.has("age") ? stateObj.getString("age") : "";
-            this.managementAddress = stateObj.has("management-address") ? stateObj.getString("management-address") : "";
+          //  this.managementAddress = stateObj.has("management-address") ? stateObj.getString("management-address") : "";
             extractVersionAndModel(this.systemDescription);
     }
 
