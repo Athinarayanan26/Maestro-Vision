@@ -10,4 +10,4 @@ export const Global_slice_type = ["none", "normal", "keep_l3l4_header"]
 export const Global_desensitization_offset_type = ["mac_hdr_start", "mac_data_start", "ip_hdr_start", "ip_data_start", "l4_hdr_start", "l4_data_start"]
 export const Global_desensitization_mode = ["set_num"]
 export const Global_edit_mac_type = ["both"]
-export const Global_load_balance_mode = ["wrr", "outer_src_dst_ip", "outer_dst_ip", "outer_src_ip", "inner_src_dst_ip", "inner_src_ip", "inner_dst_ip", "imsi(sig)" ];
+export const Global_load_balance_mode = ["wrr", "outer_src_dst_ip", "outer_dst_ip", "outer_src_ip", "inner_src_dst_ip", "inner_src_ip", "inner_dst_ip", "imsi" ];

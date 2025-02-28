@@ -851,7 +851,7 @@ const dispatch = useDispatch();
                             GRE
                           </NavLink>
                         </NavItem>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -865,7 +865,7 @@ const dispatch = useDispatch();
                           >
                             SF TM
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                       </Nav>
                       {networkSubTab === "interfaceconfig" && <InterfaceIndex />}
                       {networkSubTab === "elag" && <ElagIndex />}
@@ -875,7 +875,7 @@ const dispatch = useDispatch();
                       {networkSubTab === "gtp" && <GTPV2Index />}
                       {networkSubTab === "sip" && <SIP />}
                       {networkSubTab === "gre" && <GRE />}
-                      {networkSubTab === "sf_tm" && <SftmIndex />}
+                      {/* {networkSubTab === "sf_tm" && <SftmIndex />} */}
                     </div>
                   </TabPane>
 

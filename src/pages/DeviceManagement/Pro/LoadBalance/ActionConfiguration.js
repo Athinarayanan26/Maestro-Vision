@@ -271,8 +271,6 @@ const ActionConfiguration = () => {
         add_mac_tag["Switch"] = macTagSwitchValue;
       }
 
-
-
       const createbasicaction = (requestParams, actionid, basic_action) => {
         console.log(basic_action)
         if (Object.keys(basic_action).length > 0) {
@@ -343,9 +341,52 @@ const ActionConfiguration = () => {
       if (!Object.keys(requestParams["Id"][values.actionid]['Basis Action']).length > 0) {
         delete requestParams["Id"][values.actionid]['Basis Action'];
       }
-      dispatch(createActionData(requestParams))
+      dispatch(createActionData(requestParams)).then(() => {
+        resetForm();
+        dispatch(getActionData({ "deviceId": deviceIpAddress }));
+      });
     },
   });
+  const resetForm = () => {
+    // Reset all toggle switches
+    setErspanSwitchValue(0);
+    setCpuVlanSwitchValue(0);
+    setEditMacSwitchValue(0);
+    setTenantTagSwitchValue(0);
+    setVlanSwitchValue(0);
+    setDesignatedStripSwitchValue(0);
+    setTimeStampingSwitchValue(0);
+    setSliceSwitchValue(0);
+    setVxlanEncapSwitchValue(0);
+    setRemoveMplsSwitchValue(0);
+    setRemoveVxlanSwitchValue(0);
+    setRemoveVlanSwitchValue(0);
+    setRemoveGreSwitchValue(0);
+    setGreEncapSwitchValue(0);
+    setDesensitizationSwitchValue(0);
+    setRefillDmacSwitchValue(0);
+    setSampleOutputSwitchValue(0);
+    setMacTagSwitchValue(0);
+    
+    // Reset selected interfaces
+    setSelected([]);
+    setSelectedCpuVlanInterfaces([]);
+    setSelectedEditCpuVlanInterfaces([]);
+    
+    // Clear the editActionData and actionId
+    setEditActionData({});
+    setActionId(null);
+    
+    // Reset the forms completely
+    createNewAction.resetForm();
+    updateAction.resetForm();
+    
+    // Close the modals
+    setmodal_list(false);
+    setmodal_list2(false);
+  };
+  
+  // Add this after successful form submission in createNewAction.onSubmit
 
   const checkbasicaction = (key, value) => {
     return editActionData[key] !== undefined && editActionData[key] !== null && editActionData[key][value] !== null ? editActionData[key][value] : ""
@@ -398,8 +439,11 @@ const ActionConfiguration = () => {
    
     },
     onSubmit: async (values) => {
-
+      if (!values.actionId) {
+        values.actionId = actionId; // Use the state variable that was set when opening the edit modal
+      }
       const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight", "Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } });
+      
       if (selected.length > 0) {
         basic_action["Interfaces"] = selected.map(item => item.value);
       }
@@ -493,15 +537,19 @@ const ActionConfiguration = () => {
         }
       });
 
-      var interfaceLists = selected.map(item => item.value)
-      if (interfaceLists.length > 0) {
-        basic_action["Interfaces"] = interfaceLists
+      // var interfaceLists = selected.map(item => item.value)
+      // if (interfaceLists.length > 0) {
+      //   basic_action["Interfaces"] = interfaceLists
+      // }
+
+      if (values["Load Balance Mode"]) {
+        basic_action["Load Balance Mode"] = values["Load Balance Mode"];
       }
 
-      var loadBalanceList = selected.map(item => item.value);
-      if (loadBalanceList.length > 0) {
-        basic_action["Load Balance Mode"] = loadBalanceList
-      }
+      // var loadBalanceList = selected.map(item => item.value);
+      // if (loadBalanceList.length > 0) {
+      //   basic_action["Load Balance Mode"] = loadBalanceList
+      // }
 
       if (erspanSwitchValue !== undefined) {
         erspan_encapsulation["Switch"] = erspanSwitchValue;
@@ -593,7 +641,9 @@ const ActionConfiguration = () => {
       if (Object.keys(requestParams["Id"][actionId]["Basis Action"]).length == 0) {
         delete requestParams["Id"][actionId]["Basis Action"];
       }
+      //dispatch(updateActionData(requestParams))
       dispatch(updateActionData(requestParams))
+      console.log("Request payload:", JSON.stringify(requestParams, null, 2));
 
     },
   });
@@ -843,6 +893,8 @@ const ActionConfiguration = () => {
   const handleAction = (key) => {
     setEditActionData(pro_getactiondata["Id"][key] !== undefined ? pro_getactiondata["Id"][key] : { "Id": {} })
     setActionId(key)
+
+    updateAction.setFieldValue("actionId", key);
 
     // Initialize the selected interfaces
     if (pro_getactiondata["Id"][key]?.["Basis Action"]?.["Interfaces"]) {
@@ -2472,6 +2524,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 255"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2485,6 +2538,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 15"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2498,6 +2552,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 1023"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2511,6 +2566,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 1023"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                 </Col>
