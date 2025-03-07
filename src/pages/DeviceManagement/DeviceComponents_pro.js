@@ -402,7 +402,7 @@ const dispatch = useDispatch();
                   </NavItem>
 
                   {/* Security tab */}
-                  <NavItem>
+                  {/* <NavItem>
                     <NavLink
                       style={{
                         ...deviceComponentStyles.navLink,
@@ -413,7 +413,7 @@ const dispatch = useDispatch();
                     >
                       Security
                     </NavLink>
-                  </NavItem>
+                  </NavItem> */}
 
                   {/* Diagnostics tab */}
                   <NavItem>
@@ -1042,7 +1042,7 @@ const dispatch = useDispatch();
                             SSL/TLS
                           </NavLink>
                         </NavItem> */}
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               ...deviceComponentStyles.subTabLink,
@@ -1052,7 +1052,7 @@ const dispatch = useDispatch();
                           >
                             TCP Encapsulation
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
 
                       </Nav>
                       {/* {securitySubTab === "ssltls" && <UserMGNT/>} */}
@@ -1165,7 +1165,7 @@ const dispatch = useDispatch();
                   <TabPane tabId="application">
                     <div style={{ marginTop: '-16px' }} className="mb-3">
                       <Nav tabs>
-                        <NavItem>
+                        {/* <NavItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -1179,7 +1179,7 @@ const dispatch = useDispatch();
                           >
                             DNS
                           </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                         {/* <NavItem>
                           <NavLink
                             style={{

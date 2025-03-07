@@ -27,7 +27,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
   const [netflowConfig, setNetflowConfig] = useState({});
   const [isRefreshing, setIsRefreshing] = useState(false);
   const validations = {
-    "Version": { type: "int", range: "1-10" },
+    "Version": { type: "int", range: "5-9" },
     "Netflow Enable": { type: "int", default: "0" },
     "Netflow Packet Enable": { type: "int", default: "0" },
     "Ingress Interface": { type: "string", default: "X1" },

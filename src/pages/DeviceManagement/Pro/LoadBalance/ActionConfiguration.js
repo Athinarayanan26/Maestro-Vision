@@ -272,7 +272,6 @@ const ActionConfiguration = () => {
       }
 
       const createbasicaction = (requestParams, actionid, basic_action) => {
-        console.log(basic_action)
         if (Object.keys(basic_action).length > 0) {
           requestParams["Id"][actionid]["Basis Action"] = basic_action
         }
@@ -342,50 +341,54 @@ const ActionConfiguration = () => {
         delete requestParams["Id"][values.actionid]['Basis Action'];
       }
       dispatch(createActionData(requestParams)).then(() => {
-        resetForm();
+        resetForm(); // Make sure resetForm is called after successful creation
         dispatch(getActionData({ "deviceId": deviceIpAddress }));
+        setmodal_list(false); // Close the modal after submission
+      }).catch((error) => {
+        console.error("Error creating action:", error);
       });
     },
   });
-  const resetForm = () => {
-    // Reset all toggle switches
-    setErspanSwitchValue(0);
-    setCpuVlanSwitchValue(0);
-    setEditMacSwitchValue(0);
-    setTenantTagSwitchValue(0);
-    setVlanSwitchValue(0);
-    setDesignatedStripSwitchValue(0);
-    setTimeStampingSwitchValue(0);
-    setSliceSwitchValue(0);
-    setVxlanEncapSwitchValue(0);
-    setRemoveMplsSwitchValue(0);
-    setRemoveVxlanSwitchValue(0);
-    setRemoveVlanSwitchValue(0);
-    setRemoveGreSwitchValue(0);
-    setGreEncapSwitchValue(0);
-    setDesensitizationSwitchValue(0);
-    setRefillDmacSwitchValue(0);
-    setSampleOutputSwitchValue(0);
-    setMacTagSwitchValue(0);
-    
-    // Reset selected interfaces
-    setSelected([]);
-    setSelectedCpuVlanInterfaces([]);
-    setSelectedEditCpuVlanInterfaces([]);
-    
-    // Clear the editActionData and actionId
-    setEditActionData({});
-    setActionId(null);
-    
-    // Reset the forms completely
-    createNewAction.resetForm();
-    updateAction.resetForm();
-    
-    // Close the modals
-    setmodal_list(false);
-    setmodal_list2(false);
-  };
+
+  // Improve the resetForm function to ensure all state is cleared
+const resetForm = () => {
+  // Reset all toggle switches
+  setErspanSwitchValue(0);
+  setCpuVlanSwitchValue(0);
+  setEditMacSwitchValue(0);
+  setTenantTagSwitchValue(0);
+  setVlanSwitchValue(0);
+  setDesignatedStripSwitchValue(0);
+  setTimeStampingSwitchValue(0);
+  setSliceSwitchValue(0);
+  setVxlanEncapSwitchValue(0);
+  setRemoveMplsSwitchValue(0);
+  setRemoveVxlanSwitchValue(0);
+  setRemoveVlanSwitchValue(0);
+  setRemoveGreSwitchValue(0);
+  setGreEncapSwitchValue(0);
+  setDesensitizationSwitchValue(0);
+  setRefillDmacSwitchValue(0);
+  setSampleOutputSwitchValue(0);
+  setMacTagSwitchValue(0);
   
+  // Reset selected interfaces
+  setSelected([]);
+  setSelectedCpuVlanInterfaces([]);
+  setSelectedEditCpuVlanInterfaces([]);
+  
+  // Clear the editActionData and actionId
+  setEditActionData({});
+  setActionId(null);
+  
+  // Reset the forms completely
+  createNewAction.resetForm();
+  updateAction.resetForm();
+  
+  // Close the modals
+  setmodal_list(false);
+  setmodal_list2(false);
+};
   // Add this after successful form submission in createNewAction.onSubmit
 
   const checkbasicaction = (key, value) => {
