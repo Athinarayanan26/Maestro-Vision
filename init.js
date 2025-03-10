@@ -2,6 +2,7 @@ require("internal").print("Initializing DB...");
 db._createDatabase("restconf-db");
 db._useDatabase("restconf-db");
 db._create("acl");
+db._create("acl_config");
 db._create("actions");
 db._create("alarms");
 db._create("alarm_events");
@@ -69,7 +70,7 @@ db._create("user_alert");
 db._create("users");
 db.users.save({
   "_class": "com.gsnms.server.entity.UserEntity",
-  "email": "admin@palcnetworks.com",
+  "email": "admin@ecinetworks.com",
   "password": "$2a$10$HU6HCdDeKXP.McQS1fVj0OzGzekRsQs.LC3z.9LXlordmjt197dmG",
   "roles": ["ROLE_ADMIN"],
   "username": "admin@ecinetworks.com",
