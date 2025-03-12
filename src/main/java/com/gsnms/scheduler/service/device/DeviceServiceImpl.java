@@ -65,7 +65,9 @@ public class DeviceServiceImpl implements DeviceService{
 //            }
 //        });
         deviceRepository.saveAll(deviceList);
-        LOGGER.info("Devices updated!");
+
+
+        LOGGER.info("Sonic Devices Status updated!");
     }
 
 }

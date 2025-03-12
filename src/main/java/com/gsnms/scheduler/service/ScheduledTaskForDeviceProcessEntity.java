@@ -38,10 +38,32 @@ public class ScheduledTaskForDeviceProcessEntity {
 
     public void enableScheduling() {
         String cronExpression = cronConfig.getCronExpression();
+        System.out.println("Original Cron Expression in Device Process: " + cronExpression);
+
+        String convertedCronExpression = convertSecondsToMinutes(cronExpression);
         if (scheduledFuture != null) {
             scheduledFuture.cancel(false);
         }
-        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
+        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(convertedCronExpression));
+    }
+
+    private String convertSecondsToMinutes(String cronExpression) {
+        // Check if cron has seconds (6 parts instead of 5)
+        String[] parts = cronExpression.split(" ");
+
+        if (parts.length == 6) {
+            try {
+                int seconds = Integer.parseInt(parts[0].replace("*/", ""));
+                int minutes = seconds / 60; // Convert to minutes
+
+                if (minutes == 0) minutes = 1; // Minimum interval should be 1 min
+
+                return "0 */" + minutes + " * * * *"; // New cron format
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid cron expression format: " + cronExpression);
+            }
+        }
+        return cronExpression; // Return original if conversion fails
     }
 
     public void disableScheduling() {
@@ -53,7 +75,6 @@ public class ScheduledTaskForDeviceProcessEntity {
     private void executeTask() {
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
         Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
-
 
         if (((Collection<?>) deviceList).size() > 0) {
             deviceList.forEach(device -> {
@@ -74,6 +95,7 @@ public class ScheduledTaskForDeviceProcessEntity {
 
         if (((Collection<?>) advanceList).size() > 0) {
             advanceList.forEach(device -> {
+
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
 
@@ -89,21 +111,22 @@ public class ScheduledTaskForDeviceProcessEntity {
                         advancePacketBrokerService.updateGtpv2(device.getDeviceId());
                         advancePacketBrokerService.updateSip(device.getDeviceId());
                         advancePacketBrokerService.updateIpReass(device.getDeviceId());
-                        advancePacketBrokerService.updateTcpipStack(device.getDeviceId());
+                        //advancePacketBrokerService.updateTcpipStack(device.getDeviceId());
                         advancePacketBrokerService.updateSysDebug(device.getDeviceId());
                         advancePacketBrokerService.updateGre(device.getDeviceId());
                         advancePacketBrokerService.updateLicense(device.getDeviceId());
                         advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
                         advancePacketBrokerService.updateAcl(device.getDeviceId());
                         advancePacketBrokerService.updateSnmp(device.getDeviceId());
-                        advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
+                        //advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
                         advancePacketBrokerService.updateActions(device.getDeviceId());
                         advancePacketBrokerService.updateHwDpdk(device.getDeviceId());
-                        advancePacketBrokerService.updateDns(device.getDeviceId());
+                        //advancePacketBrokerService.updateDns(device.getDeviceId());
                         advancePacketBrokerService.updateRule2Action(device.getDeviceId());
                         advancePacketBrokerService.updateSfTm(device.getDeviceId());
                         advancePacketBrokerService.updateFlow(device.getDeviceId());
                         advancePacketBrokerService.updateSyslog(device.getDeviceId());
+                        advancePacketBrokerService.updateLldp(device.getDeviceId());
                     }
                 }
             });

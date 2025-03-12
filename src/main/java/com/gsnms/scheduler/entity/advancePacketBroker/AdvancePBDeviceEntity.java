@@ -40,4 +40,6 @@ public class AdvancePBDeviceEntity {
 
     private Object systemStatus;
 
+    private String pingTime;
+
 }

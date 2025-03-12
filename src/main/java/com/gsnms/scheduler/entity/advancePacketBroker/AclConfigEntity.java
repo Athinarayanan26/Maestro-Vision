@@ -7,12 +7,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document(collection = "log")
+@Document(collection = "acl_config")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 
-public class LogEntity {
+public class AclConfigEntity {
     @Id
     private Long id;
 
@@ -31,5 +31,13 @@ public class LogEntity {
 
     private String status;
 
-    private Object files;
+    private Object common;
+
+    private Object config;
+
+    private Object stat;
+
+    private Object sync;
+
+    private Object ruleGroup;
 }

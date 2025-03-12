@@ -38,13 +38,50 @@ public class ScheduledTaskForDeviceEntity {
     @Autowired
     private AdvancePacketBrokerService advancePacketBrokerService;
 
+//    public void enableScheduling() {
+//        String cronExpression = cronConfig.getCronExpression();
+//        System.out.println("Cron Expression"+cronExpression);
+//        if (scheduledFuture != null) {
+//            scheduledFuture.cancel(false);
+//        }
+//        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
+//    }
+
+
     public void enableScheduling() {
         String cronExpression = cronConfig.getCronExpression();
+        System.out.println("Original Cron Expression: " + cronExpression);
+
+        // Convert seconds to minutes
+        String convertedCronExpression = convertSecondsToMinutes(cronExpression);
+
+        System.out.println("Converted Cron Expression: " + convertedCronExpression);
+
         if (scheduledFuture != null) {
             scheduledFuture.cancel(false);
         }
-        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
+        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(convertedCronExpression));
     }
+
+    private String convertSecondsToMinutes(String cronExpression) {
+        // Check if cron has seconds (6 parts instead of 5)
+        String[] parts = cronExpression.split(" ");
+
+        if (parts.length == 6) {
+            try {
+                int seconds = Integer.parseInt(parts[0].replace("*/", ""));
+                int minutes = seconds / 60; // Convert to minutes
+
+                if (minutes == 0) minutes = 1; // Minimum interval should be 1 min
+
+                return "0 */" + minutes + " * * * *"; // New cron format
+            } catch (NumberFormatException e) {
+                System.err.println("Invalid cron expression format: " + cronExpression);
+            }
+        }
+        return cronExpression; // Return original if conversion fails
+    }
+
 
     public void disableScheduling() {
         if (scheduledFuture != null) {
@@ -82,3 +119,5 @@ public class ScheduledTaskForDeviceEntity {
         }
     }
 }
+
+
