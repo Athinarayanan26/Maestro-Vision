@@ -1,4 +1,43 @@
 // Common button styles
+
+export const DeleteButton = {
+  height: '20px',
+  width: '20px',
+  padding: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: '4px',
+  background: '#ffe6e6',
+  border: '1px solid #ef4444',
+  color: '#ef4444'
+}
+
+export const AddButton = {
+  width: '28px',
+  height: '28px',
+  padding: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: '4px',
+  background: '#e6fff0',
+  border: `1px solid #10b981`,
+  color: '#10b981'
+}
+
+export const EditButton = {
+  width: '20px',
+  height: '20px',
+  padding: 0,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: '4px',
+  background: '#fff7e6',
+  border: '1px solid #f59e0b',
+  color: '#f59e0b'
+}
 export const buttonStyles = {
   base: {
     height: '28px',
@@ -25,7 +64,7 @@ export const buttonStyles = {
     color: '#10b981'
   },
   resetButton: {
-    background: '#fff7e6', 
+    background: '#fff7e6',
     border: '1px solid #f59e0b',
     color: '#f59e0b'
   },
@@ -58,7 +97,7 @@ export const tableStyles = {
   stickyLeftCellActions: {
     position: 'sticky',
     left: 0,
-    backgroundColor: '#fff', 
+    backgroundColor: '#fff',
     zIndex: 1001,
     minWidth: '80px'
   },
@@ -250,7 +289,7 @@ export const deviceComponentStyles = {
     traffic: {
       base: {
         cursor: "pointer",
-        color: "#333", 
+        color: "#333",
         backgroundColor: "transparent",
         borderRadius: 0,
         transition: "border-bottom 0.2s ease-in-out"
@@ -263,7 +302,7 @@ export const deviceComponentStyles = {
       base: {
         cursor: "pointer",
         color: "#333",
-        backgroundColor: "transparent", 
+        backgroundColor: "transparent",
         borderRadius: 0,
         transition: "border-bottom 0.2s ease-in-out"
       },
@@ -280,7 +319,7 @@ export const deviceComponentStyles = {
         transition: "border-bottom 0.2s ease-in-out"
       },
       active: {
-        borderBottom: "2px solid #0AB39C" 
+        borderBottom: "2px solid #0AB39C"
       }
     }
   },
@@ -300,7 +339,7 @@ export const snmpInformsStyles = {
       cursor: 'pointer'
     },
     actionCell: {
-      position: 'sticky', 
+      position: 'sticky',
       right: 0,
       background: 'white'
     }
@@ -676,7 +715,7 @@ export const systemInfoStyles = {
     border: '1px solid #10b981',
     color: '#10b981'
   },
-  editButton : {
+  editButton: {
     ...buttonStyles.iconButton,
     background: '#fff7e6',
     border: '1px solid #f59e0b',

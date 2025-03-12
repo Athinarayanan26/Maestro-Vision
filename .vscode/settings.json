@@ -1,7 +1,7 @@
 {
     "inline-bookmarks.view.showVisibleFilesOnly": true,
     "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
-    "editor.defaultColorDecorators": true,
+    "editor.defaultColorDecorators": "auto",
     "editor.definitionLinkOpensInPeek": true,
     "editor.experimental.pasteActions.enabled": true,
     "editor.foldingImportsByDefault": true,

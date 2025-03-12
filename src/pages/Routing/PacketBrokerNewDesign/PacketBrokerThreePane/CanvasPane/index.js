@@ -464,7 +464,6 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
         },
         position: { x: -80, y: -30 },
       };
-     // fitView();
       setNodes([noDataNode]);
       setEdges([]);
     }
@@ -593,7 +592,6 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
 
   const handleFitView = useCallback(() => {
     setViewport({ x: 10, y: 60, zoom: 0.7 }, { duration: 800 });
-   // onFitViewComplete();
   }, [useReactFlow, onFitViewComplete]);
 
   const handleIncreaseWidth = useCallback(() => {
@@ -614,12 +612,6 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     onDecreaseWidthComplete();
   }, [setNodeWidth, setNodes, nodeWidth, onDecreaseWidthComplete]);
 
-  // useEffect(() => {
-  //   if (shouldFitView) {
-  //     handleFitView();
-  //   }
-  // }, [shouldFitView, handleFitView]);
-
   useEffect(() => {
     if (shouldIncreaseWidth) {
       handleIncreaseWidth();
@@ -637,10 +629,8 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
       const screenWidth = window.innerWidth;
       if (screenWidth < 1220) {
         setNodeWidth(300);
-       // handleFitView();
       } else if (screenWidth > 1220) {
         setNodeWidth(420);
-       // handleFitView();
       }
     };
 
@@ -720,7 +710,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
           }}
           connectionLineComponent={ConnectionLine}
           connectionMode={ConnectionMode.Loose}
-          fitView={{ padding: 200, includeHiddenNodes: false }}
+          fitView
         >
           {selectedDeviceOSVersion !== 'OCTEONTX' && (
             <>
@@ -740,9 +730,7 @@ export default function PacketBrokerSetup(props) {
     <ReactFlowProvider>
       <Card>
         <CardBody className='p-1'>
-          <div className="card border shadow-none mb-lg-0">
             <DeviceManagentSetupFlow {...props} />
-          </div>
         </CardBody>
       </Card>
     </ReactFlowProvider>

@@ -35,7 +35,7 @@ const IngressGroupStatus = forwardRef(function IngressGroupStats(props, ref) {
       const response = await axios.post(GET_INGRESS_GROUP_STATUS, {
         deviceId: deviceId
       });
-      setStatusData(response);
+      setStatusData(response.interfaceId);
     } catch (error) {
       console.error("Error fetching status:", error);
     } finally {

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from "react";
-import { Input, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner, Col, Row } from "reactstrap";
+import { Input, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner, Button} from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
@@ -462,15 +462,24 @@ const MapSearch = () => {
                     onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                 />
 
-                <button color="primary" onClick={handleSearch} id="searchTooltip" style={{
-                    borderRadius: '25px',
-                    height: '32px',
-                    width: '40px',
-                    border: 'none',
-                    background: 'light',
-                }}>
-                    <i className="ri-search-line"></i>
-                </button>
+                <Button
+                    id="searchTooltip"
+                    onClick={handleSearch}
+                    style={{
+                        width: '40px',
+                        height: '35px',
+                        padding: 0,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        borderRadius: '45%',
+                        background: '#e6f3ff',
+                        border: '1px solid #0d6efd',
+                        color: '#0d6efd'
+                    }}
+                >
+                    <i className="ri-search-line" style={{ fontSize: '14px' }}></i>
+                </Button>
             </div>
             <Modal
                 isOpen={globalSearchModal}

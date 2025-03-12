@@ -135,9 +135,10 @@ const Graph = () => {
 
   const graphInitialized = useRef(false); 
   const containerRef = useRef(null);
- 
 
 
+
+  
   useEffect(() => {
     const fetchLLDPData = async () => {
       try {
@@ -151,7 +152,7 @@ const Graph = () => {
 
     fetchLLDPData();
   }, []);
- 
+
   
 
 
@@ -428,33 +429,67 @@ const isNeighborOnlyNode = (nodeId) => {
         //     }
         //   }
         // },
+        // layout: {
+        //   type: 'force',
+        //   preventOverlap: true,      // Prevent node overlap
+        //   nodeSpacing: 300,          // Minimum space between nodes
+        //   linkDistance: 200,         // Ideal edge length
+        //   nodeStrength: -300,        // Node repulsion strength (-ve for repulsion)
+        //   edgeStrength: 0.8,         // Edge elasticity
+        //   gravity: 0.1,              // Global gravity pull
+        //   alpha: 0.3,                // Force strength (lower means more stable)
+        //   alphaDecay: 0.028,         // Cooling rate
+        //   alphaMin: 0.001,           // Minimum alpha (stop threshold)
+        //   forceSimulation: null,
+        //   clustering: true,          // Enable clustering
+        //   clusterNodeStrength: 200,  // Cluster center gravity
+        //   // Optional: center the source nodes (PacketMaestro)
+        //   workerEnabled: true,       // Enable web worker for better performance
+        //   // tick: () => {
+        //   //   const nodes = graphRef.current.getNodes();
+        //   //   nodes.forEach(node => {
+        //   //     const model = node.getModel();
+        //   //     // If it's a source node (PacketMaestro), try to keep it more centered
+        //   //     if (lldpData.some(device => device.deviceId === model.id)) {
+        //   //       model.fx = ref.current.scrollWidth / 2;  // Fix X position to center
+        //   //       model.fy = ref.current.scrollHeight / 3; // Fix Y position to upper third
+        //   //     }
+        //   //   });
+        //   // }
+        // },
         layout: {
           type: 'force',
-          preventOverlap: true,      // Prevent node overlap
-          nodeSpacing: 300,          // Minimum space between nodes
-          linkDistance: 200,         // Ideal edge length
-          nodeStrength: -300,        // Node repulsion strength (-ve for repulsion)
-          edgeStrength: 0.8,         // Edge elasticity
-          gravity: 0.1,              // Global gravity pull
-          alpha: 0.3,                // Force strength (lower means more stable)
-          alphaDecay: 0.028,         // Cooling rate
-          alphaMin: 0.001,           // Minimum alpha (stop threshold)
+          preventOverlap: true,
+          nodeSpacing: 200,          // Reduced from 300 to allow more natural clustering
+          linkDistance: 200,
+          nodeStrength: -100,        // Reduced strength to allow more movement
+          edgeStrength: 0.3,         // Reduced to make edges more elastic
+          gravity: 0.5,              // Increased gravity to pull nodes together more
+          alpha: 0.9,                // Increased initial force
+          alphaDecay: 0.01,          // Slower decay for more movement
+          alphaMin: 0.001,
           forceSimulation: null,
-          clustering: true,          // Enable clustering
-          clusterNodeStrength: 200,  // Cluster center gravity
-          // Optional: center the source nodes (PacketMaestro)
-          workerEnabled: true,       // Enable web worker for better performance
-          // tick: () => {
-          //   const nodes = graphRef.current.getNodes();
-          //   nodes.forEach(node => {
-          //     const model = node.getModel();
-          //     // If it's a source node (PacketMaestro), try to keep it more centered
-          //     if (lldpData.some(device => device.deviceId === model.id)) {
-          //       model.fx = ref.current.scrollWidth / 2;  // Fix X position to center
-          //       model.fy = ref.current.scrollHeight / 3; // Fix Y position to upper third
-          //     }
-          //   });
-          // }
+          clustering: false,         // Disabled clustering for more natural layout
+          workerEnabled: true,
+          // Add these parameters for better force simulation
+          coulombDisScale: 0.005,    // Adjust repulsion scaling
+          damping: 0.9,             // Add damping for smoother movement
+          maxSpeed: 1000,           // Increased max speed for initial layout
+          minMovement: 0.1,         // Reduced minimum movement threshold
+          // Optional: center the main nodes
+          onTick: () => {
+            const nodes = graphRef.current.getNodes();
+            nodes.forEach(node => {
+              const model = node.getModel();
+              if (lldpData.some(device => device.deviceId === model.id)) {
+                // Apply slight centering force to main nodes
+                const dx = width / 2 - model.x;
+                const dy = height / 2 - model.y;
+                model.x += dx * 0.01;
+                model.y += dy * 0.01;
+              }
+            });
+          }
         },
         defaultNode: {
           type: "image",

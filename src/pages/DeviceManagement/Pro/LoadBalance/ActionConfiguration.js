@@ -2,41 +2,27 @@ import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { MultiSelect } from "react-multi-select-component";
 import { useFormik } from "formik";
-import Loadersm from "../../../../Components/Common/Loadersm";
-import { Global_Interface_Type, Global_Erspan_Type, Global_Basic_Action, Global_Designated_Strip, Global_slice_type, Global_desensitization_offset_type, Global_sample_output_mode, Gloabl_sample_output_layer_type } from "../../../../common/globalfields"
-import ACLMaplist from "./ACLMaplist";
-import ActionGroupForm from "./ActionGroupForm";
-import ActionCreate from "./ActionCreate"
-import { FaEdit, FaEye, FaTrashAlt } from "react-icons/fa";
-import { GET_ELAG_STATS, CLEAR_ELAG_STATS } from '../../../../helpers/url_helper';
+import { Global_Interface_Type, Global_Erspan_Type, Global_Designated_Strip, Global_slice_type, Global_desensitization_offset_type, Global_sample_output_mode, Gloabl_sample_output_layer_type, Global_load_balance_mode } from "../../../../common/globalfields"
+import { GET_ELAG_STATS } from '../../../../helpers/url_helper';
 import axios from 'axios';
+import ToggleSwitch from "./ToggleSwitch";
 import {
-  Spinner,
-  Input,
-  FormGroup,
-  Label,
   ModalFooter,
   Row,
   Col,
   ModalHeader,
   ModalBody,
-  UncontrolledTooltip
+  Card
 } from "reactstrap";
 import { useParams } from "react-router-dom";
-
-import { IoMdClose } from "react-icons/io";
 import { getActionData, deleteActionData, updateActionData, getSflowConfigData, createActionData } from "../../../../store/AdvancedPacketBroker/action";
-
-import "react-toastify/dist/ReactToastify.css";
-import { toast } from "react-toastify";
-import { CardTitle, Modal, CardText, Button, Card, CardBody, CardHeader, CardLink } from "reactstrap";
-
+import { CardTitle, Modal, CardText, CardBody, CardHeader } from "reactstrap";
+import { DeleteButton, EditButton , AddButton } from "../CommonStyle";
 
 const ActionConfiguration = () => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [deletedActionId, setDeletedActionId] = useState(null);
-
   const [selectedFromOptions, setSelectedFromOptions] = useState(null);
   const [selectedCpuVlanInterfaces, setSelectedCpuVlanInterfaces] = useState([]);
   const [selectedEditCpuVlanInterfaces, setSelectedEditCpuVlanInterfaces] = useState([]);
@@ -51,7 +37,6 @@ const ActionConfiguration = () => {
   const tog_list2 = () => {
     setmodal_list2(!modal_list2);
   };
-  // Add state variables for all switches
   const [erspanSwitchValue, setErspanSwitchValue] = useState(0);
   const [cpuVlanSwitchValue, setCpuVlanSwitchValue] = useState(0);
   const [editMacSwitchValue, setEditMacSwitchValue] = useState(0);
@@ -94,8 +79,6 @@ const ActionConfiguration = () => {
     const fetchData = async () => {
       try {
         const response = await axios.post(GET_ELAG_STATS, { deviceId: deviceIpAddress });
-
-        //setSelectedElag(response.Id); // Update the state with the fetched data
         setSelectedFromOptions(response !== undefined && response !== null && !Array.isArray(response) ? response.Id : {})
       } catch (error) {
         console.log('Error fetching data');
@@ -114,27 +97,8 @@ const ActionConfiguration = () => {
     }
 
   }, [!pro_actionLoading]);
-
-
-
   const options = transformInputToOutput(pro_getsflowconfig["Interface Id"])
-
   const [selected, setSelected] = useState([]);
-  const [selectedElag, setSelectedElag] = useState([]);
-
-
-  console.log(pro_getactiondata)
-
-
-  //  ACL Group
-
-
-  // ACL Group end
-
-
-
-
-
   useEffect(() => {
     if (deletedActionId && pro_actionLoading === false) {
 
@@ -145,7 +109,6 @@ const ActionConfiguration = () => {
 
   // 3. Update the delete handler
   const handleDelete = (groupid) => {
-    console.log('Delete initiated for action ID:', groupid);
     setDeletedActionId(groupid);
     dispatch(deleteActionData({
       "deviceId": deviceIpAddress,
@@ -163,13 +126,9 @@ const ActionConfiguration = () => {
     }
   }, [pro_actionLoading, deletedActionId]);
 
-
-
-
-
   const createNewAction = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
-    enableReinitialize: false,
+    enableReinitialize: true,
     initialValues: {
     },
     onSubmit: async (values) => {
@@ -312,10 +271,7 @@ const ActionConfiguration = () => {
         add_mac_tag["Switch"] = macTagSwitchValue;
       }
 
-
-
       const createbasicaction = (requestParams, actionid, basic_action) => {
-        console.log(basic_action)
         if (Object.keys(basic_action).length > 0) {
           requestParams["Id"][actionid]["Basis Action"] = basic_action
         }
@@ -327,18 +283,17 @@ const ActionConfiguration = () => {
         }
       }
 
-
-
-
       var interfaceLists = selected.map(item => item.value)
       if (interfaceLists.length > 0) {
         basic_action["Interfaces"] = interfaceLists
       }
+      
       const requestParams = {
         "deviceId": deviceIpAddress,
         "isUpdate": false,
         "Id": {}
       }
+      
       requestParams["Id"][values.actionid] = {}
       requestParams["Id"][values.actionid]["Basis Action"] = {}
       //requestParams["Id"][values.actionid]["Basis Action"] = basic_action
@@ -385,14 +340,56 @@ const ActionConfiguration = () => {
       if (!Object.keys(requestParams["Id"][values.actionid]['Basis Action']).length > 0) {
         delete requestParams["Id"][values.actionid]['Basis Action'];
       }
-      dispatch(createActionData(requestParams))
-
-
+      dispatch(createActionData(requestParams)).then(() => {
+        resetForm(); // Make sure resetForm is called after successful creation
+        dispatch(getActionData({ "deviceId": deviceIpAddress }));
+        setmodal_list(false); // Close the modal after submission
+      }).catch((error) => {
+        console.error("Error creating action:", error);
+      });
     },
   });
 
-
-
+  // Improve the resetForm function to ensure all state is cleared
+const resetForm = () => {
+  // Reset all toggle switches
+  setErspanSwitchValue(0);
+  setCpuVlanSwitchValue(0);
+  setEditMacSwitchValue(0);
+  setTenantTagSwitchValue(0);
+  setVlanSwitchValue(0);
+  setDesignatedStripSwitchValue(0);
+  setTimeStampingSwitchValue(0);
+  setSliceSwitchValue(0);
+  setVxlanEncapSwitchValue(0);
+  setRemoveMplsSwitchValue(0);
+  setRemoveVxlanSwitchValue(0);
+  setRemoveVlanSwitchValue(0);
+  setRemoveGreSwitchValue(0);
+  setGreEncapSwitchValue(0);
+  setDesensitizationSwitchValue(0);
+  setRefillDmacSwitchValue(0);
+  setSampleOutputSwitchValue(0);
+  setMacTagSwitchValue(0);
+  
+  // Reset selected interfaces
+  setSelected([]);
+  setSelectedCpuVlanInterfaces([]);
+  setSelectedEditCpuVlanInterfaces([]);
+  
+  // Clear the editActionData and actionId
+  setEditActionData({});
+  setActionId(null);
+  
+  // Reset the forms completely
+  createNewAction.resetForm();
+  updateAction.resetForm();
+  
+  // Close the modals
+  setmodal_list(false);
+  setmodal_list2(false);
+};
+  // Add this after successful form submission in createNewAction.onSubmit
 
   const checkbasicaction = (key, value) => {
     return editActionData[key] !== undefined && editActionData[key] !== null && editActionData[key][value] !== null ? editActionData[key][value] : ""
@@ -413,8 +410,6 @@ const ActionConfiguration = () => {
       setSelectedEditCpuVlanInterfaces([]);
     }
   }, [editActionData]);
-
-
 
   // Update the useEffect to handle initial value
   useEffect(() => {
@@ -442,16 +437,24 @@ const ActionConfiguration = () => {
 
   const updateAction = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
-    enableReinitialize: false,
+    enableReinitialize: true,
     initialValues: {
-
+   
     },
     onSubmit: async (values) => {
-
+      if (!values.actionId) {
+        values.actionId = actionId; // Use the state variable that was set when opening the edit modal
+      }
       const basic_action = {};["Type", "Interfaces", "Load Balance Mode", "Load Balance Weight", "Elags"].forEach(param => { if (param in values && values[param]) { basic_action[param] = values[param]; } });
+      
       if (selected.length > 0) {
         basic_action["Interfaces"] = selected.map(item => item.value);
       }
+
+      if (selected.length > 0) {
+        basic_action["Load Balance Mode"] = selected.map(item => item.value);
+      }
+
       if (values.Elags) {
         basic_action["Elags"] = values.Elags.split(',').map(num => parseInt(num.trim()));
       }
@@ -537,10 +540,19 @@ const ActionConfiguration = () => {
         }
       });
 
-      var interfaceLists = selected.map(item => item.value)
-      if (interfaceLists.length > 0) {
-        basic_action["Interfaces"] = interfaceLists
+      // var interfaceLists = selected.map(item => item.value)
+      // if (interfaceLists.length > 0) {
+      //   basic_action["Interfaces"] = interfaceLists
+      // }
+
+      if (values["Load Balance Mode"]) {
+        basic_action["Load Balance Mode"] = values["Load Balance Mode"];
       }
+
+      // var loadBalanceList = selected.map(item => item.value);
+      // if (loadBalanceList.length > 0) {
+      //   basic_action["Load Balance Mode"] = loadBalanceList
+      // }
 
       if (erspanSwitchValue !== undefined) {
         erspan_encapsulation["Switch"] = erspanSwitchValue;
@@ -596,7 +608,7 @@ const ActionConfiguration = () => {
       if (macTagSwitchValue !== undefined) {
         add_mac_tag["Switch"] = macTagSwitchValue;
       }
-      
+
       const requestParams = {
         "deviceId": deviceIpAddress,
         "isUpdate": true,
@@ -632,7 +644,9 @@ const ActionConfiguration = () => {
       if (Object.keys(requestParams["Id"][actionId]["Basis Action"]).length == 0) {
         delete requestParams["Id"][actionId]["Basis Action"];
       }
+      //dispatch(updateActionData(requestParams))
       dispatch(updateActionData(requestParams))
+      console.log("Request payload:", JSON.stringify(requestParams, null, 2));
 
     },
   });
@@ -643,6 +657,7 @@ const ActionConfiguration = () => {
       setter(numValue);
 
       updateAction.setFieldValue(`${section} Switch`, numValue);
+      
 
       // Clear related fields when switch is turned off
       if (numValue === 0) {
@@ -882,6 +897,8 @@ const ActionConfiguration = () => {
     setEditActionData(pro_getactiondata["Id"][key] !== undefined ? pro_getactiondata["Id"][key] : { "Id": {} })
     setActionId(key)
 
+    updateAction.setFieldValue("actionId", key);
+
     // Initialize the selected interfaces
     if (pro_getactiondata["Id"][key]?.["Basis Action"]?.["Interfaces"]) {
       const initialInterfaces = pro_getactiondata["Id"][key]["Basis Action"]["Interfaces"].map(interfaceitem => ({
@@ -907,50 +924,40 @@ const ActionConfiguration = () => {
     setmodal_list2(true)
   }
 
-
-
   return (
     <React.Fragment>
       <div style={{ padding: '10px' }}>
-        <button onClick={() => setmodal_list(true)} className="btn btn-success btn-sm float-right" style={{ position: 'absolute', right: '20px' }}>Add</button>
+        <button onClick={() => setmodal_list(true)} className="btn btn-success btn-sm float-right" style={{ position: 'absolute', right: '20px', ...AddButton}}><i className="ri-add-line" /></button>
         <div style={{ display: 'ruby' }}>
-
-
           {!Array.isArray(pro_getactiondata) ?
             Object.keys(pro_getactiondata?.Id).map((key, actionId) => (
               <Card
                 style={{
                   width: '14rem',
-                  borderRadius: '0px',
+                  borderRadius: '4px',
                   marginTop: '3px',
                   marginBottom: '3px',
                   marginRight: '6px'
                 }}
                 key={actionId}
               >
-                <CardHeader
-                  style={{
-                    minHeight: '36px'
-                  }}>
-                  <CardTitle tag="h5" style={{ margin: '0px' }}>
-                    Action : {key}
-                    <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "30px", top: "0px" }}>
-                      <button
-                        className="btn p-1 text-success"
-                        onClick={() => handleAction(key)}
-                      >
-                        <FaEdit />
-                      </button></div>
-                    <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "4px", top: "0px" }}>
-                      <button
-                        className="btn p-1 text-danger"
-                        onClick={() => handleDelete(key)}
-                      >
-                        <FaTrashAlt />
-                      </button></div>
+                <CardHeader className="d-flex justify-content-between">
+                  <CardTitle tag="h5" >
+                    <span>Action : {key}</span>
                   </CardTitle>
-                  <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "20px" }}>
-
+                  <div className="d-flex justify-content-end gap-1">
+                    <button
+                      onClick={() => handleAction(key)}
+                      style={{ ...EditButton }}
+                    >
+                      <i className="ri-edit-line" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(key)}
+                      style={{ ...DeleteButton }}
+                    >
+                      <i className="ri-delete-bin-line" />
+                    </button>
                   </div>
                 </CardHeader>
                 <CardBody>
@@ -964,20 +971,11 @@ const ActionConfiguration = () => {
             ))
             : ''
           }
-
         </div>
       </div>
-
-
-
-
       {/* create new action form */}
 
-
-
-
       <>
-
         <Modal
           isOpen={modal_list}
           toggle={() => {
@@ -1024,21 +1022,21 @@ const ActionConfiguration = () => {
                         // Get the current value and the key being pressed
                         const currentValue = e.target.value;
                         const newChar = e.key;
-                        
+
                         // Only allow digits
                         if (!/^\d$/.test(newChar)) {
                           e.preventDefault();
                           return;
                         }
-                  
+
                         // Calculate what the new value would be
                         const newValue = currentValue + newChar;
-                        
+
                         // Prevent if the result would be outside 1-128
                         if (parseInt(newValue) < 1 || parseInt(newValue) > 128) {
                           e.preventDefault();
                         }
-                        
+
                         // Prevent if length would exceed 3 digits
                         if (currentValue.length >= 3) {
                           e.preventDefault();
@@ -1061,12 +1059,12 @@ const ActionConfiguration = () => {
                         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                           e.preventDefault();
                         }
-                        
+
                         // Allow backspace and delete
                         if (e.key === 'Backspace' || e.key === 'Delete') {
                           return;
                         }
-                        
+
                         // Prevent any other non-numeric input
                         if (!/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey) {
                           e.preventDefault();
@@ -1082,7 +1080,7 @@ const ActionConfiguration = () => {
                         }
                       }}
                     />
-                  
+
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Type" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1123,14 +1121,25 @@ const ActionConfiguration = () => {
                     <label htmlFor="Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
                       Load Balance Mode
                     </label>
-                    <input
-                      type="text"
+                    <select
+                      className="form-select form-select-sm"
+                      data-trigger
+                      name="Load Balance Mode"
                       id="Load Balance Mode"
-                      className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: wrr"
-                    />
+                    >
+                      <option value="">Select Load Balance Mode</option>
+                      {Global_load_balance_mode.map((mode, index) => (
+                        <option 
+                        key={index} 
+                        value={mode}
+                        selected={mode === checkbasicaction("Basis Action", "Load Balance Mode")}
+                      >
+                        {mode}
+                      </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
@@ -1156,49 +1165,31 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 2,1"
+
                     />
                   </div>
                 </Col>
                 <h5>Additional Action</h5>
+
                 <Col md="12 p-3 mb-2" >
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Erspan Encapsulation</h5>
+                  <ToggleSwitch
+                    id="Erspan Encapsulation Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Erspan Encapsulation Switch" // Optional - can be used if name differs from id
+                    isEnabled={erspanSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setErspanSwitchValue(value);
 
-                  <h5>Erspan Encapsulation</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Erspan Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Erspan Encapsulation Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setErspanSwitchValue, "Erspan Encapsulation");
+                    }}
+                    onChange={createNewAction.handleChange} // Formik's handleChange
+                    onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Erspan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Erspan Destination Mac
@@ -1210,6 +1201,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 66:55:55:55:55:55"
+                      disabled={erspanSwitchValue !== 1}
                     />
 
                   </div>
@@ -1224,6 +1216,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
+                      disabled={erspanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1237,6 +1230,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       id="Erspan Type"
+                      disabled={erspanSwitchValue !== 1}
                     >
                       <option value="">Select Erspan Type</option>
                       {Global_Erspan_Type.map((type, index) => (
@@ -1255,6 +1249,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-63"
+                      disabled={erspanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1268,45 +1263,28 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-1023"
+                      disabled={erspanSwitchValue !== 1}
                     />
                   </div>
                 </Col>
                 <Col md="12 p-3 mb-2">
-                  <h5>Add CPU VLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Add CPU VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add CPU VLAN Switch"
-                      className="form-control form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Add CPU VLAN</h5>
+                    <ToggleSwitch
+                      id="Add CPU VLAN Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Add CPU VLAN Switch" // Optional - can be used if name differs from id
+                      isEnabled={cpuVlanSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setCpuVlanSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setCpuVlanSwitchValue, "Add CPU VLAN Switch");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createActionData.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
+                      disabled={cpuVlanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1321,6 +1299,7 @@ const ActionConfiguration = () => {
                       onChange={setSelectedCpuVlanInterfaces}
                       labelledBy="Select CPU VLAN Interfaces"
                       isCreatable={true}
+                      disabled={cpuVlanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1334,6 +1313,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Enter load balance mode"
+                      disabled={cpuVlanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1347,45 +1327,27 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Enter load balance weight"
+                      disabled={cpuVlanSwitchValue !== 1}
                     />
                   </div>
                 </Col>
                 <Col md="12 p-3 mb-2">
-                  <h5>Edit MAC</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Edit MAC Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Edit MAC Switch"
-                      className="form-control form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Edit MAC</h5>
+                    <ToggleSwitch
+                      id="Edid Mac Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Edit Mac Switch" // Optional - can be used if name differs from id
+                      isEnabled={editMacSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setEditMacSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setEditMacSwitchValue, "Erspan Encapsulation");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1399,6 +1361,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Enter MAC source"
+                      disabled={editMacSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1412,6 +1375,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Enter MAC destination"
+                      disabled={editMacSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1425,49 +1389,28 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Enter MAC type"
+                      disabled={editMacSwitchValue !== 1}
                     />
                   </div>
                 </Col>
 
-
-
-
                 <Col md="5 p-3 mb-2" >
-                  <h5>Add Tenant Tag</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add Tenant Tag Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Add Tenant Tag</h5>
+                    <ToggleSwitch
+                      id="Add Tenant Tag Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Add Tenant Tag Switch" // Optional - can be used if name differs from id
+                      isEnabled={tenantTagSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setTenantTagSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setTenantTagSwitchValue, "Erspan Encapsulation");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1482,6 +1425,7 @@ const ActionConfiguration = () => {
                       defaultValue={0}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-16777215"
+                      disabled={tenantTagSwitchValue !== 1}
                     />
 
                   </div>
@@ -1496,46 +1440,27 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 1"
+                      disabled={tenantTagSwitchValue !== 1}
                     />
                   </div>
                 </Col>
                 <Col md="7 p-3 mb-2" >
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Add VLAN</h5>
+                    <ToggleSwitch
+                      id="Add VLAN Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Add VLAN Switch" // Optional - can be used if name differs from id
+                      isEnabled={vlanSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setVlanSwitchValue(value);
 
-                  <h5>Add VLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Add VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add VLAN Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
+                        // Use your existing handler
+                        handleSwitchChange(value, setVlanSwitchValue, "Add VLAN");
                       }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1549,6 +1474,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: "
+                      disabled={vlanSwitchValue !== 1}
                     />
 
                   </div>
@@ -1563,6 +1489,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: normal"
+                      disabled={vlanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1576,52 +1503,27 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-4096 (multiple value by ,)"
+                      disabled={vlanSwitchValue !== 1}
                     />
                   </div>
                 </Col>
-
-
-
-
-
-
-
                 <Col md="8 p-3 mb-2" >
-                  <h5>Designated Strip</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Designated Strip Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Designated Strip Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Designated Strip</h5>
+                    <ToggleSwitch
+                      id="Designated Strip Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Designated Strip Switch" // Optional - can be used if name differs from id
+                      isEnabled={designatedStripSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setDesignatedStripSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setDesignatedStripSwitchValue, "Designated Strip");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1634,6 +1536,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       name="Strip Type Of Offset"
+                      disabled={designatedStripSwitchValue !== 1}
                     >
                       <option value="">Select Offset Type</option>
                       {Global_Designated_Strip.map((offsetType, index) => (
@@ -1655,6 +1558,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 23"
+                      disabled={designatedStripSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1668,95 +1572,47 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 34"
+                      disabled={designatedStripSwitchValue !== 1}
                     />
                   </div>
                 </Col>
-
-
-
-
-
                 <Col md="4 p-3 mb-2" >
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Time Stamping</h5>
+                  <ToggleSwitch
+                    id="Time Stamping Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Time Stamping Switch" // Optional - can be used if name differs from id
+                    isEnabled={timeStampingSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setTimeStampingSwitchValue(value);
 
-                  <h5>Time Stamping</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="text"
-                      id="Time Stamping Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setTimeStampingSwitchValue, "Time Stamping");
+                    }}
+                    onChange={createNewAction.handleChange} // Formik's handleChange
+                    onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                 </Col>
-
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Slice</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Slice Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Slice Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Slice</h5>
+                    <ToggleSwitch
+                      id="Slice Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Slice Switch" // Optional - can be used if name differs from id
+                      isEnabled={sliceSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setSliceSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setSliceSwitchValue, "Slice");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1770,9 +1626,9 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 40-1550"
+                      disabled={sliceSwitchValue !== 1}
                     />
                   </div>
-
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Slice Type" className="form-label" style={{ marginBottom: '0px' }}>
                       Slice Type
@@ -1783,6 +1639,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       name="Slice Type"
+                      disabled={sliceSwitchValue !== 1}
                     >
                       <option value="">Select Slice Type</option>
                       {Global_slice_type.map((sliceType, index) => (
@@ -1804,50 +1661,28 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0"
+                      disabled={sliceSwitchValue !== 1}
                     />
                   </div>
                 </Col>
 
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>VXLAN Encapsulation</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="VXLAN Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="VXLAN Encapsulation Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">VXLAN Encapsulation</h5>
+                    <ToggleSwitch
+                      id="VXLAN Encapsulation Switch" // Use the exact same ID as the original input for form compatibility
+                      name="VXLAN Encapsulation Switch" // Optional - can be used if name differs from id
+                      isEnabled={vxlanEncapSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setVxlanEncapSwitchValue(value);
+                      
+                        // Use your existing handler
+                        handleSwitchChange(value, setVxlanEncapSwitchValue, "VXLAN Encapsulation");
                       }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1861,6 +1696,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder=" Ex: 66:55:55:55:55:55"
+                      disabled={vxlanEncapSwitchValue !== 1}
                     />
                   </div>
 
@@ -1875,6 +1711,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
+                      disabled={vxlanEncapSwitchValue !== 1}
                     />
                   </div>
 
@@ -1889,6 +1726,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 1"
+                      disabled={vxlanEncapSwitchValue !== 1}
                     />
                   </div>
 
@@ -1903,6 +1741,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-16777215"
+                      disabled={vxlanEncapSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1916,50 +1755,27 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-63"
+                      disabled={vxlanEncapSwitchValue !== 1}
                     />
                   </div>
                 </Col>
-
-
-
-
-
                 <Col md="4 p-3 mb-2" >
-                  <h5>Remove Tunnel Header MPLS</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header MPLS Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Remove Tunnel Header MPLS Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Remove Tunnel Header MPLS</h5>
+                    <ToggleSwitch
+                      id="Remove Tunnel Header MPLS Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Remove Tunnel Header MPLS Switch" // Optional - can be used if name differs from id
+                      isEnabled={removeMplsSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setRemoveMplsSwitchValue(value);
+                      
+                        // Use your existing handler
+                        handleSwitchChange(value, setRemoveMplsSwitchValue, "Remove Tunnel Header MPLS");
                       }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -1973,51 +1789,28 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 16"
+                      disabled={removeMplsSwitchValue !== 1}
                     />
                   </div>
-
                 </Col>
 
-
-
-
-
                 <Col md="4 p-3 mb-2" >
-                  <h5>Remove Tunnel Header VXLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header VXLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Remove Tunnel Header VXLAN Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Remove Tunnel Header VXLAN</h5>
+                    <ToggleSwitch
+                      id="Remove Tunnel Header VXLAN Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Remove Tunnel Header VXLAN Switch" // Optional - can be used if name differs from id
+                      isEnabled={removeVxlanSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setRemoveVxlanSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setRemoveVxlanSwitchValue, "Remove Tunnel Header VXLAN");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2031,50 +1824,28 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 3"
+                      disabled={removeVxlanSwitchValue !== 1}
                     />
                   </div>
-
                 </Col>
 
-
-
-
                 <Col md="4 p-3 mb-2" >
-                  <h5>Remove Tunnel Header VLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="text"
-                      id="Remove Tunnel Header VLAN Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Remove Tunnel Header VLAN</h5>
+                    <ToggleSwitch
+                      id="Remove Tunnel Header VLAN Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Remove Tunnel Header VLAN Switch" // Optional - can be used if name differs from id
+                      isEnabled={removeVlanSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setRemoveVlanSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setRemoveVlanSwitchValue, "Remove Tunnel Header VLAN");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2088,50 +1859,30 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 15"
+                      disabled={removeVlanSwitchValue !== 1}
                     />
                   </div>
                 </Col>
 
-
-
                 <Col md="6 p-3 mb-2" >
-                  <h5>Remove Tunnel Header GRE</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header GRE Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Remove Tunnel Header GRE Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Remove Tunnel Header GRE</h5>
+                  <ToggleSwitch
+                    id="Remove Tunnel Header GRE Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Remove Tunnel Header GRE Switch" // Optional - can be used if name differs from id
+                    isEnabled={removeGreSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setRemoveGreSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setRemoveGreSwitchValue, "Remove Tunnel Header GRE");
+                    }}
+                    onChange={createNewAction.handleChange} // Formik's handleChange
+                    onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header Gre Update Crc" className="form-label" style={{ marginBottom: '0px' }}>
                       Remove Tunnel Header Gre Update Crc
@@ -2144,6 +1895,7 @@ const ActionConfiguration = () => {
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-1"
                       pattern="[0-1]"
+                      disabled={removeGreSwitchValue !== 1}
                       onKeyPress={(e) => {
                         // Prevent any key press that isn't 0 or 1
                         if (e.key !== '0' && e.key !== '1') {
@@ -2170,47 +1922,25 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
 
-
-
-
                 <Col md="6 p-3 mb-2" >
-                  <h5>GRE Encapsulation</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GRE Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="text"
-                      id="GRE Encapsulation Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">GRE Encapsulation</h5>
+                  <ToggleSwitch
+                    id="GRE Encapsulation Switch" // Use the exact same ID as the original input for form compatibility
+                    name="GRE Encapsulation Switch" // Optional - can be used if name differs from id
+                    isEnabled={greEncapSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setGreEncapSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setGreEncapSwitchValue, "GRE Encapsulation");
+                    }}
+                    onChange={createNewAction.handleChange} // Formik's handleChange
+                    onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Gre Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Gre Destination Mac
@@ -2222,6 +1952,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 66:55:55:55:55:55"
+                      disabled={greEncapSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2235,6 +1966,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
+                      disabled={greEncapSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2248,56 +1980,28 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-63"
+                      disabled={greEncapSwitchValue !== 1}
                     />
                   </div>
                 </Col>
-
-
-
-
                 <Col md="12 p-3 mb-1" >
-
-                  <h5>Desensitization</h5>
+                  
                   <div className="row">
-                    <div className="col-md-2 mb-4">
-                      <label htmlFor="Desensitization Switch" className="form-label" style={{
-                        marginBottom: '0px',
-                        height: '40px',  // Fixed height for labels
-                        display: 'flex',
-                        alignItems: 'flex-start'
-                      }}>
-                        Switch
-                      </label>
-                      <input
-                        type="text"
-                        id="Desensitization Switch"
-                        className="form-control  form-control-sm"
-                        onChange={createNewAction.handleChange}
-                        onBlur={createNewAction.handleBlur}
-                        placeholder="Ex: 0-1"
-                        pattern="[0-1]"
-                        onKeyPress={(e) => {
-                          // Prevent any key press that isn't 0 or 1
-                          if (e.key !== '0' && e.key !== '1') {
-                            e.preventDefault();
-                          }
-                          // Also prevent if there's already a digit
-                          if (e.target.value.length > 0) {
-                            e.preventDefault();
-                          }
+                  <div className="d-flex align-items-center me-3 mb-2">
+                      <h5 className="mb-0 me-4">Desensitization</h5>
+                      <ToggleSwitch
+                        id="Desensitization Switch" // Use the exact same ID as the original input for form compatibility
+                        name="Desensitization Switch" // Optional - can be used if name differs from id
+                        isEnabled={desensitizationSwitchValue}
+                        onToggle={(value) => {
+                          // Update local state
+                          setDesensitizationSwitchValue(value);
+                          // Use your existing handler
+                          handleSwitchChange(value, setDesensitizationSwitchValue, "Desensitization");
                         }}
-                        onPaste={(e) => {
-                          // Prevent paste
-                          e.preventDefault();
-
-                        }}
-                        onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                        onKeyDown={(e) => {
-                          // Prevent up/down arrow keys
-                          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                            e.preventDefault();
-                          }
-                        }}
+                        onChange={createNewAction.handleChange} // Formik's handleChange
+                        onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                        isDisabled={false}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2317,6 +2021,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         id="Desensitization Select Mode"
+                        disabled={desensitizationSwitchValue !== 1}
                       >
                         <option value="">Select Interface Type</option>
                         <option value="keyword">keyword</option>
@@ -2339,6 +2044,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: -32768 - 32767"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2357,6 +2063,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: 0-65535"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2375,6 +2082,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: 0-255"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2393,6 +2101,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder='Ex: "aaa","bbb" '
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2411,6 +2120,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Enter mode"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2429,6 +2139,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: 0-255"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2447,6 +2158,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="0-65535"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2465,6 +2177,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="0-65535"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2482,6 +2195,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         name="Desensitization Offset Type"
+                        disabled={desensitizationSwitchValue !== 1}
                       >
                         <option value="">Select Offset Type</option>
                         {Global_desensitization_offset_type.map((offsetType, index) => (
@@ -2501,13 +2215,23 @@ const ActionConfiguration = () => {
                         Desensitization Offset
                       </label>
                       <input
-                        type="number"
+                        type="text"
                         id="Desensitization Offset"
                         className="form-control form-control-sm"
-                        onChange={createNewAction.handleChange}
+                        onChange={(e) => {
+                          const arrayValue = e.target.value.split(',').map(val => Number(val.trim()));
+                          createNewAction.handleChange({
+                            target: {
+                              id: "Desensitization Offset",
+                              value: arrayValue
+                            }
+                          });
+                        }}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Enter offset"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
+                      
                     </div>
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Length" className="form-label" style={{
@@ -2519,12 +2243,21 @@ const ActionConfiguration = () => {
                         Desensitization Length
                       </label>
                       <input
-                        type="number"
+                        type="text"
                         id="Desensitization Length"
                         className="form-control form-control-sm"
-                        onChange={createNewAction.handleChange}
+                        onChange={(e) => {
+                          const arrayValue = e.target.value.split(',').map(val => Number(val.trim()));
+                          createNewAction.handleChange({
+                            target: {
+                              id: "Desensitization Length",
+                              value: arrayValue
+                            }
+                          });
+                        }}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Enter length"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-4">
@@ -2543,52 +2276,31 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Enter RC4 key"
+                        disabled={desensitizationSwitchValue !== 1}
                       />
                     </div>
                   </div>
                 </Col>
 
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Refill DMAC Hash</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Refill DMAC Hash Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Refill DMAC Hash Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Refill DMAC Hash</h5>
+                  <ToggleSwitch
+                    id="Refill DMAC Hash Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Refill DMAC Hash Switch" // Optional - can be used if name differs from id
+                    isEnabled={refillDmacSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setRefillDmacSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setRefillDmacSwitchValue, "Refill DMAC Hash");
+                    }}
+                    onChange={createNewAction.handleChange} // Formik's handleChange
+                    onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Hash Modulus" className="form-label" style={{ marginBottom: '0px' }}>
                       Hash Modulus
@@ -2600,6 +2312,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 1-65535"
+                      disabled={refillDmacSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2613,6 +2326,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 1-4"
+                      disabled={refillDmacSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2626,6 +2340,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0-1"
+                      disabled={refillDmacSwitchValue !== 1}
                       pattern="[0-1]"
                       onKeyPress={(e) => {
                         // Prevent any key press that isn't 0 or 1
@@ -2653,54 +2368,24 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
 
-
-
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Sample Output</h5>
                   <div className="row">
-                    <div className="col-md-2 mb-2">
-                      <label htmlFor="Sample Output Switch" className="form-label" style={{
-                        marginBottom: '0px',
-                        height: '40px',  // Fixed height for labels
-                        display: 'flex',
-                        alignItems: 'flex-start'
-                      }}>
-                        Switch
-                      </label>
-                      <input
-                        type="number"
-                        id="Sample Output Switch"
-                        className="form-control  form-control-sm"
-                        onChange={createNewAction.handleChange}
-                        onBlur={createNewAction.handleBlur}
-                        placeholder="Ex: 0-1"
-                        pattern="[0-1]"
-                        onKeyPress={(e) => {
-                          // Prevent any key press that isn't 0 or 1
-                          if (e.key !== '0' && e.key !== '1') {
-                            e.preventDefault();
-                          }
-                          // Also prevent if there's already a digit
-                          if (e.target.value.length > 0) {
-                            e.preventDefault();
-                          }
+                    <div className="d-flex align-items-center me-3 mb-2">
+                      <h5 className="mb-0 me-4">Sample Output</h5>
+                      <ToggleSwitch
+                        id="Sample Output Switch" // Use the exact same ID as the original input for form compatibility
+                        name="Sample Output Switch" // Optional - can be used if name differs from id
+                        isEnabled={sampleOutputSwitchValue}
+                        onToggle={(value) => {
+                          // Update local state
+                          setSampleOutputSwitchValue(value);
+                        
+                          // Use your existing handler
+                          handleSwitchChange(value, setSampleOutputSwitchValue, "Sample Output");
                         }}
-                        onPaste={(e) => {
-                          // Prevent paste
-                          e.preventDefault();
-
-                        }}
-                        onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                        onKeyDown={(e) => {
-                          // Prevent up/down arrow keys
-                          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                            e.preventDefault();
-                          }
-                        }}
+                        onChange={createNewAction.handleChange} // Formik's handleChange
+                        onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                        isDisabled={false}
                       />
                     </div>
                     <div className="col-md-2 mb-2">
@@ -2719,6 +2404,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: 0-65535"
+                        disabled={sampleOutputSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-2">
@@ -2737,6 +2423,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: 0-65535"
+                        disabled={sampleOutputSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-2">
@@ -2755,6 +2442,7 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: 0-65535"
+                        disabled={sampleOutputSwitchValue !== 1}
                       />
                     </div>
                     <div className="col-md-2 mb-2">
@@ -2772,11 +2460,12 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         name="Sample Output Mode"
+                        disabled={sampleOutputSwitchValue !== 1}
                       >
                         <option value="">Select Mode</option>
-                        {Gloabl_sample_output_layer_type.map((mode, index) => (
-                          <option key={index} value={mode}>
-                            {mode}
+                        {Global_sample_output_mode.map((layerType, index) => (
+                          <option key={index} value={layerType}>
+                            {layerType}
                           </option>
                         ))}
                       </select>
@@ -2796,58 +2485,35 @@ const ActionConfiguration = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         name="Sample Output Layer Type"
+                        disabled={sampleOutputSwitchValue !== 1}
                       >
                         <option value="">Select Layer Type</option>
-                        {Global_sample_output_mode.map((layerType, index) => (
-                          <option key={index} value={layerType}>
-                            {layerType}
+                        {Gloabl_sample_output_layer_type.map((mode, index) => (
+                          <option key={index} value={mode}>
+                            {mode}
                           </option>
                         ))}
                       </select>
                     </div>
                   </div>
                 </Col>
-
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Add MAC Tag</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Add MAC Tag Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add MAC Tag Switch"
-                      className="form-control  form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Add MAC Tag</h5>
+                    <ToggleSwitch
+                      id="Add MAC Tag Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Add MAC Tag Switch" // Optional - can be used if name differs from id
+                      isEnabled={macTagSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setMacTagSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setMacTagSwitchValue, "Add MAC Tag");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2861,6 +2527,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 255"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2874,6 +2541,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 15"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2887,6 +2555,7 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 1023"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -2900,13 +2569,10 @@ const ActionConfiguration = () => {
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
                       placeholder="Ex: 0 - 1023"
+                      disabled={macTagSwitchValue !== 1}
                     />
                   </div>
                 </Col>
-
-
-
-
               </Row>
 
             </ModalBody>
@@ -2932,42 +2598,8 @@ const ActionConfiguration = () => {
         </Modal>
       </>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
       {/* update action form */}
-
-
       <>
-
         <Modal
           isOpen={modal_list2}
           toggle={() => {
@@ -3067,16 +2699,25 @@ const ActionConfiguration = () => {
                     <label htmlFor="Load Balance Mode" className="form-label" style={{ marginBottom: '0px' }}>
                       Load Balance Mode
                     </label>
-                    <input
-                      type="text"
+                    <select
+                      className="form-select form-select-sm"
+                      data-trigger
+                      name="Load Balance Mode"
                       id="Load Balance Mode"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Basis Action'] !== undefined && editActionData['Basis Action'] !== null ? editActionData['Basis Action']['Load Balance Mode'] : ""}
-                      defaultValue={checkbasicaction("Basis Action", "Load Balance Mode")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: wrr"
-                    />
+                    >
+                      <option value="">Select Load Balance Mode</option>
+                      {Global_load_balance_mode.map((mode, index) => (
+                        <option 
+                        key={index} 
+                        value={mode}
+                        selected={mode === checkbasicaction("Basis Action", "Load Balance Mode")}
+                      >
+                        {mode}
+                      </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="username" className="form-label" style={{ marginBottom: '0px' }}>
@@ -3086,8 +2727,8 @@ const ActionConfiguration = () => {
                       type="text"
                       id="Load Balance Weight"
                       className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Basis Action'] !== undefined && editActionData['Basis Action'] !== null ? editActionData['Basis Action']['Load Balance Weight'] : ""}
-                      defaultValue={checkbasicaction("Basis Action", "Load Balance Weight")}
+                      defaultValue={editActionData['Basis Action'] !== undefined && editActionData['Basis Action'] !== null ? editActionData['Basis Action']['Load Balance Weight'] : ""}
+                      //defaultValue={checkbasicaction("Basis Action", "Load Balance Weight")}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 2:1"
@@ -3108,49 +2749,28 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
+
                 <h5>Additional Action</h5>
                 <Col md="12 p-3 mb-2" >
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Erspan Encapsulation</h5>
+                  <ToggleSwitch
+                    id="Erspan Encapsulation Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Erspan Encapsulation Switch" // Optional - can be used if name differs from id
+                    isEnabled={erspanSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setErspanSwitchValue(value);
 
-                  <h5>Erspan Encapsulation</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Erspan Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Erspan Encapsulation Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action'] !== undefined && editActionData['Additional Action'] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Switch'] : ""}
-                      defaultValue={erspanSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setErspanSwitchValue, "Erspan Encapsulation")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setErspanSwitchValue, "Erspan Encapsulation");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
+                  
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Erspan Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Erspan Destination Mac
@@ -3238,42 +2858,23 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
                 <Col md="12 p-3 mb-2">
-                  <h5>Add CPU VLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Add CPU VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add CPU VLAN Switch"
-                      className="form-control form-control-sm"
-                      defaultValue={cpuVlanSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setCpuVlanSwitchValue, "Add CPU VLAN")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Add CPU VLAN</h5>
+                    <ToggleSwitch
+                      id="Add CPU VLAN Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Add CPU VLAN Switch" // Optional - can be used if name differs from id
+                      isEnabled={cpuVlanSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setCpuVlanSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setCpuVlanSwitchValue, "Add CPU VLAN Switch");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
+                      disabled={cpuVlanSwitchValue !== 1}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3325,42 +2926,22 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
                 <Col md="12 p-3 mb-2">
-                  <h5>Edit MAC</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Edit MAC Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Edit MAC Switch"
-                      className="form-control form-control-sm"
-                      defaultValue={editMacSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setEditMacSwitchValue, "Edit MAC")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Edit MAC</h5>
+                    <ToggleSwitch
+                      id="Edid Mac Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Edit Mac Switch" // Optional - can be used if name differs from id
+                      isEnabled={editMacSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setEditMacSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setEditMacSwitchValue, "Erspan Encapsulation");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3412,48 +2993,25 @@ const ActionConfiguration = () => {
                     </select>
                   </div>
                 </Col>
-
-
                 <Col md="5 p-3 mb-2" >
-                  <h5>Add Tenant Tag</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add Tenant Tag Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['Switch'] : ""}
-                      defaultValue={tenantTagSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setTenantTagSwitchValue, "Add Tenant Tag")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Add Tenant Tag</h5>
+                  <ToggleSwitch
+                    id="Add Tenant Tag Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Add Tenant Tag Switch" // Optional - can be used if name differs from id
+                    isEnabled={tenantTagSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setTenantTagSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setTenantTagSwitchValue, "Add Tenant Tag");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Tenant Vni" className="form-label" style={{ marginBottom: '0px' }}>
                       Tenant Vni
@@ -3469,7 +3027,6 @@ const ActionConfiguration = () => {
                       placeholder="Ex: 0-16777215"
                       disabled={tenantTagSwitchValue !== 1}
                     />
-
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Tenant Id" className="form-label" style={{ marginBottom: '0px' }}>
@@ -3489,44 +3046,22 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
                 <Col md="7 p-3 mb-2" >
+                <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Add VLAN</h5>
+                    <ToggleSwitch
+                      id="Add VLAN Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Add VLAN Switch" // Optional - can be used if name differs from id
+                      isEnabled={vlanSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setVlanSwitchValue(value);
 
-                  <h5>Add VLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Add VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add VLAN Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Switch'] : ""}
-                      defaultValue={vlanSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setVlanSwitchValue, "Add VLAN")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
+                        // Use your existing handler
+                        handleSwitchChange(value, setVlanSwitchValue, "Add VLAN");
                       }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3579,53 +3114,25 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
-
-
-
-
-
-
-
                 <Col md="8 p-3 mb-2" >
-                  <h5>Designated Strip</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Designated Strip Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Designated Strip Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['Switch'] : ""}
-                      defaultValue={designatedStripSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setDesignatedStripSwitchValue, "Designated Strip")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Designated Strip</h5>
+                  <ToggleSwitch
+                    id="Designated Strip Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Designated Strip Switch" // Optional - can be used if name differs from id
+                    isEnabled={designatedStripSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setDesignatedStripSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setDesignatedStripSwitchValue, "Designated Strip");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Strip Type Of Offset" className="form-label" style={{ marginBottom: '0px' }}>
                       Strip Type Of Offset
@@ -3684,99 +3191,46 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
 
-
-
-
-
                 <Col md="4 p-3 mb-2" >
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Time Stamping</h5>
+                    <ToggleSwitch
+                      id="Time Stamping Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Time Stamping Switch" // Optional - can be used if name differs from id
+                      isEnabled={timeStampingSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setTimeStampingSwitchValue(value);
 
-                  <h5>Time Stamping</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="text"
-                      id="Time Stamping Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Time Stamping"] !== null ? editActionData['Additional Action']["Time Stamping"]['Switch'] : ""}
-                      defaultValue={timeStampingSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setTimeStampingSwitchValue, "Time Stamping")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
+                        // Use your existing handler
+                        handleSwitchChange(value, setTimeStampingSwitchValue, "Time Stamping");
                       }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                 </Col>
-
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Slice</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Slice Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Slice Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['Switch'] : ""}
-                      defaultValue={sliceSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setSliceSwitchValue, "Slice")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Slice</h5>
+                  <ToggleSwitch
+                    id="Slice Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Slice Switch" // Optional - can be used if name differs from id
+                    isEnabled={sliceSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setSliceSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-
-                    />
-                  </div>
-                  <div className="mb-1 with-200 ml-1">
+                      // Use your existing handler
+                      handleSwitchChange(value, setSliceSwitchValue, "Slice");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
+                <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Slice Bytes" className="form-label" style={{ marginBottom: '0px' }}>
                       Slice Bytes
                     </label>
@@ -3836,48 +3290,23 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
 
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>VXLAN Encapsulation</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="VXLAN Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="VXLAN Encapsulation Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Switch'] : ""}
-                      defaultValue={vxlanEncapSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setVxlanEncapSwitchValue, "VXLAN Encapsulation")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">VXLAN Encapsulation</h5>
+                    <ToggleSwitch
+                      id="VXLAN Encapsulation Switch" // Use the exact same ID as the original input for form compatibility
+                      name="VXLAN Encapsulation Switch" // Optional - can be used if name differs from id
+                      isEnabled={vxlanEncapSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setVxlanEncapSwitchValue(value);
+                      
+                        // Use your existing handler
+                        handleSwitchChange(value, setVxlanEncapSwitchValue, "VXLAN Encapsulation");
                       }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
-
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -3911,7 +3340,6 @@ const ActionConfiguration = () => {
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 192.168.1.100"
                       disabled={vxlanEncapSwitchValue !== 1}
-
                     />
                   </div>
 
@@ -3968,49 +3396,23 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
-
-
-
-
-
                 <Col md="4 p-3 mb-2" >
-                  <h5>Remove Tunnel Header MPLS</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header MPLS Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Remove Tunnel Header MPLS Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header MPLS"] !== null ? editActionData['Additional Action']["Remove Tunnel Header MPLS"]['Switch'] : ""}
-                      defaultValue={removeMplsSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setRemoveMplsSwitchValue, "Remove Tunnel Header MPLS")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Remove Tunnel Header MPLS</h5>
+                    <ToggleSwitch
+                      id="Remove Tunnel Header MPLS Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Remove Tunnel Header MPLS Switch" // Optional - can be used if name differs from id
+                      isEnabled={removeMplsSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setRemoveMplsSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setRemoveMplsSwitchValue, "Remove Tunnel Header MPLS");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -4029,53 +3431,26 @@ const ActionConfiguration = () => {
                       disabled={removeMplsSwitchValue !== 1}
                     />
                   </div>
-
                 </Col>
-
-
-
-
-
                 <Col md="4 p-3 mb-2" >
-                  <h5>Remove Tunnel Header VXLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header VXLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Remove Tunnel Header VXLAN Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VXLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VXLAN"]['Switch'] : ""}
-                      defaultValue={removeVxlanSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setRemoveVxlanSwitchValue, "Remove Tunnel Header VXLAN")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Remove Tunnel Header VXLAN</h5>
+                  <ToggleSwitch
+                    id="Remove Tunnel Header VXLAN Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Remove Tunnel Header VXLAN Switch" // Optional - can be used if name differs from id
+                    isEnabled={removeVxlanSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setRemoveVxlanSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setRemoveVxlanSwitchValue, "Remove Tunnel Header VXLAN");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Vxlan Layers" className="form-label" style={{ marginBottom: '0px' }}>
                       Vxlan Layers
@@ -4092,50 +3467,24 @@ const ActionConfiguration = () => {
                       disabled={removeVxlanSwitchValue !== 1}
                     />
                   </div>
-
                 </Col>
-
-
-
-
                 <Col md="4 p-3 mb-2" >
-                  <h5>Remove Tunnel Header VLAN</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header VLAN Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="text"
-                      id="Remove Tunnel Header VLAN Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VLAN"]['Switch'] : ""}
-                      defaultValue={removeVlanSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setRemoveVlanSwitchValue, "Remove Tunnel Header VLAN")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Remove Tunnel Header VLAN</h5>
+                    <ToggleSwitch
+                      id="Remove Tunnel Header VLAN Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Remove Tunnel Header VLAN Switch" // Optional - can be used if name differs from id
+                      isEnabled={removeVlanSwitchValue}
+                      onToggle={(value) => {
+                        // Update local state
+                        setRemoveVlanSwitchValue(value);
 
+                        // Use your existing handler
+                        handleSwitchChange(value, setRemoveVlanSwitchValue, "Remove Tunnel Header VLAN");
                       }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
+                      onChange={updateAction.handleChange} // Formik's handleChange
+                      onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                      isDisabled={false}
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -4155,49 +3504,25 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
-
-
-
                 <Col md="6 p-3 mb-2" >
-                  <h5>Remove Tunnel Header GRE</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Remove Tunnel Header GRE Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Remove Tunnel Header GRE Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header GRE"] !== null ? editActionData['Additional Action']["Remove Tunnel Header GRE"]['Switch'] : ""}
-                      defaultValue={removeGreSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setRemoveGreSwitchValue, "Remove Tunnel Header GRE")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Remove Tunnel Header GRE</h5>
+                  <ToggleSwitch
+                    id="Remove Tunnel Header GRE Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Remove Tunnel Header GRE Switch" // Optional - can be used if name differs from id
+                    isEnabled={removeGreSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setRemoveGreSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setRemoveGreSwitchValue, "Remove Tunnel Header GRE");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Remove Tunnel Header Gre Update Crc" className="form-label" style={{ marginBottom: '0px' }}>
                       Remove Tunnel Header Gre Update Crc
@@ -4238,50 +3563,25 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
-
-
-
-
                 <Col md="6 p-3 mb-2" >
-                  <h5>GRE Encapsulation</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="GRE Encapsulation Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="text"
-                      id="GRE Encapsulation Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Switch'] : ""}
-                      defaultValue={greEncapSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setGreEncapSwitchValue, "GRE Encapsulation")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">GRE Encapsulation</h5>
+                  <ToggleSwitch
+                    id="GRE Encapsulation Switch" // Use the exact same ID as the original input for form compatibility
+                    name="GRE Encapsulation Switch" // Optional - can be used if name differs from id
+                    isEnabled={greEncapSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setGreEncapSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setGreEncapSwitchValue, "GRE Encapsulation");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Gre Destination Mac" className="form-label" style={{ marginBottom: '0px' }}>
                       Gre Destination Mac
@@ -4332,59 +3632,26 @@ const ActionConfiguration = () => {
                     />
                   </div>
                 </Col>
-
-
-
-
                 <Col md="12 p-3 mb-1" >
-                  <h5>Desensitization</h5>
                   <div className="row">
                     {/* First field */}
-                    <div className="col-md-2 mb-4">
-                      <label htmlFor="Desensitization Switch" className="form-label" style={{
-                        marginBottom: '0px',
-                        height: '40px',  // Fixed height for labels
-                        display: 'flex',
-                        alignItems: 'flex-start'
-                      }}>
-                        Switch
-                      </label>
-                      <input
-                        type="text"
-                        id="Desensitization Switch"
-                        className="form-control form-control-sm"
-                        defaultValue={desensitizationSwitchValue}
-                        onChange={(e) => handleSwitchChange(e.target.value, setDesensitizationSwitchValue, "Desensitization")}
-                        onBlur={updateAction.handleBlur}
-                        placeholder="Ex: 0-1"
-                        pattern="[0-1]"
-                        onKeyPress={(e) => {
-                          // Prevent any key press that isn't 0 or 1
-                          if (e.key !== '0' && e.key !== '1') {
-                            e.preventDefault();
-                          }
-                          // Also prevent if there's already a digit
-                          if (e.target.value.length > 0) {
-                            e.preventDefault();
-                          }
+                    <div className="d-flex align-items-center me-3 mb-2">
+                      <h5 className="mb-0 me-4">Desensitization</h5>
+                      <ToggleSwitch
+                        id="Desensitization Switch" // Use the exact same ID as the original input for form compatibility
+                        name="Desensitization Switch" // Optional - can be used if name differs from id
+                        isEnabled={desensitizationSwitchValue}
+                        onToggle={(value) => {
+                          // Update local state
+                          setDesensitizationSwitchValue(value);
+                          // Use your existing handler
+                          handleSwitchChange(value, setDesensitizationSwitchValue, "Desensitization");
                         }}
-                        onPaste={(e) => {
-                          // Prevent paste
-                          e.preventDefault();
-
-                        }}
-                        onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                        onKeyDown={(e) => {
-                          // Prevent up/down arrow keys
-                          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                            e.preventDefault();
-                          }
-                        }}
-
-
+                        onChange={updateAction.handleChange} // Formik's handleChange
+                        onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                        isDisabled={false}
                       />
                     </div>
-
                     {/* Second field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Select Mode" className="form-label" style={{
@@ -4430,10 +3697,8 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 32768 - 32767"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
-
                     {/* Fourth field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization To" className="form-label" style={{
@@ -4453,10 +3718,8 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 0-65535"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
-
                     {/* Fifth field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Times" className="form-label" style={{
@@ -4476,7 +3739,6 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 0-65535"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
 
@@ -4499,7 +3761,6 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         placeholder='Ex: "aaa","bbb"'
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
 
@@ -4520,13 +3781,11 @@ const ActionConfiguration = () => {
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
                         disabled={desensitizationSwitchValue !== 1}
-
                       >
                         <option value="">Select Mode</option>
                         <option value="set_num">set_num</option>
                       </select>
                     </div>
-
                     {/* Eighth field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Set Hex" className="form-label" style={{
@@ -4546,10 +3805,8 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         placeholder="Ex: 0-255"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
-
                     {/* Ninth field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Keyword Offset" className="form-label" style={{
@@ -4569,10 +3826,8 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         placeholder="0-65535"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
-
                     {/* Tenth field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Keyword Length" className="form-label" style={{
@@ -4590,12 +3845,10 @@ const ActionConfiguration = () => {
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Keyword Length")}
                         onChange={updateAction.handleChange}
                         onBlur={updateAction.handleBlur}
-                        placeholder="0-65535"
+                        placeholder="0-65535, 0-65535"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
-
                     {/* Eleventh field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Offset Type" className="form-label" style={{
@@ -4614,7 +3867,6 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         name="Desensitization Offset Type"
                         disabled={desensitizationSwitchValue !== 1}
-
                       >
                         <option value="">Select Offset Type</option>
                         {Global_desensitization_offset_type.map((offsetType, index) => (
@@ -4636,15 +3888,40 @@ const ActionConfiguration = () => {
                         Desensitization Offset
                       </label>
                       <input
-                        type="number"
+                        type="text"
                         id="Desensitization Offset"
                         className="form-control form-control-sm"
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Offset")}
-                        onChange={updateAction.handleChange}
+                        onChange={(e) => {
+                          // Handle empty input case
+                          if (!e.target.value.trim()) {
+                            updateAction.handleChange({
+                              target: {
+                                id: "Desensitization Offset",
+                                value: []
+                              }
+                            });
+                            return;
+                          }
+                        
+                          // Handle input with valid numbers
+                          const arrayValue = e.target.value.split(',')
+                            .map(val => val.trim())
+                            .filter(val => val !== '')
+                            .map(val => {
+                              const num = Number(val);
+                              return isNaN(num) ? 0 : num; // Convert NaN to 0
+                            });
+                          updateAction.handleChange({
+                            target: {
+                              id: "Desensitization Offset",
+                              value: arrayValue
+                            }
+                          });
+                        }}
                         onBlur={updateAction.handleBlur}
                         placeholder="Enter offset"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
 
@@ -4659,18 +3936,24 @@ const ActionConfiguration = () => {
                         Desensitization Length
                       </label>
                       <input
-                        type="number"
+                        type="text"
                         id="Desensitization Length"
                         className="form-control form-control-sm"
                         defaultValue={checkaditionalaction("Additional Action", "Desensitization", "Desensitization Length")}
-                        onChange={updateAction.handleChange}
+                        onChange={(e) => {
+                          const arrayValue = e.target.value.split(',').map(val => Number(val.trim()));
+                          updateAction.handleChange({
+                            target: {
+                              id: "Desensitization Length",
+                              value: arrayValue
+                            }
+                          });
+                        }}
                         onBlur={updateAction.handleBlur}
                         placeholder="Enter length"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
-
                     {/* Fourteenth field */}
                     <div className="col-md-2 mb-4">
                       <label htmlFor="Desensitization Rc4 Key" className="form-label" style={{
@@ -4690,56 +3973,29 @@ const ActionConfiguration = () => {
                         onBlur={updateAction.handleBlur}
                         placeholder="Enter RC4 key"
                         disabled={desensitizationSwitchValue !== 1}
-
                       />
                     </div>
                   </div>
                 </Col>
-
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Refill DMAC Hash</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Refill DMAC Hash Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Refill DMAC Hash Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Switch'] : ""}
-                      defaultValue={refillDmacSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setRefillDmacSwitchValue, "Refill DMAC Hash")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                      onKeyPress={(e) => {
-                        // Prevent any key press that isn't 0 or 1
-                        if (e.key !== '0' && e.key !== '1') {
-                          e.preventDefault();
-                        }
-                        // Also prevent if there's already a digit
-                        if (e.target.value.length > 0) {
-                          e.preventDefault();
-                        }
-                      }}
-                      onPaste={(e) => {
-                        // Prevent paste
-                        e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Refill DMAC Hash</h5>
+                  <ToggleSwitch
+                    id="Refill DMAC Hash Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Refill DMAC Hash Switch" // Optional - can be used if name differs from id
+                    isEnabled={refillDmacSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setRefillDmacSwitchValue(value);
 
-                      }}
-                      onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                      onKeyDown={(e) => {
-                        // Prevent up/down arrow keys
-                        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setRefillDmacSwitchValue, "Refill DMAC Hash");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Hash Modulus" className="form-label" style={{ marginBottom: '0px' }}>
                       Hash Modulus
@@ -4770,7 +4026,6 @@ const ActionConfiguration = () => {
                       onBlur={updateAction.handleBlur}
                       placeholder="Ex: 1-4"
                       disabled={refillDmacSwitchValue !== 1}
-
                     />
                   </div>
                   <div className="mb-1 with-200 ml-1">
@@ -4809,63 +4064,28 @@ const ActionConfiguration = () => {
                           e.preventDefault();
                         }
                       }}
-
                       disabled={refillDmacSwitchValue !== 1}
-
                     />
                   </div>
-
                 </Col>
-
-
-
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Sample Output</h5>
                   <div className="row">
-                    <div className="col-md-2 mb-2">
-                      <label htmlFor="Sample Output Switch" className="form-label" style={{
-                        marginBottom: '0px',
-                        height: '40px',  // Fixed height for labels
-                        display: 'flex',
-                        alignItems: 'flex-start'
-                      }}>
-                        Switch
-                      </label>
-                      <input
-                        type="number"
-                        id="Sample Output Switch"
-                        className="form-control form-control-sm"
-                        defaultValue={sampleOutputSwitchValue}
-                        onChange={(e) => handleSwitchChange(e.target.value, setSampleOutputSwitchValue, "Sample Output")}
-                        onBlur={updateAction.handleBlur}
-                        placeholder="Ex: 0-1"
-                        pattern="[0-1]"
-                        onKeyPress={(e) => {
-                          // Prevent any key press that isn't 0 or 1
-                          if (e.key !== '0' && e.key !== '1') {
-                            e.preventDefault();
-                          }
-                          // Also prevent if there's already a digit
-                          if (e.target.value.length > 0) {
-                            e.preventDefault();
-                          }
+                    <div className="d-flex align-items-center me-3 mb-2">
+                      <h5 className="mb-0 me-4">Sample Output</h5>
+                      <ToggleSwitch
+                        id="Sample Output Switch" // Use the exact same ID as the original input for form compatibility
+                        name="Sample Output Switch" // Optional - can be used if name differs from id
+                        isEnabled={sampleOutputSwitchValue}
+                        onToggle={(value) => {
+                          // Update local state
+                          setSampleOutputSwitchValue(value);
+                        
+                          // Use your existing handler
+                          handleSwitchChange(value, setSampleOutputSwitchValue, "Sample Output");
                         }}
-                        onPaste={(e) => {
-                          // Prevent paste
-                          e.preventDefault();
-
-                        }}
-                        onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                        onKeyDown={(e) => {
-                          // Prevent up/down arrow keys
-                          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                            e.preventDefault();
-                          }
-                        }}
+                        onChange={updateAction.handleChange} // Formik's handleChange
+                        onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                        isDisabled={false}
                       />
                     </div>
 
@@ -4992,50 +4212,25 @@ const ActionConfiguration = () => {
                   </div>
                 </Col>
 
-
-
-
-
                 <Col md="12 p-3 mb-2" >
-                  <h5>Add MAC Tag</h5>
-                  <div className="mb-1 with-200 ml-1">
-                    <label htmlFor="Add MAC Tag Switch" className="form-label" style={{ marginBottom: '0px' }}>
-                      Switch
-                    </label>
-                    <input
-                      type="number"
-                      id="Add MAC Tag Switch"
-                      className="form-control  form-control-sm"
-                      //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Switch'] : ""}
-                      defaultValue={macTagSwitchValue}
-                      onChange={(e) => handleSwitchChange(e.target.value, setMacTagSwitchValue, "Add MAC Tag")}
-                      onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-1"
-                      pattern="[0-1]"
-                        onKeyPress={(e) => {
-                          // Prevent any key press that isn't 0 or 1
-                          if (e.key !== '0' && e.key !== '1') {
-                            e.preventDefault();
-                          }
-                          // Also prevent if there's already a digit
-                          if (e.target.value.length > 0) {
-                            e.preventDefault();
-                          }
-                        }}
-                        onPaste={(e) => {
-                          // Prevent paste
-                          e.preventDefault();
+                <div className="d-flex align-items-center me-3 mb-2">
+                  <h5 className="mb-0 me-4">Add MAC Tag</h5>
+                  <ToggleSwitch
+                    id="Add MAC Tag Switch" // Use the exact same ID as the original input for form compatibility
+                    name="Add MAC Tag Switch" // Optional - can be used if name differs from id
+                    isEnabled={macTagSwitchValue}
+                    onToggle={(value) => {
+                      // Update local state
+                      setMacTagSwitchValue(value);
 
-                        }}
-                        onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                        onKeyDown={(e) => {
-                          // Prevent up/down arrow keys
-                          if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                            e.preventDefault();
-                          }
-                        }}
-                    />
-                  </div>
+                      // Use your existing handler
+                      handleSwitchChange(value, setMacTagSwitchValue, "Add MAC Tag");
+                    }}
+                    onChange={updateAction.handleChange} // Formik's handleChange
+                    onBlur={updateAction.handleBlur}    // Formik's handleBlur
+                    isDisabled={false}
+                  />
+                </div>
                   <div className="mb-1 with-200 ml-1">
                     <label htmlFor="Mac Tag Port Type" className="form-label" style={{ marginBottom: '0px' }}>
                       Mac Tag Port Type
@@ -5116,29 +4311,26 @@ const ActionConfiguration = () => {
                 >
                   Close
                 </button>
-                <button type="submit" className="btn btn-success">Update</button>
-                {/* <button type="submit" className="btn btn-success" id="add-btn" disabled={cliuserLoading}>
-                {cliuserLoading ? (
-                  <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                ) : null}
-                {cliuserLoading ? 'Adding...' : 'Add New User'}
-              </button> */}
+              <button 
+                type="submit" 
+                className="btn btn-success"
+                disabled={pro_actionLoading}
+              >
+                {pro_actionLoading ? (
+                  <>
+                    <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                    Updating...
+                  </>
+                ) : 'Update'}
+              </button>
               </div>
             </ModalFooter>
           </form>
         </Modal>
       </>
 
-
-
-
-
-
     </React.Fragment>
   );
 };
-
-
-
 
 export default ActionConfiguration;
