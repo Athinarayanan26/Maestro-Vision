@@ -18,7 +18,7 @@ public class MemCheckDTO {
     // Constructor to initialize pre_tasks from a Map
     public MemCheckDTO(Map<String, Object> stringObjectMap) {
         // Fetch pre_tasks from the map or default to "0" if it's not found
-        this.pre_tasks = stringObjectMap.getOrDefault("pre_tasks", "0");
+        this.pre_tasks = stringObjectMap.getOrDefault("pre_tasks", 0);
     }
 }
 

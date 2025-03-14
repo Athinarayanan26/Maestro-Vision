@@ -14,8 +14,9 @@ import java.util.Map;
 public class ActionConfigTimeDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
+
     public ActionConfigTimeDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
+        this.switchField = obj.getOrDefault("switch", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

@@ -14,10 +14,10 @@ import lombok.NoArgsConstructor;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AclConfigGroupRuleL2DTO {
 
-    @JsonProperty(value = "Dmac")
+    @JsonProperty(value = "Destination Mac")
     private String dmac;
 
-    @JsonProperty(value = "Smac")
+    @JsonProperty(value = "Source Mac")
     private String smac;
 
     @JsonProperty(value = "Ether Type")
@@ -49,8 +49,8 @@ public class AclConfigGroupRuleL2DTO {
     }
 
     public AclConfigGroupRuleL2DTO(Map<String, Object> listRuleTypeObj, String isupdate) {
-        this.dmac = (String) listRuleTypeObj.getOrDefault("dmac", listRuleTypeObj.get("Dmac"));
-        this.smac = (String) listRuleTypeObj.getOrDefault("smac", listRuleTypeObj.get("Smac"));
+        this.dmac = (String) listRuleTypeObj.getOrDefault("dmac", listRuleTypeObj.get("Destination Mac"));
+        this.smac = (String) listRuleTypeObj.getOrDefault("smac", listRuleTypeObj.get("Source Mac"));
         this.ether_type = (String) listRuleTypeObj.getOrDefault("ether_type", listRuleTypeObj.get("Ether Type"));
         this.vlan_l1 = (Integer) listRuleTypeObj.getOrDefault("vlan_l1", listRuleTypeObj.get("Vlan L1"));
         this.vlan_l2 = (Integer) listRuleTypeObj.getOrDefault("vlan_l2", listRuleTypeObj.get("Vlan L2"));
@@ -59,82 +59,36 @@ public class AclConfigGroupRuleL2DTO {
     }
 
     public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
-        System.out.println("originalRuleCfg"+originalRuleCfg);
 
-        System.out.println("entering");
         Map<String, Object> resultMap = new HashMap<>();
-        if (originalRuleCfg.containsKey("Dmac") || this.dmac != null) {
-            resultMap.put("dmac", originalRuleCfg.containsKey("Dmac") ? originalRuleCfg.get("Dmac") : this.dmac);
+        if (originalRuleCfg.containsKey("Destination Mac")) {
+            resultMap.put("dmac", originalRuleCfg.get("Destination Mac"));
         }
 
-        if (originalRuleCfg.containsKey("Smac") || this.smac != null) {
-            resultMap.put("smac", originalRuleCfg.containsKey("Smac") ? originalRuleCfg.get("Smac") : this.smac);
+        if (originalRuleCfg.containsKey("Source Mac")) {
+            resultMap.put("smac", originalRuleCfg.get("Source Mac"));
         }
 
-        if (originalRuleCfg.containsKey("Ether Type") || this.ether_type != null) {
-            resultMap.put("ether_type", originalRuleCfg.containsKey("Ether Type") ? originalRuleCfg.get("Ether Type") : this.ether_type);
+        if (originalRuleCfg.containsKey("Ether Type")) {
+            resultMap.put("ether_type", originalRuleCfg.get("Ether Type"));
         }
 
-        if (originalRuleCfg.containsKey("Vlan L1") || this.vlan_l1 != 0) {
-            resultMap.put("vlan_l1", originalRuleCfg.containsKey("Vlan L1") ? originalRuleCfg.get("Vlan L1") : this.vlan_l1);
+        if (originalRuleCfg.containsKey("Vlan L1")) {
+            resultMap.put("vlan_l1", originalRuleCfg.get("Vlan L1"));
         }
 
-        if (originalRuleCfg.containsKey("Vlan L2") || this.vlan_l2 != 0) {
-            resultMap.put("vlan_l2", originalRuleCfg.containsKey("Vlan L2") ? originalRuleCfg.get("Vlan L2") : this.vlan_l2);
+        if (originalRuleCfg.containsKey("Vlan L2")) {
+            resultMap.put("vlan_l2", originalRuleCfg.get("Vlan L2"));
         }
 
-        if (originalRuleCfg.containsKey("Vlan L3") || this.vlan_l3 != 0) {
-            resultMap.put("vlan_l3", originalRuleCfg.containsKey("Vlan L3") ? originalRuleCfg.get("Vlan L3") : this.vlan_l3);
+        if (originalRuleCfg.containsKey("Vlan L3")) {
+            resultMap.put("vlan_l3", originalRuleCfg.get("Vlan L3"));
         }
 
-        if (originalRuleCfg.containsKey("Vlan L4") || this.vlan_l4 != 0) {
-            resultMap.put("vlan_l4", originalRuleCfg.containsKey("Vlan L4") ? originalRuleCfg.get("Vlan L4") : this.vlan_l4);
+        if (originalRuleCfg.containsKey("Vlan L4")) {
+            resultMap.put("vlan_l4", originalRuleCfg.get("Vlan L4"));
         }
-
-        System.out.println("mappppp"+resultMap);
         return resultMap;
     }
-
-//    public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
-//        if (originalRuleCfg == null) {
-//            System.err.println("OriginalRuleCfg is null.");
-//            originalRuleCfg = new HashMap<>();
-//        }
-//
-//        System.out.println("OriginalRuleCfg type: " + originalRuleCfg.getClass().getName());
-//
-//        Map<String, Object> resultMap = new HashMap<>();
-//
-//        if (this.dmac != null) {
-//            resultMap.put("dmac", originalRuleCfg.getOrDefault("Dmac", this.dmac));
-//        }
-//
-//        if (this.smac != null) {
-//            resultMap.put("smac", originalRuleCfg.getOrDefault("Smac", this.smac));
-//        }
-//
-//        if (this.ether_type != null) {
-//            resultMap.put("ether_type", originalRuleCfg.getOrDefault("Ether Type", this.ether_type));
-//        }
-//
-//        if (this.vlan_l1 != null) {
-//            resultMap.put("vlan_l1", originalRuleCfg.getOrDefault("Vlan L1", this.vlan_l1));
-//        }
-//
-//        if (this.vlan_l2 != null) {
-//            resultMap.put("vlan_l2", originalRuleCfg.getOrDefault("Vlan L2", this.vlan_l2));
-//        }
-//
-//        if (this.vlan_l3 != null) {
-//            resultMap.put("vlan_l3", originalRuleCfg.getOrDefault("Vlan L3", this.vlan_l3));
-//        }
-//
-//        if (this.vlan_l4 != null) {
-//            resultMap.put("vlan_l4", originalRuleCfg.getOrDefault("Vlan L4", this.vlan_l4));
-//        }
-//
-//        System.out.println("Result Map: " + resultMap);
-//        return resultMap;
-//    }
 
 }

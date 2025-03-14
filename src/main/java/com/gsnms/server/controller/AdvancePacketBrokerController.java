@@ -29,6 +29,7 @@ import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
 import com.gsnms.server.dto.advanceResponse.system.SystemModeDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemSyncDropDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
@@ -133,9 +134,9 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getInterfaceStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceStat(baseDTO.getDeviceId());
     }
-    @PostMapping("/ingress/historicaldata")
+    @PostMapping("/interface/historicaldata")
     public ResponseEntity<Object> getInterfaceStatistics(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getIngressStatisticsWithFilter(deviceIfRequestDTO);
+        return advanceResponseService.getInterfaceStatisticsWithFilter(deviceIfRequestDTO);
     }
     @PostMapping("/interface/clearAllStat") //Checked  //INTERFACE MODULE
     public ResponseEntity<Object> clearAllStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
@@ -150,11 +151,16 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfaceStatus(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/interface/phystat") //Checked
+    public ResponseEntity<Object> getInterfacePhyStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePhyStat(baseDTO.getDeviceId());
+    }
+/*
     @PostMapping("/interface/phy") //Checked
     public ResponseEntity<Object> getInterfacePhysicalInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfacePhysicalInfo(baseDTO.getDeviceId());
     }
-
+*/
 
     @PostMapping("/interface/intfconfig") //Checked          //INTERFACE MODULE
     public ResponseEntity<Object> getInterfaceintfConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -169,6 +175,21 @@ public class AdvancePacketBrokerController {
     @PostMapping("/interface/intfinfo") //Checked          //INTERFACE MODULE
     public ResponseEntity<Object> getInterfaceintfInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceintfInfo(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/interface/pcap_status") //Checked          //INTERFACE MODULE
+    public ResponseEntity<Object> getInterfacePcapStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePcapStatus(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/lldp/getconfig") //Checked
+    public ResponseEntity<Object> getlldpconfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getlldpconfig(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/lldp/getstats")
+    public ResponseEntity<Object> getLldpStats(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getLldpStats(baseDTO.getDeviceId());
     }
 
     @PostMapping("/netflow/config") //Checked              //Module netflow
@@ -443,6 +464,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getActionConfig(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/actions/particularconfig") //Checked
+    public ResponseEntity<Object> getActionParitucularConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getActionParitucularConfig(baseDTO.getDeviceId(),baseDTO.getId());
+    }
+
     @PostMapping("/actions") //Checked             //Module netflow patch
     public ResponseEntity<Object> updateActionsConfig(@RequestBody ActionsConfigDTO deviceBaseDTO) {
         return advanceService.updateActionsConfig(deviceBaseDTO);
@@ -484,9 +510,9 @@ public class AdvancePacketBrokerController {
 
     }
 
-    @PostMapping("debug/mem_check") //Checked
-    public ResponseEntity<Object> MemCheckDTO(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getMemCheck(baseDTO.getDeviceId());
+    @PostMapping("/debug/mem_check") //Checked
+    public ResponseEntity<Object> getSystemDebug(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemDebug(baseDTO.getDeviceId());
     }
 
     @PostMapping("/gre/config") //Checked
@@ -498,8 +524,6 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> addAclConfig(@RequestBody AclConfigDTO configDTO) {
         return advanceService.addAclConfig(configDTO);
     }
-
-
 
     @PostMapping("/acl/setconfigrulemap") //Checked
     public ResponseEntity<Object> setAclConfigRuleMap(@RequestBody AclConfigRuleMapDTO configDTO) {
@@ -553,6 +577,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/ingress_group/config") //Checked
     public ResponseEntity<Object> getIngressGroup(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/ingress_group/particularconfig") //Checked
+    public ResponseEntity<Object> getParticularIngressGroup(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getParticularIngressGroup(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
 
@@ -628,6 +657,16 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/config/status")
     public ResponseEntity<Object> getSystemCfgSts(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemCfgSts(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/sync_drop")
+    public ResponseEntity<Object> getSystemSyncdrop(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemSyncdrop(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/setsync_drop") //Checked             //Module netflow patch
+    public ResponseEntity<Object> setSystemSyncdrop(@RequestBody SystemSyncDropDTO deviceBaseDTO) {
+        return advanceService.setSystemSyncdrop(deviceBaseDTO);
     }
 
     @PostMapping("/system/clearallconfig") //Checked  //INTERFACE MODULE
@@ -788,10 +827,6 @@ public class AdvancePacketBrokerController {
         return advanceService.setInterfaceIngressConfig(interfaceDTO);
     }
 
-    public ResponseEntity<Object> getSystemDebug(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getSystemDebug(baseDTO.getDeviceId());
-    }
-
     //UN CHECKED SET CODES.............................................
     @PostMapping("/tcpencap/setstatservers")
     public ResponseEntity<Object> setTcpEncapStatServers(@RequestBody TcpEncapStatServersListDTO configDTO) {
@@ -942,6 +977,22 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/fusionnos")  //Checked
     public ResponseEntity<Object> getSystemFusionNos(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSystemFusionnos(baseDTO.getDeviceId());
+    }
+
+    @DeleteMapping("/interfaces/phyconfig")
+    public ResponseEntity<BaseResponseDTO> deleteInterfacePhyConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteInterfacePhyConfig(baseDTO);
+    }
+
+
+    @PostMapping("/interfaces/setphyconfig")
+    public ResponseEntity<Object> setInterfacePhyConfig(@RequestBody InterfacePhyConfigDTO configDTO) {
+        return advanceService.setInterfacePhyConfig(configDTO);
+    }
+
+    @PostMapping("/interfaces/phyconfig")
+    public ResponseEntity<Object> getInterfacePhyConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePhyConfig(baseDTO.getDeviceId());
     }
 
 }

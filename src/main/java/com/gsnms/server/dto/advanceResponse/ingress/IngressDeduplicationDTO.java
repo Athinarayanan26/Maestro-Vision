@@ -1,106 +1,127 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
+
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.BiConsumer;
 
+@Data
+@NoArgsConstructor
 public class IngressDeduplicationDTO {
     @JsonProperty(value = "Depth Offset")
-    private String depth_offset;
+    private Object depth_offset;
+
+    @JsonProperty(value = "Depth Bytes")
+    private Object depth_bytes;
+
+//    @JsonProperty(value = "L5 Enable")
+//    private Object l5_enable;
 
     @JsonProperty(value = "Deduplication No Care DSCP")
-    private String deduplication_no_care_dscp;
+    private Object deduplication_no_care_dscp;
 
     @JsonProperty(value = "Deduplication No Care Interface")
-    private String deduplication_no_care_interface;
+    private Object deduplication_no_care_interface;
 
     @JsonProperty(value = "Deduplication No Care L2")
-    private String deduplication_no_care_l2;
+    private Object deduplication_no_care_l2;
 
     @JsonProperty(value = "Deduplication No Care MAC")
-    private String deduplication_no_care_mac;
+    private Object deduplication_no_care_mac;
 
     @JsonProperty(value = "Deduplication No Care TCP Flag")
-    private String deduplication_no_care_tcp_flag;
+    private Object deduplication_no_care_tcp_flag;
 
     @JsonProperty(value = "Deduplication No Care FCS")
-    private String deduplication_no_care_fcs;
+    private Object deduplication_no_care_fcs;
 
     @JsonProperty(value = "Deduplication No Care TTL")
-    private String deduplication_no_care_ttl;
+    private Object deduplication_no_care_ttl;
 
     @JsonProperty(value = "Deduplication No Care IPID")
-    private String deduplication_no_care_ipid;
+    private Object deduplication_no_care_ipid;
 
     @JsonProperty(value = "Deduplication No Care IP")
-    private String deduplication_no_care_ip;
+    private Object deduplication_no_care_ip;
 
     @JsonProperty(value = "Deduplication No Care SMAC")
-    private String deduplication_no_care_smac;
+    private Object deduplication_no_care_smac;
 
     @JsonProperty(value = "Deduplication No Care DMAC")
-    private String deduplication_no_care_dmac;
+    private Object deduplication_no_care_dmac;
 
     @JsonProperty(value = "Deduplication No Care SIP")
-    private String deduplication_no_care_sip;
+    private Object deduplication_no_care_sip;
 
     @JsonProperty(value = "Deduplication No Care DIP")
-    private String deduplication_no_care_dip;
+    private Object deduplication_no_care_dip;
 
     @JsonProperty(value = "Deduplication No Care Sport")
-    private String deduplication_no_care_sport;
+    private Object deduplication_no_care_sport;
 
     @JsonProperty(value = "Deduplication No Care Dport")
-    private String deduplication_no_care_dport;
+    private Object deduplication_no_care_dport;
 
     @JsonProperty(value = "Deduplication No Care L4")
-    private String deduplication_no_care_l4;
+    private Object deduplication_no_care_l4;
 
     @JsonProperty(value = "Deduplication Max Timer Out")
-    private String deduplication_max_timer_out;
+    private Object deduplication_max_timer_out;
 
     @JsonProperty(value = "Deduplication Pool Size")
-    private String deduplication_pool_size;
+    private Object deduplication_pool_size;
 
     @JsonProperty(value = "Deduplication Hash Table Size")
-    private String deduplication_hash_table_size;
+    private Object deduplication_hash_table_size;
 
     @JsonProperty(value = "Deduplication Max Node Num")
-    private String deduplication_max_node_num;
+    private Object deduplication_max_node_num;
 
-    public IngressDeduplicationDTO() {}
+    @JsonProperty(value = "Deduplication No Care Flags 8")
+    private Object deduplication_no_care_flags_8;
+
+    @JsonProperty(value = "Deduplication No Care Tcp Option")
+    private Object deduplication_no_care_tcp_option;
+
+    @JsonProperty(value = "Deduplication No Care Payload")
+    private Object deduplication_no_care_payload;
+
 
     public IngressDeduplicationDTO(Map<String, Object> deDuplicationConfig) {
-        if (deDuplicationConfig != null) {
-            this.depth_offset = getStringFromMap(deDuplicationConfig, "depth_offset");
-            this.deduplication_no_care_dscp = getStringFromMap(deDuplicationConfig, "deduplication_no_care_dscp");
-            this.deduplication_no_care_interface = getStringFromMap(deDuplicationConfig, "deduplication_no_care_interface");
-            this.deduplication_no_care_l2 = getStringFromMap(deDuplicationConfig, "deduplication_no_care_l2");
-            this.deduplication_no_care_mac = getStringFromMap(deDuplicationConfig, "deduplication_no_care_mac");
-            this.deduplication_no_care_tcp_flag = getStringFromMap(deDuplicationConfig, "deduplication_no_care_tcp_flag");
-            this.deduplication_no_care_fcs = getStringFromMap(deDuplicationConfig, "deduplication_no_care_fcs");
-            this.deduplication_no_care_ttl = getStringFromMap(deDuplicationConfig, "deduplication_no_care_ttl");
-            this.deduplication_no_care_ipid = getStringFromMap(deDuplicationConfig, "deduplication_no_care_ipid");
-            this.deduplication_no_care_ip = getStringFromMap(deDuplicationConfig, "deduplication_no_care_ip");
-            this.deduplication_no_care_smac = getStringFromMap(deDuplicationConfig, "deduplication_no_care_smac");
-            this.deduplication_no_care_dmac = getStringFromMap(deDuplicationConfig, "deduplication_no_care_dmac");
-            this.deduplication_no_care_sip = getStringFromMap(deDuplicationConfig, "deduplication_no_care_sip");
-            this.deduplication_no_care_dip = getStringFromMap(deDuplicationConfig, "deduplication_no_care_dip");
-            this.deduplication_no_care_sport = getStringFromMap(deDuplicationConfig, "deduplication_no_care_sport");
-            this.deduplication_no_care_dport = getStringFromMap(deDuplicationConfig, "deduplication_no_care_dport");
-            this.deduplication_no_care_l4 = getStringFromMap(deDuplicationConfig, "deduplication_no_care_l4");
-            this.deduplication_max_timer_out = getStringFromMap(deDuplicationConfig, "deduplication_max_timer_out");
-            this.deduplication_pool_size = getStringFromMap(deDuplicationConfig, "deduplication_pool_size");
-            this.deduplication_hash_table_size = getStringFromMap(deDuplicationConfig, "deduplication_hash_table_size");
-            this.deduplication_max_node_num = getStringFromMap(deDuplicationConfig, "deduplication_max_node_num");
-        }
-    }
 
-    private String getStringFromMap(Map<String, Object> map, String key) {
-        Object value = map.get(key);
-        return value != null ? value.toString() : "";
+        this.depth_offset = deDuplicationConfig.getOrDefault("depth_offset",0);
+
+        //extra
+        //  this.l5_enable = deDuplicationConfig.getOrDefault("l5_enable",0);
+
+
+        this.depth_bytes = deDuplicationConfig.getOrDefault("depth_bytes",0);
+        this.deduplication_no_care_dscp = deDuplicationConfig.getOrDefault("deduplication_no_care_dscp",0);
+        this.deduplication_no_care_interface = deDuplicationConfig.getOrDefault("deduplication_no_care_interface",0);
+        this.deduplication_no_care_l2 = deDuplicationConfig.getOrDefault("deduplication_no_care_l2",0);
+        this.deduplication_no_care_mac = deDuplicationConfig.getOrDefault("deduplication_no_care_mac",0);
+        this.deduplication_no_care_tcp_flag = deDuplicationConfig.getOrDefault("deduplication_no_care_tcp_flag",0);
+        this.deduplication_no_care_fcs = deDuplicationConfig.getOrDefault("deduplication_no_care_fcs",0);
+        this.deduplication_no_care_ttl = deDuplicationConfig.getOrDefault("deduplication_no_care_ttl",0);
+        this.deduplication_no_care_ipid = deDuplicationConfig.getOrDefault("deduplication_no_care_ipid",0);
+        this.deduplication_no_care_ip = deDuplicationConfig.getOrDefault("deduplication_no_care_ip",0);
+        this.deduplication_no_care_smac = deDuplicationConfig.getOrDefault("deduplication_no_care_smac",0);
+        this.deduplication_no_care_sip = deDuplicationConfig.getOrDefault("deduplication_no_care_sip",0);
+        this.deduplication_no_care_dip = deDuplicationConfig.getOrDefault("deduplication_no_care_dip",0);
+        this.deduplication_no_care_sport = deDuplicationConfig.getOrDefault("deduplication_no_care_sport",0);
+        this.deduplication_no_care_dport = deDuplicationConfig.getOrDefault("deduplication_no_care_dport",0);
+        this.deduplication_no_care_l4 = deDuplicationConfig.getOrDefault("deduplication_no_care_l4",0);
+        this.deduplication_max_timer_out = deDuplicationConfig.getOrDefault("deduplication_max_timer_out",0);
+        this.deduplication_pool_size = deDuplicationConfig.getOrDefault("deduplication_pool_size",4000000);
+        this.deduplication_hash_table_size = deDuplicationConfig.getOrDefault("deduplication_hash_table_size",8388608);
+        this.deduplication_max_node_num = deDuplicationConfig.getOrDefault("deduplication_max_node_num",33554431);
+        this.deduplication_no_care_flags_8 = deDuplicationConfig.getOrDefault("deduplication_no_care_flags_8",0);
+        this.deduplication_no_care_tcp_option = deDuplicationConfig.getOrDefault("deduplication_no_care_tcp_option",0);
+        this.deduplication_no_care_payload = deDuplicationConfig.getOrDefault("deduplication_no_care_payload",0);
+
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -137,7 +158,9 @@ public class IngressDeduplicationDTO {
         return resultMap;
     }
 
-    public void updateFromMap(Map<String, Object> updateAttributes) {
+
+    /*
+    public void toMap(Map<String, Object> updateAttributes) {
 
         for (Map.Entry<String, Object> entry : updateAttributes.entrySet()) {
             String key = entry.getKey();
@@ -145,7 +168,10 @@ public class IngressDeduplicationDTO {
             if (value != null) {
                 switch (key) {
                     case "Depth Offset":
-                        this.depth_offset = value.toString();
+                        this.depth_offset = value;
+                        break;
+                    case "Depth Bytes":
+                        this.depth_bytes = value;
                         break;
                     case "Deduplication No Care DSCP":
                         this.deduplication_no_care_dscp = value.toString();
@@ -213,7 +239,7 @@ public class IngressDeduplicationDTO {
                 }
             }
         }
-    }
+    }*/
 
     public Object toPutMap() {
         Map<String, Object> map = new HashMap<>();
@@ -221,6 +247,10 @@ public class IngressDeduplicationDTO {
 
         if (this.depth_offset != null) {
             map.put("depth_offset", this.depth_offset);
+        }
+
+        if (this.depth_bytes != null) {
+            map.put("depth_bytes", this.depth_bytes);
         }
 
         if (this.deduplication_no_care_dscp != null) {
@@ -301,6 +331,16 @@ public class IngressDeduplicationDTO {
 
         if (this.deduplication_max_node_num != null) {
             map.put("deduplication_max_node_num", this.deduplication_max_node_num);
+        }
+
+        if (this.deduplication_no_care_flags_8 != null) {
+            map.put("deduplication_no_care_flags_8", this.deduplication_no_care_flags_8);
+        }
+        if (this.deduplication_no_care_tcp_option != null) {
+            map.put("deduplication_no_care_tcp_option", this.deduplication_no_care_tcp_option);
+        }
+        if (this.deduplication_no_care_payload != null) {
+            map.put("deduplication_no_care_payload", this.deduplication_no_care_payload);
         }
 
 

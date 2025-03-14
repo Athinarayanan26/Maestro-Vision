@@ -34,14 +34,14 @@ public class ActionConfigSampleDTO {
 
     public ActionConfigSampleDTO    (Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("Switch", "");  // using 'switchField' instead of 'switch'
-        this.sample_output_mode = obj.containsKey("Sample Output Mode") ? advanceCommonUtils.convertToString(obj.get("sample_output_mode")) : "";
+        this.switchField = obj.getOrDefault("switch", 0);  // using 'switchField' instead of 'switch'
+        this.sample_output_mode = obj.getOrDefault("sample_output_mode", "").toString();
 
-        this.sample_output_layer_type = obj.containsKey("Sample Output Layer Type") ? advanceCommonUtils.convertToString(obj.get("sample_output_layer_type")) : "";
+        this.sample_output_layer_type = obj.getOrDefault("sample_output_layer_type", "").toString();
 
-        this.sample_output_interval_start = obj.getOrDefault("Sample Output Interval Start", "");
-        this.sample_output_interval_end = obj.getOrDefault("Sample Output Interval End", "");
-        this.sample_output_interval_base = obj.getOrDefault("Sample Output Interval Base", "");
+        this.sample_output_interval_start = obj.getOrDefault("sample_output_interval_start", 0);
+        this.sample_output_interval_end = obj.getOrDefault("sample_output_interval_end", 0);
+        this.sample_output_interval_base = obj.getOrDefault("sample_output_interval_base", 0);
 
     }
 

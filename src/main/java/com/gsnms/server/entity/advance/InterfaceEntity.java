@@ -26,11 +26,16 @@ public class InterfaceEntity {
 
     private Object interfacestatus;
 
-    private Object phyinfo;
+    // private Object phyinfo;
 
     private Object intfconfig;
 
     private Object intfinfo;
 
+    private Object phyStat;
+
+    private Object phyConfig;
+
+    private Object pcapStatus;
 
 }

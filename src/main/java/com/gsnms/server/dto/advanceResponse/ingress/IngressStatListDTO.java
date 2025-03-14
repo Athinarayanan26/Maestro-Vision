@@ -100,21 +100,16 @@ public class IngressStatListDTO {
 
     public Object toPatchMap(Map<String, Object> dynamicAttributes) {
 
-        System.out.println("====dynamicAttributes======" + dynamicAttributes);
         Map<String, Object> finalResult = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("valuess"+key + "," +value);
-
             // Split the key by '/'
             String[] parts = key.split("/");
 
-            System.out.println("parts in key"+parts.length);
 
             if (parts.length == 1) {
-                System.out.println("inside"+key);
                 // Handle top-level attributes
                 switch (key) {
                     case "In Packets":
@@ -160,7 +155,6 @@ public class IngressStatListDTO {
                     case "Tx Error Packets":
                         this.tx_error_packets = value.toString();
                         finalResult.put("/tx_error_packets", value); // Add to finalResult
-                        System.out.println("finaling ourpur"+finalResult);
                         break;
                     case "Rule Not Hit Packets":
 
@@ -227,8 +221,6 @@ public class IngressStatListDTO {
                 }
             }
         }
-
-        System.out.println("====finalResult======" + finalResult);
         return finalResult;
     }
 }

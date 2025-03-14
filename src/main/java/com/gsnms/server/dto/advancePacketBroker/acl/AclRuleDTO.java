@@ -7,6 +7,7 @@ import com.gsnms.server.dto.advanceResponse.acl.*;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.Data;
 
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -69,7 +70,7 @@ public class AclRuleDTO {
                 break;
             case "combined":
                 Map<String, Object> combinedObj = (Map<String, Object>) ruleMap.get("rule_cfg");
-                this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj);
+                this.rule_cfg = new AclConfigGroupRuleCombinedDTO((List<Map<String, Object>>) combinedObj);
                 break;
             default:
                 // Handle cases where rule_type does not match any of the expected values

@@ -1,6 +1,9 @@
 package com.gsnms.server.utils;
 
+import com.arangodb.velocypack.deps.com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.ServerApplication;
+import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
@@ -185,6 +188,23 @@ public class AdvanceCommonUtils {
 
     }
 
+//    public String getUserLogin(String device) {
+//        try {
+//            ServerApplication.disableSSLVerification();
+//            Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(device);
+//            AdvanceDeviceEntity advanceDeviceEntity;
+//            if (devicesEntityOptional.isPresent()) {
+//                advanceDeviceEntity = devicesEntityOptional.get();
+//                return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
+//            }
+//        } catch (Exception e) {
+//            System.out.println("device details"+device);
+//            LOGGER.error("Error while getting Login into device: " + device, e);
+//              return ResponseEntity.ok(new BaseResponseDTO("Unauthorized", 500));
+//
+//        }
+//    }
+
     public String getUserLogin(String device) {
         try {
             ServerApplication.disableSSLVerification();
@@ -200,6 +220,7 @@ public class AdvanceCommonUtils {
         }
         return device;
     }
+
 
 
     public String getUserLogout(String device) {

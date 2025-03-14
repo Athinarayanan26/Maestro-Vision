@@ -15,23 +15,22 @@ import java.util.Map;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class AclConfigGroupRuleIpsetDTO {
-    @JsonProperty(value = "Sip")
+    @JsonProperty(value = "Source Ip")
     private String sip;
 
-    @JsonProperty(value = "Dip")
+    @JsonProperty(value = "Destination Ip")
     private String dip;
 
-    @JsonProperty(value = "Sport")
+    @JsonProperty(value = "Source Port")
     private int sport;
 
-    @JsonProperty(value = "Dport")
+    @JsonProperty(value = "Destination Port")
     private int dport;
 
     @JsonProperty(value = "Proto")
     private int proto;
 
     public AclConfigGroupRuleIpsetDTO(Map<String, Object> listRuleTypeObj) {
-        System.out.print("====listRuleTypeObj======"+listRuleTypeObj);
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
         this.sip = advanceCommonUtils.convertToString(listRuleTypeObj.getOrDefault("sip", listRuleTypeObj.getOrDefault("sip", "")));
@@ -40,47 +39,27 @@ public class AclConfigGroupRuleIpsetDTO {
         this.dport = advanceCommonUtils.convertToInt(listRuleTypeObj.getOrDefault("dport", listRuleTypeObj.getOrDefault("dport", 0)));
         this.proto = advanceCommonUtils.convertToInt(listRuleTypeObj.getOrDefault("proto", listRuleTypeObj.getOrDefault("proto", 0)));
 
-
-
     }
-
-//    public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
-//        Map<String, Object> resultMap = new HashMap<>();
-//        System.out.println("=======================sip,dip etc=============="+originalRuleCfg);
-//        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-//
-//        // Convert the fields back to a map
-//        resultMap.put("sip", this.sip != null ? this.sip : "");
-//        resultMap.put("dip", this.dip != null ? this.dip : "");
-//        resultMap.put("sport", advanceCommonUtils.convertToString(this.sport));
-//        resultMap.put("dport", advanceCommonUtils.convertToString(this.dport));
-//        resultMap.put("proto", advanceCommonUtils.convertToString(this.proto));
-//
-//        return resultMap;
-//    }
 
 
     public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
         Map<String, Object> resultMap = new HashMap<>();
-        System.out.println("=======================sip,dip etc=============="+originalRuleCfg);
 
-        // Use originalRuleCfg values if they exist; otherwise, use current object's fields
-        resultMap.put("sip", originalRuleCfg.containsKey("Sip") ? originalRuleCfg.get("Sip") : (this.sip != null ? this.sip : ""));
-        resultMap.put("dip", originalRuleCfg.containsKey("Dip") ? originalRuleCfg.get("Dip") : (this.dip != null ? this.dip : ""));
-        resultMap.put("sport", originalRuleCfg.containsKey("Sport") ? originalRuleCfg.get("Sport") : this.sport);
-        resultMap.put("dport", originalRuleCfg.containsKey("Dport") ? originalRuleCfg.get("Dport") : this.dport);
-        resultMap.put("proto", originalRuleCfg.containsKey("Proto") ? originalRuleCfg.get("Proto") : this.proto);
-
-
-
-        // Use ternary operators to check for null values
-//        resultMap.put("sport", this.sport != null ? String.valueOf(this.sport) : "0");
-//        resultMap.put("dport", this.dport != null ? String.valueOf(this.dport) : "0");
-//        resultMap.put("proto", this.proto != null ? String.valueOf(this.proto) : "0");
-
+        if (originalRuleCfg.containsKey("Source Ip")) {
+            resultMap.put("sip", originalRuleCfg.get("Source Ip"));
+        }
+        if (originalRuleCfg.containsKey("Destination Ip") ) {
+            resultMap.put("dip", originalRuleCfg.get("Destination Ip"));
+        }
+        if (originalRuleCfg.containsKey("Source Port") ) {
+            resultMap.put("sport", originalRuleCfg.get("Source Port"));
+        }
+        if (originalRuleCfg.containsKey("Destination Port")) {
+            resultMap.put("dport", originalRuleCfg.get("Destination Port"));
+        }
+        if (originalRuleCfg.containsKey("Proto")) {
+            resultMap.put("proto", originalRuleCfg.get("Proto"));
+        }
         return resultMap;
     }
-
-
-
 }

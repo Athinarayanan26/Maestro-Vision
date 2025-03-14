@@ -48,4 +48,6 @@ public class SystemEntity {
     private Object config;
 
     private Object FusionNos;
+
+    private Object syncdrop;
 }

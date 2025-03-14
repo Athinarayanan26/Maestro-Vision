@@ -23,15 +23,17 @@ public class IngressTcpEncapConfigDTO {
     public IngressTcpEncapConfigDTO(Map<String, Object> dynamicValue) {
 
         if (dynamicValue != null) {
-            this.listen_port = getStringFromMap(dynamicValue, "listen_port");
-            this.passthrough_intf = getStringFromMap(dynamicValue, "passthrough_intf");
-            this.passthrough_server_id = getStringFromMap(dynamicValue, "passthrough_server_id");
-            this.server_on = getStringFromMap(dynamicValue, "server_on");
+
+            this.passthrough_intf = getStringFromMap(dynamicValue, "passthrough_intf","false");
+            this.server_on = getStringFromMap(dynamicValue, "server_on","null");
+            this.listen_port = dynamicValue.getOrDefault("listen_port", 0);
+            this.passthrough_server_id = dynamicValue.getOrDefault("passthrough_server_id", 0);
+
         }
     }
-    private String getStringFromMap(Map<String, Object> map, String key) {
+    private String getStringFromMap(Map<String, Object> map, String key, String val) {
         Object value = map.get(key);
-        return value != null ? value.toString() : "";
+        return value != null ? value.toString() : val;
     }
 
     public Object toPutMap() {

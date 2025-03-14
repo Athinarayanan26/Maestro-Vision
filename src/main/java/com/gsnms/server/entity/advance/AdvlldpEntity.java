@@ -6,20 +6,22 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
-    @Document(collection = "sys_debug")
-    @Data
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public class MemCheckEntity {
-        @Id
-        private String id;
 
-        @ArangoId
-        private String arangoId;
-        private String deviceId;
-        private String pre_tasks;
-    }
+@Document(collection = "lldp")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class AdvlldpEntity {
 
+    @Id
+    private String id;
 
+    @ArangoId
+    private String arangoId;
 
+    private String deviceId;
 
+    private Object config;
+
+    private Object stat;
+}

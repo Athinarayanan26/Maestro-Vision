@@ -15,11 +15,11 @@ public class ActionConfigTunnelMplsDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "mplsLayers")
+    @JsonProperty(value = "Mpls Layers")
     private Object mpls_layers;
     public ActionConfigTunnelMplsDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
-        this.mpls_layers = obj.getOrDefault("mplsLayers", "");
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.mpls_layers = obj.getOrDefault("mpls_layers", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -47,7 +47,7 @@ public class ActionConfigTunnelMplsDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.mpls_layers != null) map.put("mplsLayers", this.mpls_layers);
+        if (this.mpls_layers != null) map.put("mpls_layers", this.mpls_layers);
         return map;
     }
 

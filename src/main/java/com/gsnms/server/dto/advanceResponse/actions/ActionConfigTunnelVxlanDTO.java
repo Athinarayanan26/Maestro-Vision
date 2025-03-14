@@ -11,15 +11,17 @@ import java.util.Map;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+
 public class ActionConfigTunnelVxlanDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "vxlanLayers")
+    @JsonProperty(value = "Vxlan Layers")
     private Object vxlan_layers;
+
     public ActionConfigTunnelVxlanDTO(Map<String, Object> obj) {
-        this.switchField = obj.getOrDefault("switch", "");
-        this.vxlan_layers = obj.getOrDefault("vxlanLayers", "");
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.vxlan_layers = obj.getOrDefault("vxlan_layers", 0);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
@@ -47,7 +49,7 @@ public class ActionConfigTunnelVxlanDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.vxlan_layers != null) map.put("vxlanLayers", this.vxlan_layers);
+        if (this.vxlan_layers != null) map.put("vxlan_layers", this.vxlan_layers);
         return map;
     }
 }

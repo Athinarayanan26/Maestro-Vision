@@ -16,28 +16,21 @@ public class ActionConfigEditMacDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "tenant_vni")
-    private String tenantVni;
+    @JsonProperty(value = "Edit Mac Source")
+    private String edit_mac_src;
 
-    @JsonProperty(value = "tenant_id")
-    private String tenantId;
+    @JsonProperty(value = "Edit Mac Destination")
+    private String edit_mac_dst;
 
-    @JsonProperty(value = "edit_mac_src")
-    private String editMacSrc;
+    @JsonProperty(value = "Edit Mac Type")
+    private Object edit_mac_type;
 
-    @JsonProperty(value = "edit_mac_dst")
-    private String editMacDst;
-
-    @JsonProperty(value = "edit_mac_type")
-    private Object editMacType;
     public ActionConfigEditMacDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.switchField = obj.getOrDefault("switch", "");
-        this.tenantVni = obj.containsKey("tenantVni") ? advanceCommonUtils.convertToString(obj.get("tenantVni")) : "";
-        this.tenantId = obj.containsKey("tenantId") ? advanceCommonUtils.convertToString(obj.get("tenantId")) : "";
-        this.editMacSrc = obj.containsKey("editMacSrc") ? advanceCommonUtils.convertToString(obj.get("editMacSrc")) : "";
-        this.editMacDst = obj.containsKey("editMacDst") ? advanceCommonUtils.convertToString(obj.get("editMacDst")) : "";
-        this.editMacType = obj.containsKey("editMacType") ? advanceCommonUtils.convertToString(obj.get("editMacType")) : "";
+        this.switchField = obj.getOrDefault("switch", 0);
+        this.edit_mac_src = obj.getOrDefault("edit_mac_src", "").toString();
+        this.edit_mac_dst = obj.getOrDefault("edit_mac_dst", "").toString();
+        this.edit_mac_type = obj.getOrDefault("edit_mac_type", "").toString();
 
     }
 
@@ -54,17 +47,11 @@ public class ActionConfigEditMacDTO {
             if (key.equals("Switch")) {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
-            }
-            if (key.equals("tenantVni")) {
-                System.out.println("sample_output_mode");
-                resultMap.put("tenant_vni", value);
-            } else if (key.equals("tenantId")) {
-                resultMap.put("tenant_id", value);
-            }else if (key.equals("editMacSrc")) {
+            }else if (key.equals("Edit Mac Source")) {
                 resultMap.put("edit_mac_src", value);
-            }else if (key.equals("editMacDst")) {
+            }else if (key.equals("Edit Mac Destination")) {
                 resultMap.put("edit_mac_dst", value);
-            }else if (key.equals("editMacType")) {
+            }else if (key.equals("Edit Mac Type")) {
                 resultMap.put("edit_mac_type", value);
             }
 
@@ -76,11 +63,9 @@ public class ActionConfigEditMacDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (this.switchField != null) map.put("switch", this.switchField);
-        if (this.tenantVni != null) map.put("tenant_vni", this.tenantVni);
-        if (this.tenantId != null) map.put("tenant_id", this.tenantId);
-        if (this.editMacSrc != null) map.put("edit_mac_src", this.editMacSrc);
-        if (this.editMacDst != null) map.put("edit_mac_dst", this.editMacDst);
-        if (this.editMacType != null) map.put("edit_mac_type", this.editMacType);
+        if (this.edit_mac_src != null) map.put("edit_mac_src", this.edit_mac_src);
+        if (this.edit_mac_dst != null) map.put("edit_mac_dst", this.edit_mac_dst);
+        if (this.edit_mac_type != null) map.put("edit_mac_type", this.edit_mac_type);
         return map;
     }
 

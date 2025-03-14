@@ -24,11 +24,11 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getInterfaceStat(String deviceId);
 
-    ResponseEntity<Object> getIngressStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
+    ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
 
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
 
-    ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId);
+    // ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId);
 
     ResponseEntity<Object> getSystemFrestMem(String deviceId);
 
@@ -122,9 +122,6 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getRuleToActionConfig(String deviceId);
 
-    ResponseEntity<Object> getMemCheck(String deviceId);
-
-
     ResponseEntity<Object> getIngressGroup(String deviceId);
 
     ResponseEntity<Object> getIngressGroupStat(String deviceId);
@@ -146,4 +143,21 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getInterfaceintfConfig(String deviceId);
 
     ResponseEntity<Object> getInterfaceintfInfo(String deviceId);
+
+    ResponseEntity<Object> getInterfacePhyStat(String deviceId);
+
+    ResponseEntity<Object> getInterfacePhyConfig(String deviceId);
+
+    ResponseEntity<Object> getInterfacePcapStatus(String deviceId);
+
+    ResponseEntity<Object> getlldpconfig(String deviceId);
+
+    ResponseEntity<Object> getLldpStats(String deviceId);
+
+    ResponseEntity<Object> getSystemSyncdrop(String deviceId);
+
+    ResponseEntity<Object> getParticularIngressGroup(String deviceId, String id);
+
+    ResponseEntity<Object> getActionParitucularConfig(String deviceId, String id);
+
 }

@@ -36,8 +36,11 @@ public class IngressConfigDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
 
+
+    @JsonProperty("Ingress Params")
     private Map<String, Object> ingressParams = new HashMap<>();
 
+    @JsonProperty("Ingress Id")
     private Map<String, IngressConfigListDTO> ingressId = new HashMap<>();
 
     public IngressConfigDTO(Map<String, Object> sflowMap) {
@@ -62,6 +65,8 @@ public class IngressConfigDTO {
     }
 
     public Map<String, Object> toMap() {
+
+        System.out.println("mapping to");
 
         Map<String, Object> map = new HashMap<>();
         Map<String, Object> modifiedSflowParams = new HashMap<>();
@@ -102,12 +107,15 @@ public class IngressConfigDTO {
 
 
     @JsonAnyGetter
-
     public Map<String, Object> getIngressParams() {
         return ingressParams;
     }
 
+
    public Map<String, Object> toPutMap() {
+
+
+        System.out.println("mapping");
          Map<String, Object> map = new HashMap<>();
 
          for (Map.Entry<String, IngressConfigListDTO> entry : ingressId.entrySet()) {

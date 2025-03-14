@@ -11,7 +11,7 @@ public class IngressTcpIpStackConfigDTO {
     @JsonProperty(value = "Server Ip List")
     private Object server_ip_list;  // You might want to change this type based on your requirements
     @JsonProperty(value = "Tcpip Stack On")
-    private String tcpip_stack_on;
+    private Object tcpip_stack_on;
 
     public IngressTcpIpStackConfigDTO() {}
 
@@ -66,7 +66,7 @@ public class IngressTcpIpStackConfigDTO {
                     this.server_ip_list = value; // Adjust this based on your requirements
                     break;
                 case "Tcpip Stack On":
-                    this.tcpip_stack_on = String.valueOf(value);
+                    this.tcpip_stack_on = value;
                     break;
                 default:
                     System.out.println("Unknown key: " + key);

@@ -1,12 +1,27 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 import java.util.HashMap;
 import java.util.Map;
 
+@AllArgsConstructor
+
+
+
+@Data
+//@AllArgsConstructor
+@NoArgsConstructor
+
 public class IngressStatusDTO {
 
-    // Removed the @JsonProperty annotation here, just keeping the map
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+
     private Map<String, IngressStatusListDTO> interfaceId = new HashMap<>();
 
     public IngressStatusDTO(Map<String, Object> sflowMap) {
@@ -30,11 +45,5 @@ public class IngressStatusDTO {
                 System.err.println("Unexpected value type for key: " + key);
             }
         }
-    }
-
-    // Use @JsonAnyGetter to serialize the map directly
-    @JsonAnyGetter
-    public Map<String, IngressStatusListDTO> getInterfaceId() {
-        return interfaceId;
     }
 }

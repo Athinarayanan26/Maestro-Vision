@@ -17,10 +17,10 @@ public class ActionConfigEncapsListDTO {
     @JsonProperty(value = "Switch")
     private Object switchField;
 
-    @JsonProperty(value = "Erspan Dmac")
+    @JsonProperty(value = "Erspan Destination Mac")
     private String erspan_dmac;
 
-    @JsonProperty(value = "Erspan Dip")
+    @JsonProperty(value = "Erspan Destination Ip")
     private String erspan_dip;
 
     @JsonProperty(value = "Erspan Type")
@@ -34,25 +34,13 @@ public class ActionConfigEncapsListDTO {
 
 
     public ActionConfigEncapsListDTO(Map<String, Object> vlanObj) {
-        if (vlanObj == null || vlanObj.isEmpty()) {
-            System.out.println("vlanObj is empty or null.");
-        } else {
-            AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-            this.switchField = vlanObj.getOrDefault("switch", "");
 
-            this.erspan_dmac = vlanObj.containsKey("erspan_dmac") ?
-                    advanceCommonUtils.convertToString(vlanObj.get("erspan_dmac")) : "";
-
-            this.erspan_dip = vlanObj.containsKey("erspan_dip") ?
-                    advanceCommonUtils.convertToString(vlanObj.get("erspan_dip")) : "";
-
-            this.erspan_type = vlanObj.containsKey("erspan_type") ?
-                    advanceCommonUtils.convertToString(vlanObj.get("erspan_type")) : "";
-
-            this.erspan_dscp = vlanObj.getOrDefault("erspan_dscp", "");
-
-            this.erspan_session_id = vlanObj.getOrDefault("erspan_session_id", "");
-        }
+        this.switchField = vlanObj.getOrDefault("switch", 0);
+        this.erspan_dmac = vlanObj.getOrDefault("erspan_dmac", "").toString();
+        this.erspan_dip = vlanObj.getOrDefault("erspan_dip", "").toString();
+        this.erspan_type = vlanObj.getOrDefault("erspan_type", "").toString();
+        this.erspan_dscp = vlanObj.getOrDefault("erspan_dscp", 0);
+        this.erspan_session_id = vlanObj.getOrDefault("erspan_session_id", 0);
     }
 
 
@@ -70,10 +58,10 @@ public class ActionConfigEncapsListDTO {
                 System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
-            if (key.equals("Erspan Dmac")) {
+            if (key.equals("Erspan Destination Mac")) {
                 System.out.println("erspan_dmac");
                 resultMap.put("erspan_dmac", value);
-            } else if (key.equals("Erspan Dip")) {
+            } else if (key.equals("Erspan Destination Ip")) {
                 resultMap.put("erspan_dip", value);
             } else if (key.equals("Erspan Type")) {
                 resultMap.put("erspan_type", value);

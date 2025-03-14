@@ -3,9 +3,13 @@ package com.gsnms.server.service.device;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
+import com.gsnms.server.dto.advanceResponse.acl.AclDTO;
 import com.gsnms.server.entity.*;
 
+import com.gsnms.server.entity.advance.AclEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
+import com.gsnms.server.entity.advance.IngressEntity;
+import com.gsnms.server.entity.advance.RuleToActionEntity;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.service.common.CommonService;
@@ -100,6 +104,8 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private AclRepository aclRepository;
     @Autowired
+    private AclConfigRepository aclConfigRepository;
+    @Autowired
     private ActionsRepository actionsRepository;
     @Autowired
     private AdvanceAlarmRepository advanceAlarmRepository;
@@ -132,8 +138,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private LicenseRepository licenseRepository;
     @Autowired
-    private MemCheckRepository memCheckRepository;
-    @Autowired
     private NetflowRepository netflowRepository;
     @Autowired
     private RuleToActionRepository ruleToActionRepository;
@@ -159,7 +163,10 @@ public class DeviceServiceImpl implements DeviceService {
     private TcpipStackRepository tcpipStackRepository;
     @Autowired
     private TcpReassRepository tcpReassRepository;
-
+    @Autowired
+    private LldpRepository lldpRepository;
+    @Autowired
+    private DeviceRepository devicesRepository;
 
     public static String toJsonString(Map<String, String> map) {
         try {
@@ -308,6 +315,7 @@ public class DeviceServiceImpl implements DeviceService {
 
                 if (!advdevicesEntityList.isEmpty()) {
                     aclRepository.deleteByDeviceId(deviceId);
+                    aclConfigRepository.deleteByDeviceId(deviceId);
                     actionsRepository.deleteByDeviceId(deviceId);
                     advanceAlarmRepository.deleteByDeviceId(deviceId);
                     dnsRepository.deleteByDeviceId(deviceId);
@@ -323,7 +331,6 @@ public class DeviceServiceImpl implements DeviceService {
                     interfaceStatsRepository.deleteByDeviceId(deviceId);
                     ipReassRepository.deleteByDeviceId(deviceId);
                     licenseRepository.deleteByDeviceId(deviceId);
-                    memCheckRepository.deleteByDeviceId(deviceId);
                     netflowRepository.deleteByDeviceId(deviceId);
                     ruleToActionRepository.deleteByDeviceId(deviceId);
                     sflowRepository.deleteByDeviceId(deviceId);
@@ -743,13 +750,15 @@ public class DeviceServiceImpl implements DeviceService {
             pollingIntervalEntity.setDeviceProcessPollingInterval(devicePollingRequestDTO.getDevicePollingProcessInterval());
         if (devicePollingRequestDTO.getSyslogId() != null) {
             pollingIntervalEntity.setSyslogId(devicePollingRequestDTO.getSyslogId());
-            pollingIntervalRepository.save(pollingIntervalEntity);
+           // pollingIntervalRepository.save(pollingIntervalEntity);
 
             List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
 
             // Update System log polling interval
             commonUtils.updateSysLogsWithDevice(devicePollingRequestDTO.getSyslogId(), devicesEntityList);
+          //  pollingIntervalRepository.save(pollingIntervalEntity);
         }
+        pollingIntervalRepository.save(pollingIntervalEntity);
         return ResponseEntity.ok(new BaseResponseDTO("Given polling details is updated successfully", 200));
     }
 
@@ -871,6 +880,7 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> getMapRulePageList(PaginationDTO paginationDTO) {
         Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize());
         List<MapRuleResponseListDTO> mapRuleResponseList = new ArrayList<>();
+
         Map<String, Object> response = new HashMap<>();
         int totalItems = 0;
         if (!Objects.equals(paginationDTO.getDeviceId(), null) && !Objects.equals(paginationDTO.getMapId(), null)) {
@@ -898,9 +908,11 @@ public class DeviceServiceImpl implements DeviceService {
                 }
             }
         }
+        response = acllist(response);
         response.put("totalItems", totalItems);
         response.put("devices", mapRuleResponseList);
         response.put("totalPages", calculateTotalPages(mapRuleResponseList.size(), paginationDTO.getPageSize()));
+
         return ResponseEntity.ok(response);
     }
 
@@ -970,6 +982,141 @@ public class DeviceServiceImpl implements DeviceService {
 
         return ruleDTOList;
     }
+
+    private Map<String, Object> acllist (Map<String, Object> object1) {
+
+        List<String> deviceIds = advanceDeviceRepository.findAllDeviceIds();
+
+        Map<String, Object> aclConfig = new HashMap<>();
+        Map<String, Object> ingressConfig = new HashMap<>();
+        Map<String, Object> ruleToActionConfig = new HashMap<>();
+
+        Map<String, List<AclDTO>> aclGroupRulesMap = new HashMap<>();
+        for (String deviceId : deviceIds) {
+            Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(deviceId);
+            if (devicesEntityOptional.isPresent()) {
+                Optional<AclEntity> aclEntityOptional = aclRepository.findByDeviceId(deviceId);
+                if (aclEntityOptional.isPresent()) {
+                    AclEntity acl = aclEntityOptional.get();
+                    aclConfig = (Map<String, Object>) acl.getConfig();
+                }
+                Optional<IngressEntity> ingressEntityOptional = ingressRepository.findByDeviceId(deviceId);
+                if (ingressEntityOptional.isPresent()) {
+                    IngressEntity ingress = ingressEntityOptional.get();
+                    ingressConfig = (Map<String, Object>) ingress.getConfig();
+                }
+                Optional<RuleToActionEntity> ruleToActionEntityOptional = ruleToActionRepository.findByDeviceId(deviceId);
+                if (ruleToActionEntityOptional.isPresent()) {
+                    RuleToActionEntity ruleToAction = ruleToActionEntityOptional.get();
+                    ruleToActionConfig = (Map<String, Object>) ruleToAction.getConfig();
+                }
+
+                // Process ACL configurations
+                Map<String, Integer> igAclRuleGroups = extractAclRuleGroups(ingressConfig); // (e.g.IG48=48)
+
+                for (Map.Entry<String, Object> aclGroupEntry : aclConfig.entrySet()) {
+                    String groupKey = aclGroupEntry.getKey(); // e.g., "group_9"
+                    Map<String, Object> aclGroupRules = (Map<String, Object>) aclGroupEntry.getValue();
+
+                    List<AclDTO> ruleList = new ArrayList<>();
+
+                    // Extract number after the underscore from groupKey (e.g., "group_9" -> 9)
+                    String groupNumberStr = groupKey.split("_")[1];
+                    int groupNumber = Integer.parseInt(groupNumberStr);
+
+                    String igname = igAclRuleGroups.entrySet().stream()
+                            .filter(entry -> entry.getValue().equals(groupNumber))
+                            .map(Map.Entry::getKey)
+                            .findFirst()
+                            .orElse(null);
+
+                    // Iterate over each rule in the group
+                    for (Map.Entry<String, Object> aclRuleEntry : aclGroupRules.entrySet()) {
+
+                        String ruleKey = aclRuleEntry.getKey(); // e.g., "9", "10", etc.
+                        Map<String, Object> ruleDetails = (Map<String, Object>) aclRuleEntry.getValue();
+
+                        // Create AclDTOArray for each rule
+                        AclDTO aclDTOArray = new AclDTO();
+                        aclDTOArray.setDeviceId(deviceId);
+                        aclDTOArray.setFrom(igname);
+                        aclDTOArray.setRule(aclRuleEntry); // Set the rule details
+
+                        if (igname != null) {
+                            processRuleToAction(aclDTOArray, igname, ruleToActionConfig, ruleKey);
+                        }
+
+                        /* for (Map.Entry<String, Object> ruleToActionEntry : ruleToActionConfig.entrySet()) {
+                            String igKey = ruleToActionEntry.getKey();  // e.g., "IG48", "IG49"
+
+                            if (igKey.equals(igname)) {
+                                Map<String, Object> ingressCfg = (Map<String, Object>) ruleToActionEntry.getValue();
+                                Map<String, Object> ruleToActionMap = (Map<String, Object>) ingressCfg.get("ingress_config");
+                                Map<String, Object> ruleToAction = (Map<String, Object>) ruleToActionMap.get("rule_to_action");
+
+                                for (Map.Entry<String, Object> ruleToActionPair : ruleToAction.entrySet()) {
+                                    String actionKey = ruleToActionPair.getKey(); // ruleKey e.g., 45, 12
+                                    Long actionValue = (Long) ruleToActionPair.getValue();
+
+                                    if (actionKey.toString().equals(aclDTOArray.getFrom())) {
+                                        // Match found: ruleKey equals getFrom, set the value for setTo
+                                        aclDTOArray.setTo(actionValue.toString()); // Set 'to' with the matched action value
+                                    }
+                                }
+                            }
+                        } */
+                        // Add the rule to the list
+                        ruleList.add(aclDTOArray);
+                    }
+                    // Map the groupKey to the list of rules
+                    if (ruleList != null && !ruleList.isEmpty()) {
+                        aclGroupRulesMap.put(groupKey, ruleList);
+                    }
+                }
+            }
+        }
+        object1.put("aclGroupRules", aclGroupRulesMap);
+        return object1;
+    }
+
+    private Map<String, Integer> extractAclRuleGroups(Map<String, Object> ingressConfig) {
+        Map<String, Integer> igAclRuleGroupMap = new HashMap<>();
+        for (Map.Entry<String, Object> entry : ingressConfig.entrySet()) {
+            String igIndex = entry.getKey(); // Example: "IG48"
+            Object config = entry.getValue();
+
+            if (config instanceof Map) {
+                Map<String, Object> configMap = (Map<String, Object>) config;
+                if (configMap.containsKey("ingress_config")) {
+                    Map<String, Object> ingressCfg = (Map<String, Object>) configMap.get("ingress_config");
+
+                    if (ingressCfg.containsKey("acl_rule_group")) {
+                        Object aclRuleGroup = ingressCfg.get("acl_rule_group");
+                        if (aclRuleGroup instanceof List) {
+                            List<Long> aclRuleGroupList = (List<Long>) aclRuleGroup;
+
+                            if (!aclRuleGroupList.isEmpty()) {
+                                igAclRuleGroupMap.put(igIndex, aclRuleGroupList.get(0).intValue());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return igAclRuleGroupMap;
+    }
+    private void processRuleToAction(AclDTO aclDTO, String igname, Map<String, Object> ruleToActionConfig, String ruleKey) {
+        Map<String, Object> ingressCfg = (Map<String, Object>) ruleToActionConfig.get(igname);
+        if (ingressCfg != null) {
+            Map<String, Object> ruleToActionMap = (Map<String, Object>)
+                    ((Map<String, Object>) ingressCfg.get("ingress_config"))
+                            .get("rule_to_action");
+            if (ruleToActionMap != null && ruleToActionMap.containsKey(ruleKey)) {
+                aclDTO.setTo(ruleToActionMap.get(ruleKey).toString());
+            }
+        }
+    }
+
 
     private int calculateTotalPages(int totalItems, int pageSize) {
         return (int) Math.ceil((double) totalItems / pageSize);
@@ -1996,5 +2143,35 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
 
+    public ResponseEntity<List<LldpDTO>> getLldpResponse() {
+        List<LldpDTO> lldpResponseDTOList = new ArrayList<>();
 
+        Iterable<DevicesEntity> devicesEntities = devicesRepository.findAll();
+
+        devicesEntities.forEach(device -> {
+            if (device.getLldp() != null) {
+                String systemName = device.getSystemName();
+                String systemDescription = device.getSystemDescription();
+                String version = device.getVersion();
+                String systemModel = device.getSystemModel();
+                List<LldpEntity> filteredLldpEntities = new ArrayList<>();
+                for (LldpEntity lldpEntity : device.getLldp()) {
+                    if (lldpEntity.getName().startsWith("Ethernet")) {
+                        filteredLldpEntities.add(lldpEntity);
+                    }
+
+
+
+
+                }
+                if (!filteredLldpEntities.isEmpty()) {
+                    lldpResponseDTOList.add(new LldpDTO(device.getDeviceId(),
+                            systemName, systemDescription, version,
+                            systemModel, filteredLldpEntities
+                    ));
+                }
+            }
+        });
+        return ResponseEntity.ok(lldpResponseDTOList);
+    }
 }
