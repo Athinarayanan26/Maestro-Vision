@@ -48,6 +48,7 @@ db._create("polling_interval_entity");
 db._create("port_channel");
 db._create("refresh_token");
 db._create("roles");
+db._create("route");
 db._create("rule");
 db._create("rule2action");
 db._create("sampleEntity");
