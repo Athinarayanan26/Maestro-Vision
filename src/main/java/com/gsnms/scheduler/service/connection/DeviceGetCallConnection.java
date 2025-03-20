@@ -42,6 +42,17 @@ public class DeviceGetCallConnection {
 
     public JSONObject invokeREST(String device, String node) {
         try {
+            //getUserLogin(device);
+            String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
+            JSONObject Node = new JSONObject(JsonString);
+            return Node;
+        } catch (Exception e) {
+            LOGGER.error("Error while getting " + node + " for device: " + device, e);
+            return null;
+        }
+    }
+    public JSONObject invokeREST1(String device, String node) {
+        try {
             getUserLogin(device);
             String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
             JSONObject Node = new JSONObject(JsonString);
@@ -77,7 +88,7 @@ public class DeviceGetCallConnection {
     public byte[] invokeRESTByte(String device, String node) {
         try {
             // Fetch the response as a byte array
-            getUserLogin(device);
+            //getUserLogin(device);
             byte[] responseBytes = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, byte[].class);
             return responseBytes;
         } catch (Exception e) {
@@ -90,7 +101,7 @@ public class DeviceGetCallConnection {
     // REST call method to fetch the config
     public JSONObject invokeRESTnew(String device, String node) {
         try {
-            getUserLogin(device);
+            //getUserLogin(device);
             String jsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
             if (jsonString == null || jsonString.isEmpty()) {
                 return null;
@@ -106,7 +117,7 @@ public class DeviceGetCallConnection {
     public String invokeRESTRaw(String device, String node) {
         try {
             // Fetch the raw response as a plain String
-            getUserLogin(device);
+            //getUserLogin(device);
             String rawText = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
             return rawText;
         } catch (Exception e) {

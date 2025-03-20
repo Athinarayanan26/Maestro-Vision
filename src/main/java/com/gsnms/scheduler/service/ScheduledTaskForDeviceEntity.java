@@ -5,6 +5,8 @@ import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.utils.Constants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
@@ -15,6 +17,8 @@ import java.util.concurrent.ScheduledFuture;
 
 @Component
 public class ScheduledTaskForDeviceEntity {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ScheduledTaskForDeviceEntity.class);
 
     boolean login;
 
@@ -90,6 +94,7 @@ public class ScheduledTaskForDeviceEntity {
     }
 
     private void executeTask() {
+        LOGGER.info("DEVICE ENTITY");
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
         Iterable<AdvancePBDeviceEntity> advanceDeviceList = advancePBDeviceRepository.findAll();
 
@@ -98,8 +103,10 @@ public class ScheduledTaskForDeviceEntity {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
+                        System.out.println("SONIC START DEVICE ENTITY:" + device.getDeviceId());
                         sonicDeviceService.updateSonicDevice(device);
                         sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
+                        System.out.println("SONIC END DEVICE ENTITY" + device.getDeviceId());
                         //sonicDeviceService.updateSonicMapRule(device.getDeviceId());
                     }
                 }
@@ -109,7 +116,9 @@ public class ScheduledTaskForDeviceEntity {
             advanceDeviceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+
                             advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
+                            advancePacketBrokerService.updateSystem(device.getDeviceId());
 //                       advancePacketBrokerService.updateAdvanceDevice(device);
 //                       advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
                     }

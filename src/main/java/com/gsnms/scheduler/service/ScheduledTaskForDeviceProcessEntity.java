@@ -5,6 +5,8 @@ import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.utils.Constants;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
@@ -15,6 +17,7 @@ import java.util.concurrent.ScheduledFuture;
 
 @Component
 public class ScheduledTaskForDeviceProcessEntity {
+    private static final Logger LOGGER = LoggerFactory.getLogger(ScheduledTaskForDeviceProcessEntity.class);
 
     @Autowired
     private CronConfig cronConfig;
@@ -41,6 +44,7 @@ public class ScheduledTaskForDeviceProcessEntity {
         System.out.println("Original Cron Expression in Device Process: " + cronExpression);
 
         String convertedCronExpression = convertSecondsToMinutes(cronExpression);
+        System.out.println("Converted Cron Expression: " + convertedCronExpression);
         if (scheduledFuture != null) {
             scheduledFuture.cancel(false);
         }
@@ -73,6 +77,8 @@ public class ScheduledTaskForDeviceProcessEntity {
     }
 
     private void executeTask() {
+
+        LOGGER.info("Device Process");
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
         Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
 
@@ -98,6 +104,8 @@ public class ScheduledTaskForDeviceProcessEntity {
 
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+                        advancePacketBrokerService.updateIngressGroup1(device.getDeviceId());
+                        advancePacketBrokerService.updateActions1(device.getDeviceId());
 
                         advancePacketBrokerService.updateSystem(device.getDeviceId());
                         advancePacketBrokerService.updateInterfaces(device.getDeviceId());
@@ -115,11 +123,11 @@ public class ScheduledTaskForDeviceProcessEntity {
                         advancePacketBrokerService.updateSysDebug(device.getDeviceId());
                         advancePacketBrokerService.updateGre(device.getDeviceId());
                         advancePacketBrokerService.updateLicense(device.getDeviceId());
-                        advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
+                        //advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
                         advancePacketBrokerService.updateAcl(device.getDeviceId());
                         advancePacketBrokerService.updateSnmp(device.getDeviceId());
                         //advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
-                        advancePacketBrokerService.updateActions(device.getDeviceId());
+                        //advancePacketBrokerService.updateActions(device.getDeviceId());
                         advancePacketBrokerService.updateHwDpdk(device.getDeviceId());
                         //advancePacketBrokerService.updateDns(device.getDeviceId());
                         advancePacketBrokerService.updateRule2Action(device.getDeviceId());
@@ -127,6 +135,37 @@ public class ScheduledTaskForDeviceProcessEntity {
                         advancePacketBrokerService.updateFlow(device.getDeviceId());
                         advancePacketBrokerService.updateSyslog(device.getDeviceId());
                         advancePacketBrokerService.updateLldp(device.getDeviceId());
+/*
+                        advancePacketBrokerService.updateSystem(device.getDeviceId());
+                        advancePacketBrokerService.updateInterfaces(device.getDeviceId());
+                        advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
+                        advancePacketBrokerService.updateActions(device.getDeviceId());
+
+                        advancePacketBrokerService.updateNetflow(device.getDeviceId());
+                        advancePacketBrokerService.updateFlowRegex(device.getDeviceId());
+                        advancePacketBrokerService.updateSflow(device.getDeviceId());
+                        advancePacketBrokerService.updateElag(device.getDeviceId());
+                        advancePacketBrokerService.updateTcpReass(device.getDeviceId());
+                        advancePacketBrokerService.updateHttp(device.getDeviceId());
+                        advancePacketBrokerService.updateGtpv2(device.getDeviceId());
+                        advancePacketBrokerService.updateSip(device.getDeviceId());
+                        advancePacketBrokerService.updateIpReass(device.getDeviceId());
+                        advancePacketBrokerService.updateTcpipStack(device.getDeviceId());
+                        advancePacketBrokerService.updateSysDebug(device.getDeviceId());
+                        advancePacketBrokerService.updateGre(device.getDeviceId());
+                        advancePacketBrokerService.updateLicense(device.getDeviceId());
+
+                        advancePacketBrokerService.updateAcl(device.getDeviceId());
+                        advancePacketBrokerService.updateSnmp(device.getDeviceId());
+                        advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
+
+                        advancePacketBrokerService.updateHwDpdk(device.getDeviceId());
+                        //advancePacketBrokerService.updateDns(device.getDeviceId());
+                        advancePacketBrokerService.updateRule2Action(device.getDeviceId());
+                        advancePacketBrokerService.updateSfTm(device.getDeviceId());
+                        advancePacketBrokerService.updateFlow(device.getDeviceId());
+                        advancePacketBrokerService.updateSyslog(device.getDeviceId());
+                        advancePacketBrokerService.updateLldp(device.getDeviceId());*/
                     }
                 }
             });

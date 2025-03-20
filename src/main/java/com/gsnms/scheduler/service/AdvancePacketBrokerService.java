@@ -28,6 +28,7 @@ import java.util.concurrent.*;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.zip.GZIPInputStream;
 
 import com.arangodb.ArangoCollection;
@@ -135,9 +136,11 @@ public class AdvancePacketBrokerService {
 
     @Autowired
     private LldpRepository lldpRepository;
+
     @Async
     public void updateDeviceStatistic(String deviceId) {
         try {
+            LOGGER.info("Device statistics start");
             deviceGetCall.getUserLogin(deviceId);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -147,6 +150,7 @@ public class AdvancePacketBrokerService {
     @Async
     public String updateDeviceStatus(String deviceId) {
         try {
+            LOGGER.info("Device status start");
             if (advancePBDeviceRepository == null) {
                 LOGGER.info("Repository is not initialized");
                 return null;
@@ -172,6 +176,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateNetflow(String deviceId) {
         try {
+            LOGGER.info("Netflow start");
             Optional<NetflowEntity> existingNetflowOpt = netFlowRepository.findByDeviceId(deviceId);
             NetflowEntity netflow;
             if (existingNetflowOpt.isPresent()) {
@@ -199,6 +204,7 @@ public class AdvancePacketBrokerService {
     public void updateFlowRegex(String deviceId) {
         //FlowRegex
         try {
+            LOGGER.info("FlowRegex start");
             Optional<FlowRegexEntity> existingFlowRegexOpt = flowRegexRepository.findByDeviceId(deviceId);
             FlowRegexEntity flowRegex;
             if (existingFlowRegexOpt.isPresent()) {
@@ -225,6 +231,7 @@ public class AdvancePacketBrokerService {
     public void updateTcpReass(String deviceId) {
         //tcpReass
         try {
+            LOGGER.info("TcpReass start");
             Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceId);
             TcpReassEntity tcpReass;
             if (existingTcpReassOpt.isPresent()) {
@@ -251,6 +258,7 @@ public class AdvancePacketBrokerService {
     public void updateHttp(String deviceId) {
         //http
         try {
+            LOGGER.info("Http start");
             Optional<HttpEntity> existingHttpOpt = httpRepository.findByDeviceId(deviceId);
             HttpEntity http;
             if (existingHttpOpt.isPresent()) {
@@ -278,6 +286,7 @@ public class AdvancePacketBrokerService {
     public void updateGtpv2(String deviceId) {
         //gtpv2
         try {
+            LOGGER.info("Gtpv2 start");
             Optional<Gtpv2Entity> existingGtpv2Opt = gtpv2Repository.findByDeviceId(deviceId);
             Gtpv2Entity gtpv2;
             if (existingGtpv2Opt.isPresent()) {
@@ -306,6 +315,7 @@ public class AdvancePacketBrokerService {
     public void updateSip(String deviceId) {
         //sip
         try {
+            LOGGER.info("Sip start");
             Optional<SipEntity> existingSipOpt = sipRepository.findByDeviceId(deviceId);
             SipEntity sip;
             if (existingSipOpt.isPresent()) {
@@ -332,6 +342,7 @@ public class AdvancePacketBrokerService {
     public void updateIpReass(String deviceId) {
         //ipReass
         try {
+            LOGGER.info("IpReass start");
             Optional<IpReassEntity> existingIpReassOpt = ipReassRepository.findByDeviceId(deviceId);
             IpReassEntity ipReass;
             if (existingIpReassOpt.isPresent()) {
@@ -356,6 +367,7 @@ public class AdvancePacketBrokerService {
     public void updateSysDebug(String deviceId) {
         //sys_debug
         try {
+            LOGGER.info("SysDebug start");
             Optional<SysDebugEntity> existingSysDebugOpt = sysDebugRepository.findByDeviceId(deviceId);
             SysDebugEntity sysDebug;
             if (existingSysDebugOpt.isPresent()) {
@@ -381,6 +393,7 @@ public class AdvancePacketBrokerService {
     public void updateGre(String deviceId) {
         //gre
         try {
+            LOGGER.info("Gre start");
             Optional<GreEntity> existingGreOpt = greRepository.findByDeviceId(deviceId);
             GreEntity gre;
             if (existingGreOpt.isPresent()) {
@@ -405,6 +418,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateLicense(String deviceId) {
         try {
+            LOGGER.info("License start");
             // Retrieve the existing license or create a new one
             Optional<LicenseEntity> existingLicenseOpt = licenseRepository.findByDeviceId(deviceId);
             LicenseEntity license;
@@ -477,6 +491,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateSystem(String deviceId) {
         try {
+                LOGGER.info("System start");
                 Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
                 SystemEntity system;
                 if (existingSystemOpt.isPresent()) {
@@ -615,6 +630,8 @@ public class AdvancePacketBrokerService {
 
     public void updateSystemStat(String deviceId, Map<String, Object> systemStats) {
 
+        LOGGER.info("System stat start");
+
         SystemStatisticsEntity stat = new SystemStatisticsEntity();
         Instant now = Instant.now(); // Get the current timestamp
 
@@ -627,13 +644,13 @@ public class AdvancePacketBrokerService {
             LOGGER.info("System Stat (Historical) Data Saved : " + deviceId);
         }
         systemStatisticsRepository.deleteByTimestampBefore(now.minus(1, ChronoUnit.HOURS)); // Delete older data
-
     }
 
     @Async
     public void updateSflow(String deviceId) {
         // Sflow
         try {
+            LOGGER.info("Sflow start");
             Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
             SflowEntity sflow;
             if (existingSflowOpt.isPresent()) {
@@ -684,6 +701,7 @@ public class AdvancePacketBrokerService {
     public void updateElag(String deviceId) {
         // Elag
         try {
+            LOGGER.info("Elag start");
             Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceId);
             ElagEntity elag;
             if (existingElagOpt.isPresent()) {
@@ -732,6 +750,7 @@ public class AdvancePacketBrokerService {
     public void updateTcpipStack(String deviceId) {
         // Tcpipstack
         try {
+            LOGGER.info("Tcpip start");
             Optional<TcpipStackEntity> existingTcpipStackOpt = tcpipStackRepository.findByDeviceId(deviceId);
             TcpipStackEntity tcpipStack;
             if (existingTcpipStackOpt.isPresent()) {
@@ -781,6 +800,7 @@ public class AdvancePacketBrokerService {
     public void updateIngressGroup(String deviceId) {
         // ingress_group
         try {
+            LOGGER.info("Ingress start");
             Optional<IngressGroupEntity> existingIngressGroupOpt = ingressGroupRepository.findByDeviceId(deviceId);
             IngressGroupEntity ingressGroup;
             if (existingIngressGroupOpt.isPresent()) {
@@ -789,7 +809,7 @@ public class AdvancePacketBrokerService {
                 ingressGroup = new IngressGroupEntity();
                 ingressGroup.setDeviceId(deviceId);
             }
-
+/*
             JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
             updateIngressStat(deviceId, ingressGroupStatNode.toMap());
             ingressGroup.setStat(ingressGroupStatNode.toMap());
@@ -800,9 +820,19 @@ public class AdvancePacketBrokerService {
                 ingressGroupRepository.save(ingressGroup);
                 LOGGER.info("Ingress Group Stat and Status Data updated : " + deviceId);
             }
-
+*/
             ingressGroup = existingIngressGroupOpt.get();
+
+            long startTime = System.nanoTime();  // Start timer
+
             JSONObject ingressGroupConfigObj = deviceGetCall.invokeREST(deviceId, "ingress_group/config");
+
+            long endTime = System.nanoTime();  // End timer
+
+            long durationInMillis = (endTime - startTime) / 1_000_000; // Convert nanoseconds to milliseconds
+            System.out.println("Execution time ingress_group/config: " + durationInMillis + " ms");
+
+
             JSONObject ingressGroupConfigNode = ingressGroupConfigObj;
 
             String substring = "/ingress_group/config/";
@@ -818,7 +848,15 @@ public class AdvancePacketBrokerService {
                     if (index != -1) {
                         String extractedValue = value.substring(index + substring.length());
                         extractedValues.add(extractedValue);
+                        long startTime1 = System.nanoTime();  // Start timer
+
                         JSONObject ingressGroupConfigIntf = deviceGetCall.invokeREST(deviceId, "ingress_group/config/" + extractedValue);
+
+                        long endTime1 = System.nanoTime();  // End timer
+
+                        long durationInMillis1 = (endTime1 - startTime1) / 1_000_000; // Convert nanoseconds to milliseconds
+                        System.out.println("Execution time: ingress_group/config/"+ extractedValue +":"+ durationInMillis1 + " ms");
+
                         merge(ingressGroupConfigNode, ingressGroupConfigIntf);
                     }
                 }
@@ -833,11 +871,67 @@ public class AdvancePacketBrokerService {
         }
     }
 
+
+    public void updateIngressGroup1(String deviceId) {
+        LOGGER.info("Ingress1 start");
+        Optional<IngressGroupEntity> existingIngressGroupOpt = ingressGroupRepository.findByDeviceId(deviceId);
+        IngressGroupEntity ingressGroup = existingIngressGroupOpt.orElseGet(() -> {
+            IngressGroupEntity newEntity = new IngressGroupEntity();
+            newEntity.setDeviceId(deviceId);
+            return newEntity;
+        });
+
+        long startTime = System.nanoTime();
+        JSONObject ingressGroupConfigObj = deviceGetCall.invokeREST1(deviceId, "ingress_group/config");
+        long endTime = System.nanoTime();
+        long durationInMillis = (endTime - startTime) / 1_000_000;
+        System.out.println("Execution time ingress_group/config: " + durationInMillis + " ms");
+
+        String substring = "/ingress_group/config/";
+        List<String> extractedValues = new ArrayList<>();
+        for (String key : ingressGroupConfigObj.keySet()) {
+            if (ingressGroupConfigObj.get(key) instanceof String) {
+                String value = ingressGroupConfigObj.getString(key);
+                int index = value.indexOf(substring);
+                if (index != -1) {
+                    String extractedValue = value.substring(index + substring.length());
+                    extractedValues.add(extractedValue);
+                }
+            }
+        }
+
+        // Parallel processing using CompletableFuture
+        List<CompletableFuture<Void>> futures = extractedValues.stream()
+                .map(extractedValue -> CompletableFuture.runAsync(() -> {
+                    try {
+                        long startTime1 = System.nanoTime();
+                        JSONObject ingressGroupConfigIntf = deviceGetCall.invokeREST(deviceId, "ingress_group/config/" + extractedValue);
+                        long endTime1 = System.nanoTime();
+                        long durationInMillis1 = (endTime1 - startTime1) / 1_000_000;
+                        System.out.println("Execution time: ingress_group/config/" + extractedValue + ": " + durationInMillis1 + " ms");
+                        merge(ingressGroupConfigObj, ingressGroupConfigIntf);
+                    } catch (Exception e) {
+                        LOGGER.error("Error fetching ingress group: " + extractedValue, e);
+                    }
+                })).collect(Collectors.toList());
+
+        // Wait for all tasks to complete
+        futures.forEach(CompletableFuture::join);
+
+        ingressGroup.setConfig(ingressGroupConfigObj.toMap());
+        if (advancePBDeviceRepository.existsById(deviceId)) {
+            ingressGroupRepository.save(ingressGroup);
+            LOGGER.info("Ingress Group Config Data saved: " + deviceId);
+        }
+    }
+
+
     @Async
     public void updateInterfaces(String deviceId) {
 
         // Interfaces
         try {
+            LOGGER.info("Interface start");
             Optional<InterfacesEntity> existingInterfacesOpt = interfaceRepository.findByDeviceId(deviceId);
             InterfacesEntity interfaces;
             if (existingInterfacesOpt.isPresent()) {
@@ -996,6 +1090,7 @@ public class AdvancePacketBrokerService {
     public void updateSnmp(String deviceId) {
         // snmp
         try {
+            LOGGER.info("Snmp start");
             Optional<SnmpEntity> existingSnmpOpt = snmpRepository.findByDeviceId(deviceId);
             SnmpEntity snmp;
             if (existingSnmpOpt.isPresent()) {
@@ -1147,8 +1242,8 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateAcl(String deviceId) {
             // acl
-
             try {
+                LOGGER.info("Acl Sync start");
                 Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
                 AclEntity acl;
                 if (existingAclOpt.isPresent()) {
@@ -1171,7 +1266,7 @@ public class AdvancePacketBrokerService {
 
                 if (advancePBDeviceRepository.existsById(deviceId)) {
                     aclRepository.save(acl);
-                    LOGGER.info("Acl Common and Rule Group Data saved : " + deviceId);
+                    LOGGER.info("Acl Common Data saved : " + deviceId);
                 }
 
                 JSONObject aclRuleGroupObj = deviceGetCall.invokeREST(deviceId, "acl/config");
@@ -1224,7 +1319,7 @@ public class AdvancePacketBrokerService {
 
                 if (advancePBDeviceRepository.existsById(deviceId)) {
                     aclRepository.save(acl);
-                    LOGGER.info("Acl Common and Rule Group Data saved : " + deviceId);
+                    LOGGER.info("Acl Rule Group Data saved : " + deviceId);
                 }
             } catch (Exception e) {
                 LOGGER.error(e.getMessage(), e);
@@ -1235,6 +1330,7 @@ public class AdvancePacketBrokerService {
 
     @Async
     public void updateAclConfig(String deviceId) {
+            LOGGER.info("ACL config start");
             if (deviceProcessingMap.putIfAbsent(deviceId, Boolean.TRUE) != null) {
                 return; // Exit the method as it's already being processed
             }
@@ -1246,8 +1342,15 @@ public class AdvancePacketBrokerService {
                     return newAcl;
                 });
 
+                long startTime = System.nanoTime();  // Start timer
 
-            JSONObject aclConfigObj = deviceGetCall.invokeRESTnew(deviceId, "acl/config");
+                JSONObject aclConfigObj = deviceGetCall.invokeRESTnew(deviceId, "acl/config");
+
+                long endTime = System.nanoTime();  // End timer
+
+                long durationInMillis = (endTime - startTime) / 1_000_000; // Convert nanoseconds to milliseconds
+                System.out.println("Execution time: \"/acl/config/\" :" + durationInMillis + " ms");
+
                 String substring = "/acl/config/";
                 Set<String> processedKeys = new HashSet<>();
 
@@ -1269,7 +1372,16 @@ public class AdvancePacketBrokerService {
                         processedKeys.add(key);
 
                         try {
+                            long startTime1 = System.nanoTime();  // Start timer
+
                             JSONObject aclConfigIntf = deviceGetCall.invokeRESTnew(deviceId, "acl/config/" + key);
+
+                            long endTime1 = System.nanoTime();  // End timer
+
+                            long durationInMillis1 = (endTime1 - startTime1) / 1_000_000; // Convert nanoseconds to milliseconds
+                            System.out.println("Execution time: \"acl/config/\" "+ key + ":" + durationInMillis1 + " ms");
+
+                            //JSONObject aclConfigIntf = deviceGetCall.invokeRESTnew(deviceId, "acl/config/" + key);
                             processAndSaveAclConfig(aclConfigIntf, key, deviceId, acl, groupNodesave);
                         } catch (Exception e) {
                             LOGGER.error("Error processing ACL config for key: " + key, e);
@@ -1303,7 +1415,17 @@ public class AdvancePacketBrokerService {
                 for (String nestedKeygroup : groupNode.keySet()) {
                     String nestedKey = nestedKeygroup;
                     String endpoint = "acl/config/" + key + "/" + nestedKey;
+
+                    long startTime = System.nanoTime();  // Start timer
+
                     JSONObject apiResponse = deviceGetCall.invokeRESTnew(deviceId, endpoint);
+
+                    long endTime = System.nanoTime();  // End timer
+
+                    long durationInMillis = (endTime - startTime) / 1_000_000; // Convert nanoseconds to milliseconds
+                    System.out.println("Execution time:" + endpoint + ":" + durationInMillis + " ms");
+
+                    //JSONObject apiResponse = deviceGetCall.invokeRESTnew(deviceId, endpoint);
 
                     if (apiResponse == null || apiResponse.isEmpty()) {
                         LOGGER.warn("Received empty response for key: " + nestedKey + " at endpoint: " + endpoint);
@@ -1372,6 +1494,7 @@ public class AdvancePacketBrokerService {
     public void updateTcpEncap(String deviceId) {
         // tcp encap
         try {
+            LOGGER.info("Tcpencap start");
             Optional<TcpEncapEntity> existingTcpEncapOpt = tcpEncapRepository.findByDeviceId(deviceId);
             TcpEncapEntity tcpEncap;
             if (existingTcpEncapOpt.isPresent()) {
@@ -1410,6 +1533,7 @@ public class AdvancePacketBrokerService {
     public void updateActions(String deviceId) {
         // actions
         try {
+            LOGGER.info("Actions start");
             Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(deviceId);
             ActionsEntity actions;
             if (existingActionsOpt.isPresent()) {
@@ -1418,8 +1542,16 @@ public class AdvancePacketBrokerService {
                 actions = new ActionsEntity();
                 actions.setDeviceId(deviceId);
             }
+            long startTime = System.nanoTime();  // Start timer
 
             JSONObject actionsConfigObj = deviceGetCall.invokeREST(deviceId, "actions");
+
+            long endTime = System.nanoTime();  // End timer
+
+            long durationInMillis = (endTime - startTime) / 1_000_000; // Convert nanoseconds to milliseconds
+            //System.out.println("Execution time /actions:" + durationInMillis + " ms");
+
+
             JSONObject actionsConfigNode = actionsConfigObj;
 
             String substring = "actions/";
@@ -1431,7 +1563,15 @@ public class AdvancePacketBrokerService {
                     if (index != -1) {
                         String extractedValue = value.substring(index + substring.length());
                         extractedValues.add(extractedValue);
+                        long startTime1 = System.nanoTime();  // Start timer
+
                         JSONObject actionsConfigIntf = deviceGetCall.invokeREST(deviceId, "actions/" + extractedValue);
+
+                        long endTime1 = System.nanoTime();  // End timer
+
+                        long durationInMillis1 = (endTime1 - startTime1) / 1_000_000; // Convert nanoseconds to milliseconds
+                        //System.out.println("Execution time \"actions/\"" + extractedValue +":"+ durationInMillis1 + " ms");
+
                         merge(actionsConfigNode, actionsConfigIntf);
                     }
                 }
@@ -1447,9 +1587,74 @@ public class AdvancePacketBrokerService {
     }
 
     @Async
+    public void updateActions1(String deviceId) {
+        try {
+            LOGGER.info("Action1 start");
+
+            // Fetch existing actions entity or create a new one
+            ActionsEntity actions = actionsRepository.findByDeviceId(deviceId)
+                    .orElseGet(() -> {
+                        ActionsEntity newEntity = new ActionsEntity();
+                        newEntity.setDeviceId(deviceId);
+                        return newEntity;
+                    });
+
+            long startTime = System.nanoTime();  // Start timer
+            JSONObject actionsConfigObj = deviceGetCall.invokeREST(deviceId, "actions");
+            long endTime = System.nanoTime();    // End timer
+
+            long durationInMillis = (endTime - startTime) / 1_000_000;
+            System.out.println("Execution time /actions: " + durationInMillis + " ms");
+
+            String substring = "actions/";
+            List<String> extractedValues = new ArrayList<>();
+            for (String key : actionsConfigObj.keySet()) {
+                if (actionsConfigObj.get(key) instanceof String) {
+                    String value = actionsConfigObj.getString(key);
+                    int index = value.indexOf(substring);
+                    if (index != -1) {
+                        String extractedValue = value.substring(index + substring.length());
+                        extractedValues.add(extractedValue);
+                    }
+                }
+            }
+
+            // Using parallel processing with CompletableFuture
+            List<CompletableFuture<Void>> futures = extractedValues.stream()
+                    .map(extractedValue -> CompletableFuture.runAsync(() -> {
+                        try {
+                            long startTime1 = System.nanoTime();  // Start timer
+                            JSONObject actionsConfigIntf = deviceGetCall.invokeREST(deviceId, "actions/" + extractedValue);
+                            long endTime1 = System.nanoTime();    // End timer
+                            long durationInMillis1 = (endTime1 - startTime1) / 1_000_000;
+                            //System.out.println("Execution time \"actions/" + extractedValue + "\": " + durationInMillis1 + " ms");
+                            merge(actionsConfigObj, actionsConfigIntf);
+                        } catch (Exception e) {
+                            LOGGER.error("Error while fetching action " + extractedValue + " for device: " + deviceId, e);
+                        }
+                    })).collect(Collectors.toList());
+
+            // Wait for all tasks to complete
+            futures.forEach(CompletableFuture::join);
+
+            // Setting the final configuration and saving it
+            actions.setConfig(actionsConfigObj.toMap());
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                actionsRepository.save(actions);
+                LOGGER.info("Actions Data saved: " + deviceId);
+            }
+
+        } catch (Exception e) {
+            LOGGER.error("Error while updating actions for device: " + deviceId, e);
+        }
+    }
+
+
+    @Async
     public void updateHwDpdk(String deviceId) {
         // hw dpdk
         try {
+            LOGGER.info("Hwdpdk start");
             Optional<HwDpdkEntity> existingHwDpdkOpt = hwDpdkRepository.findByDeviceId(deviceId);
             HwDpdkEntity hwDpdk;
             if (existingHwDpdkOpt.isPresent()) {
@@ -1475,6 +1680,7 @@ public class AdvancePacketBrokerService {
     public void updateSyslog(String deviceId) {
         // syslog
         try {
+            LOGGER.info("Syslog start");
             Optional<SyslogEntity> existingSyslogOpt = syslogRepository.findByDeviceId(deviceId);
             SyslogEntity syslog;
             if (existingSyslogOpt.isPresent()) {
@@ -1500,6 +1706,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateDns(String deviceId) {
         try {
+            LOGGER.info("Dns start");
             Optional<DnsEntity> existingDnsOpt = dnsRepository.findByDeviceId(deviceId);
             DnsEntity dns;
             if (existingDnsOpt.isPresent()) {
@@ -1530,6 +1737,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateRule2Action(String deviceId) {
         try {
+            LOGGER.info("Rule2action start");
             Optional<Rule2actionEntity> existingRuleOpt = ruleRepository.findByDeviceId(deviceId);
             Rule2actionEntity rule;
             if (existingRuleOpt.isPresent()) {
@@ -1554,6 +1762,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateSfTm(String deviceId) {
         try {
+            LOGGER.info("Sftm start");
             Optional<SfTmEntity> existingSfTmOpt = sfTmRepository.findByDeviceId(deviceId);
             SfTmEntity sfTm;
             if (existingSfTmOpt.isPresent()) {
@@ -1579,6 +1788,7 @@ public class AdvancePacketBrokerService {
     public void updateFlow(String deviceId) {
         // flow
         try {
+            LOGGER.info("Flow start");
             Optional<FlowEntity> existingFlowOpt = flowRepository.findByDeviceId(deviceId);
             FlowEntity flow;
             if (existingFlowOpt.isPresent()) {
@@ -1611,6 +1821,7 @@ public class AdvancePacketBrokerService {
     public void updateLldp(String deviceId) {
         // lldp
         try {
+            LOGGER.info("Lldp start");
             Optional<LldpEntity> existingLldpOpt = lldpRepository.findByDeviceId(deviceId);
             LldpEntity lldp;
             if (existingLldpOpt.isPresent()) {
