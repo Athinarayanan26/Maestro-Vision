@@ -118,7 +118,7 @@ public class ScheduledTaskForDeviceEntity {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
 
                             advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
-                            advancePacketBrokerService.updateSystem(device.getDeviceId());
+                            //advancePacketBrokerService.updateSystem(device.getDeviceId());
 //                       advancePacketBrokerService.updateAdvanceDevice(device);
 //                       advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
                     }

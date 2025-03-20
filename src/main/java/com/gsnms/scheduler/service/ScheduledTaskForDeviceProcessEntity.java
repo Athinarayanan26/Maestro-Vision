@@ -106,7 +106,7 @@ public class ScheduledTaskForDeviceProcessEntity {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
                         advancePacketBrokerService.updateIngressGroup1(device.getDeviceId());
                         advancePacketBrokerService.updateActions1(device.getDeviceId());
-
+/*
                         advancePacketBrokerService.updateSystem(device.getDeviceId());
                         advancePacketBrokerService.updateInterfaces(device.getDeviceId());
 
@@ -134,7 +134,7 @@ public class ScheduledTaskForDeviceProcessEntity {
                         advancePacketBrokerService.updateSfTm(device.getDeviceId());
                         advancePacketBrokerService.updateFlow(device.getDeviceId());
                         advancePacketBrokerService.updateSyslog(device.getDeviceId());
-                        advancePacketBrokerService.updateLldp(device.getDeviceId());
+                        advancePacketBrokerService.updateLldp(device.getDeviceId());*/
 /*
                         advancePacketBrokerService.updateSystem(device.getDeviceId());
                         advancePacketBrokerService.updateInterfaces(device.getDeviceId());

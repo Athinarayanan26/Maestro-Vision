@@ -873,7 +873,7 @@ public class AdvancePacketBrokerService {
 
 
     public void updateIngressGroup1(String deviceId) {
-        LOGGER.info("Ingress1 start");
+        LOGGER.info("Ingress start");
         Optional<IngressGroupEntity> existingIngressGroupOpt = ingressGroupRepository.findByDeviceId(deviceId);
         IngressGroupEntity ingressGroup = existingIngressGroupOpt.orElseGet(() -> {
             IngressGroupEntity newEntity = new IngressGroupEntity();
@@ -921,7 +921,7 @@ public class AdvancePacketBrokerService {
         ingressGroup.setConfig(ingressGroupConfigObj.toMap());
         if (advancePBDeviceRepository.existsById(deviceId)) {
             ingressGroupRepository.save(ingressGroup);
-            LOGGER.info("Ingress Group Config Data saved: " + deviceId);
+            LOGGER.info("Ingress End: " + deviceId);
         }
     }
 
@@ -1589,7 +1589,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateActions1(String deviceId) {
         try {
-            LOGGER.info("Action1 start");
+            LOGGER.info("Action start");
 
             // Fetch existing actions entity or create a new one
             ActionsEntity actions = actionsRepository.findByDeviceId(deviceId)
@@ -1641,7 +1641,7 @@ public class AdvancePacketBrokerService {
             actions.setConfig(actionsConfigObj.toMap());
             if (advancePBDeviceRepository.existsById(deviceId)) {
                 actionsRepository.save(actions);
-                LOGGER.info("Actions Data saved: " + deviceId);
+                LOGGER.info("Actions End: " + deviceId);
             }
 
         } catch (Exception e) {
