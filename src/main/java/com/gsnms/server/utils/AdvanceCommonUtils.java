@@ -11,6 +11,7 @@ import com.gsnms.server.repository.advance.AdvanceDeviceRepository;
 import com.gsnms.server.repository.IpDraftRepository;
 import com.gsnms.server.repository.UsersRepository;
 import com.gsnms.server.service.common.CommonService;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -236,7 +237,17 @@ public class AdvanceCommonUtils {
             LOGGER.error("Error while getting Login into device: " + device, e);
 
         }
-
         return device;
+    }
+    public JSONObject invokeREST(String device, String node) {
+        try {
+            getUserLogin(device);
+            String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
+            JSONObject Node = new JSONObject(JsonString);
+            return Node;
+        } catch (Exception e) {
+            LOGGER.error("Error while getting " + node + " for device: " + device, e);
+            return null;
+        }
     }
 }

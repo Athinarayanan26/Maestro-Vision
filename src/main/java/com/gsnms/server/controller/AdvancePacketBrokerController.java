@@ -464,9 +464,9 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getActionConfig(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/actions/particularconfig") //Checked
-    public ResponseEntity<Object> getActionParitucularConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getActionParitucularConfig(baseDTO.getDeviceId(),baseDTO.getId());
+    @PostMapping("/actions/id") //Checked
+    public ResponseEntity<Object> getActionById(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getActionById(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
     @PostMapping("/actions") //Checked             //Module netflow patch
@@ -540,13 +540,10 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getAclConfig(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/acl/configgroup") //IF NEED USE IT GET BY GROUP ID OR INDEX NEED TO PROCESS THE METHOD
+    @PostMapping("/acl/groupId") //IF NEED USE IT GET BY GROUP ID OR INDEX NEED TO PROCESS THE METHOD
     public ResponseEntity<Object> getAclConfigByGroupId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId(),baseDTO.getGroup());
+        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId(),baseDTO.getId());
     }
-
-
-
 
     @DeleteMapping("/acl/config") //TcpEncap Module Delete
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -579,9 +576,9 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/ingress_group/particularconfig") //Checked
-    public ResponseEntity<Object> getParticularIngressGroup(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getParticularIngressGroup(baseDTO.getDeviceId(),baseDTO.getId());
+    @PostMapping("/ingress_group/id") //Checked
+    public ResponseEntity<Object> getIngressGroupById(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getIngressGroupById(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
 

@@ -309,6 +309,7 @@ public class DeviceServiceImpl implements DeviceService {
                 snmpTrapRepository.deleteByDeviceId(deviceId);
                 snmpCommunityRepository.deleteByDeviceId(deviceId);
                 usersRepository.deleteByDeviceId(deviceId);
+                routeRepository.deleteByDeviceId(deviceId);
 
             } else {
                 Optional<AdvanceDeviceEntity> advdevicesEntityList = advanceDeviceRepository.findByDeviceId(deviceId);
