@@ -150,7 +150,7 @@ public class AdvancePacketBrokerService {
     @Async
     public String updateDeviceStatus(String deviceId) {
         try {
-            LOGGER.info("Device status start");
+            LOGGER.info("Device status start:"+deviceId);
             if (advancePBDeviceRepository == null) {
                 LOGGER.info("Repository is not initialized");
                 return null;
@@ -176,7 +176,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateNetflow(String deviceId) {
         try {
-            LOGGER.info("Netflow start");
+            LOGGER.info("Netflow start : "+deviceId);
             Optional<NetflowEntity> existingNetflowOpt = netFlowRepository.findByDeviceId(deviceId);
             NetflowEntity netflow;
             if (existingNetflowOpt.isPresent()) {
@@ -204,7 +204,7 @@ public class AdvancePacketBrokerService {
     public void updateFlowRegex(String deviceId) {
         //FlowRegex
         try {
-            LOGGER.info("FlowRegex start");
+            LOGGER.info("FlowRegex start : "+deviceId);
             Optional<FlowRegexEntity> existingFlowRegexOpt = flowRegexRepository.findByDeviceId(deviceId);
             FlowRegexEntity flowRegex;
             if (existingFlowRegexOpt.isPresent()) {
@@ -214,7 +214,7 @@ public class AdvancePacketBrokerService {
                 flowRegex.setDeviceId(deviceId);
             }
 
-            JSONObject flowRegexConfigNode = deviceGetCall.invokeREST(deviceId, "flow_regex/config");
+            JSONObject flowRegexConfigNode = deviceGetCall.invokeREST1(deviceId, "flow_regex/config");
             flowRegex.setConfig(flowRegexConfigNode.toMap());
             JSONObject flowRegexStatNode = deviceGetCall.invokeREST(deviceId, "flow_regex/stat");
             flowRegex.setStat(flowRegexStatNode.toMap());
@@ -231,7 +231,7 @@ public class AdvancePacketBrokerService {
     public void updateTcpReass(String deviceId) {
         //tcpReass
         try {
-            LOGGER.info("TcpReass start");
+            LOGGER.info("TcpReass start : "+deviceId);
             Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceId);
             TcpReassEntity tcpReass;
             if (existingTcpReassOpt.isPresent()) {
@@ -258,7 +258,7 @@ public class AdvancePacketBrokerService {
     public void updateHttp(String deviceId) {
         //http
         try {
-            LOGGER.info("Http start");
+            LOGGER.info("Http start : "+deviceId);
             Optional<HttpEntity> existingHttpOpt = httpRepository.findByDeviceId(deviceId);
             HttpEntity http;
             if (existingHttpOpt.isPresent()) {
@@ -286,7 +286,7 @@ public class AdvancePacketBrokerService {
     public void updateGtpv2(String deviceId) {
         //gtpv2
         try {
-            LOGGER.info("Gtpv2 start");
+            LOGGER.info("Gtpv2 start : "+deviceId);
             Optional<Gtpv2Entity> existingGtpv2Opt = gtpv2Repository.findByDeviceId(deviceId);
             Gtpv2Entity gtpv2;
             if (existingGtpv2Opt.isPresent()) {
@@ -315,7 +315,7 @@ public class AdvancePacketBrokerService {
     public void updateSip(String deviceId) {
         //sip
         try {
-            LOGGER.info("Sip start");
+            LOGGER.info("Sip start : "+deviceId);
             Optional<SipEntity> existingSipOpt = sipRepository.findByDeviceId(deviceId);
             SipEntity sip;
             if (existingSipOpt.isPresent()) {
@@ -342,7 +342,7 @@ public class AdvancePacketBrokerService {
     public void updateIpReass(String deviceId) {
         //ipReass
         try {
-            LOGGER.info("IpReass start");
+            LOGGER.info("IpReass start: "+deviceId);
             Optional<IpReassEntity> existingIpReassOpt = ipReassRepository.findByDeviceId(deviceId);
             IpReassEntity ipReass;
             if (existingIpReassOpt.isPresent()) {
@@ -446,7 +446,6 @@ public class AdvancePacketBrokerService {
             if (licenseRawText != null && !licenseRawText.isEmpty()) {
                 // Parse the raw text into a map
                 Map<String, String> parsedLicense = parseLicenseRawText(licenseRawText);
-                LOGGER.info("Parsed license raw text: " + parsedLicense);
 
                 // Set the parsed raw text data
                 license.setRawLicense(parsedLicense);
@@ -491,52 +490,58 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateSystem(String deviceId) {
         try {
-                LOGGER.info("System start");
-                Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
-                SystemEntity system;
-                if (existingSystemOpt.isPresent()) {
-                    system = existingSystemOpt.get();
-                } else {
-                    system = new SystemEntity();
-                    system.setDeviceId(deviceId);
-                }
+            LOGGER.info("System start: "+deviceId);
+            Optional<SystemEntity> existingSystemOpt = systemRepository.findByDeviceId(deviceId);
+            SystemEntity system;
+            if (existingSystemOpt.isPresent()) {
+                system = existingSystemOpt.get();
+            } else {
+                system = new SystemEntity();
+                system.setDeviceId(deviceId);
+            }
 
-                // Fetch additional system info and store it in the system entity
-                JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
-                system.setInfo(systemInfoNode.toMap());
-                if (advancePBDeviceRepository.existsById(deviceId)) {
-                    systemRepository.save(system);
-                    LOGGER.info("System Info Data saved : " + deviceId);
-                }
+            // Fetch additional system info and store it in the system entity
+            JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
+            system.setInfo(systemInfoNode.toMap());
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                systemRepository.save(system);
+                LOGGER.info("System Info Data saved : " + deviceId);
+            }
 
-                JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
-                system.setSlot(systemSlotNode.toMap());
-                JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
-                system.setSystemstatus(systemSystemstatusNode.toMap());
-                updateSystemStat(deviceId, systemSystemstatusNode.toMap());
+            JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
+            system.setSlot(systemSlotNode.toMap());
+            JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
+            system.setSystemstatus(systemSystemstatusNode.toMap());
+            updateSystemStat(deviceId, systemSystemstatusNode.toMap());
+                /*
                 JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
                 system.setSfcfg(systemSfcfgNode.toMap());
                 JSONObject systemSfrestmemNode = deviceGetCall.invokeREST(deviceId, "system/sfrestmem");
                 system.setSfrestmem(systemSfrestmemNode.toMap());
-                JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
-                system.setSysmode(systemSysmodeNode.toMap());
+                 */
+            JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
+            system.setSysmode(systemSysmodeNode.toMap());
+                /*
                 JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
-                system.setSystemConfigStatus(systemConfigStatusNode.toMap());
+                system.setSystemConfigStatus(systemConfigStatusNode.toMap());*/
+                /*
                 JSONObject systemFusionNosNode = deviceGetCall.invokeREST(deviceId, "system/fusionnos");
                 system.setFusionNos(systemFusionNosNode.toMap());
                 JSONObject systemSyncDropNode = deviceGetCall.invokeREST(deviceId, "system/sync_drop");
-                system.setSyncdrop(systemSyncDropNode.toMap());
+                system.setSyncdrop(systemSyncDropNode.toMap());*/
 
-                // Save the updated system info to the database
-                if (advancePBDeviceRepository.existsById(deviceId)) {
-                    systemRepository.save(system);
-                    LOGGER.info("System Other Data saved : " + deviceId);
-                }
+            // Save the updated system info to the database
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                systemRepository.save(system);
+                LOGGER.info("System Other Data saved : " + deviceId);
+            }
 
         } catch (Exception e) {
-                LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
+            LOGGER.error("Error while fetching and storing additional system information for device: " + deviceId, e);
         }
+    }
 
+/*
         try {
             // Fetch the tar file from system/config API as byte array
             byte[] tarFileBytes = deviceGetCall.invokeRESTByte(deviceId, "system/config");
@@ -627,10 +632,10 @@ public class AdvancePacketBrokerService {
             systemRepository.save(systems);
         }
     }
-
+*/
     public void updateSystemStat(String deviceId, Map<String, Object> systemStats) {
 
-        LOGGER.info("System stat start");
+        LOGGER.info("System stat start: "+deviceId);
 
         SystemStatisticsEntity stat = new SystemStatisticsEntity();
         Instant now = Instant.now(); // Get the current timestamp
@@ -650,7 +655,7 @@ public class AdvancePacketBrokerService {
     public void updateSflow(String deviceId) {
         // Sflow
         try {
-            LOGGER.info("Sflow start");
+            LOGGER.info("Sflow start: "+ deviceId);
             Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
             SflowEntity sflow;
             if (existingSflowOpt.isPresent()) {
@@ -701,7 +706,7 @@ public class AdvancePacketBrokerService {
     public void updateElag(String deviceId) {
         // Elag
         try {
-            LOGGER.info("Elag start");
+            LOGGER.info("Elag start:"+deviceId);
             Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceId);
             ElagEntity elag;
             if (existingElagOpt.isPresent()) {
@@ -931,7 +936,7 @@ public class AdvancePacketBrokerService {
 
         // Interfaces
         try {
-            LOGGER.info("Interface start");
+            LOGGER.info("Interface start:"+deviceId);
             Optional<InterfacesEntity> existingInterfacesOpt = interfaceRepository.findByDeviceId(deviceId);
             InterfacesEntity interfaces;
             if (existingInterfacesOpt.isPresent()) {
@@ -1090,7 +1095,7 @@ public class AdvancePacketBrokerService {
     public void updateSnmp(String deviceId) {
         // snmp
         try {
-            LOGGER.info("Snmp start");
+            LOGGER.info("Snmp start: "+deviceId);
             Optional<SnmpEntity> existingSnmpOpt = snmpRepository.findByDeviceId(deviceId);
             SnmpEntity snmp;
             if (existingSnmpOpt.isPresent()) {
@@ -1243,7 +1248,7 @@ public class AdvancePacketBrokerService {
     public void updateAcl(String deviceId) {
             // acl
             try {
-                LOGGER.info("Acl Sync start");
+                LOGGER.info("Acl start:"+deviceId);
                 Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
                 AclEntity acl;
                 if (existingAclOpt.isPresent()) {
@@ -1259,7 +1264,7 @@ public class AdvancePacketBrokerService {
                     aclRepository.save(acl);
                     LOGGER.info("ACl Sync Data saved : " + deviceId);
                 }
-
+/*
                 acl = existingAclOpt.get();
                 JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
                 acl.setCommon(aclCommonNode.toMap());
@@ -1267,7 +1272,8 @@ public class AdvancePacketBrokerService {
                 if (advancePBDeviceRepository.existsById(deviceId)) {
                     aclRepository.save(acl);
                     LOGGER.info("Acl Common Data saved : " + deviceId);
-                }
+                }*/
+                /*
 
                 JSONObject aclRuleGroupObj = deviceGetCall.invokeREST(deviceId, "acl/config");
                 Set<String> processedKeys = new HashSet<>();
@@ -1320,7 +1326,7 @@ public class AdvancePacketBrokerService {
                 if (advancePBDeviceRepository.existsById(deviceId)) {
                     aclRepository.save(acl);
                     LOGGER.info("Acl Rule Group Data saved : " + deviceId);
-                }
+                }*/
             } catch (Exception e) {
                 LOGGER.error(e.getMessage(), e);
             }
@@ -1737,7 +1743,7 @@ public class AdvancePacketBrokerService {
     @Async
     public void updateRule2Action(String deviceId) {
         try {
-            LOGGER.info("Rule2action start");
+            LOGGER.info("Rule2action start: "+deviceId);
             Optional<Rule2actionEntity> existingRuleOpt = ruleRepository.findByDeviceId(deviceId);
             Rule2actionEntity rule;
             if (existingRuleOpt.isPresent()) {
@@ -1788,7 +1794,7 @@ public class AdvancePacketBrokerService {
     public void updateFlow(String deviceId) {
         // flow
         try {
-            LOGGER.info("Flow start");
+            LOGGER.info("Flow start: "+deviceId);
             Optional<FlowEntity> existingFlowOpt = flowRepository.findByDeviceId(deviceId);
             FlowEntity flow;
             if (existingFlowOpt.isPresent()) {
@@ -1821,7 +1827,7 @@ public class AdvancePacketBrokerService {
     public void updateLldp(String deviceId) {
         // lldp
         try {
-            LOGGER.info("Lldp start");
+            LOGGER.info("Lldp start: "+deviceId);
             Optional<LldpEntity> existingLldpOpt = lldpRepository.findByDeviceId(deviceId);
             LldpEntity lldp;
             if (existingLldpOpt.isPresent()) {
