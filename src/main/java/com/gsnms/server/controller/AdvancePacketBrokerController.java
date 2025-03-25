@@ -164,7 +164,7 @@ public class AdvancePacketBrokerController {
 
     @PostMapping("/interface/intfconfig") //Checked          //INTERFACE MODULE
     public ResponseEntity<Object> getInterfaceintfConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getInterfaceintfConfig(baseDTO.getDeviceId());
+        return advanceResponseService.getInterfaceintfConfig(baseDTO.getDeviceId(), baseDTO.getId());
     }
 
     @PostMapping("/interface/setintfconfig") //Checked       //INTERFACE MODULE PUT

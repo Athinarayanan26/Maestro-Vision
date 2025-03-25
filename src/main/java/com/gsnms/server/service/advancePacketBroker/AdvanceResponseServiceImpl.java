@@ -301,16 +301,39 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
 
     @Override
-    public ResponseEntity<Object> getInterfaceintfConfig(String deviceId) {
+    public ResponseEntity<Object> getInterfaceintfConfig(String deviceId, String id) {
         try {
-            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
-            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getIntfconfig();
-            InterfaceIntfConfigDTO interfaceConfigDTO = new InterfaceIntfConfigDTO(dynamicMap);
-            return ResponseEntity.ok(interfaceConfigDTO);
+            JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "interfaces/intf_config/" + id);
+            JSONObject jsonObject_phy = advanceCommonUtils.invokeREST(deviceId, "interfaces/phy_config/" + id);
 
+            // Check if JSON objects are not null before processing
+            if (jsonObject == null || jsonObject_phy == null) {
+                LOGGER.error("Failed to retrieve interface configuration for device: " + deviceId + " and Interface ID: " + id);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Interface configuration not found for device " + deviceId);
+            }
+
+            // Convert JSONObject to Map<String, Object>
+            Map<String, Object> configMap;
+            Map<String, Object> configMap_phy;
+            try {
+                configMap = jsonObject.toMap();
+                configMap_phy = jsonObject_phy.toMap();
+            } catch (Exception e) {
+                LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + " and Interface ID: " + id, e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            }
+
+            // Combine both Maps into one map (you can give the combined map more descriptive keys)
+            Map<String, Object> combinedConfigMap = new HashMap<>();
+            combinedConfigMap.put("interfaceConfig", configMap);
+            combinedConfigMap.put("physicalConfig", configMap_phy);
+
+            // Pass the combined map into the DTO constructor
+            InterfaceIntfConfigListDTO interfacecfgDTO = new InterfaceIntfConfigListDTO(combinedConfigMap);
+            return ResponseEntity.ok(interfacecfgDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting Interface InftConfig to JSON", e);
-            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+            LOGGER.error("Error while fetching Interface config : " + id + "for device: " + deviceId, e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
@@ -1216,9 +1239,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getIngressGroupById(String deviceId, String id) {
         try {
-            IngressEntity ingress = new IngressEntity();
-            ingress.setDeviceId(deviceId);
-
             long startTime = System.nanoTime();
             JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "ingress_group/config/" + id);
 
@@ -1245,8 +1265,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getActionById(String deviceId, String id) {
         try {
-            ActionsEntity actions = new ActionsEntity();
-            actions.setDeviceId(deviceId);
             JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "actions/" + id);
 
             // Directly convert JSONObject to Map<String, Object>

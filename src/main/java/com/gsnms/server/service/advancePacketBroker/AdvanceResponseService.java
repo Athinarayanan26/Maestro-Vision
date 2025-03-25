@@ -136,7 +136,7 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getSystemStatusWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
 
-    ResponseEntity<Object> getInterfaceintfConfig(String deviceId);
+    ResponseEntity<Object> getInterfaceintfConfig(String deviceId, String id);
 
     ResponseEntity<Object> getInterfaceintfInfo(String deviceId);
 
