@@ -1266,6 +1266,41 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     }
 
     @Override
+    public ResponseEntity<Object> getAclConfigByGroupRuleId(String deviceId, String groupId, String ruleId) {
+        try {
+            String endpoint = "acl/config/" + groupId + "/" + ruleId;
+            JSONObject aclConfigObj = advanceCommonUtils.invokeREST(deviceId, endpoint);
+            if (aclConfigObj != null && !aclConfigObj.isEmpty()) {
+                Map<String, Object> configMap = aclConfigObj.toMap();
+                AclConfigDTO aclConfigDTO = new AclConfigDTO(configMap);
+                return ResponseEntity.ok(aclConfigDTO);
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid Group/Rule ID");
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error updating ACL config Rule for device: " + deviceId + " and group:" + groupId, " rule:"+ ruleId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclConfigByGroupRuleList(String deviceId, String groupId) {
+        try {
+            JSONObject aclConfigObj = advanceCommonUtils.invokeREST(deviceId, "acl/config/" + groupId);
+            if (aclConfigObj != null && !aclConfigObj.isEmpty()) {
+                Map<String, Object> configMap = aclConfigObj.toMap();
+                AclConfigDTO aclConfigDTO = new AclConfigDTO(configMap);
+                return ResponseEntity.ok(aclConfigDTO);
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid Group ID");
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error updating ACL config Rule List for device: " + deviceId + " and group: " + groupId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    @Override
     public ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String groupId) {
         try {
             AclConfigEntity acl = new AclConfigEntity();
