@@ -1,81 +1,120 @@
-import React, { useCallback, memo, useState, useEffect, useRef } from "react";
-import { Handle, Position, useNodeId, getIncomers, getOutgoers, NodeToolbar } from "@xyflow/react";
-import { Button, Input, Spinner } from "reactstrap";
+import React, { useCallback, memo, useState, useEffect } from "react";
+import {
+  Handle,
+  Position,
+  useNodeId,
+  getIncomers,
+  getOutgoers,
+} from "@xyflow/react";
+import { toast } from "react-toastify";
+import { useDispatch, useSelector } from "react-redux";
+import PropTypes from "prop-types";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { getMapByDeviceIDData } from "../../../../../../store/actions";
-import { getAclConfigData } from "../../../../../../store/actions";
-import { CLEAR_INGRESS_GROUP_STATS } from "../../../../../../helpers/url_helper";
-import axios from 'axios';
-import { toast } from 'react-toastify';
-import { useDispatch, useSelector } from 'react-redux';
-import '../../styles/reactflow.css';
+import {
+  getMapByDeviceIDData,
+  getAclConfigData,
+} from "../../../../../../store/actions";
+import {
+  CLEAR_INGRESS_GROUP_STATS,
+  GET_ACL_GROUP_RULE_LIST,
+} from "../../../../../../helpers/url_helper";
+import axios from "axios";
+import "../../styles/reactflow.css";
+import { ReactComponent as Blue } from "../../../../../../assets/images/packetbroker/blue.svg";
 
 function NewGroup({ data, isConnectable }) {
-  console.log('data', data);
-  const { setEditMap, allNodes, allEdges, setDeleteNode, selectedDevice } = useAdvancedPacketBroker();
+  const {
+    setEditMap,
+    allNodes,
+    allEdges,
+    setDeleteNode,
+    isAdmin,
+    setConfigModal,
+    setConfTab,
+    selectedDevice,
+    setSelectedGroup,
+    selectedGroup,
+    selectedAction,
+    setSelectedAction,
+  } = useAdvancedPacketBroker();
+
   const { pro_getacldata } = useSelector((state) => ({
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata?.aclGroups,
   }));
+
   const dispatch = useDispatch();
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState('');
-
-  const handleEditClick = useCallback((event) => {
-    event.stopPropagation();
-    setEditMap(data?.mapData);
-  }, [data, setEditMap]);
+  const [showTooltip, setShowTooltip] = useState(false);
 
   const nodeId = useNodeId();
+
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
-  const incomerNode = incomers?.map((incomer) => incomer?.data?.name).join(',');
-  const outgoerNode = outgoers?.map((outgoer) => outgoer?.data?.name).join(',');
+
+  const incomerNode = incomers?.map((incomer) => incomer?.data?.name).join(",");
+  const outgoerNode = outgoers?.map((outgoer) => outgoer?.data?.name).join(",");
+
+  // Update selected group when incomerNode changes
+  useEffect(() => {
+    if (incomerNode) {
+      setConfTab("GroupConfig");
+      setConfigModal(true);
+      setSelectedGroup(incomerNode.replace("IG", "group_"));
+    }
+  }, [incomerNode]);
 
   useEffect(() => {
-    dispatch(getAclConfigData(selectedDevice));
+    if (outgoers) {
+      let temp = [];
+      outgoers?.map((outgoer) => temp.push(outgoer?.data?.name));
+      setSelectedAction(temp);
+    }
+  }, [outgoers]);
+
+  // Fetch ACL config data when selectedDevice changes
+  useEffect(() => {
+    if (selectedDevice) {
+      dispatch(getAclConfigData(selectedDevice));
+    }
   }, [dispatch, selectedDevice]);
 
-  const handleCreateFilter = useCallback(async (event) => {
-    event.stopPropagation();
-          const payload = {
-        deviceId: selectedDevice,
-        isUpdate: true,
-        [`${incomerNode}/Ingress Config/Rule To Action`]: { [`${selectedGroup.replace('group_', '')}`]: parseInt(outgoerNode.replace('Action ', '')) }
-      };
+  const handleEditClick = useCallback(
+    (event) => {
+      event.stopPropagation();
+      setEditMap(data?.mapData);
+      setConfTab("GroupConfig");
+      setConfigModal(true);
+    },
+    [data, setEditMap, setConfigModal]
+  );
+  const handleStats = useCallback(
+    (event) => {
+      setEditMap(data?.mapData);
+      setConfTab("Statistics");
+      setConfigModal(true);
+      event.stopPropagation();
+    },
+    [setConfTab]
+  );
 
-      const apiUrl = CLEAR_INGRESS_GROUP_STATS;
-      try {
-        setIsLoading(true);
-        const response = await axios.post(apiUrl, payload);
-        if (response?.statusCode === 200) {
-          toast.success("Creation successful", {
-            position: toast.POSITION.TOP_RIGHT,
-            autoClose: 3000,
-            toastId: "createMapSuccess",
-            pauseOnFocusLoss: false
-          });
-          dispatch(getMapByDeviceIDData({ deviceId: selectedDevice }));
-          setSelectedGroup('');
-        } else {
-          toast.error(response?.message || "Creation failed", {
-            position: toast.POSITION.TOP_RIGHT,
-            autoClose: 3000,
-            toastId: "createMapError",
-            pauseOnFocusLoss: false
-          });
-        }
-      } catch (error) {
-        toast.error(error?.message || "An error occurred", {
-          position: toast.POSITION.TOP_RIGHT,
-          autoClose: 3000,
-          toastId: "createMapError",
-          pauseOnFocusLoss: false
-        });
-      } finally {
-        setIsLoading(false);
-      }
-  }, [nodeId, allNodes, allEdges, dispatch, selectedDevice, selectedGroup]);
+  const findRuleList = (groupid) => {
+    return pro_getacldata["aclGroups"] !== undefined &&
+      pro_getacldata["aclGroups"]["group_" + groupid] !== undefined &&
+      pro_getacldata["aclGroups"]["group_" + groupid]["rules"] !== undefined
+      ? pro_getacldata["aclGroups"]["group_" + groupid]["rules"].length
+      : {};
+  };
 
+  // Handle node selection
+  const handleSelectNode = useCallback(
+    (event) => {
+      event.stopPropagation();
+      setEditMap(data?.mapData);
+    },
+    [data, setEditMap]
+  );
+
+  // Handle node deletion
   const handleDelete = (event) => {
     event.stopPropagation();
     setDeleteNode(nodeId);
@@ -83,51 +122,120 @@ function NewGroup({ data, isConnectable }) {
 
   return (
     <>
-      <NodeToolbar isVisible>
-        <Button
-          className="mapcreatecancelbtn"
-          outline
-          onClick={handleDelete}
-        >
-          <i className="ri-close-fill" style={{ fontSize: '1em' }} />
-        </Button>&nbsp;
-        <Button
-          outline
-          className="mapcreatebtn"
-          onClick={handleCreateFilter}
-          disabled={isLoading}
-        >
-          {isLoading ? <Spinner size="sm" /> : <i className="ri-check-line" style={{ fontSize: '1em' }} />}
-        </Button>
-      </NodeToolbar>
+      {/* Left Handle */}
       <Handle
         type="target"
         position={Position.Left}
         isConnectable={isConnectable}
       />
+
+      {/* Right Handle */}
       <Handle
         type="source"
         position={Position.Right}
         isConnectable={isConnectable}
       />
 
-      <div onClick={handleEditClick}>
-        <Input
-          type="select"
-          value={selectedGroup}
-          onChange={(e) => setSelectedGroup(e.target.value)}
-          disabled={isLoading}
-        >
-          <option value="">Select ACL Group</option>
-          {pro_getacldata && Object.keys(pro_getacldata).map((group) => (
-            <option key={group} value={group}>
-              {group}
-            </option>
-          ))}
-        </Input>
+      {/* Node Content */}
+      <div
+        className="col text-center align-items-center justify-content-center tp40"
+        onClick={handleSelectNode}
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+      >
+        <Blue className="filterImagesvg" />
+
+        {isAdmin && (
+          <nav className="nav editfilterconfig">
+            <ul className="nav__menu">
+              <li className="nav__menu-item">
+                <a>
+                  <i className="ri-more-2-fill optionIcon"></i>
+                </a>
+                <ul className="nav__submenu">
+                  <li className="nav__submenu-item" onClick={handleEditClick}>
+                    <a>
+                      <i className="ri-pencil-fill"></i> Edit
+                    </a>
+                  </li>
+                  <li className="nav__submenu-item">
+                    <a>
+                      <i className="ri-pencil-fill"></i> Action
+                    </a>
+                  </li>
+                  <li className="nav__submenu-item " onClick={handleStats}>
+                    <a>
+                      <i className="ri-line-chart-fill"></i> Stats
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </nav>
+        )}
       </div>
+
+      {/* Selected Group Display */}
+      <div style={{ marginBottom: "5px", textAlign: "center" }}>
+        <strong>{selectedGroup}</strong>
+      </div>
+
+      {/* Tooltip */}
+      {showTooltip && (
+        <div
+          style={{
+            position: "absolute",
+            zIndex: 5,
+            backgroundColor: "#dfdbdb",
+            borderRadius: "0.5rem",
+            padding: "0.5rem",
+            left: "-50%",
+            boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
+            width: "max-content",
+            maxWidth: "400px",
+          }}
+        >
+          <div
+            style={{
+              position: "absolute",
+              top: "-10px",
+              left: "50%",
+              marginLeft: "-10px",
+              borderWidth: "0 10px 10px",
+              borderStyle: "solid",
+              borderColor: "transparent transparent #d5cece",
+            }}
+          ></div>
+          {data.mapData ? (
+            Object.entries(data.mapData)
+              .filter(
+                ([key]) =>
+                  !["id", "arangoId", "deviceId", "isCLI", "pushVlan"].includes(
+                    key
+                  )
+              )
+              .map(([key, value]) => (
+                <div
+                  key={key}
+                  style={{ marginBottom: "0.5rem", fontSize: "0.9rem" }}
+                >
+                  <strong>{key}:</strong> {JSON.stringify(value)}
+                </div>
+              ))
+          ) : (
+            <>{selectedGroup}</>
+          )}
+        </div>
+      )}
     </>
   );
 }
+
+NewGroup.propTypes = {
+  data: PropTypes.shape({
+    mapData: PropTypes.object,
+  }),
+  isConnectable: PropTypes.bool.isRequired,
+};
 
 export default memo(NewGroup);
