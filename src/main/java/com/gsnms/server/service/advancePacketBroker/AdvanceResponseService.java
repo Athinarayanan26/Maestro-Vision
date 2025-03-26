@@ -162,4 +162,6 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getAclConfigByGroupRuleList(String deviceId, String groupId);
 
+    ResponseEntity<Object> getActionList(String deviceId);
+
 }

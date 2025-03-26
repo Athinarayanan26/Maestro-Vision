@@ -43,13 +43,19 @@ public class ActionsConfigDTO {
     @JsonProperty(value = "Id")
     private Map<String, ActionsConfigListDTO> interfaceId = new HashMap<>();
 
-
+    @JsonProperty(value = "ActionList")
+    private Map<String, Object> actionList = new HashMap<>();
 
     public ActionsConfigDTO(Map<String, Object> sflowMap) {
+        String actionvalue = "/rest/v1/actions/";
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            if (value instanceof Map) {
+
+            // Ensure 'value' is a String and check if it contains the target string // Skip for ActionList
+            if (value instanceof String && ((String) value).contains(actionvalue)) {
+                this.actionList.put(key, Collections.emptyMap());
+            } else if (value instanceof Map) {
                 try {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
@@ -65,7 +71,6 @@ public class ActionsConfigDTO {
                 System.err.println("Unexpected value type for key: " + key);
 
             }
-
         }
     }
 

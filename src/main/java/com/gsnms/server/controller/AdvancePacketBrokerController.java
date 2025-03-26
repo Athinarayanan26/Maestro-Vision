@@ -469,6 +469,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getActionById(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
+    @PostMapping("/actions/list") //Checked
+    public ResponseEntity<Object> getActionList(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getActionList(baseDTO.getDeviceId());
+    }
+
     @PostMapping("/actions") //Checked             //Module netflow patch
     public ResponseEntity<Object> updateActionsConfig(@RequestBody ActionsConfigDTO deviceBaseDTO) {
         return advanceService.updateActionsConfig(deviceBaseDTO);
