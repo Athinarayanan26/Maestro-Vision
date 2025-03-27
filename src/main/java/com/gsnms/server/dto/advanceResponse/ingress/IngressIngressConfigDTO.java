@@ -1,9 +1,7 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.json.JSONArray;
 
 import java.util.ArrayList;
@@ -31,7 +29,9 @@ public class IngressIngressConfigDTO {
     @JsonProperty(value = "Vlan Access List")
     private Object vlan_access_list;
 
-
+    // Add getter and setter
+    @Setter
+    @Getter
     @JsonProperty(value = "Rule To Action")
     private Object rule_to_action;
 

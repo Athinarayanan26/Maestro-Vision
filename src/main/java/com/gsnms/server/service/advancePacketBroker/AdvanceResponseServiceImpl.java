@@ -30,6 +30,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatusDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseRawTextDTO;
@@ -1240,6 +1241,17 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getIngressGroupById(String deviceId, String id) {
         try {
             long startTime = System.nanoTime();
+
+            // Fetch ruleToAction object from the DB
+            RuleToActionEntity ruleToActionEntity = ruleToActionRepository.findByDeviceId(deviceId).orElse(null);
+            if (ruleToActionEntity == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rule to Action config not found.");
+            }
+
+            // Extract Rule 2 Action mapping from DB
+            Map<String, Object> rule2actionObj = (Map<String, Object>) ruleToActionEntity.getConfig();
+
+            // Invoke REST API to fetch ingress configuration
             JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "ingress_group/config/" + id);
 
             long endTime = System.nanoTime();  // End timer
@@ -1247,10 +1259,31 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LOGGER.info("Execution time for /Ingress: " + durationInMillis + " ms");
 
             // Directly convert JSONObject to Map<String, Object>
-            Map<String, Object> configMap;
             try {
-                configMap = jsonObject.toMap();
+                Map<String, Object> configMap = jsonObject.toMap();
+
                 IngressConfigDTO ingressDTO = new IngressConfigDTO(configMap);
+
+                // Fetch corresponding rule_to_action from DB based on Ingress ID (id)
+                Map<String, Object> ruleToActionForId = new HashMap<>();
+                if (rule2actionObj.containsKey(id)) {
+                    Map<String, Object> ingressData = (Map<String, Object>) rule2actionObj.get(id);
+                    if (ingressData.containsKey("ingress_config")) {
+                        Map<String, Object> ingressConfigMap = (Map<String, Object>) ingressData.get("ingress_config");
+                        if (ingressConfigMap.containsKey("rule_to_action")) {
+                            ruleToActionForId = (Map<String, Object>) ingressConfigMap.get("rule_to_action");
+                        }
+                    }
+                }
+
+                // Assign rule_to_action inside ingress_config instead of as a separate field
+                IngressConfigListDTO ingressConfigListDTO = ingressDTO.getIngressId().get(id);
+                if (ingressConfigListDTO != null) {
+                    IngressIngressConfigDTO ingressConfig = ingressConfigListDTO.getIngress_config();
+                    if (ingressConfig != null) {
+                        ingressConfig.setRule_to_action(ruleToActionForId);
+                    }
+                }
                 return ResponseEntity.ok(ingressDTO);
             } catch (Exception e) {
                 LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + " and ingress ID: " + id, e);
@@ -1261,6 +1294,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
+
 
     @Override
     public ResponseEntity<Object> getActionById(String deviceId, String id) {
