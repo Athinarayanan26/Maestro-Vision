@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 @Data
+
 @NoArgsConstructor
 public class AclConfigGroupRuleCombinedDTO {
     @JsonProperty(value = "Rule Cfg")
@@ -29,8 +30,8 @@ public class AclConfigGroupRuleCombinedDTO {
             if ("tuple4".equals(innerRuleType) || "tuple6".equals(innerRuleType)) {
                 rule_type = innerRuleType;
                 ruleCfgObj = new AclConfigGroupRuleTupleDTO(ruleCfgMap);
-                rulecfg.put("rule_cfg", ruleCfgObj);
-                rulecfg.put("rule_type", rule_type);
+                rulecfg.put("Rule Cfg", ruleCfgObj);
+                rulecfg.put("Rule Type", rule_type);
                 rule_cfg.add(rulecfg);
             } else if ("l2".equals(innerRuleType)) {
                 rule_type = innerRuleType;
@@ -75,8 +76,10 @@ public class AclConfigGroupRuleCombinedDTO {
                 rulecfg.put("Rule Type", rule_type);
                 rule_cfg.add(rulecfg);
             }
-
-
         }
     }
+    public List<Map<String, Object>> getRuleCfg() {
+        return rule_cfg;
+    }
+
 }

@@ -87,12 +87,9 @@ public class AclConfigGroupRuleDTO {
                 break;
 
             case "combined":
-
                 List<Map<String, Object>> combinedObj = (List<Map<String, Object>>) listRuleObj.get("rule_cfg");
-
-                this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj);
+                this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj).getRuleCfg();
                 break;
-
 
             default:
                 throw new IllegalArgumentException("Unknown rule_type: " + this.rule_type);

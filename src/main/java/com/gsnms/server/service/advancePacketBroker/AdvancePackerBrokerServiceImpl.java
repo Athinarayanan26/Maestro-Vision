@@ -140,6 +140,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private AclConfigRepository aclConfigRepository;
     @Autowired
     private ActionsRepository actionsRepository;
+    @Autowired
+    private RuleToActionRepository ruleToActionRepository;
 
     public static String toJsonString(Map<String, Object> map) {
         System.out.println("===map===TOJSON" + map);
@@ -415,6 +417,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
+            System.out.println("mapRequest" + mapRequest);
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
             String status = response.getBody();
@@ -436,6 +439,28 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getConfig();
                 if (mapFromDb == null) {
                     mapFromDb = new HashMap<>();
+                }
+
+                Map<String, Object> ruleToActionValues = extractRuleToAction(mapRequest);
+
+                if (!ruleToActionValues.isEmpty()) {
+                    Optional<RuleToActionEntity> ruleToActionEntity = ruleToActionRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
+                    RuleToActionEntity ruleToAction;
+
+                    if (ruleToActionEntity.isPresent()) {
+                        ruleToAction = ruleToActionEntity.get();
+                    } else {
+                        ruleToAction = new RuleToActionEntity();
+                        ruleToAction.setDeviceId(actionsConfigDTO.getDeviceId());
+                    }
+                    Map<String, Object> dbmap = (Map<String, Object>) ruleToAction.getConfig();
+
+                    String igKey = ruleToActionValues.keySet().iterator().next(); // Get the IG key (e.g., IG1)
+                    Map<String, Object> result = (Map<String, Object>) ruleToActionValues.get(igKey); // Get the nested map
+
+                    dbmap = mergeRuleToActionValues(dbmap, result, igKey);
+                    ruleToAction.setConfig(dbmap);
+                    ruleToActionRepository.save(ruleToAction);
                 }
 
                 // Merge or update mapFromDb with mapRequest values
@@ -513,7 +538,26 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                         ingress = new IngressEntity();
                         ingress.setDeviceId(deviceBaseDTO.getDeviceId());
                     }
+
                     Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getConfig();
+                    Map<String, Object> ruleToActionValues = extractRuleToAction(rootMap);
+
+                    if (!ruleToActionValues.isEmpty()) {
+                        Optional<RuleToActionEntity> ruleToActionEntity = ruleToActionRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                        RuleToActionEntity ruleToAction;
+
+                        if (ruleToActionEntity.isPresent()) {
+                            ruleToAction = ruleToActionEntity.get();
+                        } else {
+                            ruleToAction = new RuleToActionEntity();
+                            ruleToAction.setDeviceId(deviceBaseDTO.getDeviceId());
+                        }
+                        Map<String, Object> dbmap = (Map<String, Object>) ruleToAction.getConfig();
+                        System.out.println("rootMap" + rootMap);
+                        dbmap = mergeRuleToActionValues(dbmap, ruleToActionValues, prefix);
+                        ruleToAction.setConfig(dbmap);
+                        ruleToActionRepository.save(ruleToAction);
+                    }
                     mapFromDb = dbPatchMapping(prefix, rootMap, mapFromDb);
                     ingress.setConfig(mapFromDb);
                     ingressRepository.save(ingress);
@@ -531,6 +575,107 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+    private Map<String, Object> mergeRuleToActionValues(Map<String, Object> dbMap, Map<String, Object> ruleToActionValues, String prefix) {
+        // Check if the DB map already has the prefix (like IG2)
+        if (dbMap.containsKey(prefix)) {
+            Map<String, Object> existingIngressConfig = (Map<String, Object>) ((Map<String, Object>) dbMap.get(prefix)).get("ingress_config");
+            Map<String, Object> newIngressConfig = (Map<String, Object>) ruleToActionValues.get("ingress_config");
+
+            // Get existing rule_to_action and new rule_to_action
+            Map<Integer, Integer> existingRuleToAction = (Map<Integer, Integer>) existingIngressConfig.get("rule_to_action");
+            Map<Integer, Integer> newRuleToAction = (Map<Integer, Integer>) newIngressConfig.get("rule_to_action");
+
+            // Ensure that the existing map is not null
+            if (existingRuleToAction == null) {
+                existingRuleToAction = new HashMap<>();
+            }
+
+            // Merge new rule_to_action into the existing one
+            existingRuleToAction.putAll(newRuleToAction);
+            existingIngressConfig.put("rule_to_action", existingRuleToAction);
+
+            // Update the ingress config in the DB map
+            ((Map<String, Object>) dbMap.get(prefix)).put("ingress_config", existingIngressConfig);
+        } else {
+            // If the prefix does not exist, add the new rule_to_action directly
+            dbMap.put(prefix, ruleToActionValues);
+        }
+        return dbMap;
+    }
+
+    /* extract rule to action to store it in ruletoaction collection
+    private Map<String, Object> extractRuleToAction1(Map<String, Object> map) {
+        Map<String, Object> result = new HashMap<>();
+
+        // Check if the map contains the "ingress_config" directly
+        if (map.containsKey("ingress_config")) {
+            Map<String, Object> ingressConfig = (Map<String, Object>) map.get("ingress_config");
+
+            // Check if "rule_to_action" exists within "ingress_config"
+            if (ingressConfig.containsKey("rule_to_action")) {
+                Map<String, Object> ruleToAction = (Map<String, Object>) ingressConfig.get("rule_to_action");
+
+                // Wrap it in "ingress_config" and add to the result
+                Map<String, Object> wrappedIngressConfig = new HashMap<>();
+                wrappedIngressConfig.put("rule_to_action", ruleToAction);
+
+                result.put("ingress_config", wrappedIngressConfig);
+            }
+        }
+        return result;
+    } */
+
+    private Map<String, Object> extractRuleToAction(Map<String, Object> map) {
+        Map<String, Object> result = new HashMap<>();
+
+        // Case 1: Direct structure with "ingress_config"
+        if (map.containsKey("ingress_config")) {
+            Map<String, Object> ingressConfig = (Map<String, Object>) map.get("ingress_config");
+
+            // Check if "rule_to_action" exists within "ingress_config"
+            if (ingressConfig.containsKey("rule_to_action")) {
+                Map<String, Object> ruleToAction = (Map<String, Object>) ingressConfig.get("rule_to_action");
+
+                // Wrap it in "ingress_config" and add to the result
+                Map<String, Object> wrappedIngressConfig = new HashMap<>();
+                wrappedIngressConfig.put("rule_to_action", ruleToAction);
+
+                result.put("ingress_config", wrappedIngressConfig);
+                return result; // Return immediately since this is a direct structure
+            }
+        }
+
+        // Case 2: Nested structure with multiple keys (like IG1)
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            Object value = entry.getValue();
+
+            if (value instanceof Map) {
+                Map<String, Object> nestedMap = (Map<String, Object>) value;
+
+                // Check if nestedMap contains "ingress_config"
+                if (nestedMap.containsKey("ingress_config")) {
+                    Map<String, Object> ingressConfig = (Map<String, Object>) nestedMap.get("ingress_config");
+
+                    // Check if "rule_to_action" exists within "ingress_config"
+                    if (ingressConfig.containsKey("rule_to_action")) {
+                        Map<String, Object> ruleToAction = (Map<String, Object>) ingressConfig.get("rule_to_action");
+
+                        // Wrap it in "ingress_config" and add to the result
+                        Map<String, Object> wrappedIngressConfig = new HashMap<>();
+                        wrappedIngressConfig.put("rule_to_action", ruleToAction);
+
+                        Map<String, Object> wrappedEntry = new HashMap<>();
+                        wrappedEntry.put("ingress_config", wrappedIngressConfig);
+
+                        result.put(entry.getKey(), wrappedEntry);
+                        return result; // Return immediately since this is the nested structure
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
 
     @Override
     public ResponseEntity<Object> updateInterfacesConfig(InterfaceConfigDTO deviceBaseDTO) {

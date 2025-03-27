@@ -20,12 +20,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-@AllArgsConstructor
-
-
-
 @Data
-//@AllArgsConstructor
+@AllArgsConstructor
 @NoArgsConstructor
 public class IngressConfigDTO {
 
@@ -103,12 +99,6 @@ public class IngressConfigDTO {
 
         }
         return modifiedSflowParams;
-    }
-
-
-    @JsonAnyGetter
-    public Map<String, Object> getIngressParams() {
-        return ingressParams;
     }
 
 
