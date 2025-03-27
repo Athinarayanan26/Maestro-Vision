@@ -3,7 +3,7 @@ export const DOMAIN = process.env.REACT_APP_IP;
 export const PROTOCOL = "http";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
-//REGISTER 
+//REGISTER
 export const POST_FAKE_REGISTER = "/api/auth/signin-nms";
 
 //LOGIN
@@ -362,8 +362,6 @@ export const DEL_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/conf
 export const ADDON_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-addon`;
 export const DEL_ADDON_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-addon`;
 
-
-
 // Reboot Device
 
 export const REBOOT_DEVICE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/reboot`;
@@ -419,7 +417,6 @@ export const PUT_SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/sn
 export const DELETE_SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap`;
 export const CREATE_SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap`;
 
-
 // Image management
 export const GET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image-list`;
 export const SET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image`;
@@ -440,7 +437,7 @@ export const CREATE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/s
 export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/map/list`;
 
 // ***************************************************
-   // ******* Advanced Packet Broker *****************
+// ******* Advanced Packet Broker *****************
 // ***************************************************
 
 // Overview
@@ -479,68 +476,66 @@ export const CLEAR_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/
 export const GET_TCP_REASSEMBLY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/config`;
 export const UPDATE_TCP_REASSEMBLY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/updateconfig`;
 //TCP ENCAP Common
-export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/common`; 
+export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/common`;
 
 //TCP ENCAP Service
-export const GET_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
-export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigserver`; 
-export const DELETE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
-export const GET_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
-export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
+export const GET_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`;
+export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigserver`;
+export const DELETE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`;
+export const GET_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`;
+export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`;
 
 //TCP ENCAP Panel
-export const GET_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
-export const UPDATE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigintf`; 
-export const DELETE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
-export const GET_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`; 
-export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`; 
+export const GET_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`;
+export const UPDATE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/setconfigintf`;
+export const DELETE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`;
+export const GET_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`;
+export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`;
 
 //TCP\IP Stack
-export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
-export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setconfig`; 
-export const GET_TCPIP_STACK_COMMON_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/common`; 
-export const GET_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
+export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`;
+export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setconfig`;
+export const GET_TCPIP_STACK_COMMON_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/common`;
+export const GET_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`;
 
-export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setglobalcfg`; 
-
+export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setglobalcfg`;
 
 //IP Reassembly
-export const GET_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/stat`; 
-export const CLEAR_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/clearstat`; 
+export const GET_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/stat`;
+export const CLEAR_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/clearstat`;
 
 // Flow Regex
-export const PRO_GET_FLOWREGEX_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/config`; 
-export const PRO_GET_FLOWREGEX_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/stat`; 
+export const PRO_GET_FLOWREGEX_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/config`;
+export const PRO_GET_FLOWREGEX_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/stat`;
 
 //SIP
-export const GET_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/config`; 
-export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/setconfig`; 
+export const GET_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/config`;
+export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/setconfig`;
 
 //GRE
-export const GET_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/config`; 
-export const UPDATE_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/updateconfig`; 
+export const GET_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/config`;
+export const UPDATE_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/updateconfig`;
 
 //HW DPDK
-export const GET_HWDPDK_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/hwdpdk/stat`; 
-export const CLEAR_HWDPDK_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/hwdpdk/clear`; 
+export const GET_HWDPDK_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/hwdpdk/stat`;
+export const CLEAR_HWDPDK_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/hwdpdk/clear`;
 
 //HTTP2
-export const GET_HTTP2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http2/config`; 
-export const UPDATE_HTTP2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http2/setconfig`; 
+export const GET_HTTP2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http2/config`;
+export const UPDATE_HTTP2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http2/setconfig`;
 
 //GTPV2
-export const GET_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/config`; 
-export const GET_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/stat`; 
-export const CLEAR_GTPV2_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/clearstat`; 
-export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/setconfig`; 
+export const GET_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/config`;
+export const GET_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/stat`;
+export const CLEAR_GTPV2_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/clearstat`;
+export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/setconfig`;
 
 //HTTP
-export const GET_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/config`; 
-export const UPDATE_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/updateconfig`; 
-export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`; 
-export const CLEAR_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/clearstat`; 
-export const UPDATE_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/updatestat`; 
-
+export const GET_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/config`;
+export const UPDATE_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/updateconfig`;
+export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`;
+export const CLEAR_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/clearstat`;
+export const UPDATE_HTTP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/updatestat`;
 
 //MAP RULE SEARCH
 export const GET_MAP_RULE_SEARCHED_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`;
@@ -552,33 +547,32 @@ export const CLEAR_MAP_COUNTERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-b
 export const CLEAR_RULE_COUNTERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
 
 export const GET_MAP_RULE_PAGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
-export const OVERVIEW_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`
+export const OVERVIEW_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`;
 export const OVERVIEW_DATA_NMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
 export const DELETE_ALL_MEMBERPORTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel/members`;
 export const DELETE_PARTICULAR_PORT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces/update`;
 export const GET_OID_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/oid/list`;
 
-
 //Flow
-export const GET_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/config`; 
-export const UPDATE_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/updateconfig`; 
-
+export const GET_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/config`;
+export const UPDATE_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flow/updateconfig`;
 
 //Ingress Group
-export const GET_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/config`; 
-export const UPDATE_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/setingress_group/config`; 
-  
+export const GET_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/config`;
+export const UPDATE_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/setingress_group/config`;
+
 export const GET_INGRESS_GROUP_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/status`;
 
-export const GET_INGRESS_GROUP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/stat`; 
-export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/updatestat`; 
-export const GET_ACL_GROUP_RULE_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleList`; 
+export const GET_INGRESS_GROUP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/stat`;
+export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/updatestat`;
+export const GET_ACL_GROUP_RULE_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleList`;
+export const GET_ACL_GROUP_RULE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleId`;
 
 //system mode
 export const UPDATE_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/setsysmode`;
 export const GET_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/mode`;
 
-//system slot 
+//system slot
 export const UPDATE_SYSTEM_SLOT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/updateslot`;
 export const GET_SYSTEM_SLOT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/slot`;
 
@@ -589,25 +583,22 @@ export const GET_NETFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advan
 export const CLEAR_ALL_NETFLOW_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/clearallstat`;
 export const CLEAR_NETFLOW_STAT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/updatestat`;
 
-
 //sflow
 export const GET_SFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/config`;
 export const UPDATE_SFLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/updateconfig`;
 export const GET_SFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/stat`;
 export const UPDATE_SFLOW_STAT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/updatestat`;
 
-
 //Flowregex
-export const UPDATE_FLOWREGEX_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/updateconfig`; 
-export const CLEAR_FLOWREGEX_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/clearallstat`; 
-export const UPDATE_FLOWREGEX_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/updatestat`; 
+export const UPDATE_FLOWREGEX_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/updateconfig`;
+export const CLEAR_FLOWREGEX_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/clearallstat`;
+export const UPDATE_FLOWREGEX_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/updatestat`;
 //sys debug
 export const GET_SYSTEM_DEBUG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/debug/mem_check`;
 
 //license
 export const GET_LICENSE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/license`;
 export const UPDATE_LICENSE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/license`;
-
 
 //SNMP Community
 //create
@@ -668,10 +659,10 @@ export const GET_DNS_CONFIG_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance
 export const GET_DNS_CONFIG_AGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configage`;
 export const GET_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/configdomain`;
 export const UPDATE_DNS_CONFIG_DOMAIN = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigdomain`;
-export const UPDATE_DNS_CONFIG_Age  = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;
+export const UPDATE_DNS_CONFIG_Age = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;
 export const UPDATE_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns/setconfigage`;
 
-//ACL 
+//ACL
 export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
 export const PRO_GET_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/configgroup`;

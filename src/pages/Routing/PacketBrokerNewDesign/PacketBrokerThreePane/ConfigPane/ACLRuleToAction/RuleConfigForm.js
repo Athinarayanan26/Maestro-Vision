@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Input,
   Button,
@@ -19,8 +19,12 @@ import axios from "axios";
 import { RiSaveLine } from "react-icons/ri";
 import { RiBrush2Line } from "react-icons/ri";
 import Select from "react-select";
-import { buttonStyles } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import {
+  buttonStyles,
+  EditButton,
+} from "../../../../../DeviceManagement/Pro/CommonStyle";
+import {
+  GET_ACL_GROUP_RULE,
   PRO_ADD_ACL_RULE_URL,
   PRO_UPDATE_ACL_RULE_URL,
 } from "../../../../../../helpers/url_helper";
@@ -31,12 +35,13 @@ const RuleConfigForm = ({
   groupid,
   selectedRule,
   groupData,
+  newRule,
   onRefresh,
+  updateRuleList,
 }) => {
-  console.log(selectedRule, "selectedRule");
   const [isLoading, setIsLoading] = useState(false);
-  const [ruleType, setRuleType] = useState(selectedRule?.ruleType || "");
-  const [ruleId, setRuleId] = useState(selectedRule?.index?.toString() || "");
+  const [ruleType, setRuleType] = useState(selectedRule || "");
+  const [ruleId, setRuleId] = useState(newRule);
   const [formData, setFormData] = useState({});
   const [initialFormData, setInitialFormData] = useState({});
   const [isEdit, setIsEdit] = useState(!!selectedRule);
@@ -45,20 +50,26 @@ const RuleConfigForm = ({
   const [combinedRules, setCombinedRules] = useState([]);
 
   useEffect(() => {
-    if (selectedRule) {
+    if (selectedRule && selectedRule.ruleType) {
       if (selectedRule.ruleType === "combined") {
         setRuleType("combined");
         setRuleId(selectedRule.index.toString());
 
+        // Directly handle ruleCfg as an array if valid
         const existingRules = Array.isArray(selectedRule.ruleCfg)
           ? selectedRule.ruleCfg
-          : [];
+          : Object.values(selectedRule.ruleCfg) || [];
+
         setCombinedRules(existingRules);
 
         const types = existingRules.map((rule) => ({
-          value: rule["Rule Type"],
-          label: RULE_TYPES.find((t) => t.value === rule["Rule Type"])?.label,
+          value: rule["Rule Type"] || rule["rule_type"],
+          label:
+            RULE_TYPES.find(
+              (t) => t.value === (rule["Rule Type"] || rule["rule_type"]) // Handle both keys
+            )?.label || "",
         }));
+
         setSelectedRuleTypes(types);
 
         if (existingRules.length > 0) {
@@ -80,15 +91,16 @@ const RuleConfigForm = ({
               (f) => f.name === key
             );
             if (field) {
-              if (value === null || value === undefined || value === "") {
-                ruleConfig[key] = "";
-              } else {
-                ruleConfig[key] =
-                  field.type === "number" ? Number(value) : value;
-              }
+              ruleConfig[key] =
+                value === null || value === undefined || value === ""
+                  ? ""
+                  : field.type === "number"
+                  ? Number(value)
+                  : value;
             }
           });
         }
+
         setFormData(ruleConfig);
         setInitialFormData(ruleConfig);
       }
@@ -97,7 +109,7 @@ const RuleConfigForm = ({
       setShowForm(true);
     } else {
       setRuleType("");
-      setRuleId("");
+      setRuleId(newRule);
       setFormData({});
       setInitialFormData({});
       setCombinedRules([]);
@@ -105,17 +117,41 @@ const RuleConfigForm = ({
       setIsEdit(false);
       setShowForm(true);
     }
-  }, [selectedRule]);
+  }, [selectedRule, newRule]);
 
   useEffect(() => {
-    if (
-      selectedRule &&
-      (!selectedRule.ruleType || selectedRule.index === undefined)
-    ) {
-      console.error("Invalid selectedRule format:", selectedRule);
-      toast.error("Invalid rule data format");
+    if (!isEdit && newRule) {
+      const payload = {
+        deviceId: deviceId,
+        group: groupid,
+        id: newRule,
+      };
+
+      axios
+        .post(GET_ACL_GROUP_RULE, payload)
+        .then((response) => {
+          let ruleData = response.AclGroups[groupid].Rules[newRule];
+          let temp = ruleData?.["Rule Cfg"];
+          console.log("ruleData", ruleData);
+          const selectedRule = {
+            index: parseInt(newRule),
+            ruleType: ruleData?.["Rule Type"] || "",
+            ruleCfg: {
+              ...(temp?.["Rule Cfg"] || {}),
+            },
+          };
+          console.log("selectedRule", selectedRule);
+          updateRuleList(newRule, selectedRule);
+        })
+        .catch((error) => {
+          const errorMessage =
+            error?.response?.data?.message ||
+            error?.message ||
+            "Failed to load rules";
+          toast.error(errorMessage);
+        });
     }
-  }, [selectedRule]);
+  }, [deviceId, newRule, updateRuleList, groupid, isEdit]);
 
   const handleResetType = (typeValue) => {
     const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
@@ -137,10 +173,14 @@ const RuleConfigForm = ({
     }
   };
 
-  const RULE_TYPE_OPTIONS = RULE_TYPES.map((type) => ({
-    value: type.value,
-    label: type.label,
-  }));
+  const RULE_TYPE_OPTIONS = useMemo(
+    () =>
+      RULE_TYPES.map((type) => ({
+        value: type.value,
+        label: type.label,
+      })),
+    []
+  );
 
   const handleRuleTypeChange = (e) => {
     if (!isEdit) {
@@ -372,8 +412,10 @@ const RuleConfigForm = ({
                       }}
                     >
                       {
-                        RULE_TYPES.find((t) => t.value === rule["Rule Type"])
-                          ?.label
+                        RULE_TYPES.find(
+                          (t) =>
+                            t.value === rule["Rule Type"] || rule["rule_type"]
+                        )?.label
                       }
                     </span>
                   </div>
@@ -454,138 +496,152 @@ const RuleConfigForm = ({
   };
 
   return (
-    <div style={{ height: "85vh", position: "relative" }}>
-      {showForm && (
-        <Form onSubmit={handleSubmit} style={{ height: "calc(100% - 40px)" }}>
-          <Row>
-            <Col md={3}>
-              <FormGroup>
-                <Label>Rule ID</Label>
-                <Input
-                  type="text"
-                  value={ruleId}
-                  onChange={(e) => setRuleId(e.target.value)}
-                  required
-                  placeholder="Enter Rule ID"
-                  disabled={isEdit}
-                />
-              </FormGroup>
-            </Col>
-            <Col md={3}>
-              <FormGroup>
-                <Label>Rule Type</Label>
-                <Input
-                  type="select"
-                  value={ruleType}
-                  onChange={handleRuleTypeChange}
-                  required
-                  disabled={isEdit}
-                >
-                  {RULE_TYPES.map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
-                    </option>
-                  ))}
-                </Input>
-              </FormGroup>
-            </Col>
-
-            {ruleType === "combined" && (
-              <Col md={4}>
+    <>
+      {" "}
+      <div className="p-1 d-flex flex-row   justify-content-between">
+        <div>
+          {" "}
+          <strong>Rule Configuration:</strong>
+        </div>
+        <div className="p-1 d-flex flex-row justify-content-between">
+          <Button style={{ ...EditButton }}>
+            <i className="ri-edit-line" />
+          </Button>
+        </div>
+      </div>
+      <div>
+        {showForm && (
+          <Form onSubmit={handleSubmit}>
+            <Row>
+              <Col md={3}>
                 <FormGroup>
-                  <Label>Select Rule Types</Label>
-                  <Select
-                    isMulti
-                    value={selectedRuleTypes}
-                    options={RULE_TYPE_OPTIONS.filter(
-                      (opt) => opt.value !== "combined"
-                    )}
-                    onChange={handleCombinedTypeChange}
-                    className="basic-multi-select"
-                    classNamePrefix="select"
+                  <Label>Rule ID</Label>
+                  <Input
+                    type="text"
+                    value={ruleId}
+                    onChange={(e) => setRuleId(e.target.value)}
+                    required
+                    placeholder="Enter Rule ID"
+                    disabled={isEdit}
                   />
                 </FormGroup>
               </Col>
-            )}
-            <Col md={2} className="hstack gap-2">
-              <Button
-                id={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
-                onClick={handleSubmit}
-                disabled={
-                  isLoading || (isEdit && !hasChanges()) || !isFormValid()
-                }
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  padding: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "4px",
-                  background: "#e6fff0",
-                  border: "1px solid #10b981",
-                  color: "#10b981",
-                  opacity:
+              <Col md={3}>
+                <FormGroup>
+                  <Label>Rule Type</Label>
+                  <Input
+                    type="select"
+                    value={ruleType}
+                    onChange={handleRuleTypeChange}
+                    required
+                    disabled={isEdit}
+                  >
+                    {RULE_TYPES.map((type) => (
+                      <option key={type.value} value={type.value}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </Input>
+                </FormGroup>
+              </Col>
+
+              {ruleType === "combined" && (
+                <Col md={4}>
+                  <FormGroup>
+                    <Label>Select Rule Types</Label>
+                    <Select
+                      isMulti
+                      value={selectedRuleTypes}
+                      options={RULE_TYPE_OPTIONS.filter(
+                        (opt) => opt.value !== "combined"
+                      )}
+                      onChange={handleCombinedTypeChange}
+                      className="basic-multi-select"
+                      classNamePrefix="select"
+                    />
+                  </FormGroup>
+                </Col>
+              )}
+              <Col md={2} className="hstack gap-2">
+                <Button
+                  id={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
+                  onClick={handleSubmit}
+                  disabled={
                     isLoading || (isEdit && !hasChanges()) || !isFormValid()
-                      ? 0.6
-                      : 1,
-                }}
-              >
-                {isLoading ? (
-                  <Spinner
-                    size="sm"
-                    style={{ width: "14px", height: "14px" }}
-                  />
-                ) : (
-                  <RiSaveLine style={{ fontSize: "14px" }} />
-                )}
-              </Button>
-              <UncontrolledTooltip
-                placement="bottom"
-                target={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
-              >
-                {isEdit ? "Update Rule" : "Save Rule"}
-              </UncontrolledTooltip>
-              <Button
-                id="globalResetBtn"
-                onClick={handleGlobalReset}
-                disabled={
-                  !hasFormData(formData) &&
-                  (!ruleType === "combined" || combinedRules.length === 0)
-                }
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  padding: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "4px",
-                  background: "#fff3cd",
-                  border: "1px solid #ffc107",
-                  color: "#ffc107",
-                  opacity:
+                  }
+                  style={{
+                    width: "28px",
+                    height: "28px",
+                    padding: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "4px",
+                    background: "#e6fff0",
+                    border: "1px solid #10b981",
+                    color: "#10b981",
+                    opacity:
+                      isLoading || (isEdit && !hasChanges()) || !isFormValid()
+                        ? 0.6
+                        : 1,
+                  }}
+                >
+                  {isLoading ? (
+                    <Spinner
+                      size="sm"
+                      style={{ width: "14px", height: "14px" }}
+                    />
+                  ) : (
+                    <RiSaveLine style={{ fontSize: "14px" }} />
+                  )}
+                </Button>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
+                >
+                  {isEdit ? "Update Rule" : "Save Rule"}
+                </UncontrolledTooltip>
+                <Button
+                  id="globalResetBtn"
+                  onClick={handleGlobalReset}
+                  disabled={
                     !hasFormData(formData) &&
                     (!ruleType === "combined" || combinedRules.length === 0)
-                      ? 0.6
-                      : 1,
-                }}
-              >
-                <RiBrush2Line style={{ fontSize: "14px" }} />
-              </Button>
-              <UncontrolledTooltip placement="bottom" target="globalResetBtn">
-                Reset All Fields
-              </UncontrolledTooltip>
-            </Col>
-          </Row>
-          <SimpleBar
-            style={{ maxHeight: "calc(100% - 80px)", marginTop: "20px" }}
-          >
-            {renderFormFields()}
-          </SimpleBar>
-        </Form>
-      )}
-    </div>
+                  }
+                  style={{
+                    width: "28px",
+                    height: "28px",
+                    padding: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "4px",
+                    background: "#fff3cd",
+                    border: "1px solid #ffc107",
+                    color: "#ffc107",
+                    opacity:
+                      !hasFormData(formData) &&
+                      (!ruleType === "combined" || combinedRules.length === 0)
+                        ? 0.6
+                        : 1,
+                  }}
+                >
+                  <RiBrush2Line style={{ fontSize: "14px" }} />
+                </Button>
+                <UncontrolledTooltip placement="bottom" target="globalResetBtn">
+                  Reset All Fields
+                </UncontrolledTooltip>
+              </Col>
+            </Row>
+            <SimpleBar
+              style={{ maxHeight: "calc(100% - 80px)", marginTop: "20px" }}
+            >
+              {renderFormFields()}
+            </SimpleBar>
+          </Form>
+        )}
+      </div>
+    </>
   );
 };
 
