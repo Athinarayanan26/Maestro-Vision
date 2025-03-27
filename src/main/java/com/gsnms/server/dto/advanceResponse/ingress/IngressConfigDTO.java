@@ -1,6 +1,5 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 import com.fasterxml.jackson.annotation.*;
-import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigListDTO;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -8,10 +7,7 @@ import java.util.*;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 //import org.springframework.beans.factory.annotation.Autowired;
 
 //import java.util.ArrayList;
@@ -117,5 +113,4 @@ public class IngressConfigDTO {
         }
         return map;
     }
-
 }
