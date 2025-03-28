@@ -21,7 +21,7 @@ import MapInterfaceInNOut from "./MapInterfaceInNOut";
 import { useDispatch } from "react-redux";
 import { getOverviewData } from "../../../../../../store/actions";
 import ACLRuleToAction from "../ACLRuleToAction/ACLRuleToAction";
- 
+
 const MapConfiguration = () => {
   const { EditMap, ConfTab, setConfTab, deviceId, selectedDeviceOSVersion } =
     useAdvancedPacketBroker();
@@ -61,7 +61,6 @@ const MapConfiguration = () => {
       setConfTab("RuleList");
     }
   };
-  console.log("EditMap", EditMap);
 
   return (
     <div>

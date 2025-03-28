@@ -46,13 +46,7 @@ import {
 } from "../../../../../store/AdvancedPacketBroker/action";
 import "../styles/reactflow.css";
 import dagre from "dagre";
-import {
-  GET_INTERFACE_STATUS,
-  GET_INTERFACE_INTFCONFIG,
-  GET_INTERFACE_INTFINFO,
-  GET_ELAG_CONFIG,
-} from "../../../../../helpers/url_helper";
-
+import { GET_ELAG_CONFIG } from "../../../../../helpers/url_helper";
 import ConnectionLine from "./CustomConnectionLine/connectionLine";
 import { toast } from "react-toastify";
 let id = 0;
@@ -86,12 +80,10 @@ const DeviceManagentSetupFlow = ({
 }) => {
   const dispatch = useDispatch();
   const {
-    events,
     setEvents,
     setAllNodes,
     setAllEdges,
     setDroppedNode,
-    setDeviceId,
     deletenode,
     setDeleteNode,
     EditMap,
@@ -105,7 +97,6 @@ const DeviceManagentSetupFlow = ({
     mapCount,
     fromCount,
     toCount,
-    selectedDevice,
   } = useAdvancedPacketBroker();
   const mapList = useSelector(
     (state) => state.PacketProker_reducer?.mapList || []
@@ -151,6 +142,7 @@ const DeviceManagentSetupFlow = ({
     pro_getingressstatsdata: state?.AdvancedPP_reducer?.pro_getingressstatsdata,
     pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
   }));
+
   const findRuleList = (groupid) => {
     return pro_getacldata["aclGroups"] !== undefined &&
       pro_getacldata["aclGroups"]["group_" + groupid] !== undefined &&
@@ -160,10 +152,9 @@ const DeviceManagentSetupFlow = ({
   };
   const inputData =
     pro_getrule2actiondata &&
-    !Array.isArray(pro_getrule2actiondata) &&
     pro_getrule2actiondata !== undefined &&
     pro_getrule2actiondata !== null &&
-    pro_getrule2actiondata.length > 0
+    pro_getrule2actiondata.Id
       ? pro_getrule2actiondata
       : { Id: {} };
   const result = {};
@@ -200,18 +191,23 @@ const DeviceManagentSetupFlow = ({
   };
   if (Object.keys(inputData).length > 0) {
     Object.keys(inputData.Id || {}).forEach((id) => {
-      const rules = inputData.Id[id]["Ingress Config"]["Rule To Action"];
-
+      const rules = inputData.Id?.[id]?.["Ingress Config"]?.["Rule To Action"];
+      let actionlist = [];
       Object.keys(rules).forEach((group) => {
         const to = rules[group];
 
         if (result[id]) {
-          result[id].from += `,${id}`;
+          if (!actionlist.includes(to)) {
+            actionlist.push(to);
+            result[id].to += `, Action ${to}`;
+          }
         } else {
+          actionlist.push(to);
           result[id] = {
             from: id,
-            to: findActionInterfacesPorts(to).join(","),
-            group: group,
+            to: `Action ${to}`,
+            group: id.replace("IG", ""),
+            interfaceslist: (findActionInterfacesPorts(to) || []).join(","),
           };
         }
       });
@@ -236,17 +232,17 @@ const DeviceManagentSetupFlow = ({
           y: yPosition,
         },
         data: {
-          label: "Map " + groupName,
+          label: "Group " + groupName,
           mapData: {
-            id: `map/${Math.floor(Math.random() * 10000)}`,
-            arangoId: `map/${Math.floor(Math.random() * 10000)}`,
+            id: `group/${Math.floor(Math.random() * 10000)}`,
+            arangoId: `group/${Math.floor(Math.random() * 10000)}`,
             deviceId: deviceId,
-            "Map ID": groupName,
+            "Group ID": groupName,
             from: groupList[groupKey]["from"],
             to: String(groupList[groupKey]["to"]),
             ruleIdList: findRuleList(groupName),
           },
-          modeofcreation: "Map",
+          modeofcreation: "Group",
         },
         selected: false,
         deletable: false,
@@ -269,6 +265,7 @@ const DeviceManagentSetupFlow = ({
 
     return newNodes;
   };
+
   const transformedNodes = transformToNewNodes(groupList);
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
@@ -602,7 +599,7 @@ const DeviceManagentSetupFlow = ({
           data: {
             label: port.trim(), //mapData?.data?.label + "123",
             mapData: mapData?.data?.mapData,
-            modeofcreation: "Map",
+            modeofcreation: "Group",
             type_ref: port.toLowerCase(),
           },
           position: { x: 0, y: 0 },
@@ -667,7 +664,7 @@ const DeviceManagentSetupFlow = ({
         data: {
           label: `${mapData?.data?.label}`,
           mapData: mapData?.data?.mapData,
-          modeofcreation: "Map",
+          modeofcreation: "Group",
         },
         selected: false,
         deletable: false,
@@ -803,10 +800,6 @@ const DeviceManagentSetupFlow = ({
       setNodes([noDataNode]);
       setEdges([]);
     }
-    // if(Object.keys(pro_getrule2actiondata).length < 1){
-    //   setNodes([]);
-    //   setEdges([]);
-    // }
   }, [
     mapList,
     createMapNodesAndEdges,
@@ -892,6 +885,7 @@ const DeviceManagentSetupFlow = ({
       setDeleteNode(null);
     }
   }, [deletenode, onDeleteNode, setDeleteNode]);
+  
   useEffect(() => {
     setEdges((eds) =>
       eds.map((edge) => {
@@ -1015,8 +1009,6 @@ const DeviceManagentSetupFlow = ({
       <div style={{ height: "100vh", width: "100%" }} ref={reactFlowWrapper}>
         <ReactFlow
           onClick={handleEvent}
-          //onMouseEnter={handleEvent}
-          //onMouseLeave={handleEvent}
           onKeyPress={handleEvent}
           onFocus={handleEvent}
           onBlur={handleEvent}
@@ -1027,10 +1019,6 @@ const DeviceManagentSetupFlow = ({
           nodes={nodes} // newnodes
           nodeTypes={nodeTypes}
           edges={edges}
-          //onEdgeMouseEnter={handleEdgeMouseEnter}
-          //onEdgeMouseLeave={handleEdgeMouseLeave}
-          //onNodeMouseEnter={handleNodeMouseEnter}
-          //onNodeMouseLeave={handleNodeMouseLeave}
           onReconnect={onEdgeUpdate}
           onConnect={onConnect}
           zoomOnScroll={false}

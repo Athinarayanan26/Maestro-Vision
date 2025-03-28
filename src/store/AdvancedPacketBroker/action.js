@@ -114,8 +114,7 @@ import {
   PRO_UPDATE_ACL_RULE_SUCCESS,
   PRO_UPDATE_ACL_RULE_FAIL,
 
-
-  // ACTION 
+  // ACTION
   // GET ACTIONS LIST
   PRO_GET_ACTION_INIT,
   PRO_GET_ACTION_DATA,
@@ -148,7 +147,6 @@ import {
   PRO_GET_RULE2ACTION_SUCCESS,
   PRO_GET_RULE2ACTION_FAIL,
 
-
   // GET INGRESS_CONFIG LIST
   PRO_GET_INGRESS_CONFIG_INIT,
   PRO_GET_INGRESS_CONFIG_DATA,
@@ -160,8 +158,6 @@ import {
   PRO_GET_INGRESS_STATS_DATA,
   PRO_GET_INGRESS_STATS_SUCCESS,
   PRO_GET_INGRESS_STATS_FAIL,
-
-
 } from "./actionTypes";
 
 // Get device list
@@ -193,7 +189,6 @@ export const getSystemInfoData = (deviceId) => ({
   type: PRO_GET_SYSTEM_INFO_DATA,
   payload: deviceId,
 });
-
 
 // SFLOW
 
@@ -283,7 +278,7 @@ export const getInterfacesConfigData = (deviceId) => ({
 
 // set INTERFACE config
 export const setInterfacesConfigInit = () => ({
-  type: PRO_SET_INTERFACE_CONFIG_INIT
+  type: PRO_SET_INTERFACE_CONFIG_INIT,
 });
 export const setInterfacesConfigSuccess = (data) => ({
   type: PRO_SET_INTERFACE_CONFIG_SUCCESS,
@@ -397,13 +392,12 @@ export const getGtpv2ConfigData = (deviceId) => ({
   payload: deviceId,
 });
 
-
 //====================================================
 //**********************  ACL **********************//
 //====================================================
 
 export const getAclConfigInit = () => ({
-  type: PRO_GET_ACL_CONFIG_INIT
+  type: PRO_GET_ACL_CONFIG_INIT,
 });
 
 export const getAclConfigSuccess = (data) => ({
@@ -421,10 +415,10 @@ export const getAclConfigData = (deviceId) => ({
   payload: deviceId,
 });
 
-// ADD ACL RULE 
+// ADD ACL RULE
 
 export const addAclRuleInit = () => ({
-  type: PRO_ADD_ACL_RULE_INIT
+  type: PRO_ADD_ACL_RULE_INIT,
 });
 
 export const addAclRuleSuccess = (data) => ({
@@ -442,11 +436,10 @@ export const addAclRuleData = (ruleparams) => ({
   payload: ruleparams,
 });
 
-
-// GET ACL RULE 
+// GET ACL RULE
 
 export const getAclRuleInit = () => ({
-  type: PRO_GET_ACL_RULE_INIT
+  type: PRO_GET_ACL_RULE_INIT,
 });
 
 export const getAclRuleSuccess = (data) => ({
@@ -464,11 +457,10 @@ export const getAclRuleData = (ruleparams) => ({
   payload: ruleparams,
 });
 
-
-// DELETE ACL RULE 
+// DELETE ACL RULE
 
 export const deleteAclRuleInit = () => ({
-  type: PRO_DELETE_ACL_RULE_INIT
+  type: PRO_DELETE_ACL_RULE_INIT,
 });
 
 export const deleteAclRuleSuccess = (data) => ({
@@ -486,11 +478,10 @@ export const deleteAclRuleData = (data) => ({
   payload: data,
 });
 
-
-// UPDATE ACL RULE 
+// UPDATE ACL RULE
 
 export const updateAclRuleInit = () => ({
-  type: PRO_UPDATE_ACL_RULE_INIT
+  type: PRO_UPDATE_ACL_RULE_INIT,
 });
 
 export const updateAclRuleSuccess = (data) => ({
@@ -508,12 +499,10 @@ export const updateAclRuleData = (ruleparams) => ({
   payload: ruleparams,
 });
 
-
-
-// Action 
+// Action
 // get actions
 export const getActionInit = () => ({
-  type: PRO_GET_ACTION_INIT
+  type: PRO_GET_ACTION_INIT,
 });
 
 export const getActionSuccess = (data) => ({
@@ -532,7 +521,7 @@ export const getActionData = (data) => ({
 });
 // create actions
 export const createActionInit = () => ({
-  type: PRO_CREATE_ACTION_INIT
+  type: PRO_CREATE_ACTION_INIT,
 });
 
 export const createActionSuccess = (data) => ({
@@ -552,7 +541,7 @@ export const createActionData = (data) => ({
 
 // update actions
 export const updateActionInit = () => ({
-  type: PRO_UPDATE_ACTION_INIT
+  type: PRO_UPDATE_ACTION_INIT,
 });
 
 export const updateActionSuccess = (data) => ({
@@ -572,7 +561,7 @@ export const updateActionData = (data) => ({
 
 // delete actions
 export const deleteActionInit = () => ({
-  type: PRO_DELETE_ACTION_INIT
+  type: PRO_DELETE_ACTION_INIT,
 });
 
 export const deleteActionSuccess = (data) => ({
@@ -592,7 +581,7 @@ export const deleteActionData = (data) => ({
 
 // get group
 export const getGroupInit = () => ({
-  type: PRO_GET_GROUP_INIT
+  type: PRO_GET_GROUP_INIT,
 });
 
 export const getGroupSuccess = (data) => ({
@@ -612,7 +601,7 @@ export const getGroupData = (data) => ({
 
 // Rule 2 action
 export const getRule2actionInit = () => ({
-  type: PRO_GET_RULE2ACTION_INIT
+  type: PRO_GET_RULE2ACTION_INIT,
 });
 
 export const getRule2actionSuccess = (data) => ({
@@ -633,7 +622,7 @@ export const getRule2actionData = (data) => ({
 // Ingress Configuration
 
 export const getIngressConfigInit = () => ({
-  type: PRO_GET_INGRESS_CONFIG_INIT
+  type: PRO_GET_INGRESS_CONFIG_INIT,
 });
 
 export const getIngressConfigSuccess = (data) => ({
@@ -654,7 +643,7 @@ export const getIngressConfigData = (data) => ({
 // Ingress Stats
 
 export const getIngressStatsInit = () => ({
-  type: PRO_GET_INGRESS_STATS_INIT
+  type: PRO_GET_INGRESS_STATS_INIT,
 });
 
 export const getIngressStatsSuccess = (data) => ({

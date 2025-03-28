@@ -20,7 +20,6 @@ import {
   PRO_ADD_ACL_RULE_DATA,
   PRO_GET_ACL_RULE_DATA,
   PRO_DELETE_ACL_RULE_DATA,
-  
   PRO_UPDATE_ACL_RULE_DATA,
   PRO_GET_ACTION_DATA,
   PRO_CREATE_ACTION_DATA,  
@@ -29,7 +28,7 @@ import {
   PRO_GET_GROUP_DATA,
   PRO_GET_RULE2ACTION_DATA,
   PRO_GET_INGRESS_CONFIG_DATA,
-  PRO_GET_INGRESS_STATS_DATA
+  PRO_GET_INGRESS_STATS_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -153,7 +152,6 @@ import {
   pro_create_action_list,
   pro_update_action_list,
   pro_delete_action_list,
-  
   pro_get_group_list,
   pro_get_rule2action_list,
   pro_get_ingress_config_list,
@@ -203,7 +201,7 @@ function* onProGetSflowStat({ payload: data }) {
   }
 }
 export function* watchProSflowStat() {
-  yield takeEvery(PRO_GET_SFLOW_STAT_DATA, onProGetSflowStat)
+  yield takeEvery(PRO_GET_SFLOW_STAT_DATA, onProGetSflowStat);
 }
 
 // netflow config

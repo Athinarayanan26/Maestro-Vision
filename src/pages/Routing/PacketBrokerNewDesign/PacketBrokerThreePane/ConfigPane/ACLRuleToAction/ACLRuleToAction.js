@@ -21,8 +21,13 @@ import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
 
 const ACLRuleToAction = () => {
-  const { selectedDevice, selectedGroup, selectedAction } =
-    useAdvancedPacketBroker();
+  const {
+    selectedDevice,
+    setSelectedGroup,
+    selectedGroup,
+    selectedAction,
+    EditMap,
+  } = useAdvancedPacketBroker();
 
   const [ruleList, setRuleList] = useState({});
   const [loading, setLoading] = useState(false);
@@ -31,10 +36,14 @@ const ACLRuleToAction = () => {
   const [newRuleId, setNewRuleId] = useState("");
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
 
-  const defaultAction = useMemo(
-    () => selectedAction.map((a) => a.replace("Action ", "")),
-    [selectedAction]
-  );
+  const defaultAction = useMemo(() => {
+    if (EditMap) {
+      setSelectedGroup("group_" + EditMap["Group ID"]);
+      return EditMap.to; // Return a value even when logging
+    } else {
+      return selectedAction?.map((a) => a.replace("Action ", ""));
+    }
+  }, [EditMap, setSelectedGroup, selectedAction]);
 
   const { pro_getactiondata } = useSelector((state) => ({
     pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
@@ -252,17 +261,9 @@ const ACLRuleToAction = () => {
     }));
   };
 
-  console.log("ruleList", ruleList);
-
   return (
     <div style={{ position: "relative" }}>
-      <div className="p-1 d-flex flex-row   justify-content-between">
-        <div>
-          {" "}
-          <strong>{selectedGroup || "N/A"}</strong>
-        </div>
-        <div className="p-1 d-flex flex-row justify-content-between"></div>
-
+      <div className="p-1 d-flex flex-row   justify-content-end">
         {/* Show Add Button or Input Section */}
         {!showNewRuleInput ? (
           <Button
@@ -356,14 +357,15 @@ const ACLRuleToAction = () => {
                           style={{ marginRight: "8px", width: "150px" }}
                         >
                           <option value="">Select Action</option>
-                          {pro_getactiondata?.Id &&
-                            Object.entries(pro_getactiondata.Id).map(
-                              ([actionName, actionId]) => (
-                                <option key={actionName} value={actionName}>
-                                  {actionName}
-                                </option>
+                          {pro_getactiondata?.Id
+                            ? Object.entries(pro_getactiondata.Id).map(
+                                ([actionName, actionId]) => (
+                                  <option key={actionName} value={actionName}>
+                                    {actionName}
+                                  </option>
+                                )
                               )
-                            )}
+                            : ""}
                         </Input>
                       </div>
                       <div className="p-1">
