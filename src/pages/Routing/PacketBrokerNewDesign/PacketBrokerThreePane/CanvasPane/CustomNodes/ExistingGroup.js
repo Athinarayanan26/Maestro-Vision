@@ -13,7 +13,11 @@ import { useAdvancedPacketBroker } from "../../Context/Context";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { UPDATE_MAP, DELETE_MAP } from "../../../../../../helpers/url_helper";
+import {
+  UPDATE_MAP,
+  DELETE_MAP,
+  UPDATE_INGRESS_GROUP_CONFIG_DATA,
+} from "../../../../../../helpers/url_helper";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from "../../../../../../assets/images/packetbroker/blue.svg";
 import "../../styles/rulePopover.css";
@@ -40,6 +44,7 @@ function ExistingGroup({ data, isConnectable }) {
     collapseConfigPane,
     setConfigModal,
     MapNodeINandOut,
+    selectedGroup,
     setMapNodeINandOut,
   } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
@@ -342,43 +347,37 @@ function ExistingGroup({ data, isConnectable }) {
 
   const handleDeleteFilter = useCallback(
     async (event) => {
-      const requestBody = {
-        mapId: data?.mapData?.mapId,
+      let ingressId = data?.mapData?.from.replace("group_", "IG");
+
+      const payload = {
         deviceId: deviceId,
+        isUpdate: true,
+        "Ingress Id": {
+          [ingressId]: {
+            "Ingress Config": {
+              "Rule To Action": {},
+            },
+          },
+        },
       };
 
       try {
-        setLoading(true);
-        const response = await axios.delete(DELETE_MAP, {
-          data: requestBody,
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (response?.statusCode === 200) {
-          setLoading(false);
-          setIsDeleted(true);
-          setIsDeleteDisabled(true);
-          toast.success(`Group ${data?.mapData?.mapId} deletion successful`, {
-            toastId: "deleteSuccess",
-            pauseOnFocusLoss: false,
-            autoClose: 3000,
-          });
+        const response = await axios.post(
+          UPDATE_INGRESS_GROUP_CONFIG_DATA,
+          payload
+        );
+        if (response?.status === 200) {
+          toast.success(
+            response?.data?.message || "Configuration updated successfully"
+          );
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
         } else {
-          setLoading(false);
           toast.error(
-            `Group ${data?.mapData?.mapId} deletion failed: ${response.message}`,
-            { toastId: "deleteError", pauseOnFocusLoss: false, autoClose: 3000 }
+            response?.data?.message || "Failed to update configuration"
           );
         }
       } catch (error) {
-        setLoading(false);
-        toast.error(
-          `Group ${data?.mapData?.mapId} deletion failed: ${error.message}`,
-          { toastId: "deleteError", pauseOnFocusLoss: false, autoClose: 3000 }
-        );
+        toast.error("An error occurred while updating configuration");
       }
     },
     [data, deviceId, dispatch]
@@ -442,9 +441,16 @@ function ExistingGroup({ data, isConnectable }) {
                         <i className="ri-line-chart-fill"></i> Stats
                       </a>
                     </li>
-                    {/* <li className={`nav__submenu-item ${isDeleteDisabled ? 'disabled' : ''}`} onClick={isDeleteDisabled ? null : handleDeleteFilter}>
-                    <a><i className="ri-delete-bin-5-fill"></i> Delete</a>
-                  </li> */}
+                    <li
+                      className={`nav__submenu-item ${
+                        isDeleteDisabled ? "disabled" : ""
+                      }`}
+                      onClick={handleDeleteFilter}
+                    >
+                      <a>
+                        <i className="ri-delete-bin-5-fill"></i> Delete
+                      </a>
+                    </li>
                   </ul>
                 </li>
               </ul>
