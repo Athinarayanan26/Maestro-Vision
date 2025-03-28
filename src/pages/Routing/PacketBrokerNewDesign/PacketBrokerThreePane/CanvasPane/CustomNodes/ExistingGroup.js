@@ -81,11 +81,13 @@ function ExistingGroup({ data, isConnectable }) {
     }));
 
   useEffect(() => {
-    dispatch(getGroupData({ deviceId: deviceId }));
-    dispatch(getRule2actionData({ deviceId: deviceId }));
-    dispatch(getIngressConfigData({ deviceId: deviceId }));
-    dispatch(getAclConfigData(deviceId));
-    dispatch(getIngressStatsData({ deviceId: deviceId }));
+    if (deviceId) {
+      dispatch(getGroupData({ deviceId: deviceId }));
+      dispatch(getRule2actionData({ deviceId: deviceId }));
+      dispatch(getIngressConfigData({ deviceId: deviceId }));
+      dispatch(getAclConfigData(deviceId));
+      dispatch(getIngressStatsData({ deviceId: deviceId }));
+    }
   }, [dispatch, deviceId]);
 
   const findRuleList = (groupid) => {
@@ -370,6 +372,8 @@ function ExistingGroup({ data, isConnectable }) {
           toast.success(
             response?.data?.message || "Configuration updated successfully"
           );
+          dispatch(getRule2actionData({ deviceId: deviceId }));
+
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
         } else {
           toast.error(

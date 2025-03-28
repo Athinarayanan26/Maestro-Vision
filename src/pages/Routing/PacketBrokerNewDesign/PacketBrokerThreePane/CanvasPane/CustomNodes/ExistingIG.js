@@ -56,7 +56,9 @@ export function ExistingIG({
       : [];
 
   useEffect(() => {
-    dispatch(getIngressConfigData({ deviceId: deviceId }));
+    if (deviceId) {
+      dispatch(getIngressConfigData({ deviceId: deviceId }));
+    }
   }, [deviceId]);
 
   const matchingInterface = useMemo(() => {
