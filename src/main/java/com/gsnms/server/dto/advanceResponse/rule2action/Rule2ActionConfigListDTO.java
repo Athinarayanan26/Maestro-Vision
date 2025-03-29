@@ -14,6 +14,5 @@ public class Rule2ActionConfigListDTO {
     public Rule2ActionConfigListDTO(Map<String, Object> dynamicValue) {
         Map<String, Object> ingressConfig = (Map<String, Object>) dynamicValue.get("ingress_config");
         this.ingress_config = new Rule2ActionIngressConfigDTO(ingressConfig);
-
     }
 }

@@ -909,7 +909,7 @@ public class DeviceServiceImpl implements DeviceService {
                 }
             }
         }
-        response = acllist(response);
+        //response = acllist(response);
         response.put("totalItems", totalItems);
         response.put("devices", mapRuleResponseList);
         response.put("totalPages", calculateTotalPages(mapRuleResponseList.size(), paginationDTO.getPageSize()));

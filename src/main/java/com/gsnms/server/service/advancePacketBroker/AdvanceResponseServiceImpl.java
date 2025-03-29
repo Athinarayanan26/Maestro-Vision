@@ -1037,7 +1037,15 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             RuleToActionEntity entity = ruleToActionRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(mapDataObj);
+            // Sort mapDataObj by IG numeric values
+            Map<String, Object> sortedMap = mapDataObj.entrySet()
+                    .stream()
+                    .sorted(Comparator.comparingInt(e -> Integer.parseInt(e.getKey().substring(2))))
+                    .collect(LinkedHashMap::new, (m, e) -> m.put(e.getKey(), e.getValue()), Map::putAll);
+
+            System.out.println(sortedMap);
+
+            Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(sortedMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting RuleToAction Config to JSON", e);

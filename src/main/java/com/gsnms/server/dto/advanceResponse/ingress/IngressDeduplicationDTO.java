@@ -109,6 +109,7 @@ public class IngressDeduplicationDTO {
         this.deduplication_no_care_ipid = deDuplicationConfig.getOrDefault("deduplication_no_care_ipid",0);
         this.deduplication_no_care_ip = deDuplicationConfig.getOrDefault("deduplication_no_care_ip",0);
         this.deduplication_no_care_smac = deDuplicationConfig.getOrDefault("deduplication_no_care_smac",0);
+        this.deduplication_no_care_dmac = deDuplicationConfig.getOrDefault("deduplication_no_care_dmac",0);
         this.deduplication_no_care_sip = deDuplicationConfig.getOrDefault("deduplication_no_care_sip",0);
         this.deduplication_no_care_dip = deDuplicationConfig.getOrDefault("deduplication_no_care_dip",0);
         this.deduplication_no_care_sport = deDuplicationConfig.getOrDefault("deduplication_no_care_sport",0);

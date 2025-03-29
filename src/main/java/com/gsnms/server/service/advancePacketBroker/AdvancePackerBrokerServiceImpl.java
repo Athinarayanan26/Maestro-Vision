@@ -459,6 +459,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     Map<String, Object> result = (Map<String, Object>) ruleToActionValues.get(igKey); // Get the nested map
 
                     dbmap = mergeRuleToActionValues(dbmap, result, igKey);
+                    removeKeysWithZeroValue(dbmap, ruleToActionValues);
+
                     ruleToAction.setConfig(dbmap);
                     ruleToActionRepository.save(ruleToAction);
                 }
@@ -480,6 +482,42 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
+    public void removeKeysWithZeroValue(Map<String, Object> dbMap, Map<String, Object> ruleToActionValues) {
+        if (dbMap == null || ruleToActionValues == null || ruleToActionValues.isEmpty()) {
+            return; // Exit if either map is null or empty
+        }
+
+        // Get the IG key (e.g., "IG3")
+        String igKey = ruleToActionValues.keySet().iterator().next();
+        Map<String, Object> result = (Map<String, Object>) ruleToActionValues.get(igKey);
+
+        if (result != null && result.containsKey("ingress_config")) {
+            Map<String, Object> resultIngressConfig = (Map<String, Object>) result.get("ingress_config");
+
+            if (resultIngressConfig != null && resultIngressConfig.containsKey("rule_to_action")) {
+                Map<String, Object> resultRuleToAction = (Map<String, Object>) resultIngressConfig.get("rule_to_action");
+
+                if (resultRuleToAction != null && dbMap.containsKey(igKey)) {
+                    Map<String, Object> dbIngressConfig = (Map<String, Object>) dbMap.get(igKey);
+
+                    if (dbIngressConfig != null && dbIngressConfig.containsKey("ingress_config")) {
+                        Map<String, Object> dbRuleToAction = (Map<String, Object>) ((Map<String, Object>) dbIngressConfig.get("ingress_config")).get("rule_to_action");
+
+                        if (dbRuleToAction != null) {
+                            // Iterate through resultRuleToAction and remove keys from dbMap if value is 0
+                            for (String key : resultRuleToAction.keySet()) {
+                                if (resultRuleToAction.get(key) instanceof Integer && (Integer) resultRuleToAction.get(key) == 0) {
+                                    dbRuleToAction.remove(key); // Remove from dbMap
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 
 
     @Override
