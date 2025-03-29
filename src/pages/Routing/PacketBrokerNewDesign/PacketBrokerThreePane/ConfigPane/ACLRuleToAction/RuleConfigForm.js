@@ -439,6 +439,7 @@ const RuleConfigForm = ({
               {field.type === "select" ? (
                 <Input
                   type="select"
+                  disabled={isEdit}
                   value={formData[field.name] || ""}
                   onChange={(e) =>
                     handleInputChange(field.name, e.target.value)
@@ -456,6 +457,7 @@ const RuleConfigForm = ({
                   type={field.type}
                   placeholder={field.placeholder}
                   value={formData[field.name] ?? ""}
+                  disabled={isEdit}
                   onChange={(e) =>
                     handleInputChange(field.name, e.target.value)
                   }
@@ -499,7 +501,12 @@ const RuleConfigForm = ({
           <strong>Rule Configuration:</strong>
         </div>
         <div className="p-1 d-flex flex-row justify-content-between">
-          <Button style={{ ...EditButton }}>
+          <Button
+            style={{ ...EditButton }}
+            onClick={() => {
+              setIsEdit(false);
+            }}
+          >
             <i className="ri-edit-line" />
           </Button>
         </div>
@@ -545,6 +552,7 @@ const RuleConfigForm = ({
                   <FormGroup>
                     <Label>Select Rule Types</Label>
                     <Select
+                      disabled={isEdit}
                       isMulti
                       value={selectedRuleTypes}
                       options={RULE_TYPE_OPTIONS.filter(

@@ -133,10 +133,10 @@ const InterfaceList = React.memo(function InterfaceList() {
   const actionLists = [];
   if (
     pro_getactiondata !== undefined &&
-    pro_getactiondata["Id"] !== undefined &&
+    pro_getactiondata.ActionList !== undefined &&
     !Array.isArray(pro_getactiondata)
   ) {
-    Object.keys(pro_getactiondata["Id"]).map((idKey) => {
+    Object.keys(pro_getactiondata.ActionList).map((idKey) => {
       actionLists.push(idKey);
     });
   }

@@ -670,7 +670,8 @@ export const PRO_UPDATE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const PRO_DELETE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 
 //Action
-export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/config`;
+// export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/config`;
+export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/list`;
 export const PRO_CREATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig`;
 export const PRO_UPDATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig`;
 export const PRO_DELETE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/deleteconfig`;

@@ -174,7 +174,7 @@ const DeviceManagentSetupFlow = ({
   const findActionInterfacesPorts = (actionid) => {
     const toportlist = [];
     const interfaceslist =
-      pro_getactiondata.Id[actionid]?.["Basis Action"].Interfaces;
+      pro_getactiondata.Id?.[actionid]?.["Basis Action"].Interfaces;
     if (interfaceslist && Array.isArray(interfaceslist)) {
       interfaceslist?.map((item) => {
         toportlist.push(item);
@@ -207,7 +207,6 @@ const DeviceManagentSetupFlow = ({
             from: id,
             to: `Action ${to}`,
             group: id.replace("IG", ""),
-            interfaceslist: (findActionInterfacesPorts(to) || []).join(","),
           };
         }
       });
