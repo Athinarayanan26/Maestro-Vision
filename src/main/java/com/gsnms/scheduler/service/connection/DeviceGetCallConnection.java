@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.Optional;
@@ -27,87 +28,63 @@ public class DeviceGetCallConnection {
         try {
             Optional<AdvancePBDeviceEntity> devicesEntityOptional = advancePBDeviceRepository.findByDeviceId(device);
             AdvancePBDeviceEntity advanceDeviceEntity;
-            if (devicesEntityOptional.isPresent()) {
-                advanceDeviceEntity = devicesEntityOptional.get();
-                //System.out.println("https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword());
-                return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
+            if (devicesEntityOptional.isEmpty()) {
+                LOGGER.warn("Device not found: {}", device);
+                return "Failed";
             }
-            //return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok", null, String.class);
+            advanceDeviceEntity = devicesEntityOptional.get();
+            return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" +
+                    advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null,
+                    String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + device, e);
-
+            return "Failed";
         }
-        return device;
     }
 
-    public JSONObject invokeREST(String device, String node) {
+    public JSONObject invokeREST1(String device, String node) {
         try {
             //getUserLogin(device);
             String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
+            System.out.println("JsonString" + JsonString);
             JSONObject Node = new JSONObject(JsonString);
             return Node;
         } catch (Exception e) {
-            LOGGER.error("Error while getting " + node + " for device: " + device, e);
-            return null;
-        }
-    }
-    public JSONObject invokeREST1(String device, String node) {
-        try {
             getUserLogin(device);
-            String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
-            JSONObject Node = new JSONObject(JsonString);
-            return Node;
-        } catch (Exception e) {
             LOGGER.error("Error while getting " + node + " for device: " + device, e);
             return null;
         }
     }
-/*
-    public String getUserLogin(String device) {
-        try {
-            return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok", null, String.class);
-        } catch (Exception e) {
-            LOGGER.error("Error while getting Login into device: " + device, e);
 
-        }
-        return device;
-    }
-
-    public JSONObject invokeREST(String device, String node) {
+    public JSONObject invokeREST(String deviceId, String node) {
         try {
-            String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
-            System.out.println("Fetching data from https://" + device + ":2020/rest/v1/" + node);
-            JSONObject Node = new JSONObject(JsonString);
-            return Node;
+            return makeRestCall(deviceId, node);
+        } catch (HttpClientErrorException.Unauthorized e) {
+            LOGGER.warn("Unauthorized access. Attempting to log in and retry...");
+            getUserLogin(deviceId);
+            try {
+                return makeRestCall(deviceId, node);
+            } catch (Exception retryException) {
+                LOGGER.error("Retry failed after login for " + node + " on device: " + deviceId, retryException);
+                return null;
+            }
         } catch (Exception e) {
-            LOGGER.error("Error while getting " + node + " for device: " + device, e);
+            LOGGER.error("Error while getting " + node + " for device: " + deviceId, e);
             return null;
         }
     }
-*/
+
+    private JSONObject makeRestCall(String deviceId, String node) {
+        String jsonString = restTemplate.getForObject("https://" + deviceId + ":2020/rest/v1/" + node, String.class);
+        return new JSONObject(jsonString);
+    }
+
     public byte[] invokeRESTByte(String device, String node) {
         try {
             // Fetch the response as a byte array
             //getUserLogin(device);
             byte[] responseBytes = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, byte[].class);
             return responseBytes;
-        } catch (Exception e) {
-            LOGGER.error("Error while getting " + node + " for device: " + device, e);
-            return null;
-        }
-    }
-
-
-    // REST call method to fetch the config
-    public JSONObject invokeRESTnew(String device, String node) {
-        try {
-            //getUserLogin(device);
-            String jsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
-            if (jsonString == null || jsonString.isEmpty()) {
-                return null;
-            }
-            JSONObject Node = new JSONObject(jsonString);
-            return Node;
         } catch (Exception e) {
             LOGGER.error("Error while getting " + node + " for device: " + device, e);
             return null;

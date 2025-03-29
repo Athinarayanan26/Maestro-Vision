@@ -112,6 +112,7 @@ public class ScheduledTaskForDeviceEntity {
                 }
             });
         }
+        /*
         if (((Collection<?>) advanceDeviceList).size() > 0) {
             advanceDeviceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
@@ -126,6 +127,7 @@ public class ScheduledTaskForDeviceEntity {
                 }
             });
         }
+       */
     }
 }
 

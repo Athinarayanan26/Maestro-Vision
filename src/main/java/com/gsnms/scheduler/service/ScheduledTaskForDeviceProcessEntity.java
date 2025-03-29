@@ -191,7 +191,6 @@ public class ScheduledTaskForDeviceProcessEntity {
 
                         List<CompletableFuture<Void>> futures = Arrays.asList(
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSystem(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateInterfaces(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateNetflow(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateFlowRegex(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSflow(device.getDeviceId())),
@@ -203,7 +202,9 @@ public class ScheduledTaskForDeviceProcessEntity {
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSnmp(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateRule2Action(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateFlow(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateLldp(device.getDeviceId()))
+                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateLldp(device.getDeviceId())),
+                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateInterfaces(device.getDeviceId())),
+                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateIngressGroup(device.getDeviceId()))
                         );
 
                         // Wait for all tasks to complete
