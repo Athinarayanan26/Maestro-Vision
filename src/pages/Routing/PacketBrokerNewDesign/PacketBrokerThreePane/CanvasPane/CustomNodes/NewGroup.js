@@ -5,6 +5,7 @@ import {
   useNodeId,
   getIncomers,
   getOutgoers,
+  useReactFlow,
 } from "@xyflow/react";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
@@ -41,6 +42,8 @@ function NewGroup({ data, isConnectable }) {
   const { pro_getacldata } = useSelector((state) => ({
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata?.aclGroups,
   }));
+
+  const { setNodes, setEdges, getNodes, getEdges } = useReactFlow();
 
   const dispatch = useDispatch();
   const [isLoading, setIsLoading] = useState(false);
@@ -87,6 +90,7 @@ function NewGroup({ data, isConnectable }) {
     },
     [data, setEditMap, setConfigModal]
   );
+
   const handleStats = useCallback(
     (event) => {
       setEditMap(data?.mapData);
@@ -117,7 +121,26 @@ function NewGroup({ data, isConnectable }) {
   // Handle node deletion
   const handleDelete = (event) => {
     event.stopPropagation();
-    setDeleteNode(nodeId);
+    let temp = [];
+    temp.push(nodeId);
+
+    // Get ids from incomers
+    const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
+    temp.push(...incomers.map((incomer) => incomer.id)); // Extract ids
+
+    // Get ids from outgoers
+    const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
+    temp.push(...outgoers.map((outgoer) => outgoer.id)); // Extract ids
+
+    // Delete nodes
+    temp.forEach((item) => {
+      setNodes((nds) => nds.filter((node) => node.id !== item));
+      setEdges((eds) =>
+        eds.filter((edge) => edge.source !== item && edge.target !== item)
+      );
+    });
+
+    setShowTooltip(false);
   };
 
   return (
@@ -168,6 +191,11 @@ function NewGroup({ data, isConnectable }) {
                       <i className="ri-line-chart-fill"></i> Stats
                     </a>
                   </li>
+                  <li className={`nav__submenu-item`} onClick={handleDelete}>
+                    <a>
+                      <i className="ri-delete-bin-5-fill"></i> Delete
+                    </a>
+                  </li>
                 </ul>
               </li>
             </ul>
@@ -177,7 +205,7 @@ function NewGroup({ data, isConnectable }) {
 
       {/* Selected Group Display */}
       <div style={{ marginBottom: "5px", textAlign: "center" }}>
-        <strong>{selectedGroup}</strong>
+        <strong>{data.name ? data.name : selectedGroup}</strong>
       </div>
 
       {/* Tooltip */}

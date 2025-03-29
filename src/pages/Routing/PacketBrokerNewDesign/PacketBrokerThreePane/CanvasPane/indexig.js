@@ -176,18 +176,18 @@ const DeviceManagentSetupFlow = ({
     const interfaceslist =
       pro_getactiondata.Id[actionid]?.["Basis Action"].Interfaces;
     if (interfaceslist && Array.isArray(interfaceslist)) {
-      interfaceslist.map((item) => {
+      interfaceslist?.map((item) => {
         toportlist.push(item);
       });
     }
     const elags = pro_getactiondata.Id[actionid]?.["Basis Action"].Elags;
     if (elags && Array.isArray(elags)) {
-      elags.map((item) => {
+      elags?.map((item) => {
         toportlist.push(findActionElagPorts(item));
       });
     }
 
-    return toportlist.filter((item) => item !== "");
+    return toportlist.filter((item) => item !== "") || "";
   };
   if (Object.keys(inputData).length > 0) {
     Object.keys(inputData.Id || {}).forEach((id) => {
@@ -410,6 +410,7 @@ const DeviceManagentSetupFlow = ({
           targetNode.type === "existingPortchannel" ||
           targetNode.type === "draggedPortchannel")
       ) {
+        let filterName = sourceNode?.data.name.replace("IG", "Group ");
         const newFilterNode = {
           id: getFId(),
           type: "newFilter",
@@ -417,7 +418,7 @@ const DeviceManagentSetupFlow = ({
             x: (sourceNode.position.x + targetNode.position.x) / 2,
             y: (sourceNode.position.y + targetNode.position.y) / 2,
           },
-          data: { label: "New Filter" },
+          data: { label: "New Filter", name: filterName },
         };
 
         setNodes((nds) => [...nds, newFilterNode]);
@@ -999,9 +1000,6 @@ const DeviceManagentSetupFlow = ({
   const handleEvent = (event) => {
     setEvents(event.type);
   };
-
-  console.log(nodes);
-  console.log(edges);
 
   return (
     <Row>

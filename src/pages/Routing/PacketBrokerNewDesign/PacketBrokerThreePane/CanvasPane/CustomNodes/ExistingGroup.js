@@ -347,45 +347,52 @@ function ExistingGroup({ data, isConnectable }) {
     }
   }, [incomerNode, ExistingFromNode, outgoerNode, ExistingToNode]);
 
-  const handleDeleteFilter = useCallback(
-    async (event) => {
-      let ingressId = data?.mapData?.from.replace("group_", "IG");
-
-      const payload = {
-        deviceId: deviceId,
-        isUpdate: true,
-        "Ingress Id": {
-          [ingressId]: {
-            "Ingress Config": {
-              "Rule To Action": {},
-            },
+  const handleDeleteFilter = async (event) => {
+    let ingressId = data?.mapData?.from.replace("group_", "IG");
+    let list =
+      pro_getrule2actiondata.Id[ingressId]?.["Ingress Config"]?.[
+        "Rule To Action"
+      ];
+    let updatedListAction = {};
+    if (list) {
+      updatedListAction = Object.keys(list).reduce((acc, key) => {
+        acc[key] = 0;
+        return acc;
+      }, {});
+    }
+    const payload = {
+      deviceId: deviceId,
+      isUpdate: true,
+      "Ingress Id": {
+        [ingressId]: {
+          "Ingress Config": {
+            "Rule To Action": updatedListAction,
           },
         },
-      };
+      },
+    };
 
-      try {
-        const response = await axios.post(
-          UPDATE_INGRESS_GROUP_CONFIG_DATA,
-          payload
+    try {
+      const response = await axios.post(
+        UPDATE_INGRESS_GROUP_CONFIG_DATA,
+        payload
+      );
+      if (response?.status === 200) {
+        toast.success(
+          response?.data?.message || "Configuration updated successfully"
         );
-        if (response?.status === 200) {
-          toast.success(
-            response?.data?.message || "Configuration updated successfully"
-          );
-          dispatch(getRule2actionData({ deviceId: deviceId }));
+        dispatch(getRule2actionData({ deviceId: deviceId }));
 
-          dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-        } else {
-          toast.error(
-            response?.data?.message || "Failed to update configuration"
-          );
-        }
-      } catch (error) {
-        toast.error("An error occurred while updating configuration");
+        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+      } else {
+        toast.error(
+          response?.data?.message || "Failed to update configuration"
+        );
       }
-    },
-    [data, deviceId, dispatch]
-  );
+    } catch (error) {
+      toast.error("An error occurred while updating configuration");
+    }
+  };
 
   useEffect(() => {
     if (data?.mapData?.mapId === EditMap?.mapId) {

@@ -83,7 +83,6 @@ const RuleConfigForm = ({
       } else {
         setRuleType(selectedRule.ruleType);
         setRuleId(selectedRule.index.toString());
-
         const ruleConfig = {};
         if (selectedRule.ruleCfg && typeof selectedRule.ruleCfg === "object") {
           Object.entries(selectedRule.ruleCfg).forEach(([key, value]) => {
@@ -132,15 +131,13 @@ const RuleConfigForm = ({
         .then((response) => {
           let ruleData = response.AclGroups[groupid].Rules[newRule];
           let temp = ruleData?.["Rule Cfg"];
-          console.log("ruleData", ruleData);
           const selectedRule = {
             index: parseInt(newRule),
             ruleType: ruleData?.["Rule Type"] || "",
             ruleCfg: {
-              ...(temp?.["Rule Cfg"] || {}),
+              ...(temp || {}),
             },
           };
-          console.log("selectedRule", selectedRule);
           updateRuleList(newRule, selectedRule);
         })
         .catch((error) => {
@@ -156,12 +153,10 @@ const RuleConfigForm = ({
   const handleResetType = (typeValue) => {
     const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
     const fieldNames = fieldsToReset.map((field) => field.name);
-
     const newFormData = { ...formData };
     fieldNames.forEach((fieldName) => {
       delete newFormData[fieldName];
     });
-
     setFormData(newFormData);
   };
 

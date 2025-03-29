@@ -35,11 +35,29 @@ const ACLRuleToAction = () => {
   const [openAccordion, setOpenAccordion] = useState(null);
   const [newRuleId, setNewRuleId] = useState("");
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
+  const pro_getrule2actiondata = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
+  );
 
+  const findActionList = (IGid) => {
+    let temp = pro_getrule2actiondata.Id[IGid];
+    let to = temp["Ingress Config"]?.["Rule To Action"];
+    return to;
+  };
   const defaultAction = useMemo(() => {
     if (EditMap) {
-      setSelectedGroup("group_" + EditMap["Group ID"]);
-      return EditMap.to; // Return a value even when logging
+      if (EditMap["Group ID"]) {
+        setSelectedGroup("group_" + EditMap["Group ID"]);
+        let temp = EditMap.to.match(/\d+/g);
+        if (temp.length > 0) {
+          let IGid = EditMap.from;
+          return findActionList(IGid);
+        }
+        return temp; // Return a value even when logging
+      } else {
+        let IGid = EditMap.data?.mapData.from;
+        return findActionList(IGid);
+      }
     } else {
       return selectedAction?.map((a) => a.replace("Action ", ""));
     }
@@ -48,6 +66,7 @@ const ACLRuleToAction = () => {
   const { pro_getactiondata } = useSelector((state) => ({
     pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
   }));
+
   const fetchGroupData = useCallback(() => {
     if (!loading) {
       const payload = {
@@ -215,7 +234,7 @@ const ACLRuleToAction = () => {
 
     const payload = {
       deviceId: selectedDevice,
-      isUpdate: false,
+      isUpdate: true,
       "Ingress Id": {
         [ingressId]: {
           "Ingress Config": {
@@ -250,8 +269,6 @@ const ACLRuleToAction = () => {
   };
 
   const updateRuleList = (ruleId, updatedData) => {
-    console.log("updateRuleList", updatedData);
-
     setRuleList((prev) => ({
       ...prev,
       [ruleId]: {
