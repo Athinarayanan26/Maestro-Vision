@@ -1644,37 +1644,37 @@ const ActionConfiguration = () => {
     setActionId(key);
 
     updateAction.setFieldValue("actionId", key);
+    if (pro_getactiondata["Id"][key]?.["Basis Action"]) {
+      // Initialize the selected interfaces
+      if (pro_getactiondata["Id"][key]?.["Basis Action"]?.["Interfaces"]) {
+        const initialInterfaces = pro_getactiondata["Id"][key]["Basis Action"][
+          "Interfaces"
+        ].map((interfaceitem) => ({
+          label: interfaceitem,
+          value: interfaceitem,
+        }));
+        setSelected(initialInterfaces);
+      } else {
+        setSelected([]);
+      }
 
-    // Initialize the selected interfaces
-    if (pro_getactiondata["Id"][key]?.["Basis Action"]?.["Interfaces"]) {
-      const initialInterfaces = pro_getactiondata["Id"][key]["Basis Action"][
-        "Interfaces"
-      ].map((interfaceitem) => ({
-        label: interfaceitem,
-        value: interfaceitem,
-      }));
-      setSelected(initialInterfaces);
-    } else {
-      setSelected([]);
+      // Initialize CPU VLAN interfaces
+      if (
+        pro_getactiondata["Id"][key]?.["Additional Action"]?.["Add CPU VLAN"]?.[
+          "Cpu Vlan Interfaces"
+        ]
+      ) {
+        const initialCpuVlanInterfaces = pro_getactiondata["Id"][key][
+          "Additional Action"
+        ]["Add CPU VLAN"]["Cpu Vlan Interfaces"].map((interfaceitem) => ({
+          label: interfaceitem,
+          value: interfaceitem,
+        }));
+        setSelectedEditCpuVlanInterfaces(initialCpuVlanInterfaces);
+      } else {
+        setSelectedEditCpuVlanInterfaces([]);
+      }
     }
-
-    // Initialize CPU VLAN interfaces
-    if (
-      pro_getactiondata["Id"][key]?.["Additional Action"]?.["Add CPU VLAN"]?.[
-        "Cpu Vlan Interfaces"
-      ]
-    ) {
-      const initialCpuVlanInterfaces = pro_getactiondata["Id"][key][
-        "Additional Action"
-      ]["Add CPU VLAN"]["Cpu Vlan Interfaces"].map((interfaceitem) => ({
-        label: interfaceitem,
-        value: interfaceitem,
-      }));
-      setSelectedEditCpuVlanInterfaces(initialCpuVlanInterfaces);
-    } else {
-      setSelectedEditCpuVlanInterfaces([]);
-    }
-
     setmodal_list2(true);
   };
 
@@ -1724,10 +1724,10 @@ const ActionConfiguration = () => {
                     <CardBody>
                       <CardText>
                         <b>Interfaces:</b>{" "}
-                        {pro_getactiondata["Id"][key]["Basis Action"] !=
+                        {pro_getactiondata["Id"][key]?.["Basis Action"] !=
                         undefined
                           ? Object.values(
-                              pro_getactiondata["Id"][key]["Basis Action"][
+                              pro_getactiondata["Id"][key]?.["Basis Action"][
                                 "Interfaces"
                               ]
                             ).map(function (value) {
@@ -3780,9 +3780,9 @@ const ActionConfiguration = () => {
                           value={type}
                           selected={
                             type ===
-                            (editActionData["Basis Action"] !== undefined &&
-                            editActionData["Basis Action"] !== null
-                              ? editActionData["Basis Action"]["Type"]
+                            (editActionData?.["Basis Action"] !== undefined &&
+                            editActionData?.["Basis Action"] !== null
+                              ? editActionData?.["Basis Action"]["Type"]
                               : "")
                               ? true
                               : false
@@ -3877,9 +3877,9 @@ const ActionConfiguration = () => {
                       id="Load Balance Weight"
                       className="form-control  form-control-sm"
                       defaultValue={
-                        editActionData["Basis Action"] !== undefined &&
-                        editActionData["Basis Action"] !== null
-                          ? editActionData["Basis Action"][
+                        editActionData?.["Basis Action"] !== undefined &&
+                        editActionData?.["Basis Action"] !== null
+                          ? editActionData?.["Basis Action"][
                               "Load Balance Weight"
                             ]
                           : ""

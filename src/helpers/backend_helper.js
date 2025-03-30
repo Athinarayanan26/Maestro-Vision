@@ -1067,6 +1067,9 @@ export const pro_get_rule2action_list = (data) => {
 export const pro_get_ingress_config_list = (data) => {
   return api.create(url.GET_INGRESS_GROUP_CONFIG_DATA, data);
 };
+export const pro_get_ingress_config_id = (data) => {
+  return api.create(url.GET_INGRESS_GROUP_CONFIG_DATA_ID, data);
+};
 export const pro_get_ingress_stats_list = (data) => {
   return api.create(url.GET_INGRESS_GROUP_STATS_DATA, data);
 };

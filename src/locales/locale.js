@@ -164,3 +164,32 @@ export const RULE_TYPE_FIELDS = {
     { name: "Regex", type: "text", placeholder: "Ex: 1,3" },
   ],
 };
+
+export const sectionNameMap = {
+  "Ingress Config": "Inbound Configuration",
+  "IP Reass Config": "IP Reassembly Configuration",
+  "Tcp Encap Config": "TCP Encapsulation Configuration",
+  "Tcp Reass Config": "TCP Reassembly Configuration",
+  "Tcpip Stack Config": "TCP/IP Stack Configuration",
+  "Deduplication Config": "Deduplication Configuration",
+  "Egress Config": "Egress Configuration",
+};
+
+// Add reverse mapping for payload
+export const reverseNameMap = {
+  "Inbound Configuration": "Ingress Config",
+  "IP Reassembly Configuration": "IP Reass Config",
+  "TCP Encapsulation Configuration": "Tcp Encap Config",
+  "TCP Reassembly Configuration": "Tcp Reass Config",
+  "TCP/IP Stack Configuration": "Tcpip Stack Config",
+  "Deduplication Configuration": "Deduplication Config",
+  "Egress Configuration": "Egress Config",
+};
+
+export const INTERFACE_TYPES = [
+  "normal",
+  "loopback",
+  "force_tx",
+  "normal_and_check",
+  "tunnel",
+];
