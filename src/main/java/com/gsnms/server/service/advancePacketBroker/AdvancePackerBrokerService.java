@@ -180,6 +180,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateIngressStat(IngressStatDTO deviceBaseDTO);
 
+    ResponseEntity<Object> clearIngressStat(AdvanceDeviceBaseDTO advanceDeviceBaseDTO);
 
     ResponseEntity<Object> clearAllnetflowStat(AdvanceDeviceBaseDTO configListDTO);
 

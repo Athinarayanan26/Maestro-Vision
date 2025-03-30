@@ -70,7 +70,7 @@ public class ActionConfigDesensitizeDTO {
         this.desensitization_offset_type = obj.getOrDefault("desensitization_offset_type",  "").toString();
         this.desensitization_offset = obj.getOrDefault("desensitization_offset", 0);
         this.desensitization_length = obj.getOrDefault("desensitization_length", 0);
-        this.desensitization_rc4_key = obj.getOrDefault("DesensitizationRc4Key",  "").toString();
+        this.desensitization_rc4_key = obj.getOrDefault("desensitization_rc4_key",  "").toString();
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

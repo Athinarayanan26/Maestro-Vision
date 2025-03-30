@@ -606,6 +606,11 @@ public class AdvancePacketBrokerController {
         return advanceService.updateIngressStat(deviceBaseDTO);
     }
 
+    @PostMapping("/ingress_group/clearStat") //Checked
+    public ResponseEntity<Object> clearStat(@RequestBody AdvanceDeviceBaseDTO advanceDeviceBaseDTO) {
+        return advanceService.clearIngressStat(advanceDeviceBaseDTO);
+    }
+
 //    @PostMapping("/ingress_group/stat")
 //    public ResponseEntity<Object> getIngressGroupStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
 //        return advanceResponseService.getIngressGroupStat(deviceIfRequestDTO.getDeviceId());

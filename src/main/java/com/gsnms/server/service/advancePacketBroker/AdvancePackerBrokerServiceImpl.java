@@ -591,7 +591,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                             ruleToAction.setDeviceId(deviceBaseDTO.getDeviceId());
                         }
                         Map<String, Object> dbmap = (Map<String, Object>) ruleToAction.getConfig();
-                        System.out.println("rootMap" + rootMap);
                         dbmap = mergeRuleToActionValues(dbmap, ruleToActionValues, prefix);
                         ruleToAction.setConfig(dbmap);
                         ruleToActionRepository.save(ruleToAction);
@@ -835,6 +834,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     IngressEntity ingress;
@@ -863,19 +863,16 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+
     @Override
     public ResponseEntity<Object> updateActionsConfig(ActionsConfigDTO deviceBaseDTO) {
 
-        System.out.println("======SflowConfigDTO=======" + deviceBaseDTO);
-
         Map<String, Object> sflowParams = deviceBaseDTO.getActionsParams();
 
-        System.out.println("=======params==========" + sflowParams);
         ResponseEntity<String> response = null;
         String prefix = null;
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getActionConfig(deviceBaseDTO);
-            System.out.println("map request value : " + mapPatchRequest);
             Map<String, Object> rootMap = new HashMap<>();
 
             for (Map<String, Object> patchEntry : mapPatchRequest) {
@@ -2590,37 +2587,99 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> clearAllStat(AdvanceDeviceBaseDTO configListDTO) {
+    public ResponseEntity<Object> clearAllStat(AdvanceDeviceBaseDTO deviceBaseDTO) {
         ResponseEntity<String> response;
-        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/interfaces/stat";
+        String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/interfaces/stat";
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
-        response = patchConnect(value, url, configListDTO.getDeviceId());
+        response = patchConnect(value, url, deviceBaseDTO.getDeviceId());
 
         if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
 
-            Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(configListDTO.getDeviceId());
-            NetflowEntity netflow;
+            Optional<InterfaceEntity> interfaceEntityOptional = interfaceRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+            InterfaceEntity interfaceEntity;
 
-            if (existingGreOpt.isPresent()) {
-                netflow = existingGreOpt.get();
+            if (interfaceEntityOptional.isPresent()) {
+                interfaceEntity = interfaceEntityOptional.get();
             } else {
-                netflow = new NetflowEntity();
-                netflow.setDeviceId(configListDTO.getDeviceId());
+                interfaceEntity = new InterfaceEntity();
+                interfaceEntity.setDeviceId(deviceBaseDTO.getDeviceId());
             }
 
-            Map<String, Object> mapFromDb = (Map<String, Object>) netflow.getStat();
-            mapFromDb.put(String.valueOf(0), 0);
-            netflow.setStat(mapFromDb);
-            netflowRepository.save(netflow);
+            Map<String, Object> mapFromDb = (Map<String, Object>) interfaceEntity.getPhyStat();
+            clearNestedMapValues(mapFromDb);
+            interfaceEntity.setPhyStat(mapFromDb);
+            interfaceRepository.save(interfaceEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Clear All Stat successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
     }
 
     @Override
+    public ResponseEntity<Object> clearIngressStat(AdvanceDeviceBaseDTO advanceDeviceBaseDTO) {
+        boolean isClearAll = Boolean.TRUE.equals(advanceDeviceBaseDTO.getIsClearAll());
+
+        // Determine the URL based on isClearAll
+        String baseUrl = "https://" + advanceDeviceBaseDTO.getDeviceId() + ":2020/rest/v1/ingress_group/stat";
+        List<String> idsToClear = isClearAll ? List.of("/") : advanceDeviceBaseDTO.getStringList();
+
+        // Fetch or create interface entity
+        Optional<IngressEntity> ingressEntityOptional = ingressRepository.findByDeviceId(advanceDeviceBaseDTO.getDeviceId());
+        IngressEntity ingress = ingressEntityOptional.orElseGet(() -> {
+            IngressEntity newEntity = new IngressEntity();
+            newEntity.setDeviceId(advanceDeviceBaseDTO.getDeviceId());
+            return newEntity;
+        });
+
+        Map<String, Object> mapFromDb = (Map<String, Object>) ingress.getStat();
+
+        // Process each ID
+        for (String id : idsToClear) {
+            String url = isClearAll ? baseUrl : baseUrl + "/" + id;
+            ResponseEntity<String> response = patchConnect("[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]", url, advanceDeviceBaseDTO.getDeviceId());
+
+            if (response == null || !(response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT)) {
+                return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), response.getStatusCodeValue()));
+            }
+
+            // Update DB values
+            if (isClearAll) {
+                clearNestedMapValues(mapFromDb);
+            } else if (mapFromDb.containsKey(id)) {
+                Object value = mapFromDb.get(id);
+                if (value instanceof Map) {
+                    // Process the nested map safely
+                    Map<String, Object> nestedMap = (Map<String, Object>) value;
+                    nestedMap.forEach((key, v) -> {
+                        if (v instanceof Map) {
+                            clearNestedMapValues((Map<String, Object>) v); // Recursively clear nested maps
+                        } else if (v instanceof Number) {
+                            nestedMap.put(key, 0); // Set numeric values to 0
+                        }
+                    });
+                }
+            }
+        }
+        ingress.setStat(mapFromDb);
+        ingressRepository.save(ingress);
+        return ResponseEntity.ok(new BaseResponseDTO(isClearAll ? "Cleared all stats successfully" : "Cleared specified stats successfully", 200));
+    }
+
+    private void clearNestedMapValues(Map<String, Object> map) {
+        map.forEach((key, value) -> {
+            if (value instanceof Map) {
+                // Recursively process nested maps
+                clearNestedMapValues((Map<String, Object>) value);
+            } else if (value instanceof Number) {
+                // Set numeric values to 0
+                map.put(key, 0);
+            }
+        });
+    }
+
+    @Override
     public ResponseEntity<Object> clearAllStatFlowRegex(AdvanceDeviceBaseDTO configListDTO) {
         ResponseEntity<String> response;
-        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/netflow/stat";
+        String url = "https://" + configListDTO.getDeviceId() + ":2020/rest/v1/flow_regex/stat";
         String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": \"\"}]";
         response = patchConnect(value, url, configListDTO.getDeviceId());
         FlowRegexStatDTO deviceBaseDTO = null;

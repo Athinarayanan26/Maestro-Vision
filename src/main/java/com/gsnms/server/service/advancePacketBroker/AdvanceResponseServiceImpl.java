@@ -1042,9 +1042,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
                     .stream()
                     .sorted(Comparator.comparingInt(e -> Integer.parseInt(e.getKey().substring(2))))
                     .collect(LinkedHashMap::new, (m, e) -> m.put(e.getKey(), e.getValue()), Map::putAll);
-
-            System.out.println(sortedMap);
-
             Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(sortedMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {

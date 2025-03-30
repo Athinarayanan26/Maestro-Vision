@@ -19,5 +19,4 @@ public class RuleToActionEntity {
     private String arangoId;
     private String deviceId;
     private Object config;
-
 }
