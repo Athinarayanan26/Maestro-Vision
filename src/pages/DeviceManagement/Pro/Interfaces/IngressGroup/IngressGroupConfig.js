@@ -38,9 +38,9 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     const INTERFACE_TYPES = ["normal", "loopback", "force_tx", "normal_and_check", "tunnel"];
 
   
-    useEffect(() => {
-        fetchIngressGroupConfig();
-    }, [deviceId]);
+    // useEffect(() => {
+    //     fetchIngressGroupConfig();
+    // }, [deviceId]);
 
     const fetchIngressGroupConfig = async () => {
         setLoading(true);
@@ -164,24 +164,24 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                         toastId: "ingress-update-success",
                         pauseOnFocusLoss: false
                     });
-                    await fetchIngressGroupConfig();
+                    // await fetchIngressGroupConfig();
                     setEditedData({});
                 } else {
                     toast.error(response?.message || "Update failed", {
                         toastId: "ingress-update-error",
                         pauseOnFocusLoss: false
                     });
-                    await fetchIngressGroupConfig();
+                    // await fetchIngressGroupConfig();
                 }
             } catch (error) {
                 toast.error("Update failed", {
                     toastId: "ingress-update-error",
                     pauseOnFocusLoss: false
                 });
-                await fetchIngressGroupConfig();
+                // await fetchIngressGroupConfig();
             }
         },
-        fetchIngressGroupConfig
+        // fetchIngressGroupConfig
     }));
 
     const renderConfigField = (ingressId, section, fieldId, label, value, type = "text", config = {}) => {

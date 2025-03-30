@@ -25,7 +25,6 @@ import {
   getGroupData,
   getIngressStatsData,
   getRule2actionData,
-  getAclConfigData,
   getIngressConfigData,
 } from "../../../../../../store/AdvancedPacketBroker/action";
 
@@ -85,7 +84,6 @@ function ExistingGroup({ data, isConnectable }) {
       dispatch(getGroupData({ deviceId: deviceId }));
       dispatch(getRule2actionData({ deviceId: deviceId }));
       dispatch(getIngressConfigData({ deviceId: deviceId }));
-      dispatch(getAclConfigData(deviceId));
       dispatch(getIngressStatsData({ deviceId: deviceId }));
     }
   }, [dispatch, deviceId]);

@@ -96,7 +96,6 @@ const InterfaceList = React.memo(function InterfaceList() {
   const {
     pro_getinterfacephyLoading,
     pro_getactiondata,
-    pro_getingressgroupdata,
     pro_getsflowconfig,
     pro_getrule2actiondata,
   } = useSelector((state) => ({
@@ -107,7 +106,6 @@ const InterfaceList = React.memo(function InterfaceList() {
     pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
     pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
     pro_getinterfacestat: state?.AdvancedPP_reducer?.pro_getinterfacestat,
-    pro_getingressgroupdata: state?.AdvancedPP_reducer?.pro_getingressgroupdata,
     pro_getsflowconfig: state?.AdvancedPP_reducer?.pro_getsflowconfig,
   }));
 
@@ -124,11 +122,6 @@ const InterfaceList = React.memo(function InterfaceList() {
   useEffect(() => {
     dispatch(getIngressConfigData({ deviceId: selectedDevice }));
   }, [selectedDevice]);
-
-  const pro_getinterfacephy =
-    pro_getingressgroupdata !== undefined
-      ? pro_getingressgroupdata["Ingress Id"]
-      : [];
 
   const actionLists = [];
   if (
@@ -257,7 +250,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         if (osVersion === "OCTEONTX") {
           dispatch(getIngressConfigData(deviceId));
           dispatch(getActionData({ deviceId: deviceId }));
-          dispatch(getAclConfigData(deviceId));
+          // dispatch(getAclConfigData(deviceId));
         } else {
           dispatch(getInterfaceData(deviceId));
         }
@@ -339,7 +332,6 @@ const InterfaceList = React.memo(function InterfaceList() {
     searchTerm,
     selectedDevice,
     deviceList,
-    pro_getinterfacephy,
     pro_getrule2actiondata,
   ]);
 
@@ -892,10 +884,8 @@ const InterfaceList = React.memo(function InterfaceList() {
                     style={{
                       borderRadius: "50%",
                       width: "40px",
-                      border: "none",
                       height: "32px",
                       borderRadius: "25px",
-                      border: "none",
                       padding: 0,
                       display: "flex",
                       alignItems: "center",
@@ -3528,7 +3518,6 @@ const InterfaceList = React.memo(function InterfaceList() {
       </Card>
     ),
     [
-      pro_getingressgroupdata,
       activeTab,
       actionForm,
       filteredInterfaces,

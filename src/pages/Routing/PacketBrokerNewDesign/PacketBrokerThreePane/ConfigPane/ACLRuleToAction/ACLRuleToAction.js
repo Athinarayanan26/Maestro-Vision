@@ -374,8 +374,8 @@ const ACLRuleToAction = () => {
                           style={{ marginRight: "8px", width: "150px" }}
                         >
                           <option value="">Select Action</option>
-                          {pro_getactiondata?.Id
-                            ? Object.entries(pro_getactiondata.Id).map(
+                          {pro_getactiondata?.ActionList
+                            ? Object.entries(pro_getactiondata.ActionList).map(
                                 ([actionName, actionId]) => (
                                   <option key={actionName} value={actionName}>
                                     {actionName}

@@ -1,33 +1,29 @@
 import axios from "axios";
 import { api } from "../config";
 
-// default
+// Set base URL
 axios.defaults.baseURL = api.API_URL;
-// content type Access-Control-Allow-Origin' '
+
+// Default headers
 axios.defaults.headers.post["Content-Type"] = "application/json";
 axios.defaults.headers.post["Accept"] = "*/*";
 axios.defaults.headers.post["maxBodyLength"] = Infinity;
-axios.defaults.headers.post["Access-Control-Expose-Headers"] = "*";
-axios.defaults.headers.post["Access-Control-Allow-Headers"] = "*/*";
-axios.defaults.headers.post["Access-Control-Allow-Origin"] = "*";
-axios.defaults.headers.post["Accept-Encoding"] = "gzip, deflate, br";
-axios.defaults.headers.post["Access-Control-Request-Headers"] =
-  "X-PINGOTHER, Content-Type";
-// content type
-const token = JSON.parse(sessionStorage.getItem("authUser"))
-  ? JSON.parse(sessionStorage.getItem("authUser")).token
-  : null;
-if (token) axios.defaults.headers.common["Authorization"] = "Bearer " + token;
 
-// intercepting to capture errors
+// Retrieve auth token from session storage
+const authUser = JSON.parse(sessionStorage.getItem("authUser") || "{}");
+if (authUser.token) {
+  axios.defaults.headers.common["Authorization"] = "Bearer " + authUser.token;
+}
+
+// Intercepting responses to handle errors globally
 axios.interceptors.response.use(
   function (response) {
     return response.data ? response.data : response;
   },
   function (error) {
-    // Any status codes that falls outside the range of 2xx cause this function to trigger
     let message;
-    switch (error.status) {
+    const status = error.response?.status;
+    switch (status) {
       case 500:
         message = "Internal Server Error";
         break;
@@ -35,20 +31,19 @@ axios.interceptors.response.use(
         message = "Invalid credentials";
         break;
       case 404:
-        message = "Sorry! the data you are looking for could not be found";
-        break;
-      case undefined:
-        message = "Response return undefined";
+        message = "Sorry! The data you are looking for could not be found";
         break;
       default:
-        message = error.message || error;
+        message =
+          error.response?.data?.message || error.message || "An error occurred";
     }
-    return Promise.reject(message);
+    return Promise.reject(new Error(message));
   }
 );
+
 /**
- * Sets the default authorization
- * @param {*} token
+ * Sets the default authorization token
+ * @param {string} token
  */
 const setAuthorization = (token) => {
   axios.defaults.headers.common["Authorization"] = "Bearer " + token;
@@ -56,15 +51,18 @@ const setAuthorization = (token) => {
 
 class APIClient {
   /**
-   * Fetches data from given url
+   * Fetches all data from the given URL
+   * @param {string} url
+   * @returns {Promise}
    */
+  getAll = (url) => axios.get(url);
 
-  //  get = (url, params) => {
-  //   return axios.get(url, params);
-  // };
-  getAll = (url) => {
-    return axios.get(url);
-  };
+  /**
+   * Fetches data from the given URL with optional query parameters
+   * @param {string} url
+   * @param {object} params
+   * @returns {Promise}
+   */
   get = (url, params) => {
     let response;
 
@@ -85,36 +83,47 @@ class APIClient {
 
     return response;
   };
+ 
   /**
-   * post given data to url
+   * Sends a POST request to create a new resource
+   * @param {string} url
+   * @param {object} data
+   * @returns {Promise}
    */
-  create = (url, data) => {
-    return axios.post(url, data);
-  };
-  /**
-   * Updates data
-   */
-  update = (url, data) => {
-    return axios.patch(url, data);
-  };
+  create = (url, data) => axios.post(url, data);
 
-  put = (url, data) => {
-    return axios.put(url, data);
-  };
   /**
-   * Delete
+   * Updates a resource with PATCH request
+   * @param {string} url
+   * @param {object} data
+   * @returns {Promise}
    */
-  delete = (url, config) => {
-    return axios.delete(url, { ...config });
-  };
+  update = (url, data) => axios.patch(url, data);
+
+  /**
+   * Replaces a resource with a PUT request
+   * @param {string} url
+   * @param {object} data
+   * @returns {Promise}
+   */
+  put = (url, data) => axios.put(url, data);
+
+  /**
+   * Deletes a resource
+   * @param {string} url
+   * @param {object} config
+   * @returns {Promise}
+   */
+  delete = (url, config) => axios.delete(url, { ...config });
 }
+
+/**
+ * Retrieves the logged-in user from session storage
+ * @returns {object | null}
+ */
 const getLoggedinUser = () => {
   const user = sessionStorage.getItem("authUser");
-  if (!user) {
-    return null;
-  } else {
-    return JSON.parse(user);
-  }
+  return user ? JSON.parse(user) : null;
 };
 
 export { APIClient, setAuthorization, getLoggedinUser };

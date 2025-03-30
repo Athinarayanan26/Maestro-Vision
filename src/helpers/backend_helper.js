@@ -656,7 +656,6 @@ export const addonLicenseKey = (data) => {
   return api.create(url.ADDON_LICENSE_KEY, data);
 };
 
-
 //REBOOT_DEVICE
 export const rebootDevice = (data) => {
   return api.create(url.REBOOT_DEVICE, data);
@@ -729,7 +728,6 @@ export const deletecliuser = (data) => {
   return api.delete(url.DELETE_CLI_USER, data);
 };
 
-
 // snmp community
 
 export const getsnmpcommdata = (data) => {
@@ -759,7 +757,6 @@ export const createsnmptrapdata = (data) => {
 export const deletesnmptrapdata = (data) => {
   return api.delete(url.DELETE_SNMP_TRAP_URL, data);
 };
-
 
 // image versioning and upgrade
 export const getimageversion = (data) => {
@@ -804,8 +801,6 @@ export const deletemgmtipdata = (data) => {
   return api.delete(url.DELETE_MGMT_IP_URL, data);
 };
 
-
-
 // Get license list
 export const getLicenseListhelper = (data) => {
   return api.create(url.GET_LICENSE_LIST_URL, data);
@@ -818,7 +813,7 @@ export const getMapDataByDeviceID = (deviceID) => {
 };
 
 // ****************************
-// Advanced Packet Broker 
+// Advanced Packet Broker
 // ****************************
 // Get device list
 export const pro_get_device_list = (deviceID) => {
@@ -876,7 +871,6 @@ export const SNMP_get_Informs = (data) => {
   return api.create(url.SNMP_GET_INFORMS, data);
 };
 
-
 // Get flowregex config
 export const pro_get_flowregex_config = (data) => {
   return api.create(url.PRO_GET_FLOWREGEX_CONFIG_URL, data);
@@ -921,12 +915,10 @@ export const GET_TCP_REASSEMBLY_STATS = (data) => {
   return api.create(url.GET_TCP_REASSEMBLY_STATS, data);
 };
 
-
 //GET TCP REASSEMBLY CONFIG
 export const GET_TCP_REASSEMBLY_CONFIG = (data) => {
   return api.create(url.GET_TCP_REASSEMBLY_CONFIG, data);
 };
-
 
 //MAP RULE PAGE
 export const GET_MAP_RULE_PAGE = (data) => {
@@ -983,7 +975,6 @@ export const GET_SIP_CONFIG = (data) => {
   return api.create(url.GET_SIP_CONFIG_DATA, data);
 };
 
-
 //GRE CONFIG
 export const GET_GRE_CONFIG = (data) => {
   return api.create(url.GET_GRE_CONFIG_DATA, data);
@@ -1014,16 +1005,15 @@ export const GET_HTTP_STATS_DATA = (data) => {
   return api.create(url.GET_HTTP_STATS_DATA, data);
 };
 
-
 export const deleteAllMemberPorts = (mapid) =>
   api.delete(url.DELETE_ALL_MEMBERPORTS_DATA, { data: mapid });
 
-export const deleteParticularPort = (portid) => api.create(url.DELETE_PARTICULAR_PORT, portid);
+export const deleteParticularPort = (portid) =>
+  api.create(url.DELETE_PARTICULAR_PORT, portid);
 //Getting Data for Overview page in Configuration Page and Third Pane
 export const getOverviewData = (deviceId) => {
-  return api.create(url.OVERVIEW_DATA_NMS, deviceId)
+  return api.create(url.OVERVIEW_DATA_NMS, deviceId);
 };
-
 
 //====================================================
 //==================== ACL ===========================
@@ -1076,7 +1066,7 @@ export const pro_get_rule2action_list = (data) => {
 //====================================================
 export const pro_get_ingress_config_list = (data) => {
   return api.create(url.GET_INGRESS_GROUP_CONFIG_DATA, data);
-}
+};
 export const pro_get_ingress_stats_list = (data) => {
   return api.create(url.GET_INGRESS_GROUP_STATS_DATA, data);
 };

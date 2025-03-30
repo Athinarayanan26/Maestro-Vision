@@ -75,11 +75,11 @@ function NewGroup({ data, isConnectable }) {
   }, [outgoers]);
 
   // Fetch ACL config data when selectedDevice changes
-  useEffect(() => {
-    if (selectedDevice) {
-      dispatch(getAclConfigData(selectedDevice));
-    }
-  }, [dispatch, selectedDevice]);
+  // useEffect(() => {
+  //   if (selectedDevice) {
+  //     dispatch(getAclConfigData(selectedDevice));
+  //   }
+  // }, [dispatch, selectedDevice]);
 
   const handleEditClick = useCallback(
     (event) => {
