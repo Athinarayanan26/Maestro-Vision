@@ -559,6 +559,7 @@ export const UPDATE_FLOW_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 
 //Ingress Group
 export const GET_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/config`;
+export const GET_INGRESS_GROUP_CONFIG_DATA_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/id`;
 export const UPDATE_INGRESS_GROUP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/setingress_group/config`;
 
 export const GET_INGRESS_GROUP_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/status`;

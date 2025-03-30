@@ -108,7 +108,7 @@ const DeviceManagentSetupFlow = ({
     dispatch(getGroupData({ deviceId: deviceId }));
     dispatch(getRule2actionData({ deviceId: deviceId }));
     dispatch(getIngressConfigData({ deviceId: deviceId }));
-    dispatch(getAclConfigData(deviceId));
+    // dispatch(getAclConfigData(deviceId));
     dispatch(getActionData({ deviceId: deviceId }));
     dispatch(getIngressStatsData({ deviceId: deviceId }));
 
@@ -977,10 +977,10 @@ const DeviceManagentSetupFlow = ({
   useEffect(() => {
     if (refreshDND && deviceId) {
       clearGraphData();
-      const fetchData = async () => {
-        await dispatch(getAclConfigData(deviceId));
-      };
-      fetchData();
+      // const fetchData = async () => {
+      //   await dispatch(getAclConfigData(deviceId));
+      // };
+      // fetchData();
       onRefreshDND();
     }
   }, [refreshDND, dispatch, deviceId, selectedDeviceOSVersion, onRefreshDND]);

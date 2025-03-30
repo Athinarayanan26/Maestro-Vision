@@ -24,16 +24,16 @@ const ACLConfiguration = () => {
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
     pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
   }));
-  useEffect(() => {
-    dispatch(getAclConfigData(deviceIpAddress));
+  // useEffect(() => {
+  //   dispatch(getAclConfigData(deviceIpAddress));
 
-  }, [dispatch, deviceIpAddress]);
-  useEffect(() => {
-    if(!pro_aclLoading){
-      dispatch(getAclConfigData(deviceIpAddress));
-    }
+  // }, [dispatch, deviceIpAddress]);
+  // useEffect(() => {
+  //   if(!pro_aclLoading){
+  //     dispatch(getAclConfigData(deviceIpAddress));
+  //   }
 
-  }, [!pro_aclLoading]);
+  // }, [!pro_aclLoading]);
 
   const handleGroup = (groupid) => {
     setgroupid(groupid)

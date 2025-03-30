@@ -23,8 +23,14 @@ import { getOverviewData } from "../../../../../../store/actions";
 import ACLRuleToAction from "../ACLRuleToAction/ACLRuleToAction";
 
 const MapConfiguration = () => {
-  const { EditMap, ConfTab, setConfTab, deviceId, selectedDeviceOSVersion } =
-    useAdvancedPacketBroker();
+  const {
+    EditMap,
+    ConfTab,
+    setConfTab,
+    selectedGroup,
+    deviceId,
+    selectedDeviceOSVersion,
+  } = useAdvancedPacketBroker();
   const [editingRuleId, setEditingRuleId] = useState(null);
   const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
   const dispatch = useDispatch();
@@ -125,7 +131,7 @@ const MapConfiguration = () => {
                       cardHeaderToggle("GroupConfig");
                     }}
                   >
-                    Group
+                    {selectedGroup}
                   </NavLink>
                 </NavItem>
               </>

@@ -75,11 +75,11 @@ function NewGroup({ data, isConnectable }) {
   }, [outgoers]);
 
   // Fetch ACL config data when selectedDevice changes
-  useEffect(() => {
-    if (selectedDevice) {
-      dispatch(getAclConfigData(selectedDevice));
-    }
-  }, [dispatch, selectedDevice]);
+  // useEffect(() => {
+  //   if (selectedDevice) {
+  //     dispatch(getAclConfigData(selectedDevice));
+  //   }
+  // }, [dispatch, selectedDevice]);
 
   const handleEditClick = useCallback(
     (event) => {
@@ -181,11 +181,11 @@ function NewGroup({ data, isConnectable }) {
                       <i className="ri-pencil-fill"></i> Edit
                     </a>
                   </li>
-                  <li className="nav__submenu-item">
+                  {/* <li className="nav__submenu-item">
                     <a>
                       <i className="ri-pencil-fill"></i> Action
                     </a>
-                  </li>
+                  </li> */}
                   <li className="nav__submenu-item " onClick={handleStats}>
                     <a>
                       <i className="ri-line-chart-fill"></i> Stats

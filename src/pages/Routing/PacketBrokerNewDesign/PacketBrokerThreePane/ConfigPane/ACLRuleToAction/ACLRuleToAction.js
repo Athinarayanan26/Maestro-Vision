@@ -30,6 +30,7 @@ const ACLRuleToAction = () => {
   } = useAdvancedPacketBroker();
 
   const [ruleList, setRuleList] = useState({});
+  const [selectedRows, setSelectedRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({});
   const [openAccordion, setOpenAccordion] = useState(null);
@@ -175,47 +176,39 @@ const ACLRuleToAction = () => {
     setShowNewRuleInput(false);
   };
 
-  // Handle deleting a rule
-  const handleDeleteRule = async (key) => {
-    // Remove the rule from state directly
-    if (ruleList[key]?.isNew) {
-      setRuleList((prev) => {
-        const updatedList = { ...prev };
-        delete updatedList[key];
-        return updatedList;
-      });
+  const handleDeleteRule = () => {
+    let ingressId = selectedGroup.replace("group_", "IG");
 
-      setFormData((prev) => {
-        const updatedFormData = { ...prev };
-        delete updatedFormData[key];
-        return updatedFormData;
-      });
+    const updatedRules = selectedRows.reduce((acc, [key, _rule]) => {
+      acc[key] = 0;
+      return acc;
+    }, {});
 
-      if (openAccordion === key) {
-        setOpenAccordion(null);
-      }
+    const payload = {
+      deviceId: selectedDevice,
+      isUpdate: true,
+      "Ingress Id": {
+        [ingressId]: {
+          "Ingress Config": {
+            "Rule To Action": updatedRules,
+          },
+        },
+      },
+    };
 
-      // Skip API call if it's a new rule
-      toast.success(`New rule ${key} deleted locally.`);
-      return;
-    }
-
-    // Only call API for existing rules
     try {
-      const response = await axios.post(PRO_DELETE_ACL_RULE_URL, {
-        deviceId: selectedDevice,
-        group: selectedGroup,
-        index: key,
-      });
-
+      const response = axios.post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload);
       if (response?.status === 200) {
-        toast.success(response?.data?.message || "Rule deleted successfully");
-        fetchGroupData(); // Refresh data after deletion
+        toast.success(
+          response?.data?.message || "Configuration updated successfully"
+        );
       } else {
-        toast.error(response?.data?.message || "Failed to delete rule");
+        toast.error(
+          response?.data?.message || "Failed to update configuration"
+        );
       }
     } catch (error) {
-      toast.error("Failed to delete rule");
+      toast.error("An error occurred while updating configuration");
     }
   };
 
@@ -278,6 +271,16 @@ const ACLRuleToAction = () => {
     }));
   };
 
+  const handleRowSelect = (key) => {
+    setSelectedRows((prev) => {
+      if (prev.includes(key)) {
+        return prev.filter((item) => item !== key);
+      } else {
+        return [...prev, key];
+      }
+    });
+  };
+
   return (
     <div style={{ position: "relative" }}>
       <div className="p-1 d-flex flex-row   justify-content-end">
@@ -297,9 +300,9 @@ const ACLRuleToAction = () => {
               borderRadius: "4px",
               background: "#e6fff0",
               border: "1px solid #10b981",
-              fontSize: "13px",
+              fontSize: "14px",
               color: "#10b981",
-              cursor: loading ? "pointer" : "not-allowed",
+              // cursor: loading ? "pointer" : "not-allowed",
             }}
           >
             <i className="ri-add-circle-line"></i>
@@ -328,6 +331,27 @@ const ACLRuleToAction = () => {
             </Button>
           </div>
         )}
+        <div
+          style={{
+            padding: "0px 5px",
+          }}
+        >
+          <Button
+            style={{
+              ...DeleteButton,
+              padding: 0,
+              fontSize: "14px",
+              width: "28px",
+              height: "28px",
+            }}
+            onClick={(e) => {
+              e.stopPropagation(); // Prevent toggle on delete button click
+              handleDeleteRule();
+            }}
+          >
+            <i className="ri-delete-bin-line" />
+          </Button>
+        </div>
       </div>
       <div style={{ padding: "20px" }}>
         {loading ? (
@@ -360,7 +384,21 @@ const ACLRuleToAction = () => {
                         gap: "20px",
                       }}
                     >
-                      <div>Rule ID: {key}</div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "20px",
+                        }}
+                      >
+                        <Input
+                          onClick={handleDropdownClick} // Stop accordion toggle on dropdown click
+                          type="checkbox"
+                          checked={selectedRows.includes(key)}
+                          onChange={() => handleRowSelect(key)}
+                        />
+                        <div>Rule ID: {key}</div>
+                      </div>{" "}
                       <div>
                         {/* Action Dropdown */}
                         <Input
@@ -374,8 +412,8 @@ const ACLRuleToAction = () => {
                           style={{ marginRight: "8px", width: "150px" }}
                         >
                           <option value="">Select Action</option>
-                          {pro_getactiondata?.Id
-                            ? Object.entries(pro_getactiondata.Id).map(
+                          {pro_getactiondata?.ActionList
+                            ? Object.entries(pro_getactiondata.ActionList).map(
                                 ([actionName, actionId]) => (
                                   <option key={actionName} value={actionName}>
                                     {actionName}
@@ -384,21 +422,6 @@ const ACLRuleToAction = () => {
                               )
                             : ""}
                         </Input>
-                      </div>
-                      <div className="p-1">
-                        <Button
-                          style={{
-                            ...DeleteButton,
-                            padding: "4px 8px",
-                            fontSize: "16px",
-                          }}
-                          onClick={(e) => {
-                            e.stopPropagation(); // Prevent toggle on delete button click
-                            handleDeleteRule(key);
-                          }}
-                        >
-                          <i className="ri-delete-bin-line" />
-                        </Button>
                       </div>
                     </div>
                   </AccordionHeader>
