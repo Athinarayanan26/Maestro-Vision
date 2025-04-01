@@ -54,5 +54,5 @@ export const Global_load_balance_mode = [
   "inner_src_dst_ip",
   "inner_src_ip",
   "inner_dst_ip",
-  "imsi",
+  "round_robin",
 ];

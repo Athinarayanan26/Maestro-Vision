@@ -379,13 +379,11 @@ const ActionConfiguration = () => {
         }
       );
       const add_vlan = {};
-      ["Vlan Load Balance Mode", "Load Balance Weight"].forEach(
-        (param) => {
-          if (param in values && values[param]) {
-            add_vlan[param] = values[param];
-          }
+      ["Vlan Load Balance Mode", "Load Balance Weight"].forEach((param) => {
+        if (param in values && values[param]) {
+          add_vlan[param] = values[param];
         }
-      );
+      });
 
       // Convert Vlans string to array of integers
       if (values.Vlans) {
@@ -1106,13 +1104,11 @@ const ActionConfiguration = () => {
         }
       );
       const add_vlan = {};
-      ["Vlan Load Balance Mode", "Load Balance Weight"].forEach(
-        (param) => {
-          if (param in values && values[param]) {
-            add_vlan[param] = values[param];
-          }
+      ["Vlan Load Balance Mode", "Load Balance Weight"].forEach((param) => {
+        if (param in values && values[param]) {
+          add_vlan[param] = values[param];
         }
-      );
+      });
 
       // Convert Vlans string to array of integers
       if (values.Vlans) {
@@ -1244,6 +1240,10 @@ const ActionConfiguration = () => {
       if (add_cpu_vlan && Object.keys(add_cpu_vlan).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Add CPU VLAN"] =
           add_cpu_vlan;
+      }
+      if (edit_mac && Object.keys(edit_mac).length > 0) {
+        requestParams["Id"][actionId]["Additional Action"]["Edit MAC"] =
+          edit_mac;
       }
       if (sample_output && Object.keys(sample_output).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Sample Output"] =
@@ -2147,15 +2147,33 @@ const ActionConfiguration = () => {
                     >
                       Cpu Vlan Load Balance Mode
                     </label>
-                    <input
-                      type="text"
+                    <select
+                      //type="text"
                       id="Cpu Vlan Load Balance Mode"
-                      className="form-control form-control-sm"
+                      className="form-select form-select-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Enter load balance mode"
+                      // placeholder="Enter load balance mode"
                       disabled={cpuVlanSwitchValue !== 1}
-                    />
+                    >
+                      <option value="">Select Load Balance Mode</option>
+                      {Global_load_balance_mode.map((mode, index) => (
+                        <option
+                          key={index}
+                          value={mode}
+                          selected={
+                            mode ===
+                            checkaditionalaction(
+                              "Additional Action",
+                              "Add CPU VLAN",
+                              "Cpu Vlan Load Balance Mode"
+                            )
+                          }
+                        >
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label
@@ -2347,15 +2365,33 @@ const ActionConfiguration = () => {
                     >
                       Vlan Load Balance Mode
                     </label>
-                    <input
-                      type="text"
+                    <select
+                      //type="text"
                       id="Vlan Load Balance Mode"
-                      className="form-control  form-control-sm"
+                      className="form-select  form-select-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: "
+                      //placeholder="Ex: "
                       disabled={vlanSwitchValue !== 1}
-                    />
+                    >
+                      <option value="">Select Load Balance Mode</option>
+                      {Global_load_balance_mode.map((mode, index) => (
+                        <option
+                          key={index}
+                          value={mode}
+                          selected={
+                            mode ===
+                            checkaditionalaction(
+                              "Additional Action",
+                              "Add VLAN",
+                              "Vlan Load Balance Mode"
+                            )
+                          }
+                        >
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label
@@ -4115,10 +4151,10 @@ const ActionConfiguration = () => {
                     >
                       Cpu Vlan Load Balance Mode
                     </label>
-                    <input
-                      type="text"
+                    <select
+                      //type="text"
                       id="Cpu Vlan Load Balance Mode"
-                      className="form-control form-control-sm"
+                      className="form-select form-select-sm"
                       defaultValue={checkaditionalaction(
                         "Additional Action",
                         "Add CPU VLAN",
@@ -4126,9 +4162,27 @@ const ActionConfiguration = () => {
                       )}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Enter load balance mode"
+                      //placeholder="Enter load balance mode"
                       disabled={cpuVlanSwitchValue !== 1}
-                    />
+                    >
+                      <option value="">Select Load Balance Mode</option>
+                      {Global_load_balance_mode.map((mode, index) => (
+                        <option
+                          key={index}
+                          value={mode}
+                          selected={
+                            mode ===
+                            checkaditionalaction(
+                              "Additional Action",
+                              "Add CPU VLAN",
+                              "Cpu Vlan Load Balance Mode"
+                            )
+                          }
+                        >
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label
@@ -4351,10 +4405,10 @@ const ActionConfiguration = () => {
                     >
                       Vlan Load Balance Mode
                     </label>
-                    <input
-                      type="text"
+                    <select
+                      //type="text"
                       id="Vlan Load Balance Mode"
-                      className="form-control  form-control-sm"
+                      className="form-select  form-select-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Vlan Load Balance Mode'] : ""}
                       defaultValue={checkaditionalaction(
                         "Additional Action",
@@ -4363,9 +4417,27 @@ const ActionConfiguration = () => {
                       )}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: "
+                      //placeholder="Ex: "
                       disabled={vlanSwitchValue !== 1}
-                    />
+                    >
+                      <option value="">Select Load Balance Mode</option>
+                      {Global_load_balance_mode.map((mode, index) => (
+                        <option
+                          key={index}
+                          value={mode}
+                          selected={
+                            mode ===
+                            checkaditionalaction(
+                              "Additional Action",
+                              "Add VLAN",
+                              "Load Balance Weight"
+                            )
+                          }
+                        >
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                   <div className="mb-1 with-200 ml-1">
                     <label
