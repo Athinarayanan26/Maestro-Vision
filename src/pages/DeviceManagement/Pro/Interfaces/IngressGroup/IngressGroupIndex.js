@@ -23,6 +23,9 @@ const IngressGroupIndex = () => {
 
   const toggleTab = (tab) => {
     setActiveTab(tab);
+    if (tab === "config") {
+      configRef.current.handleFirstAPi();
+    }
   };
 
   const handleClearStats = () => {
