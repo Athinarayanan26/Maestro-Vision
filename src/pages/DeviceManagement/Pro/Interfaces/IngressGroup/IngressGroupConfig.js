@@ -36,9 +36,10 @@ import {
 import classnames from "classnames";
 import {
   INTERFACE_TYPES,
-  reverseNameMap,
-  sectionNameMap,
-} from "../../../../../locales/locale";
+  SWITCH_FIELDS,
+  REVERSE_NAME_MAP,
+  SECTION_NAME_MAP,
+} from "../../../../../common/locale";
 
 const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
   const { id: deviceId } = useParams();
@@ -49,23 +50,25 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
   const [activeTab, setActiveTab] = useState("");
   const [editedData, setEditedData] = useState({});
 
-  // Initialize config data and fetch from API
+  // Initialize config data
   useEffect(() => {
-    // First, set the default configuration structure
     const defaultConfigData = Array.from({ length: 64 }, (_, i) => ({
       [`IG${i + 1}`]: {},
     })).reduce((acc, curr) => ({ ...acc, ...curr }), {});
-
+    fetchIngressGroupConfig(Object.keys(defaultConfigData)[0]);
     setConfigData(defaultConfigData);
   }, []);
 
   const fetchIngressGroupConfig = async (ingressId) => {
-    // Avoid duplicate API call if ingressId is already selected
-    if (selectedInterfaces.includes(ingressId)) {
+    const hasExistingConfig =
+      configData[ingressId] && Object.keys(configData[ingressId]).length > 0;
+
+    if (selectedInterfaces.includes(ingressId) || hasExistingConfig) {
       return;
     }
+
     setInterfaceContentloading(true);
-    let payload = {
+    const payload = {
       deviceId: deviceId,
       id: ingressId,
     };
@@ -80,24 +83,20 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       if (Object.keys(newConfig).length > 0) {
         setConfigData((prev) => ({
           ...prev,
-          [ingressId]: newConfig, // Merge the new data
+          [ingressId]: newConfig,
         }));
 
-        setSelectedInterfaces((prev) => [...prev, ingressId]); // Add to selected
+        setSelectedInterfaces((prev) => [...prev, ingressId]);
         setActiveTab(ingressId);
       }
 
-      setEditedData({}); // Reset edited values on refresh
+      setEditedData({});
     } catch (error) {
-      console.error(error);
-      setInterfaceContentloading(false);
+      toast.error(`Failed to load configuration for ${ingressId}`);
+      console.error("API Error:", error);
     } finally {
       setInterfaceContentloading(false);
     }
-  };
-
-  const handleInterfaceSelect = (ingressId) => {
-    fetchIngressGroupConfig(ingressId);
   };
 
   const toggleTab = useCallback(
@@ -139,18 +138,17 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             [field]: value,
           },
         };
-      } else {
-        return {
-          ...prev,
-          [ingressId]: {
-            ...prev[ingressId],
-            [section]: {
-              ...prev[ingressId]?.[section],
-              [field]: value,
-            },
-          },
-        };
       }
+      return {
+        ...prev,
+        [ingressId]: {
+          ...prev[ingressId],
+          [section]: {
+            ...prev[ingressId]?.[section],
+            [field]: value,
+          },
+        },
+      };
     });
   }, []);
 
@@ -167,7 +165,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           transformedData[ingressId] = {};
           Object.entries(sections).forEach(([sectionName, sectionData]) => {
             transformedData[ingressId][
-              reverseNameMap[sectionName] || sectionName
+              REVERSE_NAME_MAP[sectionName] || sectionName
             ] = sectionData;
           });
         });
@@ -200,11 +198,22 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           });
         }
       } catch (error) {
-        toast.error("Update failed", {
+        toast.error("Update failed. Please try again.", {
           toastId: "ingress-update-error",
           pauseOnFocusLoss: false,
         });
         console.error("Save error:", error);
+      }
+    },
+
+    handleReferesh: async () => {
+      const defaultConfigData = Array.from({ length: 64 }, (_, i) => ({
+        [`IG${i + 1}`]: {},
+      })).reduce((acc, curr) => ({ ...acc, ...curr }), {});
+
+      setConfigData(defaultConfigData);
+      if (activeTab) {
+        await fetchIngressGroupConfig(activeTab);
       }
     },
   }));
@@ -218,13 +227,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         return editedData[ingressId]?.[section]?.[fieldId] ?? value;
       };
 
-      if (
-        [
-          "Admin Status",
-          "Deduplication Enable",
-          "Vid Traf Identification Enable",
-        ].includes(label)
-      ) {
+      if (SWITCH_FIELDS.includes(label)) {
         return (
           <Col md={2}>
             <FormGroup className="p-0">
@@ -249,6 +252,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                       e.target.checked ? "1" : "0"
                     )
                   }
+                  aria-label={label}
                 />
               </div>
             </FormGroup>
@@ -270,6 +274,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 onChange={(e) =>
                   handleInputChange(ingressId, section, fieldId, e.target.value)
                 }
+                aria-label={label}
               >
                 {INTERFACE_TYPES.map((type) => (
                   <option key={type} value={type}>
@@ -306,6 +311,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                   passive: false,
                 })
               }
+              aria-label={label}
               {...config}
             />
           </FormGroup>
@@ -317,9 +323,17 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
 
   const renderConfigSection = useCallback(
     (title, data, ingressId) => {
-      if (!data) return null;
-      const displayTitle = sectionNameMap[title] || title;
+      if (!data || Object.keys(data).length === 0) return null;
 
+      const displayTitle = SECTION_NAME_MAP[title] || title;
+      const isDeduplicationConfig =
+        displayTitle === "Deduplication Configuration";
+      const deduplicationEnabled =
+        editedData[ingressId]?.["Deduplication Enable"] ??
+        configData[ingressId]?.["Deduplication Enable"];
+      if (isDeduplicationConfig && parseInt(deduplicationEnabled) !== 1) {
+        return null;
+      }
       if (title === "topLevel") {
         return (
           <div>
@@ -359,11 +373,36 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         </div>
       );
     },
-    [renderConfigField]
+    [renderConfigField, configData, editedData]
   );
 
   const renderInterfaceContent = useCallback(
     (ingressId, config) => {
+      if (InterfaceContentloading) {
+        return (
+          <Card>
+            <CardBody>
+              <div className="text-center py-4">
+                <Spinner color="primary" />
+                <p className="mt-2">Loading configuration...</p>
+              </div>
+            </CardBody>
+          </Card>
+        );
+      }
+
+      if (!config || Object.keys(config).length === 0) {
+        return (
+          <Card>
+            <CardBody>
+              <div className="text-center py-4 text-muted">
+                No configuration available
+              </div>
+            </CardBody>
+          </Card>
+        );
+      }
+
       const topLevelFields = {};
       const nestedSections = {};
 
@@ -374,13 +413,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           topLevelFields[key] = value;
         }
       });
-      if (InterfaceContentloading) {
-        return (
-          <div className="text-center">
-            <Spinner color="primary" />
-          </div>
-        );
-      }
 
       return (
         <Card>
@@ -388,7 +420,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             <Row>
               <Col md={12}>
                 {renderConfigSection("topLevel", topLevelFields, ingressId)}
-                <hr className="p-1 m-0" />
                 {Object.entries(nestedSections).map(
                   ([sectionKey, sectionData]) => (
                     <React.Fragment key={sectionKey}>
@@ -403,7 +434,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         </Card>
       );
     },
-    [renderConfigSection]
+    [renderConfigSection, InterfaceContentloading]
   );
 
   const renderTabs = useMemo(() => {
@@ -413,6 +444,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         top: 0;
         background: white;
         z-index: 1000;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       }
       .interface-dropdown {
         position: relative;
@@ -439,11 +471,13 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         <Nav
           tabs
           style={{ flexWrap: "nowrap", display: "flex", alignItems: "center" }}
+          role="tablist"
         >
           {selectedInterfaces.map((ingressId) => (
             <NavItem
               key={ingressId}
               className="position-relative interface-dropdown"
+              role="presentation"
             >
               <NavLink
                 className={classnames({ active: activeTab === ingressId })}
@@ -463,6 +497,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                       padding: "0px",
                       marginRight: "4px",
                     }}
+                    aria-hidden="true"
                   >
                     •
                   </span>
@@ -473,6 +508,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                   size="sm"
                   onClick={(e) => handleCloseTab(ingressId, e)}
                   style={{ fontSize: "8px", marginLeft: "8px", zIndex: 2 }}
+                  aria-label={`Close ${ingressId} tab`}
                 />
               </NavLink>
             </NavItem>
@@ -483,6 +519,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 tag="span"
                 className="nav-link"
                 style={{ cursor: "pointer" }}
+                aria-label="Add interface"
               >
                 <i className="ri-add-line" style={{ fontSize: "16px" }}></i>
               </DropdownToggle>
@@ -492,7 +529,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                   .map((id) => (
                     <DropdownItem
                       key={id}
-                      onClick={() => handleInterfaceSelect(id)}
+                      onClick={() => fetchIngressGroupConfig(id)}
+                      aria-label={`Add ${id}`}
                     >
                       {id}
                     </DropdownItem>
@@ -510,13 +548,13 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     configData,
     toggleTab,
     handleCloseTab,
-    handleInterfaceSelect,
   ]);
 
   if (loading) {
     return (
-      <div className="text-center">
+      <div className="text-center py-5">
         <Spinner color="primary" />
+        <p className="mt-2">Loading interface configuration...</p>
       </div>
     );
   }
@@ -527,7 +565,13 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       <TabContent activeTab={activeTab}>
         {selectedInterfaces.length > 0 ? (
           selectedInterfaces.map((ingressId) => (
-            <TabPane key={ingressId} tabId={ingressId}>
+            <TabPane
+              key={ingressId}
+              tabId={ingressId}
+              role="tabpanel"
+              aria-labelledby={`tab-${ingressId}`}
+              // id={`tab-pane-${ingressId}`}
+            >
               {renderInterfaceContent(ingressId, configData[ingressId] || {})}
             </TabPane>
           ))

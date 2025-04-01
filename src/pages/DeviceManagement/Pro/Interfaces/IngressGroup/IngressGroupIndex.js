@@ -53,7 +53,7 @@ const IngressGroupIndex = () => {
       } else if (activeTab === "stats" && statsRef.current) {
         statsRef.current.fetchStats(); // Assuming there's a fetchStats method
       } else if (activeTab === "config" && configRef.current) {
-        configRef.current.fetchIngressGroupConfig(); // Assuming there's a fetchConfig method
+        configRef.current.handleReferesh(); // Assuming there's a fetchConfig method
       }
     } finally {
       setIsRefreshing(false);

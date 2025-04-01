@@ -167,7 +167,7 @@ const CreateAction = (actionForm) => {
       const slice = {};["Slice Bytes", "Slice Type", "Slice Flag Update"].forEach(param => { if (param in values && values[param]) { (param === "Slice Switch") ? slice["Switch"] = values[param] : slice[param] = values[param] } });
       const time_stamping = {};[""].forEach(param => { if (param in values && values[param]) { (param === 'Time Stamping Switch') ? time_stamping["Switch"] = values[param] : time_stamping[param] = values[param] } });
       const designated_strip = {};["Strip Type Of Offset", "Strip Offset", "Strip Length"].forEach(param => { if (param in values && values[param]) { (param === "Designated Strip Switch") ? designated_strip["Switch"] = values[param] : designated_strip[param] = values[param] } });
-      const add_vlan = {};["Vlan Load Balance Mode", "Add Vlan Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : (param === "Add Vlan Load Balance Weight") ? add_vlan["Add Vlan Load Balance Weight"] = values[param] : add_vlan[param] = values[param] } });
+      const add_vlan = {};["Vlan Load Balance Mode", "Load Balance Weight", "Vlans"].forEach(param => { if (param in values && values[param]) { (param === "Add VLAN Switch") ? add_vlan["Switch"] = values[param] : (param === "Load Balance Weight") ? add_vlan["Load Balance Weight"] = values[param] : add_vlan[param] = values[param] } });
       const add_tenant_tag = {};["Tenant Vni", "Tenant Id"].forEach(param => { if (param in values && values[param]) { (param === "Add Tenant Tag Switch") ? add_tenant_tag["Switch"] = values[param] : add_tenant_tag[param] = values[param] } });
       const erspan_encapsulation = {};["Erspan Encapsulation Switch", "Erspan Dmac", "Erspan Dip", "Erspan Type", "Erspan Dscp", "Erspan Session Id"].forEach(param => {
         if (param in values && values[param]) {
@@ -678,7 +678,7 @@ const CreateAction = (actionForm) => {
                     </label>
                     <input
                       type="text"
-                      id="Add Vlan Load Balance Weight"
+                      id="Load Balance Weight"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}

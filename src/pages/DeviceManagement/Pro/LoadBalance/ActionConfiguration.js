@@ -379,7 +379,7 @@ const ActionConfiguration = () => {
         }
       );
       const add_vlan = {};
-      ["Vlan Load Balance Mode", "Add Vlan Load Balance Weight"].forEach(
+      ["Vlan Load Balance Mode", "Load Balance Weight"].forEach(
         (param) => {
           if (param in values && values[param]) {
             add_vlan[param] = values[param];
@@ -1106,7 +1106,7 @@ const ActionConfiguration = () => {
         }
       );
       const add_vlan = {};
-      ["Vlan Load Balance Mode", "Add Vlan Load Balance Weight"].forEach(
+      ["Vlan Load Balance Mode", "Load Balance Weight"].forEach(
         (param) => {
           if (param in values && values[param]) {
             add_vlan[param] = values[param];
@@ -1416,7 +1416,7 @@ const ActionConfiguration = () => {
             const vlanFields = [
               "Vlans",
               "Vlan Load Balance Mode",
-              "Add Vlan Load Balance Weight",
+              "Load Balance Weight",
             ];
             updateAction.setValues({
               ...updateAction.values,
@@ -2367,7 +2367,7 @@ const ActionConfiguration = () => {
                     </label>
                     <input
                       type="text"
-                      id="Add Vlan Load Balance Weight"
+                      id="Load Balance Weight"
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
@@ -4377,7 +4377,7 @@ const ActionConfiguration = () => {
                     </label>
                     <input
                       type="text"
-                      id="Add Vlan Load Balance Weight"
+                      id="Load Balance Weight"
                       className="form-control  form-control-sm"
                       //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Load Balance Weight'] : ""}
                       defaultValue={checkaditionalaction(

@@ -15,7 +15,7 @@ import {
 } from "reactstrap";
 import {
   GET_INGRESS_GROUP_STATS_DATA,
-  CLEAR_INGRESS_GROUP_STATS,
+  CLEAR_INGRESS_GROUP_STATS_LIST,
 } from "../../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
 import NoDataFound from "../../NoData";
@@ -91,18 +91,21 @@ const IngressGroupStats = forwardRef(function IngressGroupStats(
     if (selectedFields.length === 0) return;
 
     setClearing(true);
+    let payload = {
+      deviceId: deviceId,
+    };
+
+    if ((statsData.length = selectedFields.length)) {
+      payload["stringList"] = selectedFields;
+    } else {
+      payload["isClearAll"] = true;
+    }
+
     try {
-      const response = await axios.post(CLEAR_INGRESS_GROUP_STATS, {
-        deviceId: deviceId,
-        isUpdate: true,
-        ...selectedFields.reduce(
-          (acc, field) => ({
-            ...acc,
-            [field]: 0,
-          }),
-          {}
-        ),
-      });
+      const response = await axios.post(
+        CLEAR_INGRESS_GROUP_STATS_LIST,
+        payload
+      );
 
       if (response?.statusCode === 200) {
         toast.success("Stats cleared successfully", {

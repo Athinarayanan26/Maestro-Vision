@@ -28,7 +28,7 @@ import {
   PRO_ADD_ACL_RULE_URL,
   PRO_UPDATE_ACL_RULE_URL,
 } from "../../../../../../helpers/url_helper";
-import { RULE_TYPE_FIELDS, RULE_TYPES } from "../../../../../../locales/locale";
+import { RULE_TYPE_FIELDS, RULE_TYPES } from "../../../../../../common/locale";
 
 const RuleConfigForm = ({
   deviceId,

@@ -624,14 +624,14 @@ const InterfaceList = React.memo(function InterfaceList() {
       const add_vlan = {};
       [
         "Vlan Load Balance Mode",
-        "Add Vlan Load Balance Weight",
+        "Load Balance Weight",
         "Vlans",
       ].forEach((param) => {
         if (param in values && values[param]) {
           param === "Add VLAN Switch"
             ? (add_vlan["Switch"] = values[param])
-            : param === "Add Vlan Load Balance Weight"
-            ? (add_vlan["Add Vlan Load Balance Weight"] = values[param])
+            : param === "Load Balance Weight"
+            ? (add_vlan["Load Balance Weight"] = values[param])
             : (add_vlan[param] = values[param]);
         }
       });
@@ -1790,7 +1790,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                         </label>
                                                         <input
                                                           type="text"
-                                                          id="Add Vlan Load Balance Weight"
+                                                          id="Load Balance Weight"
                                                           className="form-control  form-control-sm"
                                                           onChange={
                                                             createNewAction.handleChange

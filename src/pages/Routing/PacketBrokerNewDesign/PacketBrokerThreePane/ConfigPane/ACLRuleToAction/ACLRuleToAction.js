@@ -286,29 +286,51 @@ const ACLRuleToAction = () => {
       <div className="p-1 d-flex flex-row   justify-content-end">
         {/* Show Add Button or Input Section */}
         {!showNewRuleInput ? (
-          <Button
-            className="btn btn-success mb-2 btn-sm"
-            disabled={loading}
-            onClick={() => setShowNewRuleInput(true)}
+          <div
             style={{
-              width: "28px",
-              height: "28px",
-              padding: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: "4px",
-              background: "#e6fff0",
-              border: "1px solid #10b981",
-              fontSize: "14px",
-              color: "#10b981",
-              // cursor: loading ? "pointer" : "not-allowed",
+              padding: "0px 5px",
             }}
+            className="d-flex flex-row   justify-content-end"
           >
-            <i className="ri-add-circle-line"></i>
-          </Button>
+            <Button
+              style={{
+                ...DeleteButton,
+                padding: 0,
+                fontSize: "14px",
+                width: "28px",
+                height: "28px",
+              }}
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent toggle on delete button click
+                handleDeleteRule();
+              }}
+            >
+              <i className="ri-delete-bin-line" />
+            </Button>
+            <Button
+              className="btn btn-success mb-2 btn-sm"
+              disabled={loading}
+              onClick={() => setShowNewRuleInput(true)}
+              style={{
+                width: "28px",
+                height: "28px",
+                padding: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "4px",
+                background: "#e6fff0",
+                border: "1px solid #10b981",
+                fontSize: "14px",
+                color: "#10b981",
+                // cursor: loading ? "pointer" : "not-allowed",
+              }}
+            >
+              <i className="ri-add-circle-line"></i>
+            </Button>
+          </div>
         ) : (
-          <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+          <div style={{ display: "flex", gap: "8px" }}>
             <Input
               type="text"
               value={newRuleId}
@@ -331,27 +353,6 @@ const ACLRuleToAction = () => {
             </Button>
           </div>
         )}
-        <div
-          style={{
-            padding: "0px 5px",
-          }}
-        >
-          <Button
-            style={{
-              ...DeleteButton,
-              padding: 0,
-              fontSize: "14px",
-              width: "28px",
-              height: "28px",
-            }}
-            onClick={(e) => {
-              e.stopPropagation(); // Prevent toggle on delete button click
-              handleDeleteRule();
-            }}
-          >
-            <i className="ri-delete-bin-line" />
-          </Button>
-        </div>
       </div>
       <div style={{ padding: "20px" }}>
         {loading ? (
