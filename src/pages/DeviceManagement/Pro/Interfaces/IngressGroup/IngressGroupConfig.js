@@ -43,7 +43,12 @@ import {
 import { MultiSelect } from "react-multi-select-component";
 import { useDispatch, useSelector } from "react-redux";
 import { getSflowConfigData } from "../../../../../store/AdvancedPacketBroker/action";
-import { EmptyState, Loading, LoadingState } from "./IngressCommon";
+import {
+  EmptyState,
+  Loading,
+  LoadingState,
+  RuleToActionEditor,
+} from "./IngressCommon";
 
 const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
   const { id: deviceId } = useParams();
@@ -216,14 +221,48 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         }
 
         const transformedData = {};
+
         Object.entries(editedData).forEach(([ingressId, sections]) => {
-          transformedData[ingressId] = {};
+          transformedData[ingressId] = {}; // Ensure ingressId exists in transformedData
+
           Object.entries(sections).forEach(([sectionName, sectionData]) => {
-            transformedData[ingressId][
-              REVERSE_NAME_MAP[sectionName] || sectionName
-            ] = sectionData;
+            const transformedSectionName =
+              REVERSE_NAME_MAP[sectionName] || sectionName;
+
+            // Ensure transformedData[ingressId] and section exists
+            transformedData[ingressId] = transformedData[ingressId] || {};
+            transformedData[ingressId][transformedSectionName] =
+              transformedData[ingressId][transformedSectionName] || {};
+
+            // Convert "Decode Vxlan Port" into an object with key-value pairs (value as number)
+            Object.entries(sectionData).forEach(([field, value]) => {
+              transformedData[ingressId][transformedSectionName][field] =
+                field === "Rule To Action" && typeof value === "string"
+                  ? Object.fromEntries(
+                      value.split(",").map((pair) => {
+                        const [key, val] = pair.split(":").map((v) => v.trim()); // Split & trim
+                        return [key, isNaN(val) ? 0 : Number(val)]; // Convert to number, default 0 if invalid
+                      })
+                    )
+                  : value;
+            });
+
+            // Handle "Decode Vxlan Port" separately as an array of numbers
+            if (
+              sectionName === "Ingress Configuration" &&
+              typeof sectionData["Decode Vxlan Port"] === "string"
+            ) {
+              transformedData[ingressId][transformedSectionName][
+                "Decode Vxlan Port"
+              ] = sectionData["Decode Vxlan Port"]
+                .split(",") // Split by ","
+                .map((v) => Number(v.trim())) // Convert to number
+                .filter((v) => !isNaN(v)); // Remove invalid numbers
+            }
           });
         });
+
+        console.log("transformedData", transformedData);
 
         const payload = {
           deviceId,
@@ -236,7 +275,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           payload
         );
 
-        if (response?.statusCode === 200) {
+        if (response?.status === 200) {
           const editedInterfaces = Object.keys(editedData).join(", ");
           toast.success(
             `Update successful for interfaces: ${editedInterfaces}`,
@@ -245,6 +284,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
               pauseOnFocusLoss: false,
             }
           );
+
           fetchIngressGroupConfig(activeTab, "Update");
           setEditedData({});
         } else {
@@ -319,7 +359,23 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           </Col>
         );
       }
-
+      if (label === "Rule To Action") {
+        return (
+          <Col md={4}>
+            <FormGroup className="p-0">
+              <Label for={fieldId} className="text-wrap mb-2">
+                {label}
+              </Label>
+              <RuleToActionEditor
+                value={getValue()}
+                onChange={(newValue) =>
+                  handleInputChange(ingressId, section, fieldId, newValue)
+                }
+              />
+            </FormGroup>
+          </Col>
+        );
+      }
       return (
         <Col md={2}>
           <FormGroup className="p-0">
@@ -418,8 +474,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         <div>
           <h6 className="fw-bold">{displayTitle}</h6>
           <Row className="align-items-end">
-            {Object.entries(data).map(([key, value]) =>
-              renderConfigField(
+            {Object.entries(data).map(([key, value]) => {
+              return renderConfigField(
                 ingressId,
                 displayTitle,
                 key,
@@ -429,8 +485,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                   : Array.isArray(value)
                   ? value.join(", ")
                   : String(value)
-              )
-            )}
+              );
+            })}
           </Row>
         </div>
       );
