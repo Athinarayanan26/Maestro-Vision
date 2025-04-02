@@ -154,6 +154,12 @@ const ActionConfiguration = () => {
     }
   }, [pro_actionLoading, deletedActionId]);
 
+  const handleRefresh = () => {
+    deviceIpAddress &&
+    dispatch(getActionData({ deviceId: deviceIpAddress }));
+  };
+
+
   const createNewAction = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: true,
@@ -1682,11 +1688,32 @@ const ActionConfiguration = () => {
     <React.Fragment>
       <div style={{ padding: "10px" }}>
         <button
+          id="refreshButton"
+          onClick={handleRefresh}
+          className="btn btn-success btn-sm float-right"
+          style={{
+            width: "28px",
+            height: "28px",
+            position: "absolute",
+            right: "50px",
+            padding: 6,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "4px",
+            background: "#e6f3ff",
+            border: "1px solid #0d6efd",
+            color: "#0d6efd",
+          }}
+        >
+         <i className="ri-refresh-line" style={{ fontSize: "14px" }}></i>
+        </button>
+        <button
           onClick={() => setmodal_list(true)}
           className="btn btn-success btn-sm float-right"
           style={{ position: "absolute", right: "20px", ...AddButton }}
         >
-          <i className="ri-add-line" />
+          <i className="ri-add-line" style={{ fontSize: "14px" }}></i>
         </button>
         <div style={{ display: "ruby" }}>
           {!Array.isArray(pro_getactiondata)
