@@ -36,6 +36,7 @@ import {
   PRO_GET_RULE2ACTION_DATA,
   PRO_GET_INGRESS_CONFIG_DATA,
   PRO_GET_INGRESS_STATS_DATA,
+  PRO_GET_ACTION_DATA_ID,
 } from "./actionTypes";
 import {
   // Device list
@@ -134,6 +135,9 @@ import {
   getIngressStatsInit,
   getIngressStatsSuccess,
   getIngressStatsFail,
+  getActionInitById,
+  getActionSuccessById,
+  getActionFailById,
 } from "./action";
 
 import {
@@ -156,6 +160,7 @@ import {
   pro_update_acl_rule,
   pro_delete_acl_rule,
   pro_get_action_list,
+  pro_get_action_by_id,
   pro_create_action_list,
   pro_update_action_list,
   pro_delete_action_list,
@@ -448,6 +453,26 @@ export function* watchProGetActionData() {
   yield takeEvery(PRO_GET_ACTION_DATA, onProGetActionList);
 }
 
+// GET ACTION
+function* onProGetActionById({ payload: data }) {
+  try {
+    yield put(getActionInitById());
+    const response = yield call(pro_get_action_by_id, data);
+    yield put(getActionSuccessById(response));
+    // if (response.message !== undefined) {
+    //   toast.success("Status: " + response.message, { autoClose: 1000 });
+    // }
+  } catch (error) {
+    yield put(getActionFailById(error));
+    // if (error !== undefined) {
+    //   toast.error("Status: " + error, { autoClose: 1000 });
+    // }
+  }
+}
+export function* watchProGetActionById() {
+  yield takeLatest(PRO_GET_ACTION_DATA_ID, onProGetActionById);
+}
+
 // CREATE ACTION
 function* onProCreateActionList({ payload: data }) {
   try {
@@ -604,6 +629,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProCreateActionData)]);
   yield all([fork(watchProUpdateActionData)]);
   yield all([fork(watchProDeleteActionData)]);
+  yield all([fork(watchProGetActionById)]);
 
   // yield all([fork(watchProGetGroupData)]);
   yield all([fork(watchProGetRule2actionData)]);

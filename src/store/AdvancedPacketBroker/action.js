@@ -158,6 +158,10 @@ import {
   PRO_GET_INGRESS_STATS_DATA,
   PRO_GET_INGRESS_STATS_SUCCESS,
   PRO_GET_INGRESS_STATS_FAIL,
+  PRO_GET_ACTION_INIT_ID,
+  PRO_GET_ACTION_SUCCESS_ID,
+  PRO_GET_ACTION_FAIL_ID,
+  PRO_GET_ACTION_DATA_ID,
 } from "./actionTypes";
 
 // Get device list
@@ -519,6 +523,26 @@ export const getActionData = (data) => ({
   type: PRO_GET_ACTION_DATA,
   payload: data,
 });
+
+export const getActionInitById = () => ({
+  type: PRO_GET_ACTION_INIT_ID,
+});
+
+export const getActionSuccessById = (data) => ({
+  type: PRO_GET_ACTION_SUCCESS_ID,
+  payload: data,
+});
+
+export const getActionFailById = (error) => ({
+  type: PRO_GET_ACTION_FAIL_ID,
+  payload: error,
+});
+
+export const getActionDataById = (data) => ({
+  type: PRO_GET_ACTION_DATA_ID,
+  payload: data,
+});
+
 // create actions
 export const createActionInit = () => ({
   type: PRO_CREATE_ACTION_INIT,

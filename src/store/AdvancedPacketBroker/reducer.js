@@ -99,6 +99,9 @@ import {
   PRO_GET_INGRESS_STATS_INIT,
   PRO_GET_INGRESS_STATS_SUCCESS,
   PRO_GET_INGRESS_STATS_FAIL,
+  PRO_GET_ACTION_SUCCESS_ID,
+  PRO_GET_ACTION_INIT_ID,
+  PRO_GET_ACTION_FAIL_ID,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -122,6 +125,7 @@ const INIT_STATE = {
   pro_addaclruledata: [],
   pro_getaclruledata: [],
   pro_getactiondata: [],
+  pro_getactiondatabyid: {},
   pro_updateactiondata: [],
   pro_createactiondata: [],
   pro_deleteactiondata: [],
@@ -439,16 +443,39 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
     case PRO_GET_ACTION_INIT:
       return {
         ...state,
+        pro_actionLoading: true,
       };
 
     case PRO_GET_ACTION_SUCCESS:
       return {
         ...state,
+        pro_actionLoading: false,
+
         pro_getactiondata: action.payload,
       };
     case PRO_GET_ACTION_FAIL:
       return {
         ...state,
+        pro_actionLoading: false,
+
+        error: action.payload,
+      };
+
+    case PRO_GET_ACTION_INIT_ID:
+      return {
+        ...state,
+        pro_getactiondatabyid: { loader: true, ...action.payload },
+      };
+
+    case PRO_GET_ACTION_SUCCESS_ID:
+      return {
+        ...state,
+        pro_getactiondatabyid: { loader: false, ...action.payload },
+      };
+    case PRO_GET_ACTION_FAIL_ID:
+      return {
+        ...state,
+        pro_getactiondatabyid: { loader: false },
         error: action.payload,
       };
 

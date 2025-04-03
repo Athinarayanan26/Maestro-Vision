@@ -1041,6 +1041,9 @@ export const pro_update_acl_rule = (data) => {
 export const pro_get_action_list = (data) => {
   return api.create(url.PRO_GET_ACTION_URL, data);
 };
+export const pro_get_action_by_id = (data) => {
+  return api.create(url.PRO_GET_ACTION_BY_ID_URL, data);
+};
 export const pro_create_action_list = (data) => {
   return api.create(url.PRO_CREATE_ACTION_URL, data);
 };
