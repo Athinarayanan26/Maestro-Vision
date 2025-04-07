@@ -1,32 +1,68 @@
-/* Modal.css */
+/* Modal styling */
 .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  
-  .modal-content {
-    background: white;
-    padding: 20px;
-    border-radius: 5px;
-    width: 500px;
-    max-width: 80%;
-    position: relative;
-  }
-  
-  .modal-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    border: none;
-    background: transparent;
-    font-size: 20px;
-    cursor: pointer;
-  }
-  
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 5px;
+  width: 500px;
+  max-width: 80%;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Card-style wrapper for tab layout */
+.acl-tab-container.card-style {
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  margin-top: 1rem;
+}
+
+/* Optional: give content area some spacing */
+.acl-tab-container .tab-content {
+  padding: 16px;
+  border-left: 1px solid #dee2e6;
+}
+
+/* Add (+) tab styling */
+.acl-config-rule-tabs .add-tab {
+  height: 40px;
+  width: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background-color: #f8f9fa;
+  border: 2px dashed #007bff;
+  border-radius: 6px;
+  color: #007bff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.acl-config-rule-tabs .add-tab:hover {
+  background-color: #e6f2ff;
+  border-color: #0056b3;
+  color: #0056b3;
+}

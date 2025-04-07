@@ -7,19 +7,9 @@ import {
   getOutgoers,
   useReactFlow,
 } from "@xyflow/react";
-import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import {
-  getMapByDeviceIDData,
-  getAclConfigData,
-} from "../../../../../../store/actions";
-import {
-  CLEAR_INGRESS_GROUP_STATS,
-  GET_ACL_GROUP_RULE_LIST,
-} from "../../../../../../helpers/url_helper";
-import axios from "axios";
 import "../../styles/reactflow.css";
 import { ReactComponent as Blue } from "../../../../../../assets/images/packetbroker/blue.svg";
 
@@ -28,14 +18,11 @@ function NewGroup({ data, isConnectable }) {
     setEditMap,
     allNodes,
     allEdges,
-    setDeleteNode,
     isAdmin,
     setConfigModal,
     setConfTab,
-    selectedDevice,
     setSelectedGroup,
     selectedGroup,
-    selectedAction,
     setSelectedAction,
   } = useAdvancedPacketBroker();
 
@@ -43,10 +30,9 @@ function NewGroup({ data, isConnectable }) {
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata?.aclGroups,
   }));
 
-  const { setNodes, setEdges, getNodes, getEdges } = useReactFlow();
+  const { setNodes, setEdges } = useReactFlow();
 
   const dispatch = useDispatch();
-  const [isLoading, setIsLoading] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
 
   const nodeId = useNodeId();
@@ -73,13 +59,6 @@ function NewGroup({ data, isConnectable }) {
       setSelectedAction(temp);
     }
   }, [outgoers]);
-
-  // Fetch ACL config data when selectedDevice changes
-  // useEffect(() => {
-  //   if (selectedDevice) {
-  //     dispatch(getAclConfigData(selectedDevice));
-  //   }
-  // }, [dispatch, selectedDevice]);
 
   const handleEditClick = useCallback(
     (event) => {

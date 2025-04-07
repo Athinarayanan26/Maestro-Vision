@@ -434,8 +434,6 @@ const ACLRuleToAction = () => {
                       isNew={ruleList[key]?.isNew}
                       updateRuleList={updateRuleList}
                       selectedRule={ruleList[key]}
-                      // groupData={groupData}
-                      // onRefresh={handleRefresh}
                     />
                   </AccordionBody>
                 </AccordionItem>

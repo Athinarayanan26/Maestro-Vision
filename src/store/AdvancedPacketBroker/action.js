@@ -162,6 +162,14 @@ import {
   PRO_GET_ACTION_SUCCESS_ID,
   PRO_GET_ACTION_FAIL_ID,
   PRO_GET_ACTION_DATA_ID,
+  PRO_GET_GROUP_RULE_INIT,
+  PRO_GET_GROUP_RULE_SUCCESS,
+  PRO_GET_GROUP_RULE_FAIL,
+  PRO_GET_GROUP_RULE_DATA,
+  PRO_GET_GROUP_RULE_BY_ID_DATA,
+  PRO_GET_GROUP_RULE_BY_ID_INIT,
+  PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
+  PRO_GET_GROUP_RULE_BY_ID_FAIL,
 } from "./actionTypes";
 
 // Get device list
@@ -620,6 +628,45 @@ export const getGroupFail = (error) => ({
 
 export const getGroupData = (data) => ({
   type: PRO_GET_GROUP_DATA,
+  payload: data,
+});
+
+export const getGroupRuleInit = () => ({
+  type: PRO_GET_GROUP_RULE_INIT,
+});
+
+export const getGroupRuleSuccess = (data) => ({
+  type: PRO_GET_GROUP_RULE_SUCCESS,
+  payload: data,
+});
+
+export const getGroupRuleFail = (error) => ({
+  type: PRO_GET_GROUP_RULE_FAIL,
+  payload: error,
+});
+
+export const getGroupRuleData = (data) => ({
+  type: PRO_GET_GROUP_RULE_DATA,
+  payload: data,
+});
+
+// Group rule data by id
+export const getGroupRuleByIdInit = () => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_INIT,
+});
+
+export const getGroupRuleByIdSuccess = (data) => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
+  payload: data,
+});
+
+export const getGroupRuleByIdFail = (error) => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_FAIL,
+  payload: error,
+});
+
+export const getGroupRuleByIdData = (data) => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_DATA,
   payload: data,
 });
 

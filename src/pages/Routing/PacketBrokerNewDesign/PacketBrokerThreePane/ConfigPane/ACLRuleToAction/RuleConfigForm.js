@@ -34,12 +34,11 @@ const RuleConfigForm = ({
   deviceId,
   groupid,
   selectedRule,
-  groupData,
   newRule,
-  onRefresh,
   updateRuleList,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [isDone, setIsDone] = useState(false);
   const [ruleType, setRuleType] = useState(selectedRule || "");
   const [ruleId, setRuleId] = useState(newRule);
   const [formData, setFormData] = useState({});
@@ -74,10 +73,14 @@ const RuleConfigForm = ({
 
         if (existingRules.length > 0) {
           setFormData(
-            existingRules[existingRules.length - 1]["Rule Cfg"] || {}
+            existingRules[existingRules.length - 1]["Rule Cfg"] ||
+              existingRules[existingRules.length - 1]["rule_cfg"] ||
+              {}
           );
           setInitialFormData(
-            existingRules[existingRules.length - 1]["Rule Cfg"] || {}
+            existingRules[existingRules.length - 1]["Rule Cfg"] ||
+              existingRules[existingRules.length - 1]["rule_cfg"] ||
+              {}
           );
         }
       } else {
@@ -119,7 +122,7 @@ const RuleConfigForm = ({
   }, [selectedRule, newRule]);
 
   useEffect(() => {
-    if (!isEdit && newRule) {
+    if (!isEdit && isDone && newRule !== "new") {
       const payload = {
         deviceId: deviceId,
         group: groupid,
@@ -130,14 +133,15 @@ const RuleConfigForm = ({
         .post(GET_ACL_GROUP_RULE, payload)
         .then((response) => {
           let ruleData = response.AclGroups[groupid].Rules[newRule];
-          let temp = ruleData?.["Rule Cfg"];
+          let temp = ruleData?.["Rule Cfg"] || ruleData?.["rule_cfg"];
           const selectedRule = {
             index: parseInt(newRule),
-            ruleType: ruleData?.["Rule Type"] || "",
+            ruleType: ruleData?.["Rule Type"] || ruleData?.["rule_cfg"] || "",
             ruleCfg: {
               ...(temp || {}),
             },
           };
+          setIsDone(false);
           updateRuleList(newRule, selectedRule);
         })
         .catch((error) => {
@@ -636,11 +640,7 @@ const RuleConfigForm = ({
                 </UncontrolledTooltip>
               </Col>
             </Row>
-            <SimpleBar
-              style={{ maxHeight: "calc(100% - 80px)", marginTop: "20px" }}
-            >
-              {renderFormFields()}
-            </SimpleBar>
+            {renderFormFields()}
           </Form>
         )}
       </div>

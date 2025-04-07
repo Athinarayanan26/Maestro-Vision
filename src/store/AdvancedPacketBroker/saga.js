@@ -33,10 +33,12 @@ import {
   PRO_UPDATE_ACTION_DATA,
   PRO_DELETE_ACTION_DATA,
   PRO_GET_GROUP_DATA,
+  PRO_GET_GROUP_RULE_DATA,
   PRO_GET_RULE2ACTION_DATA,
   PRO_GET_INGRESS_CONFIG_DATA,
   PRO_GET_INGRESS_STATS_DATA,
   PRO_GET_ACTION_DATA_ID,
+  PRO_GET_GROUP_RULE_BY_ID_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -138,6 +140,12 @@ import {
   getActionInitById,
   getActionSuccessById,
   getActionFailById,
+  getGroupRuleInit,
+  getGroupRuleSuccess,
+  getGroupRuleFail,
+  getGroupRuleByIdFail,
+  getGroupRuleByIdSuccess,
+  getGroupRuleByIdInit,
 } from "./action";
 
 import {
@@ -168,6 +176,8 @@ import {
   pro_get_rule2action_list,
   pro_get_ingress_config_list,
   pro_get_ingress_stats_list,
+  pro_get_group_rule_list,
+  pro_get_acl_rule_by_id,
 } from "../../helpers/backend_helper";
 // Device list
 function* fetchDeviceList() {
@@ -552,6 +562,34 @@ export function* watchProGetGroupData() {
   yield takeEvery(PRO_GET_GROUP_DATA, onProGetGroupList);
 }
 
+// GET GROUP RULE
+function* onProGetGroupRuleList({ payload: data }) {
+  try {
+    yield put(getGroupRuleInit());
+    const response = yield call(pro_get_group_rule_list, data);
+    yield put(getGroupRuleSuccess(response));
+  } catch (error) {
+    yield put(getGroupRuleFail(error));
+  }
+}
+export function* watchProGetGroupRule() {
+  yield takeEvery(PRO_GET_GROUP_RULE_DATA, onProGetGroupRuleList);
+}
+
+// GET GROUP RULE BY ID
+function* onProGetGroupRuleByIdData({ payload: data }) {
+  try {
+    yield put(getGroupRuleByIdInit());
+    const response = yield call(pro_get_acl_rule_by_id, data);
+    yield put(getGroupRuleByIdSuccess(response));
+  } catch (error) {
+    yield put(getGroupRuleByIdFail(error));
+  }
+}
+export function* watchProGetGroupRuleById() {
+  yield takeEvery(PRO_GET_GROUP_RULE_BY_ID_DATA, onProGetGroupRuleByIdData);
+}
+
 // GET RULE2ACTION
 function* onProGetRule2actionList({ payload: data }) {
   try {
@@ -632,6 +670,8 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProGetActionById)]);
 
   // yield all([fork(watchProGetGroupData)]);
+  yield all([fork(watchProGetGroupRule)]);
+  yield all([fork(watchProGetGroupRuleById)]);  
   yield all([fork(watchProGetRule2actionData)]);
   // yield all([fork(watchProGetIngressConfigData)]);
   yield all([fork(watchProGetIngressStatsData)]);

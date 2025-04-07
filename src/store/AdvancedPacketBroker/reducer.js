@@ -102,6 +102,12 @@ import {
   PRO_GET_ACTION_SUCCESS_ID,
   PRO_GET_ACTION_INIT_ID,
   PRO_GET_ACTION_FAIL_ID,
+  PRO_GET_GROUP_RULE_FAIL,
+  PRO_GET_GROUP_RULE_SUCCESS,
+  PRO_GET_GROUP_RULE_INIT,
+  PRO_GET_GROUP_RULE_BY_ID_FAIL,
+  PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
+  PRO_GET_GROUP_RULE_BY_ID_INIT,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -130,8 +136,11 @@ const INIT_STATE = {
   pro_createactiondata: [],
   pro_deleteactiondata: [],
   pro_deleteaclruledata: [],
-
   pro_getgroupdata: [],
+  pro_getgroupruledata: [],
+  pro_groupLoading: true,
+  pro_groupRuleByIdLoading: true,
+  pro_getgroupRuleByIddata: [],
   pro_getrule2actiondata: [],
   pro_getingressgroupdata: [],
   pro_getingressstatsdata: [],
@@ -560,6 +569,46 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
+    case PRO_GET_GROUP_RULE_INIT:
+      return {
+        ...state,
+        pro_groupLoading: true,
+      };
+
+    case PRO_GET_GROUP_RULE_SUCCESS:
+      return {
+        ...state,
+        pro_groupLoading: false,
+        pro_getgroupruledata: action.payload,
+      };
+    case PRO_GET_GROUP_RULE_FAIL:
+      return {
+        ...state,
+        pro_groupLoading: false,
+        error: action.payload,
+      };
+
+    // rule BY ID
+
+    case PRO_GET_GROUP_RULE_BY_ID_INIT:
+      return {
+        ...state,
+        pro_groupRuleByIdLoading: true,
+      };
+
+    case PRO_GET_GROUP_RULE_BY_ID_SUCCESS:
+      return {
+        ...state,
+        pro_groupRuleByIdLoading: false,
+        pro_getgroupRuleByIddata: action.payload,
+      };
+    case PRO_GET_GROUP_RULE_BY_ID_FAIL:
+      return {
+        ...state,
+        pro_groupRuleByIdLoading: false,
+        error: action.payload,
+      };
+      
     // rule2action
     case PRO_GET_RULE2ACTION_INIT:
       return {
