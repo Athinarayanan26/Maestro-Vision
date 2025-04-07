@@ -57,7 +57,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
   const [loading, setLoading] = useState(true);
   const [InterfaceContentloading, setInterfaceContentloading] = useState(false);
   const [configData, setConfigData] = useState({});
-  const [selectedInterfaces, setSelectedInterfaces] = useState([]);
+  const [selectedInterfaces, setSelectedInterfaces] = useState();
   const [activeTab, setActiveTab] = useState("");
   const [editedData, setEditedData] = useState({});
   const [selected, setSelected] = useState([]);
@@ -90,17 +90,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
   }, [deviceId, dispatch, DEFAULT_CONFIG_DATA]);
 
   const fetchIngressGroupConfig = async (ingressId, type) => {
-    const hasExistingConfig =
-      configData[ingressId] && Object.keys(configData[ingressId]).length > 0;
-    if (!type) {
-      if (
-        (selectedInterfaces.includes(ingressId) && hasExistingConfig) ||
-        InterfaceContentloading
-      ) {
-        return;
-      }
-      setInterfaceContentloading(true);
-    }
+    setInterfaceContentloading(true);
 
     const payload = {
       deviceId: deviceId,
@@ -131,7 +121,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           [ingressId]: temp,
         }));
 
-        !type && setSelectedInterfaces((prev) => [...prev, ingressId]);
+        !type && setSelectedInterfaces((prev) => ingressId);
         !type && setActiveTab(ingressId);
       }
 
@@ -158,7 +148,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     (ingressId, e) => {
       e.stopPropagation();
 
-      setSelectedInterfaces((prev) => prev.filter((id) => id !== ingressId));
+      setSelectedInterfaces((prev) => ingressId);
       setEditedData((prev) => {
         const newEditedData = { ...prev };
         delete newEditedData[ingressId];
@@ -166,15 +156,13 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       });
 
       if (activeTab === ingressId) {
-        setActiveTab(
-          (prev) => selectedInterfaces.find((id) => id !== ingressId) || ""
-        );
+        setActiveTab(ingressId);
       }
     },
-    [activeTab, selectedInterfaces]
+    [activeTab]
   );
 
-  const handleInputChange = useCallback((ingressId, section, field, value) => {
+  const handleInputChange = (ingressId, section, field, value) => {
     setEditedData((prev) => {
       if (section === "General Configuration") {
         return {
@@ -196,7 +184,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         },
       };
     });
-  }, []);
+  };
 
   const handleMultiSelectChange = (ingressId, fieldId, selectedOptions) => {
     setSelected((prev) => ({
@@ -230,45 +218,45 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           });
         });
 
-//        Object.entries(editedData).forEach(([ingressId, sections]) => {
-//          transformedData[ingressId] = {}; // Ensure ingressId exists in transformedData
-//
-//          Object.entries(sections).forEach(([sectionName, sectionData]) => {
-//            const transformedSectionName =
-//              REVERSE_NAME_MAP[sectionName] || sectionName;
-//
-//            // Ensure transformedData[ingressId] and section exists
-//            transformedData[ingressId] = transformedData[ingressId] || {};
-//            transformedData[ingressId][transformedSectionName] =
-//              transformedData[ingressId][transformedSectionName] || {};
-//
-//            // Convert "Decode Vxlan Port" into an object with key-value pairs (value as number)
-//            Object.entries(sectionData).forEach(([field, value]) => {
-//              transformedData[ingressId][transformedSectionName][field] =
-//                field === "Rule To Action" && typeof value === "string"
-//                  ? Object.fromEntries(
-//                      value.split(",").map((pair) => {
-//                        const [key, val] = pair.split(":").map((v) => v.trim()); // Split & trim
-//                        return [key, isNaN(val) ? 0 : Number(val)]; // Convert to number, default 0 if invalid
-//                      })
-//                    )
-//                  : value;
-//            });
-//
-//            // Handle "Decode Vxlan Port" separately as an array of numbers
-//            if (
-//              sectionName === "Ingress Configuration" &&
-//              typeof sectionData["Decode Vxlan Port"] === "string"
-//            ) {
-//              transformedData[ingressId][transformedSectionName][
-//                "Decode Vxlan Port"
-//              ] = sectionData["Decode Vxlan Port"]
-//                .split(",") // Split by ","
-//                .map((v) => Number(v.trim())) // Convert to number
-//                .filter((v) => !isNaN(v)); // Remove invalid numbers
-//            }
-//          });
-//        });
+        //        Object.entries(editedData).forEach(([ingressId, sections]) => {
+        //          transformedData[ingressId] = {}; // Ensure ingressId exists in transformedData
+        //
+        //          Object.entries(sections).forEach(([sectionName, sectionData]) => {
+        //            const transformedSectionName =
+        //              REVERSE_NAME_MAP[sectionName] || sectionName;
+        //
+        //            // Ensure transformedData[ingressId] and section exists
+        //            transformedData[ingressId] = transformedData[ingressId] || {};
+        //            transformedData[ingressId][transformedSectionName] =
+        //              transformedData[ingressId][transformedSectionName] || {};
+        //
+        //            // Convert "Decode Vxlan Port" into an object with key-value pairs (value as number)
+        //            Object.entries(sectionData).forEach(([field, value]) => {
+        //              transformedData[ingressId][transformedSectionName][field] =
+        //                field === "Rule To Action" && typeof value === "string"
+        //                  ? Object.fromEntries(
+        //                      value.split(",").map((pair) => {
+        //                        const [key, val] = pair.split(":").map((v) => v.trim()); // Split & trim
+        //                        return [key, isNaN(val) ? 0 : Number(val)]; // Convert to number, default 0 if invalid
+        //                      })
+        //                    )
+        //                  : value;
+        //            });
+        //
+        //            // Handle "Decode Vxlan Port" separately as an array of numbers
+        //            if (
+        //              sectionName === "Ingress Configuration" &&
+        //              typeof sectionData["Decode Vxlan Port"] === "string"
+        //            ) {
+        //              transformedData[ingressId][transformedSectionName][
+        //                "Decode Vxlan Port"
+        //              ] = sectionData["Decode Vxlan Port"]
+        //                .split(",") // Split by ","
+        //                .map((v) => Number(v.trim())) // Convert to number
+        //                .filter((v) => !isNaN(v)); // Remove invalid numbers
+        //            }
+        //          });
+        //        });
 
         console.log("transformedData", transformedData);
 
@@ -367,7 +355,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           </Col>
         );
       }
-      if (label == "Interface Type") {
+      if (label === "Interface Type") {
         return (
           <Col md={2}>
             <FormGroup className="p-0">
@@ -375,10 +363,15 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 {label}
               </Label>
               <Input
-                type = "select"
+                type="select"
                 value={getValue() || "normal"} // Default to "normal"
                 onChange={(event) =>
-                handleInputChange(ingressId, section, fieldId, event.target.value)
+                  handleInputChange(
+                    ingressId,
+                    section,
+                    fieldId,
+                    event.target.value
+                  )
                 }
               >
                 <option value="normal">normal</option>
@@ -440,7 +433,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         </Col>
       );
     },
-    [editedData, options]
+    [editedData]
   );
   const renderConfigSection = useCallback(
     (title, data, ingressId) => {
@@ -524,7 +517,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         </div>
       );
     },
-    [renderConfigField, configData, editedData]
+    [renderConfigField, configData, options, selected, editedData]
   );
 
   const renderInterfaceContent = useCallback(
@@ -571,6 +564,11 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     [renderConfigSection, InterfaceContentloading]
   );
 
+  const handleSelectAction = (key) => {
+    setActiveTab(key);
+    fetchIngressGroupConfig(key);
+  };
+
   const renderTabs = useMemo(() => {
     const styles = `
       .tabs-container {
@@ -607,73 +605,20 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           style={{ flexWrap: "nowrap", display: "flex", alignItems: "center" }}
           role="tablist"
         >
-          {selectedInterfaces.map((ingressId) => (
-            <NavItem
-              key={ingressId}
-              className="position-relative interface-dropdown"
-              role="presentation"
-            >
-              <NavLink
-                className={classnames({ active: activeTab === ingressId })}
-                onClick={() => toggleTab(ingressId)}
-                style={{
-                  cursor: "pointer",
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                {editedData[ingressId] && (
-                  <span
-                    style={{
-                      color: "orange",
-                      fontSize: "14px",
-                      padding: "0px",
-                      marginRight: "4px",
-                    }}
-                    aria-hidden="true"
-                  >
-                    •
-                  </span>
-                )}
-                {ingressId}
-                <Button
-                  close
-                  size="sm"
-                  onClick={(e) => handleCloseTab(ingressId, e)}
-                  style={{ fontSize: "8px", marginLeft: "8px", zIndex: 2 }}
-                  aria-label={`Close ${ingressId} tab`}
-                />
-              </NavLink>
-            </NavItem>
-          ))}
-          <NavItem className="interface-dropdown">
-            <UncontrolledDropdown>
-              <DropdownToggle
-                tag="span"
-                className="nav-link"
-                style={{ cursor: "pointer" }}
-                aria-label="Add interface"
-              >
-                <i className="ri-add-line" style={{ fontSize: "16px" }}></i>
-              </DropdownToggle>
-              <DropdownMenu>
-                {Object.keys(configData)
-                  .filter((id) => !selectedInterfaces.includes(id))
-                  .map((id) => (
-                    <DropdownItem
-                      key={id}
-                      onClick={() => {
-                        fetchIngressGroupConfig(id);
-                      }}
-                      aria-label={`Add ${id}`}
-                    >
-                      {id}
-                    </DropdownItem>
-                  ))}
-              </DropdownMenu>
-            </UncontrolledDropdown>
-          </NavItem>
+          <Input
+            type="select"
+            onChange={(e) => handleSelectAction(e.target.value)}
+            value={activeTab || ""}
+          >
+            <option value="" disabled hidden>
+              Select an Action
+            </option>
+            {Object.keys(configData).map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </Input>
         </Nav>
       </div>
     );
@@ -693,25 +638,16 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
   return (
     <div>
       {renderTabs}
-      <TabContent activeTab={activeTab}>
-        {selectedInterfaces.length > 0 ? (
-          selectedInterfaces.map((ingressId) => (
-            <TabPane
-              key={ingressId}
-              tabId={ingressId}
-              aria-labelledby={`tab-${ingressId}`}
-            >
-              {renderInterfaceContent(ingressId, configData[ingressId] || {})}
-            </TabPane>
-          ))
-        ) : InterfaceContentloading ? (
-          <LoadingState />
-        ) : (
-          <TabPane tabId="">
-            <EmptyState />
-          </TabPane>
-        )}
-      </TabContent>
+      {InterfaceContentloading ? (
+        <LoadingState />
+      ) : selectedInterfaces ? (
+        renderInterfaceContent(
+          selectedInterfaces,
+          configData[selectedInterfaces] || {}
+        )
+      ) : (
+        <EmptyState />
+      )}
     </div>
   );
 });
