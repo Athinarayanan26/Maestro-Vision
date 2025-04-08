@@ -209,54 +209,54 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         }
 
         const transformedData = {};
+        // Object.entries(editedData).forEach(([ingressId, sections]) => {
+        //   transformedData[ingressId] = {};
+        //   Object.entries(sections).forEach(([sectionName, sectionData]) => {
+        //     transformedData[ingressId][
+        //       REVERSE_NAME_MAP[sectionName] || sectionName
+        //     ] = sectionData;
+        //   });
+        // });
+
         Object.entries(editedData).forEach(([ingressId, sections]) => {
-          transformedData[ingressId] = {};
+          transformedData[ingressId] = {}; // Ensure ingressId exists in transformedData
+
           Object.entries(sections).forEach(([sectionName, sectionData]) => {
-            transformedData[ingressId][
-              REVERSE_NAME_MAP[sectionName] || sectionName
-            ] = sectionData;
+            const transformedSectionName =
+              REVERSE_NAME_MAP[sectionName] || sectionName;
+
+            // Ensure transformedData[ingressId] and section exists
+            transformedData[ingressId] = transformedData[ingressId] || {};
+            transformedData[ingressId][transformedSectionName] =
+              transformedData[ingressId][transformedSectionName] || {};
+
+            // Convert "Decode Vxlan Port" into an object with key-value pairs (value as number)
+            Object.entries(sectionData).forEach(([field, value]) => {
+              transformedData[ingressId][transformedSectionName][field] =
+                field === "Rule To Action" && typeof value === "string"
+                  ? Object.fromEntries(
+                      value.split(",").map((pair) => {
+                        const [key, val] = pair.split(":").map((v) => v.trim()); // Split & trim
+                        return [key, isNaN(val) ? 0 : Number(val)]; // Convert to number, default 0 if invalid
+                      })
+                    )
+                  : value;
+            });
+
+            // Handle "Decode Vxlan Port" separately as an array of numbers
+            if (
+              sectionName === "Ingress Configuration" &&
+              typeof sectionData["Decode Vxlan Port"] === "string"
+            ) {
+              transformedData[ingressId][transformedSectionName][
+                "Decode Vxlan Port"
+              ] = sectionData["Decode Vxlan Port"]
+                .split(",") // Split by ","
+                .map((v) => Number(v.trim())) // Convert to number
+                .filter((v) => !isNaN(v)); // Remove invalid numbers
+            }
           });
         });
-
-        //        Object.entries(editedData).forEach(([ingressId, sections]) => {
-        //          transformedData[ingressId] = {}; // Ensure ingressId exists in transformedData
-        //
-        //          Object.entries(sections).forEach(([sectionName, sectionData]) => {
-        //            const transformedSectionName =
-        //              REVERSE_NAME_MAP[sectionName] || sectionName;
-        //
-        //            // Ensure transformedData[ingressId] and section exists
-        //            transformedData[ingressId] = transformedData[ingressId] || {};
-        //            transformedData[ingressId][transformedSectionName] =
-        //              transformedData[ingressId][transformedSectionName] || {};
-        //
-        //            // Convert "Decode Vxlan Port" into an object with key-value pairs (value as number)
-        //            Object.entries(sectionData).forEach(([field, value]) => {
-        //              transformedData[ingressId][transformedSectionName][field] =
-        //                field === "Rule To Action" && typeof value === "string"
-        //                  ? Object.fromEntries(
-        //                      value.split(",").map((pair) => {
-        //                        const [key, val] = pair.split(":").map((v) => v.trim()); // Split & trim
-        //                        return [key, isNaN(val) ? 0 : Number(val)]; // Convert to number, default 0 if invalid
-        //                      })
-        //                    )
-        //                  : value;
-        //            });
-        //
-        //            // Handle "Decode Vxlan Port" separately as an array of numbers
-        //            if (
-        //              sectionName === "Ingress Configuration" &&
-        //              typeof sectionData["Decode Vxlan Port"] === "string"
-        //            ) {
-        //              transformedData[ingressId][transformedSectionName][
-        //                "Decode Vxlan Port"
-        //              ] = sectionData["Decode Vxlan Port"]
-        //                .split(",") // Split by ","
-        //                .map((v) => Number(v.trim())) // Convert to number
-        //                .filter((v) => !isNaN(v)); // Remove invalid numbers
-        //            }
-        //          });
-        //        });
 
         console.log("transformedData", transformedData);
 
@@ -393,7 +393,11 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 {label}
               </Label>
               <RuleToActionEditor
-                value={getValue()}
+                value={
+                  configData[selectedInterfaces]?.[REVERSE_NAME_MAP[section]]?.[
+                    "Rule To Action"
+                  ]
+                }
                 onChange={(newValue) =>
                   handleInputChange(ingressId, section, fieldId, newValue)
                 }
@@ -435,10 +439,9 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     },
     [editedData]
   );
+
   const renderConfigSection = useCallback(
     (title, data, ingressId) => {
-      if (!data || Object.keys(data).length === 0) return null;
-
       const displayTitle = SECTION_NAME_MAP[title] || title;
 
       const isDeduplicationConfig =
@@ -449,11 +452,12 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       if (isDeduplicationConfig && parseInt(deduplicationEnabled) !== 1) {
         return null;
       }
+
       if (displayTitle === "Port List") {
         return (
           <div>
             <h6 className="fw-bold">{displayTitle}</h6>
-            <Row className="align-items-end">
+            <Row className="align-items-baseline">
               <Col md={2}>
                 <FormGroup className="p-0">
                   <Label for={displayTitle} className="text-wrap mb-2">
@@ -481,7 +485,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       if (title === "topLevel") {
         return (
           <div>
-            <Row className="align-items-end">
+            <Row className="align-items-baseline">
               {Object.entries(data).map(([key, value]) =>
                 renderConfigField(
                   ingressId,
@@ -499,7 +503,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       return (
         <div>
           <h6 className="fw-bold">{displayTitle}</h6>
-          <Row className="align-items-end">
+          <Row className="align-items-baseline">
             {Object.entries(data).map(([key, value]) => {
               return renderConfigField(
                 ingressId,

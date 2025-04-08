@@ -177,7 +177,7 @@ export const SECTION_NAME_MAP = {
 
 // Add reverse mapping for payload
 export const REVERSE_NAME_MAP = {
-  "Inbound Configuration": "Ingress Config",
+  "Ingress Configuration": "Ingress Config",
   "IP Reassembly Configuration": "IP Reass Config",
   "TCP Encapsulation Configuration": "Tcp Encap Config",
   "TCP Reassembly Configuration": "Tcp Reass Config",

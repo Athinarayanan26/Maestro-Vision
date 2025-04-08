@@ -646,11 +646,9 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       ) {
         delete requestParams["Id"][values.actionid]["Basis Action"];
       }
-      console.log('sev');
 
       dispatch(createActionData(requestParams))
         .then((re) => {
-          console.log("handleRefresh",re);
           handleRefresh("hard");
 
           resetForm(); // Make sure resetForm is called after successful creation
@@ -875,9 +873,9 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         basic_action["Interfaces"] = selected.map((item) => item.value);
       }
 
-      if (selected.length > 0) {
-        basic_action["Load Balance Mode"] = selected.map((item) => item.value);
-      }
+      // if (selected.length > 0) {
+      //   basic_action["Load Balance Mode"] = selected.map((item) => item.value);
+      // }
 
       if (values.Elags) {
         basic_action["Elags"] = values.Elags.split(",").map((num) =>
@@ -1316,7 +1314,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
       //dispatch(updateActionData(requestParams))
       dispatch(updateActionData(requestParams));
-      console.log("Request payload:", JSON.stringify(requestParams, null, 2));
+      // console.log("Request payload:", JSON.stringify(requestParams, null, 2));
     },
   });
 

@@ -34,29 +34,41 @@ export const RuleToActionEditor = ({ value, onChange }) => {
   const [pairs, setPairs] = useState([]);
   const [error, setError] = useState(null);
 
-  // Initialize with empty array if value is empty/undefined/null
   useEffect(() => {
     try {
-      const initialPairs = value
-        ? value
-            .split(",")
-            .map((pair) => {
-              const [rule, action] = pair.split(":");
-              return {
-                rule: rule?.trim() || "",
-                action: action?.trim() || "",
-              };
-            })
-            .filter(
-              (pair) =>
-                pair.rule &&
-                pair.action &&
-                !isNaN(pair.rule) &&
-                !isNaN(pair.action)
-            )
-        : [];
-      setPairs(initialPairs);
+      if (
+        typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value)
+      ) {
+        const initialPairs = Object.entries(value).map(([rule, action]) => ({
+          rule: rule?.trim?.() || "",
+          action: action?.toString?.().trim?.() || "",
+        }));
+        setPairs(initialPairs);
+      } else {
+        const initialPairs = value
+          ? value
+              .split(",")
+              .map((pair) => {
+                const [rule, action] = pair.split(":");
+                return {
+                  rule: rule?.trim() || "",
+                  action: action?.trim() || "",
+                };
+              })
+              .filter(
+                (pair) =>
+                  pair.rule &&
+                  pair.action &&
+                  !isNaN(pair.rule) &&
+                  !isNaN(pair.action)
+              )
+          : [];
+        setPairs(initialPairs);
+      }
     } catch (e) {
+      console.error(e);
       setPairs([]);
     }
   }, [value]);
