@@ -401,7 +401,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 aclRepository.save(acl);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -476,7 +476,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 ingressRepository.save(ingress);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -604,7 +604,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     ingressRepository.save(ingress);
                     return ResponseEntity
                             .status(200)
-                            .body(new BaseResponseDTO(response.getBody(), 200));
+                            .body(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity
                             .status(response.getStatusCode().value())
@@ -784,7 +784,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     interfaceRepository.save(interfaceEntity);
                     return ResponseEntity
                             .status(200)
-                            .body(new BaseResponseDTO(response.getBody(), 200));
+                            .body(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity
                             .status(response.getStatusCode().value())
@@ -864,7 +864,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     ingressRepository.save(ingress);
                     return ResponseEntity
                             .status(200)
-                            .body(new BaseResponseDTO(response.getBody(), 200));
+                            .body(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity
                             .status(response.getStatusCode().value())
@@ -958,7 +958,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     actionsRepository.save(actions);
                     return ResponseEntity
                             .status(200)
-                            .body(new BaseResponseDTO(response.getBody(), 200));
+                            .body(new BaseResponseDTO("Update successful", 200));
                 } else {
                     return ResponseEntity
                             .status(response.getStatusCode().value())
@@ -1282,7 +1282,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 dnsRepository.save(dns);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1544,7 +1544,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 actionsRepository.save(actions);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1607,7 +1607,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpEncapRepository.save(tcpencap);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1705,7 +1705,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpEncapRepository.save(tcpencap);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1751,7 +1751,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1788,7 +1788,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpipStackRepository.save(tcpip);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1827,7 +1827,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 tcpipStackRepository.save(tcpip);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1852,7 +1852,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(),200));
+                        .body(new BaseResponseDTO("Update successful",200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1891,7 +1891,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 flowRegexRepository.save(flowRegex);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1930,7 +1930,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 gtpv2Repository.save(gtpv2);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -1955,7 +1955,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             } else {
                 return ResponseEntity
                         .status(response.getStatusCode().value())
@@ -1995,7 +1995,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 sipRepository.save(sip);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -2034,7 +2034,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 greRepository.save(gre);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -2134,7 +2134,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -2174,7 +2174,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 elagRepository.save(elag);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -2262,7 +2262,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
               //  return ResponseEntity.ok(status);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
 
             //return ResponseEntity.ok(status);
@@ -2584,7 +2584,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             elagRepository.save(elag);
             return ResponseEntity
                     .status(200)
-                    .body(new BaseResponseDTO(response.getBody(), 200));
+                    .body(new BaseResponseDTO("Update successful", 200));
         }
         return ResponseEntity
                 .status(response.getStatusCode().value())
@@ -2612,7 +2612,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             tcpEncapRepository.save(tcpEncap);
             return ResponseEntity
                     .status(200)
-                    .body(new BaseResponseDTO(response.getBody(), 200));
+                    .body(new BaseResponseDTO("Update successful", 200));
         }
         return ResponseEntity
                 .status(response.getStatusCode().value())
@@ -2869,7 +2869,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 interfaceRepository.save(interfaceEntity);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -2921,7 +2921,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 interfaceRepository.save(interfaceEntity);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -2989,7 +2989,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
@@ -3043,7 +3043,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 //  return ResponseEntity.ok(status);
                 return ResponseEntity
                         .status(200)
-                        .body(new BaseResponseDTO(response.getBody(), 200));
+                        .body(new BaseResponseDTO("Update successful", 200));
             }
 
             //return ResponseEntity.ok(status);
