@@ -24,10 +24,8 @@ public class IngressConfigDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
 
-
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
-
 
     @JsonProperty("Ingress Params")
     private Map<String, Object> ingressParams = new HashMap<>();

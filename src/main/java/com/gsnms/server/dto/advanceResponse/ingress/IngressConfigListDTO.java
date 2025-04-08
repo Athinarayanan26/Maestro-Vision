@@ -15,16 +15,15 @@ import java.util.Map;
 @NoArgsConstructor
 
 public class IngressConfigListDTO {
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
 
-
     @JsonProperty(value = "Alias")
     private String alias;
-
-
 
     @JsonProperty(value = "Deduplication Enable")
     private Object deduplication_enable;
@@ -44,12 +43,12 @@ public class IngressConfigListDTO {
     @JsonProperty(value = "Deduplication Config")
     private IngressDeduplicationDTO deduplication_config;
 
-
-
     @JsonProperty(value = "Ingress Config")
     private IngressIngressConfigDTO ingress_config;
+
     @JsonProperty(value = "IP Reass Config")
     private IngressIpReassConfigDTO ip_reass_config;
+
     @JsonProperty(value = "Tcp Reass Config")
     private IngressTcpReassConfigDTO tcp_reass_config;
 

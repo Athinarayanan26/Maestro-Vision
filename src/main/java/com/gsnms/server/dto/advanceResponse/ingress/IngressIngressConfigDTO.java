@@ -26,8 +26,8 @@ public class IngressIngressConfigDTO {
     @JsonProperty(value = "Tuple Mode")
     private Object tuple_mode;
 
-    @JsonProperty(value = "Vlan Access List")
-    private Object vlan_access_list;
+   /* @JsonProperty(value = "Vlan Access List")
+    private Object vlan_access_list; */
 
     // Add getter and setter
     @Setter
@@ -35,17 +35,17 @@ public class IngressIngressConfigDTO {
     @JsonProperty(value = "Rule To Action")
     private Object rule_to_action;
 
-    @JsonProperty(value = "Accept No Vlan")
-    private Object accept_no_vlan;
+   /* @JsonProperty(value = "Accept No Vlan")
+    private Object accept_no_vlan; */
 
     public IngressIngressConfigDTO(Map<String, Object> jsonObject) {
         this.acl_rule_group = getArrayFromMap(jsonObject, "acl_rule_group");
         this.decode_vxlan_port = jsonObject.getOrDefault("decode_vxlan_port", null);
         this.default_action_id = jsonObject.getOrDefault("default_action_id", 0);
         this.tuple_mode = jsonObject.getOrDefault("tuple_mode", false);
-        this.vlan_access_list = jsonObject.getOrDefault("vlan_access_list", 0);
+       // this.vlan_access_list = jsonObject.getOrDefault("vlan_access_list", 0);
         this.rule_to_action = jsonObject.getOrDefault("rule_to_action", 0);
-        this.accept_no_vlan = jsonObject.getOrDefault("accept_no_vlan", true);
+       // this.accept_no_vlan = jsonObject.getOrDefault("accept_no_vlan", true);
     }
 
     private List<Integer> getArrayFromMap(Map<String, Object> map, String key) {
@@ -79,18 +79,18 @@ public class IngressIngressConfigDTO {
                 case "Tuple Mode":
                     resultMap.put("tuple_mode", value);
                     break;
-                case "Vlan Access List":
+             /*   case "Vlan Access List":
                     resultMap.put("vlan_access_list", value);
-                    break;
+                    break; */
                 case "Rule Group":
                     resultMap.put("rule_group", value);
                     break;
                 case "Rule To Action":
                     resultMap.put("rule_to_action", value);
                     break;
-                case "Accept No Vlan":
+             /*   case "Accept No Vlan":
                     resultMap.put("accept_no_vlan", value);
-                    break;
+                    break; */
             }
         }
         return resultMap;
@@ -110,15 +110,15 @@ public class IngressIngressConfigDTO {
         if (this.tuple_mode != null) {
             map.put("tuple_mode", this.tuple_mode);
         }
-        if (this.vlan_access_list != null) {
+       /* if (this.vlan_access_list != null) {
             map.put("vlan_access_list", this.vlan_access_list);
-        }
+        } */
         if (this.rule_to_action != null) {
             map.put("rule_to_action", this.rule_to_action);
         }
-        if (this.accept_no_vlan != null) {
+       /* if (this.accept_no_vlan != null) {
             map.put("accept_no_vlan", this.accept_no_vlan);
-        }
+        } */
         return map;
     }
 }
