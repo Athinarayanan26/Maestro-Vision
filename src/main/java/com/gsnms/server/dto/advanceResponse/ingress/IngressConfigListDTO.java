@@ -104,19 +104,11 @@ public class IngressConfigListDTO {
 
     public IngressConfigListDTO(Map<String, Object> dynamicValue) {
 
-
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.alias = dynamicValue.containsKey("alias") ?advanceCommonUtils.convertToString(dynamicValue.get("alias")) : "";
-
-
-
       //  Object deduplication = dynamicValue.getOrDefault("deduplication_enable", "0");
-
         this.deduplication_enable = dynamicValue.getOrDefault("deduplication_enable", 0);
         this.ignore_l5_node = dynamicValue.getOrDefault("ignore_l5_node", 0);
-
-
-
 //        this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
       //  this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
         this.interface_type = getStringFromMap(dynamicValue, "interface_type");
