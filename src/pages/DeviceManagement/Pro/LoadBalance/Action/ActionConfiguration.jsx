@@ -1650,7 +1650,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 1 - 128"
+                    placeholder="Ex: 1-128"
                     required
                     onKeyPress={(e) => {
                       // Get the current value and the key being pressed
@@ -1866,7 +1866,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 66:55:55:55:55:55"
+                    placeholder="Ex: 00:1A:37:88:99:AB"
                     disabled={erspanSwitchValue !== 1}
                   />
                 </div>
@@ -2045,7 +2045,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Enter load balance weight"
+                    placeholder="Ex: 2:1"
                     disabled={cpuVlanSwitchValue !== 1}
                   />
                 </div>
@@ -2087,7 +2087,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Enter MAC source"
+                    placeholder="Ex: 00:1A:2B:3C:4D:5E"
                     disabled={editMacSwitchValue !== 1}
                   />
                 </div>
@@ -2105,7 +2105,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Enter MAC destination"
+                    placeholder="Ex: 00:1A:37:88:99:AB"
                     disabled={editMacSwitchValue !== 1}
                   />
                 </div>
@@ -2117,15 +2117,23 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   >
                     Edit Mac Type
                   </label>
-                  <input
-                    type="text"
+                  <select
                     id="Edit Mac Type"
-                    className="form-control form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Enter MAC type"
+                    className="form-select form-select-sm"
+                    defaultValue={checkaditionalaction(
+                      "Additional Action",
+                      "Edit MAC",
+                      "Edit Mac Type"
+                    )}
+                    onChange={updateAction.handleChange}
+                    onBlur={updateAction.handleBlur}
                     disabled={editMacSwitchValue !== 1}
-                  />
+                  >
+                    <option value="">Select Type</option>
+                    <option value="src_only">src_only</option>
+                    <option value="dst_only">dst_only</option>
+                    <option value="both">both</option>
+                  </select>
                 </div>
               </Col>
 
@@ -2185,7 +2193,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 1"
+                    placeholder="Enter Tenant Id"
                     disabled={tenantTagSwitchValue !== 1}
                   />
                 </div>
@@ -2259,7 +2267,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: normal"
+                    placeholder="Ex: 2:1"
                     disabled={vlanSwitchValue !== 1}
                   />
                 </div>
@@ -2509,7 +2517,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder=" Ex: 66:55:55:55:55:55"
+                    placeholder=" Ex: 00:1A:37:88:99:AB"
                     disabled={vxlanEncapSwitchValue !== 1}
                   />
                 </div>
@@ -2626,7 +2634,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0 - 16"
+                    placeholder="Ex: 0-16"
                     disabled={removeMplsSwitchValue !== 1}
                   />
                 </div>
@@ -2669,7 +2677,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0 - 3"
+                    placeholder="Ex: 0-3"
                     disabled={removeVxlanSwitchValue !== 1}
                   />
                 </div>
@@ -2712,7 +2720,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0 - 15"
+                    placeholder="Ex: 0-15"
                     disabled={removeVlanSwitchValue !== 1}
                   />
                 </div>
@@ -2820,7 +2828,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 66:55:55:55:55:55"
+                    placeholder="Ex: 00:1A:37:88:99:AB"
                     disabled={greEncapSwitchValue !== 1}
                   />
                 </div>
@@ -2931,7 +2939,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="Ex: -32768 - 32767"
+                      placeholder="Ex: 0-65535"
                       disabled={desensitizationSwitchValue !== 1}
                     />
                   </div>
@@ -3000,7 +3008,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       className="form-control  form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder='Ex: "aaa","bbb" '
+                      placeholder='Ex: "aaa","bbb"'
                       disabled={desensitizationSwitchValue !== 1}
                     />
                   </div>
@@ -3017,15 +3025,21 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Mode
                     </label>
-                    <input
-                      type="text"
+                    <select
                       id="Desensitization Mode"
-                      className="form-control form-control-sm"
-                      onChange={createNewAction.handleChange}
-                      onBlur={createNewAction.handleBlur}
-                      placeholder="Enter mode"
+                      className="form-select form-select-sm"
+                      defaultValue={checkaditionalaction(
+                        "Additional Action",
+                        "Desensitization",
+                        "Desensitization Mode"
+                      )}
+                      onChange={updateAction.handleChange}
+                      onBlur={updateAction.handleBlur}
                       disabled={desensitizationSwitchValue !== 1}
-                    />
+                    >
+                      <option value="">Select Mode</option>
+                      <option value="set_num">set_num</option>
+                    </select>
                   </div>
                   <div className="col-md-2 mb-4">
                     <label
@@ -3069,7 +3083,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       className="form-control form-control-sm"
                       onChange={createNewAction.handleChange}
                       onBlur={createNewAction.handleBlur}
-                      placeholder="0-65535"
+                      placeholder="Ex: -32767-32767"
                       disabled={desensitizationSwitchValue !== 1}
                     />
                   </div>
@@ -3510,7 +3524,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0 - 255"
+                    placeholder="Ex: 0-255"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
@@ -3528,7 +3542,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0 - 15"
+                    placeholder="Ex: 0-15"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
@@ -3546,7 +3560,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0 - 1023"
+                    placeholder="Ex: 0-1023"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
@@ -3564,7 +3578,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     className="form-control  form-control-sm"
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0 - 1023"
+                    placeholder="Ex: 0-1023"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
@@ -3609,7 +3623,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     defaultValue={actionId}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 1 - 128"
+                    placeholder="Ex: 1-128"
                     readOnly
                   />
                 </div>
@@ -3808,7 +3822,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 66:55:55:55:55:55"
+                    placeholder="Ex: 00:1A:37:88:99:AB"
                     disabled={erspanSwitchValue !== 1}
                   />
                 </div>
@@ -4027,7 +4041,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Enter load balance weight"
+                    placeholder="Ex: 2:1"
                     disabled={cpuVlanSwitchValue !== 1}
                   />
                 </div>
@@ -4097,7 +4111,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 5e:4d:3c:2b:1a:0"
+                    placeholder="Ex: 00:1A:37:88:99:AB"
                     disabled={editMacSwitchValue !== 1}
                   />
                 </div>
@@ -4122,6 +4136,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={editMacSwitchValue !== 1}
                   >
                     <option value="">Select Type</option>
+                    <option value="src_only">src_only</option>
+                    <option value="dst_only">dst_only</option>
                     <option value="both">both</option>
                   </select>
                 </div>
@@ -4193,7 +4209,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 1"
+                    placeholder="Enter Tenant Id"
                     disabled={tenantTagSwitchValue !== 1}
                   />
                 </div>
@@ -4275,7 +4291,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: normal"
+                    placeholder="Ex: 2:1"
                     disabled={vlanSwitchValue !== 1}
                   />
                 </div>
@@ -4573,7 +4589,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 66:55:55:55:55:55"
+                    placeholder="Ex: 00:1A:37:88:99:AB"
                     disabled={vxlanEncapSwitchValue !== 1}
                   />
                 </div>
@@ -4720,7 +4736,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0 - 16"
+                    placeholder="Ex: 0-16"
                     disabled={removeMplsSwitchValue !== 1}
                   />
                 </div>
@@ -4768,7 +4784,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0 - 3"
+                    placeholder="Ex: 0-3"
                     disabled={removeVxlanSwitchValue !== 1}
                   />
                 </div>
@@ -4816,7 +4832,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0 - 16"
+                    placeholder="Ex: 0-16"
                     disabled={removeVlanSwitchValue !== 1}
                   />
                 </div>
@@ -4934,7 +4950,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 66:55:55:55:55:55"
+                    placeholder="Ex: 00:1A:37:88:99:AB"
                     disabled={greEncapSwitchValue !== 1}
                   />
                 </div>
@@ -4958,7 +4974,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: name"
+                    placeholder="Ex: 192.168.1.100"
                     disabled={greEncapSwitchValue !== 1}
                   />
                 </div>
@@ -5071,7 +5087,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       )}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 32768 - 32767"
+                      placeholder="Ex: 0-65535"
                       disabled={desensitizationSwitchValue !== 1}
                     />
                   </div>
@@ -5129,7 +5145,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       )}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="Ex: 0-65535"
+                      placeholder="Ex: 0-255"
                       disabled={desensitizationSwitchValue !== 1}
                     />
                   </div>
@@ -5248,7 +5264,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       )}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="0-65535"
+                      placeholder="Ex: -32767-32767"
                       disabled={desensitizationSwitchValue !== 1}
                     />
                   </div>
@@ -5277,7 +5293,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       )}
                       onChange={updateAction.handleChange}
                       onBlur={updateAction.handleBlur}
-                      placeholder="0-65535, 0-65535"
+                      placeholder="0-65535"
                       disabled={desensitizationSwitchValue !== 1}
                     />
                   </div>
@@ -5791,7 +5807,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 66"
+                    placeholder="Ex: 0-255"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
@@ -5814,7 +5830,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 66"
+                    placeholder="Ex: 0-15"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
@@ -5837,7 +5853,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 77"
+                    placeholder="Ex: 0-1023"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
@@ -5860,7 +5876,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     )}
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 66"
+                    placeholder="Ex: 0-1023"
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
