@@ -12,7 +12,6 @@ import {
   FormFeedback,
 } from "reactstrap";
 import { toast } from "react-toastify";
-import SimpleBar from "simplebar-react";
 import "react-toastify/dist/ReactToastify.css";
 import "simplebar-react/dist/simplebar.min.css";
 import axios from "axios";
@@ -35,10 +34,10 @@ const RuleConfigForm = ({
   groupid,
   selectedRule,
   newRule,
+  isNew,
   updateRuleList,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [isDone, setIsDone] = useState(false);
   const [ruleType, setRuleType] = useState(selectedRule || "");
   const [ruleId, setRuleId] = useState(newRule);
   const [formData, setFormData] = useState({});
@@ -122,7 +121,19 @@ const RuleConfigForm = ({
   }, [selectedRule, newRule]);
 
   useEffect(() => {
-    if (!isEdit && isDone && newRule !== "new") {
+    if (!isEdit && !isNew && newRule !== "new") {
+      setIsEdit(true);
+    } else {
+      setIsEdit(false);
+      setFormData({});
+      setInitialFormData({});
+      setCombinedRules([]);
+      setSelectedRuleTypes([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isEdit && !isNew && newRule !== "new") {
       const payload = {
         deviceId: deviceId,
         group: groupid,
@@ -141,7 +152,6 @@ const RuleConfigForm = ({
               ...(temp || {}),
             },
           };
-          setIsDone(false);
           updateRuleList(newRule, selectedRule);
         })
         .catch((error) => {
@@ -152,7 +162,7 @@ const RuleConfigForm = ({
           toast.error(errorMessage);
         });
     }
-  }, [deviceId, newRule, updateRuleList, groupid, isEdit]);
+  }, [deviceId, newRule, groupid, isEdit]);
 
   const handleResetType = (typeValue) => {
     const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
@@ -266,7 +276,7 @@ const RuleConfigForm = ({
 
         payload = {
           deviceId,
-          isUpdate: isEdit ? "true" : "false",
+          isUpdate: !isNew ? "true" : "false",
           AclGroups: {
             [groupid]: {
               Rules: {
@@ -281,7 +291,7 @@ const RuleConfigForm = ({
       } else {
         payload = {
           deviceId,
-          isUpdate: isEdit ? "true" : "false",
+          isUpdate: !isNew ? "true" : "false",
           AclGroups: {
             [groupid]: {
               Rules: {
@@ -322,16 +332,6 @@ const RuleConfigForm = ({
     );
   };
 
-  const hasTypeFormData = (typeValue) => {
-    const fieldsToCheck = RULE_TYPE_FIELDS[typeValue] || [];
-    const fieldNames = fieldsToCheck.map((field) => field.name);
-
-    return fieldNames.some((fieldName) => {
-      const value = formData[fieldName];
-      return value !== undefined && value !== "";
-    });
-  };
-
   const renderFormFields = () => {
     if (ruleType === "combined") {
       return (
@@ -347,12 +347,7 @@ const RuleConfigForm = ({
                   padding: "0 5px",
                 }}
               >
-                <span
-                  style={{
-                    color: "#0d6efd",
-                    fontWeight: "500",
-                  }}
-                >
+                <span style={{ color: "#0d6efd", fontWeight: "500" }}>
                   <strong>{type.label}</strong>
                 </span>
               </div>
@@ -368,13 +363,13 @@ const RuleConfigForm = ({
                 <Button
                   id={`resetBtn${index}`}
                   onClick={() => handleResetType(type.value)}
-                  disabled={!hasTypeFormData(type.value)}
+                  disabled={isEdit}
                   style={{
                     ...buttonStyles.base,
                     background: "#fff3cd",
                     border: "1px solid #ffc107",
                     color: "#ffc107",
-                    opacity: !hasTypeFormData(type.value) ? 0.6 : 1,
+                    opacity: isEdit ? 0.6 : 1,
                   }}
                 >
                   <RiBrush2Line style={{ fontSize: "14px" }} />
@@ -386,11 +381,9 @@ const RuleConfigForm = ({
                   Reset {type.label} Fields
                 </UncontrolledTooltip>
               </div>
-
               {renderTypeSpecificFields(type.value)}
             </div>
           ))}
-
           {combinedRules.length > 0 && (
             <div className="mt-4">
               {combinedRules.map((rule, index) => (
@@ -426,7 +419,6 @@ const RuleConfigForm = ({
         </>
       );
     }
-
     return <div>{renderTypeSpecificFields(ruleType)}</div>;
   };
 
@@ -505,14 +497,16 @@ const RuleConfigForm = ({
           <strong>Rule Configuration:</strong>
         </div>
         <div className="p-1 d-flex flex-row justify-content-between">
-          <Button
-            style={{ ...EditButton }}
-            onClick={() => {
-              setIsEdit(false);
-            }}
-          >
-            <i className="ri-edit-line" />
-          </Button>
+          {isNew && (
+            <Button
+              style={{ ...EditButton }}
+              onClick={() => {
+                setIsEdit(false);
+              }}
+            >
+              <i className="ri-edit-line" />
+            </Button>
+          )}
         </div>
       </div>
       <div>

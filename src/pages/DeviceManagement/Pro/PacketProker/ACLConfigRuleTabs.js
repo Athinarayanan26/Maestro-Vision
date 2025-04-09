@@ -9,7 +9,7 @@ import {
   TabPane,
   Row,
   Col,
- } from "reactstrap";
+} from "reactstrap";
 import "./style.css";
 
 const ACLConfigRuleTabs = ({
@@ -44,7 +44,6 @@ const ACLConfigRuleTabs = ({
                 className="acl-tab add-tab d-flex align-items-center justify-content-center"
                 onClick={() => {
                   onAdd("new");
-                  onTabChange("new");
                 }}
               >
                 <i className="ri-add-line fs-5"></i>
@@ -73,7 +72,6 @@ ACLConfigRuleTabs.propTypes = {
   activeTab: PropTypes.string,
   editedTabs: PropTypes.objectOf(PropTypes.bool),
   onTabChange: PropTypes.func,
-  onTabClose: PropTypes.func,
   onAdd: PropTypes.func,
   children: PropTypes.node,
 };
@@ -82,7 +80,6 @@ ACLConfigRuleTabs.defaultProps = {
   activeTab: "",
   editedTabs: {},
   onTabChange: () => {},
-  onTabClose: () => {},
   onAdd: () => {},
   children: null,
 };
