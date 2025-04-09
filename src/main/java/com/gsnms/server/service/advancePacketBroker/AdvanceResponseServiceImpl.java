@@ -1357,6 +1357,54 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     }
 
     @Override
+    public ResponseEntity<Object> getAclStatByGroupId(String deviceId, String groupId) {
+        try {
+            String groupNumber = groupId.split("_")[1];
+            String endpoint = "acl/single/stat?group=" + groupNumber + "&index=1-10000";
+            JSONObject aclstatobj = advanceCommonUtils.invokeREST(deviceId, endpoint);
+
+            if (aclstatobj == null) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid Group ID");
+            }
+
+            if (aclstatobj.isEmpty()) {
+                return ResponseEntity.ok(aclstatobj);
+            }
+
+            JSONObject groupObj = aclstatobj.getJSONObject(groupId);
+            LinkedHashMap<String, Object> sorted = sortGroupWithSumLast(groupObj);
+            return ResponseEntity.ok(sorted);
+        } catch (Exception e) {
+            LOGGER.error("Error updating ACL Stat for device: " + deviceId + " and group:" + groupId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+
+    public static LinkedHashMap<String, Object> sortGroupWithSumLast(JSONObject groupObj) {
+        TreeMap<Integer, Integer> numericMap = new TreeMap<>();
+        Integer sumValue = null;
+
+        for (String key : groupObj.keySet()) {
+            if ("sum".equals(key)) {
+                sumValue = groupObj.getInt(key);
+            } else {
+                numericMap.put(Integer.parseInt(key), groupObj.getInt(key));
+            }
+        }
+
+        LinkedHashMap<String, Object> orderedMap = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Integer> entry : numericMap.entrySet()) {
+            orderedMap.put(String.valueOf(entry.getKey()), entry.getValue());
+        }
+        if (sumValue != null) {
+            orderedMap.put("sum", sumValue);
+        }
+
+        return (orderedMap);
+    }
+
+    @Override
     public ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String groupId) {
         try {
             JSONObject aclConfigObj = advanceCommonUtils.invokeREST(deviceId, "acl/config/" + groupId);

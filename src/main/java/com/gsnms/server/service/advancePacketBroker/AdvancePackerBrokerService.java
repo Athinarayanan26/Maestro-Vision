@@ -212,6 +212,8 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<BaseResponseDTO> deleteSnmpUserOne(AdvanceDeviceBaseDTO baseDTO);
 
+    ResponseEntity<Object> deleteIngressGroupById(String deviceId, String id);
+
     ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO);
 
     ResponseEntity<Object> clearAllConfig(AdvanceDeviceBaseDTO configListDTO);

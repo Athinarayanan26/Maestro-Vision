@@ -560,6 +560,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getAclConfigByGroupRuleList(baseDTO.getDeviceId(),baseDTO.getGroup());
     }
 
+    @PostMapping("/acl/statGroupId")
+    public ResponseEntity<Object> getAclStatByGroupId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclStatByGroupId(baseDTO.getDeviceId(),baseDTO.getGroup());
+    }
+
     @DeleteMapping("/acl/config") //TcpEncap Module Delete
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteAclConfig(baseDTO);
@@ -593,6 +598,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/ingress_group/id") //Checked
     public ResponseEntity<Object> getIngressGroupById(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getIngressGroupById(baseDTO.getDeviceId(),baseDTO.getId());
+    }
+
+    @DeleteMapping("/ingress_group/id") //Checked
+    public ResponseEntity<Object> deleteIngressGroupById(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteIngressGroupById(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
 

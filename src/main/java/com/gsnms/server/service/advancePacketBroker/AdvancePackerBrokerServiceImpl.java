@@ -4634,4 +4634,18 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
+
+    @Override
+    public ResponseEntity<Object> deleteIngressGroupById(String deviceId, String id) {
+        String url = "https://" + deviceId + ":2020/rest/v1/ingress_group/config/" + id;
+        advanceCommonUtils.getUserLogin(deviceId);
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        HttpStatus status = response.getStatusCode();
+        if (response != null && (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT)) {
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        }
+        return ResponseEntity
+                .status(response.getStatusCode().value())
+                .body(new BaseResponseDTO(response.getBody(), response.getStatusCode().value()));
+    }
 }
