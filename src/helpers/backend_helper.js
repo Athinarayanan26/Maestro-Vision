@@ -858,6 +858,16 @@ export const pro_get_interface_status = (data) => {
   return api.create(url.PRO_GET_INTERFACE_STATUS_URL, data);
 };
 
+// Get interface status
+export const pro_get_interface_initinfo = (data) => {
+  return api.create(url.GET_INTERFACE_INTFINFO, data);
+};
+
+// Get interface init config
+export const pro_get_interface_init_config = (data) => {
+  return api.create(url.GET_INTERFACE_INTFCONFIG, data);
+};
+
 // Get interface phy
 export const pro_get_interface_phy = (data) => {
   return api.create(url.PRO_GET_INTERFACE_PHY_URL, data);

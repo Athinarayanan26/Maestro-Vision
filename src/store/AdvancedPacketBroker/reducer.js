@@ -108,6 +108,12 @@ import {
   PRO_GET_GROUP_RULE_BY_ID_FAIL,
   PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
   PRO_GET_GROUP_RULE_BY_ID_INIT,
+  PRO_GET_INTERFACE_INTFCONFIG_SUCCESS,
+  PRO_GET_INTERFACE_INTFCONFIG_FAIL,
+  PRO_GET_INTERFACE_INTFCONFIG_INIT,
+  PRO_GET_INTERFACE_INTFINFO_INIT,
+  PRO_GET_INTERFACE_INTFINFO_SUCCESS,
+  PRO_GET_INTERFACE_INTFINFO_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -121,6 +127,10 @@ const INIT_STATE = {
   pro_setinterfaceconfig: [],
   pro_getinterfacestat: [],
   pro_getinterfacestatus: [],
+  pro_getinterfaceinitconfig: {},
+  pro_getinterfaceinitconfigLoading: false,
+  pro_getinterfaceinitinfo: {},
+  pro_getinterfaceinitinfoLoading: false,
   pro_getflowregexconfig: [],
   pro_getflowregexstat: [],
   pro_getinterfacephy: [],
@@ -293,6 +303,44 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
     case PRO_GET_INTERFACE_STATUS_FAIL:
       return {
         ...state,
+        error: action.payload,
+      };
+
+    // interface init config
+    case PRO_GET_INTERFACE_INTFCONFIG_INIT:
+      return {
+        ...state,
+        pro_getinterfaceinitconfigLoading: true,
+      };
+    case PRO_GET_INTERFACE_INTFCONFIG_SUCCESS:
+      return {
+        ...state,
+        pro_getinterfaceinitconfigLoading: false,
+        pro_getinterfaceinitconfig: action.payload,
+      };
+    case PRO_GET_INTERFACE_INTFCONFIG_FAIL:
+      return {
+        ...state,
+        pro_getinterfaceinitconfigLoading: false,
+        error: action.payload,
+      };
+
+    // interface init info
+    case PRO_GET_INTERFACE_INTFINFO_INIT:
+      return {
+        ...state,
+        pro_getinterfaceinitinfoLoading: true,
+      };
+    case PRO_GET_INTERFACE_INTFINFO_SUCCESS:
+      return {
+        ...state,
+        pro_getinterfaceinitinfoLoading: false,
+        pro_getinterfaceinitinfo: action.payload,
+      };
+    case PRO_GET_INTERFACE_INTFINFO_FAIL:
+      return {
+        ...state,
+        pro_getinterfaceinitinfoLoading: false,
         error: action.payload,
       };
 
@@ -608,7 +656,7 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         pro_groupRuleByIdLoading: false,
         error: action.payload,
       };
-      
+
     // rule2action
     case PRO_GET_RULE2ACTION_INIT:
       return {

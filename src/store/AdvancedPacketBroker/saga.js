@@ -39,6 +39,8 @@ import {
   PRO_GET_INGRESS_STATS_DATA,
   PRO_GET_ACTION_DATA_ID,
   PRO_GET_GROUP_RULE_BY_ID_DATA,
+  PRO_GET_INTERFACE_INTFCONFIG_DATA,
+  PRO_GET_INTERFACE_INTFINFO_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -146,6 +148,12 @@ import {
   getGroupRuleByIdFail,
   getGroupRuleByIdSuccess,
   getGroupRuleByIdInit,
+  getInterfacesInitConfigSuccess,
+  getInterfacesInitConfigFail,
+  getInterfacesInitConfigInit,
+  getInterfacesInitInfoInit,
+  getInterfacesInitInfoSuccess,
+  getInterfacesInitInfoFail,
 } from "./action";
 
 import {
@@ -178,7 +186,10 @@ import {
   pro_get_ingress_stats_list,
   pro_get_group_rule_list,
   pro_get_acl_rule_by_id,
+  pro_get_interface_init_config,
+  pro_get_interface_initinfo,
 } from "../../helpers/backend_helper";
+
 // Device list
 function* fetchDeviceList() {
   try {
@@ -306,6 +317,39 @@ function* onProGetInterfaceStatus({ payload: data }) {
 }
 export function* watchProInterfaceStatus() {
   yield takeEvery(PRO_GET_INTERFACE_STATUS_DATA, onProGetInterfaceStatus);
+}
+
+// interface init info
+function* onProGetInterfaceInitInfo({ payload: data }) {
+  try {
+    yield put(getInterfacesInitInfoInit());
+    const response = yield call(pro_get_interface_initinfo, data);
+    yield put(getInterfacesInitInfoSuccess(response));
+  } catch (error) {
+    yield put(getInterfacesInitInfoFail(error));
+  }
+}
+
+export function* watchProInterfaceInitInfo() {
+  yield takeEvery(PRO_GET_INTERFACE_INTFINFO_DATA, onProGetInterfaceInitInfo);
+}
+
+// interface init config
+function* onProGetInterfaceInitConfig({ payload: data }) {
+  try {
+    yield put(getInterfacesInitConfigInit());
+    const response = yield call(pro_get_interface_init_config, data);
+    yield put(getInterfacesInitConfigSuccess(response));
+  } catch (error) {
+    yield put(getInterfacesInitConfigFail(error));
+  }
+}
+
+export function* watchProInterfaceInitConfig() {
+  yield takeEvery(
+    PRO_GET_INTERFACE_INTFCONFIG_DATA,
+    onProGetInterfaceInitConfig
+  );
 }
 
 // interface phy
@@ -655,6 +699,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProSetInterfaceConfig)]);
   yield all([fork(watchProInterfaceStat)]);
   yield all([fork(watchProInterfaceStatus)]);
+  yield all([fork(watchProInterfaceInitConfig)]);
   yield all([fork(watchProFlowregexConfig)]);
   yield all([fork(watchProFlowregexStat)]);
   yield all([fork(watchProInterfacePhy)]);
@@ -668,10 +713,10 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProUpdateActionData)]);
   yield all([fork(watchProDeleteActionData)]);
   yield all([fork(watchProGetActionById)]);
-
+  yield all([fork(watchProInterfaceInitInfo)]);
   // yield all([fork(watchProGetGroupData)]);
   yield all([fork(watchProGetGroupRule)]);
-  yield all([fork(watchProGetGroupRuleById)]);  
+  yield all([fork(watchProGetGroupRuleById)]);
   yield all([fork(watchProGetRule2actionData)]);
   // yield all([fork(watchProGetIngressConfigData)]);
   yield all([fork(watchProGetIngressStatsData)]);

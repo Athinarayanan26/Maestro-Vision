@@ -170,6 +170,14 @@ import {
   PRO_GET_GROUP_RULE_BY_ID_INIT,
   PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
   PRO_GET_GROUP_RULE_BY_ID_FAIL,
+  PRO_GET_INTERFACE_INTFCONFIG_SUCCESS,
+  PRO_GET_INTERFACE_INTFCONFIG_FAIL,
+  PRO_GET_INTERFACE_INTFCONFIG_DATA,
+  PRO_GET_INTERFACE_INTFCONFIG_INIT,
+  PRO_GET_INTERFACE_INTFINFO_INIT,
+  PRO_GET_INTERFACE_INTFINFO_SUCCESS,
+  PRO_GET_INTERFACE_INTFINFO_FAIL,
+  PRO_GET_INTERFACE_INTFINFO_DATA,
 } from "./actionTypes";
 
 // Get device list
@@ -337,6 +345,50 @@ export const getInterfacesStatusData = (deviceId) => ({
   type: PRO_GET_INTERFACE_STATUS_DATA,
   payload: deviceId,
 });
+
+// get INTERFACES config
+export const getInterfacesInitConfigInit = (data) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_INIT,
+  payload: data,
+});
+
+export const getInterfacesInitConfigSuccess = (data) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_SUCCESS,
+  payload: data,
+});
+
+export const getInterfacesInitConfigFail = (error) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_FAIL,
+  payload: error,
+});
+
+export const getInterfacesInitConfigData = (deviceId) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_DATA,
+  payload: deviceId,
+});
+
+// get INTERFACES config
+export const getInterfacesInitInfoInit = (data) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_INIT,
+  payload: data,
+});
+
+export const getInterfacesInitInfoSuccess = (data) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_SUCCESS,
+  payload: data,
+});
+
+export const getInterfacesInitInfoFail = (error) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_FAIL,
+  payload: error,
+});
+
+export const getInterfacesInitInfoData = (deviceId) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_DATA,
+  payload: deviceId,
+});
+
+
 
 // get INTERFACES phy
 export const getInterfacesPhySuccess = (data) => ({

@@ -200,3 +200,10 @@ export const SWITCH_FIELDS = [
   "Deduplication Enable",
   "Vid Traf Identification Enable",
 ];
+
+export const STATIC_FIELDS = {
+  Fec: ["enable", "disable"],
+  Mode: ["tx-rx", "txforce", "loopback"],
+  Speed: ["1000", "10000"],
+  "Interface Type": INTERFACE_TYPES,
+};

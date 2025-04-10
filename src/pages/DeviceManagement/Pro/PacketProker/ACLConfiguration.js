@@ -128,21 +128,19 @@ const ACLConfiguration = () => {
     };
 
     setIsOpen(false);
-    ruleId !== "new" && dispatch(getGroupRuleByIdData(payload));
-  };
-
-  const handleTabClose = (ruleId) => {
-    setRuleList((prev) => prev.filter((id) => id !== ruleId));
-    setEditedTabs((prev) => {
-      const updated = { ...prev };
-      delete updated[ruleId];
-      return updated;
-    });
-
-    if (activeRule === ruleId) {
-      const nextTab = ruleList.find((id) => id !== ruleId);
-      setActiveRule(nextTab || "");
+    // console.log(ruleId !== "new" && Object.keys(ruleList).includes(ruleId));
+    if (ruleId !== "new" && Object.keys(ruleList).includes(ruleId)) {
+      let temp = {
+        index: 0,
+        ruleCfg: {},
+        ruleType: {},
+      };
+      setRuleList((prev) => ({
+        ...prev,
+        [ruleId]: temp,
+      }));
     }
+    dispatch(getGroupRuleByIdData(payload));
   };
 
   return (
@@ -231,7 +229,6 @@ const ACLConfiguration = () => {
           activeTab={activeRule}
           editedTabs={editedTabs}
           onTabChange={handleTabChange}
-          onTabClose={handleTabClose}
           onAdd={handleAddRule}
         >
           <RuleConfigForm

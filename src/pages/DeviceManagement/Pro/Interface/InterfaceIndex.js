@@ -3,7 +3,7 @@ import { Col, Button, UncontrolledTooltip, Spinner } from "reactstrap";
 import InterfaceSetup from "./InterfaceConfig";
 import InterfaceStatus from "./interfaceStatus";
 import InterfaceStatistics from "./Interfacestatistics";
-import InterfaceAdvancedConfig from "./InterfaceAdvancedConfig.js"; // Add new component
+import InterfaceAdvancedConfig from "./InterfaceAdvancedConfig.jsx"; // Add new component
 import { interfaceIndexStyles, getInterfaceTabStyle, iconStyles } from "../CommonStyle";
 
 function InterfaceIndex() {
