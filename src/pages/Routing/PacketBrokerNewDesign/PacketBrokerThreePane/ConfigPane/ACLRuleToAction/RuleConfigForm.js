@@ -54,7 +54,6 @@ const RuleConfigForm = ({
         setRuleType("combined");
         setRuleId(selectedRule.index.toString());
 
-        // Directly handle ruleCfg as an array if valid
         const existingRules = Array.isArray(selectedRule.ruleCfg)
           ? selectedRule.ruleCfg
           : Object.values(selectedRule.ruleCfg) || [];
@@ -65,33 +64,35 @@ const RuleConfigForm = ({
           value: rule["Rule Type"] || rule["rule_type"],
           label:
             RULE_TYPES.find(
-              (t) => t.value === (rule["Rule Type"] || rule["rule_type"]) // Handle both keys
+              (t) => t.value === (rule["Rule Type"] || rule["rule_type"])
             )?.label || "",
         }));
 
         setSelectedRuleTypes(types);
-
+        const transformed = {};
         if (existingRules.length > 0) {
-          setFormData(
-            existingRules[existingRules.length - 1]["Rule Cfg"] ||
-              existingRules[existingRules.length - 1]["rule_cfg"] ||
-              {}
-          );
-          setInitialFormData(
-            existingRules[existingRules.length - 1]["Rule Cfg"] ||
-              existingRules[existingRules.length - 1]["rule_cfg"] ||
-              {}
-          );
+          existingRules.map((item) => {
+            const type = item["Rule Type"] || item["rule_type"];
+            const cfg = item["Rule Cfg"] || item["rule_cfg"];
+
+            transformed[type] = cfg;
+          });
+
+          setFormData(transformed);
+          setInitialFormData(transformed);
         }
       } else {
         setRuleType(selectedRule.ruleType);
         setRuleId(selectedRule.index.toString());
+
         const ruleConfig = {};
+
         if (selectedRule.ruleCfg && typeof selectedRule.ruleCfg === "object") {
           Object.entries(selectedRule.ruleCfg).forEach(([key, value]) => {
             const field = RULE_TYPE_FIELDS[selectedRule.ruleType]?.find(
               (f) => f.name === key
             );
+
             if (field) {
               ruleConfig[key] =
                 value === null || value === undefined || value === ""
@@ -103,8 +104,12 @@ const RuleConfigForm = ({
           });
         }
 
-        setFormData(ruleConfig);
-        setInitialFormData(ruleConfig);
+        const formatted = {
+          [selectedRule.ruleType]: ruleConfig,
+        };
+
+        setFormData(formatted);
+        setInitialFormData(formatted);
       }
 
       setIsEdit(true);
@@ -197,6 +202,10 @@ const RuleConfigForm = ({
       const newType = e.target.value;
       setRuleType(newType);
       setFormData({});
+      const fieldsToReset = RULE_TYPE_FIELDS[newType] || [];
+      const newFormData = {};
+      newFormData[newType] = fieldsToReset;
+      setFormData(newFormData);
 
       if (newType === "combined") {
         setSelectedRuleTypes([]);
@@ -206,12 +215,22 @@ const RuleConfigForm = ({
   };
 
   const handleCombinedTypeChange = (selected) => {
-    setSelectedRuleTypes(selected || []);
+    if (!selected || !selected.length) return;
+
+    const lastSelected = selected[selected.length - 1];
+    const type = lastSelected.value;
+    const fieldsToReset = RULE_TYPE_FIELDS[type] || [];
+    const newFormData = { ...formData };
+    newFormData[type] = {};
+
+    setFormData(newFormData);
+    setSelectedRuleTypes(selected);
   };
 
   const handleInputChange = (field, value) => {
     const fieldDef = RULE_TYPE_FIELDS[ruleType]?.find((f) => f.name === field);
     let processedValue = value;
+    console.log(processedValue, "fieldDef", fieldDef);
 
     if (fieldDef && fieldDef.type === "number") {
       processedValue =
@@ -225,7 +244,10 @@ const RuleConfigForm = ({
 
     setFormData((prev) => ({
       ...prev,
-      [field]: processedValue,
+      [ruleType]: {
+        ...prev[ruleType],
+        [field]: processedValue,
+      },
     }));
   };
 
@@ -262,17 +284,24 @@ const RuleConfigForm = ({
       let payload;
 
       if (ruleType === "combined") {
-        const currentTypeData =
-          selectedRuleTypes.length > 0
-            ? {
-                "Rule Cfg": formData,
-                "Rule Type":
-                  selectedRuleTypes[selectedRuleTypes.length - 1].value,
-              }
-            : null;
+        const lastFormEntry = Object.keys(formData);
 
+        let currentTypeData = [];
+        if (lastFormEntry.length > 1) {
+          lastFormEntry.map((item) => {
+            currentTypeData.push({
+              "Rule Cfg": formData[item],
+              "Rule Type": item,
+            });
+          });
+        } else {
+          currentTypeData = {
+            "Rule Cfg": formData[lastFormEntry[0]],
+            "Rule Type": lastFormEntry[0],
+          };
+        }
         const finalRules = currentTypeData
-          ? [...combinedRules, currentTypeData]
+          ? [...currentTypeData]
           : combinedRules;
 
         payload = {
@@ -386,7 +415,7 @@ const RuleConfigForm = ({
               {renderTypeSpecificFields(type.value)}
             </div>
           ))}
-          {combinedRules.length > 0 && (
+          {/* {combinedRules.length > 0 && (
             <div className="mt-4">
               {combinedRules.map((rule, index) => (
                 <div key={index} className="position-relative border p-3 mb-2">
@@ -417,7 +446,7 @@ const RuleConfigForm = ({
                 </div>
               ))}
             </div>
-          )}
+          )} */}
         </>
       );
     }
@@ -427,6 +456,7 @@ const RuleConfigForm = ({
   const renderTypeSpecificFields = (type) => {
     const fields = RULE_TYPE_FIELDS[type];
     if (!fields) return null;
+    console.log("formData", formData);
 
     return (
       <Row>
@@ -438,7 +468,7 @@ const RuleConfigForm = ({
                 <Input
                   type="select"
                   disabled={isEdit}
-                  value={formData[field.name] || ""}
+                  value={formData[type][field.name] || ""}
                   onChange={(e) =>
                     handleInputChange(field.name, e.target.value)
                   }
@@ -454,7 +484,7 @@ const RuleConfigForm = ({
                 <Input
                   type={field.type}
                   placeholder={field.placeholder}
-                  value={formData[field.name] ?? ""}
+                  value={formData[type][field.name] ?? ""}
                   disabled={isEdit}
                   onChange={(e) =>
                     handleInputChange(field.name, e.target.value)
@@ -472,9 +502,9 @@ const RuleConfigForm = ({
                   }
                   invalid={
                     field.type === "number" &&
-                    formData[field.name] !== "" &&
-                    (formData[field.name] < field.min ||
-                      formData[field.name] > field.max)
+                    formData[type][field.name] !== "" &&
+                    (formData[type][field.name] < field.min ||
+                      formData[type][field.name] > field.max)
                   }
                 />
               )}

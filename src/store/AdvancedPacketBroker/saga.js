@@ -41,6 +41,7 @@ import {
   PRO_GET_GROUP_RULE_BY_ID_DATA,
   PRO_GET_INTERFACE_INTFCONFIG_DATA,
   PRO_GET_INTERFACE_INTFINFO_DATA,
+  PRO_GET_ACL_STATS_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -154,6 +155,9 @@ import {
   getInterfacesInitInfoInit,
   getInterfacesInitInfoSuccess,
   getInterfacesInitInfoFail,
+  getAclStatsInit,
+  getAclStatsSuccess,
+  getAclStatsFail,
 } from "./action";
 
 import {
@@ -188,6 +192,7 @@ import {
   pro_get_acl_rule_by_id,
   pro_get_interface_init_config,
   pro_get_interface_initinfo,
+  pro_get_acl_stats,
 } from "../../helpers/backend_helper";
 
 // Device list
@@ -446,6 +451,20 @@ function* onProGetACLRule({ payload: data }) {
 }
 export function* watchProGetAclRuleData() {
   yield takeEvery(PRO_GET_ACL_RULE_DATA, onProGetACLRule);
+}
+
+// GET ACL STATS
+function* onProGetACLStats({ payload: data }) {
+  try {
+    yield put(getAclStatsInit());
+    const response = yield call(pro_get_acl_stats, data);
+    yield put(getAclStatsSuccess(response));
+  } catch (error) {
+    yield put(getAclStatsFail(error));
+  }
+}
+export function* watchProGetAclStatsData() {
+  yield takeEvery(PRO_GET_ACL_STATS_DATA, onProGetACLStats);
 }
 
 // DELETE ACL RULE
@@ -713,6 +732,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProUpdateActionData)]);
   yield all([fork(watchProDeleteActionData)]);
   yield all([fork(watchProGetActionById)]);
+  yield all([fork(watchProGetAclStatsData)]);
   yield all([fork(watchProInterfaceInitInfo)]);
   // yield all([fork(watchProGetGroupData)]);
   yield all([fork(watchProGetGroupRule)]);

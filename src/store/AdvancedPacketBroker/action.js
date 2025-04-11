@@ -112,7 +112,12 @@ import {
   PRO_UPDATE_ACL_RULE_INIT,
   PRO_UPDATE_ACL_RULE_DATA,
   PRO_UPDATE_ACL_RULE_SUCCESS,
-  PRO_UPDATE_ACL_RULE_FAIL,
+  PRO_UPDATE_ACL_RULE_FAIL, 
+  // GET ACL STAT
+  PRO_GET_ACL_STATS_INIT,
+  PRO_GET_ACL_STATS_DATA,
+  PRO_GET_ACL_STATS_SUCCESS,
+  PRO_GET_ACL_STATS_FAIL,
 
   // ACTION
   // GET ACTIONS LIST
@@ -388,8 +393,6 @@ export const getInterfacesInitInfoData = (deviceId) => ({
   payload: deviceId,
 });
 
-
-
 // get INTERFACES phy
 export const getInterfacesPhySuccess = (data) => ({
   type: PRO_GET_INTERFACE_PHY_SUCCESS,
@@ -519,6 +522,27 @@ export const getAclRuleFail = (error) => ({
 export const getAclRuleData = (ruleparams) => ({
   type: PRO_GET_ACL_RULE_DATA,
   payload: ruleparams,
+});
+
+// GET ACL STATS
+
+export const getAclStatsInit = () => ({
+  type: PRO_GET_ACL_STATS_INIT,
+});
+
+export const getAclStatsSuccess = (data) => ({
+  type: PRO_GET_ACL_STATS_SUCCESS,
+  payload: data,
+});
+
+export const getAclStatsFail = (error) => ({
+  type: PRO_GET_ACL_STATS_FAIL,
+  payload: error,
+});
+
+export const getAclStatsData = (StatsParams) => ({
+  type: PRO_GET_ACL_STATS_DATA,
+  payload: StatsParams,
 });
 
 // DELETE ACL RULE

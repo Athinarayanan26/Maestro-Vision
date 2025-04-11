@@ -58,6 +58,10 @@ import {
   PRO_GET_ACL_RULE_INIT,
   PRO_GET_ACL_RULE_SUCCESS,
   PRO_GET_ACL_RULE_FAIL,
+  // Get ACL Stats
+  PRO_GET_ACL_STATS_INIT,
+  PRO_GET_ACL_STATS_SUCCESS,
+  PRO_GET_ACL_STATS_FAIL,
   // DELETE ACL Rule
   PRO_DELETE_ACL_RULE_INIT,
   PRO_DELETE_ACL_RULE_SUCCESS,
@@ -140,6 +144,8 @@ const INIT_STATE = {
   pro_getacldata: [],
   pro_addaclruledata: [],
   pro_getaclruledata: [],
+  pro_aclStatsLoading:false,
+  pro_getaclstatsdata: [],
   pro_getactiondata: [],
   pro_getactiondatabyid: {},
   pro_updateactiondata: [],
@@ -450,6 +456,27 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         //pro_aclLoading: false,
+        error: action.payload,
+      };
+      
+    // ACL get stats by group id
+
+    case PRO_GET_ACL_STATS_INIT:
+      return {
+        ...state,
+        pro_aclStatsLoading: true,
+      };
+
+    case PRO_GET_ACL_STATS_SUCCESS:
+      return {
+        ...state,
+        pro_aclStatsLoading: false,
+        pro_getaclstatsdata: action.payload,
+      };
+    case PRO_GET_ACL_STATS_FAIL:
+      return {
+        ...state,
+        pro_aclStatsLoading: false,
         error: action.payload,
       };
 
