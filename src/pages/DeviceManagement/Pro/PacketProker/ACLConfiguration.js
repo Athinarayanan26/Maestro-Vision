@@ -88,7 +88,12 @@ const ACLConfiguration = () => {
 
   const handleSelectACL = (key) => {
     const ACL_id = key.replace("Group ", "group_");
-    setSelectedGroup(key);
+    if (key.includes("group_")) {
+      const temp = key.replace("group_", "Group ");
+      setSelectedGroup(temp);
+    } else {
+      setSelectedGroup(key);
+    }
     dispatch(getGroupRuleData({ deviceId, group: ACL_id }));
   };
 
@@ -238,7 +243,7 @@ const ACLConfiguration = () => {
             isNew={isOpen}
             updateRuleList={updateRuleList}
             selectedRule={selectedRule}
-            onAdd={handleAddRule}
+            onSubmit={handleSelectACL}
           />
         </ACLConfigRuleTabs>
       ) : (

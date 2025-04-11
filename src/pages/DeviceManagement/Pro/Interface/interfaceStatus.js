@@ -40,7 +40,7 @@ const InterfaceStatus = forwardRef((props, ref) => {
         pro_getinterfaceinitinfoLoading:
           reducer.pro_getinterfaceinitinfoLoading,
         pro_getinterfaceinitinfo:
-          reducer.pro_getinterfaceinitinfo?.["Interface Id"],
+          reducer.pro_getinterfaceinitinfo?.["Interface Id"] || {},
       };
     });
 

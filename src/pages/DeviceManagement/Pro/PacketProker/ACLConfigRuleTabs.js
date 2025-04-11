@@ -21,9 +21,13 @@ const ACLConfigRuleTabs = ({
   children,
 }) => {
   return (
-    <div className="p-3">
-      <Row>
-        <Col md={1}>
+    <div className="acl-tabs-container p-3">
+      <Row className="g-3">
+        {" "}
+        {/* Added g-0 to remove gutters */}
+        <Col md={2} lg={1}>
+          {" "}
+          {/* More responsive column sizing */}
           <Nav vertical tabs className="acl-config-rule-tabs">
             {tabList.map((tabId) => (
               <NavItem key={tabId} className="mb-2">
@@ -31,33 +35,36 @@ const ACLConfigRuleTabs = ({
                   className={classnames("acl-tab", {
                     active: activeTab === tabId,
                     edited: editedTabs[tabId],
+                    "has-content": tabList.length > 0, // Additional class for styling
                   })}
                   onClick={() => onTabChange(tabId)}
                 >
                   <span className="tab-label">{tabId}</span>
+                  {editedTabs[tabId] && (
+                    <span className="edit-indicator">*</span>
+                  )}
                 </NavLink>
               </NavItem>
             ))}
-            {/* + Add Button */}
+
             <NavItem key="new" className="mb-2">
               <NavLink
-                className="acl-tab add-tab d-flex align-items-center justify-content-center"
-                onClick={() => {
-                  onAdd("new");
-                }}
+                className="acl-tab add-tab  w-100"
+                onClick={() => onAdd("new")}
+                title="Add new tab"
               >
                 <i className="ri-add-line fs-5"></i>
               </NavLink>
             </NavItem>
           </Nav>
         </Col>
-
-        {/* Tab Content */}
-        <Col md={11}>
+        <Col md={10} lg={11}>
           <TabContent activeTab={activeTab}>
             {tabList.map((tabId) => (
               <TabPane key={tabId} tabId={tabId}>
-                {children}
+                <div className="tab-content-wrapper">
+                  {typeof children === "function" ? children(tabId) : children}
+                </div>
               </TabPane>
             ))}
           </TabContent>
@@ -73,7 +80,7 @@ ACLConfigRuleTabs.propTypes = {
   editedTabs: PropTypes.objectOf(PropTypes.bool),
   onTabChange: PropTypes.func,
   onAdd: PropTypes.func,
-  children: PropTypes.node,
+  children: PropTypes.oneOfType([PropTypes.node, PropTypes.func]),
 };
 
 ACLConfigRuleTabs.defaultProps = {

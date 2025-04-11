@@ -36,6 +36,7 @@ const RuleConfigForm = ({
   newRule,
   isNew,
   updateRuleList,
+  onSubmit,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [ruleType, setRuleType] = useState(selectedRule || "");
@@ -309,6 +310,7 @@ const RuleConfigForm = ({
       const response = await axios.post(url, payload);
 
       if (response?.statusCode === 200) {
+        onSubmit && onSubmit(groupid);
         toast.success(
           response?.message ||
             `Rule ${isEdit ? "updated" : "added"} successfully`
@@ -497,7 +499,7 @@ const RuleConfigForm = ({
           <strong>Rule Configuration:</strong>
         </div>
         <div className="p-1 d-flex flex-row justify-content-between">
-          {isNew && (
+          {!isNew && (
             <Button
               style={{ ...EditButton }}
               onClick={() => {
