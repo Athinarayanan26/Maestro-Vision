@@ -1,6 +1,7 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,7 @@ public class InterfacePhyConfigDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
 
+    @JsonProperty(value = "Interface Id")
     private Map<String, InterfacePhyConfigListDTO> phyconfig = new HashMap<>();
 
     public InterfacePhyConfigDTO(Map<String, Object> interfaceMap) {

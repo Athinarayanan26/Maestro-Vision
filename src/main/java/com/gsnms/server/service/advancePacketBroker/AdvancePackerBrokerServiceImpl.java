@@ -4556,35 +4556,35 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteInterfacePhyConfig(AdvanceDeviceBaseDTO baseDTO) {
-
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/interfaces/phy_config/" + baseDTO.getId();
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
-        HttpStatus status = response.getStatusCode();
+      //  HttpStatus status = response.getStatusCode();
 
-        if (!status.equals(HttpStatus.BAD_REQUEST)) { // Correct status check
-            Optional<InterfaceEntity> existingInterfaceOpt = interfaceRepository.findByDeviceId(baseDTO.getDeviceId());
-            InterfaceEntity interfaces;
-
-            if (existingInterfaceOpt.isPresent()) {
-                interfaces = existingInterfaceOpt.get();
-            } else {
-                interfaces = new InterfaceEntity();
-                interfaces.setDeviceId(baseDTO.getDeviceId());
-            }
-            Map<String, Object> mapFromDb = (Map<String, Object>) interfaces.getPhyConfig();
-            if (mapFromDb.containsKey(baseDTO.getId())) {
-                mapFromDb.remove(baseDTO.getId());
-            }
-            InterfacePhyConfigListDTO defaultConfig = new InterfacePhyConfigListDTO(new HashMap<>());
-            mapFromDb.put(baseDTO.getId(), defaultConfig.toMap());
-            interfaces.setPhyConfig(mapFromDb);
-            interfaceRepository.save(interfaces);
-            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
-        }
+//        if (!status.equals(HttpStatus.BAD_REQUEST)) { // Correct status check
+//            Optional<InterfaceEntity> existingInterfaceOpt = interfaceRepository.findByDeviceId(baseDTO.getDeviceId());
+//            InterfaceEntity interfaces;
+//
+//            if (existingInterfaceOpt.isPresent()) {
+//                interfaces = existingInterfaceOpt.get();
+//            } else {
+//                interfaces = new InterfaceEntity();
+//                interfaces.setDeviceId(baseDTO.getDeviceId());
+//            }
+//            Map<String, Object> mapFromDb = (Map<String, Object>) interfaces.getPhyConfig();
+//            if (mapFromDb.containsKey(baseDTO.getId())) {
+//                mapFromDb.remove(baseDTO.getId());
+//            }
+//            InterfacePhyConfigListDTO defaultConfig = new InterfacePhyConfigListDTO(new HashMap<>());
+//            mapFromDb.put(baseDTO.getId(), defaultConfig.toMap());
+//            interfaces.setPhyConfig(mapFromDb);
+//            interfaceRepository.save(interfaces);
+//            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+//        }
         return ResponseEntity
                 .status(response.getStatusCode().value())
-                .body(new BaseResponseDTO(response.getBody(), response.getStatusCode().value()));
+                .body(new BaseResponseDTO(response.getStatusCode().value() == 200 ? "Deleted successfully"
+                        : response.getBody(), response.getStatusCode().value()));
     }
 
     @Override
