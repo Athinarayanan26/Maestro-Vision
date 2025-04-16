@@ -15,10 +15,11 @@ import {
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../../helpers/url_helper";
 import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
+import { getRule2actionData } from "../../../../../../store/actions";
 
 const ACLRuleToAction = () => {
   const {
@@ -26,8 +27,10 @@ const ACLRuleToAction = () => {
     setSelectedGroup,
     selectedGroup,
     selectedAction,
+    setConfigModal,
     EditMap,
   } = useAdvancedPacketBroker();
+  const dispatch = useDispatch();
 
   const [ruleList, setRuleList] = useState({});
   const [selectedRows, setSelectedRows] = useState([]);
@@ -83,7 +86,9 @@ const ACLRuleToAction = () => {
             (acc, [key, rule]) => {
               acc[key] = {
                 ...rule,
-                action: defaultAction[0],
+                action: defaultAction[key]
+                  ? defaultAction[key]
+                  : defaultAction[0],
                 isNew: false, // Existing rules are marked as not new
               };
               return acc;
@@ -96,7 +101,9 @@ const ACLRuleToAction = () => {
             (acc, [key, rule]) => {
               acc[key] = {
                 ruleIndex: key,
-                action: defaultAction[0],
+                action: defaultAction[key]
+                  ? defaultAction[key]
+                  : defaultAction[0],
                 isNew: false, // Existing rules are not new
               };
               return acc;
@@ -242,11 +249,12 @@ const ACLRuleToAction = () => {
         UPDATE_INGRESS_GROUP_CONFIG_DATA,
         payload
       );
-      if (response?.status === 200) {
+      if (response?.status === 200 || response?.statusCode === 200) {
         toast.success(
           response?.data?.message || "Configuration updated successfully"
         );
-        fetchGroupData();
+        setConfigModal(false);
+        dispatch(getRule2actionData({ deviceId: selectedDevice }));
       } else {
         toast.error(
           response?.data?.message || "Failed to update configuration"

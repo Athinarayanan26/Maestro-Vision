@@ -202,9 +202,8 @@ const RuleConfigForm = ({
       const newType = e.target.value;
       setRuleType(newType);
       setFormData({});
-      const fieldsToReset = RULE_TYPE_FIELDS[newType] || [];
       const newFormData = {};
-      newFormData[newType] = fieldsToReset;
+      newFormData[newType] = {};
       setFormData(newFormData);
 
       if (newType === "combined") {
@@ -282,7 +281,7 @@ const RuleConfigForm = ({
     setIsLoading(true);
     try {
       let payload;
-
+ 
       if (ruleType === "combined") {
         const lastFormEntry = Object.keys(formData);
 
@@ -326,7 +325,7 @@ const RuleConfigForm = ({
             [groupid]: {
               Rules: {
                 [ruleId]: {
-                  "Rule Cfg": formData,
+                  "Rule Cfg": formData[ruleType],
                   "Rule Type": ruleType,
                 },
               },
@@ -456,7 +455,6 @@ const RuleConfigForm = ({
   const renderTypeSpecificFields = (type) => {
     const fields = RULE_TYPE_FIELDS[type];
     if (!fields) return null;
-    console.log("formData", formData);
 
     return (
       <Row>
@@ -468,7 +466,7 @@ const RuleConfigForm = ({
                 <Input
                   type="select"
                   disabled={isEdit}
-                  value={formData[type][field.name] || ""}
+                  value={formData?.[type]?.[field.name] || ""}
                   onChange={(e) =>
                     handleInputChange(field.name, e.target.value)
                   }
@@ -484,7 +482,7 @@ const RuleConfigForm = ({
                 <Input
                   type={field.type}
                   placeholder={field.placeholder}
-                  value={formData[type][field.name] ?? ""}
+                  value={formData?.[type]?.[field.name] ?? ""}
                   disabled={isEdit}
                   onChange={(e) =>
                     handleInputChange(field.name, e.target.value)

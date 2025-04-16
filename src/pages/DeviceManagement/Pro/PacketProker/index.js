@@ -1,31 +1,45 @@
-import React, { useState, useRef, useMemo } from "react";
-import { Col, Button, UncontrolledTooltip, Input } from "reactstrap";
+import React, { useState, useRef, useCallback, useEffect } from "react";
+import { Col, Button, UncontrolledTooltip, Input, Spinner } from "reactstrap";
 import ACLConfiguration from "./ACLConfiguration";
 import ACLStats from "./ACLStats";
-import { useDispatch } from "react-redux";
-import { useParams } from "react-router-dom";
+import { buttonStyles } from "../CommonStyle";
 
 const PacketBroker = () => {
-  const { id: deviceId } = useParams();
-  const dispatch = useDispatch();
-
   const [activeTab, setActiveTab] = useState("config");
   const [isReloading, setIsReloading] = useState(false);
-  const [hasConfigChanges, setHasConfigChanges] = useState(false);
-  const [hasStatsSelected, setHasStatsSelected] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState('Group 1');
+  const [selectedGroup, setSelectedGroup] = useState();
 
   const configRef = useRef();
   const statsRef = useRef();
 
-  const DEFAULT_CONFIG_DATA = useMemo(
-    () => Array.from({ length: 64 }, (_, i) => `Group ${i + 1}`),
-    []
+  const DEFAULT_CONFIG_DATA = Array.from(
+    { length: 64 },
+    (_, i) => `Group ${i + 1}`
   );
 
-  const handleSelectACL = (label) => {
-    const groupId = label.toLowerCase().replace(" ", "_"); // e.g., Group 1 → group_1
+  const handleSelectACL = useCallback((label) => {
     setSelectedGroup(label);
+  }, []);
+
+  useEffect(() => {
+    if (selectedGroup) {
+      handleReload();
+    }
+  }, [selectedGroup]);
+
+  const handleReload = () => {
+    setIsReloading(true);
+    // Optional: trigger any imperative reload if needed via ref
+    if (activeTab === "config" && configRef.current?.reloadConfig) {
+      configRef.current.reloadConfig();
+    } else if (activeTab === "stats" && statsRef.current?.reloadStats) {
+      statsRef.current.reloadStats();
+    }
+
+    // Simulate reload completion
+    setTimeout(() => {
+      setIsReloading(false);
+    }, 1000); // Adjust timing as per actual data reload
   };
 
   const getTabButtonStyles = (tabName) => ({
@@ -59,8 +73,8 @@ const PacketBroker = () => {
             height: "40px",
           }}
         >
-          {/* ACL Group Selector */}
-          <div>
+          {/* ACL Group Selector and Reload */}
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <Input
               type="select"
               value={selectedGroup || ""}
@@ -77,6 +91,7 @@ const PacketBroker = () => {
               ))}
             </Input>
           </div>
+
           {/* Tab Buttons */}
           <div
             style={{
@@ -90,9 +105,9 @@ const PacketBroker = () => {
               height: "40px",
             }}
           >
-            {/* Config Button */}
             <Button
               id="configTab"
+              disabled={activeTab === "config"}
               onClick={() => setActiveTab("config")}
               style={getTabButtonStyles("config")}
             >
@@ -106,9 +121,9 @@ const PacketBroker = () => {
               ACL Configuration
             </UncontrolledTooltip>
 
-            {/* Stats Button */}
             <Button
               id="statsTab"
+              disabled={activeTab === "stats"}
               onClick={() => setActiveTab("stats")}
               style={getTabButtonStyles("stats")}
             >
@@ -118,18 +133,44 @@ const PacketBroker = () => {
             <UncontrolledTooltip placement="bottom" target="statsTab">
               ACL Statistics
             </UncontrolledTooltip>
+            {/* Divider */}
+            <div
+              style={{
+                width: "1px",
+                height: "20px",
+                background: "#e0e0e0",
+                margin: "0 4px",
+              }}
+            ></div>
+            <Button
+              id="reloadBtn"
+              style={{
+                ...buttonStyles.iconButton,
+                ...buttonStyles.refreshButton,
+              }}
+              disabled={isReloading}
+              onClick={handleReload}
+            >
+              {isReloading ? (
+                <Spinner size="sm" />
+              ) : (
+                <i className="ri-refresh-line" style={{ fontSize: "14px" }}></i>
+              )}
+            </Button>
+            <UncontrolledTooltip placement="bottom" target="reloadBtn">
+              Reload current ACL tab
+            </UncontrolledTooltip>
           </div>
         </div>
 
         {/* Tab Content */}
-        {selectedGroup !== null ? (
+        {selectedGroup ? (
           <div style={{ marginTop: "12px" }}>
             {activeTab === "config" && (
               <ACLConfiguration
                 ref={configRef}
                 groupId={selectedGroup}
                 isReloading={isReloading}
-                onConfigChange={(hasChanges) => setHasConfigChanges(hasChanges)}
               />
             )}
             {activeTab === "stats" && (
@@ -137,9 +178,6 @@ const PacketBroker = () => {
                 ref={statsRef}
                 groupId={selectedGroup}
                 isReloading={isReloading}
-                onSelectionChange={(hasSelected) =>
-                  setHasStatsSelected(hasSelected)
-                }
               />
             )}
           </div>

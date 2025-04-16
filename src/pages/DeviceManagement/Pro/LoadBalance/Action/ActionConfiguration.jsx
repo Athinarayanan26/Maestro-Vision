@@ -1576,7 +1576,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         }}
       >
         <div className="d-flex justify-content-between align-items-center me-3 mb-2">
-          <h5>{actionId === "New Action" ? actionId : `Action ${actionId}`}</h5>
           <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
             <Button
               id="refreshButton"

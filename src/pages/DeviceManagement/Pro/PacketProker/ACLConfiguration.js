@@ -1,4 +1,10 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import {
@@ -9,12 +15,10 @@ import ACLConfigRuleTabs from "./ACLConfigRuleTabs";
 import RuleConfigForm from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/ConfigPane/ACLRuleToAction/RuleConfigForm";
 import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
 
-const ACLConfiguration = ({ groupId }) => {
+const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
 
-  const [isOpen, setIsOpen] = useState(true);
-  const [groupid, setGroupId] = useState(null);
   const [selectedGroup, setSelectedGroup] = useState(groupId);
   const [ruleList, setRuleList] = useState({});
   const [activeRule, setActiveRule] = useState("");
@@ -31,16 +35,12 @@ const ACLConfiguration = ({ groupId }) => {
         state?.AdvancedPP_reducer?.pro_getgroupruledata?.AclGroups || {},
     }));
 
-  useEffect(() => {
-    const ACL_id = selectedGroup.replace("Group ", "group_");
-
-    ACL_id &&
-      !pro_groupLoading &&
-      dispatch(getGroupRuleData({ deviceId, group: ACL_id }));
-  }, [selectedGroup, deviceId]);
+  useImperativeHandle(ref, () => ({
+    reloadConfig: fetchGroupRule,
+  }));
 
   useEffect(() => {
-    const ACL_id = selectedGroup.replace("Group ", "group_");
+    const ACL_id = selectedGroup?.replace("Group ", "group_");
     if (pro_getgroupruledata[ACL_id]) {
       const rules = pro_getgroupruledata[ACL_id]?.RuleList || {};
       const ruleKeys = Object.keys(rules);
@@ -50,7 +50,7 @@ const ACLConfiguration = ({ groupId }) => {
   }, [pro_getgroupruledata]);
 
   useEffect(() => {
-    const ACL_id = selectedGroup.replace("Group ", "group_");
+    const ACL_id = selectedGroup?.replace("Group ", "group_");
 
     if (pro_getgroupRuleByIddata[ACL_id]) {
       const rules = pro_getgroupRuleByIddata[ACL_id]?.Rules || {};
@@ -66,6 +66,12 @@ const ACLConfiguration = ({ groupId }) => {
     }
   }, [pro_getgroupRuleByIddata]);
 
+  const fetchGroupRule = () => {
+    const ACL_id = selectedGroup?.replace("Group ", "group_");
+    if (ACL_id) {
+      dispatch(getGroupRuleData({ deviceId, group: ACL_id }));
+    }
+  };
   const handleSelectACL = (key) => {
     const ACL_id = key.replace("Group ", "group_");
     if (key.includes("group_")) {
@@ -74,10 +80,9 @@ const ACLConfiguration = ({ groupId }) => {
     } else {
       setSelectedGroup(key);
     }
-    dispatch(getGroupRuleData({ deviceId, group: ACL_id }));
+    fetchGroupRule();
   };
 
-  // Handle adding a new rule
   const handleAddRule = (newRuleId) => {
     let temp = {
       index: 0,
@@ -90,7 +95,7 @@ const ACLConfiguration = ({ groupId }) => {
       [newRuleId]: temp,
     }));
     setSelectedRule(temp);
-    setIsOpen(true);
+    setIsNewRuleOpen(true);
     setActiveRule(newRuleId);
   };
 
@@ -112,8 +117,7 @@ const ACLConfiguration = ({ groupId }) => {
       id: ruleId,
     };
 
-    setIsOpen(false);
-    // console.log(ruleId !== "new" && Object.keys(ruleList).includes(ruleId));
+    setIsNewRuleOpen(false);
     if (ruleId !== "new" && Object.keys(ruleList).includes(ruleId)) {
       let temp = {
         index: 0,
@@ -130,7 +134,6 @@ const ACLConfiguration = ({ groupId }) => {
 
   return (
     <React.Fragment>
-      {/* Tabs for ACL Rule Config */}
       {pro_groupLoading ? (
         <LoadingState />
       ) : selectedGroup !== "" ? (
@@ -145,7 +148,7 @@ const ACLConfiguration = ({ groupId }) => {
             deviceId={deviceId}
             groupid={selectedGroup.replace("Group ", "group_")}
             newRule={activeRule}
-            isNew={isOpen}
+            isNew={isNewRuleOpen}
             updateRuleList={updateRuleList}
             selectedRule={selectedRule}
             onSubmit={handleSelectACL}
@@ -158,6 +161,7 @@ const ACLConfiguration = ({ groupId }) => {
       )}
     </React.Fragment>
   );
-};
+});
+ACLConfiguration.displayName = "ACLConfiguration";
 
 export default ACLConfiguration;

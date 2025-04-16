@@ -5,7 +5,7 @@ import React, {
   forwardRef,
 } from "react";
 import { useParams } from "react-router-dom";
-import { Table, Spinner } from "reactstrap";
+import { Table } from "reactstrap";
 import NoDataFound from "../NoData";
 import { useDispatch, useSelector } from "react-redux";
 import { getAclStatsData } from "../../../../store/actions";
@@ -13,8 +13,6 @@ import { getAclStatsData } from "../../../../store/actions";
 const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
-
-  const [loading, setLoading] = useState(false);
 
   const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector((state) => ({
     pro_aclStatsLoading: state?.AdvancedPP_reducer?.pro_aclStatsLoading,
@@ -68,16 +66,7 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
             getFilteredData().map(([key, value], index) => (
               <tr key={index}>
                 <td>{key}</td>
-                <td style={{ textAlign: "center" }}>
-                  {loading ? (
-                    <Spinner
-                      size="sm"
-                      style={{ width: "20px", height: "20px" }}
-                    />
-                  ) : (
-                    value
-                  )}
-                </td>
+                <td style={{ textAlign: "center" }}>{value}</td>
               </tr>
             ))
           ) : (

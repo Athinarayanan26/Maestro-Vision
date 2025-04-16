@@ -40,7 +40,7 @@ const LoadBalance = () => {
   }, [deviceId, pro_deleteactiondata, pro_createactiondata, dispatch]);
 
   useEffect(() => {
-    if (deviceId && activeTab) {
+    if (deviceId && activeTab !== "New Action") {
       dispatch(getActionDataById({ deviceId, id: activeTab }));
     }
   }, [deviceId, pro_updateactiondata, activeTab, dispatch]);
