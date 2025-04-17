@@ -16,7 +16,6 @@ import Mapconfig from "./mapConfig";
 import RuleList from "../RuleConfig/RuleList";
 import RuleStats from "../RuleConfig/RuleStatistics";
 import RuleConfig from "../RuleConfig/RuleConfig";
-import ACLRuleIndex from "../ACLConfig/ACLRuleIndex";
 import MapInterfaceInNOut from "./MapInterfaceInNOut";
 import { useDispatch } from "react-redux";
 import { getOverviewData } from "../../../../../../store/actions";
@@ -30,6 +29,7 @@ const MapConfiguration = () => {
     selectedGroup,
     deviceId,
     selectedDeviceOSVersion,
+    setSelectedGroup,
   } = useAdvancedPacketBroker();
   const [editingRuleId, setEditingRuleId] = useState(null);
   const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
@@ -65,6 +65,8 @@ const MapConfiguration = () => {
     setEditingRuleId(null);
     if (ConfTab === "RuleConf") {
       setConfTab("RuleList");
+    } else if (ConfTab === "GroupConfig") {
+      setSelectedGroup(() => null);
     }
   };
 

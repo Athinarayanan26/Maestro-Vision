@@ -51,7 +51,7 @@ const ACLRuleToAction = () => {
   // Separate effect to handle selectedGroup
   useEffect(() => {
     if (EditMap?.["Group ID"]) {
-      setSelectedGroup("group_" + EditMap["Group ID"]);
+      setSelectedGroup(() => "group_" + EditMap["Group ID"]);
     }
   }, [EditMap]);
 
@@ -77,7 +77,9 @@ const ACLRuleToAction = () => {
     pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
   }));
   useEffect(() => {
-    if (!selectedGroup || !selectedDevice) return;
+    const groupIdFromEditMap = EditMap?.["Group ID"];
+
+    if (!groupIdFromEditMap || !selectedGroup || !selectedDevice) return;
 
     setLoading(true);
 
@@ -106,7 +108,7 @@ const ACLRuleToAction = () => {
         setRuleList(updatedRules);
 
         const initialFormData = Object.entries(updatedRules).reduce(
-          (acc, [key, rule]) => {
+          (acc, [key]) => {
             acc[key] = {
               ruleIndex: key,
               action: defaultAction[key] ?? defaultAction[0],
@@ -127,7 +129,7 @@ const ACLRuleToAction = () => {
         toast.error(errorMessage);
       })
       .finally(() => setLoading(false));
-  }, [selectedGroup, selectedDevice, defaultAction]);
+  }, [EditMap?.["Group ID"], selectedGroup, selectedDevice]);
 
   // Handle input changes
   const handleInputChange = (key, field, value) => {

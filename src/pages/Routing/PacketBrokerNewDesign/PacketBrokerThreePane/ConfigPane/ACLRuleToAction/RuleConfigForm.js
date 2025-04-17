@@ -281,7 +281,7 @@ const RuleConfigForm = ({
     setIsLoading(true);
     try {
       let payload;
- 
+
       if (ruleType === "combined") {
         const lastFormEntry = Object.keys(formData);
 
@@ -414,38 +414,6 @@ const RuleConfigForm = ({
               {renderTypeSpecificFields(type.value)}
             </div>
           ))}
-          {/* {combinedRules.length > 0 && (
-            <div className="mt-4">
-              {combinedRules.map((rule, index) => (
-                <div key={index} className="position-relative border p-3 mb-2">
-                  <div
-                    style={{
-                      position: "absolute",
-                      top: "-12px",
-                      left: "10px",
-                      background: "white",
-                      padding: "0 5px",
-                    }}
-                  >
-                    <span
-                      style={{
-                        color: "#0d6efd",
-                        fontWeight: "500",
-                      }}
-                    >
-                      {
-                        RULE_TYPES.find(
-                          (t) =>
-                            t.value === rule["Rule Type"] || rule["rule_type"]
-                        )?.label
-                      }
-                    </span>
-                  </div>
-                  <pre>{JSON.stringify(rule["Rule Cfg"], null, 2)}</pre>
-                </div>
-              ))}
-            </div>
-          )} */}
         </>
       );
     }

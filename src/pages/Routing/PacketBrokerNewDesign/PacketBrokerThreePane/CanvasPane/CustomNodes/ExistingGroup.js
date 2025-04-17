@@ -44,6 +44,7 @@ function ExistingGroup({ data, isConnectable }) {
     setConfigModal,
     MapNodeINandOut,
     selectedGroup,
+    setSelectedGroup,
     setMapNodeINandOut,
   } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
@@ -280,6 +281,7 @@ function ExistingGroup({ data, isConnectable }) {
       event.stopPropagation();
       setEditMap(data?.mapData);
       setConfTab("GroupConfig");
+      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
       setConfigModal(true);
     },
     [data, setEditMap, setConfigModal]

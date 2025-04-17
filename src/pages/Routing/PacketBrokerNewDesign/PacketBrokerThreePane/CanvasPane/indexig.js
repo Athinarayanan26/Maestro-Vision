@@ -40,7 +40,6 @@ import {
   getGroupData,
   getIngressStatsData,
   getRule2actionData,
-  getAclConfigData,
   getIngressConfigData,
   getActionData,
 } from "../../../../../store/AdvancedPacketBroker/action";
@@ -49,6 +48,7 @@ import dagre from "dagre";
 import { GET_ELAG_CONFIG } from "../../../../../helpers/url_helper";
 import ConnectionLine from "./CustomConnectionLine/connectionLine";
 import { toast } from "react-toastify";
+
 let id = 0;
 const getFId = () => `f${id++}`;
 const getEID = () => `e${id++}`;
@@ -108,7 +108,6 @@ const DeviceManagentSetupFlow = ({
     dispatch(getGroupData({ deviceId: deviceId }));
     dispatch(getRule2actionData({ deviceId: deviceId }));
     dispatch(getIngressConfigData({ deviceId: deviceId }));
-    // dispatch(getAclConfigData(deviceId));
     dispatch(getActionData({ deviceId: deviceId }));
     dispatch(getIngressStatsData({ deviceId: deviceId }));
 
@@ -129,26 +128,15 @@ const DeviceManagentSetupFlow = ({
     fetchElagConfig();
   }, [dispatch, deviceId]);
 
-  const {
-    pro_getacldata,
-    pro_getinterfaceconfig,
-    pro_getrule2actiondata,
-    pro_getactiondata,
-  } = useSelector((state) => ({
-    pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
-    pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
+  const { pro_getacldata, pro_getrule2actiondata } = useSelector((state) => ({
     pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
     pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-    pro_getingressstatsdata: state?.AdvancedPP_reducer?.pro_getingressstatsdata,
-    pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
   }));
 
   const findRuleList = (groupid) => {
-    return pro_getacldata["aclGroups"] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid]["rules"] !== undefined
-      ? pro_getacldata["aclGroups"]["group_" + groupid]["rules"].length
-      : {};
+    return (
+      pro_getacldata["aclGroups"]?.["group_" + groupid]?.rules?.length || 0
+    );
   };
   const inputData =
     pro_getrule2actiondata &&
@@ -158,37 +146,7 @@ const DeviceManagentSetupFlow = ({
       ? pro_getrule2actiondata
       : { Id: {} };
   const result = {};
-  const findActionElagPorts = (elagname) => {
-    const toportlist = [];
-    if (
-      elagConfigData["interfaceId"] !== undefined &&
-      elagConfigData["interfaceId"][elagname] !== undefined &&
-      elagConfigData["interfaceId"][elagname]["Interfaces"] !== undefined
-    ) {
-      elagConfigData["interfaceId"][elagname]["Interfaces"].map(
-        (interfaceitem) => toportlist.push(interfaceitem)
-      );
-    }
-    return toportlist.join(",");
-  };
-  const findActionInterfacesPorts = (actionid) => {
-    const toportlist = [];
-    const interfaceslist =
-      pro_getactiondata.Id?.[actionid]?.["Basis Action"].Interfaces;
-    if (interfaceslist && Array.isArray(interfaceslist)) {
-      interfaceslist?.map((item) => {
-        toportlist.push(item);
-      });
-    }
-    const elags = pro_getactiondata.Id[actionid]?.["Basis Action"].Elags;
-    if (elags && Array.isArray(elags)) {
-      elags?.map((item) => {
-        toportlist.push(findActionElagPorts(item));
-      });
-    }
 
-    return toportlist.filter((item) => item !== "") || "";
-  };
   if (Object.keys(inputData).length > 0) {
     Object.keys(inputData.Id || {}).forEach((id) => {
       const rules = inputData.Id?.[id]?.["Ingress Config"]?.["Rule To Action"];
@@ -977,10 +935,14 @@ const DeviceManagentSetupFlow = ({
   useEffect(() => {
     if (refreshDND && deviceId) {
       clearGraphData();
-      // const fetchData = async () => {
-      //   await dispatch(getAclConfigData(deviceId));
-      // };
-      // fetchData();
+      const fetchData = () => {
+        dispatch(getGroupData({ deviceId: deviceId }));
+        dispatch(getRule2actionData({ deviceId: deviceId }));
+        dispatch(getIngressConfigData({ deviceId: deviceId }));
+        dispatch(getActionData({ deviceId: deviceId }));
+        dispatch(getIngressStatsData({ deviceId: deviceId }));
+      };
+      fetchData();
       onRefreshDND();
     }
   }, [refreshDND, dispatch, deviceId, selectedDeviceOSVersion, onRefreshDND]);
