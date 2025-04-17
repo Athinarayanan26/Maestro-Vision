@@ -271,7 +271,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           payload
         );
 
-        if (response?.status === 200) {
+        if (response?.status === 200 || response?.statusCode === 200) {
           const editedInterfaces = Object.keys(editedData).join(", ");
           toast.success(
             `Update successful for interfaces: ${editedInterfaces}`,

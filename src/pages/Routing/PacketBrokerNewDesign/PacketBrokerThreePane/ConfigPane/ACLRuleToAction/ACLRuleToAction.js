@@ -187,7 +187,7 @@ const ACLRuleToAction = () => {
   const handleDeleteRule = () => {
     let ingressId = selectedGroup.replace("group_", "IG");
 
-    const updatedRules = selectedRows.reduce((acc, [key, _rule]) => {
+    const updatedRules = selectedRows.reduce((acc, key) => {
       acc[key] = 0;
       return acc;
     }, {});
@@ -204,20 +204,22 @@ const ACLRuleToAction = () => {
       },
     };
 
-    try {
-      const response = axios.post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload);
-      if (response?.status === 200) {
-        toast.success(
-          response?.data?.message || "Configuration updated successfully"
-        );
-      } else {
-        toast.error(
-          response?.data?.message || "Failed to update configuration"
-        );
-      }
-    } catch (error) {
-      toast.error("An error occurred while updating configuration");
-    }
+    axios.post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload)
+      .then((response) => {
+        console.log("Response", response);
+        if (response?.status === 200 || response?.statusCode === 200) {
+          toast.success(
+            response?.data?.message || "Configuration updated successfully"
+          );
+        } else {
+          toast.error(
+            response?.data?.message || "Failed to update configuration"
+          );
+        }
+      })
+      .catch((error) => {
+        toast.error("An error occurred while updating configuration");
+      });
   };
 
   const handleSubmit = async () => {
@@ -304,6 +306,7 @@ const ACLRuleToAction = () => {
             className="d-flex flex-row gap-2 justify-content-end"
           >
             <Button
+              disabled={selectedRows.length === 0 || loading}
               style={{
                 ...DeleteButton,
                 padding: 0,

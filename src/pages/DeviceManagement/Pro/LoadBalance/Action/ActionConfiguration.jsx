@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { MultiSelect } from "react-multi-select-component";
 import { useFormik } from "formik";
+import { useAdvancedPacketBroker } from "../../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context.js";
 import {
   Global_Interface_Type,
   Global_Erspan_Type,
@@ -49,6 +50,8 @@ import {
 const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
+  const contextData = useAdvancedPacketBroker() || {};
+  const deviceId = contextData.deviceId || null;
   const [deletedActionId, setDeletedActionId] = useState(null);
   const [selectedFromOptions, setSelectedFromOptions] = useState(null);
   const [selectedCpuVlanInterfaces, setSelectedCpuVlanInterfaces] = useState(
@@ -471,7 +474,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const requestParams = {
-        deviceId: deviceIpAddress,
+        deviceId: deviceId ? deviceId : deviceIpAddress,
         isUpdate: false,
         Id: {},
       };
