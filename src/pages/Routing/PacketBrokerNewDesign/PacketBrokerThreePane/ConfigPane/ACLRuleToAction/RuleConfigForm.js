@@ -468,6 +468,7 @@ const RuleConfigForm = ({
                   }
                   invalid={
                     field.type === "number" &&
+                    formData?.[type]?.[field.name] !== undefined &&
                     formData[type][field.name] !== "" &&
                     (formData[type][field.name] < field.min ||
                       formData[type][field.name] > field.max)
@@ -604,8 +605,8 @@ const RuleConfigForm = ({
                   id="globalResetBtn"
                   onClick={handleGlobalReset}
                   disabled={
-                    !hasFormData(formData) &&
-                    (!ruleType === "combined" || combinedRules.length === 0)
+                    !hasFormData(formData) || (isEdit &&
+                    (!ruleType === "combined" || combinedRules.length === 0))
                   }
                   style={{
                     width: "28px",
@@ -619,8 +620,8 @@ const RuleConfigForm = ({
                     border: "1px solid #ffc107",
                     color: "#ffc107",
                     opacity:
-                      !hasFormData(formData) &&
-                      (!ruleType === "combined" || combinedRules.length === 0)
+                      !hasFormData(formData) || (isEdit &&
+                      (!ruleType === "combined" || combinedRules.length === 0))
                         ? 0.6
                         : 1,
                   }}
