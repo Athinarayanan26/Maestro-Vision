@@ -70,15 +70,15 @@ function ExistingGroup({ data, isConnectable }) {
     }
   });
 
-  const { pro_getacldata, pro_getinterfaceconfig, pro_getrule2actiondata } =
-    useSelector((state) => ({
-      pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
-      pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
-      pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
-      pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-      pro_getingressstatsdata:
-        state?.AdvancedPP_reducer?.pro_getingressstatsdata,
-    }));
+  const pro_getacldata = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getacldata
+  );
+  const pro_getinterfaceconfig = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getinterfaceconfig
+  );
+  const pro_getrule2actiondata = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
+  );
 
   useEffect(() => {
     if (deviceId) {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Accordion,
   AccordionItem,
@@ -39,6 +39,9 @@ const ACLRuleToAction = () => {
   const [openAccordion, setOpenAccordion] = useState(null);
   const [newRuleId, setNewRuleId] = useState("");
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
+  const pro_getactiondata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getactiondata
+  );
   const pro_getrule2actiondata = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
   );
@@ -73,9 +76,6 @@ const ACLRuleToAction = () => {
     }
   }, [EditMap, selectedAction, pro_getrule2actiondata]);
 
-  const { pro_getactiondata } = useSelector((state) => ({
-    pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
-  }));
   useEffect(() => {
     const groupIdFromEditMap = EditMap?.["Group ID"];
 

@@ -111,6 +111,7 @@ const RuleConfigForm = ({
         setFormData(formatted);
         setInitialFormData(formatted);
       }
+      console.log("1");
 
       setIsEdit(true);
       setShowForm(true);
@@ -122,6 +123,8 @@ const RuleConfigForm = ({
       setCombinedRules([]);
       setSelectedRuleTypes([]);
       setIsEdit(false);
+      console.log("2");
+
       setShowForm(true);
     }
   }, [selectedRule, newRule]);
@@ -139,7 +142,7 @@ const RuleConfigForm = ({
   }, []);
 
   useEffect(() => {
-    if (!isEdit && !isNew && newRule !== "new") {
+    if (!isNew && newRule !== "new") {
       const payload = {
         deviceId: deviceId,
         group: groupid,
@@ -168,7 +171,7 @@ const RuleConfigForm = ({
           toast.error(errorMessage);
         });
     }
-  }, [deviceId, newRule, groupid, isEdit]);
+  }, [deviceId, newRule, groupid]);
 
   const handleResetType = (typeValue) => {
     const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
@@ -468,7 +471,6 @@ const RuleConfigForm = ({
                   }
                   invalid={
                     field.type === "number" &&
-                    formData?.[type]?.[field.name] !== undefined &&
                     formData[type][field.name] !== "" &&
                     (formData[type][field.name] < field.min ||
                       formData[type][field.name] > field.max)
@@ -492,7 +494,6 @@ const RuleConfigForm = ({
       {" "}
       <div className="p-1 d-flex flex-row   justify-content-between">
         <div>
-          {" "}
           <strong>Rule Configuration:</strong>
         </div>
         <div className="p-1 d-flex flex-row justify-content-between">
@@ -500,7 +501,7 @@ const RuleConfigForm = ({
             <Button
               style={{ ...EditButton }}
               onClick={() => {
-                setIsEdit(false);
+                setIsEdit(!isEdit);
               }}
             >
               <i className="ri-edit-line" />
@@ -605,8 +606,9 @@ const RuleConfigForm = ({
                   id="globalResetBtn"
                   onClick={handleGlobalReset}
                   disabled={
-                    !hasFormData(formData) || (isEdit &&
-                    (!ruleType === "combined" || combinedRules.length === 0))
+                    !hasFormData(formData) ||
+                    (isEdit &&
+                      (!ruleType === "combined" || combinedRules.length === 0))
                   }
                   style={{
                     width: "28px",
@@ -620,8 +622,10 @@ const RuleConfigForm = ({
                     border: "1px solid #ffc107",
                     color: "#ffc107",
                     opacity:
-                      !hasFormData(formData) || (isEdit &&
-                      (!ruleType === "combined" || combinedRules.length === 0))
+                      !hasFormData(formData) ||
+                      (isEdit &&
+                        (!ruleType === "combined" ||
+                          combinedRules.length === 0))
                         ? 0.6
                         : 1,
                   }}

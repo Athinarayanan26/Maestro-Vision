@@ -28,10 +28,10 @@ export function ExistingIG({
   const interfaceData = useSelector(
     (state) => state?.Interface_reducer?.interfaceData?.interfaceList
   );
-  const { pro_getingressgroupdata } = useSelector((state) => ({
-    pro_getingressgroupdata:
-      state?.AdvancedPP_reducer?.pro_getingressgroupdata["ingressId"] || [],
-  }));
+  const pro_getingressgroupdata = useSelector(
+    (state) =>
+      state?.AdvancedPP_reducer?.pro_getingressgroupdata["ingressId"] || []
+  );
   const edges = useStore((store) => store.edges);
   const connectedToSource = useMemo(
     () => edges.some((edge) => edge.source === nodeId),
