@@ -11,7 +11,6 @@ import {
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import {
   GET_ACL_GROUP_RULE_LIST,
-  PRO_DELETE_ACL_RULE_URL,
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../../helpers/url_helper";
 import { toast } from "react-toastify";
@@ -20,6 +19,7 @@ import axios from "axios";
 import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
 import { getRule2actionData } from "../../../../../../store/actions";
+import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
 
 const ACLRuleToAction = () => {
   const {
@@ -48,16 +48,22 @@ const ACLRuleToAction = () => {
     let to = temp["Ingress Config"]?.["Rule To Action"];
     return to;
   };
+  // Separate effect to handle selectedGroup
+  useEffect(() => {
+    if (EditMap?.["Group ID"]) {
+      setSelectedGroup("group_" + EditMap["Group ID"]);
+    }
+  }, [EditMap]);
+
   const defaultAction = useMemo(() => {
     if (EditMap) {
       if (EditMap["Group ID"]) {
-        setSelectedGroup("group_" + EditMap["Group ID"]);
         let temp = EditMap.to.match(/\d+/g);
-        if (temp.length > 0) {
+        if (temp?.length > 0) {
           let IGid = EditMap.from;
           return findActionList(IGid);
         }
-        return temp; // Return a value even when logging
+        return temp;
       } else {
         let IGid = EditMap.data?.mapData.from;
         return findActionList(IGid);
@@ -65,70 +71,63 @@ const ACLRuleToAction = () => {
     } else {
       return selectedAction?.map((a) => a.replace("Action ", ""));
     }
-  }, [EditMap, setSelectedGroup, selectedAction]);
+  }, [EditMap, selectedAction, pro_getrule2actiondata]);
 
   const { pro_getactiondata } = useSelector((state) => ({
     pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
   }));
-
-  const fetchGroupData = useCallback(() => {
-    if (!loading) {
-      const payload = {
-        deviceId: selectedDevice,
-        group: selectedGroup,
-      };
-
-      axios
-        .post(GET_ACL_GROUP_RULE_LIST, payload)
-        .then((response) => {
-          const rules = response?.AclGroups?.[selectedGroup]?.RuleList || {};
-          const updatedRules = Object.entries(rules).reduce(
-            (acc, [key, rule]) => {
-              acc[key] = {
-                ...rule,
-                action: defaultAction[key]
-                  ? defaultAction[key]
-                  : defaultAction[0],
-                isNew: false, // Existing rules are marked as not new
-              };
-              return acc;
-            },
-            {}
-          );
-          setRuleList(updatedRules);
-
-          const initialFormData = Object.entries(updatedRules).reduce(
-            (acc, [key, rule]) => {
-              acc[key] = {
-                ruleIndex: key,
-                action: defaultAction[key]
-                  ? defaultAction[key]
-                  : defaultAction[0],
-                isNew: false, // Existing rules are not new
-              };
-              return acc;
-            },
-            {}
-          );
-
-          setFormData(initialFormData);
-        })
-        .catch((error) => {
-          const errorMessage =
-            error?.response?.data?.message ||
-            error?.message ||
-            "Failed to load rules";
-          toast.error(errorMessage);
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [loading, selectedDevice, selectedGroup, defaultAction]);
-
   useEffect(() => {
-    if (selectedGroup && selectedDevice) {
-      fetchGroupData();
-    }
-  }, [selectedDevice, fetchGroupData, selectedGroup]);
+    if (!selectedGroup || !selectedDevice) return;
+
+    setLoading(true);
+
+    const payload = {
+      deviceId: selectedDevice,
+      group: selectedGroup,
+    };
+
+    axios
+      .post(GET_ACL_GROUP_RULE_LIST, payload)
+      .then((response) => {
+        const rules = response?.AclGroups?.[selectedGroup]?.RuleList || {};
+
+        const updatedRules = Object.entries(rules).reduce(
+          (acc, [key, rule]) => {
+            acc[key] = {
+              ...rule,
+              action: defaultAction[key] ?? defaultAction[0],
+              isNew: false,
+            };
+            return acc;
+          },
+          {}
+        );
+
+        setRuleList(updatedRules);
+
+        const initialFormData = Object.entries(updatedRules).reduce(
+          (acc, [key, rule]) => {
+            acc[key] = {
+              ruleIndex: key,
+              action: defaultAction[key] ?? defaultAction[0],
+              isNew: false,
+            };
+            return acc;
+          },
+          {}
+        );
+
+        setFormData(initialFormData);
+      })
+      .catch((error) => {
+        const errorMessage =
+          error?.response?.data?.message ||
+          error?.message ||
+          "Failed to load rules";
+        toast.error(errorMessage);
+      })
+      .finally(() => setLoading(false));
+  }, [selectedGroup, selectedDevice, defaultAction]);
 
   // Handle input changes
   const handleInputChange = (key, field, value) => {
@@ -288,7 +287,9 @@ const ACLRuleToAction = () => {
       }
     });
   };
-
+  if (loading) {
+    return <LoadingState />;
+  }
   return (
     <div style={{ position: "relative" }}>
       <div className="p-1 d-flex flex-row   justify-content-end">
@@ -298,7 +299,7 @@ const ACLRuleToAction = () => {
             style={{
               padding: "0px 5px",
             }}
-            className="d-flex flex-row   justify-content-end"
+            className="d-flex flex-row gap-2 justify-content-end"
           >
             <Button
               style={{
