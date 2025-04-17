@@ -211,29 +211,23 @@ public class ActionConfigAdditionalListDTO {
     } */
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributes) {
-        System.out.println("sow dynamicKey====" + dynamicAttributes);
         Map<String, Object> resultMap = new HashMap<>();
 
         // Printing erspanEncapsulation for debugging (you can remove this line in production)
-        System.out.println("erspanEncapsulation: " + erspan_encapsulation);
 
 
         // Iterate through the dynamicAttributes and process each key-value pair
         for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
-            System.out.println("======entering=======");
             String key = entry.getKey();
             String value = entry.getValue().toString();
 
             // Split the key by '/'
             String[] parts = key.split("/");
 
-            System.out.println("parts"+parts[0]);
-
             String method;
 
             // Original method
             if (parts.length >= 2 && "Erspan Encapsulation".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "erspan_encapsulation";
@@ -251,7 +245,6 @@ public class ActionConfigAdditionalListDTO {
 
 
             if (parts.length >= 2 && "Add CPU VLAN".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "add_cpu_vlan";
@@ -268,7 +261,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Add VLAN".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "add_vlan";
@@ -285,7 +277,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Add MAC Tag".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "add_mac_tag";
@@ -302,7 +293,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Add Tenant Tag".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "add_tenant_tag";
@@ -319,7 +309,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Designated Strip".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "designated_strip";
@@ -336,7 +325,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "VXLAN Encapsulation".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "vxlan_encapsulation";
@@ -353,7 +341,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Time Stamping".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "time_stamping";
@@ -371,7 +358,6 @@ public class ActionConfigAdditionalListDTO {
 
 
             if (parts.length >= 2 && "Slice".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "slice";
@@ -388,7 +374,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Remove Tunnel Header VXLAN".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "remove_tunnel_header_vxlan";
@@ -405,7 +390,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Remove Tunnel Header MPLS".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "remove_tunnel_header_mpls";
@@ -422,7 +406,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Remove Tunnel Header VLAN".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "remove_tunnel_header_vlan";
@@ -439,7 +422,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Remove Tunnel Header GRE".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "remove_tunnel_header_gre";
@@ -456,7 +438,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "GRE Encapsulation".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "gre_encapsulation";
@@ -473,7 +454,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Desensitization".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "desensitization";
@@ -490,7 +470,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Refill DMAC Hash".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "refill_dmac_hash";
@@ -507,7 +486,6 @@ public class ActionConfigAdditionalListDTO {
             }
 
             if (parts.length >= 2 && "Sample Output".equals(parts[0])) {
-                System.out.println("parts.length: " + parts.length);
 
                 // Initialize method and remaining attributes
                 method = "sample_output";
@@ -537,7 +515,6 @@ public class ActionConfigAdditionalListDTO {
     }
 
     public Object toPutMap() {
-        System.out.println("to map for cpu");
         Map<String, Object> map = new HashMap<>();
         if (erspan_encapsulation != null) map.put("erspan_encapsulation", erspan_encapsulation.toPutMap());
         if (add_cpu_vlan != null) map.put("add_cpu_vlan", add_cpu_vlan.toPutMap());

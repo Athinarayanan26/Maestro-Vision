@@ -82,9 +82,7 @@ public class SflowConfigDTO {
 
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
             String key = entry.getKey();
-            System.out.println("=======key========"+key);
             Object value = entry.getValue();
-            System.out.println("======value========" +value);
 
             // Check if the key should be processed
             if (!"version".equals(key) && !"sflow_enable".equals(key) && !"sflow_flow_drop_enable".equals(key) &&
@@ -93,10 +91,8 @@ public class SflowConfigDTO {
                     !"deviceId".equals(key) && !"isUpdate".equals(key)) {
 
                 if (value instanceof Map) {
-                    System.out.println("====value====="+value);
                     @SuppressWarnings("unchecked")
                     Map<String, Object> valueMap = (Map<String, Object>) value;
-                    System.out.println("====valueMap====" +valueMap);
 
                     // Pass the value map to the constructor of SflowConfigInterfaceDTO
                     SflowConfigInterfaceDTO interfaceDTO = new SflowConfigInterfaceDTO(valueMap);
@@ -109,7 +105,7 @@ public class SflowConfigDTO {
 
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("Converting DTO to Map:" + map);
+        //System.out.println("Converting DTO to Map:" + map);
 
         // Static fields mapping
         if (this.version != null && !this.version.isEmpty()) {
@@ -125,11 +121,11 @@ public class SflowConfigDTO {
             map.put("src_ip", this.src_ip);
         }
         if (this.dst_ip != null && !this.dst_ip.isEmpty()) {
-            System.out.println("dst_ip: " + this.dst_ip);
+            //System.out.println("dst_ip: " + this.dst_ip);
             map.put("dst_ip", this.dst_ip);
         }
         if (this.src_port != null) {
-            System.out.println("src_port: " + this.src_port);
+            //System.out.println("src_port: " + this.src_port);
             map.put("src_port", this.src_port);
         }
         if (this.dst_port != null) {
@@ -154,7 +150,7 @@ public class SflowConfigDTO {
                 String[] keyParts = key.split("/");
                 if (keyParts.length > 1) {
 
-                    System.out.println("values in part 0"+keyParts[0]);
+                    //System.out.println("values in part 0"+keyParts[0]);
                     // Construct the new key without the prefix
                     String part2 = keyParts[1]; // Take the part after the prefix
 
@@ -169,8 +165,8 @@ public class SflowConfigDTO {
 
                     // Set dynamic attributes and retrieve the combined map'
                     combMap = interfaceDTO.setSimpleValue(dynamicAttributes);
-                    System.out.println("=====DYNAMIC=====" + dynamicAttributes);
-                    System.out.println("combMap=========" + combMap);
+                    //System.out.println("=====DYNAMIC=====" + dynamicAttributes);
+                    //System.out.println("combMap=========" + combMap);
                     modifiedSflowParams.put(keyParts[0],combMap);
 
 
@@ -181,7 +177,7 @@ public class SflowConfigDTO {
         }
         //map.putAll(modifiedSflowParams);
         map.putAll(modifiedSflowParams);
-            System.out.println("====sflow map====" + map);
+            //System.out.println("====sflow map====" + map);
             return map;
 
     }
@@ -189,7 +185,7 @@ public class SflowConfigDTO {
 /*
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("Converting DTO to Map:" + map);
+        //System.out.println("Converting DTO to Map:" + map);
 
         // Static fields mapping
         if (this.version != null && !this.version.isEmpty()) {
@@ -205,11 +201,11 @@ public class SflowConfigDTO {
             map.put("src_ip", this.src_ip);
         }
         if (this.dst_ip != null && !this.dst_ip.isEmpty()) {
-            System.out.println("dst_ip: " + this.dst_ip);
+            //System.out.println("dst_ip: " + this.dst_ip);
             map.put("dst_ip", this.dst_ip);
         }
         if (this.src_port != null) {
-            System.out.println("src_port: " + this.src_port);
+            //System.out.println("src_port: " + this.src_port);
             map.put("src_port", this.src_port);
         }
         if (this.dst_port != null) {
@@ -246,7 +242,7 @@ public class SflowConfigDTO {
 
         map.putAll(modifiedSflowParams);
 
-        System.out.println("====sflow map====" + map);
+        //System.out.println("====sflow map====" + map);
         return map;
     }
 */

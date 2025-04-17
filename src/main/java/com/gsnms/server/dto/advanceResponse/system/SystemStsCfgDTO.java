@@ -49,10 +49,8 @@ public class SystemStsCfgDTO {
     private String status;
 
     public SystemStsCfgDTO(Map<String, Object> dynamicValue) {
-        System.out.println("dynamicvale"+dynamicValue);
         if (dynamicValue != null) {
             Map<String, Object> last_status = (Map<String, Object>) dynamicValue.get("laststatus");
-            System.out.println("=====laststatus====="+laststatus);
             this.laststatus = last_status != null ? new SystemStsListDTO(last_status) : null;
             AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
             this.status = dynamicValue.containsKey("status") ? advanceCommonUtils.convertToString(dynamicValue.get("status")) : "idle   ";

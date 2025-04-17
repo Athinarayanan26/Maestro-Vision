@@ -40,21 +40,21 @@ public class ActionConfigMacListDTO {
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        //System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
+            //System.out.println("key & value" + key + "," + value);
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
-                System.out.println("switchfield");
+                //System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
             if (key.equals("Mac Tag Port Type")) {
-                System.out.println("sample_output_mode");
+                //System.out.println("sample_output_mode");
                 resultMap.put("mac_tag_port_type", value);
             } else if (key.equals("Mac Tag Region")) {
                 resultMap.put("mac_tag_region", value);
@@ -65,7 +65,7 @@ public class ActionConfigMacListDTO {
             }
 
         }
-        System.out.println("Result Map: " + resultMap);
+        //System.out.println("Result Map: " + resultMap);
         return resultMap;
 
     }

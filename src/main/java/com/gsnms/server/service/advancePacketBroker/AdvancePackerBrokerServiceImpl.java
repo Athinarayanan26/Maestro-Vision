@@ -144,10 +144,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private RuleToActionRepository ruleToActionRepository;
 
     public static String toJsonString(Map<String, Object> map) {
-        System.out.println("===map===TOJSON" + map);
         try {
             ObjectMapper objectMapper = new ObjectMapper();
-            System.out.println("=======objectMapper========" + objectMapper);
             return objectMapper.writeValueAsString(map);
         } catch (JsonProcessingException e) {
             e.printStackTrace();
@@ -314,7 +312,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 advanceUpdateDBUtils.updateIGConfig(interfaceConfigListDTO.getInterfaceId(), interfaceConfigListDTO, interfaceConfigListDTO.getDeviceId());
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
-                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+                ////System.out.println("PATCH request failed with status: " + response.getStatusCode());
                 return ResponseEntity
                         .status(400)
                         .body(new BaseResponseDTO(response.getBody(), 400));
@@ -420,7 +418,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            //System.out.println("mapRequest" + mapRequest);
+            ////System.out.println("mapRequest" + mapRequest);
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
             String status = response.getBody();
@@ -935,11 +933,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
             }
 
-            System.out.println("========url========: " + url);
+            ////System.out.println("========url========: " + url);
             ObjectMapper objectMapper = new ObjectMapper();
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
-            System.out.println("Generated Patch Payload: " + patchPayload);
+            //System.out.println("Generated Patch Payload: " + patchPayload);
 
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
@@ -956,11 +954,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                         actions.setDeviceId(deviceBaseDTO.getDeviceId());
                     }
                     Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
-                    System.out.println("map from db : " + mapFromDb);
+                    //System.out.println("map from db : " + mapFromDb);
 
                     // Update database with nested map structure
                     mapFromDb = dbPatchMappings(prefix, rootMap, mapFromDb);
-                    System.out.println("after mapping the values " + mapFromDb);
+                    //System.out.println("after mapping the values " + mapFromDb);
                     actions.setConfig(mapFromDb);
                     actionsRepository.save(actions);
                      */
@@ -1227,8 +1225,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     private ResponseEntity<String> getDeviceConnect(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
-        System.out.println("url " + url);
-        System.out.println(" payload " + mapRequest);
+        //System.out.println("url " + url);
+        //System.out.println(" payload " + mapRequest);
         ResponseEntity<String> response = null;
         String status;
         HttpHeaders headers = new HttpHeaders();
@@ -1245,13 +1243,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }catch (HttpClientErrorException | HttpServerErrorException e) {
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
-        System.out.println("response " + response);
+        //System.out.println("response " + response);
         return response;
     }
 
     private ResponseEntity<String> getDeviceConnects(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
-        System.out.println("url " + url);
-        System.out.println("payload " + mapRequest);
+        //System.out.println("url " + url);
+        //System.out.println("payload " + mapRequest);
         ResponseEntity<String> response = null;
 
         HttpHeaders headers = new HttpHeaders();
@@ -1269,7 +1267,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             return ResponseEntity.status(e.getStatusCode().value()).body(e.getStatusText());
         }
-        System.out.println("response " + response);
+        //System.out.println("response " + response);
         return response;
     }
 
@@ -1282,12 +1280,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
-            System.out.println("response valuye"+response);
+            //System.out.println("response valuye"+response);
             String status = response.getBody();
-            System.out.println("respose body"+response.getBody() + "," +response.getStatusCode());
+            //System.out.println("respose body"+response.getBody() + "," +response.getStatusCode());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
                 Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
-                System.out.println("actions inside");
+                //System.out.println("actions inside");
                 ActionsEntity actions;
                 if (existingActionsOpt.isPresent()) {
                     actions = existingActionsOpt.get();
@@ -1319,12 +1317,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
             // Convert DTO to map
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            //System.out.println("=== Map Request ===: " + mapRequest);
+            ////System.out.println("=== Map Request ===: " + mapRequest);
 
             // Serialize the map to JSON for debugging
             try {
                 String requestJson = objectMapper.writeValueAsString(mapRequest);
-               // System.out.println("=== JSON Payload Sent to Device ===: " + requestJson);
+               // //System.out.println("=== JSON Payload Sent to Device ===: " + requestJson);
             } catch (JsonProcessingException e) {
                 System.err.println("Error serializing map to JSON: " + e.getMessage());
                 e.printStackTrace();
@@ -1334,11 +1332,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             // REST API call
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
-            System.out.println("=== Response ===: " + response);
+            //System.out.println("=== Response ===: " + response);
 
             // Check response status
             String status = response.getBody();
-            System.out.println("=== Response Body ===: " + status + ", " + response.getStatusCode());
+            //System.out.println("=== Response Body ===: " + status + ", " + response.getStatusCode());
 
             if (response != null && response.getStatusCode() == HttpStatus.OK ||
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
@@ -1470,7 +1468,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                             }
                         }
                     } else {
-                        System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
+                        //System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
                     }
                 } else {
                     dbMap.put(key, updatedValues);
@@ -1484,7 +1482,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                         Map<String, Object> newMap = new HashMap<>((Map<String, Object>) item);
                         mergedList.add(newMap);
                     } else {
-                        System.out.println("Warning: Skipping non-map item in list for key " + key);
+                        //System.out.println("Warning: Skipping non-map item in list for key " + key);
                     }
                 }
 
@@ -1496,7 +1494,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
                 dbMap.put(key, mergedList);
             } else {
-                System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type.");
+                //System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type.");
             }
         }
         return dbMap;
@@ -2057,7 +2055,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                             }
                         }
                     } else {
-                        System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
+                        //System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
                     }
                 } else {
                     dbMap.put(key, updatedValues);
@@ -2071,7 +2069,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     if (item instanceof Map) {
                         mergedList.add(new HashMap<>((Map<String, Object>) item));
                     } else {
-                        System.out.println("Warning: Skipping non-map item in list for key " + key);
+                        //System.out.println("Warning: Skipping non-map item in list for key " + key);
                     }
                 }
 
@@ -2088,7 +2086,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 dbMap.put(key, updatedValue);
             } else {
                 // Log unsupported types
-                System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type: " + updatedValue.getClass().getName());
+                //System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type: " + updatedValue.getClass().getName());
             }
         }
         return dbMap;
@@ -2145,18 +2143,18 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             dbMap = new HashMap<>();
         }
         if (updatedMap == null) {
-            System.out.println("Updated map is null, nothing to update.");
+            //System.out.println("Updated map is null, nothing to update.");
             return dbMap;
         }
 
-        System.out.println("Map from db: " + dbMap);
-        System.out.println("Values to map: " + updatedMap);
+        //System.out.println("Map from db: " + dbMap);
+        //System.out.println("Values to map: " + updatedMap);
 
         // Loop through the updatedMap
         for (Map.Entry<String, Object> entry : updatedMap.entrySet()) {
             String key = entry.getKey();
             Map<String, Object> updatedValues = (Map<String, Object>) entry.getValue();
-            System.out.println("Key & updated values: " + key + ", " + updatedValues);
+            //System.out.println("Key & updated values: " + key + ", " + updatedValues);
 
             // Check if dbMap contains the key
             if (dbMap.containsKey(key)) {
@@ -2218,7 +2216,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                             }
                         }
                     } else {
-                        System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
+                        //System.out.println("Warning: Expected a Map in dbMap for key " + key + ", but found a different type.");
                     }
                 } else {
                     dbMap.put(key, updatedValues);
@@ -2232,7 +2230,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                         Map<String, Object> newMap = new HashMap<>((Map<String, Object>) item);
                         mergedList.add(newMap);
                     } else {
-                        System.out.println("Warning: Skipping non-map item in list for key " + key);
+                        //System.out.println("Warning: Skipping non-map item in list for key " + key);
                     }
                 }
 
@@ -2245,7 +2243,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
                 dbMap.put(key, mergedList);
             } else {
-                System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type.");
+                //System.out.println("Warning: Skipping key " + key + " as it contains an unsupported type.");
             }
         }
         return dbMap;
@@ -2529,9 +2527,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/config";
-            System.out.println("url name "+ url);
+            //System.out.println("url name "+ url);
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
-            System.out.println("response body"+response);
+            //System.out.println("response body"+response);
             String status = response.getBody();
 
             // Check response status to proceed with database update
@@ -2577,13 +2575,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = (Map<String, Object>) interfaceIntfConfigDTO.toMap();
-            System.out.println("map reuqest data"+mapRequest);
+            //System.out.println("map reuqest data"+mapRequest);
             String url = "https://" + interfaceIntfConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/intf_config/" + interfaceIntfConfigDTO.getId();
             //      String url = "https://" + interfaceIntfConfigDTO.getDeviceId() + ":2020/rest/v1/interfaces/intf_config" ;
 
-            System.out.println("url name "+ url);
+            //System.out.println("url name "+ url);
             response = getDeviceConnect(mapRequest, interfaceIntfConfigDTO.getIsUpdate(), url, interfaceIntfConfigDTO.getDeviceId());
-            System.out.println("response body"+response);
+            //System.out.println("response body"+response);
             String status = response.getBody();
 
             // Check response status to proceed with database update
@@ -2632,16 +2630,16 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String key = entry.getKey();
             Object updatedValue = entry.getValue();
 
-            System.out.println("Processing key: " + key + ", updated value: " + updatedValue);
+            //System.out.println("Processing key: " + key + ", updated value: " + updatedValue);
 
             // Check if the key exists in the existing interface configuration
             if (existingInterfaceConfig.containsKey(key)) {
                 Object existingValue = existingInterfaceConfig.get(key);
-                System.out.println("Existing value for key '" + key + "': " + existingValue);
+                //System.out.println("Existing value for key '" + key + "': " + existingValue);
 
                 // Handle nested maps
                 if (updatedValue instanceof Map && existingValue instanceof Map) {
-                    System.out.println("Merging nested map for key: " + key);
+                    //System.out.println("Merging nested map for key: " + key);
                     Map<String, Object> nestedUpdatedMap = (Map<String, Object>) updatedValue;
                     Map<String, Object> nestedDbMap = (Map<String, Object>) existingValue;
 
@@ -2650,13 +2648,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 } else {
                     // Overwrite non-null updated values
                     if (updatedValue != null) {
-                        System.out.println("Updating key '" + key + "' with value: " + updatedValue);
+                        //System.out.println("Updating key '" + key + "' with value: " + updatedValue);
                         existingInterfaceConfig.put(key, updatedValue);
                     }
                 }
             } else {
                 // Add new key-value pairs from the updated map to the interface configuration
-                System.out.println("Adding new key '" + key + "' with value: " + updatedValue);
+                //System.out.println("Adding new key '" + key + "' with value: " + updatedValue);
                 existingInterfaceConfig.put(key, updatedValue);
             }
         }
@@ -2797,8 +2795,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     private ResponseEntity<String> patchConnect(String value, String url, String deviceId) {
-        System.out.println("url " + url);
-        System.out.println("payload " + value);
+        //System.out.println("url " + url);
+        //System.out.println("payload " + value);
         HttpHeaders headers = new HttpHeaders();
         ResponseEntity<String> response = null;
         String status;
@@ -2807,11 +2805,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
             String login = advanceCommonUtils.getUserLogin(deviceId);
             response = restTemplate.exchange(url, HttpMethod.PATCH, requestEntity, String.class);
-            System.out.println("response in try"+response);
+            //System.out.println("response in try"+response);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
-        System.out.println("response " + response);
+        //System.out.println("response " + response);
         return response;
     }
 
@@ -2841,7 +2839,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/netflow/config";
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
-            System.out.println("patch payload"+patchPayload);
+            //System.out.println("patch payload"+patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
@@ -3104,9 +3102,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowConfig(deviceBaseDTO);
 
             ObjectMapper objectMapper = new ObjectMapper();
-            System.out.println("mapPatchRequest=========="+mapPatchRequest);
+            //System.out.println("mapPatchRequest=========="+mapPatchRequest);
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
-            System.out.println("patch payload"+patchPayload);
+            //System.out.println("patch payload"+patchPayload);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
@@ -3143,8 +3141,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     private Map<String, Object> dbPatchMap(String key, Map<String, Object> updatedValues, Map<String, Object> dbMap) {
-        System.out.println("Initial dbMap: " + dbMap);
-        System.out.println("Updates: " + updatedValues);
+        //System.out.println("Initial dbMap: " + dbMap);
+        //System.out.println("Updates: " + updatedValues);
 
         if (dbMap.containsKey(key)) {
             Map<String, Object> dbInstance = (Map<String, Object>) dbMap.get(key);
@@ -3164,7 +3162,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } else {
             dbMap.put(key, updatedValues); // Handle new key
         }
-        System.out.println("Updated dbMap: " + dbMap);
+        //System.out.println("Updated dbMap: " + dbMap);
         return dbMap;
     }
 
@@ -3264,11 +3262,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             ObjectMapper objectMapper = new ObjectMapper();
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
-            System.out.println("url===="+url);
-            System.out.println("patchPayload===="+patchPayload);
+            //System.out.println("url===="+url);
+            //System.out.println("patchPayload===="+patchPayload);
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-                System.out.println("respose val"+response.getStatusCode());
+                //System.out.println("respose val"+response.getStatusCode());
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     ElagEntity elag;
@@ -3356,20 +3354,20 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     private Map<String, Object> dbPatchMapping(String key, Map<String, Object> updatedValues, Map<String, Object> dbMap) {
-        System.out.println("db map values"+dbMap);
-        System.out.println("db map updates values"+updatedValues);
+        //System.out.println("db map values"+dbMap);
+        //System.out.println("db map updates values"+updatedValues);
         if (dbMap.containsKey(key)) {
-            System.out.println("entering if");
+            //System.out.println("entering if");
             Map<String, Object> dbInstance = (Map<String, Object>) dbMap.get(key);
 
             // Update each field in the dbInstance with values from the updatedValues
             for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
-                System.out.println("entering for");
+                //System.out.println("entering for");
                 String field = updatedEntry.getKey();
                 Object newValue = updatedEntry.getValue();
 
                 if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
-                    System.out.println("entering insrance");
+                    //System.out.println("entering insrance");
                     Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
                     Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
 
@@ -3391,7 +3389,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             }
             dbMap.put(key, dbInstance);
         } else {
-            System.out.println("coming here");
+            //System.out.println("coming here");
             dbMap.put(key, updatedValues);
         }
         return dbMap;
@@ -3515,7 +3513,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
                     mapFromDb.put(entry.getKey(), entry.getValue());
                 }
-                System.out.println("after mapping " + mapFromDb);
+                //System.out.println("after mapping " + mapFromDb);
                 gtpv2.setConfig(mapFromDb);
                 gtpv2Repository.save(gtpv2);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));

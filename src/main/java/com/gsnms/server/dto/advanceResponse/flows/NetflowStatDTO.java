@@ -56,19 +56,7 @@ public class NetflowStatDTO {
     private Object netflow_data_submit_timer;
 
 
-    public NetflowStatDTO(Map<String, Object> netflowMap) {   //DEFAULT VALUES CHECKED
-//        this.netflow_send_tempalte_pkts = netflowMap.containsKey("netflow_send_tempalte_pkts") ? Object.valueOf(netflowMap.get("netflow_send_tempalte_pkts")) : "";
-//        this.netflow_send_data_pkts = netflowMap.containsKey("netflow_send_data_pkts") ? Object.valueOf(netflowMap.get("netflow_send_data_pkts")) : "";
-//        this.netflow_data_delete_timer = netflowMap.containsKey("netflow_data_delete_timer") ? Object.valueOf(netflowMap.get("netflow_data_delete_timer")) : "";
-//        this.package_sequence = netflowMap.containsKey("package_sequence") ? Object.valueOf(netflowMap.get("package_sequence")) : "";
-//        this.reserved = netflowMap.containsKey("reserved") ? Object.valueOf(netflowMap.get("reserved")) : "";
-//        this.collected_pkt_cnt = netflowMap.containsKey("collected_pkt_cnt") ? Object.valueOf(netflowMap.get("collected_pkt_cnt")) : "";
-//        this.netflow_data_submit_timer_fail = netflowMap.containsKey("netflow_data_submit_timer_fail") ? Object.valueOf(netflowMap.get("netflow_data_submit_timer_fail")) : "";
-//        this.collected_bytes_cnt = netflowMap.containsKey("collected_bytes_cnt") ? Object.valueOf(netflowMap.get("collected_bytes_cnt")) : "";
-//        this.netflow_session_create = netflowMap.containsKey("netflow_session_create") ? Object.valueOf(netflowMap.get("netflow_session_create")) : "";
-//        this.netflow_session_delete = netflowMap.containsKey("netflow_session_delete") ? Object.valueOf(netflowMap.get("netflow_session_delete")) : "";
-//        this.netflow_data_submit_timer = netflowMap.containsKey("netflow_data_submit_timer") ? Object.valueOf(netflowMap.get("netflow_data_submit_timer")) : "";
-
+    public NetflowStatDTO(Map<String, Object> netflowMap) {   
         this.netflow_send_tempalte_pkts = netflowMap.getOrDefault("netflow_send_tempalte_pkts", "0");
         this.netflow_send_data_pkts = netflowMap.getOrDefault("netflow_send_data_pkts", "0");
         this.netflow_data_delete_timer = netflowMap.getOrDefault("netflow_data_delete_timer", "0");
@@ -85,8 +73,6 @@ public class NetflowStatDTO {
 
     public Map<String, Object> toMap() {
             Map<String, Object> map = new HashMap<>();
-            System.out.println("Converting DTO to Map:");
-
 
             // New fields
             putValue(map, "netflow_send_tempalte_pkts", this.netflow_send_tempalte_pkts);
@@ -107,9 +93,9 @@ public class NetflowStatDTO {
         private void putValue(Map<String, Object> map, String key, Object value) {
             if (value != null) {
                 map.put(key, value);
-                System.out.println(key + ": " + value);
+                //System.out.println(key + ": " + value);
             } else {
-                System.out.println(key + ": null (not added to map)");
+                //System.out.println(key + ": null (not added to map)");
             }
 
     }

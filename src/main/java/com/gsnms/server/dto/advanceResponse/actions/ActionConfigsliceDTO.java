@@ -35,13 +35,11 @@ public class ActionConfigsliceDTO {
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
@@ -59,7 +57,6 @@ public class ActionConfigsliceDTO {
             }
 
         }
-        System.out.println("Result Map: " + resultMap);
         return resultMap;
     }
     // toMap function

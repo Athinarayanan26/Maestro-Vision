@@ -69,7 +69,6 @@ public class ElagStatDTO {
 
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("Converting DTO to Map: " + map);
 
         Map<String, Object> modifiedElagParams = new HashMap<>();
 
@@ -93,7 +92,6 @@ public class ElagStatDTO {
         }
 
         map.putAll(modifiedElagParams);
-        System.out.println("====Final map====" + map);
         return map;
     }
 

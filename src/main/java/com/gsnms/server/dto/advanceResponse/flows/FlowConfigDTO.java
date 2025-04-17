@@ -37,25 +37,13 @@ public class FlowConfigDTO {
 
         Map<String, Object> map = new HashMap<>();
 
-
-//        map.put("only_outer_stat_enable", this.only_outer_stat_enable != null ? this.only_outer_stat_enable:"0");
-//        System.out.println("only_outer_stat_enable: " + this.only_outer_stat_enable);
-//
-//        map.put("tcp_flow_enable", this.tcp_flow_enable != null ? this.tcp_flow_enable : 0);
-//        System.out.println("tcp_flow_enable: " + this.tcp_flow_enable);
-
-
-
         if (this.only_outer_stat_enable != null) {
             map.put("only_outer_stat_enable", this.only_outer_stat_enable);
         }
-        System.out.println("only_outer_stat_enable: " + this.only_outer_stat_enable);
 
         if (this.tcp_flow_enable != null) {
             map.put("tcp_flow_enable", this.tcp_flow_enable);
         }
-        System.out.println("tcp_flow_enable: " + this.tcp_flow_enable);
-
 
         return map;
     }

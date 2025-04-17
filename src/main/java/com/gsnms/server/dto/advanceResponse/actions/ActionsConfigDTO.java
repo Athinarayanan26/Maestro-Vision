@@ -77,9 +77,9 @@ public class ActionsConfigDTO {
 
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("Converting DTO to Map:" + map);
+        //System.out.println("Converting DTO to Map:" + map);
 
-        System.out.println("======actionsParams====="+actionsParams);
+        //System.out.println("======actionsParams====="+actionsParams);
 
         Map<String, Object> modifiedSflowParams = new HashMap<>();
         Map<String, Object> combMap = new HashMap<>();
@@ -92,7 +92,7 @@ public class ActionsConfigDTO {
             // Split the key by "/"
             String[] keyParts = key.split("/");
 
-            System.out.println("====keyParts==="+keyParts);
+            //System.out.println("====keyParts==="+keyParts);
 
             // Check if keyParts contains more than just the prefix
             if (keyParts.length > 1) {
@@ -108,20 +108,20 @@ public class ActionsConfigDTO {
                 // Add part2 (new key without thme prefix) and value to dynamicAttributes
                 dynamicAttributes.put(part2, value);
 
-                System.out.println("===dynamicAttributes valueeeeeeee==="+dynamicAttributes);
+                //System.out.println("===dynamicAttributes valueeeeeeee==="+dynamicAttributes);
                 // Set dynamic attributes and retrieve the combined map
                 combMap = interfaceDTO.toMap(dynamicAttributes);
-                System.out.println("=====DYNAMIC=====" + dynamicAttributes);
-                System.out.println("combMap=========" + combMap);
+                //System.out.println("=====DYNAMIC=====" + dynamicAttributes);
+                //System.out.println("combMap=========" + combMap);
 
                 // Add to modifiedSflowParams
                 modifiedSflowParams.putAll(combMap);
 
 
-                System.out.println("=====modifiedSflowParams======="+modifiedSflowParams);
+                //System.out.println("=====modifiedSflowParams======="+modifiedSflowParams);
             }
         }
-        System.out.println("=====modifiedSflowParams======="+modifiedSflowParams);
+        //System.out.println("=====modifiedSflowParams======="+modifiedSflowParams);
         return modifiedSflowParams;
     }
 
@@ -129,9 +129,9 @@ public class ActionsConfigDTO {
 
     @JsonAnySetter
     public void setActionParams(String key, Object value) {
-        System.out.println("====setActionParams====");
+        //System.out.println("====setActionParams====");
         actionsParams.put(key, value);
-        System.out.println("==actionsParams=="+actionsParams);
+        //System.out.println("==actionsParams=="+actionsParams);
     }
 
     @JsonAnyGetter
@@ -143,9 +143,9 @@ public class ActionsConfigDTO {
 
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("to put mapping");
+        //System.out.println("to put mapping");
         for (Map.Entry<String, ActionsConfigListDTO> entry : interfaceId.entrySet()) {
-            System.out.println("insode for loop");
+            //System.out.println("insode for loop");
             String key = entry.getKey();
             ActionsConfigListDTO interfaceDTO = entry.getValue();
             map.put(key, interfaceDTO != null ? interfaceDTO.toPutMap() : null);

@@ -45,21 +45,21 @@ public class ActionConfigEncapsListDTO {
 
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        //System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value"+key + ","+value);
+            //System.out.println("key & value"+key + ","+value);
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
-                System.out.println("switchfield");
+                //System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
             if (key.equals("Erspan Destination Mac")) {
-                System.out.println("erspan_dmac");
+                //System.out.println("erspan_dmac");
                 resultMap.put("erspan_dmac", value);
             } else if (key.equals("Erspan Destination Ip")) {
                 resultMap.put("erspan_dip", value);
@@ -72,7 +72,7 @@ public class ActionConfigEncapsListDTO {
             }
         }
 
-        System.out.println("Result Map: " + resultMap);
+        //System.out.println("Result Map: " + resultMap);
         return resultMap;  // Return the mapped attributes
     }
     // toMap function to convert DTO fields back to a Map
