@@ -492,21 +492,92 @@ const RuleConfigForm = ({
 
   return (
     <>
-      {" "}
-      <div className="p-1 d-flex flex-row   justify-content-between">
+      <div className="p-1 d-flex flex-row justify-content-between">
         <div>
           <strong>Rule Configuration:</strong>
         </div>
-        <div className="p-1 d-flex flex-row justify-content-between">
+        <div className="p-1 d-flex flex-row gap-1 justify-content-between">
+          <Button
+            id={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
+            onClick={handleSubmit}
+            disabled={
+              isLoading || (isEdit && !hasChanges()) || !isFormValid()
+            }
+            style={{
+              width: "30px",
+              height: "28px",
+              padding: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "4px",
+              background: "#e6fff0",
+              border: "1px solid #10b981",
+              color: "#10b981",
+              opacity:
+                isLoading || (isEdit && !hasChanges()) || !isFormValid()
+                  ? 0.6
+                  : 1,
+            }}
+          >
+            {isLoading ? (
+              <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
+            ) : (
+              <RiSaveLine style={{ fontSize: "14px" }} />
+            )}
+          </Button>
+          <UncontrolledTooltip
+            placement="bottom"
+            target={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
+          >
+            {isEdit ? "Update Rule" : "Save Rule"}
+          </UncontrolledTooltip>
+          <Button
+            id="globalResetBtn"
+            onClick={handleGlobalReset}
+            disabled={
+              !hasFormData(formData) ||
+              (isEdit &&
+                (!ruleType === "combined" || combinedRules.length === 0))
+            }
+            style={{
+              width: "28px",
+              height: "28px",
+              padding: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: "4px",
+              background: "#fff3cd",
+              border: "1px solid #ffc107",
+              color: "#ffc107",
+              opacity:
+                !hasFormData(formData) ||
+                (isEdit &&
+                  (!ruleType === "combined" ||
+                    combinedRules.length === 0))
+                  ? 0.6
+                  : 1,
+            }}
+          >
+           <RiBrush2Line style={{ fontSize: "14px" }} />
+          </Button>
+          <UncontrolledTooltip placement="bottom" target="globalResetBtn">
+            Reset All Fields
+          </UncontrolledTooltip>
           {!isNew && (
-            <Button
-              style={{ ...EditButton }}
-              onClick={() => {
-                setIsEdit(!isEdit);
-              }}
-            >
-              <i className="ri-edit-line" />
-            </Button>
+            <>
+              <Button
+                style={{ ...EditButton,
+                width: "28px",
+                height: "28px",}}
+                onClick={() => {
+                  setIsEdit(!isEdit);
+                }}
+              >
+                <i className="ri-edit-line" />
+              </Button>
+           </>
           )}
         </div>
       </div>
@@ -545,7 +616,6 @@ const RuleConfigForm = ({
                   </Input>
                 </FormGroup>
               </Col>
-
               {ruleType === "combined" && (
                 <Col md={4}>
                   <FormGroup>
@@ -564,79 +634,6 @@ const RuleConfigForm = ({
                   </FormGroup>
                 </Col>
               )}
-              <Col md={2} className="hstack gap-2">
-                <Button
-                  id={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
-                  onClick={handleSubmit}
-                  disabled={
-                    isLoading || (isEdit && !hasChanges()) || !isFormValid()
-                  }
-                  style={{
-                    width: "28px",
-                    height: "28px",
-                    padding: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: "4px",
-                    background: "#e6fff0",
-                    border: "1px solid #10b981",
-                    color: "#10b981",
-                    opacity:
-                      isLoading || (isEdit && !hasChanges()) || !isFormValid()
-                        ? 0.6
-                        : 1,
-                  }}
-                >
-                  {isLoading ? (
-                    <Spinner
-                      size="sm"
-                      style={{ width: "14px", height: "14px" }}
-                    />
-                  ) : (
-                    <RiSaveLine style={{ fontSize: "14px" }} />
-                  )}
-                </Button>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
-                >
-                  {isEdit ? "Update Rule" : "Save Rule"}
-                </UncontrolledTooltip>
-                <Button
-                  id="globalResetBtn"
-                  onClick={handleGlobalReset}
-                  disabled={
-                    !hasFormData(formData) ||
-                    (isEdit &&
-                      (!ruleType === "combined" || combinedRules.length === 0))
-                  }
-                  style={{
-                    width: "28px",
-                    height: "28px",
-                    padding: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderRadius: "4px",
-                    background: "#fff3cd",
-                    border: "1px solid #ffc107",
-                    color: "#ffc107",
-                    opacity:
-                      !hasFormData(formData) ||
-                      (isEdit &&
-                        (!ruleType === "combined" ||
-                          combinedRules.length === 0))
-                        ? 0.6
-                        : 1,
-                  }}
-                >
-                  <RiBrush2Line style={{ fontSize: "14px" }} />
-                </Button>
-                <UncontrolledTooltip placement="bottom" target="globalResetBtn">
-                  Reset All Fields
-                </UncontrolledTooltip>
-              </Col>
             </Row>
             {renderFormFields()}
           </Form>
