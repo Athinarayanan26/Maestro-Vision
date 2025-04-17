@@ -471,6 +471,7 @@ const RuleConfigForm = ({
                   }
                   invalid={
                     field.type === "number" &&
+                    formData?.[type]?.[field.name] !== undefined &&
                     formData[type][field.name] !== "" &&
                     (formData[type][field.name] < field.min ||
                       formData[type][field.name] > field.max)

@@ -76,9 +76,9 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
     const ACL_id = key.replace("Group ", "group_");
     if (key.includes("group_")) {
       const temp = key.replace("group_", "Group ");
-      setSelectedGroup(temp);
+      setSelectedGroup(()=>temp);
     } else {
-      setSelectedGroup(key);
+      setSelectedGroup(()=>key);
     }
     fetchGroupRule();
   };

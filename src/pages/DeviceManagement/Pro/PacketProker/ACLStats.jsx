@@ -45,6 +45,7 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
     },
   }));
 
+  const filteredData = getFilteredData();
   return (
     <div style={{ maxHeight: "400px", overflowY: "auto" }}>
       <Table bordered striped>
@@ -62,21 +63,27 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
           </tr>
         </thead>
         <tbody>
-          {getFilteredData().length > 0 ? (
-            getFilteredData().map(([key, value], index) => (
-              <tr key={index}>
-                <td>{key}</td>
-                <td style={{ textAlign: "center" }}>{value}</td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan={2}>
-                <NoDataFound />
-              </td>
+          {pro_aclStatsLoading ? (
+          <tr>
+            <td colSpan={2} style={{ textAlign: "center" }}>
+              Loading...
+            </td>
+          </tr>
+        ) : !pro_getaclstatsdata.empty ? (
+          filteredData.map(([key, value], index) => (
+            <tr key={index}>
+              <td>{key}</td>
+              <td style={{ textAlign: "center" }}>{value}</td>
             </tr>
-          )}
-        </tbody>
+          ))
+        ) : (
+          <tr>
+            <td colSpan={2}>
+              <NoDataFound />
+            </td>
+          </tr>
+        )}
+      </tbody>
       </Table>
     </div>
   );
