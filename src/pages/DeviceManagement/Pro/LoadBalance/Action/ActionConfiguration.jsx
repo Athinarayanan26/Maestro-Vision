@@ -1576,7 +1576,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         }}
       >
         <div className="d-flex justify-content-between align-items-center me-3 mb-2">
-          <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
+          <div className="d-flex align-items-center gap-2 mb-2 ms-auto">
+{/*           <div className="d-flex justify-content-between align-items-center gap-2 mb-2"> */}
             <Button
               id="refreshButton"
               onClick={handleRefresh}
@@ -3583,17 +3584,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                 </div>
               </Col>
             </Row>
-            <div className="hstack gap-2 justify-content-end">
-              <button type="submit" className="btn btn-success">
-                submit
-              </button>
-              {/* <button type="submit" className="btn btn-success" id="add-btn" disabled={cliuserLoading}>
-                {cliuserLoading ? (
-                  <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-                ) : null}
-                {cliuserLoading ? 'Adding...' : 'Add New User'}
-              </button> */}
-            </div>
           </form>
         ) : (
           <form

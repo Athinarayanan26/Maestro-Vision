@@ -615,7 +615,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             value={activeTab || ""}
           >
             <option value="" disabled hidden>
-              Select an Action
+              Select an Ingress Group
             </option>
             {Object.keys(configData).map((id) => (
               <option key={id} value={id}>
