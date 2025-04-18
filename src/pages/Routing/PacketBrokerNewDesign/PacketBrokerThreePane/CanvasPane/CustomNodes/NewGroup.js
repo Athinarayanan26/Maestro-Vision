@@ -76,7 +76,7 @@ function NewGroup({ data, isConnectable }) {
   const handleStats = useCallback(
     (event) => {
       setEditMap(data?.mapData);
-      setConfTab("Statistics");
+      setConfTab("GroupStatistics");
       setConfigModal(true);
       event.stopPropagation();
     },

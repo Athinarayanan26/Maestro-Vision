@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import ACLStats from "../../../../../DeviceManagement/Pro/PacketProker/ACLStats";
 import {
   CardBody,
   Nav,
@@ -136,6 +137,19 @@ const MapConfiguration = () => {
                     {selectedGroup}
                   </NavLink>
                 </NavItem>
+                <NavItem>
+                  <NavLink
+                    style={{ cursor: "pointer" }}
+                    className={classnames({
+                      active: ConfTab === "GroupStatistics",
+                    })}
+                    onClick={() => {
+                      cardHeaderToggle("GroupStatistics");
+                    }}
+                  >
+                    stats
+                  </NavLink>
+                </NavItem>
               </>
             )}
           </Nav>
@@ -170,6 +184,9 @@ const MapConfiguration = () => {
             <>
               <TabPane tabId="GroupConfig" id="GroupConfig">
                 <ACLRuleToAction />
+              </TabPane>
+              <TabPane tabId="GroupStatistics" id="GroupStatistics">
+                <ACLStats groupId={selectedGroup} />
               </TabPane>
             </>
           )}

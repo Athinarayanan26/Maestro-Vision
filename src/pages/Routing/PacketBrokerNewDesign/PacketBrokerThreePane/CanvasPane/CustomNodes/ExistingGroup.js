@@ -292,7 +292,7 @@ function ExistingGroup({ data, isConnectable }) {
       setCollapseConfigPane(!collapseConfigPane);
       setEditMap(data?.mapData);
       setSelectedGroup(() => incomerNode.replace("IG", "group_"));
-      setConfTab("Statistics");
+      setConfTab("GroupStatistics");
       setConfigModal(true);
       event.stopPropagation();
     },

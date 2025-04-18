@@ -456,7 +456,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       if (displayTitle === "Port List") {
         return (
           <div>
-            <h6 className="fw-bold">{displayTitle}</h6>
             <Row className="align-items-baseline">
               <Col md={2}>
                 <FormGroup className="p-0">

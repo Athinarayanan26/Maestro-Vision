@@ -4,6 +4,7 @@ import React, {
   useImperativeHandle,
   forwardRef,
 } from "react";
+import { useAdvancedPacketBroker } from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context.js";
 import { useParams } from "react-router-dom";
 import { Table } from "reactstrap";
 import NoDataFound from "../NoData";
@@ -13,6 +14,8 @@ import { getAclStatsData } from "../../../../store/actions";
 const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
+  const contextData = useAdvancedPacketBroker() || {};
+  const deviceIpAddress = contextData.deviceId || null;
 
   const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector((state) => ({
     pro_aclStatsLoading: state?.AdvancedPP_reducer?.pro_aclStatsLoading,
@@ -21,8 +24,11 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
 
   const fetchACLStats = async () => {
     const ACL_id = groupId.replace("Group ", "group_");
+    let payload={
+       deviceId: deviceIpAddress ? deviceIpAddress : deviceId, group: ACL_id
+        }
     if (ACL_id && !pro_aclStatsLoading) {
-      dispatch(getAclStatsData({ deviceId, group: ACL_id }));
+      dispatch(getAclStatsData(payload));
     }
   };
 
