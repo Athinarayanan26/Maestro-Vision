@@ -79,7 +79,7 @@ const ACLRuleToAction = () => {
   useEffect(() => {
     const groupIdFromEditMap = EditMap?.["Group ID"];
 
-    if (!groupIdFromEditMap || !selectedGroup || !selectedDevice) return;
+    if (!selectedGroup || !selectedDevice) return;
 
     setLoading(true);
 
@@ -204,13 +204,16 @@ const ACLRuleToAction = () => {
       },
     };
 
-    axios.post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload)
+    axios
+      .post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload)
       .then((response) => {
         console.log("Response", response);
         if (response?.status === 200 || response?.statusCode === 200) {
           toast.success(
             response?.data?.message || "Configuration updated successfully"
           );
+          setConfigModal(false);
+          dispatch(getRule2actionData({ deviceId: selectedDevice }));
         } else {
           toast.error(
             response?.data?.message || "Failed to update configuration"

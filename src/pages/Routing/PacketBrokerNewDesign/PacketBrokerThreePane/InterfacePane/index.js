@@ -13,21 +13,9 @@ import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBr
 import { Input, Card, CardBody, Label, Button, Spinner } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from "../../../../../assets/images/packetbroker/por.svg";
-import { Nav, NavItem, NavLink, TabContent, TabPane } from "reactstrap";
+import { TabContent, TabPane } from "reactstrap";
 import { GoDotFill } from "react-icons/go";
 import "react-toastify/dist/ReactToastify.css";
-import { MultiSelect } from "react-multi-select-component";
-import { useFormik } from "formik";
-import {
-  Global_Interface_Type,
-  Global_Erspan_Type,
-  Global_Basic_Action,
-  Global_Designated_Strip,
-  Global_slice_type,
-  Global_desensitization_offset_type,
-  Global_sample_output_mode,
-  Gloabl_sample_output_layer_type,
-} from "../../../../../common/globalfields";
 
 import {
   ModalFooter,
@@ -65,8 +53,6 @@ const InterfaceList = React.memo(function InterfaceList() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("1");
   const [actionForm, setActionForm] = useState(false);
-  const [deviceChange, setDeviceChange] = useState(null);
-  const [selected, setSelected] = useState([]);
   const dispatch = useDispatch();
   const InterfaceStatus = (ethernet) => {
     const ethernetcheck = interfaceData?.find(
@@ -94,21 +80,22 @@ const InterfaceList = React.memo(function InterfaceList() {
     }),
     shallowEqual
   );
-  const {
-    pro_getinterfacephyLoading,
-    pro_getactiondata,
-    pro_getsflowconfig,
-    pro_getrule2actiondata,
-  } = useSelector((state) => ({
-    pro_getinterfacephyLoading:
-      state.AdvancedPP_reducer.pro_getinterfacephyLoading,
-    pro_getinterfacephy123: state.AdvancedPP_reducer.pro_getinterfacephy,
-    pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
-    pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
-    pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
-    pro_getinterfacestat: state?.AdvancedPP_reducer?.pro_getinterfacestat,
-    pro_getsflowconfig: state?.AdvancedPP_reducer?.pro_getsflowconfig,
-  }));
+
+  const pro_getinterfacephyLoading = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getinterfacephyLoading
+  );
+
+  const pro_getactiondata = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getactiondata
+  );
+
+  const pro_getsflowconfig = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getsflowconfig
+  );
+
+  const pro_getrule2actiondata = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
+  );
 
   const transformInputToOutput = (inputData) => {
     return Object.keys(inputData !== undefined ? inputData : {}).map((key) => ({
@@ -242,7 +229,6 @@ const InterfaceList = React.memo(function InterfaceList() {
   // Event on device select from leftside pannel
   const handleDefaultDeviceSelect = useCallback(
     (deviceId, osVersion) => {
-      //console.log(deviceId)
       setSelectedDevice(deviceId);
       setDeviceId(deviceId);
       setSelectedDeviceOSVersion(osVersion);
@@ -367,7 +353,7 @@ const InterfaceList = React.memo(function InterfaceList() {
 
   const renderInterface = useCallback(
     (iface) => {
-      const { name, isLicensed, isEnable } = iface;
+      const { name, isLicensed, isEnable = true } = iface;
       const displayName = name;
       const className = name.toLowerCase().startsWith("port")
         ? "bg-white"
@@ -380,6 +366,7 @@ const InterfaceList = React.memo(function InterfaceList() {
           selectedDeviceOSVersion === "OCTEONTX") &&
         isEnable;
       const cursorStyle = draggable ? "move" : "not-allowed";
+      const status = InterfaceStatus(displayName);
       return (
         <div
           key={name}
@@ -396,15 +383,12 @@ const InterfaceList = React.memo(function InterfaceList() {
               &nbsp;&nbsp;
               <span
                 className="text-center pl-1"
-                htmlFor="text"
-                style={{ textDecoration: "underline " }}
+                style={{ textDecoration: "underline" }}
               >
                 {displayName}{" "}
-                {InterfaceStatus(displayName) === "up" ? (
-                  <GoDotFill style={{ color: "green" }} />
-                ) : (
-                  <GoDotFill style={{ color: "orange" }} />
-                )}
+                <GoDotFill
+                  style={{ color: status === "up" ? "green" : "orange" }}
+                />
               </span>
             </div>
           </div>
@@ -449,408 +433,6 @@ const InterfaceList = React.memo(function InterfaceList() {
     },
     [onDragStart, selectedDeviceOSVersion]
   );
-
-  const createNewAction = useFormik({
-    enableReinitialize: false,
-    initialValues: {},
-    onSubmit: async (values) => {
-      const basic_action = {};
-      [
-        "Type",
-        "Interfaces",
-        "Load Balance Mode",
-        "Load Balance Weight",
-        "Elags",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          basic_action[param] = values[param];
-        }
-      });
-      const add_cpu_vlan = {};
-      [
-        "Cpu Vlan Interfaces",
-        "Cpu Vlan Load Balance Mode",
-        "Cpu Vlan Load Balance Weight",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          add_cpu_vlan[param] = values[param];
-        }
-      });
-      const edit_mac = {};
-      ["Edit Mac Source", "Edit Mac Destination", "Edit Mac Type"].forEach(
-        (param) => {
-          if (param === "Edit MAC Switch") {
-            edit_mac["Switch"] = values[param];
-          } else if (param in values && values[param]) {
-            edit_mac[param] = values[param];
-          }
-        }
-      );
-      const add_mac_tag = {};
-      [
-        "Mac Tag Port Type",
-        "Mac Tag Region",
-        "Mac Tag Small Province",
-        "Mac Tag Big Province",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Add MAC Tag Switch"
-            ? (add_mac_tag["Switch"] = values[param])
-            : (add_mac_tag[param] = values[param]);
-        }
-      });
-      const sample_output = {};
-      [
-        "Sample Output Interval Base",
-        "Sample Output Interval Start",
-        "Sample Output Interval End",
-        "Sample Output Mode",
-        "Sample Output Layer Type",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Sample Output Switch"
-            ? (sample_output["Switch"] = values[param])
-            : (sample_output[param] = values[param]);
-        }
-      });
-      const refill_dmac_hash = {};
-      ["Hash Modulus", "Ip Length", "Fill Zero Enable"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Refill DMAC Hash Switch"
-            ? (refill_dmac_hash["Switch"] = values[param])
-            : (refill_dmac_hash[param] = values[param]);
-        }
-      });
-      const desensitization = {};
-      [
-        "Desensitization Select Mode",
-        "Desensitization From",
-        "Desensitization To",
-        "Desensitization Regex",
-        "Desensitization Mode",
-        "Desensitization Set Hex",
-        "Desensitization Keyword Offset",
-        "Desensitization Keyword Length",
-        "Desensitization Offset Type",
-        "Desensitization Offset",
-        "Desensitization Length",
-        "Desensitization Rc4 Key",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Desensitization Switch"
-            ? (desensitization["Switch"] = values[param])
-            : (desensitization[param] = values[param]);
-        }
-      });
-      const gre_encapsulation = {};
-      ["Gre Dmac", "Gre Dip", "Gre Dscp"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "GRE Encapsulation Switch"
-            ? (gre_encapsulation["Switch"] = values[param])
-            : (gre_encapsulation[param] = values[param]);
-        }
-      });
-      const remove_tunnel_header_gre = {};
-      ["Remove Tunnel Header Gre Update Crc"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Remove Tunnel Header GRE Switch"
-            ? (remove_tunnel_header_gre["Switch"] = values[param])
-            : (remove_tunnel_header_gre[param] = values[param]);
-        }
-      });
-      const remove_tunnel_header_vlan = {};
-      ["Vlan Layers"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Remove Tunnel Header VLAN Switch"
-            ? (remove_tunnel_header_vlan["Switch"] = values[param])
-            : (remove_tunnel_header_vlan[param] = values[param]);
-        }
-      });
-      const remove_tunnel_header_vxlan = {};
-      ["Vxlan Layers"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Remove Tunnel Header VXLAN Switch"
-            ? (remove_tunnel_header_vxlan["Switch"] = values[param])
-            : (remove_tunnel_header_vxlan[param] = values[param]);
-        }
-      });
-      const remove_tunnel_header_mpls = {};
-      ["Mpls Layers"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Remove Tunnel Header MPLS Switch"
-            ? (remove_tunnel_header_mpls["Switch"] = values[param])
-            : (remove_tunnel_header_mpls[param] = values[param]);
-        }
-      });
-      const vxlan_encapsulation = {};
-      [
-        "Vxlan Dmac",
-        "Vxlan Dip",
-        "Vxlan Dport",
-        "Vxlan Vni",
-        "Vxlan Dscp",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "VXLAN Encapsulation Switch"
-            ? (vxlan_encapsulation["Switch"] = values[param])
-            : (vxlan_encapsulation[param] = values[param]);
-        }
-      });
-      const slice = {};
-      ["Slice Bytes", "Slice Type", "Slice Flag Update"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Slice Switch"
-            ? (slice["Switch"] = values[param])
-            : (slice[param] = values[param]);
-        }
-      });
-      const time_stamping = {};
-      [""].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Time Stamping Switch"
-            ? (time_stamping["Switch"] = values[param])
-            : (time_stamping[param] = values[param]);
-        }
-      });
-      const designated_strip = {};
-      ["Strip Type Of Offset", "Strip Offset", "Strip Length"].forEach(
-        (param) => {
-          if (param in values && values[param]) {
-            param === "Designated Strip Switch"
-              ? (designated_strip["Switch"] = values[param])
-              : (designated_strip[param] = values[param]);
-          }
-        }
-      );
-      const add_vlan = {};
-      [
-        "Vlan Load Balance Mode",
-        "Load Balance Weight",
-        "Vlans",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Add VLAN Switch"
-            ? (add_vlan["Switch"] = values[param])
-            : param === "Load Balance Weight"
-            ? (add_vlan["Load Balance Weight"] = values[param])
-            : (add_vlan[param] = values[param]);
-        }
-      });
-      const add_tenant_tag = {};
-      ["Tenant Vni", "Tenant Id"].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Add Tenant Tag Switch"
-            ? (add_tenant_tag["Switch"] = values[param])
-            : (add_tenant_tag[param] = values[param]);
-        }
-      });
-      const erspan_encapsulation = {};
-      [
-        "Erspan Encapsulation Switch",
-        "Erspan Dmac",
-        "Erspan Dip",
-        "Erspan Type",
-        "Erspan Dscp",
-        "Erspan Session Id",
-      ].forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Erspan Encapsulation Switch"
-            ? (erspan_encapsulation["Switch"] = values[param])
-            : (erspan_encapsulation[param] = values[param]);
-        }
-      });
-
-      const createbasicaction = (requestParams, actionid, basic_action) => {
-        console.log(basic_action);
-        if (Object.keys(basic_action).length > 0) {
-          requestParams["Id"][actionid]["Basis Action"] = basic_action;
-        }
-      };
-
-      const createadvancedaction = (
-        requestParams,
-        actionid,
-        condition1,
-        condition2,
-        advanced_action
-      ) => {
-        if (Object.keys(advanced_action).length > 0) {
-          requestParams["Id"][actionid][condition1][condition2] =
-            advanced_action;
-        }
-      };
-
-      var interfaceLists = selected.map((item) => item.value);
-      if (interfaceLists.length > 0) {
-        basic_action["Interfaces"] = interfaceLists;
-      }
-      const requestParams = {
-        deviceId: deviceId,
-        isUpdate: false,
-        Id: {},
-      };
-      requestParams["Id"][values.actionid] = {};
-      requestParams["Id"][values.actionid]["Basis Action"] = {};
-      //requestParams["Id"][values.actionid]["Basis Action"] = basic_action
-      createbasicaction(requestParams, values.actionid, basic_action);
-      requestParams["Id"][values.actionid]["Additional Action"] = {};
-      // requestParams["Id"][values.actionid]['Additional Action']["Erspan Encapsulation"] = erspan_encapsulation
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Erspan Encapsulation",
-        erspan_encapsulation
-      );
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Add CPU VLAN",
-        add_cpu_vlan
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Add MAC Tag"] = add_mac_tag
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Add MAC Tag",
-        add_mac_tag
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Sample Output"] = sample_output
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Sample Output",
-        sample_output
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Refill DMAC Hash"] = refill_dmac_hash
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Refill DMAC Hash",
-        refill_dmac_hash
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Desensitization"] = desensitization
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Desensitization",
-        desensitization
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header GRE"] = remove_tunnel_header_gre
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Remove Tunnel Header GRE",
-        remove_tunnel_header_gre
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header VLAN"] = remove_tunnel_header_vlan
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Remove Tunnel Header VLAN",
-        remove_tunnel_header_vlan
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header VXLAN"] = remove_tunnel_header_vxlan
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Remove Tunnel Header VXLAN",
-        remove_tunnel_header_vxlan
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Remove Tunnel Header MPLS"] = remove_tunnel_header_mpls
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Remove Tunnel Header MPLS",
-        remove_tunnel_header_mpls
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Slice"] = slice
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Slice",
-        slice
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Time Stamping"] = time_stamping
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Time Stamping",
-        time_stamping
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Designated Strip"] = designated_strip
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Designated Strip",
-        designated_strip
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Add VLAN"] = add_vlan
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Add VLAN",
-        add_vlan
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["Add Tenant Tag"] = add_tenant_tag
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Add Tenant Tag",
-        add_tenant_tag
-      );
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Edit MAC",
-        edit_mac
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["GRE Encapsulation"] = gre_encapsulation
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "GRE Encapsulation",
-        gre_encapsulation
-      );
-      // requestParams["Id"][values.actionid]['Additional Action']["VXLAN Encapsulation"] = vxlan_encapsulation
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "VXLAN Encapsulation",
-        vxlan_encapsulation
-      );
-      //return;
-      if (
-        !Object.keys(requestParams["Id"][values.actionid]["Additional Action"])
-          .length > 0
-      ) {
-        delete requestParams["Id"][values.actionid]["Additional Action"];
-      }
-      if (
-        !Object.keys(requestParams["Id"][values.actionid]["Basis Action"])
-          .length > 0
-      ) {
-        delete requestParams["Id"][values.actionid]["Basis Action"];
-      }
-    },
-  });
 
   return useMemo(
     () => (
@@ -998,177 +580,171 @@ const InterfaceList = React.memo(function InterfaceList() {
                           <div>
                             <SimpleBar style={{ height: "80vh" }}>
                               {device.osVersion === "OCTEONTX" ? (
-                                <>
-                                  <>
-                                    <div>
-                                      <div
-                                        style={{
-                                          display: "flex",
-                                          justifyContent: "flex-start",
-                                          gap: "2px",
-                                          background: "#fff",
-                                          borderRadius: "6px",
-                                          height: "40px",
-                                          position: "sticky",
-                                          top: "0",
-                                          zIndex: "1000",
-                                        }}
-                                      >
-                                        {/* Ingress Tab */}
-                                        <Button
-                                          id="ingressTab"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleClick(e, "1");
-                                          }}
-                                          style={{
-                                            height: "28px",
-                                            padding: "0 2px",
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            gap: "6px",
-                                            borderRadius: "4px",
-                                            background:
-                                              activeTab === "1"
-                                                ? "#f0f7ff"
-                                                : "transparent",
-                                            border: `1px solid ${
-                                              activeTab === "1"
-                                                ? "#0d6efd"
-                                                : "#e0e0e0"
-                                            }`,
-                                            color:
-                                              activeTab === "1"
-                                                ? "#0d6efd"
-                                                : "#666",
-                                            fontSize: "13px",
-                                            fontWeight:
-                                              activeTab === "1" ? "500" : "400",
-                                          }}
-                                        >
-                                          Ingress
-                                        </Button>
-                                        <UncontrolledTooltip
-                                          placement="bottom"
-                                          target="ingressTab"
-                                        >
-                                          Ingress
-                                        </UncontrolledTooltip>
+                                <div>
+                                  <div
+                                    style={{
+                                      display: "flex",
+                                      justifyContent: "flex-start",
+                                      gap: "2px",
+                                      background: "#fff",
+                                      borderRadius: "6px",
+                                      height: "40px",
+                                      position: "sticky",
+                                      top: "0",
+                                      zIndex: "1000",
+                                    }}
+                                  >
+                                    {/* Ingress Tab */}
+                                    <Button
+                                      id="ingressTab"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleClick(e, "1");
+                                      }}
+                                      style={{
+                                        height: "28px",
+                                        padding: "0 2px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        gap: "6px",
+                                        borderRadius: "4px",
+                                        background:
+                                          activeTab === "1"
+                                            ? "#f0f7ff"
+                                            : "transparent",
+                                        border: `1px solid ${
+                                          activeTab === "1"
+                                            ? "#0d6efd"
+                                            : "#e0e0e0"
+                                        }`,
+                                        color:
+                                          activeTab === "1"
+                                            ? "#0d6efd"
+                                            : "#666",
+                                        fontSize: "13px",
+                                        fontWeight:
+                                          activeTab === "1" ? "500" : "400",
+                                      }}
+                                    >
+                                      Ingress
+                                    </Button>
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target="ingressTab"
+                                    >
+                                      Ingress
+                                    </UncontrolledTooltip>
 
-                                        {/* Egress Tab */}
-                                        <Button
-                                          id="egressTab"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleClick(e, "2");
-                                          }}
-                                          style={{
-                                            height: "28px",
-                                            padding: "0 2px",
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            gap: "6px",
-                                            borderRadius: "4px",
-                                            background:
-                                              activeTab === "2"
-                                                ? "#f0f7ff"
-                                                : "transparent",
-                                            border: `1px solid ${
-                                              activeTab === "2"
-                                                ? "#0d6efd"
-                                                : "#e0e0e0"
-                                            }`,
-                                            color:
-                                              activeTab === "2"
-                                                ? "#0d6efd"
-                                                : "#666",
-                                            fontSize: "13px",
-                                            fontWeight:
-                                              activeTab === "2" ? "500" : "400",
-                                          }}
+                                    {/* Egress Tab */}
+                                    <Button
+                                      id="egressTab"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleClick(e, "2");
+                                      }}
+                                      style={{
+                                        height: "28px",
+                                        padding: "0 2px",
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        gap: "6px",
+                                        borderRadius: "4px",
+                                        background:
+                                          activeTab === "2"
+                                            ? "#f0f7ff"
+                                            : "transparent",
+                                        border: `1px solid ${
+                                          activeTab === "2"
+                                            ? "#0d6efd"
+                                            : "#e0e0e0"
+                                        }`,
+                                        color:
+                                          activeTab === "2"
+                                            ? "#0d6efd"
+                                            : "#666",
+                                        fontSize: "13px",
+                                        fontWeight:
+                                          activeTab === "2" ? "500" : "400",
+                                      }}
+                                    >
+                                      Egress
+                                    </Button>
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target="egressTab"
+                                    >
+                                      Egress
+                                    </UncontrolledTooltip>
+                                    <button
+                                      onClick={tog_list}
+                                      className="btn btn-success mb-2 btn-sm"
+                                      style={{
+                                        width: "28px",
+                                        height: "28px",
+                                        padding: 0,
+                                        display: "flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        borderRadius: "4px",
+                                        background: "#e6fff0",
+                                        border: "1px solid #10b981",
+                                        fontSize: "13px",
+                                        color: "#10b981",
+                                      }}
+                                    >
+                                      <i className="ri-add-circle-line"></i>
+                                    </button>
+                                  </div>
+                                  <TabContent activeTab={activeTab}>
+                                    <TabPane tabId="1">
+                                      {pro_getinterfacephyLoading ? (
+                                        <div className="text-center">
+                                          <Spinner color="primary" />
+                                        </div>
+                                      ) : (
+                                        filteredInterfaces.map(renderInterface)
+                                      )}
+                                    </TabPane>
+                                    <TabPane tabId="2">
+                                      {/* Form start */}
+                                      <>
+                                        <Modal
+                                          isOpen={actionForm}
+                                          toggle={tog_list}
+                                          centered
+                                          size="xl"
                                         >
-                                          Egress
-                                        </Button>
-                                        <UncontrolledTooltip
-                                          placement="bottom"
-                                          target="egressTab"
-                                        >
-                                          Egress
-                                        </UncontrolledTooltip>
-                                        <button
-                                          onClick={tog_list}
-                                          className="btn btn-success mb-2 btn-sm"
-                                          style={{
-                                            width: "28px",
-                                            height: "28px",
-                                            padding: 0,
-                                            display: "flex",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            borderRadius: "4px",
-                                            background: "#e6fff0",
-                                            border: "1px solid #10b981",
-                                            fontSize: "13px",
-                                            color: "#10b981",
-                                          }}
-                                        >
-                                          <i className="ri-add-circle-line"></i>
-                                        </button>
+                                          <ModalHeader
+                                            className="bg-light p-3"
+                                            toggle={tog_list}
+                                          >
+                                            Create Action
+                                          </ModalHeader>
+
+                                          {/* Render only when creating a new action */}
+                                          <ActionConfiguration
+                                            actionId={"New Action"}
+                                            isNewAction={true}
+                                            handleRefresh={() => {}}
+                                          />
+                                        </Modal>
+                                      </>
+                                      {/* Form end */}
+                                      <div>
+                                        {actionLists &&
+                                        actionLists.length > 0 ? (
+                                          actionLists.map((action) =>
+                                            renderActions(action)
+                                          )
+                                        ) : (
+                                          <p>No actions found</p>
+                                        )}
                                       </div>
-                                      <TabContent activeTab={activeTab}>
-                                        <TabPane tabId="1">
-                                          {pro_getinterfacephyLoading ? (
-                                            <div className="text-center">
-                                              <Spinner color="primary" />
-                                            </div>
-                                          ) : (
-                                            filteredInterfaces.map(
-                                              renderInterface
-                                            )
-                                          )}
-                                        </TabPane>
-                                        <TabPane tabId="2">
-                                          {/* Form start */}
-                                          <>
-                                            <Modal
-                                              isOpen={actionForm}
-                                              toggle={tog_list}
-                                              centered
-                                              size="xl"
-                                            >
-                                              <ModalHeader
-                                                className="bg-light p-3"
-                                                toggle={tog_list}
-                                              >
-                                                Create Action
-                                              </ModalHeader>
-
-                                            {/* Render only when creating a new action */}
-                                            <ActionConfiguration
-                                              actionId={"New Action"}
-                                              isNewAction={true}
-                                              handleRefresh={()=> {}}
-                                            />
-                                            </Modal>
-                                          </>
-                                          {/* Form end */}
-                                          <div>
-                                            {actionLists &&
-                                            actionLists.length > 0 ? (
-                                              actionLists.map((action) =>
-                                                renderActions(action)
-                                              )
-                                            ) : (
-                                              <p>No actions found</p>
-                                            )}
-                                          </div>
-                                        </TabPane>
-                                      </TabContent>
-                                    </div>
-                                  </>
-                                </>
+                                    </TabPane>
+                                  </TabContent>
+                                </div>
                               ) : InterfaceDataLoading ? (
                                 <div className="text-center">
                                   <Spinner color="primary" />

@@ -102,70 +102,56 @@ const DeviceManagentSetupFlow = ({
     (state) => state.PacketProker_reducer?.mapList || []
   );
 
-  const [elagConfigData, setElagConfigData] = useState({});
-
   useEffect(() => {
     dispatch(getGroupData({ deviceId: deviceId }));
     dispatch(getRule2actionData({ deviceId: deviceId }));
     dispatch(getIngressConfigData({ deviceId: deviceId }));
     dispatch(getActionData({ deviceId: deviceId }));
     dispatch(getIngressStatsData({ deviceId: deviceId }));
-
-    const fetchElagConfig = async () => {
-      try {
-        const requestBody = {
-          deviceId: deviceId,
-        };
-
-        const response = await axios.post(GET_ELAG_CONFIG, requestBody);
-        if (response) {
-          setElagConfigData(response);
-        }
-      } catch (error) {
-        console.error("Error fetching ELAG config:", error);
-      }
-    };
-    fetchElagConfig();
   }, [dispatch, deviceId]);
 
-  const { pro_getacldata, pro_getrule2actiondata } = useSelector((state) => ({
-    pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
-    pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-  }));
+  const pro_getacldata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getacldata
+  );
+  const devicestatsdata = useSelector(
+    (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
+  );
+  const loading = useSelector(
+    (state) => state.PacketProker_reducer.mapListLoading
+  );
+  const pro_getrule2actiondata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getrule2actiondata
+  );
 
   const findRuleList = (groupid) => {
     return (
       pro_getacldata["aclGroups"]?.["group_" + groupid]?.rules?.length || 0
     );
   };
-  const inputData =
-    pro_getrule2actiondata &&
-    pro_getrule2actiondata !== undefined &&
-    pro_getrule2actiondata !== null &&
-    pro_getrule2actiondata.Id
-      ? pro_getrule2actiondata
-      : { Id: {} };
+  const inputData = pro_getrule2actiondata?.Id
+    ? pro_getrule2actiondata
+    : { Id: {} };
+
   const result = {};
 
   if (Object.keys(inputData).length > 0) {
-    Object.keys(inputData.Id || {}).forEach((id) => {
-      const rules = inputData.Id?.[id]?.["Ingress Config"]?.["Rule To Action"];
-      let actionlist = [];
-      Object.keys(rules).forEach((group) => {
-        const to = rules[group];
+    Object.entries(inputData.Id || {}).forEach(([id, config]) => {
+      const rules = config?.["Ingress Config"]?.["Rule To Action"];
+      if (!rules) return;
 
-        if (result[id]) {
-          if (!actionlist.includes(to)) {
-            actionlist.push(to);
-            result[id].to += `, Action ${to}`;
-          }
-        } else {
-          actionlist.push(to);
+      const actionList = new Set();
+
+      Object.entries(rules).forEach(([group, to]) => {
+        if (!result[id]) {
           result[id] = {
             from: id,
             to: `Action ${to}`,
             group: id.replace("IG", ""),
           };
+          actionList.add(to);
+        } else if (!actionList.has(to)) {
+          result[id].to += `, Action ${to}`;
+          actionList.add(to);
         }
       });
     });
@@ -177,26 +163,25 @@ const DeviceManagentSetupFlow = ({
     const newNodes = [];
     let xPosition = 0;
     let yPosition = 0;
-    Object.keys(groupList).forEach((groupKey) => {
-      const group = groupList[groupKey]["group"];
-      const groupName = group;
-      const rules = group.rules;
+
+    Object.entries(groupList).forEach(([groupKey, groupData], index) => {
+      const groupName = groupData.group;
+      const randomIdSuffix = `${index}-${groupName}`;
+      const nodeId = `f-${randomIdSuffix}`;
+      const arangoGroupId = `group-${randomIdSuffix}`;
       const newNode = {
-        id: `f${Math.floor(Math.random() * 10000)}`,
+        id: nodeId,
         type: "existingFilter",
-        position: {
-          x: xPosition,
-          y: yPosition,
-        },
+        position: { x: xPosition, y: yPosition },
         data: {
-          label: "Group " + groupName,
+          label: `Group ${groupName}`,
           mapData: {
-            id: `group/${Math.floor(Math.random() * 10000)}`,
-            arangoId: `group/${Math.floor(Math.random() * 10000)}`,
-            deviceId: deviceId,
+            id: arangoGroupId,
+            arangoId: arangoGroupId,
+            deviceId,
             "Group ID": groupName,
-            from: groupList[groupKey]["from"],
-            to: String(groupList[groupKey]["to"]),
+            from: groupData.from,
+            to: String(groupData.to),
             ruleIdList: findRuleList(groupName),
           },
           modeofcreation: "Group",
@@ -212,24 +197,17 @@ const DeviceManagentSetupFlow = ({
           width: 86,
           height: 101,
         },
-        style: {
-          zIndex: 1,
-        },
+        style: { zIndex: 1 },
       };
       newNodes.push(newNode);
-      yPosition += 220;
+      yPosition += 220; // stack vertically
     });
 
     return newNodes;
   };
 
   const transformedNodes = transformToNewNodes(groupList);
-  const devicestatsdata = useSelector(
-    (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
-  );
-  const loading = useSelector(
-    (state) => state.PacketProker_reducer.mapListLoading
-  );
+
   const reactFlowWrapper = useRef(null);
   const nodeHeight = 75;
   const [nodeWidth, setNodeWidth] = useState(370);
@@ -289,11 +267,6 @@ const DeviceManagentSetupFlow = ({
         toast.error("Cannot connect nodes with same nodes.", {
           toastId: "same-label-connection-error",
           position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: false,
-          draggable: false,
         });
         return;
       }
@@ -324,15 +297,7 @@ const DeviceManagentSetupFlow = ({
       ) {
         toast.error(
           "This connection is not allowed as it already exists in the filter.",
-          {
-            toastId: "filter-connection-error",
-            position: "top-right",
-            autoClose: 3000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-          }
+          { toastId: "filter-connection-error", position: "top-right" }
         );
         return;
       }

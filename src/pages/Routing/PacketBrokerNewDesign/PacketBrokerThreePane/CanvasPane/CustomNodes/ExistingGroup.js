@@ -291,6 +291,7 @@ function ExistingGroup({ data, isConnectable }) {
     (event) => {
       setCollapseConfigPane(!collapseConfigPane);
       setEditMap(data?.mapData);
+      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
       setConfTab("Statistics");
       setConfigModal(true);
       event.stopPropagation();
@@ -377,7 +378,7 @@ function ExistingGroup({ data, isConnectable }) {
         UPDATE_INGRESS_GROUP_CONFIG_DATA,
         payload
       );
-      if (response?.status === 200) {
+      if (response?.status === 200 || response?.statusCode === 200) {
         toast.success(
           response?.data?.message || "Configuration updated successfully"
         );

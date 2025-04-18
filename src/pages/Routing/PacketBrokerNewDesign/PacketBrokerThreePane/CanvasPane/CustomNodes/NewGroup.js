@@ -7,7 +7,7 @@ import {
   getOutgoers,
   useReactFlow,
 } from "@xyflow/react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import "../../styles/reactflow.css";
@@ -32,7 +32,6 @@ function NewGroup({ data, isConnectable }) {
 
   const { setNodes, setEdges } = useReactFlow();
 
-  const dispatch = useDispatch();
   const [showTooltip, setShowTooltip] = useState(false);
 
   const nodeId = useNodeId();
@@ -43,22 +42,18 @@ function NewGroup({ data, isConnectable }) {
   const incomerNode = incomers?.map((incomer) => incomer?.data?.name).join(",");
   const outgoerNode = outgoers?.map((outgoer) => outgoer?.data?.name).join(",");
 
-  // Update selected group when incomerNode changes
   useEffect(() => {
     if (incomerNode) {
       setConfTab("GroupConfig");
       setConfigModal(true);
-      setSelectedGroup(incomerNode.replace("IG", "group_"));
+      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
     }
-  }, [incomerNode]);
+  }, [incomerNode, setConfTab, setConfigModal, setSelectedGroup]);
 
   useEffect(() => {
-    if (outgoers) {
-      let temp = [];
-      outgoers?.map((outgoer) => temp.push(outgoer?.data?.name));
-      setSelectedAction(temp);
-    }
-  }, [outgoers]);
+    const temp = outgoers?.map((outgoer) => outgoer?.data?.name) || [];
+    setSelectedAction(temp);
+  }, [outgoers, setSelectedAction]);
 
   const handleEditClick = useCallback(
     (event) => {
@@ -66,8 +61,16 @@ function NewGroup({ data, isConnectable }) {
       setEditMap(data?.mapData);
       setConfTab("GroupConfig");
       setConfigModal(true);
+      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
     },
-    [data, setEditMap, setConfigModal]
+    [
+      data,
+      incomerNode,
+      setEditMap,
+      setConfigModal,
+      setConfTab,
+      setSelectedGroup,
+    ]
   );
 
   const handleStats = useCallback(
@@ -77,18 +80,9 @@ function NewGroup({ data, isConnectable }) {
       setConfigModal(true);
       event.stopPropagation();
     },
-    [setConfTab]
+    [data, setEditMap, setConfTab, setConfigModal]
   );
 
-  const findRuleList = (groupid) => {
-    return pro_getacldata["aclGroups"] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid]["rules"] !== undefined
-      ? pro_getacldata["aclGroups"]["group_" + groupid]["rules"].length
-      : {};
-  };
-
-  // Handle node selection
   const handleSelectNode = useCallback(
     (event) => {
       event.stopPropagation();
@@ -97,9 +91,9 @@ function NewGroup({ data, isConnectable }) {
     [data, setEditMap]
   );
 
-  // Handle node deletion
   const handleDelete = (event) => {
     event.stopPropagation();
+    // Clear all nodes and edges completely
     let temp = [];
     temp.push(nodeId);
 
@@ -118,27 +112,22 @@ function NewGroup({ data, isConnectable }) {
         eds.filter((edge) => edge.source !== item && edge.target !== item)
       );
     });
-
     setShowTooltip(false);
   };
 
   return (
     <>
-      {/* Left Handle */}
       <Handle
         type="target"
         position={Position.Left}
         isConnectable={isConnectable}
       />
-
-      {/* Right Handle */}
       <Handle
         type="source"
         position={Position.Right}
         isConnectable={isConnectable}
       />
 
-      {/* Node Content */}
       <div
         className="col text-center align-items-center justify-content-center tp40"
         onClick={handleSelectNode}
@@ -160,17 +149,12 @@ function NewGroup({ data, isConnectable }) {
                       <i className="ri-pencil-fill"></i> Edit
                     </a>
                   </li>
-                  {/* <li className="nav__submenu-item">
-                    <a>
-                      <i className="ri-pencil-fill"></i> Action
-                    </a>
-                  </li> */}
-                  <li className="nav__submenu-item " onClick={handleStats}>
+                  <li className="nav__submenu-item" onClick={handleStats}>
                     <a>
                       <i className="ri-line-chart-fill"></i> Stats
                     </a>
                   </li>
-                  <li className={`nav__submenu-item`} onClick={handleDelete}>
+                  <li className="nav__submenu-item" onClick={handleDelete}>
                     <a>
                       <i className="ri-delete-bin-5-fill"></i> Delete
                     </a>
@@ -182,12 +166,10 @@ function NewGroup({ data, isConnectable }) {
         )}
       </div>
 
-      {/* Selected Group Display */}
       <div style={{ marginBottom: "5px", textAlign: "center" }}>
         <strong>{data.name ? data.name : selectedGroup}</strong>
       </div>
 
-      {/* Tooltip */}
       {showTooltip && (
         <div
           style={{
@@ -241,6 +223,7 @@ function NewGroup({ data, isConnectable }) {
 NewGroup.propTypes = {
   data: PropTypes.shape({
     mapData: PropTypes.object,
+    name: PropTypes.string,
   }),
   isConnectable: PropTypes.bool.isRequired,
 };
