@@ -631,7 +631,7 @@ export const UPDATE_SNMP_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 
 //interface config
 export const GET_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
-
+export const DEL_INTERFACE_PHY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interfaces/phyconfig`;
 export const UPDATE_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setConfig`;
 export const GET_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
 export const CLEAR_ALL_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearAllStat`;
@@ -641,6 +641,7 @@ export const GET_INTERFACE_PHY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/i
 export const GET_INTERFACE_INTFCONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfconfig`;
 export const GET_INTERFACE_INTFINFO = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfinfo`;
 export const UPDATE_INTF_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setintfconfig`;
+export const UPDATE_INTF_PHY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interfaces/setphyconfig`;
 //system
 export const CLEAR_ALL_SYSTEM_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/clearallconfig`;
 

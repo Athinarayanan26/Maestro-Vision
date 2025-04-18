@@ -48,7 +48,7 @@ const Interface = (props) => {
   const elagRef = useRef(null);
 
 
-   const deviceVersion = "OCTEONTX"
+  const deviceVersion = "OCTEONTX"
 
    const fetchElagConfig = async () => {
     setIsLoading(true);
@@ -82,7 +82,8 @@ const Interface = (props) => {
         deviceId: deviceIpAddress
       };
 
-      const response = await axios.post(GET_INTERFACE_INTFCONFIG, requestBody);
+      const response = await axios.post(GET_INTERFACE_INTFINFO, requestBody);
+      console.log("Response", response);
       if (response) {
         setInterfaceConfigData(response);
       }
@@ -94,8 +95,6 @@ const Interface = (props) => {
   };
 
    useEffect(() => {
-    
-  
     if (deviceIpAddress) {
       fetchInterfaceConfig();
     }
@@ -228,12 +227,6 @@ const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  inte
 
 }));
 
-
-
-
-
-  
-
 const speeds = Object.values(interfaceConfigData?.["Interface Id"] || {}).map(interfaceItem => {
   const speed = interfaceItem?.Speed;
   if (speed) {
@@ -249,11 +242,9 @@ const speedCounts = speeds.reduce((acc, speed) => {
   return acc;
 }, {});
 
-
 const calculateLinkStatus = () => {
   const interfaces = Object.values(interfaceInfoData?.["Interface Id"] || {});
 
-  
   const result = interfaces.reduce((acc, curr) => {
     const linkStatus = curr?.["Port Info"]?.["Link Status"]?.toLowerCase();
     
@@ -360,7 +351,6 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
         );
       };
 
-
       const PortLegend = ({ isOpen, toggle }) => {
         return (
           <div className="port-legend-popup" style={{
@@ -392,7 +382,6 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
       
       // Add these state variables in your Interface component
       const [showLegend, setShowLegend] = useState(false);
-    
 
       const renderPortLayout = () => {
         if (!interfaceConfigData?.["Interface Id"]) {
@@ -497,7 +486,7 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
               alignItems: 'center',
               gap: '40px'
             }}>
-              <div style={{ display: 'flex', gap: '0px' }}>
+              <div style={{ display: 'flex', gap: '3px' }}>
                 {row1.map(port => renderPort(port, true))}
               </div>
               {highSpeedPorts.slice(0, 1).map(port => (
@@ -513,7 +502,7 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
               alignItems: 'center',
               gap: '40px'
             }}>
-              <div style={{ display: 'flex', gap: '0px' }}>
+              <div style={{ display: 'flex', gap: '3px' }}>
                 {row2.map(port => renderPort(port, false))}
               </div>
               {highSpeedPorts.slice(1, 2).map(port => (
@@ -527,8 +516,6 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
         );
       };
 
-     
-
       const renderPort = (port, isTopRow) => {
         // Get interface status and log raw data
         const interfaceStatus = interfaceStatusData?.["Interface Id"]?.[port.name];
@@ -537,8 +524,6 @@ const { upCount: linkUpCount, downCount: linkDownCount } = calculateLinkStatus()
         const adminStatus = interfaceStatus?.["Admin Status"] === "1" || interfaceStatus?.["Admin Status"] === 1;
         const linkStatus = interfaceInfo?.["Port Info"]?.["Link Status"]?.toLowerCase() === "up";
         const speed = interfaceStatus?.Speed;
-      
-      
       
         const getPortImage = () => {
           return linkStatus ? PortUP : PortRED;

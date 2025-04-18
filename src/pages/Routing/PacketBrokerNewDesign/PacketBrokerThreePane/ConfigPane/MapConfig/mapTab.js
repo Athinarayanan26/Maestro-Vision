@@ -147,7 +147,7 @@ const MapConfiguration = () => {
                       cardHeaderToggle("GroupStatistics");
                     }}
                   >
-                    stats
+                    Stats
                   </NavLink>
                 </NavItem>
               </>

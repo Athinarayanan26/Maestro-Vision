@@ -5,7 +5,12 @@ import React, {
   useImperativeHandle,
   useCallback,
 } from "react";
+import {
+  DEL_INTERFACE_PHY_CONFIG,
+  UPDATE_INTF_PHY_CONFIG
+} from "../../../../helpers/url_helper";
 import axios from "axios";
+import { DeleteButton } from "../../../DeviceManagement/Pro/CommonStyle";
 import { Card, CardBody, Spinner, Input, Button, Row, Col } from "reactstrap";
 import { toast } from "react-toastify";
 import { UPDATE_INTF_CONFIG } from "../../../../helpers/url_helper";
@@ -22,7 +27,7 @@ import {
 } from "../Interfaces/IngressGroup/IngressCommon";
 import CommonFormField from "../../../../common/CommonFormField";
 
-const NON_EDITABLE_FIELDS = ["Interface ID"];
+const NON_EDITABLE_FIELDS = ["Fec", "Mode", "Speed" ];
 
 const InterfaceAdvancedConfig = forwardRef((props, ref) => {
   const dispatch = useDispatch();
@@ -49,6 +54,38 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
         reducer.pro_getinterfaceinitinfo?.["Interface Id"],
     };
   });
+
+   const handleDelete = () => {
+    const payload = {
+      deviceId: deviceId,
+      id: selectedInterfaceId,
+    };
+    console.log("payload", payload);
+    axios
+      .delete(DEL_INTERFACE_PHY_CONFIG, {data: payload
+          })
+      .then((response) => {
+        console.log("Response", response);
+        if (response?.status === 200 || response?.statusCode === 200) {
+          toast.success(
+            response?.data?.message || "Configuration Deleted successfully"
+          );
+          dispatch(
+            getInterfacesInitConfigData({
+              deviceId,
+              id: selectedInterfaceId,
+            })
+          );
+        } else {
+          toast.error(
+            response?.data?.message || "Failed to Deleted configuration"
+          );
+        }
+      })
+      .catch((error) => {
+        toast.error("An error occurred while deleting configuration");
+    });
+  };
 
   const fetchInterfaceConfig = useCallback(() => {
     if (selectedInterfaceId) {
@@ -99,22 +136,59 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
 
     setSaving(true);
     try {
+      const updatedNonEditable = NON_EDITABLE_FIELDS.reduce((acc, field) => {
+        if (editedData[field] !== undefined) {
+          acc[field] = editedData[field];
+        }
+        return acc;
+      }, {});
+
+      console.log("updatedNonEditable Fields:", updatedNonEditable);
+
       const payload = {
         deviceId,
         id: selectedInterfaceId,
         isUpdate: true,
-        ...editedData,
+        ...updatedNonEditable, // This includes fec, mode, speed
       };
 
-      const res = await axios.post(UPDATE_INTF_CONFIG, payload);
+      console.log("POST payload:", payload);
 
+      // Sending the request to update
+      const res = await axios.post(UPDATE_INTF_CONFIG, payload);
       if (res?.status === 200) {
-        toast.success("Configuration updated");
-        fetchInterfaceConfig();
+        toast.success("General Configuration updated");
       } else {
-        toast.error(res?.message || "Update failed");
+        toast.error(res?.message || "General config update failed");
       }
+
+      // Update for editable fields (if any)
+      const updatedEditable = Object.keys(editedData).filter(
+        (key) => !NON_EDITABLE_FIELDS.includes(key)
+      );
+
+      if (updatedEditable.length > 0) {
+        const editablePayload = {
+          deviceId,
+          id: selectedInterfaceId,
+          isUpdate: true,
+          ...updatedEditable.reduce((acc, field) => {
+            acc[field] = editedData[field];
+            return acc;
+          }, {}),
+        };
+
+        const res = await axios.post(UPDATE_INTF_PHY_CONFIG, editablePayload);
+        if (res?.status === 200) {
+          toast.success("Physical Configuration updated");
+        } else {
+          toast.error(res?.message || "Physical config update failed");
+        }
+      }
+
+      fetchInterfaceConfig();
     } catch (err) {
+      console.error("Save error:", err);
       toast.error("Failed to update configuration");
     } finally {
       setSaving(false);
@@ -153,48 +227,118 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
               ))}
           </Input>
         </div>
-        {selectedInterfaceId !== null && (
-          <div className="d-flex align-items-center">
-            <Button
-              id="saveButton"
-              onClick={handleSave}
-              disabled={saving}
-              style={{
-                width: "28px",
-                height: "28px",
-                padding: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "4px",
-                background: "#e6fff0",
-                border: "1px solid #10b981",
-                color: "#10b981",
-              }}
-            >
-              {saving ? (
-                <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
-              ) : (
-                <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
-              )}
-            </Button>
-          </div>
-        )}
       </div>
-
       <div className="p-2">
         {pro_getinterfaceinitconfigLoading ? (
           <LoadingState />
         ) : selectedInterfaceId === null ? (
           <EmptyState />
         ) : (
+            <>
           <Card>
             <CardBody>
               <Row className="mb-2">
-                <Col xs={12}>
+                <Col xs={8}>
                   <h5>
                     {editedData["Interface ID"] || "Interface Configuration"}
                   </h5>
+                </Col>
+                <Col xs={4} className="d-flex justify-content-end">
+                 {selectedInterfaceId !== null && (
+                   <div className="d-flex align-items-center">
+                     <Button
+                       id="saveButton"
+                       onClick={handleSave}
+                       disabled={saving}
+                       style={{
+                         width: "28px",
+                         height: "28px",
+                         padding: 0,
+                         display: "flex",
+                         alignItems: "center",
+                         justifyContent: "center",
+                         borderRadius: "4px",
+                         background: "#e6fff0",
+                         border: "1px solid #10b981",
+                         color: "#10b981",
+                       }}
+                     >
+                       {saving ? (
+                         <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
+                       ) : (
+                         <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
+                       )}
+                     </Button>
+                   </div>
+                 )}
+                </Col>
+              </Row>
+              <Row>
+                {Object.entries(editedData)
+                  .filter(([field]) => NON_EDITABLE_FIELDS.includes(field))
+                  .map(([field, value]) => (
+                    <Col sm={6} md={4} className="mb-3" key={field}>
+                      <CommonFormField
+                        field={field}
+                        value={value}
+                        onChange={handleFieldChange}
+                        staticOptions={STATIC_FIELDS}
+                      />
+                    </Col>
+                  ))}
+              </Row>
+            </CardBody>
+          </Card>
+          <Card>
+            <CardBody>
+              <Row className="mb-2">
+                <Col xs={8}>
+                  <h5>
+                    {editedData["Interface ID"] || "Physical Configuration"}
+                  </h5>
+                </Col>
+                <Col xs={4} className="d-flex justify-content-end">
+                  {selectedInterfaceId !== null && (
+                  <>
+                   <div className="d-flex align-items-center gap-1">
+                     <Button
+                       onClick={() => handleDelete()}
+                       style={{
+                         ...DeleteButton,
+                         padding: 0,
+                         fontSize: "14px",
+                         width: "28px",
+                         height: "28px",
+                       }}
+                     >
+                     <i className="ri-delete-bin-line" />
+                     </Button>
+                     <Button
+                       id="saveButton"
+                       onClick={handleSave}
+                       disabled={saving}
+                       style={{
+                         width: "28px",
+                         height: "28px",
+                         padding: 0,
+                         display: "flex",
+                         alignItems: "center",
+                         justifyContent: "center",
+                         borderRadius: "4px",
+                         background: "#e6fff0",
+                         border: "1px solid #10b981",
+                         color: "#10b981",
+                       }}
+                     >
+                       {saving ? (
+                         <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
+                       ) : (
+                         <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
+                       )}
+                     </Button>
+                   </div>
+                  </>
+                 )}
                 </Col>
               </Row>
               <Row>
@@ -213,6 +357,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
               </Row>
             </CardBody>
           </Card>
+          </>
         )}
       </div>
     </div>

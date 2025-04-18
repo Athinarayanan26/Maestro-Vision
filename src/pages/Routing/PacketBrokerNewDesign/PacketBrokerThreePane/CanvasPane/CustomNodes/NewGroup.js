@@ -76,6 +76,7 @@ function NewGroup({ data, isConnectable }) {
   const handleStats = useCallback(
     (event) => {
       setEditMap(data?.mapData);
+      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
       setConfTab("GroupStatistics");
       setConfigModal(true);
       event.stopPropagation();
