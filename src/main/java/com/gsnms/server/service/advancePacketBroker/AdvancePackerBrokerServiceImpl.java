@@ -1240,10 +1240,12 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 String login = advanceCommonUtils.getUserLogin(deviceId);
                 response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
+
         }catch (HttpClientErrorException | HttpServerErrorException e) {
+            LOGGER.error("Error response from device ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
-        //System.out.println("response " + response);
+        LOGGER.debug("Response from device:" + response);
         return response;
     }
 
@@ -1265,9 +1267,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
         } catch (HttpClientErrorException | HttpServerErrorException e) {
+            LOGGER.error("Error response from device ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode().value()).body(e.getStatusText());
         }
-        //System.out.println("response " + response);
+        LOGGER.debug("Response from device:" + response);
         return response;
     }
 
@@ -2807,9 +2810,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = restTemplate.exchange(url, HttpMethod.PATCH, requestEntity, String.class);
             //System.out.println("response in try"+response);
         } catch (HttpClientErrorException | HttpServerErrorException e) {
+            LOGGER.error("Error response from device ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
-        //System.out.println("response " + response);
+        LOGGER.debug("Response from device:" + response);
         return response;
     }
 

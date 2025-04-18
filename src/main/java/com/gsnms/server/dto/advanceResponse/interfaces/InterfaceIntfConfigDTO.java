@@ -53,7 +53,6 @@ public class InterfaceIntfConfigDTO {
 
         }
 
-
     }
 
     public Map<String, Object> toMap() {

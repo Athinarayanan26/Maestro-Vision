@@ -314,23 +314,17 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             }
 
             // Convert JSONObject to Map<String, Object>
-            Map<String, Object> configMap;
-            Map<String, Object> configMap_phy;
+            Map<String, Object> configMap = new HashMap<>();
             try {
-                configMap = jsonObject.toMap();
-                configMap_phy = jsonObject_phy.toMap();
+                configMap.putAll(jsonObject.toMap());
+                configMap.putAll(jsonObject_phy.toMap());
             } catch (Exception e) {
                 LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + " and Interface ID: " + id, e);
                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
             }
 
-            // Combine both Maps into one map (you can give the combined map more descriptive keys)
-            Map<String, Object> combinedConfigMap = new HashMap<>();
-            combinedConfigMap.put("interfaceConfig", configMap);
-            combinedConfigMap.put("physicalConfig", configMap_phy);
-
             // Pass the combined map into the DTO constructor
-            InterfaceIntfConfigListDTO interfacecfgDTO = new InterfaceIntfConfigListDTO(combinedConfigMap);
+            InterfaceIntfConfigListDTO interfacecfgDTO = new InterfaceIntfConfigListDTO(configMap);
             return ResponseEntity.ok(interfacecfgDTO);
         } catch (Exception e) {
             LOGGER.error("Error while fetching Interface config : " + id + "for device: " + deviceId, e);

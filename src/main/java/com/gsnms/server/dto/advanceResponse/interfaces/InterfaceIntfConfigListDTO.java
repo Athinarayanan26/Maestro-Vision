@@ -11,8 +11,6 @@ import lombok.NoArgsConstructor;
 import java.util.HashMap;
 import java.util.Map;
 
-import static java.lang.Boolean.FALSE;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -59,10 +57,10 @@ public class InterfaceIntfConfigListDTO {
     private String ipaddr_mask;
 
     @JsonProperty("Arp Send Flag")
-    private Boolean arp_send_flag;
+    private Object arp_send_flag;
 
     @JsonProperty("Neighbor Discover Flag")
-    private Boolean neighbor_discover_flag;
+    private Object neighbor_discover_flag;
 
     public InterfaceIntfConfigListDTO(Map<String, Object> jsonObject) {
 
@@ -83,8 +81,8 @@ public class InterfaceIntfConfigListDTO {
                             advanceCommonUtils.convertToString(jsonObject.get("ipv6_gateway")) : "";
         this.ipaddr_mask = jsonObject.containsKey("ipaddr_mask") ?
                            advanceCommonUtils.convertToString(jsonObject.get("ipaddr_mask")) : "";
-        this.arp_send_flag = (Boolean) jsonObject.getOrDefault("arp_send_flag", Boolean.FALSE);
-        this.neighbor_discover_flag = (Boolean) jsonObject.getOrDefault("neighbor_discover_flag", Boolean.FALSE);
+        this.arp_send_flag = jsonObject.getOrDefault("arp_send_flag", 0);
+        this.neighbor_discover_flag = jsonObject.getOrDefault("neighbor_discover_flag", 0);
     }
 
     public Object toMap() {
