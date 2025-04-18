@@ -41,9 +41,6 @@ const MapInterfaceStats = (props) => {
           return matchingPortChannel.memberPorts;
         }
         return iface;
-      }else{
-        console.log("Octeontx tool port stats")
-        
       }
 
     });

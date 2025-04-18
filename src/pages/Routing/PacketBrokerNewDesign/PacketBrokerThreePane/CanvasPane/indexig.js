@@ -27,7 +27,6 @@ import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import DraggedEthernet from "./CustomNodes/draggedEthernet";
 import DraggedPortchannel from "./CustomNodes/draggedPortchannel";
-import axios from "axios";
 import ExistingFilter from "./CustomNodes/ExistingGroup";
 import NewFilter from "./CustomNodes/NewGroup";
 import ExistingEthernet from "./CustomNodes/ExistingIG";
@@ -45,7 +44,6 @@ import {
 } from "../../../../../store/AdvancedPacketBroker/action";
 import "../styles/reactflow.css";
 import dagre from "dagre";
-import { GET_ELAG_CONFIG } from "../../../../../helpers/url_helper";
 import ConnectionLine from "./CustomConnectionLine/connectionLine";
 import { toast } from "react-toastify";
 
@@ -98,17 +96,8 @@ const DeviceManagentSetupFlow = ({
     fromCount,
     toCount,
   } = useAdvancedPacketBroker();
-  const mapList = useSelector(
-    (state) => state.PacketProker_reducer?.mapList || []
-  );
 
-  useEffect(() => {
-    dispatch(getGroupData({ deviceId: deviceId }));
-    dispatch(getRule2actionData({ deviceId: deviceId }));
-    dispatch(getIngressConfigData({ deviceId: deviceId }));
-    dispatch(getActionData({ deviceId: deviceId }));
-    dispatch(getIngressStatsData({ deviceId: deviceId }));
-  }, [dispatch, deviceId]);
+  const [initialized, setInitialized] = useState(false);
 
   const pro_getacldata = useSelector(
     (state) => state?.AdvancedPP_reducer?.pro_getacldata
@@ -128,36 +117,49 @@ const DeviceManagentSetupFlow = ({
       pro_getacldata["aclGroups"]?.["group_" + groupid]?.rules?.length || 0
     );
   };
-  const inputData = pro_getrule2actiondata?.Id
-    ? pro_getrule2actiondata
-    : { Id: {} };
 
-  const result = {};
+  useEffect(() => {
+    dispatch(getGroupData({ deviceId: deviceId }));
+    dispatch(getRule2actionData({ deviceId: deviceId }));
+    dispatch(getIngressConfigData({ deviceId: deviceId }));
+    dispatch(getActionData({ deviceId: deviceId }));
+    dispatch(getIngressStatsData({ deviceId: deviceId }));
+  }, [dispatch, deviceId]);
 
-  if (Object.keys(inputData).length > 0) {
-    Object.entries(inputData.Id || {}).forEach(([id, config]) => {
-      const rules = config?.["Ingress Config"]?.["Rule To Action"];
-      if (!rules) return;
+  const inputData = useMemo(() => {
+    return pro_getrule2actiondata?.Id ? pro_getrule2actiondata : { Id: {} };
+  }, [pro_getrule2actiondata?.Id]);
 
-      const actionList = new Set();
+  const result = useMemo(() => {
+    const tempResult = {};
 
-      Object.entries(rules).forEach(([group, to]) => {
-        if (!result[id]) {
-          result[id] = {
-            from: id,
-            to: `Action ${to}`,
-            group: id.replace("IG", ""),
-          };
-          actionList.add(to);
-        } else if (!actionList.has(to)) {
-          result[id].to += `, Action ${to}`;
-          actionList.add(to);
-        }
+    if (Object.keys(inputData).length > 0) {
+      Object.entries(inputData.Id || {}).forEach(([id, config]) => {
+        const rules = config?.["Ingress Config"]?.["Rule To Action"];
+        if (!rules) return;
+
+        const actionList = new Set();
+
+        Object.entries(rules).forEach(([group, to]) => {
+          if (!tempResult[id]) {
+            tempResult[id] = {
+              from: id,
+              to: `Action ${to}`,
+              group: id.replace("IG", ""),
+            };
+            actionList.add(to);
+          } else if (!actionList.has(to)) {
+            tempResult[id].to += `, Action ${to}`;
+            actionList.add(to);
+          }
+        });
       });
-    });
-  }
+    }
 
-  const groupList = !Array.isArray({ result }) ? result : {};
+    return tempResult;
+  }, [inputData]);
+
+  const groupList = Object.keys(result).length > 0 ? result : {};
 
   const transformToNewNodes = (groupList) => {
     const newNodes = [];
@@ -206,7 +208,9 @@ const DeviceManagentSetupFlow = ({
     return newNodes;
   };
 
-  const transformedNodes = transformToNewNodes(groupList);
+  const transformedNodes = useMemo(() => {
+    return transformToNewNodes(groupList);
+  }, [groupList]);
 
   const reactFlowWrapper = useRef(null);
   const nodeHeight = 75;
@@ -223,6 +227,7 @@ const DeviceManagentSetupFlow = ({
   const clearGraphData = () => {
     setNodes([]);
     setEdges([]);
+    setInitialized(false);
   };
 
   const getLayoutedElements = useCallback(
@@ -502,7 +507,7 @@ const DeviceManagentSetupFlow = ({
         setEdges((eds) => addEdge({ ...params, type: "newBezierEdge" }, eds));
       }
     },
-    [nodes, edges, MapNodeINandOut, setNodes, setEdges]
+    [nodes, edges, MapNodeINandOut, NewMapNodeINandOut, setNodes, setEdges]
   );
 
   const createMapNodesAndEdges = useMemo(() => {
@@ -682,23 +687,25 @@ const DeviceManagentSetupFlow = ({
   }, []);
 
   useEffect(() => {
-    if (transformedNodes.length > 0) {
+    if (initialized) return;
+
+    if (transformedNodes.length > 0 && nodes.length < 2) {
       let allNodes = [];
       let allEdges = [];
       transformedNodes.forEach((map, index) => {
         const result = createMapNodesAndEdges(map, allNodes, allEdges);
         allNodes = result?.nodes;
         allEdges = result?.edges;
-        if (index === 0) {
-          if (EditMap == null) {
-            setEditMap(map);
-          }
+        if (index === 0 && EditMap == null) {
+          setEditMap(map);
         }
       });
+
       const { nodes: layoutedNodes, edges: layoutedEdges } =
         getLayoutedElements(allNodes, allEdges);
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
+      setInitialized(true);
     } else {
       const container = reactFlowWrapper.current;
       const containerWidth = container?.offsetWidth || 1000;
@@ -714,7 +721,7 @@ const DeviceManagentSetupFlow = ({
         data: {
           label: "No Action found. Create new action.",
         },
-        position: { x: 0, y: 0 },
+        position: { x: centerX, y: centerY },
         style: {
           zIndex: 1000,
           textAlign: "center",
@@ -724,14 +731,14 @@ const DeviceManagentSetupFlow = ({
       setEdges([]);
     }
   }, [
-    mapList,
+    transformedNodes,
     createMapNodesAndEdges,
     getLayoutedElements,
     setNodes,
     setEdges,
-    deviceId,
+    EditMap,
     setEditMap,
-    setCenter,
+    reactFlowWrapper,
   ]);
 
   const onDrop = useCallback(

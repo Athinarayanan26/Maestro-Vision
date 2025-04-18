@@ -1117,45 +1117,45 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       };
       requestParams["Id"][actionId] = {};
       requestParams["Id"][actionId]["Basis Action"] = {};
-      if (basic_action && Object.keys(basic_action).length > 1) {
+      if (basic_action && Object.keys(basic_action).length > 0) {
         requestParams["Id"][actionId]["Basis Action"] = basic_action;
       }
       requestParams["Id"][actionId]["Additional Action"] = {};
       if (
         erspan_encapsulation &&
-        Object.keys(erspan_encapsulation).length > 1
+        Object.keys(erspan_encapsulation).length > 0
       ) {
         requestParams["Id"][actionId]["Additional Action"][
           "Erspan Encapsulation"
         ] = erspan_encapsulation;
       }
-      if (add_mac_tag && Object.keys(add_mac_tag).length > 1) {
+      if (add_mac_tag && Object.keys(add_mac_tag).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Add MAC Tag"] =
           add_mac_tag;
       }
-      if (add_cpu_vlan && Object.keys(add_cpu_vlan).length > 1) {
+      if (add_cpu_vlan && Object.keys(add_cpu_vlan).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Add CPU VLAN"] =
           add_cpu_vlan;
       }
-      if (edit_mac && Object.keys(edit_mac).length > 1) {
+      if (edit_mac && Object.keys(edit_mac).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Edit MAC"] =
           edit_mac;
       }
-      if (sample_output && Object.keys(sample_output).length > 1) {
+      if (sample_output && Object.keys(sample_output).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Sample Output"] =
           sample_output;
       }
-      if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 1) {
+      if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Refill DMAC Hash"] =
           refill_dmac_hash;
       }
-      if (desensitization && Object.keys(desensitization).length > 1) {
+      if (desensitization && Object.keys(desensitization).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Desensitization"] =
           desensitization;
       }
       if (
         remove_tunnel_header_gre &&
-        Object.keys(remove_tunnel_header_gre).length > 1
+        Object.keys(remove_tunnel_header_gre).length > 0
       ) {
         requestParams["Id"][actionId]["Additional Action"][
           "Remove Tunnel Header GRE"
@@ -1163,7 +1163,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
       if (
         remove_tunnel_header_vlan &&
-        Object.keys(remove_tunnel_header_vlan).length > 1
+        Object.keys(remove_tunnel_header_vlan).length > 0
       ) {
         requestParams["Id"][actionId]["Additional Action"][
           "Remove Tunnel Header VLAN"
@@ -1171,7 +1171,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
       if (
         remove_tunnel_header_vxlan &&
-        Object.keys(remove_tunnel_header_vxlan).length > 1
+        Object.keys(remove_tunnel_header_vxlan).length > 0
       ) {
         requestParams["Id"][actionId]["Additional Action"][
           "Remove Tunnel Header VXLAN"
@@ -1179,37 +1179,37 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
       if (
         remove_tunnel_header_mpls &&
-        Object.keys(remove_tunnel_header_mpls).length > 1
+        Object.keys(remove_tunnel_header_mpls).length > 0
       ) {
         requestParams["Id"][actionId]["Additional Action"][
           "Remove Tunnel Header MPLS"
         ] = remove_tunnel_header_mpls;
       }
-      if (slice && Object.keys(slice).length > 1) {
+      if (slice && Object.keys(slice).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Slice"] = slice;
       }
-      if (time_stamping && Object.keys(time_stamping).length > 1) {
+      if (time_stamping && Object.keys(time_stamping).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Time Stamping"] =
           time_stamping;
       }
-      if (designated_strip && Object.keys(designated_strip).length > 1) {
+      if (designated_strip && Object.keys(designated_strip).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Designated Strip"] =
           designated_strip;
       }
-      if (add_vlan && Object.keys(add_vlan).length > 1) {
+      if (add_vlan && Object.keys(add_vlan).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Add VLAN"] =
           add_vlan;
       }
-      if (add_tenant_tag && Object.keys(add_tenant_tag).length > 1) {
+      if (add_tenant_tag && Object.keys(add_tenant_tag).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Add Tenant Tag"] =
           add_tenant_tag;
       }
-      if (gre_encapsulation && Object.keys(gre_encapsulation).length > 1) {
+      if (gre_encapsulation && Object.keys(gre_encapsulation).length > 0) {
         requestParams["Id"][actionId]["Additional Action"][
           "GRE Encapsulation"
         ] = gre_encapsulation;
       }
-      if (vxlan_encapsulation && Object.keys(vxlan_encapsulation).length > 1) {
+      if (vxlan_encapsulation && Object.keys(vxlan_encapsulation).length > 0) {
         requestParams["Id"][actionId]["Additional Action"][
           "VXLAN Encapsulation"
         ] = vxlan_encapsulation;

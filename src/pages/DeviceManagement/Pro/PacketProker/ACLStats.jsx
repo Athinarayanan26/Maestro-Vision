@@ -1,9 +1,4 @@
-import React, {
-  useState,
-  useEffect,
-  useImperativeHandle,
-  forwardRef,
-} from "react";
+import React, { useEffect, useImperativeHandle, forwardRef } from "react";
 import { useAdvancedPacketBroker } from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context.js";
 import { useParams } from "react-router-dom";
 import { Table } from "reactstrap";
@@ -17,16 +12,16 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   const contextData = useAdvancedPacketBroker() || {};
   const deviceIpAddress = contextData.deviceId || null;
 
-  const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector((state) => ({
-    pro_aclStatsLoading: state?.AdvancedPP_reducer?.pro_aclStatsLoading,
-    pro_getaclstatsdata: state?.AdvancedPP_reducer?.pro_getaclstatsdata,
-  }));
+  const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector(
+    (state) => state?.AdvancedPP_reducer || {}
+  );
 
   const fetchACLStats = async () => {
     const ACL_id = groupId.replace("Group ", "group_");
-    let payload={
-       deviceId: deviceIpAddress ? deviceIpAddress : deviceId, group: ACL_id
-        }
+    let payload = {
+      deviceId: deviceIpAddress ? deviceIpAddress : deviceId,
+      group: ACL_id,
+    };
     if (ACL_id && !pro_aclStatsLoading) {
       dispatch(getAclStatsData(payload));
     }
@@ -40,18 +35,13 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
     return () => clearInterval(interval);
   }, [groupId, deviceId]);
 
-  const getFilteredData = () =>
-    Object.entries(pro_getaclstatsdata || {}).sort(([a], [b]) =>
-      a.localeCompare(b)
-    );
-
   useImperativeHandle(ref, () => ({
     fetchData: () => {
       fetchACLStats();
     },
   }));
 
-  const filteredData = getFilteredData();
+  const filteredData = Object.entries(pro_getaclstatsdata);
   return (
     <div style={{ maxHeight: "400px", overflowY: "auto" }}>
       <Table bordered striped>
@@ -69,27 +59,21 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
           </tr>
         </thead>
         <tbody>
-          {pro_aclStatsLoading ? (
-          <tr>
-            <td colSpan={2} style={{ textAlign: "center" }}>
-              Loading...
-            </td>
-          </tr>
-        ) : !pro_getaclstatsdata.empty ? (
-          filteredData.map(([key, value], index) => (
-            <tr key={index}>
-              <td>{key}</td>
-              <td style={{ textAlign: "center" }}>{value}</td>
+          {!pro_getaclstatsdata.empty ? (
+            filteredData.map(([key, value], index) => (
+              <tr key={index}>
+                <td>{key}</td>
+                <td style={{ textAlign: "center" }}>{value}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={2}>
+                <NoDataFound />
+              </td>
             </tr>
-          ))
-        ) : (
-          <tr>
-            <td colSpan={2}>
-              <NoDataFound />
-            </td>
-          </tr>
-        )}
-      </tbody>
+          )}
+        </tbody>
       </Table>
     </div>
   );
