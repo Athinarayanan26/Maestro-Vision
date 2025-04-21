@@ -227,7 +227,15 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             const transformedSectionName =
               REVERSE_NAME_MAP[sectionName] || sectionName;
 
-            if (typeof sectionData !== "object") {
+            // Handle "Port List" section as array of values
+            if (sectionName === "Port List") {
+              transformedData[ingressId][transformedSectionName] =
+                Object.values(sectionData || {});
+              return;
+            }
+
+            // Handle primitives (non-objects)
+            if (typeof sectionData !== "object" || sectionData === null) {
               transformedData[ingressId][transformedSectionName] = sectionData;
               return;
             }
@@ -249,6 +257,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
               }
             });
 
+            // Special case: "Ingress Configuration" has comma-separated string for Decode Vxlan Port
             if (
               sectionName === "Ingress Configuration" &&
               typeof sectionData["Decode Vxlan Port"] === "string"
