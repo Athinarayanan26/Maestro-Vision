@@ -3841,7 +3841,27 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO) {
-        String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/acl/config?group=" + baseDTO.getGroup() + "&index=" + baseDTO.getIndex();
+        String groupNumber =  baseDTO.getGroup().split("_")[1];
+        try {
+            String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/acl/config?group=" + groupNumber + "&index=" + baseDTO.getIndex();
+            advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+            HttpStatus status = response.getStatusCode();
+            if (response != null && (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT)) {
+                return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+            }
+            return ResponseEntity
+                    .status(response.getStatusCode().value())
+                    .body(new BaseResponseDTO(response.getBody(), response.getStatusCode().value()));
+        } catch (HttpClientErrorException | HttpServerErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getCause());
+            throw e;
+        }
+
+        /*
         Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(baseDTO.getDeviceId());
         AclEntity acl;
         if (existingAclOpt.isPresent()) {
@@ -3857,7 +3877,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         mapFromDb.put(group, (Object) mapDb);
         acl.setConfig(mapFromDb);
         aclRepository.save(acl);
+
         return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        */
     }
 
     @Override

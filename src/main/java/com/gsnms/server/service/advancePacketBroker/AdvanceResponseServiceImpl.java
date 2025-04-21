@@ -1239,8 +1239,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getIngressGroupById(String deviceId, String id) {
         try {
-            long startTime = System.nanoTime();
-
             // Fetch ruleToAction object from the DB
             RuleToActionEntity ruleToActionEntity = ruleToActionRepository.findByDeviceId(deviceId).orElse(null);
             if (ruleToActionEntity == null) {
@@ -1252,10 +1250,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
             // Invoke REST API to fetch ingress configuration
             JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "ingress_group/config/" + id);
-
-            long endTime = System.nanoTime();  // End timer
-            long durationInMillis = (endTime - startTime) / 1_000_000;
-            LOGGER.info("Execution time for /Ingress: " + durationInMillis + " ms");
 
             // Directly convert JSONObject to Map<String, Object>
             try {

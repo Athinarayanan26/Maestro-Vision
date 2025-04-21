@@ -43,16 +43,12 @@ public class ActionConfigsliceDTO {
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
-                System.out.println("switchfield");
                 resultMap.put("switch", value);
             } else if (key.equals("Slice Bytes")) {
-                System.out.println("slice_bytes");
                 resultMap.put("slice_bytes", value);
             } else if (key.equals("Slice Type")) {
-                System.out.println("sliceType");
                 resultMap.put("slice_type", value);
             } else if (key.equals("Slice Flag Update")) {
-                System.out.println("slice_flag_update");
                 resultMap.put("slice_flag_update", value);
             }
 

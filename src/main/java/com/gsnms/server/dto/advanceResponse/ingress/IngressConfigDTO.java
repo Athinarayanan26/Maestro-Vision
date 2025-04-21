@@ -56,7 +56,7 @@ public class IngressConfigDTO {
 
     public Map<String, Object> toMap() {
 
-        System.out.println("mapping to");
+        //System.out.println("mapping to");
 
         Map<String, Object> map = new HashMap<>();
         Map<String, Object> modifiedSflowParams = new HashMap<>();
@@ -99,7 +99,7 @@ public class IngressConfigDTO {
    public Map<String, Object> toPutMap() {
 
 
-        System.out.println("mapping");
+        //System.out.println("mapping");
          Map<String, Object> map = new HashMap<>();
 
          for (Map.Entry<String, IngressConfigListDTO> entry : ingressId.entrySet()) {
