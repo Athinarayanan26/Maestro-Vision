@@ -49,7 +49,6 @@ import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpCommonDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.sftm.SftmCommonDTO;
-import com.gsnms.server.entity.InterfaceStatisticsEntity;
 import com.gsnms.server.entity.LldpEntity;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
@@ -380,7 +379,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
         try {
             Iterable<InterfaceStatisticsEntity> interfaceStatisticsEntityIterable;
-            List<InterfaceStatDTO> interfaceStatDTOList = new ArrayList<>();
+            List<InterfacePhyStatDTO> interfaceStatDTOList = new ArrayList<>();
             Instant instant = Instant.now();
 
             // Fetch data based on filter
@@ -393,7 +392,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
             for (InterfaceStatisticsEntity entity : interfaceStatisticsEntityIterable) {
                 Map<String, Object> dynamicMap = (Map<String, Object>) entity.getInterfaces();
-                interfaceStatDTOList.add(new InterfaceStatDTO(dynamicMap, entity.getTimestamp(), deviceIfRequestDTO.getName()));
+                interfaceStatDTOList.add(new InterfacePhyStatDTO(dynamicMap, entity.getTimestamp(), deviceIfRequestDTO.getName()));
             }
 
             return ResponseEntity.ok(interfaceStatDTOList);
