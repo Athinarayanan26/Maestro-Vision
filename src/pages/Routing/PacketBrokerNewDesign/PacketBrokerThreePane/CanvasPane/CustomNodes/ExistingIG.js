@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState, useEffect, useCallback } from "react";
+import React, { memo, useMemo, useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import "../../styles/reactflow.css";
@@ -8,6 +8,9 @@ import { ReactComponent as InterfaceSVG } from "../../../../../../assets/images/
 import SonicInterfaceConfig from "../../ConfigPane/InterfaceConfig/InterfaceConfig";
 import { getInterfaceData } from "../../../../../../store/actions";
 import { getIngressConfigData } from "../../../../../../store/AdvancedPacketBroker/action";
+
+// Constant empty array fallback to maintain referential equality
+const EMPTY_ARRAY = [];
 
 export function ExistingIG({
   data,
@@ -23,41 +26,49 @@ export function ExistingIG({
     isAdmin,
     selectedDevice,
   } = useAdvancedPacketBroker();
+
   const nodeId = useNodeId();
   const [showModal, setShowModal] = useState(false);
+
   const interfaceData = useSelector(
-    (state) => state?.Interface_reducer?.interfaceData?.interfaceList
+    (state) =>
+      state?.Interface_reducer?.interfaceData?.interfaceList || EMPTY_ARRAY
   );
+
   const pro_getingressgroupdata = useSelector(
     (state) =>
-      state?.AdvancedPP_reducer?.pro_getingressgroupdata?.["ingressId"] || []
+      state?.AdvancedPP_reducer?.pro_getingressgroupdata?.["ingressId"] ||
+      EMPTY_ARRAY
   );
+
   const edges = useStore((store) => store.edges);
+
   const connectedToSource = useMemo(
     () => edges.some((edge) => edge.source === nodeId),
     [edges, nodeId]
   );
+
   const connectedToTarget = useMemo(
     () => edges.some((edge) => edge.target === nodeId),
     [edges, nodeId]
   );
+
   const handleEditClick = () => {
-    if (isAdmin) {
-      if (Object.keys(matchingInterface).length > 0) {
-        dispatch(getInterfaceData(deviceId));
-        setShowModal(true);
-      }
+    if (isAdmin && Object.keys(matchingInterface).length > 0) {
+      dispatch(getInterfaceData(deviceId));
+      setShowModal(true);
     }
   };
+
   const pro_getinterfacephy =
     pro_getingressgroupdata != null &&
     Object.keys(pro_getingressgroupdata).length > 0
       ? pro_getingressgroupdata
-      : [];
+      : EMPTY_ARRAY;
 
   useEffect(() => {
     if (deviceId) {
-      dispatch(getIngressConfigData({ deviceId: deviceId }));
+      dispatch(getIngressConfigData({ deviceId }));
     }
   }, [deviceId]);
 
@@ -65,28 +76,29 @@ export function ExistingIG({
     if (selectedDeviceOSVersion === "OCTEONTX") {
       return pro_getinterfacephy?.[data?.label]?.["Port Info"] || {};
     } else {
-      return interfaceData?.find((iface) => iface?.name === data?.label) || {};
+      return interfaceData.find((iface) => iface?.name === data?.label) || {};
     }
-  }, [interfaceData, data?.label, selectedDeviceOSVersion]);
+  }, [
+    interfaceData,
+    data?.label,
+    selectedDeviceOSVersion,
+    pro_getinterfacephy,
+  ]);
 
   const getSpeed = () => {
-    if (selectedDeviceOSVersion === "OCTEONTX") {
-      return matchingInterface?.Speed || "N/A";
-    } else {
-      return matchingInterface?.speed || "N/A";
-    }
+    return selectedDeviceOSVersion === "OCTEONTX"
+      ? matchingInterface?.Speed || "N/A"
+      : matchingInterface?.speed || "N/A";
   };
 
   const getStatus = () => {
-    if (selectedDeviceOSVersion === "OCTEONTX") {
-      return matchingInterface?.["Link Status"]?.toLowerCase() === "up"
+    return selectedDeviceOSVersion === "OCTEONTX"
+      ? matchingInterface?.["Link Status"]?.toLowerCase() === "up"
         ? "up"
-        : "down";
-    } else {
-      return matchingInterface?.operationStatus?.toLowerCase() === "up"
-        ? "up"
-        : "down";
-    }
+        : "down"
+      : matchingInterface?.operationStatus?.toLowerCase() === "up"
+      ? "up"
+      : "down";
   };
 
   return (

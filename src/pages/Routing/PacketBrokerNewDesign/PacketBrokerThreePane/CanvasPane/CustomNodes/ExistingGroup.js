@@ -15,7 +15,6 @@ import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import {
   UPDATE_MAP,
-  DELETE_MAP,
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../../helpers/url_helper";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
@@ -276,28 +275,22 @@ function ExistingGroup({ data, isConnectable }) {
     [data, setEditMap]
   );
 
-  const handleEditClick = useCallback(
-    (event) => {
-      event.stopPropagation();
-      setEditMap(data?.mapData);
-      setConfTab("GroupConfig");
-      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
-      setConfigModal(true);
-    },
-    [data, setEditMap, setConfigModal]
-  );
+  const handleEditClick = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+    setConfTab("GroupConfig");
+    setSelectedGroup(() => incomerNode.replace("IG", "group_"));
+    setConfigModal(true);
+  };
 
-  const handleStats = useCallback(
-    (event) => {
-      setCollapseConfigPane(!collapseConfigPane);
-      setEditMap(data?.mapData);
-      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
-      setConfTab("GroupStatistics");
-      setConfigModal(true);
-      event.stopPropagation();
-    },
-    [setConfTab, setCollapseConfigPane]
-  );
+  const handleStats = (event) => {
+    setCollapseConfigPane(!collapseConfigPane);
+    setEditMap(data?.mapData);
+    setSelectedGroup(() => incomerNode.replace("IG", "group_"));
+    setConfTab("GroupStatistics");
+    setConfigModal(true);
+    event.stopPropagation();
+  };
 
   const handleUpdateFilter = useCallback(async () => {
     if (incomerNode && outgoerNode && isAdmin) {

@@ -1,4 +1,4 @@
-import React, { useCallback, memo, useState, useEffect } from "react";
+import React, { useCallback, memo, useState, useEffect, useMemo } from "react";
 import {
   Handle,
   Position,
@@ -7,7 +7,6 @@ import {
   getOutgoers,
   useReactFlow,
 } from "@xyflow/react";
-import { useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import "../../styles/reactflow.css";
@@ -26,93 +25,79 @@ function NewGroup({ data, isConnectable }) {
     setSelectedAction,
   } = useAdvancedPacketBroker();
 
-  const { pro_getacldata } = useSelector((state) => ({
-    pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata?.aclGroups,
-  }));
-
   const { setNodes, setEdges } = useReactFlow();
 
   const [showTooltip, setShowTooltip] = useState(false);
-
   const nodeId = useNodeId();
 
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
 
   const incomerNode = incomers?.map((incomer) => incomer?.data?.name).join(",");
-  const outgoerNode = outgoers?.map((outgoer) => outgoer?.data?.name).join(",");
+  const outgoerNames = outgoers?.map((outgoer) => outgoer?.data?.name) || [];
+
+  const formattedGroupName = useMemo(
+    () => incomerNode?.replace("IG", "group_"),
+    [incomerNode]
+  );
 
   useEffect(() => {
     if (incomerNode) {
+      setEditMap(data?.mapData);
       setConfTab("GroupConfig");
       setConfigModal(true);
-      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
+      setSelectedGroup(() => formattedGroupName);
     }
-  }, [incomerNode, setConfTab, setConfigModal, setSelectedGroup]);
+  }, [
+    incomerNode,
+    formattedGroupName,
+    setConfTab,
+    setConfigModal,
+    setSelectedGroup,
+  ]);
 
   useEffect(() => {
-    const temp = outgoers?.map((outgoer) => outgoer?.data?.name) || [];
-    setSelectedAction(temp);
-  }, [outgoers, setSelectedAction]);
+    setSelectedAction(outgoerNames);
+  }, [outgoerNames, setSelectedAction]);
 
-  const handleEditClick = useCallback(
-    (event) => {
-      event.stopPropagation();
-      setEditMap(data?.mapData);
-      setConfTab("GroupConfig");
-      setConfigModal(true);
-      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
-    },
-    [
-      data,
-      incomerNode,
-      setEditMap,
-      setConfigModal,
-      setConfTab,
-      setSelectedGroup,
-    ]
-  );
+  const handleEditClick = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+    setConfTab("GroupConfig");
+    setConfigModal(true);
+    setSelectedGroup(() => formattedGroupName);
+  };
 
-  const handleStats = useCallback(
-    (event) => {
-      setEditMap(data?.mapData);
-      setSelectedGroup(() => incomerNode.replace("IG", "group_"));
-      setConfTab("GroupStatistics");
-      setConfigModal(true);
-      event.stopPropagation();
-    },
-    [data, setEditMap, setConfTab, setConfigModal]
-  );
+  const handleStats = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+    setSelectedGroup(() => formattedGroupName);
+    setConfTab("GroupStatistics");
+    setConfigModal(true);
+  };
 
-  const handleSelectNode = useCallback(
-    (event) => {
-      event.stopPropagation();
-      setEditMap(data?.mapData);
-    },
-    [data, setEditMap]
-  );
-
+  const handleSelectNode = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+  };
+  
   const handleDelete = (event) => {
     event.stopPropagation();
-    // Clear all nodes and edges completely
-    let temp = [];
-    temp.push(nodeId);
 
-    // Get ids from incomers
-    const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
-    temp.push(...incomers.map((incomer) => incomer.id)); // Extract ids
+    const toDelete = [nodeId];
+    const incomingNodes = getIncomers({ id: nodeId }, allNodes, allEdges);
+    const outgoingNodes = getOutgoers({ id: nodeId }, allNodes, allEdges);
 
-    // Get ids from outgoers
-    const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
-    temp.push(...outgoers.map((outgoer) => outgoer.id)); // Extract ids
+    toDelete.push(...incomingNodes.map((n) => n.id));
+    toDelete.push(...outgoingNodes.map((n) => n.id));
 
-    // Delete nodes
-    temp.forEach((item) => {
-      setNodes((nds) => nds.filter((node) => node.id !== item));
-      setEdges((eds) =>
-        eds.filter((edge) => edge.source !== item && edge.target !== item)
-      );
-    });
+    setNodes((nodes) => nodes.filter((n) => !toDelete.includes(n.id)));
+    setEdges((edges) =>
+      edges.filter(
+        (e) => !toDelete.includes(e.source) && !toDelete.includes(e.target)
+      )
+    );
+
     setShowTooltip(false);
   };
 
@@ -168,7 +153,9 @@ function NewGroup({ data, isConnectable }) {
       </div>
 
       <div style={{ marginBottom: "5px", textAlign: "center" }}>
-        <strong>{data.name ? data.name : selectedGroup}</strong>
+        {data.name}
+        {selectedGroup}
+        <strong>{data.name || selectedGroup}</strong>
       </div>
 
       {showTooltip && (
