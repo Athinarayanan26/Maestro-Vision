@@ -442,7 +442,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 if (mapFromDb == null) {
                     mapFromDb = new HashMap<>();
                 }
-
+                */
+                // Since rule to action is from DB retaining that part alone
                 Map<String, Object> ruleToActionValues = extractRuleToAction(mapRequest);
 
                 if (!ruleToActionValues.isEmpty()) {
@@ -467,7 +468,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     ruleToActionRepository.save(ruleToAction);
                 }
 
-                // Merge or update mapFromDb with mapRequest values
+                /* Merge or update mapFromDb with mapRequest values
                 mapFromDb = dbMapping(mapRequest, mapFromDb);
 
                 // Save the updated config to the database
@@ -1226,7 +1227,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     private ResponseEntity<String> getDeviceConnect(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
         //System.out.println("url " + url);
-        //System.out.println(" payload " + mapRequest);
+        System.out.println(" payload " + mapRequest);
         ResponseEntity<String> response = null;
         String status;
         HttpHeaders headers = new HttpHeaders();
@@ -1245,13 +1246,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             LOGGER.error("Error response from device ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
-        LOGGER.debug("Response from device:" + response);
+        LOGGER.info("Response from device:" + response);
         return response;
     }
 
     private ResponseEntity<String> getDeviceConnects(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
         //System.out.println("url " + url);
-        //System.out.println("payload " + mapRequest);
+        System.out.println("payload " + mapRequest);
         ResponseEntity<String> response = null;
 
         HttpHeaders headers = new HttpHeaders();
@@ -1270,7 +1271,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             LOGGER.error("Error response from device ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode().value()).body(e.getStatusText());
         }
-        LOGGER.debug("Response from device:" + response);
+        LOGGER.info("Response from device:" + response);
         return response;
     }
 
@@ -2813,7 +2814,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             LOGGER.error("Error response from device ({}): {}", e.getStatusCode(), e.getResponseBodyAsString());
             return ResponseEntity.status(e.getStatusCode().value()).body((e.getStatusText()));
         }
-        LOGGER.debug("Response from device:" + response);
+        LOGGER.info("Response from device:" + response);
         return response;
     }
 
