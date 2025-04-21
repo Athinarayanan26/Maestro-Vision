@@ -80,6 +80,7 @@ const DeviceManagentSetupFlow = ({
   const {
     setEvents,
     setAllNodes,
+    allNodes,
     setAllEdges,
     setDroppedNode,
     deletenode,
@@ -138,28 +139,32 @@ const DeviceManagentSetupFlow = ({
         const rules = config?.["Ingress Config"]?.["Rule To Action"];
         if (!rules) return;
 
-        const actionList = new Set();
-
         Object.entries(rules).forEach(([group, to]) => {
           if (!tempResult[id]) {
             tempResult[id] = {
               from: id,
               to: `Action ${to}`,
               group: id.replace("IG", ""),
+              actionList: new Set([to]),
             };
-            actionList.add(to);
-          } else if (!actionList.has(to)) {
+          } else if (!tempResult[id].actionList.has(to)) {
             tempResult[id].to += `, Action ${to}`;
-            actionList.add(to);
+            tempResult[id].actionList.add(to);
           }
         });
       });
+
+      // Clean up before returning
+      Object.values(tempResult).forEach((entry) => delete entry.actionList);
     }
 
     return tempResult;
   }, [inputData]);
 
-  const groupList = Object.keys(result).length > 0 ? result : {};
+  const groupList = useMemo(
+    () => (Object.keys(result).length > 0 ? result : {}),
+    [result]
+  );
 
   const transformToNewNodes = (groupList) => {
     const newNodes = [];
@@ -227,6 +232,7 @@ const DeviceManagentSetupFlow = ({
   const clearGraphData = () => {
     setNodes([]);
     setEdges([]);
+    setAllNodes(() => []);
     setInitialized(false);
   };
 
@@ -687,26 +693,39 @@ const DeviceManagentSetupFlow = ({
   }, []);
 
   useEffect(() => {
+    if (allNodes.length === 0) {
+      setNodes([]);
+      setEdges([]);
+      setInitialized(false);
+    }
+  }, [pro_getrule2actiondata]);
+
+  useEffect(() => {
     if (initialized) return;
 
-    if (transformedNodes.length > 0 && nodes.length < 2) {
-      let allNodes = [];
-      let allEdges = [];
+    if (transformedNodes.length > 0) {
+      let builtNodes = [];
+      let builtEdges = [];
+
       transformedNodes.forEach((map, index) => {
-        const result = createMapNodesAndEdges(map, allNodes, allEdges);
-        allNodes = result?.nodes;
-        allEdges = result?.edges;
+        const result = createMapNodesAndEdges(map, builtNodes, builtEdges);
+        builtNodes = result?.nodes;
+        builtEdges = result?.edges;
         if (index === 0 && EditMap == null) {
           setEditMap(map);
         }
       });
 
       const { nodes: layoutedNodes, edges: layoutedEdges } =
-        getLayoutedElements(allNodes, allEdges);
+        getLayoutedElements(builtNodes, builtEdges);
+
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
+      setAllNodes(layoutedNodes);
+      setAllEdges(layoutedEdges);
       setInitialized(true);
-    } else {
+    } else if (transformedNodes.length === 0) {
+      // Fallback: show "no data" annotation node
       const container = reactFlowWrapper.current;
       const containerWidth = container?.offsetWidth || 1000;
       const containerHeight = container?.offsetHeight || 800;
@@ -727,15 +746,16 @@ const DeviceManagentSetupFlow = ({
           textAlign: "center",
         },
       };
+
       setNodes([noDataNode]);
+      setAllNodes([noDataNode]);
       setEdges([]);
     }
   }, [
+    initialized,
     transformedNodes,
     createMapNodesAndEdges,
     getLayoutedElements,
-    setNodes,
-    setEdges,
     EditMap,
     setEditMap,
     reactFlowWrapper,
@@ -907,17 +927,10 @@ const DeviceManagentSetupFlow = ({
   useEffect(() => {
     if (refreshDND && deviceId) {
       clearGraphData();
-      const fetchData = () => {
-        dispatch(getGroupData({ deviceId: deviceId }));
-        dispatch(getRule2actionData({ deviceId: deviceId }));
-        dispatch(getIngressConfigData({ deviceId: deviceId }));
-        dispatch(getActionData({ deviceId: deviceId }));
-        dispatch(getIngressStatsData({ deviceId: deviceId }));
-      };
-      fetchData();
-      onRefreshDND();
+      dispatch(getRule2actionData({ deviceId }));
+      onRefreshDND?.();
     }
-  }, [refreshDND, dispatch, deviceId, selectedDeviceOSVersion, onRefreshDND]);
+  }, [refreshDND, dispatch, deviceId, onRefreshDND]);
 
   if (loading) {
     return (

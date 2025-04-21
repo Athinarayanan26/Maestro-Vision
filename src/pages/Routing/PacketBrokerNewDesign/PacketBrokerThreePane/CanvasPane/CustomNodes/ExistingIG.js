@@ -30,7 +30,7 @@ export function ExistingIG({
   );
   const pro_getingressgroupdata = useSelector(
     (state) =>
-      state?.AdvancedPP_reducer?.pro_getingressgroupdata["ingressId"] || []
+      state?.AdvancedPP_reducer?.pro_getingressgroupdata?.["ingressId"] || []
   );
   const edges = useStore((store) => store.edges);
   const connectedToSource = useMemo(

@@ -20,6 +20,7 @@ import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
 import { getRule2actionData } from "../../../../../../store/actions";
 import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
+import { useEdgesState, useNodesState } from "@xyflow/react";
 
 const ACLRuleToAction = () => {
   const {
@@ -29,9 +30,11 @@ const ACLRuleToAction = () => {
     selectedAction,
     setConfigModal,
     EditMap,
+    allNodes,
+    setAllNodes,
+    setAllEdges,
   } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
-
   const [ruleList, setRuleList] = useState({});
   const [selectedRows, setSelectedRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -212,8 +215,10 @@ const ACLRuleToAction = () => {
           toast.success(
             response?.data?.message || "Configuration updated successfully"
           );
-          setConfigModal(false);
           dispatch(getRule2actionData({ deviceId: selectedDevice }));
+          setAllNodes([]);
+          setAllEdges([]);
+          setConfigModal(false);
         } else {
           toast.error(
             response?.data?.message || "Failed to update configuration"
@@ -259,8 +264,10 @@ const ACLRuleToAction = () => {
         toast.success(
           response?.data?.message || "Configuration updated successfully"
         );
-        setConfigModal(false);
         dispatch(getRule2actionData({ deviceId: selectedDevice }));
+        setAllNodes([]);
+        setAllEdges([]);
+        setConfigModal(false);
       } else {
         toast.error(
           response?.data?.message || "Failed to update configuration"

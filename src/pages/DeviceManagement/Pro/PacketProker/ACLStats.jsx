@@ -28,9 +28,9 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   };
 
   useEffect(() => {
-    fetchACLStats();
+    !pro_aclStatsLoading && fetchACLStats();
     const interval = setInterval(() => {
-      fetchACLStats();
+      !pro_aclStatsLoading && fetchACLStats();
     }, 10000);
     return () => clearInterval(interval);
   }, [groupId, deviceId]);
