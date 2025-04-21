@@ -17,13 +17,13 @@ const PacketBroker = () => {
     (_, i) => `Group ${i + 1}`
   );
 
-  const handleSelectACL = useCallback((label) => {
-    setSelectedGroup(label);
-  }, []);
+  const handleSelectACL = (label) => {
+    setSelectedGroup(() => label);
+  };
 
   useEffect(() => {
     if (selectedGroup) {
-      handleReload();
+       handleReload();
     }
   }, [selectedGroup]);
 
@@ -31,7 +31,7 @@ const PacketBroker = () => {
     setIsReloading(true);
     // Optional: trigger any imperative reload if needed via ref
     if (activeTab === "config" && configRef.current?.reloadConfig) {
-      configRef.current.reloadConfig();
+      configRef.current.reloadConfig(selectedGroup);
     } else if (activeTab === "stats" && statsRef.current?.reloadStats) {
       statsRef.current.reloadStats();
     }
@@ -162,7 +162,6 @@ const PacketBroker = () => {
             </UncontrolledTooltip>
           </div>
         </div>
-
         {/* Tab Content */}
         {selectedGroup ? (
           <div style={{ marginTop: "12px" }}>

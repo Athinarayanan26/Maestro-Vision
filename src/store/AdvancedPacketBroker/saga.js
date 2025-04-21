@@ -464,7 +464,7 @@ function* onProGetACLStats({ payload: data }) {
   }
 }
 export function* watchProGetAclStatsData() {
-  yield takeEvery(PRO_GET_ACL_STATS_DATA, onProGetACLStats);
+  yield takeLatest(PRO_GET_ACL_STATS_DATA, onProGetACLStats);
 }
 
 // DELETE ACL RULE

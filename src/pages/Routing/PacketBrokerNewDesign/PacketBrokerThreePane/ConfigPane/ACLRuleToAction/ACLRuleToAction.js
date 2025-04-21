@@ -20,7 +20,6 @@ import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
 import { getRule2actionData } from "../../../../../../store/actions";
 import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
-import { useEdgesState, useNodesState } from "@xyflow/react";
 
 const ACLRuleToAction = () => {
   const {

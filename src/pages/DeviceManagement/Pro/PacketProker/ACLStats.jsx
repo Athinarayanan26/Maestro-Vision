@@ -8,40 +8,41 @@ import { getAclStatsData } from "../../../../store/actions";
 
 const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   const dispatch = useDispatch();
-  const { id: deviceId } = useParams();
+  const { id: deviceIdFromParams } = useParams();
   const contextData = useAdvancedPacketBroker() || {};
-  const deviceIpAddress = contextData.deviceId || null;
+  const deviceIpFromContext = contextData.deviceId || null;
 
   const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector(
     (state) => state?.AdvancedPP_reducer || {}
   );
 
-  const fetchACLStats = async () => {
+  const fetchACLStats = () => {
     const ACL_id = groupId.replace("Group ", "group_");
-    let payload = {
-      deviceId: deviceIpAddress ? deviceIpAddress : deviceId,
+    const payload = {
+      deviceId: deviceIpFromContext || deviceIdFromParams,
       group: ACL_id,
     };
+
     if (ACL_id && !pro_aclStatsLoading) {
       dispatch(getAclStatsData(payload));
     }
   };
 
   useEffect(() => {
-    !pro_aclStatsLoading && fetchACLStats();
+    fetchACLStats();
     const interval = setInterval(() => {
-      !pro_aclStatsLoading && fetchACLStats();
-    }, 10000);
+      fetchACLStats();
+    }, 15000);
+
     return () => clearInterval(interval);
-  }, [groupId, deviceId]);
+  }, []);
 
   useImperativeHandle(ref, () => ({
-    fetchData: () => {
-      fetchACLStats();
-    },
+    fetchData: fetchACLStats,
   }));
 
-  const filteredData = Object.entries(pro_getaclstatsdata);
+  const filteredData = Object.entries(pro_getaclstatsdata || {});
+
   return (
     <div style={{ maxHeight: "400px", overflowY: "auto" }}>
       <Table bordered striped>
@@ -49,7 +50,7 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
           style={{
             position: "sticky",
             top: 0,
-            backgroundColor: "white",
+            backgroundColor: "#fff",
             zIndex: 1,
           }}
         >

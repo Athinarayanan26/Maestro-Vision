@@ -80,7 +80,7 @@ function NewGroup({ data, isConnectable }) {
     event.stopPropagation();
     setEditMap(data?.mapData);
   };
-  
+
   const handleDelete = (event) => {
     event.stopPropagation();
 
@@ -153,8 +153,6 @@ function NewGroup({ data, isConnectable }) {
       </div>
 
       <div style={{ marginBottom: "5px", textAlign: "center" }}>
-        {data.name}
-        {selectedGroup}
         <strong>{data.name || selectedGroup}</strong>
       </div>
 

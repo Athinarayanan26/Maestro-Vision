@@ -5,7 +5,7 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import { useParams } from "react-router-dom";
 import {
   getGroupRuleByIdData,
@@ -14,6 +14,9 @@ import {
 import ACLConfigRuleTabs from "./ACLConfigRuleTabs";
 import RuleConfigForm from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/ConfigPane/ACLRuleToAction/RuleConfigForm";
 import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
+
+const formatGroupId = (id) => id?.replace("Group ", "group_");
+const unformatGroupId = (id) => id?.replace("group_", "Group ");
 
 const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const dispatch = useDispatch();
@@ -26,70 +29,83 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const [selectedRule, setSelectedRule] = useState({});
   const [isNewRuleOpen, setIsNewRuleOpen] = useState(true);
 
-  const { pro_groupLoading, pro_getgroupRuleByIddata, pro_getgroupruledata } =
-    useSelector((state) => ({
-      pro_groupLoading: state?.AdvancedPP_reducer.pro_groupLoading,
-      pro_getgroupRuleByIddata:
-        state?.AdvancedPP_reducer?.pro_getgroupRuleByIddata?.AclGroups || {},
-      pro_getgroupruledata:
-        state?.AdvancedPP_reducer?.pro_getgroupruledata?.AclGroups || {},
-    }));
+  const pro_groupLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_groupLoading
+  );
+
+  const pro_getgroupRuleByIddata = useSelector(
+    (state) =>
+      state?.AdvancedPP_reducer?.pro_getgroupRuleByIddata?.AclGroups || {}
+  );
+
+  const pro_getgroupruledata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getgroupruledata?.AclGroups || {}
+  );
 
   useImperativeHandle(ref, () => ({
     reloadConfig: fetchGroupRule,
   }));
 
   useEffect(() => {
-    const ACL_id = selectedGroup?.replace("Group ", "group_");
-    if (pro_getgroupruledata[ACL_id]) {
-      const rules = pro_getgroupruledata[ACL_id]?.RuleList || {};
-      const ruleKeys = Object.keys(rules);
-      setRuleList(rules);
-      ruleKeys[0] && handleTabChange(ruleKeys[0]);
+    if (groupId && pro_groupLoading) {
+      setSelectedGroup(() => groupId);
+      fetchGroupRule(groupId);
+      setRuleList({});
+      setEditedTabs({});
+      setSelectedRule({});
+      setActiveRule("");
+      setIsNewRuleOpen(true);
     }
-  }, [pro_getgroupruledata]);
+  }, [groupId]);
 
   useEffect(() => {
-    const ACL_id = selectedGroup?.replace("Group ", "group_");
-
-    if (pro_getgroupRuleByIddata[ACL_id]) {
-      const rules = pro_getgroupRuleByIddata[ACL_id]?.Rules || {};
-      const ruleKey = Object.keys(rules);
-      let temp = {
-        index: ruleKey,
-        ruleCfg: rules[ruleKey]?.["Rule Cfg"] || rules[ruleKey]?.["rule_cfg"],
-        ruleType:
-          rules[ruleKey]?.["Rule Type"] || rules[ruleKey]?.["rule_type"],
-      };
-
-      setSelectedRule(temp);
+    const aclId = formatGroupId(selectedGroup);
+    if (pro_getgroupruledata[aclId]) {
+      const rules = pro_getgroupruledata[aclId]?.RuleList || {};
+      const ruleKeys = Object.keys(rules);
+      setRuleList(rules);
+      if (ruleKeys.length > 0) handleTabChange(ruleKeys[0]);
     }
-  }, [pro_getgroupRuleByIddata]);
+  }, [pro_getgroupruledata, selectedGroup]);
 
-  const fetchGroupRule = () => {
-    const ACL_id = selectedGroup?.replace("Group ", "group_");
-    if (ACL_id) {
-      dispatch(getGroupRuleData({ deviceId, group: ACL_id }));
+  useEffect(() => {
+    const aclId = formatGroupId(selectedGroup);
+    const groupData = pro_getgroupRuleByIddata[aclId];
+
+    if (groupData?.Rules) {
+      const ruleKeys = Object.keys(groupData.Rules);
+      if (ruleKeys.length > 0) {
+        const key = ruleKeys[0];
+        const rule = groupData.Rules[key];
+        const temp = {
+          index: key,
+          ruleCfg: rule?.["Rule Cfg"] || rule?.["rule_cfg"] || {},
+          ruleType: rule?.["Rule Type"] || rule?.["rule_type"] || {},
+        };
+        setSelectedRule(temp);
+      }
+    }
+  }, [pro_getgroupRuleByIddata, selectedGroup]);
+
+  const fetchGroupRule = (group) => {
+    const aclId = formatGroupId(group);
+    if (aclId) {
+      dispatch(getGroupRuleData({ deviceId, group: aclId }));
     }
   };
+
   const handleSelectACL = (key) => {
-    const ACL_id = key.replace("Group ", "group_");
-    if (key.includes("group_")) {
-      const temp = key.replace("group_", "Group ");
-      setSelectedGroup(()=>temp);
-    } else {
-      setSelectedGroup(()=>key);
-    }
-    fetchGroupRule();
+    const formatted = key.includes("group_") ? unformatGroupId(key) : key;
+    setSelectedGroup(formatted);
+    fetchGroupRule(formatted);
   };
 
   const handleAddRule = (newRuleId) => {
-    let temp = {
+    const temp = {
       index: 0,
       ruleCfg: {},
       ruleType: {},
     };
-
     setRuleList((prev) => ({
       ...prev,
       [newRuleId]: temp,
@@ -111,34 +127,38 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
 
   const handleTabChange = (ruleId) => {
     setActiveRule(ruleId);
+    const aclId = formatGroupId(selectedGroup);
     const payload = {
-      deviceId: deviceId,
-      group: selectedGroup.replace("Group ", "group_"),
+      deviceId,
+      group: aclId,
       id: ruleId,
     };
 
     setIsNewRuleOpen(false);
-    if (ruleId !== "new" && Object.keys(ruleList).includes(ruleId)) {
-      let temp = {
-        index: 0,
-        ruleCfg: {},
-        ruleType: {},
-      };
+
+    if (!ruleList[ruleId]) {
       setRuleList((prev) => ({
         ...prev,
-        [ruleId]: temp,
+        [ruleId]: {
+          index: 0,
+          ruleCfg: {},
+          ruleType: {},
+        },
       }));
     }
+
     dispatch(getGroupRuleByIdData(payload));
   };
 
+  const tabList = useMemo(() => Object.keys(ruleList), [ruleList]);
+
   return (
-    <React.Fragment>
+    <>
       {pro_groupLoading ? (
         <LoadingState />
-      ) : selectedGroup !== "" ? (
+      ) : selectedGroup ? (
         <ACLConfigRuleTabs
-          tabList={Object.keys(ruleList)}
+          tabList={tabList}
           activeTab={activeRule}
           editedTabs={editedTabs}
           onTabChange={handleTabChange}
@@ -146,7 +166,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
         >
           <RuleConfigForm
             deviceId={deviceId}
-            groupid={selectedGroup.replace("Group ", "group_")}
+            groupid={formatGroupId(selectedGroup)}
             newRule={activeRule}
             isNew={isNewRuleOpen}
             updateRuleList={updateRuleList}
@@ -159,9 +179,10 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
           <h4 className="text-muted">Select an ACL to view configuration</h4>
         </div>
       )}
-    </React.Fragment>
+    </>
   );
 });
+
 ACLConfiguration.displayName = "ACLConfiguration";
 
 export default ACLConfiguration;
