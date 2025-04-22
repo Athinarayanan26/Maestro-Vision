@@ -11,20 +11,10 @@ import {
   CardBody,
   Row,
   Col,
-  Spinner,
   Input,
   FormGroup,
   Label,
   Nav,
-  NavItem,
-  NavLink,
-  TabContent,
-  TabPane,
-  Button,
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
 } from "reactstrap";
 import { useParams } from "react-router-dom";
 import axios from "axios";
@@ -33,39 +23,64 @@ import {
   GET_INGRESS_GROUP_CONFIG_DATA_ID,
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../helpers/url_helper";
-import classnames from "classnames";
 import {
-  INTERFACE_TYPES,
-  reverseNameMap,
-  sectionNameMap,
-} from "../../../../../locales/locale";
+  SWITCH_FIELDS,
+  REVERSE_NAME_MAP,
+  SECTION_NAME_MAP,
+} from "../../../../../common/locale";
+import { MultiSelect } from "react-multi-select-component";
+import { useDispatch, useSelector } from "react-redux";
+import { getSflowConfigData } from "../../../../../store/AdvancedPacketBroker/action";
+import {
+  EmptyState,
+  Loading,
+  LoadingState,
+  RuleToActionEditor,
+} from "./IngressCommon";
 
 const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
   const { id: deviceId } = useParams();
-  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
+
+  const [loading, setLoading] = useState(true);
   const [InterfaceContentloading, setInterfaceContentloading] = useState(false);
   const [configData, setConfigData] = useState({});
-  const [selectedInterfaces, setSelectedInterfaces] = useState([]);
+  const [selectedInterfaces, setSelectedInterfaces] = useState();
   const [activeTab, setActiveTab] = useState("");
   const [editedData, setEditedData] = useState({});
+  const [selected, setSelected] = useState([]);
 
-  // Initialize config data and fetch from API
+  const { pro_getsflowconfig } = useSelector((state) => ({
+    pro_getsflowconfig: state?.AdvancedPP_reducer?.pro_getsflowconfig,
+  }));
+
+  const transformInputToOutput = (inputData) => {
+    return Object.keys(inputData !== undefined ? inputData : {}).map((key) => ({
+      value: key,
+      label: key,
+    }));
+  };
+  const options = transformInputToOutput(pro_getsflowconfig["Interface Id"]);
+  const DEFAULT_CONFIG_DATA = useMemo(
+    () =>
+      Array.from({ length: 64 }, (_, i) => ({
+        [`IG${i + 1}`]: {},
+      })).reduce((acc, curr) => ({ ...acc, ...curr }), {}),
+    []
+  );
+
   useEffect(() => {
-    // First, set the default configuration structure
-    const defaultConfigData = Array.from({ length: 64 }, (_, i) => ({
-      [`IG${i + 1}`]: {},
-    })).reduce((acc, curr) => ({ ...acc, ...curr }), {});
+    // Initialize with default config only if current config is empty
+    setConfigData((prev) =>
+      Object.keys(prev).length === 0 ? DEFAULT_CONFIG_DATA : prev
+    );
+    dispatch(getSflowConfigData(deviceId));
+  }, [deviceId, dispatch, DEFAULT_CONFIG_DATA]);
 
-    setConfigData(defaultConfigData);
-  }, []);
-
-  const fetchIngressGroupConfig = async (ingressId) => {
-    // Avoid duplicate API call if ingressId is already selected
-    if (selectedInterfaces.includes(ingressId)) {
-      return;
-    }
+  const fetchIngressGroupConfig = async (ingressId, type) => {
     setInterfaceContentloading(true);
-    let payload = {
+
+    const payload = {
       deviceId: deviceId,
       id: ingressId,
     };
@@ -80,24 +95,32 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       if (Object.keys(newConfig).length > 0) {
         setConfigData((prev) => ({
           ...prev,
-          [ingressId]: newConfig, // Merge the new data
+          [ingressId]: newConfig,
+        }));
+        let temp = [];
+        if (Array.isArray(newConfig["Port List"])) {
+          temp = newConfig["Port List"].map((item) => ({
+            value: String(item), // Ensure value is string
+            label: String(item), // Ensure label is string
+          }));
+        }
+        setSelected((prev) => ({
+          ...prev,
+          [ingressId]: temp,
         }));
 
-        setSelectedInterfaces((prev) => [...prev, ingressId]); // Add to selected
-        setActiveTab(ingressId);
+        !type && setSelectedInterfaces((prev) => ingressId);
+        !type && setActiveTab(ingressId);
       }
 
-      setEditedData({}); // Reset edited values on refresh
+      setEditedData({});
     } catch (error) {
-      console.error(error);
-      setInterfaceContentloading(false);
+      toast.error(`Failed to load configuration for ${ingressId}`);
+      console.error("API Error:", error);
     } finally {
+      setLoading(false);
       setInterfaceContentloading(false);
     }
-  };
-
-  const handleInterfaceSelect = (ingressId) => {
-    fetchIngressGroupConfig(ingressId);
   };
 
   const toggleTab = useCallback(
@@ -113,7 +136,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     (ingressId, e) => {
       e.stopPropagation();
 
-      setSelectedInterfaces((prev) => prev.filter((id) => id !== ingressId));
+      setSelectedInterfaces((prev) => ingressId);
       setEditedData((prev) => {
         const newEditedData = { ...prev };
         delete newEditedData[ingressId];
@@ -121,15 +144,13 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       });
 
       if (activeTab === ingressId) {
-        setActiveTab(
-          (prev) => selectedInterfaces.find((id) => id !== ingressId) || ""
-        );
+        setActiveTab(ingressId);
       }
     },
-    [activeTab, selectedInterfaces]
+    [activeTab]
   );
 
-  const handleInputChange = useCallback((ingressId, section, field, value) => {
+  const handleInputChange = (ingressId, section, field, value) => {
     setEditedData((prev) => {
       if (section === "General Configuration") {
         return {
@@ -139,20 +160,33 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             [field]: value,
           },
         };
-      } else {
-        return {
-          ...prev,
-          [ingressId]: {
-            ...prev[ingressId],
-            [section]: {
-              ...prev[ingressId]?.[section],
-              [field]: value,
-            },
-          },
-        };
       }
+      return {
+        ...prev,
+        [ingressId]: {
+          ...prev[ingressId],
+          [section]: {
+            ...prev[ingressId]?.[section],
+            [field]: value,
+          },
+        },
+      };
     });
-  }, []);
+  };
+
+  const handleMultiSelectChange = (ingressId, fieldId, selectedOptions) => {
+    setSelected((prev) => ({
+      ...prev,
+      [ingressId]: selectedOptions,
+    }));
+    setEditedData((prev) => ({
+      ...prev,
+      [ingressId]: {
+        ...prev[ingressId],
+        [fieldId]: selectedOptions.map((option) => option.value),
+      },
+    }));
+  };
 
   useImperativeHandle(ref, () => ({
     handleSave: async () => {
@@ -163,14 +197,70 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         }
 
         const transformedData = {};
+        // Object.entries(editedData).forEach(([ingressId, sections]) => {
+        //   transformedData[ingressId] = {};
+        //   Object.entries(sections).forEach(([sectionName, sectionData]) => {
+        //     transformedData[ingressId][
+        //       REVERSE_NAME_MAP[sectionName] || sectionName
+        //     ] = sectionData;
+        //   });
+        // });
+
         Object.entries(editedData).forEach(([ingressId, sections]) => {
-          transformedData[ingressId] = {};
+          if (!transformedData[ingressId]) {
+            transformedData[ingressId] = {};
+          }
+
           Object.entries(sections).forEach(([sectionName, sectionData]) => {
-            transformedData[ingressId][
-              reverseNameMap[sectionName] || sectionName
-            ] = sectionData;
+            const transformedSectionName =
+              REVERSE_NAME_MAP[sectionName] || sectionName;
+
+            // Handle "Port List" section as array of values
+            if (sectionName === "Port List") {
+              transformedData[ingressId][transformedSectionName] =
+                Object.values(sectionData || {});
+              return;
+            }
+
+            // Handle primitives (non-objects)
+            if (typeof sectionData !== "object" || sectionData === null) {
+              transformedData[ingressId][transformedSectionName] = sectionData;
+              return;
+            }
+            transformedData[ingressId][transformedSectionName] =
+              transformedData[ingressId][transformedSectionName] || {};
+
+            Object.entries(sectionData).forEach(([field, value]) => {
+              if (field === "Rule To Action" && typeof value === "string") {
+                transformedData[ingressId][transformedSectionName][field] =
+                  Object.fromEntries(
+                    value.split(",").map((pair) => {
+                      const [key, val] = pair.split(":").map((v) => v.trim());
+                      return [key, isNaN(val) ? 0 : Number(val)];
+                    })
+                  );
+              } else {
+                transformedData[ingressId][transformedSectionName][field] =
+                  value;
+              }
+            });
+
+            // Special case: "Ingress Configuration" has comma-separated string for Decode Vxlan Port
+            if (
+              sectionName === "Ingress Configuration" &&
+              typeof sectionData["Decode Vxlan Port"] === "string"
+            ) {
+              transformedData[ingressId][transformedSectionName][
+                "Decode Vxlan Port"
+              ] = sectionData["Decode Vxlan Port"]
+                .split(",")
+                .map((v) => Number(v.trim()))
+                .filter((v) => !isNaN(v));
+            }
           });
         });
+
+        console.log("transformedData", transformedData);
 
         const payload = {
           deviceId,
@@ -183,7 +273,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           payload
         );
 
-        if (response?.statusCode === 200) {
+        if (response?.status === 200 || response?.statusCode === 200) {
           const editedInterfaces = Object.keys(editedData).join(", ");
           toast.success(
             `Update successful for interfaces: ${editedInterfaces}`,
@@ -192,20 +282,37 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
               pauseOnFocusLoss: false,
             }
           );
+
+          fetchIngressGroupConfig(activeTab, "Update");
           setEditedData({});
         } else {
-          toast.error(response?.message || "Update failed", {
+          toast.success(response?.message || "Update failed", {
             toastId: "ingress-update-error",
             pauseOnFocusLoss: false,
           });
         }
       } catch (error) {
-        toast.error("Update failed", {
+        toast.error("Update failed. Please try again.", {
           toastId: "ingress-update-error",
           pauseOnFocusLoss: false,
         });
         console.error("Save error:", error);
       }
+    },
+
+    handleReferesh: async () => {
+      const defaultConfigData = Array.from({ length: 64 }, (_, i) => ({
+        [`IG${i + 1}`]: {},
+      })).reduce((acc, curr) => ({ ...acc, ...curr }), {});
+
+      setConfigData(defaultConfigData);
+      if (activeTab) {
+        await fetchIngressGroupConfig(activeTab);
+      }
+    },
+
+    handleFirstAPi: async () => {
+      fetchIngressGroupConfig("IG1");
     },
   }));
 
@@ -218,13 +325,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         return editedData[ingressId]?.[section]?.[fieldId] ?? value;
       };
 
-      if (
-        [
-          "Admin Status",
-          "Deduplication Enable",
-          "Vid Traf Identification Enable",
-        ].includes(label)
-      ) {
+      if (SWITCH_FIELDS.includes(label)) {
         return (
           <Col md={2}>
             <FormGroup className="p-0">
@@ -249,39 +350,64 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                       e.target.checked ? "1" : "0"
                     )
                   }
+                  aria-label={label}
                 />
               </div>
             </FormGroup>
           </Col>
         );
       }
-
       if (label === "Interface Type") {
         return (
           <Col md={2}>
             <FormGroup className="p-0">
-              <Label for={fieldId} className="text-wrap mb-2">
+              <Label for={label} className="text-wrap mb-2">
                 {label}
               </Label>
               <Input
-                id={fieldId}
                 type="select"
-                value={getValue()}
-                onChange={(e) =>
-                  handleInputChange(ingressId, section, fieldId, e.target.value)
+                value={getValue() || "normal"} // Default to "normal"
+                onChange={(event) =>
+                  handleInputChange(
+                    ingressId,
+                    section,
+                    fieldId,
+                    event.target.value
+                  )
                 }
               >
-                {INTERFACE_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type.replace(/_/g, " ")}
-                  </option>
-                ))}
+                <option value="normal">normal</option>
+                <option value="loopback">loopback</option>
+                <option value="force_tx">force_tx</option>
+                <option value="normal_and_check">normal_and_check</option>
+                <option value="tunnel">tunnel</option>
               </Input>
             </FormGroup>
           </Col>
         );
       }
 
+      if (label === "Rule To Action") {
+        return (
+          <Col md={4}>
+            <FormGroup className="p-0">
+              <Label for={fieldId} className="text-wrap mb-2">
+                {label}
+              </Label>
+              <RuleToActionEditor
+                value={
+                  configData[selectedInterfaces]?.[REVERSE_NAME_MAP[section]]?.[
+                    "Rule To Action"
+                  ]
+                }
+                onChange={(newValue) =>
+                  handleInputChange(ingressId, section, fieldId, newValue)
+                }
+              />
+            </FormGroup>
+          </Col>
+        );
+      }
       return (
         <Col md={2}>
           <FormGroup className="p-0">
@@ -306,24 +432,61 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                   passive: false,
                 })
               }
+              aria-label={label}
               {...config}
             />
           </FormGroup>
         </Col>
       );
     },
-    [editedData, handleInputChange]
+    [editedData]
   );
 
   const renderConfigSection = useCallback(
     (title, data, ingressId) => {
-      if (!data) return null;
-      const displayTitle = sectionNameMap[title] || title;
+      const displayTitle = SECTION_NAME_MAP[title] || title;
 
+      const isDeduplicationConfig =
+        displayTitle === "Deduplication Configuration";
+      const deduplicationEnabled =
+        editedData[ingressId]?.["Deduplication Enable"] ??
+        configData[ingressId]?.["Deduplication Enable"];
+      if (isDeduplicationConfig && parseInt(deduplicationEnabled) !== 1) {
+        return null;
+      }
+
+      if (displayTitle === "Port List") {
+        return (
+          <div>
+            <Row className="align-items-baseline">
+              <Col md={2}>
+                <FormGroup className="p-0">
+                  <Label for={displayTitle} className="text-wrap mb-2">
+                    {displayTitle}
+                  </Label>
+
+                  <MultiSelect
+                    options={options.sort((a, b) =>
+                      a.value.localeCompare(b.value, undefined, {
+                        numeric: true,
+                      })
+                    )}
+                    value={selected[ingressId]}
+                    onChange={(selected) =>
+                      handleMultiSelectChange(ingressId, displayTitle, selected)
+                    }
+                    labelledBy="Select"
+                  />
+                </FormGroup>
+              </Col>
+            </Row>
+          </div>
+        );
+      }
       if (title === "topLevel") {
         return (
           <div>
-            <Row className="align-items-end">
+            <Row className="align-items-baseline">
               {Object.entries(data).map(([key, value]) =>
                 renderConfigField(
                   ingressId,
@@ -341,9 +504,9 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       return (
         <div>
           <h6 className="fw-bold">{displayTitle}</h6>
-          <Row className="align-items-end">
-            {Object.entries(data).map(([key, value]) =>
-              renderConfigField(
+          <Row className="align-items-baseline">
+            {Object.entries(data).map(([key, value]) => {
+              return renderConfigField(
                 ingressId,
                 displayTitle,
                 key,
@@ -353,17 +516,25 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                   : Array.isArray(value)
                   ? value.join(", ")
                   : String(value)
-              )
-            )}
+              );
+            })}
           </Row>
         </div>
       );
     },
-    [renderConfigField]
+    [renderConfigField, configData, options, selected, editedData]
   );
 
   const renderInterfaceContent = useCallback(
     (ingressId, config) => {
+      if (InterfaceContentloading) {
+        return <LoadingState />;
+      }
+
+      if (!config || Object.keys(config).length === 0) {
+        return <EmptyState message={"No configuration available"} />;
+      }
+
       const topLevelFields = {};
       const nestedSections = {};
 
@@ -374,13 +545,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           topLevelFields[key] = value;
         }
       });
-      if (InterfaceContentloading) {
-        return (
-          <div className="text-center">
-            <Spinner color="primary" />
-          </div>
-        );
-      }
 
       return (
         <Card>
@@ -388,7 +552,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             <Row>
               <Col md={12}>
                 {renderConfigSection("topLevel", topLevelFields, ingressId)}
-                <hr className="p-1 m-0" />
                 {Object.entries(nestedSections).map(
                   ([sectionKey, sectionData]) => (
                     <React.Fragment key={sectionKey}>
@@ -403,8 +566,13 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         </Card>
       );
     },
-    [renderConfigSection]
+    [renderConfigSection, InterfaceContentloading]
   );
+
+  const handleSelectAction = (key) => {
+    setActiveTab(key);
+    fetchIngressGroupConfig(key);
+  };
 
   const renderTabs = useMemo(() => {
     const styles = `
@@ -413,6 +581,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         top: 0;
         background: white;
         z-index: 1000;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
       }
       .interface-dropdown {
         position: relative;
@@ -439,67 +608,22 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         <Nav
           tabs
           style={{ flexWrap: "nowrap", display: "flex", alignItems: "center" }}
+          role="tablist"
         >
-          {selectedInterfaces.map((ingressId) => (
-            <NavItem
-              key={ingressId}
-              className="position-relative interface-dropdown"
-            >
-              <NavLink
-                className={classnames({ active: activeTab === ingressId })}
-                onClick={() => toggleTab(ingressId)}
-                style={{
-                  cursor: "pointer",
-                  position: "relative",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                {editedData[ingressId] && (
-                  <span
-                    style={{
-                      color: "orange",
-                      fontSize: "14px",
-                      padding: "0px",
-                      marginRight: "4px",
-                    }}
-                  >
-                    •
-                  </span>
-                )}
-                {ingressId}
-                <Button
-                  close
-                  size="sm"
-                  onClick={(e) => handleCloseTab(ingressId, e)}
-                  style={{ fontSize: "8px", marginLeft: "8px", zIndex: 2 }}
-                />
-              </NavLink>
-            </NavItem>
-          ))}
-          <NavItem className="interface-dropdown">
-            <UncontrolledDropdown>
-              <DropdownToggle
-                tag="span"
-                className="nav-link"
-                style={{ cursor: "pointer" }}
-              >
-                <i className="ri-add-line" style={{ fontSize: "16px" }}></i>
-              </DropdownToggle>
-              <DropdownMenu>
-                {Object.keys(configData)
-                  .filter((id) => !selectedInterfaces.includes(id))
-                  .map((id) => (
-                    <DropdownItem
-                      key={id}
-                      onClick={() => handleInterfaceSelect(id)}
-                    >
-                      {id}
-                    </DropdownItem>
-                  ))}
-              </DropdownMenu>
-            </UncontrolledDropdown>
-          </NavItem>
+          <Input
+            type="select"
+            onChange={(e) => handleSelectAction(e.target.value)}
+            value={activeTab || ""}
+          >
+            <option value="" disabled hidden>
+              Select an Ingress Group
+            </option>
+            {Object.keys(configData).map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </Input>
         </Nav>
       </div>
     );
@@ -510,37 +634,25 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     configData,
     toggleTab,
     handleCloseTab,
-    handleInterfaceSelect,
   ]);
 
   if (loading) {
-    return (
-      <div className="text-center">
-        <Spinner color="primary" />
-      </div>
-    );
+    return <Loading />;
   }
 
   return (
     <div>
       {renderTabs}
-      <TabContent activeTab={activeTab}>
-        {selectedInterfaces.length > 0 ? (
-          selectedInterfaces.map((ingressId) => (
-            <TabPane key={ingressId} tabId={ingressId}>
-              {renderInterfaceContent(ingressId, configData[ingressId] || {})}
-            </TabPane>
-          ))
-        ) : (
-          <TabPane tabId="">
-            <div className="text-center mt-5 p-5">
-              <h4 className="text-muted">
-                Select an interface to view configuration
-              </h4>
-            </div>
-          </TabPane>
-        )}
-      </TabContent>
+      {InterfaceContentloading ? (
+        <LoadingState />
+      ) : selectedInterfaces ? (
+        renderInterfaceContent(
+          selectedInterfaces,
+          configData[selectedInterfaces] || {}
+        )
+      ) : (
+        <EmptyState />
+      )}
     </div>
   );
 });

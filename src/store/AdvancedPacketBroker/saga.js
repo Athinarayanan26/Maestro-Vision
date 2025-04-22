@@ -33,9 +33,15 @@ import {
   PRO_UPDATE_ACTION_DATA,
   PRO_DELETE_ACTION_DATA,
   PRO_GET_GROUP_DATA,
+  PRO_GET_GROUP_RULE_DATA,
   PRO_GET_RULE2ACTION_DATA,
   PRO_GET_INGRESS_CONFIG_DATA,
   PRO_GET_INGRESS_STATS_DATA,
+  PRO_GET_ACTION_DATA_ID,
+  PRO_GET_GROUP_RULE_BY_ID_DATA,
+  PRO_GET_INTERFACE_INTFCONFIG_DATA,
+  PRO_GET_INTERFACE_INTFINFO_DATA,
+  PRO_GET_ACL_STATS_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -134,6 +140,24 @@ import {
   getIngressStatsInit,
   getIngressStatsSuccess,
   getIngressStatsFail,
+  getActionInitById,
+  getActionSuccessById,
+  getActionFailById,
+  getGroupRuleInit,
+  getGroupRuleSuccess,
+  getGroupRuleFail,
+  getGroupRuleByIdFail,
+  getGroupRuleByIdSuccess,
+  getGroupRuleByIdInit,
+  getInterfacesInitConfigSuccess,
+  getInterfacesInitConfigFail,
+  getInterfacesInitConfigInit,
+  getInterfacesInitInfoInit,
+  getInterfacesInitInfoSuccess,
+  getInterfacesInitInfoFail,
+  getAclStatsInit,
+  getAclStatsSuccess,
+  getAclStatsFail,
 } from "./action";
 
 import {
@@ -156,6 +180,7 @@ import {
   pro_update_acl_rule,
   pro_delete_acl_rule,
   pro_get_action_list,
+  pro_get_action_by_id,
   pro_create_action_list,
   pro_update_action_list,
   pro_delete_action_list,
@@ -163,7 +188,13 @@ import {
   pro_get_rule2action_list,
   pro_get_ingress_config_list,
   pro_get_ingress_stats_list,
+  pro_get_group_rule_list,
+  pro_get_acl_rule_by_id,
+  pro_get_interface_init_config,
+  pro_get_interface_initinfo,
+  pro_get_acl_stats,
 } from "../../helpers/backend_helper";
+
 // Device list
 function* fetchDeviceList() {
   try {
@@ -293,6 +324,39 @@ export function* watchProInterfaceStatus() {
   yield takeEvery(PRO_GET_INTERFACE_STATUS_DATA, onProGetInterfaceStatus);
 }
 
+// interface init info
+function* onProGetInterfaceInitInfo({ payload: data }) {
+  try {
+    yield put(getInterfacesInitInfoInit());
+    const response = yield call(pro_get_interface_initinfo, data);
+    yield put(getInterfacesInitInfoSuccess(response));
+  } catch (error) {
+    yield put(getInterfacesInitInfoFail(error));
+  }
+}
+
+export function* watchProInterfaceInitInfo() {
+  yield takeEvery(PRO_GET_INTERFACE_INTFINFO_DATA, onProGetInterfaceInitInfo);
+}
+
+// interface init config
+function* onProGetInterfaceInitConfig({ payload: data }) {
+  try {
+    yield put(getInterfacesInitConfigInit());
+    const response = yield call(pro_get_interface_init_config, data);
+    yield put(getInterfacesInitConfigSuccess(response));
+  } catch (error) {
+    yield put(getInterfacesInitConfigFail(error));
+  }
+}
+
+export function* watchProInterfaceInitConfig() {
+  yield takeEvery(
+    PRO_GET_INTERFACE_INTFCONFIG_DATA,
+    onProGetInterfaceInitConfig
+  );
+}
+
 // interface phy
 function* onProGetInterfacePhy({ payload: data }) {
   try {
@@ -389,6 +453,20 @@ export function* watchProGetAclRuleData() {
   yield takeEvery(PRO_GET_ACL_RULE_DATA, onProGetACLRule);
 }
 
+// GET ACL STATS
+function* onProGetACLStats({ payload: data }) {
+  try {
+    yield put(getAclStatsInit());
+    const response = yield call(pro_get_acl_stats, data);
+    yield put(getAclStatsSuccess(response));
+  } catch (error) {
+    yield put(getAclStatsFail(error));
+  }
+}
+export function* watchProGetAclStatsData() {
+  yield takeLatest(PRO_GET_ACL_STATS_DATA, onProGetACLStats);
+}
+
 // DELETE ACL RULE
 function* onProDeleteACLRule({ payload: data }) {
   try {
@@ -408,6 +486,7 @@ function* onProDeleteACLRule({ payload: data }) {
 export function* watchProDeleteAclRuleData() {
   yield takeEvery(PRO_DELETE_ACL_RULE_DATA, onProDeleteACLRule);
 }
+
 // UPDATE ACL RULE
 function* onProUpdateACLRule({ payload: data }) {
   try {
@@ -434,18 +513,26 @@ function* onProGetActionList({ payload: data }) {
     yield put(getActionInit());
     const response = yield call(pro_get_action_list, data);
     yield put(getActionSuccess(response));
-    // if (response.message !== undefined) {
-    //   toast.success("Status: " + response.message, { autoClose: 1000 });
-    // }
   } catch (error) {
     yield put(getActionFail(error));
-    // if (error !== undefined) {
-    //   toast.error("Status: " + error, { autoClose: 1000 });
-    // }
   }
 }
 export function* watchProGetActionData() {
-  yield takeEvery(PRO_GET_ACTION_DATA, onProGetActionList);
+  yield takeLatest(PRO_GET_ACTION_DATA, onProGetActionList);
+}
+
+// GET ACTION
+function* onProGetActionById({ payload: data }) {
+  try {
+    yield put(getActionInitById());
+    const response = yield call(pro_get_action_by_id, data);
+    yield put(getActionSuccessById(response));
+  } catch (error) {
+    yield put(getActionFailById(error));
+  }
+}
+export function* watchProGetActionById() {
+  yield takeLatest(PRO_GET_ACTION_DATA_ID, onProGetActionById);
 }
 
 // CREATE ACTION
@@ -527,6 +614,34 @@ export function* watchProGetGroupData() {
   yield takeEvery(PRO_GET_GROUP_DATA, onProGetGroupList);
 }
 
+// GET GROUP RULE
+function* onProGetGroupRuleList({ payload: data }) {
+  try {
+    yield put(getGroupRuleInit());
+    const response = yield call(pro_get_group_rule_list, data);
+    yield put(getGroupRuleSuccess(response));
+  } catch (error) {
+    yield put(getGroupRuleFail(error));
+  }
+}
+export function* watchProGetGroupRule() {
+  yield takeEvery(PRO_GET_GROUP_RULE_DATA, onProGetGroupRuleList);
+}
+
+// GET GROUP RULE BY ID
+function* onProGetGroupRuleByIdData({ payload: data }) {
+  try {
+    yield put(getGroupRuleByIdInit());
+    const response = yield call(pro_get_acl_rule_by_id, data);
+    yield put(getGroupRuleByIdSuccess(response));
+  } catch (error) {
+    yield put(getGroupRuleByIdFail(error));
+  }
+}
+export function* watchProGetGroupRuleById() {
+  yield takeEvery(PRO_GET_GROUP_RULE_BY_ID_DATA, onProGetGroupRuleByIdData);
+}
+
 // GET RULE2ACTION
 function* onProGetRule2actionList({ payload: data }) {
   try {
@@ -592,6 +707,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProSetInterfaceConfig)]);
   yield all([fork(watchProInterfaceStat)]);
   yield all([fork(watchProInterfaceStatus)]);
+  yield all([fork(watchProInterfaceInitConfig)]);
   yield all([fork(watchProFlowregexConfig)]);
   yield all([fork(watchProFlowregexStat)]);
   yield all([fork(watchProInterfacePhy)]);
@@ -604,8 +720,12 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProCreateActionData)]);
   yield all([fork(watchProUpdateActionData)]);
   yield all([fork(watchProDeleteActionData)]);
-
+  yield all([fork(watchProGetActionById)]);
+  yield all([fork(watchProGetAclStatsData)]);
+  yield all([fork(watchProInterfaceInitInfo)]);
   // yield all([fork(watchProGetGroupData)]);
+  yield all([fork(watchProGetGroupRule)]);
+  yield all([fork(watchProGetGroupRuleById)]);
   yield all([fork(watchProGetRule2actionData)]);
   // yield all([fork(watchProGetIngressConfigData)]);
   yield all([fork(watchProGetIngressStatsData)]);

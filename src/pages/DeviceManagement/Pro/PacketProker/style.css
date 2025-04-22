@@ -1,32 +1,126 @@
-/* Modal.css */
+/* Modal styling */
 .modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 5px;
+  /* width: 500px;
+  max-width: 80%; */
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+/* Main container */
+.acl-tabs-container {
+  height: 100%;
+}
+
+/* Vertical tabs styling */
+.acl-config-rule-tabs {
+  border-right: 1px solid #dee2e6;
+  height: 100%;
+  padding-right: 1px; /* Prevents border hiding */
+}
+
+.acl-tab {
+  position: relative;
+  padding: 0.75rem 1rem;
+  color: #495057;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 0.25rem 0 0 0.25rem;
+  margin-right: -1px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.acl-tab:hover:not(.active) {
+  background-color: #e9ecef;
+}
+
+.acl-tab.active {
+  color: #fff;
+  background-color: #3b7ddd;
+  border-color: #3b7ddd;
+  z-index: 1;
+}
+
+.acl-tab.edited:not(.active) {
+  border-left: 3px solid #fd7e14;
+}
+
+.edit-indicator {
+  color: #fd7e14;
+  margin-left: 0.5rem;
+  font-weight: bold;
+}
+
+/* Add tab button */
+.add-tab {
+  background-color: transparent;
+  border: 1px dashed #adb5bd;
+  color: #adb5bd;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.add-tab:hover {
+  background-color: rgba(59, 125, 221, 0.1);
+  color: #3b7ddd;
+  border-color: #3b7ddd;
+}
+
+/* Tab content area */
+.tab-content-wrapper {
+  padding: 1rem;
+  background-color: #fff;
+  border: 1px solid #dee2e6;
+  border-radius: 0 0.25rem 0.25rem 0;
+  min-height: 300px;
+  height: 100%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .acl-config-rule-tabs {
+    flex-direction: row !important;
+    border-right: none;
+    border-bottom: 1px solid #dee2e6;
+    overflow-x: auto;
+    white-space: nowrap;
   }
-  
-  .modal-content {
-    background: white;
-    padding: 20px;
-    border-radius: 5px;
-    width: 500px;
-    max-width: 80%;
-    position: relative;
+
+  .acl-tab {
+    border-radius: 0.25rem 0.25rem 0 0;
+    margin-right: 0.25rem;
+    margin-bottom: -1px;
+    min-width: 100px;
   }
-  
-  .modal-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    border: none;
-    background: transparent;
-    font-size: 20px;
-    cursor: pointer;
+
+  .tab-content-wrapper {
+    border-radius: 0 0 0.25rem 0.25rem;
   }
-  
+}

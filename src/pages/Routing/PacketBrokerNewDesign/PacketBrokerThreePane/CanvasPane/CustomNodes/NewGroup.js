@@ -1,4 +1,4 @@
-import React, { useCallback, memo, useState, useEffect } from "react";
+import React, { useCallback, memo, useState, useEffect, useMemo } from "react";
 import {
   Handle,
   Position,
@@ -7,19 +7,8 @@ import {
   getOutgoers,
   useReactFlow,
 } from "@xyflow/react";
-import { toast } from "react-toastify";
-import { useDispatch, useSelector } from "react-redux";
 import PropTypes from "prop-types";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import {
-  getMapByDeviceIDData,
-  getAclConfigData,
-} from "../../../../../../store/actions";
-import {
-  CLEAR_INGRESS_GROUP_STATS,
-  GET_ACL_GROUP_RULE_LIST,
-} from "../../../../../../helpers/url_helper";
-import axios from "axios";
 import "../../styles/reactflow.css";
 import { ReactComponent as Blue } from "../../../../../../assets/images/packetbroker/blue.svg";
 
@@ -28,138 +17,103 @@ function NewGroup({ data, isConnectable }) {
     setEditMap,
     allNodes,
     allEdges,
-    setDeleteNode,
     isAdmin,
     setConfigModal,
     setConfTab,
-    selectedDevice,
     setSelectedGroup,
     selectedGroup,
-    selectedAction,
     setSelectedAction,
   } = useAdvancedPacketBroker();
 
-  const { pro_getacldata } = useSelector((state) => ({
-    pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata?.aclGroups,
-  }));
+  const { setNodes, setEdges } = useReactFlow();
 
-  const { setNodes, setEdges, getNodes, getEdges } = useReactFlow();
-
-  const dispatch = useDispatch();
-  const [isLoading, setIsLoading] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
-
   const nodeId = useNodeId();
 
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
 
   const incomerNode = incomers?.map((incomer) => incomer?.data?.name).join(",");
-  const outgoerNode = outgoers?.map((outgoer) => outgoer?.data?.name).join(",");
+  const outgoerNames = outgoers?.map((outgoer) => outgoer?.data?.name) || [];
 
-  // Update selected group when incomerNode changes
+  const formattedGroupName = useMemo(
+    () => incomerNode?.replace("IG", "group_"),
+    [incomerNode]
+  );
+
   useEffect(() => {
     if (incomerNode) {
+      setEditMap(data?.mapData);
       setConfTab("GroupConfig");
       setConfigModal(true);
-      setSelectedGroup(incomerNode.replace("IG", "group_"));
+      setSelectedGroup(() => formattedGroupName);
     }
-  }, [incomerNode]);
+  }, [
+    incomerNode,
+    formattedGroupName,
+    setConfTab,
+    setConfigModal,
+    setSelectedGroup,
+  ]);
 
   useEffect(() => {
-    if (outgoers) {
-      let temp = [];
-      outgoers?.map((outgoer) => temp.push(outgoer?.data?.name));
-      setSelectedAction(temp);
-    }
-  }, [outgoers]);
+    setSelectedAction(outgoerNames);
+  }, [outgoerNames, setSelectedAction]);
 
-  // Fetch ACL config data when selectedDevice changes
-  // useEffect(() => {
-  //   if (selectedDevice) {
-  //     dispatch(getAclConfigData(selectedDevice));
-  //   }
-  // }, [dispatch, selectedDevice]);
-
-  const handleEditClick = useCallback(
-    (event) => {
-      event.stopPropagation();
-      setEditMap(data?.mapData);
-      setConfTab("GroupConfig");
-      setConfigModal(true);
-    },
-    [data, setEditMap, setConfigModal]
-  );
-
-  const handleStats = useCallback(
-    (event) => {
-      setEditMap(data?.mapData);
-      setConfTab("Statistics");
-      setConfigModal(true);
-      event.stopPropagation();
-    },
-    [setConfTab]
-  );
-
-  const findRuleList = (groupid) => {
-    return pro_getacldata["aclGroups"] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid]["rules"] !== undefined
-      ? pro_getacldata["aclGroups"]["group_" + groupid]["rules"].length
-      : {};
+  const handleEditClick = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+    setConfTab("GroupConfig");
+    setConfigModal(true);
+    setSelectedGroup(() => formattedGroupName);
   };
 
-  // Handle node selection
-  const handleSelectNode = useCallback(
-    (event) => {
-      event.stopPropagation();
-      setEditMap(data?.mapData);
-    },
-    [data, setEditMap]
-  );
+  const handleStats = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+    setSelectedGroup(() => formattedGroupName);
+    setConfTab("GroupStatistics");
+    setConfigModal(true);
+  };
 
-  // Handle node deletion
+  const handleSelectNode = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+  };
+
   const handleDelete = (event) => {
     event.stopPropagation();
-    let temp = [];
-    temp.push(nodeId);
 
-    // Get ids from incomers
-    const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
-    temp.push(...incomers.map((incomer) => incomer.id)); // Extract ids
+    const toDelete = [nodeId];
+    const incomingNodes = getIncomers({ id: nodeId }, allNodes, allEdges);
+    const outgoingNodes = getOutgoers({ id: nodeId }, allNodes, allEdges);
 
-    // Get ids from outgoers
-    const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
-    temp.push(...outgoers.map((outgoer) => outgoer.id)); // Extract ids
+    toDelete.push(...incomingNodes.map((n) => n.id));
+    toDelete.push(...outgoingNodes.map((n) => n.id));
 
-    // Delete nodes
-    temp.forEach((item) => {
-      setNodes((nds) => nds.filter((node) => node.id !== item));
-      setEdges((eds) =>
-        eds.filter((edge) => edge.source !== item && edge.target !== item)
-      );
-    });
+    setNodes((nodes) => nodes.filter((n) => !toDelete.includes(n.id)));
+    setEdges((edges) =>
+      edges.filter(
+        (e) => !toDelete.includes(e.source) && !toDelete.includes(e.target)
+      )
+    );
 
     setShowTooltip(false);
   };
 
   return (
     <>
-      {/* Left Handle */}
       <Handle
         type="target"
         position={Position.Left}
         isConnectable={isConnectable}
       />
-
-      {/* Right Handle */}
       <Handle
         type="source"
         position={Position.Right}
         isConnectable={isConnectable}
       />
 
-      {/* Node Content */}
       <div
         className="col text-center align-items-center justify-content-center tp40"
         onClick={handleSelectNode}
@@ -181,17 +135,12 @@ function NewGroup({ data, isConnectable }) {
                       <i className="ri-pencil-fill"></i> Edit
                     </a>
                   </li>
-                  {/* <li className="nav__submenu-item">
-                    <a>
-                      <i className="ri-pencil-fill"></i> Action
-                    </a>
-                  </li> */}
-                  <li className="nav__submenu-item " onClick={handleStats}>
+                  <li className="nav__submenu-item" onClick={handleStats}>
                     <a>
                       <i className="ri-line-chart-fill"></i> Stats
                     </a>
                   </li>
-                  <li className={`nav__submenu-item`} onClick={handleDelete}>
+                  <li className="nav__submenu-item" onClick={handleDelete}>
                     <a>
                       <i className="ri-delete-bin-5-fill"></i> Delete
                     </a>
@@ -203,12 +152,10 @@ function NewGroup({ data, isConnectable }) {
         )}
       </div>
 
-      {/* Selected Group Display */}
       <div style={{ marginBottom: "5px", textAlign: "center" }}>
-        <strong>{data.name ? data.name : selectedGroup}</strong>
+        <strong>{data.name || selectedGroup}</strong>
       </div>
 
-      {/* Tooltip */}
       {showTooltip && (
         <div
           style={{
@@ -262,6 +209,7 @@ function NewGroup({ data, isConnectable }) {
 NewGroup.propTypes = {
   data: PropTypes.shape({
     mapData: PropTypes.object,
+    name: PropTypes.string,
   }),
   isConnectable: PropTypes.bool.isRequired,
 };

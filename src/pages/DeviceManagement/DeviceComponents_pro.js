@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-
 import {
   Card,
   CardBody,
@@ -58,7 +57,6 @@ import TCP_ENCPindex from "./Pro/Interfaces/TCPENCAP/TCP_ENCPindex";
 import HWDPDK from "./Pro/Interfaces/HWDPDK/HWDPDK";
 import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 import PacketBroker from "../DeviceManagement/Pro/PacketProker";
-import LoadBalance from "../DeviceManagement/Pro/LoadBalance";
 import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
 import { DOMAIN, PORT_8081, PROTOCOL, CLEAR_ALL_SYSTEM_CONFIG } from "../../helpers/url_helper";
 import axios from "axios";
@@ -74,6 +72,7 @@ import NOSInformation from "./Pro/Overview/NOSInformation";
 import VppBasetime from "./Pro/Overview/Vppbasetime";
 import { useDeviceManagement } from "./Context/DeviceManagementContext";
 import SftmIndex from "./Pro/SF_TM/SftmIndex";
+import LoadBalance from "./Pro/LoadBalance/Action";
 
 
 const DeviceComponents_pro = (props) => {

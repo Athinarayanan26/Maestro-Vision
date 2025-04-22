@@ -414,6 +414,10 @@ export const interfaceIndexStyles = {
     ...buttonStyles.iconButton,
     ...buttonStyles.refreshButton
   },
+  resetButton: {
+    ...buttonStyles.iconButton,
+    ...buttonStyles.resetButton
+  },
   divider: {
     ...layoutStyles.divider
   },

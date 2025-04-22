@@ -15,7 +15,6 @@ import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import {
   UPDATE_MAP,
-  DELETE_MAP,
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../../helpers/url_helper";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
@@ -44,6 +43,7 @@ function ExistingGroup({ data, isConnectable }) {
     setConfigModal,
     MapNodeINandOut,
     selectedGroup,
+    setSelectedGroup,
     setMapNodeINandOut,
   } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
@@ -69,15 +69,15 @@ function ExistingGroup({ data, isConnectable }) {
     }
   });
 
-  const { pro_getacldata, pro_getinterfaceconfig, pro_getrule2actiondata } =
-    useSelector((state) => ({
-      pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
-      pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
-      pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
-      pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-      pro_getingressstatsdata:
-        state?.AdvancedPP_reducer?.pro_getingressstatsdata,
-    }));
+  const pro_getacldata = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getacldata
+  );
+  const pro_getinterfaceconfig = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getinterfaceconfig
+  );
+  const pro_getrule2actiondata = useSelector(
+    (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
+  );
 
   useEffect(() => {
     if (deviceId) {
@@ -275,26 +275,22 @@ function ExistingGroup({ data, isConnectable }) {
     [data, setEditMap]
   );
 
-  const handleEditClick = useCallback(
-    (event) => {
-      event.stopPropagation();
-      setEditMap(data?.mapData);
-      setConfTab("GroupConfig");
-      setConfigModal(true);
-    },
-    [data, setEditMap, setConfigModal]
-  );
+  const handleEditClick = (event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+    setConfTab("GroupConfig");
+    setSelectedGroup(() => incomerNode.replace("IG", "group_"));
+    setConfigModal(true);
+  };
 
-  const handleStats = useCallback(
-    (event) => {
-      setCollapseConfigPane(!collapseConfigPane);
-      setEditMap(data?.mapData);
-      setConfTab("Statistics");
-      setConfigModal(true);
-      event.stopPropagation();
-    },
-    [setConfTab, setCollapseConfigPane]
-  );
+  const handleStats = (event) => {
+    setCollapseConfigPane(!collapseConfigPane);
+    setEditMap(data?.mapData);
+    setSelectedGroup(() => incomerNode.replace("IG", "group_"));
+    setConfTab("GroupStatistics");
+    setConfigModal(true);
+    event.stopPropagation();
+  };
 
   const handleUpdateFilter = useCallback(async () => {
     if (incomerNode && outgoerNode && isAdmin) {
@@ -375,7 +371,7 @@ function ExistingGroup({ data, isConnectable }) {
         UPDATE_INGRESS_GROUP_CONFIG_DATA,
         payload
       );
-      if (response?.status === 200) {
+      if (response?.status === 200 || response?.statusCode === 200) {
         toast.success(
           response?.data?.message || "Configuration updated successfully"
         );

@@ -113,6 +113,11 @@ import {
   PRO_UPDATE_ACL_RULE_DATA,
   PRO_UPDATE_ACL_RULE_SUCCESS,
   PRO_UPDATE_ACL_RULE_FAIL,
+  // GET ACL STAT
+  PRO_GET_ACL_STATS_INIT,
+  PRO_GET_ACL_STATS_DATA,
+  PRO_GET_ACL_STATS_SUCCESS,
+  PRO_GET_ACL_STATS_FAIL,
 
   // ACTION
   // GET ACTIONS LIST
@@ -158,6 +163,26 @@ import {
   PRO_GET_INGRESS_STATS_DATA,
   PRO_GET_INGRESS_STATS_SUCCESS,
   PRO_GET_INGRESS_STATS_FAIL,
+  PRO_GET_ACTION_INIT_ID,
+  PRO_GET_ACTION_SUCCESS_ID,
+  PRO_GET_ACTION_FAIL_ID,
+  PRO_GET_ACTION_DATA_ID,
+  PRO_GET_GROUP_RULE_INIT,
+  PRO_GET_GROUP_RULE_SUCCESS,
+  PRO_GET_GROUP_RULE_FAIL,
+  PRO_GET_GROUP_RULE_DATA,
+  PRO_GET_GROUP_RULE_BY_ID_DATA,
+  PRO_GET_GROUP_RULE_BY_ID_INIT,
+  PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
+  PRO_GET_GROUP_RULE_BY_ID_FAIL,
+  PRO_GET_INTERFACE_INTFCONFIG_SUCCESS,
+  PRO_GET_INTERFACE_INTFCONFIG_FAIL,
+  PRO_GET_INTERFACE_INTFCONFIG_DATA,
+  PRO_GET_INTERFACE_INTFCONFIG_INIT,
+  PRO_GET_INTERFACE_INTFINFO_INIT,
+  PRO_GET_INTERFACE_INTFINFO_SUCCESS,
+  PRO_GET_INTERFACE_INTFINFO_FAIL,
+  PRO_GET_INTERFACE_INTFINFO_DATA,
 } from "./actionTypes";
 
 // Get device list
@@ -326,6 +351,48 @@ export const getInterfacesStatusData = (deviceId) => ({
   payload: deviceId,
 });
 
+// get INTERFACES config
+export const getInterfacesInitConfigInit = (data) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_INIT,
+  payload: data,
+});
+
+export const getInterfacesInitConfigSuccess = (data) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_SUCCESS,
+  payload: data,
+});
+
+export const getInterfacesInitConfigFail = (error) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_FAIL,
+  payload: error,
+});
+
+export const getInterfacesInitConfigData = (deviceId) => ({
+  type: PRO_GET_INTERFACE_INTFCONFIG_DATA,
+  payload: deviceId,
+});
+
+// get INTERFACES config
+export const getInterfacesInitInfoInit = (data) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_INIT,
+  payload: data,
+});
+
+export const getInterfacesInitInfoSuccess = (data) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_SUCCESS,
+  payload: data,
+});
+
+export const getInterfacesInitInfoFail = (error) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_FAIL,
+  payload: error,
+});
+
+export const getInterfacesInitInfoData = (deviceId) => ({
+  type: PRO_GET_INTERFACE_INTFINFO_DATA,
+  payload: deviceId,
+});
+
 // get INTERFACES phy
 export const getInterfacesPhySuccess = (data) => ({
   type: PRO_GET_INTERFACE_PHY_SUCCESS,
@@ -457,6 +524,32 @@ export const getAclRuleData = (ruleparams) => ({
   payload: ruleparams,
 });
 
+// GET ACL STATS
+
+export const getAclStatsInit = () => ({
+  type: PRO_GET_ACL_STATS_INIT,
+});
+
+export const getAclStatsSuccess = (data) => ({
+  type: PRO_GET_ACL_STATS_SUCCESS,
+  payload: data,
+});
+
+export const resetAclStats = (data) => ({
+  type: PRO_GET_ACL_STATS_SUCCESS,
+  payload: data,
+});
+
+export const getAclStatsFail = (error) => ({
+  type: PRO_GET_ACL_STATS_FAIL,
+  payload: error,
+});
+
+export const getAclStatsData = (StatsParams) => ({
+  type: PRO_GET_ACL_STATS_DATA,
+  payload: StatsParams,
+});
+
 // DELETE ACL RULE
 
 export const deleteAclRuleInit = () => ({
@@ -519,6 +612,26 @@ export const getActionData = (data) => ({
   type: PRO_GET_ACTION_DATA,
   payload: data,
 });
+
+export const getActionInitById = () => ({
+  type: PRO_GET_ACTION_INIT_ID,
+});
+
+export const getActionSuccessById = (data) => ({
+  type: PRO_GET_ACTION_SUCCESS_ID,
+  payload: data,
+});
+
+export const getActionFailById = (error) => ({
+  type: PRO_GET_ACTION_FAIL_ID,
+  payload: error,
+});
+
+export const getActionDataById = (data) => ({
+  type: PRO_GET_ACTION_DATA_ID,
+  payload: data,
+});
+
 // create actions
 export const createActionInit = () => ({
   type: PRO_CREATE_ACTION_INIT,
@@ -596,6 +709,45 @@ export const getGroupFail = (error) => ({
 
 export const getGroupData = (data) => ({
   type: PRO_GET_GROUP_DATA,
+  payload: data,
+});
+
+export const getGroupRuleInit = () => ({
+  type: PRO_GET_GROUP_RULE_INIT,
+});
+
+export const getGroupRuleSuccess = (data) => ({
+  type: PRO_GET_GROUP_RULE_SUCCESS,
+  payload: data,
+});
+
+export const getGroupRuleFail = (error) => ({
+  type: PRO_GET_GROUP_RULE_FAIL,
+  payload: error,
+});
+
+export const getGroupRuleData = (data) => ({
+  type: PRO_GET_GROUP_RULE_DATA,
+  payload: data,
+});
+
+// Group rule data by id
+export const getGroupRuleByIdInit = () => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_INIT,
+});
+
+export const getGroupRuleByIdSuccess = (data) => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
+  payload: data,
+});
+
+export const getGroupRuleByIdFail = (error) => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_FAIL,
+  payload: error,
+});
+
+export const getGroupRuleByIdData = (data) => ({
+  type: PRO_GET_GROUP_RULE_BY_ID_DATA,
   payload: data,
 });
 

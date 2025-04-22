@@ -27,7 +27,6 @@ import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import DraggedEthernet from "./CustomNodes/draggedEthernet";
 import DraggedPortchannel from "./CustomNodes/draggedPortchannel";
-import axios from "axios";
 import ExistingFilter from "./CustomNodes/ExistingGroup";
 import NewFilter from "./CustomNodes/NewGroup";
 import ExistingEthernet from "./CustomNodes/ExistingIG";
@@ -40,15 +39,14 @@ import {
   getGroupData,
   getIngressStatsData,
   getRule2actionData,
-  getAclConfigData,
   getIngressConfigData,
   getActionData,
 } from "../../../../../store/AdvancedPacketBroker/action";
 import "../styles/reactflow.css";
 import dagre from "dagre";
-import { GET_ELAG_CONFIG } from "../../../../../helpers/url_helper";
 import ConnectionLine from "./CustomConnectionLine/connectionLine";
 import { toast } from "react-toastify";
+
 let id = 0;
 const getFId = () => `f${id++}`;
 const getEID = () => `e${id++}`;
@@ -82,6 +80,7 @@ const DeviceManagentSetupFlow = ({
   const {
     setEvents,
     setAllNodes,
+    allNodes,
     setAllEdges,
     setDroppedNode,
     deletenode,
@@ -98,147 +97,98 @@ const DeviceManagentSetupFlow = ({
     fromCount,
     toCount,
   } = useAdvancedPacketBroker();
-  const mapList = useSelector(
-    (state) => state.PacketProker_reducer?.mapList || []
+
+  const [initialized, setInitialized] = useState(false);
+
+  const pro_getacldata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getacldata
+  );
+  const devicestatsdata = useSelector(
+    (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
+  );
+  const loading = useSelector(
+    (state) => state.PacketProker_reducer.mapListLoading
+  );
+  const pro_getrule2actiondata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getrule2actiondata
   );
 
-  const [elagConfigData, setElagConfigData] = useState({});
+  const findRuleList = (groupid) => {
+    return (
+      pro_getacldata["aclGroups"]?.["group_" + groupid]?.rules?.length || 0
+    );
+  };
 
   useEffect(() => {
     dispatch(getGroupData({ deviceId: deviceId }));
     dispatch(getRule2actionData({ deviceId: deviceId }));
     dispatch(getIngressConfigData({ deviceId: deviceId }));
-    // dispatch(getAclConfigData(deviceId));
     dispatch(getActionData({ deviceId: deviceId }));
     dispatch(getIngressStatsData({ deviceId: deviceId }));
-
-    const fetchElagConfig = async () => {
-      try {
-        const requestBody = {
-          deviceId: deviceId,
-        };
-
-        const response = await axios.post(GET_ELAG_CONFIG, requestBody);
-        if (response) {
-          setElagConfigData(response);
-        }
-      } catch (error) {
-        console.error("Error fetching ELAG config:", error);
-      }
-    };
-    fetchElagConfig();
   }, [dispatch, deviceId]);
 
-  const {
-    pro_getacldata,
-    pro_getinterfaceconfig,
-    pro_getrule2actiondata,
-    pro_getactiondata,
-  } = useSelector((state) => ({
-    pro_getgroupdata: state.AdvancedPP_reducer.pro_getgroupdata,
-    pro_getinterfaceconfig: state.AdvancedPP_reducer.pro_getinterfaceconfig,
-    pro_getrule2actiondata: state.AdvancedPP_reducer.pro_getrule2actiondata,
-    pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-    pro_getingressstatsdata: state?.AdvancedPP_reducer?.pro_getingressstatsdata,
-    pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
-  }));
+  const inputData = useMemo(() => {
+    return pro_getrule2actiondata?.Id ? pro_getrule2actiondata : { Id: {} };
+  }, [pro_getrule2actiondata?.Id]);
 
-  const findRuleList = (groupid) => {
-    return pro_getacldata["aclGroups"] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid] !== undefined &&
-      pro_getacldata["aclGroups"]["group_" + groupid]["rules"] !== undefined
-      ? pro_getacldata["aclGroups"]["group_" + groupid]["rules"].length
-      : {};
-  };
-  const inputData =
-    pro_getrule2actiondata &&
-    pro_getrule2actiondata !== undefined &&
-    pro_getrule2actiondata !== null &&
-    pro_getrule2actiondata.Id
-      ? pro_getrule2actiondata
-      : { Id: {} };
-  const result = {};
-  const findActionElagPorts = (elagname) => {
-    const toportlist = [];
-    if (
-      elagConfigData["interfaceId"] !== undefined &&
-      elagConfigData["interfaceId"][elagname] !== undefined &&
-      elagConfigData["interfaceId"][elagname]["Interfaces"] !== undefined
-    ) {
-      elagConfigData["interfaceId"][elagname]["Interfaces"].map(
-        (interfaceitem) => toportlist.push(interfaceitem)
-      );
-    }
-    return toportlist.join(",");
-  };
-  const findActionInterfacesPorts = (actionid) => {
-    const toportlist = [];
-    const interfaceslist =
-      pro_getactiondata.Id?.[actionid]?.["Basis Action"].Interfaces;
-    if (interfaceslist && Array.isArray(interfaceslist)) {
-      interfaceslist?.map((item) => {
-        toportlist.push(item);
-      });
-    }
-    const elags = pro_getactiondata.Id[actionid]?.["Basis Action"].Elags;
-    if (elags && Array.isArray(elags)) {
-      elags?.map((item) => {
-        toportlist.push(findActionElagPorts(item));
-      });
-    }
+  const result = useMemo(() => {
+    const tempResult = {};
 
-    return toportlist.filter((item) => item !== "") || "";
-  };
-  if (Object.keys(inputData).length > 0) {
-    Object.keys(inputData.Id || {}).forEach((id) => {
-      const rules = inputData.Id?.[id]?.["Ingress Config"]?.["Rule To Action"];
-      let actionlist = [];
-      Object.keys(rules).forEach((group) => {
-        const to = rules[group];
+    if (Object.keys(inputData).length > 0) {
+      Object.entries(inputData.Id || {}).forEach(([id, config]) => {
+        const rules = config?.["Ingress Config"]?.["Rule To Action"];
+        if (!rules) return;
 
-        if (result[id]) {
-          if (!actionlist.includes(to)) {
-            actionlist.push(to);
-            result[id].to += `, Action ${to}`;
+        Object.entries(rules).forEach(([group, to]) => {
+          if (!tempResult[id]) {
+            tempResult[id] = {
+              from: id,
+              to: `Action ${to}`,
+              group: id.replace("IG", ""),
+              actionList: new Set([to]),
+            };
+          } else if (!tempResult[id].actionList.has(to)) {
+            tempResult[id].to += `, Action ${to}`;
+            tempResult[id].actionList.add(to);
           }
-        } else {
-          actionlist.push(to);
-          result[id] = {
-            from: id,
-            to: `Action ${to}`,
-            group: id.replace("IG", ""),
-          };
-        }
+        });
       });
-    });
-  }
 
-  const groupList = !Array.isArray({ result }) ? result : {};
+      // Clean up before returning
+      Object.values(tempResult).forEach((entry) => delete entry.actionList);
+    }
+
+    return tempResult;
+  }, [inputData]);
+
+  const groupList = useMemo(
+    () => (Object.keys(result).length > 0 ? result : {}),
+    [result]
+  );
 
   const transformToNewNodes = (groupList) => {
     const newNodes = [];
     let xPosition = 0;
     let yPosition = 0;
-    Object.keys(groupList).forEach((groupKey) => {
-      const group = groupList[groupKey]["group"];
-      const groupName = group;
-      const rules = group.rules;
+
+    Object.entries(groupList).forEach(([groupKey, groupData], index) => {
+      const groupName = groupData.group;
+      const randomIdSuffix = `${index}-${groupName}`;
+      const nodeId = `f-${randomIdSuffix}`;
+      const arangoGroupId = `group-${randomIdSuffix}`;
       const newNode = {
-        id: `f${Math.floor(Math.random() * 10000)}`,
+        id: nodeId,
         type: "existingFilter",
-        position: {
-          x: xPosition,
-          y: yPosition,
-        },
+        position: { x: xPosition, y: yPosition },
         data: {
-          label: "Group " + groupName,
+          label: `Group ${groupName}`,
           mapData: {
-            id: `group/${Math.floor(Math.random() * 10000)}`,
-            arangoId: `group/${Math.floor(Math.random() * 10000)}`,
-            deviceId: deviceId,
+            id: arangoGroupId,
+            arangoId: arangoGroupId,
+            deviceId,
             "Group ID": groupName,
-            from: groupList[groupKey]["from"],
-            to: String(groupList[groupKey]["to"]),
+            from: groupData.from,
+            to: String(groupData.to),
             ruleIdList: findRuleList(groupName),
           },
           modeofcreation: "Group",
@@ -254,24 +204,19 @@ const DeviceManagentSetupFlow = ({
           width: 86,
           height: 101,
         },
-        style: {
-          zIndex: 1,
-        },
+        style: { zIndex: 1 },
       };
       newNodes.push(newNode);
-      yPosition += 220;
+      yPosition += 220; // stack vertically
     });
 
     return newNodes;
   };
 
-  const transformedNodes = transformToNewNodes(groupList);
-  const devicestatsdata = useSelector(
-    (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
-  );
-  const loading = useSelector(
-    (state) => state.PacketProker_reducer.mapListLoading
-  );
+  const transformedNodes = useMemo(() => {
+    return transformToNewNodes(groupList);
+  }, [groupList]);
+
   const reactFlowWrapper = useRef(null);
   const nodeHeight = 75;
   const [nodeWidth, setNodeWidth] = useState(370);
@@ -287,6 +232,8 @@ const DeviceManagentSetupFlow = ({
   const clearGraphData = () => {
     setNodes([]);
     setEdges([]);
+    setAllNodes(() => []);
+    setInitialized(false);
   };
 
   const getLayoutedElements = useCallback(
@@ -331,11 +278,6 @@ const DeviceManagentSetupFlow = ({
         toast.error("Cannot connect nodes with same nodes.", {
           toastId: "same-label-connection-error",
           position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: false,
-          draggable: false,
         });
         return;
       }
@@ -366,15 +308,7 @@ const DeviceManagentSetupFlow = ({
       ) {
         toast.error(
           "This connection is not allowed as it already exists in the filter.",
-          {
-            toastId: "filter-connection-error",
-            position: "top-right",
-            autoClose: 3000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-          }
+          { toastId: "filter-connection-error", position: "top-right" }
         );
         return;
       }
@@ -579,7 +513,7 @@ const DeviceManagentSetupFlow = ({
         setEdges((eds) => addEdge({ ...params, type: "newBezierEdge" }, eds));
       }
     },
-    [nodes, edges, MapNodeINandOut, setNodes, setEdges]
+    [nodes, edges, MapNodeINandOut, NewMapNodeINandOut, setNodes, setEdges]
   );
 
   const createMapNodesAndEdges = useMemo(() => {
@@ -759,24 +693,39 @@ const DeviceManagentSetupFlow = ({
   }, []);
 
   useEffect(() => {
+    if (allNodes.length === 0) {
+      setNodes([]);
+      setEdges([]);
+      setInitialized(false);
+    }
+  }, [pro_getrule2actiondata]);
+
+  useEffect(() => {
+    if (initialized) return;
+
     if (transformedNodes.length > 0) {
-      let allNodes = [];
-      let allEdges = [];
+      let builtNodes = [];
+      let builtEdges = [];
+
       transformedNodes.forEach((map, index) => {
-        const result = createMapNodesAndEdges(map, allNodes, allEdges);
-        allNodes = result?.nodes;
-        allEdges = result?.edges;
-        if (index === 0) {
-          if (EditMap == null) {
-            setEditMap(map);
-          }
+        const result = createMapNodesAndEdges(map, builtNodes, builtEdges);
+        builtNodes = result?.nodes;
+        builtEdges = result?.edges;
+        if (index === 0 && EditMap == null) {
+          setEditMap(map);
         }
       });
+
       const { nodes: layoutedNodes, edges: layoutedEdges } =
-        getLayoutedElements(allNodes, allEdges);
+        getLayoutedElements(builtNodes, builtEdges);
+
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
-    } else {
+      setAllNodes(layoutedNodes);
+      setAllEdges(layoutedEdges);
+      setInitialized(true);
+    } else if (transformedNodes.length === 0) {
+      // Fallback: show "no data" annotation node
       const container = reactFlowWrapper.current;
       const containerWidth = container?.offsetWidth || 1000;
       const containerHeight = container?.offsetHeight || 800;
@@ -791,24 +740,25 @@ const DeviceManagentSetupFlow = ({
         data: {
           label: "No Action found. Create new action.",
         },
-        position: { x: 0, y: 0 },
+        position: { x: centerX, y: centerY },
         style: {
           zIndex: 1000,
           textAlign: "center",
         },
       };
+
       setNodes([noDataNode]);
+      setAllNodes([noDataNode]);
       setEdges([]);
     }
   }, [
-    mapList,
+    initialized,
+    transformedNodes,
     createMapNodesAndEdges,
     getLayoutedElements,
-    setNodes,
-    setEdges,
-    deviceId,
+    EditMap,
     setEditMap,
-    setCenter,
+    reactFlowWrapper,
   ]);
 
   const onDrop = useCallback(
@@ -977,13 +927,10 @@ const DeviceManagentSetupFlow = ({
   useEffect(() => {
     if (refreshDND && deviceId) {
       clearGraphData();
-      // const fetchData = async () => {
-      //   await dispatch(getAclConfigData(deviceId));
-      // };
-      // fetchData();
-      onRefreshDND();
+      dispatch(getRule2actionData({ deviceId }));
+      onRefreshDND?.();
     }
-  }, [refreshDND, dispatch, deviceId, selectedDeviceOSVersion, onRefreshDND]);
+  }, [refreshDND, dispatch, deviceId, onRefreshDND]);
 
   if (loading) {
     return (

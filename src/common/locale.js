@@ -165,8 +165,8 @@ export const RULE_TYPE_FIELDS = {
   ],
 };
 
-export const sectionNameMap = {
-  "Ingress Config": "Inbound Configuration",
+export const SECTION_NAME_MAP = {
+  "Ingress Config": "Ingress Configuration",
   "IP Reass Config": "IP Reassembly Configuration",
   "Tcp Encap Config": "TCP Encapsulation Configuration",
   "Tcp Reass Config": "TCP Reassembly Configuration",
@@ -176,8 +176,8 @@ export const sectionNameMap = {
 };
 
 // Add reverse mapping for payload
-export const reverseNameMap = {
-  "Inbound Configuration": "Ingress Config",
+export const REVERSE_NAME_MAP = {
+  "Ingress Configuration": "Ingress Config",
   "IP Reassembly Configuration": "IP Reass Config",
   "TCP Encapsulation Configuration": "Tcp Encap Config",
   "TCP Reassembly Configuration": "Tcp Reass Config",
@@ -193,3 +193,17 @@ export const INTERFACE_TYPES = [
   "normal_and_check",
   "tunnel",
 ];
+
+// Constants
+export const SWITCH_FIELDS = [
+  "Admin Status",
+  "Deduplication Enable",
+  "Vid Traf Identification Enable",
+];
+
+export const STATIC_FIELDS = {
+  Fec: ["enable", "disable"],
+  Mode: ["tx-rx", "txforce", "loopback"],
+  Speed: ["1000", "10000"],
+  "Interface Type": INTERFACE_TYPES,
+};

@@ -566,6 +566,7 @@ export const GET_INGRESS_GROUP_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/ad
 
 export const GET_INGRESS_GROUP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/stat`;
 export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/updatestat`;
+export const CLEAR_INGRESS_GROUP_STATS_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/clearStat`;
 export const GET_ACL_GROUP_RULE_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleList`;
 export const GET_ACL_GROUP_RULE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleId`;
 
@@ -630,9 +631,9 @@ export const UPDATE_SNMP_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 
 //interface config
 export const GET_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
-
+export const DEL_INTERFACE_PHY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interfaces/phyconfig`;
 export const UPDATE_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setConfig`;
-export const GET_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
+export const GET_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phystat`;
 export const CLEAR_ALL_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearAllStat`;
 export const CLEAR_ONE_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearOneStat`;
 export const GET_INTERFACE_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
@@ -640,6 +641,7 @@ export const GET_INTERFACE_PHY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/i
 export const GET_INTERFACE_INTFCONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfconfig`;
 export const GET_INTERFACE_INTFINFO = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfinfo`;
 export const UPDATE_INTF_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setintfconfig`;
+export const UPDATE_INTF_PHY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interfaces/setphyconfig`;
 //system
 export const CLEAR_ALL_SYSTEM_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/clearallconfig`;
 
@@ -667,11 +669,13 @@ export const UPDATE_DNS_SYNC = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/dns
 export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
 export const PRO_GET_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/configgroup`;
+export const PRO_GET_ACL_STATS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/statGroupId`;
 export const PRO_UPDATE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
 export const PRO_DELETE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 
 //Action
 // export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/config`;
+export const PRO_GET_ACTION_BY_ID_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/id`;
 export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/list`;
 export const PRO_CREATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig`;
 export const PRO_UPDATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig`;

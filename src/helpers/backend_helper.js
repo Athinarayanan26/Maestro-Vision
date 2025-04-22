@@ -858,6 +858,16 @@ export const pro_get_interface_status = (data) => {
   return api.create(url.PRO_GET_INTERFACE_STATUS_URL, data);
 };
 
+// Get interface status
+export const pro_get_interface_initinfo = (data) => {
+  return api.create(url.GET_INTERFACE_INTFINFO, data);
+};
+
+// Get interface init config
+export const pro_get_interface_init_config = (data) => {
+  return api.create(url.GET_INTERFACE_INTFCONFIG, data);
+};
+
 // Get interface phy
 export const pro_get_interface_phy = (data) => {
   return api.create(url.PRO_GET_INTERFACE_PHY_URL, data);
@@ -1028,6 +1038,9 @@ export const PRO_ADD_ACL = (data) => {
 export const pro_get_acl_rule = (data) => {
   return api.create(url.PRO_GET_ACL_RULE_URL, data);
 };
+export const pro_get_acl_stats = (data) => {
+  return api.create(url.PRO_GET_ACL_STATS_URL, data);
+};
 export const pro_delete_acl_rule = (data) => {
   return api.delete(url.PRO_DELETE_ACL_RULE_URL, { data });
 };
@@ -1040,6 +1053,9 @@ export const pro_update_acl_rule = (data) => {
 //====================================================
 export const pro_get_action_list = (data) => {
   return api.create(url.PRO_GET_ACTION_URL, data);
+};
+export const pro_get_action_by_id = (data) => {
+  return api.create(url.PRO_GET_ACTION_BY_ID_URL, data);
 };
 export const pro_create_action_list = (data) => {
   return api.create(url.PRO_CREATE_ACTION_URL, data);
@@ -1055,6 +1071,12 @@ export const pro_delete_action_list = (data) => {
 //====================================================
 export const pro_get_group_list = (data) => {
   return api.create(url.PRO_GET_GROUP_URL, data);
+};
+export const pro_get_acl_rule_by_id = (data) => {
+  return api.create(url.GET_ACL_GROUP_RULE, data);
+};
+export const pro_get_group_rule_list = (data) => {
+  return api.create(url.GET_ACL_GROUP_RULE_LIST, data);
 };
 
 export const pro_get_rule2action_list = (data) => {

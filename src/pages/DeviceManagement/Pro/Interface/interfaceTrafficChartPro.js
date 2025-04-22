@@ -132,26 +132,15 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
     }
 
     const fetchHistoricalData = async () => {
-      console.log('fetchHistoricalData called with:', {
-        deviceId,
-        selectedInterface,
-        timeRange,
-        arrowNavTab
-      });
+     
     
       if (!selectedInterface) {
-        console.log('No selectedInterface, returning early');
-        return;
+         return;
       }
       
       setLoading(true);
       try {
-        console.log('Making API call to:', `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/historicaldata`);
-        console.log('Request payload:', {
-          deviceId: deviceId,
-          filterBy: timeRange === 'all' ? null : timeRange,
-          name: selectedInterface
-        });
+     
     
         const response = await axios.post(
           `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/historicaldata`,
@@ -161,8 +150,7 @@ const IndividualGraph = ({ deviceId, title, renderChart }) => {
             name: selectedInterface
           }
         );
-        console.log('API Response:', response);
-        setHistoricalData(response || []);
+         setHistoricalData(response || []);
       } catch (err) {
         console.error("Error fetching historical data:", err);
       } finally {

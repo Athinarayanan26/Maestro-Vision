@@ -1,0 +1,18 @@
+.rule-tag-editor .badge {
+  padding: 0.35em 0.65em;
+  font-size: 0.875em;
+  font-weight: normal;
+}
+
+.rule-tag-editor .btn-close {
+  padding: 0.25em;
+  opacity: 0.8;
+}
+
+.rule-tag-editor .btn-close:hover {
+  opacity: 1;
+}
+
+.rule-tag-editor .d-flex.gap-2 {
+  gap: 0.5rem;
+}

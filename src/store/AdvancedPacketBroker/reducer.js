@@ -58,6 +58,10 @@ import {
   PRO_GET_ACL_RULE_INIT,
   PRO_GET_ACL_RULE_SUCCESS,
   PRO_GET_ACL_RULE_FAIL,
+  // Get ACL Stats
+  PRO_GET_ACL_STATS_INIT,
+  PRO_GET_ACL_STATS_SUCCESS,
+  PRO_GET_ACL_STATS_FAIL,
   // DELETE ACL Rule
   PRO_DELETE_ACL_RULE_INIT,
   PRO_DELETE_ACL_RULE_SUCCESS,
@@ -99,6 +103,21 @@ import {
   PRO_GET_INGRESS_STATS_INIT,
   PRO_GET_INGRESS_STATS_SUCCESS,
   PRO_GET_INGRESS_STATS_FAIL,
+  PRO_GET_ACTION_SUCCESS_ID,
+  PRO_GET_ACTION_INIT_ID,
+  PRO_GET_ACTION_FAIL_ID,
+  PRO_GET_GROUP_RULE_FAIL,
+  PRO_GET_GROUP_RULE_SUCCESS,
+  PRO_GET_GROUP_RULE_INIT,
+  PRO_GET_GROUP_RULE_BY_ID_FAIL,
+  PRO_GET_GROUP_RULE_BY_ID_SUCCESS,
+  PRO_GET_GROUP_RULE_BY_ID_INIT,
+  PRO_GET_INTERFACE_INTFCONFIG_SUCCESS,
+  PRO_GET_INTERFACE_INTFCONFIG_FAIL,
+  PRO_GET_INTERFACE_INTFCONFIG_INIT,
+  PRO_GET_INTERFACE_INTFINFO_INIT,
+  PRO_GET_INTERFACE_INTFINFO_SUCCESS,
+  PRO_GET_INTERFACE_INTFINFO_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -112,6 +131,10 @@ const INIT_STATE = {
   pro_setinterfaceconfig: [],
   pro_getinterfacestat: [],
   pro_getinterfacestatus: [],
+  pro_getinterfaceinitconfig: {},
+  pro_getinterfaceinitconfigLoading: false,
+  pro_getinterfaceinitinfo: {},
+  pro_getinterfaceinitinfoLoading: false,
   pro_getflowregexconfig: [],
   pro_getflowregexstat: [],
   pro_getinterfacephy: [],
@@ -121,13 +144,20 @@ const INIT_STATE = {
   pro_getacldata: [],
   pro_addaclruledata: [],
   pro_getaclruledata: [],
+  pro_aclStatsLoading: false,
+  pro_getaclstatsdata: [],
   pro_getactiondata: [],
+  pro_getActionLoading: false,
+  pro_getactiondatabyid: {},
   pro_updateactiondata: [],
   pro_createactiondata: [],
   pro_deleteactiondata: [],
   pro_deleteaclruledata: [],
-
   pro_getgroupdata: [],
+  pro_getgroupruledata: [],
+  pro_groupLoading: true,
+  pro_groupRuleByIdLoading: true,
+  pro_getgroupRuleByIddata: [],
   pro_getrule2actiondata: [],
   pro_getingressgroupdata: [],
   pro_getingressstatsdata: [],
@@ -283,6 +313,44 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
+    // interface init config
+    case PRO_GET_INTERFACE_INTFCONFIG_INIT:
+      return {
+        ...state,
+        pro_getinterfaceinitconfigLoading: true,
+      };
+    case PRO_GET_INTERFACE_INTFCONFIG_SUCCESS:
+      return {
+        ...state,
+        pro_getinterfaceinitconfigLoading: false,
+        pro_getinterfaceinitconfig: action.payload,
+      };
+    case PRO_GET_INTERFACE_INTFCONFIG_FAIL:
+      return {
+        ...state,
+        pro_getinterfaceinitconfigLoading: false,
+        error: action.payload,
+      };
+
+    // interface init info
+    case PRO_GET_INTERFACE_INTFINFO_INIT:
+      return {
+        ...state,
+        pro_getinterfaceinitinfoLoading: true,
+      };
+    case PRO_GET_INTERFACE_INTFINFO_SUCCESS:
+      return {
+        ...state,
+        pro_getinterfaceinitinfoLoading: false,
+        pro_getinterfaceinitinfo: action.payload,
+      };
+    case PRO_GET_INTERFACE_INTFINFO_FAIL:
+      return {
+        ...state,
+        pro_getinterfaceinitinfoLoading: false,
+        error: action.payload,
+      };
+
     // interface phy
     case PRO_GET_INTERFACE_PHY_DATA:
       return {
@@ -392,6 +460,27 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
+    // ACL get stats by group id
+
+    case PRO_GET_ACL_STATS_INIT:
+      return {
+        ...state,
+        pro_aclStatsLoading: true,
+      };
+
+    case PRO_GET_ACL_STATS_SUCCESS:
+      return {
+        ...state,
+        pro_aclStatsLoading: false,
+        pro_getaclstatsdata: action.payload,
+      };
+    case PRO_GET_ACL_STATS_FAIL:
+      return {
+        ...state,
+        pro_aclStatsLoading: false,
+        error: action.payload,
+      };
+
     // ACL delete rule by group id
 
     case PRO_DELETE_ACL_RULE_INIT:
@@ -439,16 +528,42 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
     case PRO_GET_ACTION_INIT:
       return {
         ...state,
+        pro_actionLoading: true,
       };
 
     case PRO_GET_ACTION_SUCCESS:
       return {
         ...state,
+        pro_actionLoading: false,
+
         pro_getactiondata: action.payload,
       };
     case PRO_GET_ACTION_FAIL:
       return {
         ...state,
+        pro_actionLoading: false,
+
+        error: action.payload,
+      };
+
+    case PRO_GET_ACTION_INIT_ID:
+      return {
+        ...state,
+        pro_getActionLoading: true,
+        pro_getactiondatabyid: { loader: true, ...action.payload },
+      };
+
+    case PRO_GET_ACTION_SUCCESS_ID:
+      return {
+        ...state,
+        pro_getActionLoading: false,
+        pro_getactiondatabyid: { loader: false, ...action.payload },
+      };
+    case PRO_GET_ACTION_FAIL_ID:
+      return {
+        ...state,
+        pro_getActionLoading: false,
+        pro_getactiondatabyid: { loader: false },
         error: action.payload,
       };
 
@@ -530,6 +645,46 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_groupLoading: false,
+        error: action.payload,
+      };
+
+    case PRO_GET_GROUP_RULE_INIT:
+      return {
+        ...state,
+        pro_groupLoading: true,
+      };
+
+    case PRO_GET_GROUP_RULE_SUCCESS:
+      return {
+        ...state,
+        pro_groupLoading: false,
+        pro_getgroupruledata: action.payload,
+      };
+    case PRO_GET_GROUP_RULE_FAIL:
+      return {
+        ...state,
+        pro_groupLoading: false,
+        error: action.payload,
+      };
+
+    // rule BY ID
+
+    case PRO_GET_GROUP_RULE_BY_ID_INIT:
+      return {
+        ...state,
+        pro_groupRuleByIdLoading: true,
+      };
+
+    case PRO_GET_GROUP_RULE_BY_ID_SUCCESS:
+      return {
+        ...state,
+        pro_groupRuleByIdLoading: false,
+        pro_getgroupRuleByIddata: action.payload,
+      };
+    case PRO_GET_GROUP_RULE_BY_ID_FAIL:
+      return {
+        ...state,
+        pro_groupRuleByIdLoading: false,
         error: action.payload,
       };
 

@@ -13,12 +13,20 @@ import {
   UncontrolledPopover,
   PopoverBody,
 } from "reactstrap";
+import { useParams } from "react-router-dom";
 import {
   GET_INGRESS_GROUP_STATS_DATA,
-  CLEAR_INGRESS_GROUP_STATS,
+  CLEAR_INGRESS_GROUP_STATS_LIST,
 } from "../../../../../helpers/url_helper";
-import { useParams } from "react-router-dom";
 import NoDataFound from "../../NoData";
+
+const EXCLUDED_FIELDS = [
+  "Deduplication Stat",
+  "Packet Type Bps",
+  "Packet Type Octets",
+  "Packet Type Packets",
+  "Packet Type Pps",
+];
 
 const IngressGroupStats = forwardRef(function IngressGroupStats(
   { onSelectionChange },
@@ -28,38 +36,28 @@ const IngressGroupStats = forwardRef(function IngressGroupStats(
   const [loading, setLoading] = useState(false);
   const [statsData, setStatsData] = useState({});
   const [selectedFields, setSelectedFields] = useState([]);
-  const [clearing, setClearing] = useState(false);
-  const [hoveredRow, setHoveredRow] = useState(null);
-  const [hoveredHeader, setHoveredHeader] = useState(false);
   const [interfaceFilter, setInterfaceFilter] = useState("");
   const [isFilterActive, setIsFilterActive] = useState(false);
 
   useEffect(() => {
-    // Initial fetch
     fetchStats(true);
-
-    // Set up polling every 10 seconds
-    const interval = setInterval(() => {
-      fetchStats(false);
-    }, 10000);
-
-    // Cleanup interval on unmount
+    const interval = setInterval(() => fetchStats(false), 10000);
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     onSelectionChange(selectedFields);
-  }, [selectedFields, onSelectionChange]);
+  }, [selectedFields]);
 
   const fetchStats = async (showLoader) => {
     if (showLoader) setLoading(true);
     try {
       const response = await axios.post(GET_INGRESS_GROUP_STATS_DATA, {
-        deviceId: deviceId,
+        deviceId,
       });
-      setStatsData(response.Id);
-    } catch (error) {
-      console.error("Error fetching stats:", error);
+      setStatsData(response.Id || {});
+    } catch (err) {
+      console.error("Error fetching stats", err);
     } finally {
       if (showLoader) setLoading(false);
     }
@@ -67,21 +65,7 @@ const IngressGroupStats = forwardRef(function IngressGroupStats(
 
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      const allFields = [];
-      Object.entries(statsData).forEach(([interfaceName, fields]) => {
-        Object.keys(fields).forEach((fieldName) => {
-          if (
-            fieldName !== "Deduplication Stat" &&
-            fieldName !== "Packet Type Bps" &&
-            fieldName !== "Packet Type Octets" &&
-            fieldName !== "Packet Type Packets" &&
-            fieldName !== "Packet Type Pps"
-          ) {
-            allFields.push(`${interfaceName}/${fieldName}`);
-          }
-        });
-      });
-      setSelectedFields(allFields);
+      setSelectedFields(filteredInterfaces);
     } else {
       setSelectedFields([]);
     }
@@ -90,75 +74,48 @@ const IngressGroupStats = forwardRef(function IngressGroupStats(
   const clearStats = async () => {
     if (selectedFields.length === 0) return;
 
-    setClearing(true);
-    try {
-      const response = await axios.post(CLEAR_INGRESS_GROUP_STATS, {
-        deviceId: deviceId,
-        isUpdate: true,
-        ...selectedFields.reduce(
-          (acc, field) => ({
-            ...acc,
-            [field]: 0,
-          }),
-          {}
-        ),
-      });
+    const payload = {
+      deviceId,
+      ...(selectedFields.length === getTotalSelectableFields()
+        ? { isClearAll: true }
+        : { stringList: selectedFields }),
+    };
 
+    try {
+      const response = await axios.post(
+        CLEAR_INGRESS_GROUP_STATS_LIST,
+        payload
+      );
       if (response?.statusCode === 200) {
         toast.success("Stats cleared successfully", {
           toastId: "clear-success",
-          pauseOnFocusLoss: false,
-          autoClose: 3000,
         });
         fetchStats(true);
         setSelectedFields([]);
       } else {
         toast.error(response?.message || "Failed to clear stats", {
           toastId: "clear-error",
-          pauseOnFocusLoss: false,
-          autoClose: 3000,
         });
       }
-    } catch (error) {
-      toast.error("Failed to clear stats", {
-        toastId: "clear-error",
-        pauseOnFocusLoss: false,
-        autoClose: 3000,
-      });
-    } finally {
-      setClearing(false);
+    } catch {
+      toast.error("Failed to clear stats", { toastId: "clear-error" });
     }
   };
 
-  useImperativeHandle(ref, () => ({
-    clearStats,
-    fetchStats,
-  }));
+  useImperativeHandle(ref, () => ({ clearStats, fetchStats }));
 
   const getColumnHeaders = () => {
-    if (!statsData || Object.keys(statsData).length === 0) {
-      return [
-        "Deduplication Stat",
-        "Packet Type Bps",
-        "Packet Type Octets",
-        "Packet Type Packets",
-        "Packet Type Pps",
-      ];
-    }
-    const firstInterface = Object.values(statsData)[0];
-    return Object.keys(firstInterface)
-      .filter(
-        (key) =>
-          key !== "Deduplication Stat" &&
-          key !== "Packet Type Bps" &&
-          key !== "Packet Type Octets" &&
-          key !== "Packet Type Packets" &&
-          key !== "Packet Type Pps"
-      )
-      .sort((a, b) => a.localeCompare(b));
+    const interfaces = Object.values(statsData);
+    if (interfaces.length === 0) return [];
+    return Object.keys(interfaces[0]).filter(
+      (key) => !EXCLUDED_FIELDS.includes(key)
+    );
   };
 
-  // Sort interfaces naturally (e.g. Interface1, Interface2, Interface10 in correct order)
+  const getTotalSelectableFields = () => {
+    return filteredInterfaces.length;
+  };
+
   const interfaces = Object.keys(statsData).sort((a, b) => {
     const numA = parseInt(a.match(/\d+/)?.[0] || 0);
     const numB = parseInt(b.match(/\d+/)?.[0] || 0);
@@ -167,9 +124,22 @@ const IngressGroupStats = forwardRef(function IngressGroupStats(
 
   const fields = getColumnHeaders();
 
-  const filteredInterfaces = interfaces.filter((interfaceName) =>
-    interfaceName.toLowerCase().includes(interfaceFilter.toLowerCase())
+  const filteredInterfaces = interfaces.filter((name) =>
+    name.toLowerCase().includes(interfaceFilter.toLowerCase())
   );
+
+  const isRowSelected = (interfaceName) =>
+    selectedFields.includes(interfaceName);
+
+  const handleInterfaceCheckboxChange = (interfaceName, e) => {
+    if (e.target.checked) {
+      setSelectedFields((prev) => [...new Set([...prev, interfaceName])]);
+    } else {
+      setSelectedFields((prev) =>
+        prev.filter((name) => name !== interfaceName)
+      );
+    }
+  };
 
   const renderTableContent = () => {
     if (loading) {
@@ -193,39 +163,19 @@ const IngressGroupStats = forwardRef(function IngressGroupStats(
     }
 
     return filteredInterfaces.map((interfaceName) => (
-      <tr
-        key={interfaceName}
-        onMouseEnter={() => setHoveredRow(interfaceName)}
-        onMouseLeave={() => setHoveredRow(null)}
-      >
-        <td style={{ textAlign: "center" }}>
-          {/* {(hoveredRow === interfaceName || selectedFields.length > 0) && ( */}
+      <tr key={interfaceName}>
+        <td className="text-center">
           <Input
             type="checkbox"
-            checked={fields.every((field) =>
-              selectedFields.includes(`${interfaceName}/${field}`)
-            )}
+            checked={isRowSelected(interfaceName)}
             onChange={(e) => {
-              if (e.target.checked) {
-                setSelectedFields((prev) => [
-                  ...prev,
-                  ...fields.map((field) => `${interfaceName}/${field}`),
-                ]);
-              } else {
-                setSelectedFields((prev) =>
-                  prev.filter((field) => !field.startsWith(`${interfaceName}/`))
-                );
-              }
+              handleInterfaceCheckboxChange(interfaceName, e);
             }}
           />
-          {/* )} */}
         </td>
-        <td style={{ textAlign: "center" }}>{interfaceName}</td>
+        <td className="text-center">{interfaceName}</td>
         {fields.map((fieldName) => (
-          <td
-            key={`${interfaceName}-${fieldName}`}
-            style={{ textAlign: "center" }}
-          >
+          <td key={`${interfaceName}_${fieldName}`} className="text-center">
             {statsData[interfaceName][fieldName]}
           </td>
         ))}
@@ -234,82 +184,67 @@ const IngressGroupStats = forwardRef(function IngressGroupStats(
   };
 
   return (
-    <div>
-      <div className="table-responsive">
-        <Table bordered striped hover>
-          <thead>
-            <tr
-              onMouseEnter={() => setHoveredHeader(true)}
-              onMouseLeave={() => setHoveredHeader(false)}
-            >
-              <th style={{ textAlign: "center" }}>
-                {/* {(hoveredHeader || selectedFields.length > 0) && ( */}
-                <Input
-                  type="checkbox"
-                  onChange={handleSelectAll}
-                  checked={
-                    selectedFields.length === interfaces.length * fields.length
-                  }
-                />
-                {/* )} */}
-              </th>
-              <th style={{ textAlign: "center" }}>
-                <div
+    <div className="table-responsive">
+      <Table bordered striped hover>
+        <thead>
+          <tr>
+            <th className="text-center">
+              <Input
+                type="checkbox"
+                onChange={handleSelectAll}
+                checked={selectedFields.length === filteredInterfaces.length}
+              />
+            </th>
+            <th className="text-center">
+              <div className="d-flex align-items-center justify-content-center gap-1">
+                <span>Interface</span>
+                <button
+                  id="interface-filter"
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "4px",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    color: interfaceFilter ? "#0d6efd" : "#666",
                   }}
+                  onClick={() => setIsFilterActive(!isFilterActive)}
                 >
-                  <span>Interface</span>
-                  <button
-                    id="interface-filter"
-                    style={{
-                      background: "none",
-                      border: "none",
-                      padding: "2px",
-                      cursor: "pointer",
-                      color: interfaceFilter ? "#0d6efd" : "#666",
-                    }}
-                    onClick={() => setIsFilterActive(!isFilterActive)}
-                  >
-                    <i
-                      className="ri-filter-line"
-                      style={{ fontSize: "14px" }}
-                    ></i>
-                  </button>
-                  <UncontrolledPopover
-                    placement="right"
-                    target="interface-filter"
-                    isOpen={isFilterActive}
-                    toggle={() => setIsFilterActive(false)}
-                    trigger="legacy"
-                  >
-                    <PopoverBody>
-                      <Input
-                        type="text"
-                        placeholder="Filter interface..."
-                        value={interfaceFilter}
-                        onChange={(e) => setInterfaceFilter(e.target.value)}
-                        autoFocus
-                      />
-                    </PopoverBody>
-                  </UncontrolledPopover>
-                </div>
+                  <i
+                    className="ri-filter-line"
+                    style={{ fontSize: "14px" }}
+                  ></i>
+                </button>
+                <UncontrolledPopover
+                  placement="right"
+                  target="interface-filter"
+                  isOpen={isFilterActive}
+                  toggle={() => setIsFilterActive(false)}
+                  trigger="legacy"
+                >
+                  <PopoverBody>
+                    <Input
+                      type="text"
+                      placeholder="Filter interface..."
+                      value={interfaceFilter}
+                      onChange={(e) => setInterfaceFilter(e.target.value)}
+                      autoFocus
+                    />
+                  </PopoverBody>
+                </UncontrolledPopover>
+              </div>
+            </th>
+            {fields.map((fieldName) => (
+              <th key={fieldName} className="text-center">
+                {fieldName}
               </th>
-              {fields.map((fieldName) => (
-                <th key={fieldName} style={{ textAlign: "center" }}>
-                  {fieldName}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>{renderTableContent()}</tbody>
-        </Table>
-      </div>
+            ))}
+          </tr>
+        </thead>
+        <tbody>{renderTableContent()}</tbody>
+      </Table>
     </div>
   );
 });
+
+IngressGroupStats.displayName = "IngressGroupStats";
 
 export default IngressGroupStats;

@@ -1,114 +1,242 @@
-import React, { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { useSelector, useDispatch } from "react-redux";
-import ACLGroupForm from "./ACLGroupForm";
 import { useParams } from "react-router-dom";
-import { IoMdClose } from "react-icons/io";
-import { getAclConfigData } from "../../../../store/AdvancedPacketBroker/action";
-import "react-toastify/dist/ReactToastify.css";
-import { CardTitle, Modal, CardText, Card, CardBody, CardHeader } from "reactstrap";
-import { UncontrolledTooltip } from "reactstrap";
-import { systemInfoStyles } from "../CommonStyle";
+import {
+  Row,
+  Col,
+  Nav,
+  NavItem,
+  NavLink,
+  TabContent,
+  TabPane,
+} from "reactstrap";
+import classnames from "classnames";
+import {
+  getGroupRuleByIdData,
+  getGroupRuleData,
+} from "../../../../store/actions";
+import RuleConfigForm from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/ConfigPane/ACLRuleToAction/RuleConfigForm";
+import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
 
-const ACLConfiguration = () => {
+// Utility functions
+const formatGroupId = (id) => id?.replace("Group ", "group_");
+const unformatGroupId = (id) => id?.replace("group_", "Group ");
+
+const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const dispatch = useDispatch();
-  const deviceIpAddress = useParams().id;
-  const [isOpen, setIsOpen] = useState(false);
-  const [groupid, setgroupid] = useState(null);
-  const closeModal = () => {
-    setIsOpen(false);
-    setgroupid(null);
+  const { id: deviceId } = useParams();
+
+  const [selectedGroup, setSelectedGroup] = useState(groupId);
+  const [ruleList, setRuleList] = useState({});
+  const [activeRule, setActiveRule] = useState("");
+  const [editedTabs, setEditedTabs] = useState({});
+  const [selectedRule, setSelectedRule] = useState({});
+  const [isNewRuleOpen, setIsNewRuleOpen] = useState(true);
+
+  const pro_groupLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_groupLoading
+  );
+
+  const pro_getgroupRuleByIddata = useSelector(
+    (state) =>
+      state?.AdvancedPP_reducer?.pro_getgroupRuleByIddata?.AclGroups || {}
+  );
+
+  const pro_getgroupruledata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getgroupruledata?.AclGroups || {}
+  );
+
+  useImperativeHandle(ref, () => ({
+    reloadConfig: fetchGroupRule,
+  }));
+
+  const resetRuleState = () => {
+    setRuleList({});
+    setEditedTabs({});
+    setSelectedRule({});
+    setActiveRule("");
+    setIsNewRuleOpen(true);
   };
 
-  const { pro_aclLoading, pro_getaclruledata,pro_getacldata } = useSelector((state) => ({
-    pro_aclLoading: state?.AdvancedPP_reducer?.pro_aclLoading,    
-    pro_getacldata: state?.AdvancedPP_reducer?.pro_getacldata,
-    pro_getaclruledata: state?.AdvancedPP_reducer?.pro_getaclruledata,
-  }));
-  // useEffect(() => {
-  //   dispatch(getAclConfigData(deviceIpAddress));
+  useEffect(() => {
+    if (groupId && !pro_groupLoading) {
+      fetchGroupRule(groupId);
+    }
+  }, [groupId]);
 
-  // }, [dispatch, deviceIpAddress]);
-  // useEffect(() => {
-  //   if(!pro_aclLoading){
-  //     dispatch(getAclConfigData(deviceIpAddress));
-  //   }
+  useEffect(() => {
+    const aclId = formatGroupId(selectedGroup);
+    const rules = pro_getgroupruledata[aclId]?.RuleList || {};
 
-  // }, [!pro_aclLoading]);
+    if (rules && Object.keys(rules).length > 0) {
+      const ruleKeys = Object.keys(rules);
+      setRuleList(rules);
+      handleTabChange(ruleKeys[0]);
+    } else {
+      resetRuleState();
+    }
+  }, [pro_getgroupruledata, selectedGroup]);
 
-  const handleGroup = (groupid) => {
-    setgroupid(groupid)
-    setIsOpen(true)
-  }
+  useEffect(() => {
+    const aclId = formatGroupId(selectedGroup);
+    const groupData = pro_getgroupRuleByIddata[aclId];
+
+    if (groupData?.Rules) {
+      const ruleKeys = Object.keys(groupData.Rules);
+      if (ruleKeys.length > 0) {
+        const key = ruleKeys[0];
+        const rule = groupData.Rules[key];
+        const temp = {
+          index: key,
+          ruleCfg: rule?.["Rule Cfg"] || rule?.["rule_cfg"] || {},
+          ruleType: rule?.["Rule Type"] || rule?.["rule_type"] || {},
+        };
+        setSelectedRule(temp);
+      }
+    }
+  }, [pro_getgroupRuleByIddata, selectedGroup]);
+
+  const fetchGroupRule = (group) => {
+    resetRuleState();
+    setSelectedGroup(() => groupId);
+    const aclId = formatGroupId(group);
+    if (aclId) {
+      dispatch(getGroupRuleData({ deviceId, group: aclId }));
+    }
+  };
+
+  const handleSelectACL = (key) => {
+    const formatted = key.includes("group_") ? unformatGroupId(key) : key;
+    setSelectedGroup(formatted);
+    fetchGroupRule(formatted);
+  };
+
+  const handleAddRule = (newRuleId) => {
+    const temp = {
+      index: 0,
+      ruleCfg: {},
+    };
+    setRuleList((prev) => ({
+      ...prev,
+      [newRuleId]: temp,
+    }));
+    setSelectedRule(temp);
+    setIsNewRuleOpen(true);
+    setActiveRule(newRuleId);
+  };
+
+  const updateRuleList = (ruleId, updatedData) => {
+    if (ruleId in ruleList) {
+      setRuleList((prev) => ({
+        ...prev,
+        [ruleId]: {
+          ...prev[ruleId],
+          ...updatedData,
+        },
+      }));
+    }
+  };
+
+  const handleTabChange = (ruleId) => {
+    setActiveRule(ruleId);
+    const aclId = formatGroupId(selectedGroup);
+    const payload = {
+      deviceId,
+      group: aclId,
+      id: ruleId,
+    };
+
+    setIsNewRuleOpen(false);
+
+    if (!ruleList[ruleId]) {
+      setRuleList((prev) => ({
+        ...prev,
+        [ruleId]: {
+          index: 0,
+          ruleCfg: {},
+        },
+      }));
+    }
+
+    dispatch(getGroupRuleByIdData(payload));
+  };
+
+  const tabList = Object.keys(ruleList);
 
   return (
-    <React.Fragment>
-      <div style={{ padding: '0px' }}>
-        <div style={{ display: 'ruby' }}>
-          {!Array.isArray(pro_getacldata) && pro_getacldata['AclGroups'] !== undefined && pro_getacldata['AclGroups'] !== null ?
-            Object.keys(pro_getacldata['AclGroups']).map((key, index) => (
-              <Card
-                style={{
-                  width: '14rem',
-                  borderRadius: '4px',
-                  marginTop: '3px',
-                  marginBottom: '3px',
-                  marginRight: '6px'
-                
-                }}
-                key={index}
-              >
-                <CardHeader style={{ minHeight: '36px' }}>
-                  <CardTitle tag="h5" style={{ margin: '0px' }}>
-                    {key.replace('_', ' ')}
-                    <div className="d-flex justify-content-end fs-14" style={{ position: "absolute", right: "10px", top: "4px" }}>
-                      <button
-                        id={`editGroup${index}`}
-                        style={{...systemInfoStyles.editButton }}
-                        onClick={() => handleGroup(key)}
+    <>
+      {pro_groupLoading ? (
+        <LoadingState />
+      ) : selectedGroup ? (
+        <div className="acl-tabs-container p-3">
+          <Row className="g-3">
+            <Col md={2} lg={1}>
+              <Nav vertical tabs className="acl-config-rule-tabs">
+                {tabList
+                  .filter((item) => item !== "new")
+                  .map((tabId) => (
+                    <NavItem key={tabId} className="mb-2">
+                      <NavLink
+                        className={classnames("acl-tab", {
+                          active: activeRule === tabId,
+                          edited: editedTabs[tabId],
+                        })}
+                        onClick={() => handleTabChange(tabId)}
                       >
-                        <i className="ri-edit-line" />
-                      </button>
-                      <UncontrolledTooltip placement="top" target={`editGroup${index}`}>
-                        Edit Group
-                      </UncontrolledTooltip>
-                    </div>
-                  </CardTitle>
-                </CardHeader>
-                <CardBody>
-                  <CardText>
-                    <b>Rules:</b> {pro_getacldata['AclGroups'][key]['Rules'] !== undefined ? 
-                      Object.keys(pro_getacldata['AclGroups'][key]['Rules']).length : 0}
-                  </CardText>
-                </CardBody>
-              </Card>
-            ))
-            : null}
+                        <span className="tab-label">{tabId}</span>
+                        {editedTabs[tabId] && (
+                          <span className="edit-indicator">*</span>
+                        )}
+                      </NavLink>
+                    </NavItem>
+                  ))}
+                <NavItem key="new" className="mb-2">
+                  <NavLink
+                    className={classnames("acl-tab", {
+                      active: activeRule === "new",
+                      edited: editedTabs["new"],
+                    })}
+                    onClick={() => handleAddRule(`new`)}
+                    title="Add new rule"
+                  >
+                    <i className="ri-add-line fs-5"></i>
+                  </NavLink>
+                </NavItem>
+              </Nav>
+            </Col>
+            <Col md={10} lg={11}>
+              <TabContent activeTab={activeRule}>
+                <TabPane tabId={activeRule}>
+                  <div className="tab-content-wrapper">
+                    <RuleConfigForm
+                      deviceId={deviceId}
+                      groupid={formatGroupId(selectedGroup)}
+                      newRule={activeRule}
+                      isNew={activeRule === "new"}
+                      updateRuleList={updateRuleList}
+                      selectedRule={selectedRule}
+                      onSubmit={handleSelectACL}
+                    />
+                  </div>
+                </TabPane>
+              </TabContent>
+            </Col>
+          </Row>
         </div>
-      </div>
-
-      <Modal 
-        isOpen={isOpen} 
-        toggle={closeModal} 
-        size="xxl" 
-        className="modal-xl"
-        backdrop="static"
-      >
-        <div className="modal-header">
-          <h5 className="modal-title">{groupid}</h5>
-          <button
-            id="closeModalBtn"
-            type="button"
-            className="btn-close"
-            onClick={closeModal}
-            aria-label="Close"
-          />
+      ) : (
+        <div className="text-center mt-5 p-5">
+          <h4 className="text-muted">Select an ACL to view configuration</h4>
         </div>
-        <div className="modal-body p-0">
-          {groupid && <ACLGroupForm groupid={groupid} onClose={closeModal} />}
-        </div>
-      </Modal>
-    </React.Fragment>
+      )}
+    </>
   );
-};
+});
+
+ACLConfiguration.displayName = "ACLConfiguration";
 
 export default ACLConfiguration;

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Accordion,
   AccordionItem,
@@ -11,14 +11,15 @@ import {
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import {
   GET_ACL_GROUP_RULE_LIST,
-  PRO_DELETE_ACL_RULE_URL,
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../../helpers/url_helper";
 import { toast } from "react-toastify";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
 import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
+import { getRule2actionData } from "../../../../../../store/actions";
+import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
 
 const ACLRuleToAction = () => {
   const {
@@ -26,9 +27,13 @@ const ACLRuleToAction = () => {
     setSelectedGroup,
     selectedGroup,
     selectedAction,
+    setConfigModal,
     EditMap,
+    allNodes,
+    setAllNodes,
+    setAllEdges,
   } = useAdvancedPacketBroker();
-
+  const dispatch = useDispatch();
   const [ruleList, setRuleList] = useState({});
   const [selectedRows, setSelectedRows] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -36,6 +41,9 @@ const ACLRuleToAction = () => {
   const [openAccordion, setOpenAccordion] = useState(null);
   const [newRuleId, setNewRuleId] = useState("");
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
+  const pro_getactiondata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getactiondata
+  );
   const pro_getrule2actiondata = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
   );
@@ -45,16 +53,22 @@ const ACLRuleToAction = () => {
     let to = temp["Ingress Config"]?.["Rule To Action"];
     return to;
   };
+  // Separate effect to handle selectedGroup
+  useEffect(() => {
+    if (EditMap?.["Group ID"]) {
+      setSelectedGroup(() => "group_" + EditMap["Group ID"]);
+    }
+  }, [EditMap]);
+
   const defaultAction = useMemo(() => {
     if (EditMap) {
       if (EditMap["Group ID"]) {
-        setSelectedGroup("group_" + EditMap["Group ID"]);
         let temp = EditMap.to.match(/\d+/g);
-        if (temp.length > 0) {
+        if (temp?.length > 0) {
           let IGid = EditMap.from;
           return findActionList(IGid);
         }
-        return temp; // Return a value even when logging
+        return temp;
       } else {
         let IGid = EditMap.data?.mapData.from;
         return findActionList(IGid);
@@ -62,66 +76,62 @@ const ACLRuleToAction = () => {
     } else {
       return selectedAction?.map((a) => a.replace("Action ", ""));
     }
-  }, [EditMap, setSelectedGroup, selectedAction]);
-
-  const { pro_getactiondata } = useSelector((state) => ({
-    pro_getactiondata: state?.AdvancedPP_reducer?.pro_getactiondata,
-  }));
-
-  const fetchGroupData = useCallback(() => {
-    if (!loading) {
-      const payload = {
-        deviceId: selectedDevice,
-        group: selectedGroup,
-      };
-
-      axios
-        .post(GET_ACL_GROUP_RULE_LIST, payload)
-        .then((response) => {
-          const rules = response?.AclGroups?.[selectedGroup]?.RuleList || {};
-          const updatedRules = Object.entries(rules).reduce(
-            (acc, [key, rule]) => {
-              acc[key] = {
-                ...rule,
-                action: defaultAction[0],
-                isNew: false, // Existing rules are marked as not new
-              };
-              return acc;
-            },
-            {}
-          );
-          setRuleList(updatedRules);
-
-          const initialFormData = Object.entries(updatedRules).reduce(
-            (acc, [key, rule]) => {
-              acc[key] = {
-                ruleIndex: key,
-                action: defaultAction[0],
-                isNew: false, // Existing rules are not new
-              };
-              return acc;
-            },
-            {}
-          );
-
-          setFormData(initialFormData);
-        })
-        .catch((error) => {
-          const errorMessage =
-            error?.response?.data?.message ||
-            error?.message ||
-            "Failed to load rules";
-          toast.error(errorMessage);
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [loading, selectedDevice, selectedGroup, defaultAction]);
+  }, [EditMap, selectedAction, pro_getrule2actiondata]);
 
   useEffect(() => {
-    if (selectedGroup && selectedDevice) {
-      fetchGroupData();
-    }
-  }, [selectedDevice, fetchGroupData, selectedGroup]);
+    const groupIdFromEditMap = EditMap?.["Group ID"];
+
+    if (!selectedGroup || !selectedDevice) return;
+
+    setLoading(true);
+
+    const payload = {
+      deviceId: selectedDevice,
+      group: selectedGroup,
+    };
+
+    axios
+      .post(GET_ACL_GROUP_RULE_LIST, payload)
+      .then((response) => {
+        const rules = response?.AclGroups?.[selectedGroup]?.RuleList || {};
+
+        const updatedRules = Object.entries(rules).reduce(
+          (acc, [key, rule]) => {
+            acc[key] = {
+              ...rule,
+              action: defaultAction[key] ?? defaultAction[0],
+              isNew: false,
+            };
+            return acc;
+          },
+          {}
+        );
+
+        setRuleList(updatedRules);
+
+        const initialFormData = Object.entries(updatedRules).reduce(
+          (acc, [key]) => {
+            acc[key] = {
+              ruleIndex: key,
+              action: defaultAction[key] ?? defaultAction[0],
+              isNew: false,
+            };
+            return acc;
+          },
+          {}
+        );
+
+        setFormData(initialFormData);
+      })
+      .catch((error) => {
+        const errorMessage =
+          error?.response?.data?.message ||
+          error?.message ||
+          "Failed to load rules";
+        toast.error(errorMessage);
+      })
+      .finally(() => setLoading(false));
+  }, [EditMap?.["Group ID"], selectedGroup, selectedDevice]);
 
   // Handle input changes
   const handleInputChange = (key, field, value) => {
@@ -179,7 +189,7 @@ const ACLRuleToAction = () => {
   const handleDeleteRule = () => {
     let ingressId = selectedGroup.replace("group_", "IG");
 
-    const updatedRules = selectedRows.reduce((acc, [key, _rule]) => {
+    const updatedRules = selectedRows.reduce((acc, key) => {
       acc[key] = 0;
       return acc;
     }, {});
@@ -196,20 +206,27 @@ const ACLRuleToAction = () => {
       },
     };
 
-    try {
-      const response = axios.post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload);
-      if (response?.status === 200) {
-        toast.success(
-          response?.data?.message || "Configuration updated successfully"
-        );
-      } else {
-        toast.error(
-          response?.data?.message || "Failed to update configuration"
-        );
-      }
-    } catch (error) {
-      toast.error("An error occurred while updating configuration");
-    }
+    axios
+      .post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload)
+      .then((response) => {
+        console.log("Response", response);
+        if (response?.status === 200 || response?.statusCode === 200) {
+          toast.success(
+            response?.data?.message || "Configuration updated successfully"
+          );
+          dispatch(getRule2actionData({ deviceId: selectedDevice }));
+          setAllNodes([]);
+          setAllEdges([]);
+          setConfigModal(false);
+        } else {
+          toast.error(
+            response?.data?.message || "Failed to update configuration"
+          );
+        }
+      })
+      .catch((error) => {
+        toast.error("An error occurred while updating configuration");
+      });
   };
 
   const handleSubmit = async () => {
@@ -242,11 +259,14 @@ const ACLRuleToAction = () => {
         UPDATE_INGRESS_GROUP_CONFIG_DATA,
         payload
       );
-      if (response?.status === 200) {
+      if (response?.status === 200 || response?.statusCode === 200) {
         toast.success(
           response?.data?.message || "Configuration updated successfully"
         );
-        fetchGroupData();
+        dispatch(getRule2actionData({ deviceId: selectedDevice }));
+        setAllNodes([]);
+        setAllEdges([]);
+        setConfigModal(false);
       } else {
         toast.error(
           response?.data?.message || "Failed to update configuration"
@@ -280,35 +300,60 @@ const ACLRuleToAction = () => {
       }
     });
   };
-
+  if (loading) {
+    return <LoadingState />;
+  }
   return (
     <div style={{ position: "relative" }}>
       <div className="p-1 d-flex flex-row   justify-content-end">
         {/* Show Add Button or Input Section */}
         {!showNewRuleInput ? (
-          <Button
-            className="btn btn-success mb-2 btn-sm"
-            disabled={loading}
-            onClick={() => setShowNewRuleInput(true)}
+          <div
             style={{
-              width: "28px",
-              height: "28px",
-              padding: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              borderRadius: "4px",
-              background: "#e6fff0",
-              border: "1px solid #10b981",
-              fontSize: "14px",
-              color: "#10b981",
-              // cursor: loading ? "pointer" : "not-allowed",
+              padding: "0px 5px",
             }}
+            className="d-flex flex-row gap-2 justify-content-end"
           >
-            <i className="ri-add-circle-line"></i>
-          </Button>
+            <Button
+              disabled={selectedRows.length === 0 || loading}
+              style={{
+                ...DeleteButton,
+                padding: 0,
+                fontSize: "14px",
+                width: "28px",
+                height: "28px",
+              }}
+              onClick={(e) => {
+                e.stopPropagation(); // Prevent toggle on delete button click
+                handleDeleteRule();
+              }}
+            >
+              <i className="ri-delete-bin-line" />
+            </Button>
+            <Button
+              className="btn btn-success mb-2 btn-sm"
+              disabled={loading}
+              onClick={() => setShowNewRuleInput(true)}
+              style={{
+                width: "28px",
+                height: "28px",
+                padding: 0,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: "4px",
+                background: "#e6fff0",
+                border: "1px solid #10b981",
+                fontSize: "14px",
+                color: "#10b981",
+                // cursor: loading ? "pointer" : "not-allowed",
+              }}
+            >
+              <i className="ri-add-circle-line"></i>
+            </Button>
+          </div>
         ) : (
-          <div style={{ display: "flex", gap: "8px", marginTop: "10px" }}>
+          <div style={{ display: "flex", gap: "8px" }}>
             <Input
               type="text"
               value={newRuleId}
@@ -331,27 +376,6 @@ const ACLRuleToAction = () => {
             </Button>
           </div>
         )}
-        <div
-          style={{
-            padding: "0px 5px",
-          }}
-        >
-          <Button
-            style={{
-              ...DeleteButton,
-              padding: 0,
-              fontSize: "14px",
-              width: "28px",
-              height: "28px",
-            }}
-            onClick={(e) => {
-              e.stopPropagation(); // Prevent toggle on delete button click
-              handleDeleteRule();
-            }}
-          >
-            <i className="ri-delete-bin-line" />
-          </Button>
-        </div>
       </div>
       <div style={{ padding: "20px" }}>
         {loading ? (
@@ -433,8 +457,6 @@ const ACLRuleToAction = () => {
                       isNew={ruleList[key]?.isNew}
                       updateRuleList={updateRuleList}
                       selectedRule={ruleList[key]}
-                      // groupData={groupData}
-                      // onRefresh={handleRefresh}
                     />
                   </AccordionBody>
                 </AccordionItem>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import ACLStats from "../../../../../DeviceManagement/Pro/PacketProker/ACLStats";
 import {
   CardBody,
   Nav,
@@ -16,7 +17,6 @@ import Mapconfig from "./mapConfig";
 import RuleList from "../RuleConfig/RuleList";
 import RuleStats from "../RuleConfig/RuleStatistics";
 import RuleConfig from "../RuleConfig/RuleConfig";
-import ACLRuleIndex from "../ACLConfig/ACLRuleIndex";
 import MapInterfaceInNOut from "./MapInterfaceInNOut";
 import { useDispatch } from "react-redux";
 import { getOverviewData } from "../../../../../../store/actions";
@@ -30,6 +30,7 @@ const MapConfiguration = () => {
     selectedGroup,
     deviceId,
     selectedDeviceOSVersion,
+    setSelectedGroup,
   } = useAdvancedPacketBroker();
   const [editingRuleId, setEditingRuleId] = useState(null);
   const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
@@ -65,6 +66,8 @@ const MapConfiguration = () => {
     setEditingRuleId(null);
     if (ConfTab === "RuleConf") {
       setConfTab("RuleList");
+    } else if (ConfTab === "GroupConfig") {
+      setSelectedGroup(() => null);
     }
   };
 
@@ -134,6 +137,19 @@ const MapConfiguration = () => {
                     {selectedGroup}
                   </NavLink>
                 </NavItem>
+                <NavItem>
+                  <NavLink
+                    style={{ cursor: "pointer" }}
+                    className={classnames({
+                      active: ConfTab === "GroupStatistics",
+                    })}
+                    onClick={() => {
+                      cardHeaderToggle("GroupStatistics");
+                    }}
+                  >
+                    Stats
+                  </NavLink>
+                </NavItem>
               </>
             )}
           </Nav>
@@ -168,6 +184,9 @@ const MapConfiguration = () => {
             <>
               <TabPane tabId="GroupConfig" id="GroupConfig">
                 <ACLRuleToAction />
+              </TabPane>
+              <TabPane tabId="GroupStatistics" id="GroupStatistics">
+                <ACLStats groupId={selectedGroup} />
               </TabPane>
             </>
           )}
