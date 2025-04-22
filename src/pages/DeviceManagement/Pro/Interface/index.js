@@ -427,30 +427,76 @@ const Interface = (props) => {
         port.name.toLowerCase().includes(searchTerm.toLowerCase())
       );
 
-    // Separate normal ports and high-speed ports
-    const normalPorts = interfaces
-      .filter((port) => !port.isHighSpeed)
-      .sort((a, b) => {
-        // Extract numbers from port names for proper numerical sorting
-        const aMatch = a.name.match(/\d+/);
-        const bMatch = b.name.match(/\d+/);
+    const ports = [
+      { name: "X1" },
+      { name: "X2" },
+      { name: "X3" },
+      { name: "X4" },
+      { name: "X5" },
+      { name: "X6" },
+      { name: "X7" },
+      { name: "X8" },
+      { name: "X9" },
+      { name: "X10" },
+      { name: "X11" },
+      { name: "X12" },
+    ];
 
-        if (aMatch && bMatch) {
-          return parseInt(aMatch[0]) - parseInt(bMatch[0]);
-        }
+    // Create a Set of existing port names
+    const existingPortNames = new Set(ports.map((p) => p.name));
 
-        // Fallback to string comparison if no numbers found
-        return a.name.localeCompare(b.name);
-      });
+    // Separate blocks for the first 12 ports and new ports
+    const newPorts = [];
 
-    const highSpeedPorts = interfaces.filter((port) => port.isHighSpeed);
+    // Update existing ports and separate new ones
+    ports.forEach((port) => {
+      const match = interfaces.find((iface) => iface.name === port.name);
+      if (match) {
+        Object.assign(port, match);
+      }
+    });
 
-    // Create rows for normal ports (6 ports per row)
-    const row1 = normalPorts.slice(0, 6);
-    const row2 = normalPorts.slice(6, 12);
+    // Now handle new ports
+    interfaces.forEach((iface) => {
+      if (!existingPortNames.has(iface.name)) {
+        newPorts.push({ ...iface });
+      }
+    });
+
+    console.log("Updated Ports:", ports);
+    console.log("New Ports:", newPorts);
+
+    // First 12 ports for the first block
+    const block1 = ports.slice(0, 12);
+
+    // New ports for the second block
+    const block2 = newPorts;
+
+    // Function to separate odd and even ports dynamically
+    const separateOddEven = (ports) => {
+      const oddPorts = ports.filter((_, index) => index % 2 === 0); // Odd indices (0-based)
+      const evenPorts = ports.filter((_, index) => index % 2 !== 0); // Even indices (0-based)
+      return { oddPorts, evenPorts };
+    };
+
+    // Separate the first and second row ports
+    const { oddPorts: firstRowOdd, evenPorts: firstRowEven } =
+      separateOddEven(block1);
+    const { oddPorts: secondRowOdd, evenPorts: secondRowEven } =
+      separateOddEven(block2);
+
+    // Function to render a row
+    const renderRow = (ports) => {
+      return (
+        <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+          {ports.map((port) => renderPort(port))}
+        </div>
+      );
+    };
 
     return (
       <div style={{ position: "relative" }}>
+        {/* Top right icons */}
         <div
           style={{
             position: "absolute",
@@ -507,47 +553,41 @@ const Interface = (props) => {
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
+            flexDirection: "row",
             gap: "20px",
             marginBottom: "40px",
             paddingLeft: "25px",
           }}
         >
-          {/* Top row - 6 normal ports + high speed ports */}
+          {/* Left side block - First 12 ports */}
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: "40px",
+              flexDirection: "column",
+              paddingLeft: "25px",
             }}
           >
-            <div style={{ display: "flex", gap: "3px" }}>
-              {row1.map((port) => renderPort(port, true))}
-            </div>
-            {highSpeedPorts.slice(0, 1).map((port) => (
-              <div key={port.name} style={{ marginLeft: "40px" }}>
-                {renderPort(port, true)}
-              </div>
-            ))}
+            {/* First row odd ports */}
+            {renderRow(firstRowOdd)}
+
+            {/* First row even ports */}
+            {renderRow(firstRowEven)}
           </div>
 
-          {/* Bottom row - 6 normal ports + remaining high speed ports */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "40px",
-            }}
-          >
-            <div style={{ display: "flex", gap: "3px" }}>
-              {row2.map((port) => renderPort(port, false))}
+          {/* Right side block - New ports */}
+          {block2.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                paddingLeft: "25px",
+              }}
+            >
+              {/* New ports */}
+              {renderRow(secondRowOdd)}
+              {renderRow(secondRowEven)}
             </div>
-            {highSpeedPorts.slice(1, 2).map((port) => (
-              <div key={port.name} style={{ marginLeft: "40px" }}>
-                {renderPort(port, false)}
-              </div>
-            ))}
-          </div>
+          )}
         </div>
       </div>
     );
