@@ -4,7 +4,7 @@ import { useParams } from "react-router-dom";
 import { Table } from "reactstrap";
 import NoDataFound from "../NoData";
 import { useDispatch, useSelector } from "react-redux";
-import { getAclStatsData } from "../../../../store/actions";
+import { getAclStatsData, resetAclStats } from "../../../../store/actions";
 
 const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   const dispatch = useDispatch();
@@ -34,7 +34,10 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
       fetchACLStats();
     }, 15000);
 
-    return () => clearInterval(interval);
+    return () => {
+      dispatch(resetAclStats([]));
+      clearInterval(interval);
+    };
   }, []);
 
   useImperativeHandle(ref, () => ({

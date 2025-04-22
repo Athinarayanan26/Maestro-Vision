@@ -11,20 +11,10 @@ import {
   CardBody,
   Row,
   Col,
-  Spinner,
   Input,
   FormGroup,
   Label,
   Nav,
-  NavItem,
-  NavLink,
-  TabContent,
-  TabPane,
-  Button,
-  UncontrolledDropdown,
-  DropdownToggle,
-  DropdownMenu,
-  DropdownItem,
 } from "reactstrap";
 import { useParams } from "react-router-dom";
 import axios from "axios";
@@ -33,9 +23,7 @@ import {
   GET_INGRESS_GROUP_CONFIG_DATA_ID,
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../helpers/url_helper";
-import classnames from "classnames";
 import {
-  INTERFACE_TYPES,
   SWITCH_FIELDS,
   REVERSE_NAME_MAP,
   SECTION_NAME_MAP,
@@ -304,10 +292,10 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           });
         }
       } catch (error) {
-        // toast.error("Update failed. Please try again.", {
-        //   toastId: "ingress-update-error",
-        //   pauseOnFocusLoss: false,
-        // });
+        toast.error("Update failed. Please try again.", {
+          toastId: "ingress-update-error",
+          pauseOnFocusLoss: false,
+        });
         console.error("Save error:", error);
       }
     },

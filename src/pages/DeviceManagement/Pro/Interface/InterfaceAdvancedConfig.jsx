@@ -7,7 +7,7 @@ import React, {
 } from "react";
 import {
   DEL_INTERFACE_PHY_CONFIG,
-  UPDATE_INTF_PHY_CONFIG
+  UPDATE_INTF_PHY_CONFIG,
 } from "../../../../helpers/url_helper";
 import axios from "axios";
 import { DeleteButton } from "../../../DeviceManagement/Pro/CommonStyle";
@@ -27,7 +27,7 @@ import {
 } from "../Interfaces/IngressGroup/IngressCommon";
 import CommonFormField from "../../../../common/CommonFormField";
 
-const NON_EDITABLE_FIELDS = ["Fec", "Mode", "Speed" ];
+const NON_EDITABLE_FIELDS = ["Fec", "Mode", "Speed"];
 
 const InterfaceAdvancedConfig = forwardRef((props, ref) => {
   const dispatch = useDispatch();
@@ -37,6 +37,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
   const [interfaceData, setInterfaceData] = useState(null);
   const [editedData, setEditedData] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const {
     pro_getinterfaceinitconfig,
@@ -55,36 +56,35 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
     };
   });
 
-   const handleDelete = () => {
+  const handleDelete = () => {
+    if (!selectedInterfaceId) return;
+
+    setDeleting(true);
     const payload = {
       deviceId: deviceId,
       id: selectedInterfaceId,
     };
-    console.log("payload", payload);
+
     axios
-      .delete(DEL_INTERFACE_PHY_CONFIG, {data: payload
-          })
+      .delete(DEL_INTERFACE_PHY_CONFIG, { data: payload })
       .then((response) => {
-        console.log("Response", response);
         if (response?.status === 200 || response?.statusCode === 200) {
           toast.success(
             response?.data?.message || "Configuration Deleted successfully"
           );
           dispatch(
-            getInterfacesInitConfigData({
-              deviceId,
-              id: selectedInterfaceId,
-            })
+            getInterfacesInitConfigData({ deviceId, id: selectedInterfaceId })
           );
         } else {
           toast.error(
-            response?.data?.message || "Failed to Deleted configuration"
+            response?.data?.message || "Failed to delete configuration"
           );
         }
       })
-      .catch((error) => {
+      .catch(() => {
         toast.error("An error occurred while deleting configuration");
-    });
+      })
+      .finally(() => setDeleting(false));
   };
 
   const fetchInterfaceConfig = useCallback(() => {
@@ -129,88 +129,83 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
   };
 
   const handleSaveInterfaceConfig = async () => {
-      if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
-        toast.info("No changes to save.");
-        return;
-      }
+    if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
+      toast.info("No changes to save.");
+      return;
+    }
 
-      setSaving(true);
-      try {
-        const updatedNonEditable = NON_EDITABLE_FIELDS.reduce((acc, field) => {
-          if (editedData[field] !== undefined) {
-            acc[field] = editedData[field];
-          }
-          return acc;
-        }, {});
-
-        console.log("updatedNonEditable Fields:", updatedNonEditable);
-
-        const payload = {
-          deviceId,
-          id: selectedInterfaceId,
-          isUpdate: true,
-          ...updatedNonEditable, // This includes fec, mode, speed
-        };
-
-        console.log("POST payload:", payload);
-
-        // Sending the request to update
-        const res = await axios.post(UPDATE_INTF_CONFIG, payload);
-        if (res?.status === 200) {
-          toast.success("Interface Configuration updated");
-        } else {
-          toast.error(res?.message || "Interface config update failed");
+    setSaving(true);
+    try {
+      const updatedNonEditable = NON_EDITABLE_FIELDS.reduce((acc, field) => {
+        if (editedData[field] !== undefined) {
+          acc[field] = editedData[field];
         }
+        return acc;
+      }, {});
 
-        fetchInterfaceConfig();
-      } catch (err) {
-        console.error("Save error:", err);
-        toast.error("Failed to update configuration");
-      } finally {
-        setSaving(false);
+      const payload = {
+        deviceId,
+        id: selectedInterfaceId,
+        isUpdate: true,
+        ...updatedNonEditable, // This includes fec, mode, speed
+      };
+
+      // Sending the request to update
+      const res = await axios.post(UPDATE_INTF_CONFIG, payload);
+      if (res?.statusCode === 200) {
+        toast.success("Interface Configuration updated");
+      } else {
+        toast.error(res?.message || "Interface config update failed");
       }
-    };
 
-    const handleSavePhysicalConfig = async () => {
-      if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
-        toast.info("No changes to save.");
-        return;
-      }
+      fetchInterfaceConfig();
+    } catch (err) {
+      console.error("Save error:", err);
+      toast.error("Failed to update configuration");
+    } finally {
+      setSaving(false);
+    }
+  };
 
-      setSaving(true);
-      try {
-        // Only include the editable fields for the physical configuration
-        const updatedEditable = Object.keys(editedData).filter(
-          (key) => !NON_EDITABLE_FIELDS.includes(key)
-        );
+  const handleSavePhysicalConfig = async () => {
+    if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
+      toast.info("No changes to save.");
+      return;
+    }
 
-        if (updatedEditable.length > 0) {
-          const editablePayload = {
-            deviceId,
-            id: selectedInterfaceId,
-            isUpdate: true,
-            ...updatedEditable.reduce((acc, field) => {
+    setSaving(true);
+    try {
+      // Only include the editable fields for the physical configuration
+      const updatedEditable = Object.keys(editedData).filter(
+        (key) => !NON_EDITABLE_FIELDS.includes(key)
+      );
+
+      if (updatedEditable.length > 0) {
+        const editablePayload = {
+          deviceId,
+          isUpdate: true,
+          "Interface Id": {
+            [selectedInterfaceId]: updatedEditable.reduce((acc, field) => {
               acc[field] = editedData[field];
               return acc;
             }, {}),
-          };
+          },
+        };
 
-          console.log("Physical config POST payload:", editablePayload);
-
-          const res = await axios.post(UPDATE_INTF_PHY_CONFIG, editablePayload);
-          if (res?.status === 200) {
-            toast.success("Physical Configuration updated");
-          } else {
-            toast.error(res?.message || "Physical config update failed");
-          }
+        const res = await axios.post(UPDATE_INTF_PHY_CONFIG, editablePayload);
+        if (res?.statusCode === 200) {
+          toast.success("Physical Configuration updated");
+        } else {
+          toast.error(res?.message || "Physical config update failed");
         }
-      } catch (err) {
-        console.error("Save error:", err);
-        toast.error("Failed to update configuration");
-      } finally {
-        setSaving(false);
       }
-    };
+    } catch (err) {
+      console.error("Save error:", err);
+      toast.error("Failed to update configuration");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (pro_getinterfaceinitinfoLoading) {
     return (
@@ -251,129 +246,149 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
         ) : selectedInterfaceId === null ? (
           <EmptyState />
         ) : (
-            <>
-          <Card>
-            <CardBody>
-              <Row className="mb-2">
-                <Col xs={8}>
-                  <h5>
-                    {editedData["Interface ID"] || "Interface Configuration"}
-                  </h5>
-                </Col>
-                <Col xs={4} className="d-flex justify-content-end">
-                 {selectedInterfaceId !== null && (
-                   <div className="d-flex align-items-center">
-                     <Button
-                       id="saveButton"
-                       onClick={handleSaveInterfaceConfig}
-                       disabled={saving}
-                       style={{
-                         width: "28px",
-                         height: "28px",
-                         padding: 0,
-                         display: "flex",
-                         alignItems: "center",
-                         justifyContent: "center",
-                         borderRadius: "4px",
-                         background: "#e6fff0",
-                         border: "1px solid #10b981",
-                         color: "#10b981",
-                       }}
-                     >
-                       {saving ? (
-                         <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
-                       ) : (
-                         <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
-                       )}
-                     </Button>
-                   </div>
-                 )}
-                </Col>
-              </Row>
-              <Row>
-                {Object.entries(editedData)
-                  .filter(([field]) => NON_EDITABLE_FIELDS.includes(field))
-                  .map(([field, value]) => (
-                    <Col sm={6} md={4} className="mb-3" key={field}>
-                      <CommonFormField
-                        field={field}
-                        value={value}
-                        onChange={handleFieldChange}
-                        staticOptions={STATIC_FIELDS}
-                      />
-                    </Col>
-                  ))}
-              </Row>
-            </CardBody>
-          </Card>
-          <Card>
-            <CardBody>
-              <Row className="mb-2">
-                <Col xs={8}>
-                  <h5>
-                    {editedData["Interface ID"] || "Physical Configuration"}
-                  </h5>
-                </Col>
-                <Col xs={4} className="d-flex justify-content-end">
-                  {selectedInterfaceId !== null && (
-                  <>
-                   <div className="d-flex align-items-center gap-1">
-                     <Button
-                       onClick={() => handleDelete()}
-                       style={{
-                         ...DeleteButton,
-                         padding: 0,
-                         fontSize: "14px",
-                         width: "28px",
-                         height: "28px",
-                       }}
-                     >
-                     <i className="ri-delete-bin-line" />
-                     </Button>
-                     <Button
-                       id="saveButton"
-                       onClick={handleSavePhysicalConfig}
-                       disabled={saving}
-                       style={{
-                         width: "28px",
-                         height: "28px",
-                         padding: 0,
-                         display: "flex",
-                         alignItems: "center",
-                         justifyContent: "center",
-                         borderRadius: "4px",
-                         background: "#e6fff0",
-                         border: "1px solid #10b981",
-                         color: "#10b981",
-                       }}
-                     >
-                       {saving ? (
-                         <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
-                       ) : (
-                         <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
-                       )}
-                     </Button>
-                   </div>
-                  </>
-                 )}
-                </Col>
-              </Row>
-              <Row>
-                {Object.entries(editedData)
-                  .filter(([field]) => !NON_EDITABLE_FIELDS.includes(field))
-                  .map(([field, value]) => (
-                    <Col sm={6} md={4} className="mb-3" key={field}>
-                      <CommonFormField
-                        field={field}
-                        value={value}
-                        onChange={handleFieldChange}
-                        staticOptions={STATIC_FIELDS}
-                      />
-                    </Col>
-                  ))}
-              </Row>
-            </CardBody>
-          </Card>
+          <>
+            <Card>
+              <CardBody>
+                <Row className="mb-2">
+                  <Col xs={8}>
+                    <h5>
+                      {editedData["Interface ID"] || "Interface Configuration"}
+                    </h5>
+                  </Col>
+                  <Col xs={4} className="d-flex justify-content-end">
+                    {selectedInterfaceId !== null && (
+                      <div className="d-flex align-items-center">
+                        <Button
+                          id="saveButton"
+                          onClick={handleSaveInterfaceConfig}
+                          disabled={saving}
+                          style={{
+                            width: "28px",
+                            height: "28px",
+                            padding: 0,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: "4px",
+                            background: "#e6fff0",
+                            border: "1px solid #10b981",
+                            color: "#10b981",
+                          }}
+                        >
+                          {saving ? (
+                            <Spinner
+                              size="sm"
+                              style={{ width: "14px", height: "14px" }}
+                            />
+                          ) : (
+                            <i
+                              className="ri-save-line"
+                              style={{ fontSize: "14px" }}
+                            ></i>
+                          )}
+                        </Button>
+                      </div>
+                    )}
+                  </Col>
+                </Row>
+                <Row>
+                  {Object.entries(editedData)
+                    .filter(([field]) => NON_EDITABLE_FIELDS.includes(field))
+                    .map(([field, value]) => (
+                      <Col sm={6} md={4} className="mb-3" key={field}>
+                        <CommonFormField
+                          field={field}
+                          value={value}
+                          onChange={handleFieldChange}
+                          staticOptions={STATIC_FIELDS}
+                        />
+                      </Col>
+                    ))}
+                </Row>
+              </CardBody>
+            </Card>
+            <Card>
+              <CardBody>
+                <Row className="mb-2">
+                  <Col xs={8}>
+                    <h5>
+                      {editedData["Interface ID"] || "Physical Configuration"}
+                    </h5>
+                  </Col>
+                  <Col xs={4} className="d-flex justify-content-end">
+                    {selectedInterfaceId !== null && (
+                      <>
+                        <div className="d-flex align-items-center gap-1">
+                          <Button
+                            onClick={handleDelete}
+                            disabled={deleting}
+                            style={{
+                              ...DeleteButton,
+                              padding: 0,
+                              fontSize: "14px",
+                              width: "28px",
+                              height: "28px",
+                            }}
+                          >
+                            {deleting ? (
+                              <Spinner
+                                size="sm"
+                                style={{ width: "14px", height: "14px" }}
+                              />
+                            ) : (
+                              <i className="ri-delete-bin-line" />
+                            )}
+                          </Button>
+                          <Button
+                            id="saveButton"
+                            onClick={handleSavePhysicalConfig}
+                            disabled={saving}
+                            style={{
+                              width: "28px",
+                              height: "28px",
+                              padding: 0,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: "4px",
+                              background: "#e6fff0",
+                              border: "1px solid #10b981",
+                              color: "#10b981",
+                            }}
+                          >
+                            {saving ? (
+                              <Spinner
+                                size="sm"
+                                style={{ width: "14px", height: "14px" }}
+                              />
+                            ) : (
+                              <i
+                                className="ri-save-line"
+                                style={{ fontSize: "14px" }}
+                              ></i>
+                            )}
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  </Col>
+                </Row>
+                <Row>
+                  {Object.entries(editedData)
+                    .filter(([field]) => !NON_EDITABLE_FIELDS.includes(field))
+                    .map(([field, value]) => (
+                      <Col sm={6} md={4} className="mb-3" key={field}>
+                        <CommonFormField
+                          field={field}
+                          value={value}
+                          onChange={handleFieldChange}
+                          staticOptions={STATIC_FIELDS}
+                        />
+                      </Col>
+                    ))}
+                </Row>
+              </CardBody>
+            </Card>
           </>
         )}
       </div>

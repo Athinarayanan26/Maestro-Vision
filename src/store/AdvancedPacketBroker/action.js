@@ -112,7 +112,7 @@ import {
   PRO_UPDATE_ACL_RULE_INIT,
   PRO_UPDATE_ACL_RULE_DATA,
   PRO_UPDATE_ACL_RULE_SUCCESS,
-  PRO_UPDATE_ACL_RULE_FAIL, 
+  PRO_UPDATE_ACL_RULE_FAIL,
   // GET ACL STAT
   PRO_GET_ACL_STATS_INIT,
   PRO_GET_ACL_STATS_DATA,
@@ -531,6 +531,11 @@ export const getAclStatsInit = () => ({
 });
 
 export const getAclStatsSuccess = (data) => ({
+  type: PRO_GET_ACL_STATS_SUCCESS,
+  payload: data,
+});
+
+export const resetAclStats = (data) => ({
   type: PRO_GET_ACL_STATS_SUCCESS,
   payload: data,
 });
