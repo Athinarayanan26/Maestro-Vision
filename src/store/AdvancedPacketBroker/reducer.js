@@ -147,6 +147,7 @@ const INIT_STATE = {
   pro_aclStatsLoading:false,
   pro_getaclstatsdata: [],
   pro_getactiondata: [],
+  pro_getActionLoading:false,
   pro_getactiondatabyid: {},
   pro_updateactiondata: [],
   pro_createactiondata: [],
@@ -548,17 +549,20 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
     case PRO_GET_ACTION_INIT_ID:
       return {
         ...state,
+        pro_getActionLoading:true,
         pro_getactiondatabyid: { loader: true, ...action.payload },
       };
 
     case PRO_GET_ACTION_SUCCESS_ID:
       return {
         ...state,
+        pro_getActionLoading:false,
         pro_getactiondatabyid: { loader: false, ...action.payload },
       };
     case PRO_GET_ACTION_FAIL_ID:
       return {
         ...state,
+        pro_getActionLoading:false,
         pro_getactiondatabyid: { loader: false },
         error: action.payload,
       };

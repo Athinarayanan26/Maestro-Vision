@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Button, Col, Input, Nav, Row, UncontrolledTooltip } from "reactstrap";
+import { Col, Input, Row } from "reactstrap";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getActionData,
@@ -16,21 +16,34 @@ const LoadBalance = () => {
   const [isNewAction, setIsNewAction] = useState(false);
   const [activeTab, setActiveTab] = useState(null);
 
-  const {
-    actionList,
-    pro_actionLoading,
-    pro_deleteactiondata,
-    pro_getactiondatabyid,
-    pro_createactiondata,
-    pro_updateactiondata,
-  } = useSelector((state) => ({
-    actionList: state?.AdvancedPP_reducer?.pro_getactiondata?.ActionList || {},
-    pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
-    pro_getactiondatabyid: state?.AdvancedPP_reducer?.pro_getactiondatabyid,
-    pro_deleteactiondata: state?.AdvancedPP_reducer?.pro_deleteactiondata,
-    pro_createactiondata: state?.AdvancedPP_reducer?.pro_createactiondata,
-    pro_updateactiondata: state?.AdvancedPP_reducer?.pro_updateactiondata,
-  }));
+  const actionList =
+    useSelector(
+      (state) => state?.AdvancedPP_reducer?.pro_getactiondata?.ActionList
+    ) || {};
+
+  const pro_actionLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_actionLoading
+  );
+
+  const pro_getactiondatabyid = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getactiondatabyid
+  );
+
+  const pro_getActionLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getActionLoading
+  );
+
+  const pro_deleteactiondata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_deleteactiondata
+  );
+
+  const pro_createactiondata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_createactiondata
+  );
+
+  const pro_updateactiondata = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_updateactiondata
+  );
 
   useEffect(() => {
     if (deviceId) {
@@ -40,24 +53,28 @@ const LoadBalance = () => {
   }, [deviceId, pro_deleteactiondata, pro_createactiondata, dispatch]);
 
   useEffect(() => {
-    if (deviceId && activeTab !== "New Action") {
+    if (
+      deviceId &&
+      !pro_getActionLoading &&
+      activeTab &&
+      activeTab !== "New Action"
+    ) {
       dispatch(getActionDataById({ deviceId, id: activeTab }));
     }
   }, [deviceId, pro_updateactiondata, activeTab, dispatch]);
 
-  const handleSelectAction = useCallback(
-    (key) => {
-      if (key === "New Action") {
-        setIsNewAction(true);
-        setActiveTab(key);
-      } else {
-        setActiveTab(key);
-        setIsNewAction(false);
+  const handleSelectAction = (key) => {
+    if (key === "New Action") {
+      setIsNewAction(true);
+      setActiveTab(key);
+    } else {
+      setActiveTab(key);
+      setIsNewAction(false);
+      !pro_getActionLoading &&
+        key &&
         dispatch(getActionDataById({ deviceId, id: key }));
-      }
-    },
-    [deviceId, dispatch]
-  );
+    }
+  };
 
   const handleRefresh = useCallback(
     (type) => {
