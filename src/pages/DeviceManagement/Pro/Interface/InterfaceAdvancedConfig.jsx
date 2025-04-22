@@ -128,72 +128,89 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
     }));
   };
 
-  const handleSave = async () => {
-    if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
-      toast.info("No changes to save.");
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const updatedNonEditable = NON_EDITABLE_FIELDS.reduce((acc, field) => {
-        if (editedData[field] !== undefined) {
-          acc[field] = editedData[field];
-        }
-        return acc;
-      }, {});
-
-      console.log("updatedNonEditable Fields:", updatedNonEditable);
-
-      const payload = {
-        deviceId,
-        id: selectedInterfaceId,
-        isUpdate: true,
-        ...updatedNonEditable, // This includes fec, mode, speed
-      };
-
-      console.log("POST payload:", payload);
-
-      // Sending the request to update
-      const res = await axios.post(UPDATE_INTF_CONFIG, payload);
-      if (res?.status === 200) {
-        toast.success("General Configuration updated");
-      } else {
-        toast.error(res?.message || "General config update failed");
+  const handleSaveInterfaceConfig = async () => {
+      if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
+        toast.info("No changes to save.");
+        return;
       }
 
-      // Update for editable fields (if any)
-      const updatedEditable = Object.keys(editedData).filter(
-        (key) => !NON_EDITABLE_FIELDS.includes(key)
-      );
+      setSaving(true);
+      try {
+        const updatedNonEditable = NON_EDITABLE_FIELDS.reduce((acc, field) => {
+          if (editedData[field] !== undefined) {
+            acc[field] = editedData[field];
+          }
+          return acc;
+        }, {});
 
-      if (updatedEditable.length > 0) {
-        const editablePayload = {
+        console.log("updatedNonEditable Fields:", updatedNonEditable);
+
+        const payload = {
           deviceId,
           id: selectedInterfaceId,
           isUpdate: true,
-          ...updatedEditable.reduce((acc, field) => {
-            acc[field] = editedData[field];
-            return acc;
-          }, {}),
+          ...updatedNonEditable, // This includes fec, mode, speed
         };
 
-        const res = await axios.post(UPDATE_INTF_PHY_CONFIG, editablePayload);
+        console.log("POST payload:", payload);
+
+        // Sending the request to update
+        const res = await axios.post(UPDATE_INTF_CONFIG, payload);
         if (res?.status === 200) {
-          toast.success("Physical Configuration updated");
+          toast.success("Interface Configuration updated");
         } else {
-          toast.error(res?.message || "Physical config update failed");
+          toast.error(res?.message || "Interface config update failed");
         }
+
+        fetchInterfaceConfig();
+      } catch (err) {
+        console.error("Save error:", err);
+        toast.error("Failed to update configuration");
+      } finally {
+        setSaving(false);
+      }
+    };
+
+    const handleSavePhysicalConfig = async () => {
+      if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
+        toast.info("No changes to save.");
+        return;
       }
 
-      fetchInterfaceConfig();
-    } catch (err) {
-      console.error("Save error:", err);
-      toast.error("Failed to update configuration");
-    } finally {
-      setSaving(false);
-    }
-  };
+      setSaving(true);
+      try {
+        // Only include the editable fields for the physical configuration
+        const updatedEditable = Object.keys(editedData).filter(
+          (key) => !NON_EDITABLE_FIELDS.includes(key)
+        );
+
+        if (updatedEditable.length > 0) {
+          const editablePayload = {
+            deviceId,
+            id: selectedInterfaceId,
+            isUpdate: true,
+            ...updatedEditable.reduce((acc, field) => {
+              acc[field] = editedData[field];
+              return acc;
+            }, {}),
+          };
+
+          console.log("Physical config POST payload:", editablePayload);
+
+          const res = await axios.post(UPDATE_INTF_PHY_CONFIG, editablePayload);
+          if (res?.status === 200) {
+            toast.success("Physical Configuration updated");
+          } else {
+            toast.error(res?.message || "Physical config update failed");
+          }
+        }
+      } catch (err) {
+        console.error("Save error:", err);
+        toast.error("Failed to update configuration");
+      } finally {
+        setSaving(false);
+      }
+    };
 
   if (pro_getinterfaceinitinfoLoading) {
     return (
@@ -248,7 +265,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                    <div className="d-flex align-items-center">
                      <Button
                        id="saveButton"
-                       onClick={handleSave}
+                       onClick={handleSaveInterfaceConfig}
                        disabled={saving}
                        style={{
                          width: "28px",
@@ -315,7 +332,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                      </Button>
                      <Button
                        id="saveButton"
-                       onClick={handleSave}
+                       onClick={handleSavePhysicalConfig}
                        disabled={saving}
                        style={{
                          width: "28px",
