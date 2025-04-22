@@ -28,6 +28,7 @@ import {
   PRO_UPDATE_ACL_RULE_URL,
 } from "../../../../../../helpers/url_helper";
 import { RULE_TYPE_FIELDS, RULE_TYPES } from "../../../../../../common/locale";
+import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
 
 const RuleConfigForm = ({
   deviceId,
@@ -39,6 +40,7 @@ const RuleConfigForm = ({
   onSubmit,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [isRuleLoading, setRuleIsLoading] = useState(false);
   const [ruleType, setRuleType] = useState(selectedRule || "");
   const [ruleId, setRuleId] = useState(newRule);
   const [formData, setFormData] = useState({});
@@ -117,7 +119,7 @@ const RuleConfigForm = ({
       setShowForm(true);
     } else {
       setRuleType("");
-      setRuleId(newRule);
+      setRuleId(newRule !== "new" ? newRule : "");
       setFormData({});
       setInitialFormData({});
       setCombinedRules([]);
@@ -142,13 +144,13 @@ const RuleConfigForm = ({
   }, []);
 
   useEffect(() => {
-    if (!isNew && newRule !== "new") {
+    if (!isNew && newRule && newRule !== "new" && !isRuleLoading) {
       const payload = {
         deviceId: deviceId,
         group: groupid,
         id: newRule,
       };
-
+      setRuleIsLoading(true);
       axios
         .post(GET_ACL_GROUP_RULE, payload)
         .then((response) => {
@@ -169,6 +171,9 @@ const RuleConfigForm = ({
             error?.message ||
             "Failed to load rules";
           toast.error(errorMessage);
+        })
+        .finally(() => {
+          setRuleIsLoading(false);
         });
     }
   }, [deviceId, newRule, groupid]);
@@ -490,6 +495,10 @@ const RuleConfigForm = ({
     );
   };
 
+  if (isRuleLoading) {
+    return <LoadingState />;
+  }
+
   return (
     <>
       <div className="p-1 d-flex flex-row justify-content-between">
@@ -500,9 +509,7 @@ const RuleConfigForm = ({
           <Button
             id={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
             onClick={handleSubmit}
-            disabled={
-              isLoading || (isEdit && !hasChanges()) || !isFormValid()
-            }
+            disabled={isLoading || (isEdit && !hasChanges()) || !isFormValid()}
             style={{
               width: "30px",
               height: "28px",
@@ -554,13 +561,12 @@ const RuleConfigForm = ({
               opacity:
                 !hasFormData(formData) ||
                 (isEdit &&
-                  (!ruleType === "combined" ||
-                    combinedRules.length === 0))
+                  (!ruleType === "combined" || combinedRules.length === 0))
                   ? 0.6
                   : 1,
             }}
           >
-           <RiBrush2Line style={{ fontSize: "14px" }} />
+            <RiBrush2Line style={{ fontSize: "14px" }} />
           </Button>
           <UncontrolledTooltip placement="bottom" target="globalResetBtn">
             Reset All Fields
@@ -568,16 +574,14 @@ const RuleConfigForm = ({
           {!isNew && (
             <>
               <Button
-                style={{ ...EditButton,
-                width: "28px",
-                height: "28px",}}
+                style={{ ...EditButton, width: "28px", height: "28px" }}
                 onClick={() => {
                   setIsEdit(!isEdit);
                 }}
               >
                 <i className="ri-edit-line" />
               </Button>
-           </>
+            </>
           )}
         </div>
       </div>
