@@ -363,7 +363,7 @@ public class IngressConfigListDTO {
     // Simplified toMap function
 
     public Map<String, Object> toMap() {
-        System.out.println("to to to map");
+        //System.out.println("to to to map");
         Map<String, Object> map = new HashMap<>();
 
         if (this.alias != null) {

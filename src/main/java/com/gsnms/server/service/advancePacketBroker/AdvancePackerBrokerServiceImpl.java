@@ -1884,6 +1884,15 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (response != null && response.getStatusCode() == HttpStatus.OK ||
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
                     response.getStatusCode() == HttpStatus.CREATED) {
+                url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/sync";
+                String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": 1}]";
+
+                response = patchConnect(value, url, configDTO.getDeviceId());
+
+                if (response != null && response.getStatusCode() == HttpStatus.OK ||
+                        response.getStatusCode() == HttpStatus.NO_CONTENT ||
+                        response.getStatusCode() == HttpStatus.CREATED) {
+
                 /* Since we moved to ondemand this DB mapping is commented out
 
                 Optional<AclConfigEntity> existingAclOpt = aclConfigRepository.findByDeviceId(configDTO.getDeviceId());
@@ -1918,9 +1927,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 aclConfigRepository.save(acl);
                 */
 
-                return ResponseEntity
-                        .status(200)
-                        .body(new BaseResponseDTO("Update successful", 200));
+                    return ResponseEntity
+                            .status(200)
+                            .body(new BaseResponseDTO("Update successful", 200));
+                }
             }
             return ResponseEntity
                     .status(response.getStatusCode().value())
