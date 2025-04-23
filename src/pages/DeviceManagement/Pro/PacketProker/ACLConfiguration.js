@@ -52,7 +52,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   );
 
   useImperativeHandle(ref, () => ({
-    reloadConfig: fetchGroupRule,
+    reloadConfig: () => fetchGroupRule(groupId),
   }));
 
   const resetRuleState = () => {
@@ -62,12 +62,6 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
     setActiveRule("");
     setIsNewRuleOpen(true);
   };
-
-  useEffect(() => {
-    if (groupId && !pro_groupLoading) {
-      fetchGroupRule(groupId);
-    }
-  }, [groupId]);
 
   useEffect(() => {
     const aclId = formatGroupId(selectedGroup);
@@ -103,7 +97,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
 
   const fetchGroupRule = (group) => {
     resetRuleState();
-    setSelectedGroup(() => groupId);
+    setSelectedGroup(group); // ✅ Use group from parameter
     const aclId = formatGroupId(group);
     if (aclId) {
       dispatch(getGroupRuleData({ deviceId, group: aclId }));

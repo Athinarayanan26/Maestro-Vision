@@ -406,27 +406,7 @@ const Interface = (props) => {
   const [showLegend, setShowLegend] = useState(false);
 
   const renderPortLayout = () => {
-    if (!interfaceConfigData?.["Interface Id"]) {
-      return (
-        <div className="text-center p-5" style={{ width: "100%" }}>
-          <div className="d-flex flex-column align-items-center">
-            <NoDataFound />
-          </div>
-        </div>
-      );
-    }
-
-    // Convert interface data to array and filter based on search
-    const interfaces = Object.entries(interfaceConfigData["Interface Id"])
-      .map(([name, details]) => ({
-        name,
-        ...details,
-        isHighSpeed: details.Speed === 100000,
-      }))
-      .filter((port) =>
-        port.name.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-
+    // Static ports to always render
     const ports = [
       { name: "X1" },
       { name: "X2" },
@@ -442,57 +422,56 @@ const Interface = (props) => {
       { name: "X12" },
     ];
 
-    // Create a Set of existing port names
-    const existingPortNames = new Set(ports.map((p) => p.name));
-
-    // Separate blocks for the first 12 ports and new ports
+    const updatedPorts = [...ports]; // clone static ports
     const newPorts = [];
 
-    // Update existing ports and separate new ones
-    ports.forEach((port) => {
-      const match = interfaces.find((iface) => iface.name === port.name);
-      if (match) {
-        Object.assign(port, match);
-      }
-    });
+    if (interfaceConfigData?.["Interface Id"]) {
+      const interfaces = Object.entries(interfaceConfigData["Interface Id"])
+        .map(([name, details]) => ({
+          name,
+          ...details,
+          isHighSpeed: details.Speed === 100000,
+        }))
+        .filter((port) =>
+          port.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
 
-    // Now handle new ports
-    interfaces.forEach((iface) => {
-      if (!existingPortNames.has(iface.name)) {
-        newPorts.push({ ...iface });
-      }
-    });
+      const existingPortNames = new Set(ports.map((p) => p.name));
 
-    console.log("Updated Ports:", ports);
-    console.log("New Ports:", newPorts);
+      // Update static ports with API data
+      updatedPorts.forEach((port) => {
+        const match = interfaces.find((iface) => iface.name === port.name);
+        if (match) {
+          Object.assign(port, match);
+        }
+      });
 
-    // First 12 ports for the first block
-    const block1 = ports.slice(0, 12);
+      // Append new ports (not in static list)
+      interfaces.forEach((iface) => {
+        if (!existingPortNames.has(iface.name)) {
+          newPorts.push({ ...iface });
+        }
+      });
+    }
 
-    // New ports for the second block
-    const block2 = newPorts;
-
-    // Function to separate odd and even ports dynamically
-    const separateOddEven = (ports) => {
-      const oddPorts = ports.filter((_, index) => index % 2 === 0); // Odd indices (0-based)
-      const evenPorts = ports.filter((_, index) => index % 2 !== 0); // Even indices (0-based)
-      return { oddPorts, evenPorts };
+    // Separate into rows
+    const separateOddEven = (list) => {
+      return {
+        oddPorts: list.filter((_, i) => i % 2 === 0),
+        evenPorts: list.filter((_, i) => i % 2 !== 0),
+      };
     };
 
-    // Separate the first and second row ports
     const { oddPorts: firstRowOdd, evenPorts: firstRowEven } =
-      separateOddEven(block1);
+      separateOddEven(updatedPorts);
     const { oddPorts: secondRowOdd, evenPorts: secondRowEven } =
-      separateOddEven(block2);
+      separateOddEven(newPorts);
 
-    // Function to render a row
-    const renderRow = (ports) => {
-      return (
-        <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-          {ports.map((port) => renderPort(port))}
-        </div>
-      );
-    };
+    const renderRow = (ports) => (
+      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+        {ports.map((port) => renderPort(port))}
+      </div>
+    );
 
     return (
       <div style={{ position: "relative" }}>
@@ -545,6 +524,7 @@ const Interface = (props) => {
             }}
           />
         </div>
+
         <PortLegend
           isOpen={showLegend}
           toggle={() => setShowLegend(!showLegend)}
@@ -559,7 +539,7 @@ const Interface = (props) => {
             paddingLeft: "25px",
           }}
         >
-          {/* Left side block - First 12 ports */}
+          {/* Static port block */}
           <div
             style={{
               display: "flex",
@@ -567,15 +547,12 @@ const Interface = (props) => {
               paddingLeft: "25px",
             }}
           >
-            {/* First row odd ports */}
             {renderRow(firstRowOdd)}
-
-            {/* First row even ports */}
             {renderRow(firstRowEven)}
           </div>
 
-          {/* Right side block - New ports */}
-          {block2.length > 0 && (
+          {/* New ports from API block */}
+          {newPorts.length > 0 && (
             <div
               style={{
                 display: "flex",
@@ -583,7 +560,6 @@ const Interface = (props) => {
                 paddingLeft: "25px",
               }}
             >
-              {/* New ports */}
               {renderRow(secondRowOdd)}
               {renderRow(secondRowEven)}
             </div>

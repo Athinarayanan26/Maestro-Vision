@@ -152,10 +152,7 @@ const dispatch = useDispatch();
     }
   };
 
-  useEffect(() => {
-    // fetchDevices();
-  }, []);
-
+   
   useEffect(() => {
     let title = "MV-NMS";
 
@@ -177,12 +174,13 @@ const dispatch = useDispatch();
           case "sysdebug": title += " | System Debug"; break;
           case "sfrestmen": title += " | SF Rest Memory"; break;
           case "settings": title += " | Settings"; break;
+          case "nosinformation": title += " | NOS Information"; break;
           default: title += " | System"; break;
-        }
+        } 
         break;
   
       case "network":
-        switch (networkSubTab) {
+        switch (networkSubTab) {         
           case "interfaceconfig": title += " | Interface"; break;
           case "elag": title += " | ELAG"; break;
           case "tcpipstack": title += " | TCP/IP Stack"; break;
@@ -204,7 +202,7 @@ const dispatch = useDispatch();
           case "tcpreass": title += " | TCP Reassembly"; break;
           case "flowregex": title += " | Flow Regex"; break;
           case "packetBroker": title += " | ACL"; break;
-          case "loadbalance": title += " | Load Balance"; break;
+          case "loadbalance": title += " | Action"; break;
           default: title += " | Traffic"; break;
         }
         break;
