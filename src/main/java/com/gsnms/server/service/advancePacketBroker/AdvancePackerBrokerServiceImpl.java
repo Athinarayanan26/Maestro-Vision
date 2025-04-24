@@ -4369,6 +4369,34 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (response != null && (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT)) {
+
+            Optional<RuleToActionEntity> ruleToActionEntity = ruleToActionRepository.findByDeviceId(deviceId);
+            RuleToActionEntity ruleToAction;
+
+            if (ruleToActionEntity.isPresent()) {
+                ruleToAction = ruleToActionEntity.get();
+            } else {
+                ruleToAction = new RuleToActionEntity();
+                ruleToAction.setDeviceId(deviceId);
+            }
+
+            Map<String, Object> dbmap = (Map<String, Object>) ruleToAction.getConfig();
+            if (dbmap == null) {
+                dbmap = new HashMap<>();
+            }
+
+            // Set empty value for the IG key
+            Map<String, Object> ingressConfig = new HashMap<>();
+            ingressConfig.put("rule_to_action", new HashMap<>()); // or Collections.emptyMap()
+
+            Map<String, Object> igEntry = new HashMap<>();
+            igEntry.put("ingress_config", ingressConfig);
+
+            dbmap.put(id, igEntry);
+
+            ruleToAction.setConfig(dbmap);
+            ruleToActionRepository.save(ruleToAction);
+
             return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
         }
         return ResponseEntity
