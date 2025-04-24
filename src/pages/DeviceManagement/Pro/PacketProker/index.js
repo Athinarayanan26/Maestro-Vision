@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import { Col, Button, UncontrolledTooltip, Input, Spinner } from "reactstrap";
 import ACLConfiguration from "./ACLConfiguration";
 import ACLStats from "./ACLStats";
-import { buttonStyles } from "../CommonStyle";
+import { buttonStyles, iconStyles, interfaceIndexStyles } from "../CommonStyle";
 
 const PacketBroker = () => {
   const [activeTab, setActiveTab] = useState("config");
@@ -23,7 +23,7 @@ const PacketBroker = () => {
 
   useEffect(() => {
     if (selectedGroup) {
-       handleReload();
+      handleReload();
     }
   }, [selectedGroup]);
 
@@ -160,6 +160,24 @@ const PacketBroker = () => {
             <UncontrolledTooltip placement="bottom" target="reloadBtn">
               Reload current ACL tab
             </UncontrolledTooltip>
+
+            {activeTab === "stats" && (
+              <>
+                <Button
+                  id="resetButton"
+                  onClick={() => {
+                    statsRef.current?.handleClear();
+                  }}
+                  // disabled={refreshing}
+                  style={interfaceIndexStyles.resetButton}
+                >
+                  <i className="ri-eraser-line" style={iconStyles.base} />
+                </Button>
+                <UncontrolledTooltip placement="bottom" target="resetButton">
+                  Clear Stats
+                </UncontrolledTooltip>
+              </>
+            )}
           </div>
         </div>
         {/* Tab Content */}

@@ -23,9 +23,12 @@ import {
 import RuleConfigForm from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/ConfigPane/ACLRuleToAction/RuleConfigForm";
 import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
 
+// Constants
+const GROUP_PREFIX = "group_";
+
 // Utility functions
-const formatGroupId = (id) => id?.replace("Group ", "group_");
-const unformatGroupId = (id) => id?.replace("group_", "Group ");
+const formatGroupId = (id) => id?.replace("Group ", GROUP_PREFIX);
+const unformatGroupId = (id) => id?.replace(GROUP_PREFIX, "Group ");
 
 const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const dispatch = useDispatch();
@@ -67,12 +70,16 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
     const aclId = formatGroupId(selectedGroup);
     const rules = pro_getgroupruledata[aclId]?.RuleList || {};
 
-    if (rules && Object.keys(rules).length > 0) {
-      const ruleKeys = Object.keys(rules);
-      setRuleList(rules);
-      handleTabChange(ruleKeys[0]);
-    } else {
-      resetRuleState();
+    if (activeRule !== "new") {
+      if (JSON.stringify(rules) !== JSON.stringify(ruleList)) {
+        if (rules && Object.keys(rules).length > 0) {
+          const ruleKeys = Object.keys(rules);
+          setRuleList(rules);
+          handleTabChange(ruleKeys[0]);
+        } else {
+          resetRuleState();
+        }
+      }
     }
   }, [pro_getgroupruledata, selectedGroup]);
 
@@ -97,7 +104,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
 
   const fetchGroupRule = (group) => {
     resetRuleState();
-    setSelectedGroup(group); // ✅ Use group from parameter
+    setSelectedGroup(group);
     const aclId = formatGroupId(group);
     if (aclId) {
       dispatch(getGroupRuleData({ deviceId, group: aclId }));
@@ -105,7 +112,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   };
 
   const handleSelectACL = (key) => {
-    const formatted = key.includes("group_") ? unformatGroupId(key) : key;
+    const formatted = key.includes(GROUP_PREFIX) ? unformatGroupId(key) : key;
     setSelectedGroup(formatted);
     fetchGroupRule(formatted);
   };
@@ -195,7 +202,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
                       active: activeRule === "new",
                       edited: editedTabs["new"],
                     })}
-                    onClick={() => handleAddRule(`new`)}
+                    onClick={() => handleAddRule("new")}
                     title="Add new rule"
                   >
                     <i className="ri-add-line fs-5"></i>

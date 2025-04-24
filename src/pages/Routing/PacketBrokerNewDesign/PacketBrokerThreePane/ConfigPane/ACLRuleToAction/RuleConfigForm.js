@@ -21,10 +21,12 @@ import Select from "react-select";
 import {
   buttonStyles,
   EditButton,
+  DeleteButton,
 } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import {
   GET_ACL_GROUP_RULE,
   PRO_ADD_ACL_RULE_URL,
+  PRO_DELETE_ACL_RULE_URL,
   PRO_UPDATE_ACL_RULE_URL,
 } from "../../../../../../helpers/url_helper";
 import { RULE_TYPE_FIELDS, RULE_TYPES } from "../../../../../../common/locale";
@@ -49,6 +51,7 @@ const RuleConfigForm = ({
   const [showForm, setShowForm] = useState(true);
   const [selectedRuleTypes, setSelectedRuleTypes] = useState([]);
   const [combinedRules, setCombinedRules] = useState([]);
+  const [isReloading, setIsReloading] = useState(false);
 
   useEffect(() => {
     if (selectedRule && selectedRule.ruleType) {
@@ -145,46 +148,14 @@ const RuleConfigForm = ({
 
   useEffect(() => {
     if (!isNew && newRule && newRule !== "new" && !isRuleLoading) {
-      const payload = {
-        deviceId: deviceId,
-        group: groupid,
-        id: newRule,
-      };
-      setRuleIsLoading(true);
-      axios
-        .post(GET_ACL_GROUP_RULE, payload)
-        .then((response) => {
-          let ruleData = response.AclGroups[groupid].Rules[newRule];
-          let temp = ruleData?.["Rule Cfg"] || ruleData?.["rule_cfg"];
-          const selectedRule = {
-            index: parseInt(newRule),
-            ruleType: ruleData?.["Rule Type"] || ruleData?.["rule_cfg"] || "",
-            ruleCfg: {
-              ...(temp || {}),
-            },
-          };
-          updateRuleList(newRule, selectedRule);
-        })
-        .catch((error) => {
-          const errorMessage =
-            error?.response?.data?.message ||
-            error?.message ||
-            "Failed to load rules";
-          toast.error(errorMessage);
-        })
-        .finally(() => {
-          setRuleIsLoading(false);
-        });
+      handleReload();
     }
   }, [deviceId, newRule, groupid]);
 
   const handleResetType = (typeValue) => {
     const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
-    const fieldNames = fieldsToReset.map((field) => field.name);
     const newFormData = { ...formData };
-    fieldNames.forEach((fieldName) => {
-      delete newFormData[fieldName];
-    });
+    newFormData[typeValue] = fieldsToReset;
     setFormData(newFormData);
   };
 
@@ -222,19 +193,32 @@ const RuleConfigForm = ({
   };
 
   const handleCombinedTypeChange = (selected) => {
-    if (!selected || !selected.length) return;
+    if (!selected) return;
 
-    const lastSelected = selected[selected.length - 1];
-    const type = lastSelected.value;
-    const fieldsToReset = RULE_TYPE_FIELDS[type] || [];
-    const newFormData = { ...formData };
-    newFormData[type] = {};
+    let newFormData = { ...formData };
+
+    if (selected.length < selectedRuleTypes.length) {
+      // A type was removed
+      const removedTypes = selectedRuleTypes
+        .filter((prev) => !selected.find((sel) => sel.value === prev.value))
+        .map((type) => type.value);
+
+      removedTypes.forEach((type) => {
+        delete newFormData[type];
+      });
+    } else {
+      // A type was added
+      const lastSelected = selected[selected.length - 1];
+      const type = lastSelected.value;
+
+      newFormData[type] = {};
+    }
 
     setFormData(newFormData);
     setSelectedRuleTypes(selected);
   };
 
-  const handleInputChange = (field, value) => {
+  const handleInputChange = (field, ruleType, value) => {
     const fieldDef = RULE_TYPE_FIELDS[ruleType]?.find((f) => f.name === field);
     let processedValue = value;
     console.log(processedValue, "fieldDef", fieldDef);
@@ -291,7 +275,9 @@ const RuleConfigForm = ({
       let payload;
 
       if (ruleType === "combined") {
-        const lastFormEntry = Object.keys(formData);
+        const lastFormEntry = Object.keys(formData).filter(
+          (i) => i !== "combined"
+        );
 
         let currentTypeData = [];
         if (lastFormEntry.length > 1) {
@@ -307,9 +293,7 @@ const RuleConfigForm = ({
             "Rule Type": lastFormEntry[0],
           };
         }
-        const finalRules = currentTypeData
-          ? [...currentTypeData]
-          : combinedRules;
+        const finalRules = currentTypeData ? [currentTypeData] : combinedRules;
 
         payload = {
           deviceId,
@@ -357,6 +341,7 @@ const RuleConfigForm = ({
         );
       }
     } catch (error) {
+      console.error(error);
       toast.error(`Failed to ${isEdit ? "update" : "add"} rule`);
     } finally {
       setIsLoading(false);
@@ -370,6 +355,62 @@ const RuleConfigForm = ({
     );
   };
 
+  const handleReload = () => {
+    const payload = {
+      deviceId: deviceId,
+      group: groupid,
+      id: newRule,
+    };
+    setRuleIsLoading(true);
+    axios
+      .post(GET_ACL_GROUP_RULE, payload)
+      .then((response) => {
+        let ruleData = response.AclGroups[groupid].Rules[newRule];
+        let temp = ruleData?.["Rule Cfg"] || ruleData?.["rule_cfg"];
+        const selectedRule = {
+          index: parseInt(newRule),
+          ruleType: ruleData?.["Rule Type"] || ruleData?.["rule_cfg"] || "",
+          ruleCfg: {
+            ...(temp || {}),
+          },
+        };
+        updateRuleList(newRule, selectedRule);
+      })
+      .catch((error) => {
+        const errorMessage =
+          error?.response?.data?.message ||
+          error?.message ||
+          "Failed to load rules";
+        toast.error(errorMessage);
+      })
+      .finally(() => {
+        setRuleIsLoading(false);
+      });
+  };
+
+  const handleDelete = async (index) => {
+    const data = {
+      deviceId: deviceId,
+      group: groupid,
+      index,
+    };
+    try {
+      setIsLoading(true);
+      const response = await axios.delete(PRO_DELETE_ACL_RULE_URL, {
+        data,
+      });
+      if (response?.statusCode === 200) {
+        toast.success(response?.message || "Rule deleted successfully");
+        onSubmit && onSubmit(groupid);
+      } else {
+        toast.error(response?.message || "Failed to delete rule");
+      }
+    } catch (error) {
+      toast.error("Failed to delete rule");
+    } finally {
+      setIsLoading(false);
+    }
+  };
   const renderFormFields = () => {
     if (ruleType === "combined") {
       return (
@@ -444,7 +485,7 @@ const RuleConfigForm = ({
                   disabled={isEdit}
                   value={formData?.[type]?.[field.name] || ""}
                   onChange={(e) =>
-                    handleInputChange(field.name, e.target.value)
+                    handleInputChange(field.name, type, e.target.value)
                   }
                 >
                   <option value="">Select {field.name}</option>
@@ -461,7 +502,7 @@ const RuleConfigForm = ({
                   value={formData?.[type]?.[field.name] ?? ""}
                   disabled={isEdit}
                   onChange={(e) =>
-                    handleInputChange(field.name, e.target.value)
+                    handleInputChange(field.name, type, e.target.value)
                   }
                   min={field.min}
                   max={field.max}
@@ -571,8 +612,27 @@ const RuleConfigForm = ({
           <UncontrolledTooltip placement="bottom" target="globalResetBtn">
             Reset All Fields
           </UncontrolledTooltip>
+
           {!isNew && (
             <>
+              {" "}
+              <Button
+                id="reloadBtn"
+                style={{ ...DeleteButton, width: "28px", height: "28px" }}
+                disabled={
+                  isEdit &&
+                  (!ruleType === "combined" || combinedRules.length === 0)
+                }
+                onClick={() => handleDelete(newRule)}
+              >
+                <i
+                  className="ri-delete-bin-line"
+                  style={{ fontSize: "14px" }}
+                />
+              </Button>
+              <UncontrolledTooltip placement="bottom" target="reloadBtn">
+                Delete current rule
+              </UncontrolledTooltip>
               <Button
                 style={{ ...EditButton, width: "28px", height: "28px" }}
                 onClick={() => {
@@ -625,7 +685,7 @@ const RuleConfigForm = ({
                   <FormGroup>
                     <Label>Select Rule Types</Label>
                     <Select
-                      disabled={isEdit}
+                      // disabled={isEdit}
                       isMulti
                       value={selectedRuleTypes}
                       options={RULE_TYPE_OPTIONS.filter(

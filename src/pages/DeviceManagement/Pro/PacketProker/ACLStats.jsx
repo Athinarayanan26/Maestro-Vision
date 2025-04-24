@@ -5,6 +5,8 @@ import { Table } from "reactstrap";
 import NoDataFound from "../NoData";
 import { useDispatch, useSelector } from "react-redux";
 import { getAclStatsData, resetAclStats } from "../../../../store/actions";
+import axios from "axios";
+import { PRO_CLEAR_ACL_STATS_URL } from "../../../../helpers/url_helper.js";
 
 const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   const dispatch = useDispatch();
@@ -42,7 +44,18 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
 
   useImperativeHandle(ref, () => ({
     fetchData: fetchACLStats,
+    handleClear: handleClear,
   }));
+
+  const handleClear = () => {
+    const payload = {
+      deviceId: deviceIpFromContext || deviceIdFromParams,
+      "/": 0,
+    };
+    axios.post(PRO_CLEAR_ACL_STATS_URL, payload).then(()=>{
+      fetchACLStats()
+    })
+  };
 
   const filteredData = Object.entries(pro_getaclstatsdata || {});
 
