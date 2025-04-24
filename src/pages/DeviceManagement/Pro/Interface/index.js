@@ -30,6 +30,7 @@ import {
 } from "../../../../helpers/url_helper";
 import axios from "axios";
 import ReactApexChart from "react-apexcharts";
+import { PORT_LIST } from "../../../../common/locale";
 
 const Interface = (props) => {
   const dispatch = useDispatch();
@@ -49,6 +50,8 @@ const Interface = (props) => {
   const [elagConfigData, setElagConfigData] = useState({});
   const [showElagModal, setShowElagModal] = useState(false);
   const [selectedElag, setSelectedElag] = useState(null);
+  const [showLegend, setShowLegend] = useState(false);
+
   const elagRef = useRef(null);
 
   const deviceVersion = "OCTEONTX";
@@ -402,27 +405,20 @@ const Interface = (props) => {
     );
   };
 
-  // Add these state variables in your Interface component
-  const [showLegend, setShowLegend] = useState(false);
-
   const renderPortLayout = () => {
-    // Static ports to always render
-    const ports = [
-      { name: "X1" },
-      { name: "X2" },
-      { name: "X3" },
-      { name: "X4" },
-      { name: "X5" },
-      { name: "X6" },
-      { name: "X7" },
-      { name: "X8" },
-      { name: "X9" },
-      { name: "X10" },
-      { name: "X11" },
-      { name: "X12" },
-    ];
+    const updatedPorts = PORT_LIST.map((port) => {
+      const match = interfaceConfigData?.["Interface Id"]
+        ? interfaceConfigData["Interface Id"][port.name]
+        : null;
+      return match
+        ? {
+            ...port,
+            ...match,
+            isHighSpeed: match.Speed === 100000,
+          }
+        : port;
+    });
 
-    const updatedPorts = [...ports]; // clone static ports
     const newPorts = [];
 
     if (interfaceConfigData?.["Interface Id"]) {
@@ -436,17 +432,8 @@ const Interface = (props) => {
           port.name.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
-      const existingPortNames = new Set(ports.map((p) => p.name));
+      const existingPortNames = new Set(PORT_LIST.map((p) => p.name));
 
-      // Update static ports with API data
-      updatedPorts.forEach((port) => {
-        const match = interfaces.find((iface) => iface.name === port.name);
-        if (match) {
-          Object.assign(port, match);
-        }
-      });
-
-      // Append new ports (not in static list)
       interfaces.forEach((iface) => {
         if (!existingPortNames.has(iface.name)) {
           newPorts.push({ ...iface });
@@ -454,7 +441,6 @@ const Interface = (props) => {
       });
     }
 
-    // Separate into rows
     const separateOddEven = (list) => {
       return {
         oddPorts: list.filter((_, i) => i % 2 === 0),
@@ -467,9 +453,9 @@ const Interface = (props) => {
     const { oddPorts: secondRowOdd, evenPorts: secondRowEven } =
       separateOddEven(newPorts);
 
-    const renderRow = (ports) => (
+    const renderRow = (ports, isTopRow) => (
       <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        {ports.map((port) => renderPort(port))}
+        {ports.map((port) => renderPort(port, isTopRow))}
       </div>
     );
 
@@ -547,8 +533,8 @@ const Interface = (props) => {
               paddingLeft: "25px",
             }}
           >
-            {renderRow(firstRowOdd)}
-            {renderRow(firstRowEven)}
+            {renderRow(firstRowOdd, true)}
+            {renderRow(firstRowEven, false)}
           </div>
 
           {/* New ports from API block */}
@@ -560,8 +546,8 @@ const Interface = (props) => {
                 paddingLeft: "25px",
               }}
             >
-              {renderRow(secondRowOdd)}
-              {renderRow(secondRowEven)}
+              {renderRow(secondRowOdd, true)}
+              {renderRow(secondRowEven, false)}
             </div>
           )}
         </div>
@@ -570,22 +556,15 @@ const Interface = (props) => {
   };
 
   const renderPort = (port, isTopRow) => {
-    // Get interface status and log raw data
     const interfaceStatus = interfaceStatusData?.["Interface Id"]?.[port.name];
     const interfaceInfo = interfaceInfoData?.["Interface Id"]?.[port.name];
-    // Parse admin and link status
-    const adminStatus =
-      interfaceStatus?.["Admin Status"] === "1" ||
-      interfaceStatus?.["Admin Status"] === 1;
+
+    const adminStatus = String(interfaceStatus?.["Admin Status"]) === "1";
     const linkStatus =
       interfaceInfo?.["Port Info"]?.["Link Status"]?.toLowerCase() === "up";
     const speed = interfaceStatus?.Speed;
 
-    const getPortImage = () => {
-      return linkStatus ? PortUP : PortRED;
-    };
-
-    const portImage = getPortImage();
+    const portImage = linkStatus ? PortUP : PortRED;
 
     return (
       <div
@@ -601,51 +580,6 @@ const Interface = (props) => {
           cursor: "pointer",
           width: "45px",
         }}
-        //   onMouseEnter={(e) => {
-        //     const rect = e.currentTarget.getBoundingClientRect();
-        //     setTooltipContent(
-        //       <div style={{
-        //         display: 'flex',
-        //         flexDirection: 'column',
-        //         gap: '2px'
-        //       }}>
-        //         <div style={{
-        //           borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-        //           paddingBottom: '4px',
-        //           marginBottom: '4px',
-        //           fontSize: '12px',
-        //           fontWeight: 'bold',
-        //           display: 'flex',
-        //           alignItems: 'center',
-        //           gap: '8px'
-        //         }}>
-        //           {port.name}
-        //           {speed && (
-        //   <span style={{
-        //     backgroundColor: "#737373",
-        //     color: "#fafafa",
-        //     padding: '2px 6px',
-        //     borderRadius: '4px',
-        //     fontSize: '10px',
-        //     fontWeight: 'bold',
-        //   }}>
-        //     {speed/1000}G
-        //   </span>
-        // )}
-        //         </div>
-        //         <StatusLED status={linkStatus ? "Up" : "Down"} label="Link" />
-
-        //       </div>
-        //     );
-        //     setTooltipPosition({
-        //       x: rect.left + (rect.width / 2),
-        //       y: rect.top
-        //     });
-        //   }}
-        //   onMouseLeave={() => {
-        //     setTooltipContent(null);
-        //     setTooltipPosition(null);
-        //   }}
       >
         <div className="d-flex flex-column justify-content-between">
           {isTopRow && (

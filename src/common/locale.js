@@ -12,6 +12,20 @@ export const RULE_TYPES = [
   { value: "regex", label: "Regex" },
   { value: "combined", label: "Combined" },
 ];
+export const PORT_LIST = [
+  { name: "X1" },
+  { name: "X2" },
+  { name: "X3" },
+  { name: "X4" },
+  { name: "X5" },
+  { name: "X6" },
+  { name: "X7" },
+  { name: "X8" },
+  { name: "X9" },
+  { name: "X10" },
+  { name: "X11" },
+  { name: "X12" },
+];
 
 export const RULE_TYPE_FIELDS = {
   l2: [
