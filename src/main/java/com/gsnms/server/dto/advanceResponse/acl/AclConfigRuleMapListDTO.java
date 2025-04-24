@@ -1,6 +1,7 @@
 package com.gsnms.server.dto.advanceResponse.acl;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import java.util.HashMap;
@@ -9,6 +10,8 @@ import java.util.Map;
 
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
+
 public class AclConfigRuleMapListDTO {
 
     @JsonProperty(value = "Priority")
@@ -20,45 +23,9 @@ public class AclConfigRuleMapListDTO {
     public AclConfigRuleMapListDTO(Map<String, Object> aclMap) {
         if (aclMap.containsKey("priority")) {
             this.priority = (List<String>) aclMap.get("priority");
-          //  this.priority = priorityMap.get("priority"); // Extracting the list of priority values
         }
         if (aclMap.containsKey("match_mode")) {
             this.match_mode = (String) aclMap.get("match_mode");
-           // this.match_mode = matchModeMap.get("match_mode"); // Extracting the match_mode value
-        }
-
-        if (aclMap.containsKey("Priority")) {
-            this.priority = (List<String>) aclMap.get("Priority");
-           // this.priority = priorityMap.get("Priority"); // Extracting the list of priority values
-        }
-
-        if (aclMap.containsKey("Match Mode")) {
-            this.match_mode = (String) aclMap.get("Match Mode");
-        }
-    }
-
-    public List<String> getPriority() {
-        return priority;
-    }
-
-    public void setPriority(List<String> Priority) {
-        this.priority = Priority;
-    }
-
-    public String getMatch_mode() {
-        return match_mode;
-    }
-
-    public void setMatch_mode(String MatchMode) {
-        this.match_mode = MatchMode;
-    }
-
-    public void updateAclConfigRuleMap(Map<String, Object> aclMap) {
-        if (aclMap.containsKey("Priority")) {
-            this.priority = (List<String>) aclMap.get("Priority");
-        }
-        if (aclMap.containsKey("Match Mode")) {
-            this.match_mode = (String) aclMap.get("Match Mode");
         }
     }
 

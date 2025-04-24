@@ -1199,6 +1199,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getAclConfigRuleMap(String deviceId) {
         try {
+
             AclEntity acl = aclRepository.findByDeviceId(deviceId).get();
             Map<String, Object> stringObjectMap = (Map<String, Object>) acl.getRuleGroup();
             AclConfigRuleMapDTO aclDTO = new AclConfigRuleMapDTO(stringObjectMap);
@@ -1474,6 +1475,43 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         } catch (Exception e) {
             LOGGER.error("Error while fetching action " + "for device: " + deviceId, e);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclConfigRuleMapByGroupId(String deviceId, String groupId) {
+        try {
+            // Construct URLs for fetching group details
+            String groupNumber = groupId.split("_")[1];
+            String aclPriorityUrl = "acl/config?group=" + groupNumber + "&depth=1&keys=priority";
+            String aclMatchUrl = "acl/config?group=" + groupNumber + "&depth=1&keys=match_mode";
+
+            // Fetch ACL configuration for the specific group
+            JSONObject aclPriorityIntf = advanceCommonUtils.invokeREST(deviceId, aclPriorityUrl);
+            JSONObject aclMatchIntf = advanceCommonUtils.invokeREST(deviceId, aclMatchUrl);
+
+            // Create a map to hold both priority and match_mode under the same group key
+            Map<String, Object> groupData = new HashMap<>();
+
+            if (aclPriorityIntf != null && !aclPriorityIntf.isEmpty()) {
+                Map<String, Object> priorityMap = aclPriorityIntf.toMap();
+                groupData.put("priority", ((Map<String, Object>) priorityMap.get(groupId)).get("priority")); // Extract priority data
+            }
+
+            if (aclMatchIntf != null && !aclMatchIntf.isEmpty()) {
+                Map<String, Object> matchModeMap = aclMatchIntf.toMap();
+                groupData.put("match_mode", ((Map<String, Object>) matchModeMap.get(groupId)).get("match_mode")); // Extract match_mode data
+            }
+
+            // Store the group data using the group key
+            Map<String, Object> ruleGroupMap = new HashMap<>();
+            ruleGroupMap.put(groupId, groupData);
+
+            AclConfigRuleMapDTO aclDTO = new AclConfigRuleMapDTO(ruleGroupMap);
+            return ResponseEntity.ok(aclDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting AclConfig RuleMap to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
 }

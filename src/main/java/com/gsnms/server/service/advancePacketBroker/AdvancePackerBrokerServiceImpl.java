@@ -374,6 +374,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
 
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+
+                 /* Since we moved to ondemand this DB mapping is commented out
                 Optional<AclEntity> existingIngressOpt = aclRepository.findByDeviceId(configDTO.getDeviceId());
                 AclEntity acl;
 
@@ -397,6 +399,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 // Save the updated config to the database
                 acl.setRuleGroup(mapFromDb);
                 aclRepository.save(acl);
+                 */
                 return ResponseEntity
                         .status(200)
                         .body(new BaseResponseDTO("Update successful", 200));
