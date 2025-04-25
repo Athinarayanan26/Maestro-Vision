@@ -20,7 +20,7 @@ public class ActionConfigTunnelVlanDTO {
 
     public ActionConfigTunnelVlanDTO(Map<String, Object> obj) {
         this.switchField = obj.getOrDefault("switch", 0);
-        this.vlan_layers = obj.getOrDefault("vlan_layers", 0);
+        this.vlan_layers = obj.getOrDefault("vlan_layers", null);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

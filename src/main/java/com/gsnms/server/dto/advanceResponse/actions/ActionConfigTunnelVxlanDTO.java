@@ -21,7 +21,7 @@ public class ActionConfigTunnelVxlanDTO {
 
     public ActionConfigTunnelVxlanDTO(Map<String, Object> obj) {
         this.switchField = obj.getOrDefault("switch", 0);
-        this.vxlan_layers = obj.getOrDefault("vxlan_layers", 0);
+        this.vxlan_layers = obj.getOrDefault("vxlan_layers", null);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

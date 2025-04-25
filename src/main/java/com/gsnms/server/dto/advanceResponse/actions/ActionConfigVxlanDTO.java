@@ -36,7 +36,7 @@ public class ActionConfigVxlanDTO {
         this.switchField = obj.getOrDefault("switch", 0);
         this.vxlan_dmac = obj.getOrDefault("vxlan_dmac", "").toString();
         this.vxlan_dip = obj.getOrDefault("vxlan_dip", "").toString();
-        this.vxlan_dport = obj.getOrDefault("vxlan_dport", 0);
+        this.vxlan_dport = obj.getOrDefault("vxlan_dport", null);
         this.vxlan_vni = obj.getOrDefault("vxlan_vni", 0);
         this.vxlan_dscp = obj.getOrDefault("vxlan_dscp", 0);
     }

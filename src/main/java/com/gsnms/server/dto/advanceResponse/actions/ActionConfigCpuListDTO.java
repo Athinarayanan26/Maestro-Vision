@@ -27,7 +27,7 @@ public class ActionConfigCpuListDTO {
     public ActionConfigCpuListDTO(Map<String, Object> stringObjectMap) {
 
         this.switchField = stringObjectMap.getOrDefault("switch", 0);
-        this.cpu_vlan_interfaces = stringObjectMap.getOrDefault("cpu_vlan_interfaces", "");
+        this.cpu_vlan_interfaces = stringObjectMap.getOrDefault("cpu_vlan_interfaces", null);
         this.cpu_vlan_load_balance_mode = stringObjectMap.getOrDefault("cpu_vlan_load_balance_mode",  "").toString();
         this.cpu_vlan_load_balance_weight = stringObjectMap.getOrDefault("cpu_vlan_load_balance_weight",  "").toString();
     }

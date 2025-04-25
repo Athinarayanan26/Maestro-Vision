@@ -29,9 +29,9 @@ public class ActionConfigsliceDTO {
     public ActionConfigsliceDTO(Map<String, Object> obj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", 0);
-        this.slice_bytes = obj.getOrDefault("slice_bytes", 0);
+        this.slice_bytes = obj.getOrDefault("slice_bytes", null);
         this.slice_type = obj.getOrDefault("slice_type", "").toString();
-        this.slice_flag_update = obj.getOrDefault("slice_flag_update", 0);
+        this.slice_flag_update = obj.getOrDefault("slice_flag_update", null);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

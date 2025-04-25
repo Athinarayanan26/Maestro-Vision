@@ -59,17 +59,17 @@ public class ActionConfigDesensitizeDTO {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", 0);
         this.desensitization_select_mode = obj.getOrDefault("desensitization_select_mode",  "").toString();
-        this.desensitization_from = obj.getOrDefault("desensitization_from", 0);
-        this.desensitization_to = obj.getOrDefault("desensitization_to", 0);
-        this.desensitization_times = obj.getOrDefault("desensitization_times", 0);
+        this.desensitization_from = obj.getOrDefault("desensitization_from",null);
+        this.desensitization_to = obj.getOrDefault("desensitization_to",null);
+        this.desensitization_times = obj.getOrDefault("desensitization_times",null);
         this.desensitization_regex = obj.getOrDefault("desensitization_regex", "");
         this.desensitization_mode = obj.getOrDefault("desensitization_mode",  "").toString();
-        this.desensitization_set_hex = obj.getOrDefault("desensitization_set_hex", 0);
-        this.desensitization_keyword_offset = obj.getOrDefault("desensitization_keyword_offset", 0);
-        this.desensitization_keyword_length = obj.getOrDefault("desensitization_keyword_length", 0);
+        this.desensitization_set_hex = obj.getOrDefault("desensitization_set_hex",null);
+        this.desensitization_keyword_offset = obj.getOrDefault("desensitization_keyword_offset",null);
+        this.desensitization_keyword_length = obj.getOrDefault("desensitization_keyword_length",null);
         this.desensitization_offset_type = obj.getOrDefault("desensitization_offset_type",  "").toString();
-        this.desensitization_offset = obj.getOrDefault("desensitization_offset", 0);
-        this.desensitization_length = obj.getOrDefault("desensitization_length", 0);
+        this.desensitization_offset = obj.getOrDefault("desensitization_offset",null);
+        this.desensitization_length = obj.getOrDefault("desensitization_length",null);
         this.desensitization_rc4_key = obj.getOrDefault("desensitization_rc4_key",  "").toString();
     }
 

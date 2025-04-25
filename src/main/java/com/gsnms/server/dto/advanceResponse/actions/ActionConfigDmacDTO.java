@@ -26,9 +26,9 @@ public class ActionConfigDmacDTO {
 
     public ActionConfigDmacDTO(Map<String, Object> obj) {
         this.switchField = obj.getOrDefault("switch", 0);
-        this.hash_modulus = obj.getOrDefault("hash_modulus", 0);
-        this.ip_len = obj.getOrDefault("ip_len", 0);
-        this.fill_zero_enable  = obj.getOrDefault("fill_zero_enable", 0);
+        this.hash_modulus = obj.getOrDefault("hash_modulus", null);
+        this.ip_len = obj.getOrDefault("ip_len", null);
+        this.fill_zero_enable  = obj.getOrDefault("fill_zero_enable", null);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {

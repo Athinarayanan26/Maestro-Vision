@@ -39,9 +39,9 @@ public class ActionConfigSampleDTO {
 
         this.sample_output_layer_type = obj.getOrDefault("sample_output_layer_type", "").toString();
 
-        this.sample_output_interval_start = obj.getOrDefault("sample_output_interval_start", 0);
-        this.sample_output_interval_end = obj.getOrDefault("sample_output_interval_end", 0);
-        this.sample_output_interval_base = obj.getOrDefault("sample_output_interval_base", 0);
+        this.sample_output_interval_start = obj.getOrDefault("sample_output_interval_start", null);
+        this.sample_output_interval_end = obj.getOrDefault("sample_output_interval_end", null);
+        this.sample_output_interval_base = obj.getOrDefault("sample_output_interval_base", null);
 
     }
 

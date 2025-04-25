@@ -35,7 +35,7 @@ public class ActionConfigVlanListDTO {
 
         this.load_balance_weight = stringObjectMap.getOrDefault("load_balance_weight",  "").toString();
 
-        this.vlans = stringObjectMap.getOrDefault("vlans", 0);
+        this.vlans = stringObjectMap.getOrDefault("vlans", null);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
