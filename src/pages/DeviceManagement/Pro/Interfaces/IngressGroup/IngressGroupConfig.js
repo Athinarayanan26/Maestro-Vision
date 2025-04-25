@@ -296,18 +296,29 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     }
   };
 
-  const handleDelete = async (index) => {
+  const handleDelete = (index) => {
     const data = {
       deviceId: deviceId,
       id: activeTab,
     };
-    try {
-      await axios.delete(GET_INGRESS_GROUP_CONFIG_DATA_ID, {
-        data,
-      });
-    } catch (error) {
-      toast.error("Failed to delete rule");
-    }
+    const res = axios.delete(GET_INGRESS_GROUP_CONFIG_DATA_ID, {
+      data,
+    });
+    res.then((response) => {
+      toast
+        .success(response?.message || "Update failed", {
+          toastId: "ingress-update-error",
+          pauseOnFocusLoss: false,
+        })
+        .catch((error) => {
+          toast.error(error?.message ||"Update failed. Please try again.", {
+            toastId: "ingress-update-error",
+            pauseOnFocusLoss: false,
+          });
+          console.error(error);
+        });
+      fetchIngressGroupConfig(activeTab);
+    });
   };
 
   useImperativeHandle(ref, () => ({
