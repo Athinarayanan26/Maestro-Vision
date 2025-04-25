@@ -27,6 +27,9 @@ public class AdvanceDeviceServiceImpl implements AdvanceDeviceService {
     @Autowired
     private AdvancePBDeviceRepository advancePBDeviceRepository;
 
+    @Autowired
+    private DeviceGetCallConnection deviceGetCallConnection;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AdvanceDeviceServiceImpl.class);
 
     public void advancesyncDevices() throws IOException {
@@ -65,7 +68,7 @@ public class AdvanceDeviceServiceImpl implements AdvanceDeviceService {
 
         // Perform login for all devices that became reachable
         devicesToLogin.parallelStream().forEach(deviceId -> {
-            String response = new DeviceGetCallConnection().getUserLogin(deviceId);
+            String response = deviceGetCallConnection.getUserLogin(deviceId);
             LOGGER.info("Login response for device {}: {}", deviceId, response);
         });
 

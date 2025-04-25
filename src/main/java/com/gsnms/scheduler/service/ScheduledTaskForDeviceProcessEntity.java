@@ -198,7 +198,7 @@ public class ScheduledTaskForDeviceProcessEntity {
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateTcpReass(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateGtpv2(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateIpReass(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateAcl(device.getDeviceId())),
+                                //CompletableFuture.runAsync(() -> advancePacketBrokerService.updateAcl(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSnmp(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateRule2Action(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateFlow(device.getDeviceId())),
