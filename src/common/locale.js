@@ -154,8 +154,23 @@ export const RULE_TYPE_FIELDS = {
     { name: "Host", type: "text", placeholder: "Ex: 1.1.1.1" },
   ],
   tcpflag: [
-    { name: "Flags", type: "text", placeholder: "Ex: syn,fin,rst" },
+    {
+      name: "Flags",
+      type: "multi",
+      options: [
+        { label: "fin", value: "fin" },
+        { label: "syn", value: "syn" },
+        { label: "rst", value: "rst" },
+        { label: "psh", value: "psh" },
+        { label: "ack", value: "ack" },
+        { label: "urg", value: "urg" },
+        { label: "ecn", value: "ecn" },
+        { label: "cwr", value: "cwr" },
+        { label: "nonce", value: "nonce" },
+      ],
+    },
     { name: "Payload Lenth", type: "text", placeholder: "Ex: 3" },
+    { name: "Any Length Enable", type: "switch" },
   ],
   regex: [
     { name: "regex", type: "text", placeholder: 'Ex: "abc","def","hij"' },

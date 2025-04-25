@@ -31,6 +31,8 @@ import {
 } from "../../../../../../helpers/url_helper";
 import { RULE_TYPE_FIELDS, RULE_TYPES } from "../../../../../../common/locale";
 import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
+import { MultiSelect } from "react-multi-select-component";
+import ToggleSwitch from "../../../../../DeviceManagement/Pro/LoadBalance/ToggleSwitch";
 
 const RuleConfigForm = ({
   deviceId,
@@ -51,7 +53,7 @@ const RuleConfigForm = ({
   const [showForm, setShowForm] = useState(true);
   const [selectedRuleTypes, setSelectedRuleTypes] = useState([]);
   const [combinedRules, setCombinedRules] = useState([]);
-  const [isReloading, setIsReloading] = useState(false);
+  const [selected, setSelected] = useState([]);
 
   useEffect(() => {
     if (selectedRule && selectedRule.ruleType) {
@@ -112,6 +114,16 @@ const RuleConfigForm = ({
         const formatted = {
           [selectedRule.ruleType]: ruleConfig,
         };
+        console.log("existingRules", selectedRule.ruleCfg.Flags);
+        console.log("selectedRule", selectedRule);
+
+        if (selectedRule.ruleType === "tcpflag") {
+          const temp = selectedRule.ruleCfg.Flags.map((i) => ({
+            label: i,
+            value: i,
+          }));
+          setSelected(temp);
+        }
 
         setFormData(formatted);
         setInitialFormData(formatted);
@@ -164,6 +176,8 @@ const RuleConfigForm = ({
     if (ruleType === "combined") {
       setCombinedRules([]);
       setSelectedRuleTypes([]);
+    } else if (ruleType === "tcpflag") {
+      setSelected([]);
     }
   };
 
@@ -221,7 +235,6 @@ const RuleConfigForm = ({
   const handleInputChange = (field, ruleType, value) => {
     const fieldDef = RULE_TYPE_FIELDS[ruleType]?.find((f) => f.name === field);
     let processedValue = value;
-    console.log(processedValue, "fieldDef", fieldDef);
 
     if (fieldDef && fieldDef.type === "number") {
       processedValue =
@@ -231,6 +244,8 @@ const RuleConfigForm = ({
               Math.max(Number(value), fieldDef.min || 0),
               fieldDef.max || Infinity
             );
+    } else if (fieldDef && fieldDef.type === "multi") {
+      processedValue = Array.isArray(value) ? value.map((v) => v.value) : [];
     }
 
     setFormData((prev) => ({
@@ -411,6 +426,7 @@ const RuleConfigForm = ({
       setIsLoading(false);
     }
   };
+
   const renderFormFields = () => {
     if (ruleType === "combined") {
       return (
@@ -479,7 +495,17 @@ const RuleConfigForm = ({
           <Col md={3} key={field.name} className="mb-1">
             <FormGroup>
               <Label>{field.name}</Label>
-              {field.type === "select" ? (
+              {field.type === "multi" ? (
+                <MultiSelect
+                  options={field.options}
+                  value={selected}
+                  onChange={(newSelected) => {
+                    handleInputChange(field.name, type, newSelected);
+                    setSelected(newSelected);
+                  }}
+                  isCreatable={true}
+                />
+              ) : field.type === "select" ? (
                 <Input
                   type="select"
                   disabled={isEdit}
@@ -495,6 +521,18 @@ const RuleConfigForm = ({
                     </option>
                   ))}
                 </Input>
+              ) : field.type === "switch" ? (
+                <ToggleSwitch
+                  name={field.name}
+                  isEnabled={formData?.[type]?.[field.name]}
+                  onToggle={(value) => {
+                    // Update local state
+                    handleInputChange(field.name, type, value);
+
+                    // Use your existing handler
+                  }}
+                  isDisabled={isEdit}
+                />
               ) : (
                 <Input
                   type={field.type}
