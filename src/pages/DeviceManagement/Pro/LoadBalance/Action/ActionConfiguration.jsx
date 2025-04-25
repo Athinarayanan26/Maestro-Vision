@@ -1140,7 +1140,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
               ];
         }
       });
-      console.log("erspan_encapsulation", erspan_encapsulation);
 
       if (values["Load Balance Mode"]) {
         basic_action["Load Balance Mode"] = values["Load Balance Mode"];
@@ -2203,6 +2202,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={editMacSwitchValue !== 1}
                   />
                 </div>
+                <span style={{ display: "none" }}>
+                  {checkaditionalaction(
+                    "Additional Action",
+                    "Edit MAC",
+                    "Edit Mac Type"
+                  )}
+                </span>
                 <div className="mb-1 with-200 ml-1">
                   <label
                     htmlFor="Edit Mac Type"
@@ -2311,6 +2317,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     isDisabled={false}
                   />
                 </div>
+                <span style={{ display: "none" }}>
+                  {checkaditionalaction(
+                    "Additional Action",
+                    "Add VLAN",
+                    "Vlan Load Balance Mode"
+                  )}
+                </span>
                 <div className="mb-1 with-200 ml-1">
                   <label
                     htmlFor="Vlan Load Balance Mode"
@@ -3119,6 +3132,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Mode
                     </label>
+
                     <select
                       id="Desensitization Mode"
                       className="form-select form-select-sm"
@@ -3941,14 +3955,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   >
                     Erspan Type
                   </label>
-
-                  {console.log(
-                    checkaditionalaction(
+                  <span style={{ display: "none" }}>
+                    {checkaditionalaction(
                       "Additional Action",
                       "Erspan Encapsulation",
                       "Erspan Type"
-                    )
-                  )}
+                    )}
+                  </span>
                   <select
                     className="form-select form-select-sm"
                     data-trigger
@@ -4437,7 +4450,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   <select
                     id="Strip Type Of Offset"
                     className="form-select form-select-sm"
-                    value={checkaditionalaction(
+                    defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Designated Strip",
                       "Strip Type Of Offset"
@@ -4581,6 +4594,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   >
                     Slice Type
                   </label>
+                  <span style={{ display: "none" }}>
+                    {checkaditionalaction(
+                      "Additional Action",
+                      "Slice",
+                      "Slice Type"
+                    )}{" "}
+                  </span>
                   <select
                     id="Slice Type"
                     className="form-select form-select-sm"
@@ -5110,6 +5130,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     />
                   </div>
                   {/* Second field */}
+
                   <div className="col-md-2 mb-4">
                     <label
                       htmlFor="Desensitization Select Mode"
@@ -5123,6 +5144,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Select Mode
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Desensitization",
+                        "Desensitization Select Mode"
+                      )}
+                    </span>
                     <select
                       className="form-select form-select-sm"
                       data-trigger
@@ -5277,6 +5305,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Mode
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Desensitization",
+                        "Desensitization Mode"
+                      )}
+                    </span>
                     <select
                       id="Desensitization Mode"
                       className="form-select form-select-sm"
@@ -5394,6 +5429,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Offset Type
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Desensitization",
+                        "Desensitization Offset Type"
+                      )}
+                    </span>
                     <select
                       id="Desensitization Offset Type"
                       className="form-select form-select-sm"
@@ -5776,6 +5818,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </div>
 
                   <div className="col-md-2 mb-2">
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Sample Output",
+                        "Sample Output Mode"
+                      )}
+                    </span>
                     <label
                       htmlFor="Sample Output Mode"
                       className="form-label"
@@ -5823,6 +5872,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Sample Output Layer Type
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Sample Output",
+                        "Sample Output Layer Type"
+                      )}
+                    </span>
                     <select
                       id="Sample Output Layer Type"
                       className="form-select form-select-sm"

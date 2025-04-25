@@ -114,8 +114,6 @@ const RuleConfigForm = ({
         const formatted = {
           [selectedRule.ruleType]: ruleConfig,
         };
-        console.log("existingRules", selectedRule.ruleCfg.Flags);
-        console.log("selectedRule", selectedRule);
 
         if (selectedRule.ruleType === "tcpflag") {
           const temp = selectedRule.ruleCfg.Flags.map((i) => ({

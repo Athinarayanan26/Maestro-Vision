@@ -169,7 +169,7 @@ export const RULE_TYPE_FIELDS = {
         { label: "nonce", value: "nonce" },
       ],
     },
-    { name: "Payload Lenth", type: "text", placeholder: "Ex: 3" },
+    { name: "Payload Length", type: "number", placeholder: "Ex: 3" },
     { name: "Any Length Enable", type: "switch" },
   ],
   regex: [
