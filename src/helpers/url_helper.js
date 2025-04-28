@@ -569,6 +569,7 @@ export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/a
 export const CLEAR_INGRESS_GROUP_STATS_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/clearStat`;
 export const GET_ACL_GROUP_RULE_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleList`;
 export const GET_ACL_GROUP_RULE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleId`;
+export const GET_ACL_GROUP_PRIORITY_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/priority/groupId`;
 
 //system mode
 export const UPDATE_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/setsysmode`;

@@ -10,6 +10,7 @@ import {
 } from "reactstrap";
 import classnames from "classnames";
 import RuleConfigForm from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/ConfigPane/ACLRuleToAction/RuleConfigForm";
+const formatGroupId = (id) => id?.replace("Group ", 'group_');
 
 const ACLConfigRuleTabs = ({
   tabList = [],
@@ -65,7 +66,7 @@ const ACLConfigRuleTabs = ({
             <div className="tab-content-wrapper">
               <RuleConfigForm
                 deviceId={deviceId}
-                groupid={`group_${selectedGroup}`}
+                groupid={formatGroupId(selectedGroup)}
                 newRule={activeRule}
                 isNew={activeRule === "new"}
                 updateRuleList={updateRuleList}

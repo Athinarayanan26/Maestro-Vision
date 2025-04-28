@@ -7,11 +7,23 @@ import React, {
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import {
+  Row,
+  Col,
+  Nav,
+  NavItem,
+  NavLink,
+  TabContent,
+  TabPane,
+  Button,
+} from "reactstrap";
+import {
+  getGroupPriorityData,
   getGroupRuleByIdData,
   getGroupRuleData,
 } from "../../../../store/actions";
-import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
 import ACLConfigRuleTabs from "./ACLConfigRuleTabs";
+import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
+import ACLGroupConfig from "./ACLGroupconfig";
 
 // Constants
 const GROUP_PREFIX = "group_";
@@ -25,6 +37,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const { id: deviceId } = useParams();
 
   const [selectedGroup, setSelectedGroup] = useState(groupId);
+  const [selectedTab, setSelectedTab] = useState("group");
   const [ruleList, setRuleList] = useState({});
   const [activeRule, setActiveRule] = useState("");
   const [editedTabs, setEditedTabs] = useState({});
@@ -100,6 +113,17 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
       dispatch(getGroupRuleData({ deviceId, group: aclId }));
     }
   };
+  useEffect(() => {
+    const aclId = formatGroupId(selectedGroup);
+
+    if (aclId && deviceId && !pro_groupLoading) {
+      const payload = {
+        deviceId,
+        group: aclId,
+      };
+      dispatch(getGroupPriorityData(payload));
+    }
+  }, [selectedGroup, deviceId, dispatch]);
 
   const handleSelectACL = (key) => {
     const formatted = key.includes(GROUP_PREFIX) ? unformatGroupId(key) : key;
@@ -157,24 +181,62 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
     dispatch(getGroupRuleByIdData(payload));
   };
 
+  const getTabButtonStyles = (tabName) => ({
+    height: "28px",
+    padding: "0 10px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: "6px",
+    borderRadius: "4px",
+    background: selectedTab === tabName ? "#f0f7ff" : "transparent",
+    border: `1px solid ${selectedTab === tabName ? "#0d6efd" : "#e0e0e0"}`,
+    color: selectedTab === tabName ? "#0d6efd" : "#666",
+    fontSize: "13px",
+    fontWeight: selectedTab === tabName ? "500" : "400",
+  });
+
   return (
     <>
       {pro_groupLoading ? (
         <LoadingState />
       ) : selectedGroup ? (
         <div className="acl-tabs-container p-3">
-          <ACLConfigRuleTabs
-            tabList={Object.keys(ruleList)}
-            activeRule={activeRule}
-            selectedRule={selectedRule}
-            editedTabs={editedTabs}
-            selectedGroup={selectedGroup}
-            deviceId={deviceId}
-            onTabChange={handleTabChange}
-            onTabAdd={handleAddRule}
-            updateRuleList={updateRuleList}
-            onSubmit={handleSelectACL}
-          />
+          {/* Tab Buttons */}
+          <div className="d-flex mb-3">
+            <Button
+              onClick={() => setSelectedTab("group")}
+              style={getTabButtonStyles("group")}
+            >
+              <span>Groups</span>
+            </Button>
+            <Button
+              onClick={() => setSelectedTab("rule")}
+              style={getTabButtonStyles("rule")}
+            >
+              <span>Rules</span>
+            </Button>
+          </div>
+
+          {/* Tabs Content */}
+          {selectedTab === "group" && (
+            <ACLGroupConfig selectedGroup={formatGroupId(selectedGroup)} />
+          )}
+
+          {selectedTab === "rule" && (
+            <ACLConfigRuleTabs
+              tabList={Object.keys(ruleList)}
+              activeRule={activeRule}
+              selectedRule={selectedRule}
+              editedTabs={editedTabs}
+              selectedGroup={selectedGroup}
+              deviceId={deviceId}
+              onTabChange={handleTabChange}
+              onTabAdd={handleAddRule}
+              updateRuleList={updateRuleList}
+              onSubmit={handleSelectACL}
+            />
+          )}
         </div>
       ) : (
         <div className="text-center mt-5 p-5">
