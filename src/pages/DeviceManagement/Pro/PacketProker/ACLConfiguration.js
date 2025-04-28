@@ -3,19 +3,12 @@ import React, {
   useEffect,
   forwardRef,
   useImperativeHandle,
+  useMemo,
+  useRef,
 } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import {
-  Row,
-  Col,
-  Nav,
-  NavItem,
-  NavLink,
-  TabContent,
-  TabPane,
-  Button,
-} from "reactstrap";
+import { Button } from "reactstrap";
 import {
   getGroupPriorityData,
   getGroupRuleByIdData,
@@ -24,6 +17,9 @@ import {
 import ACLConfigRuleTabs from "./ACLConfigRuleTabs";
 import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
 import ACLGroupConfig from "./ACLGroupconfig";
+import axios from "axios";
+import { SET_ACL_GROUP_PRIORITY_LIST } from "../../../../helpers/url_helper";
+import { toast } from "react-toastify";
 
 // Constants
 const GROUP_PREFIX = "group_";
@@ -32,10 +28,30 @@ const GROUP_PREFIX = "group_";
 const formatGroupId = (id) => id?.replace("Group ", GROUP_PREFIX);
 const unformatGroupId = (id) => id?.replace(GROUP_PREFIX, "Group ");
 
+// Memoize the Tab button styles
+const useTabButtonStyles = (selectedTab) =>
+  useMemo(
+    () => (tabName) => ({
+      height: "28px",
+      padding: "0 10px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      borderRadius: "4px",
+      background: selectedTab === tabName ? "#f0f7ff" : "transparent",
+      border: `1px solid ${selectedTab === tabName ? "#0d6efd" : "#e0e0e0"}`,
+      color: selectedTab === tabName ? "#0d6efd" : "#666",
+      fontSize: "13px",
+      fontWeight: selectedTab === tabName ? "500" : "400",
+    }),
+    [selectedTab]
+  );
+
 const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
-
+  const GroupConfigRef = useRef();
   const [selectedGroup, setSelectedGroup] = useState(groupId);
   const [selectedTab, setSelectedTab] = useState("group");
   const [ruleList, setRuleList] = useState({});
@@ -113,22 +129,32 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
       dispatch(getGroupRuleData({ deviceId, group: aclId }));
     }
   };
+
+  const fetchGroupPriority = () => {
+    const aclId = formatGroupId(selectedGroup);
+    const payload = {
+      deviceId,
+      group: aclId,
+    };
+    dispatch(getGroupPriorityData(payload));
+  };
+
   useEffect(() => {
     const aclId = formatGroupId(selectedGroup);
 
     if (aclId && deviceId && !pro_groupLoading) {
-      const payload = {
-        deviceId,
-        group: aclId,
-      };
-      dispatch(getGroupPriorityData(payload));
+      fetchGroupPriority();
     }
   }, [selectedGroup, deviceId, dispatch]);
 
   const handleSelectACL = (key) => {
     const formatted = key.includes(GROUP_PREFIX) ? unformatGroupId(key) : key;
-    setSelectedGroup(formatted);
-    fetchGroupRule(formatted);
+
+    // Only update if selectedGroup has changed
+    if (formatted !== selectedGroup) {
+      setSelectedGroup(formatted);
+      fetchGroupRule(formatted);
+    }
   };
 
   const handleAddRule = (newRuleId) => {
@@ -181,20 +207,25 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
     dispatch(getGroupRuleByIdData(payload));
   };
 
-  const getTabButtonStyles = (tabName) => ({
-    height: "28px",
-    padding: "0 10px",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: "6px",
-    borderRadius: "4px",
-    background: selectedTab === tabName ? "#f0f7ff" : "transparent",
-    border: `1px solid ${selectedTab === tabName ? "#0d6efd" : "#e0e0e0"}`,
-    color: selectedTab === tabName ? "#0d6efd" : "#666",
-    fontSize: "13px",
-    fontWeight: selectedTab === tabName ? "500" : "400",
-  });
+  const getTabButtonStyles = useTabButtonStyles(selectedTab);
+
+  const handleSubmit = async (payload) => {
+    try {
+      const response = await axios.post(SET_ACL_GROUP_PRIORITY_LIST, payload);
+
+      if (response?.statusCode === 200) {
+        toast.success(response?.message || `Rule updated successfully`);
+      } else {
+        toast.error(response?.message || `Failed to update rule`);
+      }
+      fetchGroupPriority();
+    } catch (error) {
+      console.error(error);
+      toast.error(`Failed to update rule`);
+    } finally {
+      // setIsLoading(false);
+    }
+  };
 
   return (
     <>
@@ -202,27 +233,56 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
         <LoadingState />
       ) : selectedGroup ? (
         <div className="acl-tabs-container p-3">
-          {/* Tab Buttons */}
-          <div className="d-flex mb-3">
-            <Button
-              onClick={() => setSelectedTab("group")}
-              style={getTabButtonStyles("group")}
-            >
-              <span>Groups</span>
-            </Button>
-            <Button
-              onClick={() => setSelectedTab("rule")}
-              style={getTabButtonStyles("rule")}
-            >
-              <span>Rules</span>
-            </Button>
+          {/* Tab Buttons */}{" "}
+          <div className="d-flex justify-content-space gap-2 mb-1">
+            <div>
+              {" "}
+              <Button
+                id="saveButton"
+                onClick={() => GroupConfigRef.current.submitForm()}
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  padding: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "4px",
+                  background: "#e6fff0",
+                  border: "1px solid #10b981",
+                  color: "#10b981",
+                }}
+              >
+                {/* {isSaving ? (
+          <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
+        ) : ( */}
+                <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
+                {/* )} */}
+              </Button>
+            </div>{" "}
+            <div className="d-flex justify-content-end gap-2 mb-1">
+              <Button
+                onClick={() => setSelectedTab("group")}
+                style={getTabButtonStyles("group")}
+              >
+                <span>Groups</span>
+              </Button>
+              <Button
+                onClick={() => setSelectedTab("rule")}
+                style={getTabButtonStyles("rule")}
+              >
+                <span>Rules</span>
+              </Button>
+            </div>
           </div>
-
           {/* Tabs Content */}
           {selectedTab === "group" && (
-            <ACLGroupConfig selectedGroup={formatGroupId(selectedGroup)} />
+            <ACLGroupConfig
+              ref={GroupConfigRef}
+              selectedGroup={formatGroupId(selectedGroup)}
+              onSave={handleSubmit}
+            />
           )}
-
           {selectedTab === "rule" && (
             <ACLConfigRuleTabs
               tabList={Object.keys(ruleList)}
@@ -249,4 +309,4 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
 
 ACLConfiguration.displayName = "ACLConfiguration";
 
-export default ACLConfiguration;
+export default React.memo(ACLConfiguration);
