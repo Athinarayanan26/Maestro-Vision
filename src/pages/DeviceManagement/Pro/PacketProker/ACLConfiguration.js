@@ -235,31 +235,28 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
         <div className="acl-tabs-container p-3">
           {/* Tab Buttons */}{" "}
           <div className="d-flex justify-content-space gap-2 mb-1">
-            <div>
-              {" "}
-              <Button
-                id="saveButton"
-                onClick={() => GroupConfigRef.current.submitForm()}
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  padding: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "4px",
-                  background: "#e6fff0",
-                  border: "1px solid #10b981",
-                  color: "#10b981",
-                }}
-              >
-                {/* {isSaving ? (
-          <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
-        ) : ( */}
-                <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
-                {/* )} */}
-              </Button>
-            </div>{" "}
+            {selectedTab === "group" && (
+              <div>
+                <Button
+                  id="saveButton"
+                  onClick={() => GroupConfigRef.current.submitForm()}
+                  style={{
+                    width: "28px",
+                    height: "28px",
+                    padding: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "4px",
+                    background: "#e6fff0",
+                    border: "1px solid #10b981",
+                    color: "#10b981",
+                  }}
+                >
+                  <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
+                </Button>
+              </div>
+            )}
             <div className="d-flex justify-content-end gap-2 mb-1">
               <Button
                 onClick={() => setSelectedTab("group")}
