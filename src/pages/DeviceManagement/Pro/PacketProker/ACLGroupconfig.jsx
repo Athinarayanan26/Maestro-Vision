@@ -4,35 +4,65 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { Form, FormGroup, Label, Input, Button, Row, Col } from "reactstrap";
+import {
+  Form,
+  FormGroup,
+  Label,
+  Input,
+  Row,
+  Col,
+  Card,
+  CardBody,
+} from "reactstrap";
 import { MATCH_MODE_OPTIONS, PRIORITIES_LIST } from "../../../../common/locale";
 import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const ACLGroupEditForm = ({ selectedGroup, onSave }, ref) => {
-  const [matchMode, setMatchMode] = useState("full match");
   const { id: deviceId } = useParams();
-
-  const [priorityList, setPriorityList] = useState(
-    PRIORITIES_LIST.map((item, idx) => ({ name: item, order: idx + 1 }))
-  );
-
   const pro_getgroupPriorityData = useSelector(
     (state) => state?.AdvancedPP_reducer?.pro_getgroupPriorityData
   );
 
+  const [matchMode, setMatchMode] = useState("full match");
+
+  // Start with empty order values
+  const [priorityList, setPriorityList] = useState(
+    PRIORITIES_LIST.map((item) => ({ name: item, order: "" }))
+  );
+  const [selectedOpt, setSelectedOpt] = useState([]);
+
   const handleOrderChange = (index, value) => {
     const updatedList = [...priorityList];
-    updatedList[index].order = Number(value);
+    updatedList[index].order = value;
+
+    const updatedSelectedOpt = [...selectedOpt];
+    updatedSelectedOpt[index] = value;
+
+    // const orders = updatedList.map((item) => item.order);
+    // const hasDuplicate = orders.length !== new Set(orders).size;
+
+    // if (hasDuplicate) {
+    //   toast.error("Duplicate priority selections are not allowed!");
+    // }
+
     setPriorityList(updatedList);
+    setSelectedOpt(updatedSelectedOpt);
   };
 
   const handleSubmit = (e) => {
-    if (e) e.preventDefault(); // handleSubmit can now be called manually (without event)
+    if (e) e.preventDefault();
 
-    const sortedPriority = [...priorityList]
-      .sort((a, b) => a.order - b.order)
-      .map((item) => item.name);
+    const orders = priorityList.map((item) => item.order);
+    const emptyExists = orders.some((order) => !order);
+
+    if (emptyExists) {
+      toast.error("All priority fields must be selected!");
+      return;
+    }
+
+    const sortedPriority = priorityList.map((item) => item.order);
 
     const payload = {
       aclGroups: {
@@ -49,7 +79,6 @@ const ACLGroupEditForm = ({ selectedGroup, onSave }, ref) => {
     onSave(payload);
   };
 
-  // 👇 Expose handleSubmit to parent using ref
   useImperativeHandle(ref, () => ({
     submitForm: () => handleSubmit(),
   }));
@@ -59,60 +88,92 @@ const ACLGroupEditForm = ({ selectedGroup, onSave }, ref) => {
       const groupData = pro_getgroupPriorityData.aclGroups?.[selectedGroup];
       if (groupData) {
         const fetchedMatchMode = groupData["Match Mode"] || "full match";
-        const fetchedPriority = groupData.Priority || PRIORITIES_LIST;
-        console.log("fetchedPriority", fetchedPriority);
+        const fetchedPriority = groupData.Priority || [];
 
         setMatchMode(fetchedMatchMode);
-        setPriorityList(
-          fetchedPriority.map((item, idx) => ({
-            name: item,
-            order: idx + 1,
-          }))
-        );
+
+        if (fetchedPriority.length) {
+          setPriorityList(
+            fetchedPriority.map((item) => ({
+              name: item,
+              order: "",
+            }))
+          );
+          // setSelectedOpt(fetchedPriority);
+        } else {
+          setPriorityList(
+            PRIORITIES_LIST.map((item) => ({ name: item, order: "" }))
+          );
+          setSelectedOpt([]);
+        }
       }
     }
   }, [pro_getgroupPriorityData, selectedGroup]);
 
   return (
-    <>
-      <Form onSubmit={handleSubmit}>
-        <FormGroup tag="fieldset">
-          <Label>Match Mode</Label>
+    <Form onSubmit={handleSubmit}>
+      <FormGroup tag="fieldset">
+        <Label className="fw-bold">Match Mode</Label>
+        <Row>
           {MATCH_MODE_OPTIONS.map((option) => (
-            <FormGroup check key={option.value}>
-              <Input
-                type="radio"
-                name="matchMode"
-                value={option.value}
-                checked={matchMode === option.value}
-                onChange={(e) => setMatchMode(e.target.value)}
-              />{" "}
-              <Label check>{option.label}</Label>
-            </FormGroup>
+            <Col key={option.value} sm={6} md={4} className="mb-2">
+              <FormGroup check>
+                <Input
+                  type="radio"
+                  name="matchMode"
+                  value={option.value}
+                  checked={matchMode === option.value}
+                  onChange={(e) => setMatchMode(e.target.value)}
+                  className="form-check-input"
+                />
+                <Label check className="ms-2">
+                  {option.label}
+                </Label>
+              </FormGroup>
+            </Col>
           ))}
-        </FormGroup>
+        </Row>
+      </FormGroup>
 
-        <FormGroup>
-          <Label>Priority Order (Enter Order Numbers)</Label>
-          <Row>
-            {priorityList.map((item, index) => (
-              <Col md={6} key={item.name} className="mb-2">
-                <div className="d-flex align-items-center gap-2">
-                  <Input
-                    type="text"
-                    min="1"
-                    value={item.order}
-                    onChange={(e) => handleOrderChange(index, e.target.value)}
-                    style={{ width: "80px" }}
-                  />
-                  <span>{item.name}</span>
-                </div>
-              </Col>
-            ))}
-          </Row>
-        </FormGroup>
-      </Form>
-    </>
+      <FormGroup>
+        <Label className="fw-bold">Priority Configuration</Label>
+        <Row>
+          {priorityList.map((item, index) => (
+            <Col md={6} key={item.name} className="mb-4">
+              <Card className="h-100 bg-light shadow-sm rounded">
+                <CardBody className="p-3">
+                  <div className="d-flex align-items-center justify-content-between gap-3">
+                    <div className="fw-bold">Priority {index + 1}</div>
+                    <div className="text-muted w-25">{item.name}</div>
+                    <div>
+                      <i
+                        className="ri-arrow-left-right-line"
+                        style={{ fontSize: "20px" }}
+                      ></i>
+                    </div>
+                    <Input
+                      type="select"
+                      className="w-50"
+                      onChange={(e) => handleOrderChange(index, e.target.value)}
+                    >
+                      <option value="">Select priority</option>
+                      {PRIORITIES_LIST.filter(
+                        (name) =>
+                          !selectedOpt.includes(name) || name === item.order
+                      ).map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </Input>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </FormGroup>
+    </Form>
   );
 };
 

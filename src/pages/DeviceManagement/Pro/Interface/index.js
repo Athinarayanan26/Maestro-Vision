@@ -454,7 +454,7 @@ const Interface = (props) => {
       separateOddEven(newPorts);
 
     const renderRow = (ports, isTopRow) => (
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+      <div style={{ display: "flex", gap: "1px", marginBottom: "10px" }}>
         {ports.map((port) => renderPort(port, isTopRow))}
       </div>
     );

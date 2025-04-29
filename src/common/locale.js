@@ -151,7 +151,7 @@ export const RULE_TYPE_FIELDS = {
       ],
     },
   ],
-  imsi: [{ name: "Imsi", type: "text", placeholder: "Ex: 431" }],
+  // imsi: [{ name: "Imsi", type: "text", placeholder: "Ex: 431" }],
   url: [
     { name: "Url", type: "text", placeholder: "Ex: https://eci.com" },
     { name: "Host", type: "text", placeholder: "Ex: 1.1.1.1" },
