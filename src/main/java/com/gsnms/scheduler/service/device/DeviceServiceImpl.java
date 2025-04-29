@@ -27,6 +27,7 @@ public class DeviceServiceImpl implements DeviceService{
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
 
+    /*
     public void syncDevices() throws IOException {
         List<DevicesEntity> deviceList = new ArrayList<>();
         Iterable<DevicesEntity> existingDevices = deviceRepository.findAll();
@@ -69,5 +70,31 @@ public class DeviceServiceImpl implements DeviceService{
 
         LOGGER.info("Sonic Devices Status updated!");
     }
+    */
+    public void syncDevices() throws IOException {
+
+        List<DevicesEntity> existingDevices = (List<DevicesEntity>) deviceRepository.findAll();
+
+        // Collect device IDs while iterating once
+        List<String> deviceIds = existingDevices.stream()
+                .map(DevicesEntity::getDeviceId)
+                .collect(Collectors.toList());
+
+        Map<String, DevicePingStatusDTO> pingStatusMap = getPingStatus(deviceIds);
+
+        // Update devices using parallelStream for better performance
+        existingDevices.parallelStream().forEach(device -> {
+            DevicePingStatusDTO pingStatus = pingStatusMap.get(device.getDeviceId());
+            if (pingStatus != null) {
+                device.setStatus(pingStatus.getStatus());
+                device.setPingTime(pingStatus.getPingDelay());
+            }
+        });
+
+        // Batch save updated devices
+        deviceRepository.saveAll(existingDevices);
+        LOGGER.info("Sonic Devices Status updated! | Total devices updated: {}", existingDevices.size());
+    }
+
 
 }

@@ -3,6 +3,7 @@ package com.gsnms.scheduler.service.advance;
 import com.gsnms.scheduler.dto.DevicePingStatusDTO;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
+import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,25 +22,57 @@ import static com.gsnms.scheduler.utils.CommonUtils.getPingStatus;
 import static com.gsnms.scheduler.utils.CommonUtils.isValidOS;
 
 @Service
-public class AdvanceDeviceServiceImpl implements AdvanceDeviceService{
+public class AdvanceDeviceServiceImpl implements AdvanceDeviceService {
 
     @Autowired
     private AdvancePBDeviceRepository advancePBDeviceRepository;
 
+    @Autowired
+    private DeviceGetCallConnection deviceGetCallConnection;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AdvanceDeviceServiceImpl.class);
 
     public void advancesyncDevices() throws IOException {
-        List<AdvancePBDeviceEntity> deviceList = new ArrayList<>();
-        Iterable<AdvancePBDeviceEntity> existingDevices = advancePBDeviceRepository.findAll();
-        List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(AdvancePBDeviceEntity::getDeviceId).collect(Collectors.toList());
 
-        Map<String, DevicePingStatusDTO> getPingStatusMap = getPingStatus(existingDeviceIps);
-        for (AdvancePBDeviceEntity device : existingDevices) {
-            device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
-            device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
-            deviceList.add(device);
-        }
-        advancePBDeviceRepository.saveAll(deviceList);
-        LOGGER.info("OcteonX Devices Status updated!");
+        List<AdvancePBDeviceEntity> existingDevices = (List<AdvancePBDeviceEntity>) advancePBDeviceRepository.findAll();
+        List<String> deviceIps = existingDevices.stream()
+                .map(AdvancePBDeviceEntity::getDeviceId)
+                .collect(Collectors.toList());
+
+        Map<String, DevicePingStatusDTO> pingStatusMap = getPingStatus(deviceIps);
+
+        List<String> devicesToLogin = new ArrayList<>();
+
+        // Update devices in a parallel stream for better performance
+        existingDevices.parallelStream().forEach(device -> {
+            DevicePingStatusDTO pingStatus = pingStatusMap.get(device.getDeviceId());
+
+            if (pingStatus != null) {
+                String oldStatus = device.getStatus();
+                String newStatus = pingStatus.getStatus();
+                device.setStatus(newStatus);
+                device.setPingTime(pingStatus.getPingDelay());
+
+                // Collect devices that need login
+                if ("Not Reachable".equalsIgnoreCase(oldStatus) && "Reachable".equalsIgnoreCase(newStatus)) {
+                    LOGGER.info("Device status changed from UNREACHABLE to REACHABLE for device ID: {}", device.getDeviceId());
+                    devicesToLogin.add(device.getDeviceId());
+                }
+            } else {
+                LOGGER.warn("Ping status not found for device ID: {}", device.getDeviceId());
+            }
+        });
+
+        // Save all updated device statuses in a single batch operation
+        advancePBDeviceRepository.saveAll(existingDevices);
+
+        // Perform login for all devices that became reachable
+        devicesToLogin.parallelStream().forEach(deviceId -> {
+            String response = deviceGetCallConnection.getUserLogin(deviceId);
+            LOGGER.info("Login response for device {}: {}", deviceId, response);
+        });
+
+        LOGGER.info("OcteonX Devices Status updated! Total devices updated: {}", existingDevices.size());
     }
+
 }

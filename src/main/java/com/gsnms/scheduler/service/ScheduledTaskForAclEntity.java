@@ -58,7 +58,7 @@ public class ScheduledTaskForAclEntity {
             advanceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
-                        advancePacketBrokerService.updateAclConfig(device.getDeviceId());
+                        //advancePacketBrokerService.updateAclConfig(device.getDeviceId());
                     }
                 }
             });
