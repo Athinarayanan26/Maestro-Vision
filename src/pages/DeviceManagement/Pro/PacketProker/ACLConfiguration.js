@@ -15,7 +15,10 @@ import {
   getGroupRuleData,
 } from "../../../../store/actions";
 import ACLConfigRuleTabs from "./ACLConfigRuleTabs";
-import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
+import {
+  EmptyState,
+  LoadingState,
+} from "../Interfaces/IngressGroup/IngressCommon";
 import ACLGroupConfig from "./ACLGroupconfig";
 import axios from "axios";
 import { SET_ACL_GROUP_PRIORITY_LIST } from "../../../../helpers/url_helper";
@@ -150,11 +153,8 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const handleSelectACL = (key) => {
     const formatted = key.includes(GROUP_PREFIX) ? unformatGroupId(key) : key;
 
-    // Only update if selectedGroup has changed
-    if (formatted !== selectedGroup) {
-      setSelectedGroup(formatted);
-      fetchGroupRule(formatted);
-    }
+    setSelectedGroup(formatted);
+    fetchGroupRule(formatted);
   };
 
   const handleAddRule = (newRuleId) => {
@@ -296,9 +296,7 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
           )}
         </div>
       ) : (
-        <div className="text-center mt-5 p-5">
-          <h4 className="text-muted">Select an ACL to view configuration</h4>
-        </div>
+        <EmptyState message={"Select an ACL to view configuration"} />
       )}
     </>
   );

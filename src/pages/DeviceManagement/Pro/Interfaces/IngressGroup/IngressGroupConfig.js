@@ -188,6 +188,35 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     }));
   };
 
+  const removeEmptyValues = (obj) => {
+    if (Array.isArray(obj)) {
+      return obj
+        .map(removeEmptyValues)
+        .filter((val) => val !== undefined && val !== null && val !== "");
+    }
+
+    if (typeof obj === "object" && obj !== null) {
+      const cleanedObj = {};
+      Object.entries(obj).forEach(([key, value]) => {
+        const cleanedValue = removeEmptyValues(value);
+        if (
+          cleanedValue !== undefined &&
+          cleanedValue !== null &&
+          cleanedValue !== "" &&
+          (typeof cleanedValue !== "object" ||
+            (Array.isArray(cleanedValue) && cleanedValue.length > 0) ||
+            (!Array.isArray(cleanedValue) &&
+              Object.keys(cleanedValue).length > 0))
+        ) {
+          cleanedObj[key] = cleanedValue;
+        }
+      });
+      return Object.keys(cleanedObj).length > 0 ? cleanedObj : undefined;
+    }
+
+    return obj;
+  };
+
   const handleSave = async () => {
     try {
       if (Object.keys(editedData).length === 0) {
@@ -195,17 +224,15 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         return;
       }
 
-      const transformedData = {};
-      // Object.entries(editedData).forEach(([ingressId, sections]) => {
-      //   transformedData[ingressId] = {};
-      //   Object.entries(sections).forEach(([sectionName, sectionData]) => {
-      //     transformedData[ingressId][
-      //       REVERSE_NAME_MAP[sectionName] || sectionName
-      //     ] = sectionData;
-      //   });
-      // });
+      const cleanedData = removeEmptyValues(editedData);
+      if (!cleanedData || Object.keys(cleanedData).length === 0) {
+        toast.info("No valid changes to save");
+        return;
+      }
 
-      Object.entries(editedData).forEach(([ingressId, sections]) => {
+      const transformedData = {};
+
+      Object.entries(cleanedData).forEach(([ingressId, sections]) => {
         if (!transformedData[ingressId]) {
           transformedData[ingressId] = {};
         }
@@ -214,7 +241,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           const transformedSectionName =
             REVERSE_NAME_MAP[sectionName] || sectionName;
 
-          // Handle "Port List" section as array of values
           if (sectionName === "Port List") {
             transformedData[ingressId][transformedSectionName] = Object.values(
               sectionData || {}
@@ -222,11 +248,11 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             return;
           }
 
-          // Handle primitives (non-objects)
           if (typeof sectionData !== "object" || sectionData === null) {
             transformedData[ingressId][transformedSectionName] = sectionData;
             return;
           }
+
           transformedData[ingressId][transformedSectionName] =
             transformedData[ingressId][transformedSectionName] || {};
 
@@ -244,7 +270,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
             }
           });
 
-          // Special case: "Ingress Configuration" has comma-separated string for Decode Vxlan Port
           if (
             sectionName === "Ingress Configuration" &&
             typeof sectionData["Decode Vxlan Port"] === "string"
@@ -282,7 +307,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         fetchIngressGroupConfig(activeTab, "Update");
         setEditedData({});
       } else {
-        toast.success(response?.message || "Update failed", {
+        toast.error(response?.message || "Update failed", {
           toastId: "ingress-update-error",
           pauseOnFocusLoss: false,
         });
@@ -311,7 +336,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
           pauseOnFocusLoss: false,
         })
         .catch((error) => {
-          toast.error(error?.message ||"Update failed. Please try again.", {
+          toast.error(error?.message || "Update failed. Please try again.", {
             toastId: "ingress-update-error",
             pauseOnFocusLoss: false,
           });

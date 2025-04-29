@@ -6,7 +6,7 @@ export const RULE_TYPES = [
   { value: "ipset4", label: "IPSET 4" },
   { value: "ipset6", label: "IPSET 6" },
   { value: "packet_type", label: "Packet Type" },
-  { value: "imsi", label: "IMSI" },
+  // { value: "imsi", label: "IMSI" },
   { value: "url", label: "URL" },
   { value: "tcpflag", label: "TCP Flag" },
   { value: "regex", label: "Regex" },

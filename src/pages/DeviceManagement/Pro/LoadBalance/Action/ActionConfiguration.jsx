@@ -879,23 +879,31 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
       const edit_mac = {};
       editMacParams.forEach((param) => {
-        if (param === "Edit MAC Switch") {
-          edit_mac["Switch"] = values[param];
-        } else if (param in values && values[param]) {
-          edit_mac[param] = values[param];
-        } else {
+        if (param in values && values[param]) {
+          param === "Edit Mac Switch"
+            ? (edit_mac["Switch"] = values[param])
+            : (edit_mac[param] = values[param]);
+        } else if (
+          values["Edit Mac Switch"] &&
+          values["Edit Mac Switch"] !== 0
+        ) {
           edit_mac[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Edit MAC"][param];
         }
       });
+      console.log("edit_mac", edit_mac);
+
       const add_mac_tag = {};
       macTagParams.forEach((param) => {
         if (param in values && values[param]) {
           param === "Add MAC Tag Switch"
             ? (add_mac_tag["Switch"] = values[param])
             : (add_mac_tag[param] = values[param]);
-        } else {
+        } else if (
+          values["Add MAC Tag Switch"] &&
+          values["Add MAC Tag Switch"] !== 0
+        ) {
           add_mac_tag[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Add MAC Tag"][param];
@@ -907,7 +915,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Sample Output Switch"
             ? (sample_output["Switch"] = values[param])
             : (sample_output[param] = values[param]);
-        } else {
+        } else if (
+          values["Sample Output Switch"] &&
+          values["Sample Output Switch"] !== 0
+        ) {
           sample_output[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Sample Output"][param];
@@ -919,7 +930,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Refill DMAC Hash Switch"
             ? (refill_dmac_hash["Switch"] = values[param])
             : (refill_dmac_hash[param] = values[param]);
-        } else {
+        } else if (
+          values["Refill DMAC Hash Switch"] &&
+          values["Refill DMAC Hash Switch"] !== 0
+        ) {
           refill_dmac_hash[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Refill DMAC Hash"][param];
@@ -931,7 +945,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Desensitization Switch"
             ? (desensitization["Switch"] = values[param])
             : (desensitization[param] = values[param]);
-        } else {
+        } else if (
+          values["Desensitization Switch"] &&
+          values["Desensitization Switch"] !== 0
+        ) {
           desensitization[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Desensitization"][param];
@@ -967,7 +984,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "GRE Encapsulation Switch"
             ? (gre_encapsulation["Switch"] = values[param])
             : (gre_encapsulation[param] = values[param]);
-        } else {
+        } else if (
+          values["GRE Encapsulation Switch"] &&
+          values["GRE Encapsulation Switch"] !== 0
+        ) {
           gre_encapsulation[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["GRE Encapsulation"][param];
@@ -979,7 +999,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header GRE Switch"
             ? (remove_tunnel_header_gre["Switch"] = values[param])
             : (remove_tunnel_header_gre[param] = values[param]);
-        } else {
+        } else if (
+          values["Remove Tunnel Header GRE Switch"] &&
+          values["Remove Tunnel Header GRE Switch"] !== 0
+        ) {
           remove_tunnel_header_gre[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header GRE"][
@@ -993,7 +1016,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header VLAN Switch"
             ? (remove_tunnel_header_vlan["Switch"] = values[param])
             : (remove_tunnel_header_vlan[param] = values[param]);
-        } else {
+        } else if (
+          values["Remove Tunnel Header VLAN Switch"] &&
+          values["Remove Tunnel Header VLAN Switch"] !== 0
+        ) {
           remove_tunnel_header_vlan[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header VLAN"][
@@ -1012,7 +1038,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header VXLAN Switch"
             ? (remove_tunnel_header_vxlan["Switch"] = values[param])
             : (remove_tunnel_header_vxlan[param] = values[param]);
-        } else {
+        } else if (
+          values["Remove Tunnel Header VXLAN Switch"] &&
+          values["Remove Tunnel Header VXLAN Switch"] !== 0
+        ) {
           remove_tunnel_header_vxlan[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header VXLAN"][
@@ -1031,7 +1060,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header MPLS Switch"
             ? (remove_tunnel_header_mpls["Switch"] = values[param])
             : (remove_tunnel_header_mpls[param] = values[param]);
-        } else {
+        } else if (
+          values["Remove Tunnel Header MPLS Switch"] &&
+          values["Remove Tunnel Header MPLS Switch"] !== 0
+        ) {
           remove_tunnel_header_mpls[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header MPLS"][
@@ -1050,7 +1082,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "VXLAN Encapsulation Switch"
             ? (vxlan_encapsulation["Switch"] = values[param])
             : (vxlan_encapsulation[param] = values[param]);
-        } else {
+        } else if (
+          values["VXLAN Encapsulation Switch"] &&
+          values["VXLAN Encapsulation Switch"] !== 0
+        ) {
           vxlan_encapsulation[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["VXLAN Encapsulation"][param];
@@ -1062,7 +1097,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Slice Switch"
             ? (slice["Switch"] = values[param])
             : (slice[param] = values[param]);
-        } else {
+        } else if (values["Slice Switch"] && values["Slice Switch"] !== 0) {
           slice[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Slice"][param];
@@ -1074,7 +1109,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Time Stamping Switch"
             ? (time_stamping["Switch"] = values[param])
             : (time_stamping[param] = values[param]);
-        } else {
+        } else if (
+          values["Time Stamping Switch"] &&
+          values["Time Stamping Switch"] !== 0
+        ) {
           time_stamping[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Time Stamping"][param];
@@ -1086,7 +1124,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Designated Strip Switch"
             ? (designated_strip["Switch"] = values[param])
             : (designated_strip[param] = values[param]);
-        } else {
+        } else if (
+          values["Designated Strip Switch"] &&
+          values["Designated Strip Switch"] !== 0
+        ) {
           designated_strip[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Designated Strip"][param];
@@ -1120,19 +1161,26 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Add Tenant Tag Switch"
             ? (add_tenant_tag["Switch"] = values[param])
             : (add_tenant_tag[param] = values[param]);
-        } else {
+        } else if (
+          values["Add Tenant Tag Switch"] &&
+          values["Add Tenant Tag Switch"] !== 0
+        ) {
           add_tenant_tag[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Add Tenant Tag"][param];
         }
       });
       const erspan_encapsulation = {};
+
       erspanEncapsulationParams.forEach((param) => {
         if (param in values && values[param]) {
           param === "Erspan Encapsulation Switch"
             ? (erspan_encapsulation["Switch"] = values[param])
             : (erspan_encapsulation[param] = values[param]);
-        } else {
+        } else if (
+          values["Erspan Encapsulation Switch"] &&
+          values["Erspan Encapsulation Switch"] !== 0
+        ) {
           erspan_encapsulation[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Erspan Encapsulation"][
