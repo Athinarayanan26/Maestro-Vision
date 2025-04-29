@@ -278,6 +278,11 @@ const RuleConfigForm = ({
       return;
     }
 
+    if (ruleType === "tcpflag" && !selectedRuleTypes.length) {
+      formData[ruleType]["Any Length Enable"] = formData[ruleType]["Any Length Enable"] ?? 0;
+      console.log("value", formData[ruleType]["Any Length Enable"])
+    }
+
     if (ruleType === "combined" && !selectedRuleTypes.length) {
       toast.error("Please select at least one rule type");
       return;
@@ -295,6 +300,10 @@ const RuleConfigForm = ({
         let currentTypeData = [];
         if (lastFormEntry.length > 1) {
           lastFormEntry.map((item) => {
+              if (item === "tcpflag") {
+                formData[item]["Any Length Enable"] = formData[item]["Any Length Enable"] ?? 0;
+                console.log("combined", formData[item]["Any Length Enable"])
+              }
             currentTypeData.push({
               "Rule Cfg": formData[item],
               "Rule Type": item,

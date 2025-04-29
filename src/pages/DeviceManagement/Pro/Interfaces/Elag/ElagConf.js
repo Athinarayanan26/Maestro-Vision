@@ -6,9 +6,12 @@ import { DOMAIN, PORT_8081, PROTOCOL , GET_ELAG_CONFIG , CREATE_ELAG_NEW_CONFIG}
 import { toast } from 'react-toastify';
 import NoDataFound from '../../NoData';
 import { useDeviceManagement } from '../../../Context/DeviceManagementContext';
-
+import { useDispatch, useSelector } from "react-redux";
+import { MultiSelect } from "react-multi-select-component";
+import { getSflowConfigData } from "../../../../../store/AdvancedPacketBroker/action";
 
 const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, ref) {
+  const dispatch = useDispatch();
   const { isAdmin } = useDeviceManagement();
   const [elagInfo, setElagInfo] = useState({});
   const [originalElagInfo, setOriginalElagInfo] = useState({}); // Store original data
@@ -34,6 +37,17 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
     loadBalanceMode: '',
     isDynamicOrElastic: ''
   });
+  const { pro_getsflowconfig } = useSelector((state) => ({
+    pro_getsflowconfig: state?.AdvancedPP_reducer?.pro_getsflowconfig,
+  }));
+
+  const transformInputToOutput = (inputData) => {
+    return Object.keys(inputData !== undefined ? inputData : {}).map((key) => ({
+      value: key,
+      label: key,
+    }));
+  };
+  const options = transformInputToOutput(pro_getsflowconfig["Interface Id"]);
   const [openPopover, setOpenPopover] = useState('');
 
   // Add this function to handle filter changes
@@ -59,6 +73,10 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
   };
 
   const [formData, setFormData] = useState(initialFormData);
+
+  useEffect(() => {
+    dispatch(getSflowConfigData( deviceIpAddress ));
+  }, [deviceIpAddress, dispatch]);
 
   useEffect(() => {
     fetchElagInfo();
@@ -98,15 +116,27 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
     }
   };
 
-  const handleInputChange = (e, elagId) => {
-    const { name, value } = e.target;
-    setElagInfo(prevState => ({
-      ...prevState,
-      [elagId]: {
-        ...prevState[elagId],
-        [name]: name === 'interfaces' ? value.split(',').map(item => item.trim()) : value
-      }
-    }));
+  const handleInputChange = (eOrSelected, elagId) => {
+    if (Array.isArray(eOrSelected)) {
+      // It's from MultiSelect
+      setElagInfo(prevState => ({
+        ...prevState,
+        [elagId]: {
+          ...prevState[elagId],
+          Interfaces: eOrSelected.map(opt => opt.value),
+        },
+      }));
+    } else {
+      // It's a DOM event (Input change)
+      const { name, value } = eOrSelected.target;
+      setElagInfo(prevState => ({
+        ...prevState,
+        [elagId]: {
+          ...prevState[elagId],
+          [name]: value,
+        },
+      }));
+    }
   };
 
   const handleDelete = async (elagId) => {
@@ -208,45 +238,49 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
 
   const handleBulkEdit = async () => {
     setIsSaving(true);
-    try {
-      const requestBody = {
-        deviceId: deviceIpAddress,
-        isUpdate: true,
-      };
+    const requestBody = {
+      deviceId: deviceIpAddress,
+      isUpdate: true,
+    };
 
-      if (showNewElagForm && formData.elagId) {
-        const errors = {};
-        Object.keys(formData).forEach(key => {
-          if (formData[key] === '' && (key === 'elagId' || key === 'admin_status' || key === 'interfaces')) {
-            errors[key] = `${key} is required`;
-          }
-        });
-
-        const elagIdValue = parseInt(formData.elagId);
-        if (isNaN(elagIdValue) || elagIdValue < 0 || elagIdValue > 64) {
-          errors.elagId = 'ELAG ID must be between 0 and 64';
+    if (showNewElagForm && formData.elagId) {
+      const errors = {};
+      Object.keys(formData).forEach(key => {
+        if (formData[key] === '' && (key === 'elagId' || key === 'admin_status' || key === 'interfaces')) {
+          errors[key] = `${key} is required`;
         }
+      });
 
-        if (Object.keys(errors).length > 0) {
-          setFormErrors(errors);
-          setIsSaving(false);
-          return;
-        }
-
-        requestBody.isUpdate = false;
-        requestBody[formData.elagId] = {
-          "Interfaces": formData.interfaces,
-          "Admin Status": formData.admin_status,
-          "Load Balance Mode": formData.load_balance_mode,
-          "Load Balance Weight": formData.load_balance_weight,
-          "Is Dynamic Or Elastic": formData.is_dynamic_or_elastic
-        };
+      const elagIdValue = parseInt(formData.elagId);
+      if (isNaN(elagIdValue) || elagIdValue < 0 || elagIdValue > 64) {
+        errors.elagId = 'ELAG ID must be between 0 and 64';
       }
 
+      if (Object.keys(errors).length > 0) {
+        setFormErrors(errors);
+        setIsSaving(false);
+        return;
+      }
+
+      requestBody.isUpdate = false;
+      requestBody[formData.elagId] = {
+        "Interfaces": Array.isArray(formData.interfaces)
+          ? formData.interfaces.map(item => item.value)
+          : formData.interfaces,
+        "Admin Status": formData.admin_status,
+        "Load Balance Mode": formData.load_balance_mode,
+        "Load Balance Weight": formData.load_balance_weight,
+        "Is Dynamic Or Elastic": formData.is_dynamic_or_elastic
+      };
+    }
 
       selectedRows.forEach(elagId => {
         const elagData = {
-          "Interfaces": elagInfo[elagId]['Interfaces'],
+         "Interfaces": Array.isArray(elagInfo[elagId]['Interfaces'])
+           ? elagInfo[elagId]['Interfaces'].map(item =>
+               typeof item === 'object' && item !== null ? item.value : item
+             )
+           : elagInfo[elagId]['Interfaces'],
           "Admin Status": elagInfo[elagId]['Admin Status'],
           "Load Balance Mode": elagInfo[elagId]['Load Balance Mode'],
           "Load Balance Weight": elagInfo[elagId]['Load Balance Weight'],
@@ -262,7 +296,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
 
         requestBody[elagId] = elagData;
       });
-
+      try {
       const response = await axios.post(CREATE_ELAG_NEW_CONFIG, requestBody);
       
       if (response?.statusCode === 200) {
@@ -320,8 +354,8 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
 
   return (
     <React.Fragment>
-      <div className="table-responsive">
-        <Table bordered striped className="mb-0">
+      <div>
+        <Table bordered striped className="mb-13">
           <thead>
             <tr
               onMouseEnter={() => setHoveredRow('header')}
@@ -585,16 +619,20 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                   <FormFeedback>{formErrors.admin_status}</FormFeedback>
                 </td>
                 <td className="align-middle">
-                  <Input
-                    type="text"
-                    id="interfaces"
-                    name="interfaces"
-                    value={formData.interfaces.join(', ')}
-                    onChange={handleNewElagInputChange}
-                    invalid={isSubmitted && !!formErrors.interfaces}
-                    disabled={isSubmitting}
-                  />
-                  <FormFeedback>{formErrors.interfaces}</FormFeedback>
+                <MultiSelect
+                  options={options.sort((a, b) =>
+                    a.value.localeCompare(b.value, undefined, { numeric: true })
+                  )}
+                  value={formData.interfaces}
+                  onChange={(selected) =>
+                    setFormData({ ...formData, interfaces: selected })
+                  }
+                  labelledBy="Select Interfaces"
+                  isDisabled={isSubmitting}
+                />
+                {isSubmitted && formErrors.interfaces && (
+                  <div className="invalid-feedback d-block">{formErrors.interfaces}</div>
+                )}
                 </td>
                 <td className="align-middle">
                   <Input
@@ -688,16 +726,25 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
                 </td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (
-                    <Input
-                      type="text"
-                      name="Interfaces"
-                      value={elagInfo[elagId]?.Interfaces || ''}
-                      onChange={(e) => handleInputChange(e, elagId)}
-                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                    <MultiSelect
+                      options={options.sort((a, b) =>
+                        a.value.localeCompare(b.value, undefined, { numeric: true })
+                      )}
+                      value={
+                        (elagInfo[elagId]?.Interfaces || []).map(item =>
+                          options.find(opt => opt.value === item) || { label: item, value: item }
+                        )
+                      }
+                      onChange={(selected) =>
+                        handleInputChange(selected, elagId)
+                      }
+                      labelledBy="Select Interfaces"
+                      isDisabled={isSubmitting}
                     />
-                  ) : (
-                    Array.isArray(elagInfo[elagId]?.Interfaces) ? elagInfo[elagId]?.Interfaces.join(', ') : ''
-                  )}
+                     ) : (
+                        // fallback content for non-editing view
+                        elagInfo[elagId]?.Interfaces?.join(', ')
+                      )}
                 </td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (

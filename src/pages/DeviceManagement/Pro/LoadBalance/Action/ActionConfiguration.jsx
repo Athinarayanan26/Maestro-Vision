@@ -2250,8 +2250,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       "Edit MAC",
                       "Edit Mac Type"
                     )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
+                    onChange={createNewAction.handleChange}
+                    onBlur={createNewAction.handleBlur}
                     disabled={editMacSwitchValue !== 1}
                   >
                     <option value="">Select Type</option>

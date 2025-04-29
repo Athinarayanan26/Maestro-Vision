@@ -102,13 +102,13 @@ const ElagConfigModal = ({ isOpen, toggle, elagData, deviceID, onConfigUpdate })
         "Load Balance Mode": originalData["Load Balance Mode"] || "",
         "Is Dynamic Or Elastic": originalData["Is Dynamic Or Elastic"] || "dynamic"
       });
-      
+
       console.log("Failed save");
-      
+
       handleRefresh();
     }
     finally {
-      
+
         setIsSaving(false); 
       }
   };
