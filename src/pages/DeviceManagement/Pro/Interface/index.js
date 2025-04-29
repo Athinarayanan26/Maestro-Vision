@@ -441,6 +441,25 @@ const Interface = (props) => {
       });
     }
 
+    const sortByName = (a, b) => {
+      const parse = (str) =>
+        str.split(/(\d+|_)/).map((part) => {
+          if (part === "_") return "";
+          return isNaN(part) ? part : parseInt(part, 10);
+        });
+
+      const aParts = parse(a.name);
+      const bParts = parse(b.name);
+
+      for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
+        if (aParts[i] === undefined) return -1;
+        if (bParts[i] === undefined) return 1;
+        if (aParts[i] < bParts[i]) return -1;
+        if (aParts[i] > bParts[i]) return 1;
+      }
+      return 0;
+    };
+
     const separateOddEven = (list) => {
       return {
         oddPorts: list.filter((_, i) => i % 2 === 0),
@@ -450,8 +469,9 @@ const Interface = (props) => {
 
     const { oddPorts: firstRowOdd, evenPorts: firstRowEven } =
       separateOddEven(updatedPorts);
+
     const { oddPorts: secondRowOdd, evenPorts: secondRowEven } =
-      separateOddEven(newPorts);
+      separateOddEven(newPorts.sort(sortByName));
 
     const renderRow = (ports, isTopRow) => (
       <div style={{ display: "flex", gap: "1px", marginBottom: "10px" }}>
