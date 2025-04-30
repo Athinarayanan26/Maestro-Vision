@@ -738,7 +738,7 @@ const DeviceManagentSetupFlow = ({
         draggable: false,
         selectable: false,
         data: {
-          label: "No Action found. Create new action.",
+          label: "No Rule To Action found. Create new rule to action.",
         },
         position: { x: centerX, y: centerY },
         style: {
