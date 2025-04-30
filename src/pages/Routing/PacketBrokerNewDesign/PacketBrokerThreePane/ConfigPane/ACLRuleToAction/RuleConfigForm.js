@@ -49,7 +49,7 @@ const RuleConfigForm = ({
   const [ruleId, setRuleId] = useState(newRule);
   const [formData, setFormData] = useState({});
   const [initialFormData, setInitialFormData] = useState({});
-  const [isEdit, setIsEdit] = useState(!!selectedRule);
+  const [isEdit, setIsEdit] = useState(false);
   const [showForm, setShowForm] = useState(true);
   const [selectedRuleTypes, setSelectedRuleTypes] = useState([]);
   const [combinedRules, setCombinedRules] = useState([]);
@@ -128,7 +128,7 @@ const RuleConfigForm = ({
       }
       console.log("1");
 
-      setIsEdit(true);
+      // setIsEdit(true);
       setShowForm(true);
     } else {
       setRuleType("");
@@ -137,7 +137,7 @@ const RuleConfigForm = ({
       setInitialFormData({});
       setCombinedRules([]);
       setSelectedRuleTypes([]);
-      setIsEdit(false);
+      // setIsEdit(false);
       console.log("2");
 
       setShowForm(true);
@@ -146,7 +146,8 @@ const RuleConfigForm = ({
 
   useEffect(() => {
     if (!isEdit && !isNew && newRule !== "new") {
-      setIsEdit(true);
+      // setIsEdit(true);
+      setIsEdit(false);
     } else {
       setIsEdit(false);
       setFormData({});
@@ -481,15 +482,12 @@ const RuleConfigForm = ({
                     color: "#ffc107",
                     opacity: isEdit ? 0.6 : 1,
                   }}
+                  data-toggle="tooltip"
+                  data-placement="left"
+                  title={`Reset Fields`}
                 >
                   <RiBrush2Line style={{ fontSize: "14px" }} />
                 </Button>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target={`resetBtn${index}`}
-                >
-                  Reset {type.label} Fields
-                </UncontrolledTooltip>
               </div>
               {renderTypeSpecificFields(type.value)}
             </div>
@@ -541,10 +539,7 @@ const RuleConfigForm = ({
                   name={field.name}
                   isEnabled={formData?.[type]?.[field.name]}
                   onToggle={(value) => {
-                    // Update local state
                     handleInputChange(field.name, type, value);
-
-                    // Use your existing handler
                   }}
                   isDisabled={isEdit}
                 />
@@ -603,6 +598,9 @@ const RuleConfigForm = ({
           <Button
             id={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
             onClick={handleSubmit}
+            data-toggle="tooltip"
+            data-placement="left"
+            title={isEdit ? "Update Rule" : "Save Rule"}
             disabled={isLoading || (isEdit && !hasChanges()) || !isFormValid()}
             style={{
               width: "30px",
@@ -627,14 +625,12 @@ const RuleConfigForm = ({
               <RiSaveLine style={{ fontSize: "14px" }} />
             )}
           </Button>
-          <UncontrolledTooltip
-            placement="bottom"
-            target={isEdit ? "updateRuleBtn" : "saveRuleBtn"}
-          >
-            {isEdit ? "Update Rule" : "Save Rule"}
-          </UncontrolledTooltip>
+
           <Button
             id="globalResetBtn"
+            data-toggle="tooltip"
+            data-placement="left"
+            title="Reset All Fields"
             onClick={handleGlobalReset}
             disabled={
               !hasFormData(formData) ||
@@ -662,15 +658,14 @@ const RuleConfigForm = ({
           >
             <RiBrush2Line style={{ fontSize: "14px" }} />
           </Button>
-          <UncontrolledTooltip placement="bottom" target="globalResetBtn">
-            Reset All Fields
-          </UncontrolledTooltip>
 
           {!isNew && (
             <>
               {" "}
               <Button
-                id="reloadBtn"
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Delete current rule"
                 style={{ ...DeleteButton, width: "28px", height: "28px" }}
                 disabled={
                   isEdit &&
@@ -683,17 +678,14 @@ const RuleConfigForm = ({
                   style={{ fontSize: "14px" }}
                 />
               </Button>
-              <UncontrolledTooltip placement="bottom" target="reloadBtn">
-                Delete current rule
-              </UncontrolledTooltip>
-              <Button
+              {/* <Button
                 style={{ ...EditButton, width: "28px", height: "28px" }}
                 onClick={() => {
                   setIsEdit(!isEdit);
                 }}
               >
                 <i className="ri-edit-line" />
-              </Button>
+              </Button> */}
             </>
           )}
         </div>
