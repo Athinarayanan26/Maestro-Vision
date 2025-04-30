@@ -187,7 +187,6 @@ public class ScheduledTaskForDeviceProcessEntity {
             (advanceEntityList).parallelStream().forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
-                        long startTime = System.nanoTime();  // Start timer
 
                         List<CompletableFuture<Void>> futures = Arrays.asList(
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSystem(device.getDeviceId())),
@@ -210,9 +209,6 @@ public class ScheduledTaskForDeviceProcessEntity {
                         // Wait for all tasks to complete
                         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
 
-                        long endTime = System.nanoTime();  // End timer
-                        long durationInMillis = (endTime - startTime) / 1_000_000;
-                        System.out.println("Execution time: " + durationInMillis + " ms");
                     }
                 }
             });
