@@ -867,7 +867,7 @@ public class AdvancePacketBrokerService {
             */
             JSONObject interfacesPhystatNode = deviceGetCall.invokeREST(deviceId, "interfaces/phy_stat");
             interfaces.setPhyStat(interfacesPhystatNode.toMap());
-            updateInterfaceStat(deviceId, interfacesPhystatNode.toMap());
+            //updateInterfaceStat(deviceId, interfacesPhystatNode.toMap());
 
             if (advancePBDeviceRepository.existsById(deviceId)) {
                 interfaceRepository.save(interfaces);

@@ -201,7 +201,7 @@ public class ScheduledTaskForDeviceProcessEntity {
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSnmp(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateRule2Action(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateFlow(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateLldp(device.getDeviceId())),
+                                //CompletableFuture.runAsync(() -> advancePacketBrokerService.updateLldp(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateInterfaces(device.getDeviceId())),
                                 CompletableFuture.runAsync(() -> advancePacketBrokerService.updateIngressGroup(device.getDeviceId()))
                         );
