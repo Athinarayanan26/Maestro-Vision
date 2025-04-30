@@ -6,7 +6,6 @@ import {
   AccordionBody,
   Button,
   Input,
-  Spinner,
 } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import {
@@ -76,6 +75,10 @@ const ACLRuleToAction = () => {
   useEffect(() => {
     if (!selectedGroup || !selectedDevice) return;
 
+    fetchGroupRule();
+  }, [EditMap?.["Group ID"], selectedGroup, selectedDevice]);
+
+  const fetchGroupRule = () => {
     setLoading(true);
 
     const payload = {
@@ -125,8 +128,7 @@ const ACLRuleToAction = () => {
         toast.error(errorMessage);
       })
       .finally(() => setLoading(false));
-  }, [EditMap?.["Group ID"], selectedGroup, selectedDevice]);
-
+  };
   const handleInputChange = (key, field, value) => {
     setFormData((prev) => ({
       ...prev,
@@ -297,7 +299,7 @@ const ACLRuleToAction = () => {
             className="d-flex flex-row gap-2 justify-content-end"
             style={{ padding: "0px 5px" }}
           >
-            <Button
+            <button
               disabled={selectedRows.length === 0 || loading}
               style={{
                 ...DeleteButton,
@@ -310,12 +312,19 @@ const ACLRuleToAction = () => {
                 e.stopPropagation();
                 handleDeleteRule();
               }}
+              data-toggle="tooltip"
+              data-placement="left"
+              title="Unbind"
             >
               <i className="ri-delete-bin-line" />
-            </Button>
-            <Button
+            </button>
+
+            <button
               className="btn btn-success mb-2 btn-sm"
               disabled={loading}
+              data-toggle="tooltip"
+              data-placement="left"
+              title="Add rule"
               onClick={() => setShowNewRuleInput(true)}
               style={{
                 width: "28px",
@@ -332,7 +341,7 @@ const ACLRuleToAction = () => {
               }}
             >
               <i className="ri-add-circle-line" />
-            </Button>
+            </button>
           </div>
         ) : (
           <div style={{ display: "flex", gap: "8px" }}>
@@ -343,18 +352,40 @@ const ACLRuleToAction = () => {
               placeholder="Enter Rule ID"
               style={{ width: "200px" }}
             />
+
             <Button
+              data-toggle="tooltip"
+              data-placement="left"
+              title="Add rule"
               color="success"
               onClick={handleAddRule}
               style={{
                 background: "#10b981",
                 borderColor: "#10b981",
-                padding: "6px 12px",
+                padding: "6px 10px",
                 fontSize: "14px",
                 borderRadius: "4px",
               }}
             >
               Add
+            </Button>
+
+            <Button
+             data-toggle="tooltip"
+             data-placement="left"
+             title="Clear"
+              color="danger"
+              onClick={() => setShowNewRuleInput(false)}
+              style={{
+                background: "rgb(255, 230, 230)",
+                color: "rgb(239, 68, 68)",
+                border: "1px solid rgb(239, 68, 68)",
+                padding: "6px 10px",
+                fontSize: "14px",
+                borderRadius: "4px",
+              }}
+            >
+              x
             </Button>
           </div>
         )}
@@ -429,6 +460,7 @@ const ACLRuleToAction = () => {
                       isNew={ruleList[key]?.isNew}
                       updateRuleList={updateRuleList}
                       selectedRule={ruleList[key]}
+                      onSubmit={fetchGroupRule}
                     />
                   </AccordionBody>
                 </AccordionItem>

@@ -119,20 +119,20 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
         const isAllSelected = selectedFields.length === STATS_FIELDS.length;
         
         let response;
-        if (isAllSelected) {
+        // if (isAllSelected) {
           response = await axios.post(CLEAR_ALL_NETFLOW_STATS, {
             deviceId,
           });
-        } else {
-          response = await axios.post(CLEAR_NETFLOW_STAT, {
-            deviceId,
-            isUpdate: true,
-            ...selectedFields.reduce((acc, field) => ({
-              ...acc,
-              [field]: 0
-            }), {})
-          });
-        }
+        // } else {
+        //   response = await axios.post(CLEAR_NETFLOW_STAT, {
+        //     deviceId,
+        //     isUpdate: true,
+        //     ...selectedFields.reduce((acc, field) => ({
+        //       ...acc,
+        //       [field]: 0
+        //     }), {})
+        //   });
+        // }
 
         if (response?.statusCode === 200) {
           toast.success(`Stats cleared successfully for ${isAllSelected ? 'all fields' : selectedFields.join(', ')}`, {
@@ -170,7 +170,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
               onMouseEnter={() => setIsHeaderHovered(true)}
               onMouseLeave={() => setIsHeaderHovered(false)}
             >
-              <th style={{ width: '50px' }} className="text-center">
+              {/* <th style={{ width: '50px' }} className="text-center">
                 <Input
                   type="checkbox"
                   onChange={handleSelectAll}
@@ -180,7 +180,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
                     transition: 'opacity 0.2s ease'
                   }}
                 />
-              </th>
+              </th> */}
               <th>
                 <div style={{ 
                   display: 'flex', 
@@ -227,7 +227,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
                   transition: 'background-color 0.2s ease'
                 }}
               >
-                <td className="text-center">
+                {/* <td className="text-center">
                   <Input
                     type="checkbox"
                     checked={selectedFields.includes(key)}
@@ -237,7 +237,7 @@ const NetflowStats = forwardRef(function NetflowStats({ onSelectionChange, isRel
                       transition: 'opacity 0.2s ease'
                     }}
                   />
-                </td>
+                </td> */}
                 <td>{key}</td>
                 <td style={{ textAlign: 'center' }}>
                   {loading ? (

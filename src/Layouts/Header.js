@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link,useLocation } from "react-router-dom";
-import {
-  Dropdown,
-  DropdownMenu,
-  DropdownToggle,
-  Form,
-} from "reactstrap";
+import { Link, useLocation } from "react-router-dom";
+import { Dropdown, DropdownMenu, DropdownToggle, Form } from "reactstrap";
 
 import logoSm from "../assets/images/ECI_LOGO-transformed.png";
 import logoDark from "../assets/images/ECI_LOGO-transformed.png";
@@ -28,15 +23,17 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
   };
 
   const dispatch = useDispatch();
-  const { sidebarVisibilitytype } = useSelector((state) => ({
-    sidebarVisibilitytype: state.Layout.sidebarVisibilitytype,
-  }));
+  const sidebarVisibilitytype = useSelector(
+    (state) => state.Layout.sidebarVisibilitytype
+  );
   useEffect(() => {
-    dispatch(postlatestalarmeventdata({
-      pageNo: 1,
-      pageSize: 1000,
-      isLatest: true
-    }));
+    dispatch(
+      postlatestalarmeventdata({
+        pageNo: 1,
+        pageSize: 1000,
+        isLatest: true,
+      })
+    );
   }, [dispatch]);
   const toogleMenuBtn = () => {
     var windowSize = document.documentElement.clientWidth;
@@ -78,10 +75,11 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
     }
   };
 
-  const isDeviceDetailsPage = location.pathname.includes('/device/');
-  const deviceId = isDeviceDetailsPage ? location.pathname.split('/')[2] : null;
-  const vendorType = isDeviceDetailsPage ? location.pathname.split('/')[3] : null;
-
+  const isDeviceDetailsPage = location.pathname.includes("/device/");
+  const deviceId = isDeviceDetailsPage ? location.pathname.split("/")[2] : null;
+  const vendorType = isDeviceDetailsPage
+    ? location.pathname.split("/")[3]
+    : null;
 
   return (
     <React.Fragment>
@@ -115,7 +113,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                 style={{
                   width: "auto !important",
                   position: "relative !important",
-                  marginTop: '10px'
+                  marginTop: "10px",
                 }}
               >
                 <div id="scrollbar">
@@ -126,36 +124,102 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                         <span data-key="t-menu">Menu</span>
                       </li>
                       <li className="nav-item">
-                  <Link 
-                    className={`nav-link menu-link ${location.pathname === '/dashboard' ? 'active' : ''}`} 
-                    to="/dashboard"
-                    style={location.pathname === '/dashboard' ? {color: '#your-active-color'} : {}}
-                  >
-                    <i className="ri-pie-chart-2-fill" style={location.pathname === '/dashboard' ? {color: '#your-active-color'} : {}}></i>
-                    <span data-key="t-apps" style={location.pathname === '/dashboard' ? {color: '#your-active-color'} : {}}>Dashboard</span>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link 
-                    className={`nav-link menu-link ${location.pathname === '/topology' ? 'active' : ''}`} 
-                    to="/topology"
-                    style={location.pathname === '/topology' ? {color: '#your-active-color'} : {}}
-                  >
-                    <i className="ri-flow-chart" style={location.pathname === '/topology' ? {color: '#your-active-color'} : {}}></i>
-                    <span data-key="t-apps" style={location.pathname === '/topology' ? {color: '#your-active-color'} : {}}>Topology</span>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link 
-                    className={`nav-link menu-link ${location.pathname === '/devices' ? 'active' : ''}`} 
-                    to="/devices"
-                    style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}
-                  >
-                    <i className="ri-server-fill" style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}></i>
-                    <span data-key="t-apps" style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}>Inventory</span>
-                  </Link>
-                </li>
-                {/* <li className="nav-item">
+                        <Link
+                          className={`nav-link menu-link ${
+                            location.pathname === "/dashboard" ? "active" : ""
+                          }`}
+                          to="/dashboard"
+                          style={
+                            location.pathname === "/dashboard"
+                              ? { color: "#your-active-color" }
+                              : {}
+                          }
+                        >
+                          <i
+                            className="ri-pie-chart-2-fill"
+                            style={
+                              location.pathname === "/dashboard"
+                                ? { color: "#your-active-color" }
+                                : {}
+                            }
+                          ></i>
+                          <span
+                            data-key="t-apps"
+                            style={
+                              location.pathname === "/dashboard"
+                                ? { color: "#your-active-color" }
+                                : {}
+                            }
+                          >
+                            Dashboard
+                          </span>
+                        </Link>
+                      </li>
+                      <li className="nav-item">
+                        <Link
+                          className={`nav-link menu-link ${
+                            location.pathname === "/topology" ? "active" : ""
+                          }`}
+                          to="/topology"
+                          style={
+                            location.pathname === "/topology"
+                              ? { color: "#your-active-color" }
+                              : {}
+                          }
+                        >
+                          <i
+                            className="ri-flow-chart"
+                            style={
+                              location.pathname === "/topology"
+                                ? { color: "#your-active-color" }
+                                : {}
+                            }
+                          ></i>
+                          <span
+                            data-key="t-apps"
+                            style={
+                              location.pathname === "/topology"
+                                ? { color: "#your-active-color" }
+                                : {}
+                            }
+                          >
+                            Topology
+                          </span>
+                        </Link>
+                      </li>
+                      <li className="nav-item">
+                        <Link
+                          className={`nav-link menu-link ${
+                            location.pathname === "/devices" ? "active" : ""
+                          }`}
+                          to="/devices"
+                          style={
+                            location.pathname === "/devices"
+                              ? { color: "#your-active-color" }
+                              : {}
+                          }
+                        >
+                          <i
+                            className="ri-server-fill"
+                            style={
+                              location.pathname === "/devices"
+                                ? { color: "#your-active-color" }
+                                : {}
+                            }
+                          ></i>
+                          <span
+                            data-key="t-apps"
+                            style={
+                              location.pathname === "/devices"
+                                ? { color: "#your-active-color" }
+                                : {}
+                            }
+                          >
+                            Inventory
+                          </span>
+                        </Link>
+                      </li>
+                      {/* <li className="nav-item">
                   <Link 
                     className={`nav-link menu-link ${location.pathname === '/user' ? 'active' : ''}`} 
                     to="/user"
@@ -165,8 +229,8 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     <span data-key="t-apps" style={location.pathname === '/user' ? {color: '#your-active-color'} : {}}>Users</span>
                   </Link>
                 </li> */}
-                
-                {/* {deviceId && (
+
+                      {/* {deviceId && (
                 <div className="d-flex align-items-center ms-3">
                    
                   <span className="badge bg-soft-info text-info px-3 py-2 rounded-3 fs-12 fw-medium d-flex align-items-center gap-2">
@@ -183,7 +247,6 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                           <span data-key="t-apps">Events</span>
                         </Link>
                       </li> */}
-                   
                     </ul>
                   </div>
                 </div>
@@ -244,10 +307,9 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
               <NotificationDropdown />
 
               {/* ProfileDropdown */}
-              <div style={{marginLeft:'-10px'}}>
-              <ProfileDropdown />
+              <div style={{ marginLeft: "-10px" }}>
+                <ProfileDropdown />
               </div>
-             
             </div>
           </div>
         </div>
