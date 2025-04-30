@@ -1079,6 +1079,10 @@ export const pro_get_group_rule_list = (data) => {
   return api.create(url.GET_ACL_GROUP_RULE_LIST, data);
 };
 
+export const pro_get_group_priority_lists = (data) => {
+  return api.create(url.GET_ACL_GROUP_PRIORITY_LIST, data);
+};
+
 export const pro_get_rule2action_list = (data) => {
   return api.create(url.PRO_GET_RULE2ACTION_URL, data);
 };

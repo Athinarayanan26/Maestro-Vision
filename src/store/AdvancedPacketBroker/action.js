@@ -183,6 +183,10 @@ import {
   PRO_GET_INTERFACE_INTFINFO_SUCCESS,
   PRO_GET_INTERFACE_INTFINFO_FAIL,
   PRO_GET_INTERFACE_INTFINFO_DATA,
+  PRO_GET_GROUP_PRIORITY_INIT,
+  PRO_GET_GROUP_PRIORITY_SUCCESS,
+  PRO_GET_GROUP_PRIORITY_FAIL,
+  PRO_GET_GROUP_PRIORITY_DATA,
 } from "./actionTypes";
 
 // Get device list
@@ -728,6 +732,26 @@ export const getGroupRuleFail = (error) => ({
 
 export const getGroupRuleData = (data) => ({
   type: PRO_GET_GROUP_RULE_DATA,
+  payload: data,
+});
+
+// Group Priority 
+export const getGroupPriorityInit = () => ({
+  type: PRO_GET_GROUP_PRIORITY_INIT,
+});
+
+export const getGroupPrioritySuccess = (data) => ({
+  type: PRO_GET_GROUP_PRIORITY_SUCCESS,
+  payload: data,
+});
+
+export const getGroupPriorityFail = (error) => ({
+  type: PRO_GET_GROUP_PRIORITY_FAIL,
+  payload: error,
+});
+
+export const getGroupPriorityData = (data) => ({
+  type: PRO_GET_GROUP_PRIORITY_DATA,
   payload: data,
 });
 

@@ -107,7 +107,9 @@ const IPReass = () => {
         deviceId: deviceId,
         isUpdate: true,
       };
-      selectedRows.forEach((field) => {
+      const allKeys = filteredData.map((field) => field);
+
+      allKeys.forEach((field) => {
         payload[field] = 0;
       });
 
@@ -193,7 +195,7 @@ const IPReass = () => {
                 <Button
                   id="clearStatsBtn"
                   onClick={clearStats}
-                  disabled={selectedRows.length === 0 || clearingStats}
+                  disabled={clearingStats}
                   style={{
                     ...ipReassemblyStyles.clearButton,
                     opacity: clearingStats ? 0.6 : 1,
@@ -224,7 +226,7 @@ const IPReass = () => {
               onMouseEnter={() => setIsHeaderHovered(true)}
               onMouseLeave={() => setIsHeaderHovered(false)}
             >
-              <th
+              {/* <th
                 style={ipReassemblyStyles.headerCheckbox}
                 className="text-center"
               >
@@ -244,7 +246,7 @@ const IPReass = () => {
                     ...ipReassemblyStyles.checkboxTransition,
                   }}
                 />
-              </th>
+              </th> */}
               <th style={{ textAlign: "center" }}>
                 <div
                   style={{
@@ -297,7 +299,7 @@ const IPReass = () => {
                 onMouseEnter={() => setHoveredRow(field)}
                 onMouseLeave={() => setHoveredRow(null)}
               >
-                <td className="text-center">
+                {/* <td className="text-center">
                   {(hoveredRow === field || selectedRows.length > 0) && (
                     <Input
                       type="checkbox"
@@ -305,7 +307,7 @@ const IPReass = () => {
                       onChange={() => handleRowSelect(field)}
                     />
                   )}
-                </td>
+                </td> */}
                 <td>{field}</td>
                 {loading ? (
                   <td>

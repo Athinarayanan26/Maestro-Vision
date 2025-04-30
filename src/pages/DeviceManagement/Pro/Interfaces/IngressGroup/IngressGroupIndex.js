@@ -10,12 +10,14 @@ import {
 import IngressGroupConfig from "./IngressGroupConfig";
 import IngressGroupStats from "./IngressGroupStats";
 import IngressGroupStatus from "./IngressGroupStatus";
+import { DeleteButton } from "../../CommonStyle";
 
 const IngressGroupIndex = () => {
   const [activeTab, setActiveTab] = useState("stats");
   const [isSaving, setIsSaving] = useState(false);
   const [isClearing, setIsClearing] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isDelete, setIsDelete] = useState(false);
   const [selectedInterfaces, setSelectedInterfaces] = useState([]);
   const statsRef = useRef();
   const configRef = useRef();
@@ -60,6 +62,18 @@ const IngressGroupIndex = () => {
       }
     } finally {
       setIsRefreshing(false);
+    }
+  };
+
+  const handleDelete = () => {
+    setIsDelete(true);
+    try {
+      if (activeTab === "config" && configRef.current) {
+        configRef.current.handleDelete();
+        configRef.current.handleReferesh();
+      }
+    } finally {
+      setIsDelete(false);
     }
   };
 
@@ -176,7 +190,7 @@ const IngressGroupIndex = () => {
           <Button
             id="refreshButton"
             onClick={handleRefresh}
-            disabled={isRefreshing || isClearing}
+            disabled={isRefreshing ||isDelete || isClearing}
             style={{
               width: "28px",
               height: "28px",
@@ -199,6 +213,31 @@ const IngressGroupIndex = () => {
           <UncontrolledTooltip placement="bottom" target="refreshButton">
             Refresh Stats
           </UncontrolledTooltip>
+          {activeTab === "config" && (
+            <>
+              <Button
+                onClick={() => handleDelete()}
+                disabled={isRefreshing ||isDelete || isClearing}
+                style={{
+                  ...DeleteButton,
+                  width: "28px",
+                  height: "28px",
+                }}
+              >
+                {isDelete ? (
+                  <Spinner
+                    size="sm"
+                    style={{ width: "14px", height: "14px" }}
+                  />
+                ) : (
+                  <i
+                    className="ri-delete-bin-line"
+                    style={{ fontSize: "14px" }}
+                  />
+                )}
+              </Button>
+            </>
+          )}
 
           {/* Conditional Buttons */}
           {activeTab === "config" && (

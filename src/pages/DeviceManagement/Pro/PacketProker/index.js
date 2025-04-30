@@ -2,13 +2,15 @@ import React, { useState, useRef, useCallback, useEffect } from "react";
 import { Col, Button, UncontrolledTooltip, Input, Spinner } from "reactstrap";
 import ACLConfiguration from "./ACLConfiguration";
 import ACLStats from "./ACLStats";
-import { buttonStyles } from "../CommonStyle";
+import { buttonStyles, iconStyles, interfaceIndexStyles } from "../CommonStyle";
+import { useSelector } from "react-redux";
 
 const PacketBroker = () => {
   const [activeTab, setActiveTab] = useState("config");
-  const [isReloading, setIsReloading] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState();
-
+  const pro_groupLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_groupLoading
+  );
   const configRef = useRef();
   const statsRef = useRef();
 
@@ -23,23 +25,17 @@ const PacketBroker = () => {
 
   useEffect(() => {
     if (selectedGroup) {
-       handleReload();
+      handleReload();
     }
   }, [selectedGroup]);
 
   const handleReload = () => {
-    setIsReloading(true);
     // Optional: trigger any imperative reload if needed via ref
     if (activeTab === "config" && configRef.current?.reloadConfig) {
       configRef.current.reloadConfig(selectedGroup);
     } else if (activeTab === "stats" && statsRef.current?.reloadStats) {
       statsRef.current.reloadStats();
     }
-
-    // Simulate reload completion
-    setTimeout(() => {
-      setIsReloading(false);
-    }, 1000); // Adjust timing as per actual data reload
   };
 
   const getTabButtonStyles = (tabName) => ({
@@ -78,7 +74,7 @@ const PacketBroker = () => {
             <Input
               type="select"
               value={selectedGroup || ""}
-              disabled={isReloading}
+              disabled={pro_groupLoading}
               onChange={(e) => handleSelectACL(e.target.value)}
             >
               <option value="" disabled hidden>
@@ -148,10 +144,10 @@ const PacketBroker = () => {
                 ...buttonStyles.iconButton,
                 ...buttonStyles.refreshButton,
               }}
-              disabled={isReloading}
+              disabled={pro_groupLoading}
               onClick={handleReload}
             >
-              {isReloading ? (
+              {pro_groupLoading ? (
                 <Spinner size="sm" />
               ) : (
                 <i className="ri-refresh-line" style={{ fontSize: "14px" }}></i>
@@ -160,6 +156,24 @@ const PacketBroker = () => {
             <UncontrolledTooltip placement="bottom" target="reloadBtn">
               Reload current ACL tab
             </UncontrolledTooltip>
+
+            {activeTab === "stats" && (
+              <>
+                <Button
+                  id="resetButton"
+                  onClick={() => {
+                    statsRef.current?.handleClear();
+                  }}
+                  // disabled={refreshing}
+                  style={interfaceIndexStyles.resetButton}
+                >
+                  <i className="ri-eraser-line" style={iconStyles.base} />
+                </Button>
+                <UncontrolledTooltip placement="bottom" target="resetButton">
+                  Clear Stats
+                </UncontrolledTooltip>
+              </>
+            )}
           </div>
         </div>
         {/* Tab Content */}
@@ -169,14 +183,14 @@ const PacketBroker = () => {
               <ACLConfiguration
                 ref={configRef}
                 groupId={selectedGroup}
-                isReloading={isReloading}
+                isReloading={pro_groupLoading}
               />
             )}
             {activeTab === "stats" && (
               <ACLStats
                 ref={statsRef}
                 groupId={selectedGroup}
-                isReloading={isReloading}
+                isReloading={pro_groupLoading}
               />
             )}
           </div>

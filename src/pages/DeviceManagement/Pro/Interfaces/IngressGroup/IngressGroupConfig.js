@@ -188,118 +188,166 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     }));
   };
 
-  useImperativeHandle(ref, () => ({
-    handleSave: async () => {
-      try {
-        if (Object.keys(editedData).length === 0) {
-          toast.info("No changes to save");
-          return;
+  const removeEmptyValues = (obj) => {
+    if (Array.isArray(obj)) {
+      return obj
+        .map(removeEmptyValues)
+        .filter((val) => val !== undefined && val !== null && val !== "");
+    }
+
+    if (typeof obj === "object" && obj !== null) {
+      const cleanedObj = {};
+      Object.entries(obj).forEach(([key, value]) => {
+        const cleanedValue = removeEmptyValues(value);
+        if (
+          cleanedValue !== undefined &&
+          cleanedValue !== null &&
+          cleanedValue !== "" &&
+          (typeof cleanedValue !== "object" ||
+            (Array.isArray(cleanedValue) && cleanedValue.length > 0) ||
+            (!Array.isArray(cleanedValue) &&
+              Object.keys(cleanedValue).length > 0))
+        ) {
+          cleanedObj[key] = cleanedValue;
+        }
+      });
+      return Object.keys(cleanedObj).length > 0 ? cleanedObj : undefined;
+    }
+
+    return obj;
+  };
+
+  const handleSave = async () => {
+    try {
+      if (Object.keys(editedData).length === 0) {
+        toast.info("No changes to save");
+        return;
+      }
+
+      const cleanedData = removeEmptyValues(editedData);
+      if (!cleanedData || Object.keys(cleanedData).length === 0) {
+        toast.info("No valid changes to save");
+        return;
+      }
+
+      const transformedData = {};
+
+      Object.entries(cleanedData).forEach(([ingressId, sections]) => {
+        if (!transformedData[ingressId]) {
+          transformedData[ingressId] = {};
         }
 
-        const transformedData = {};
-        // Object.entries(editedData).forEach(([ingressId, sections]) => {
-        //   transformedData[ingressId] = {};
-        //   Object.entries(sections).forEach(([sectionName, sectionData]) => {
-        //     transformedData[ingressId][
-        //       REVERSE_NAME_MAP[sectionName] || sectionName
-        //     ] = sectionData;
-        //   });
-        // });
+        Object.entries(sections).forEach(([sectionName, sectionData]) => {
+          const transformedSectionName =
+            REVERSE_NAME_MAP[sectionName] || sectionName;
 
-        Object.entries(editedData).forEach(([ingressId, sections]) => {
-          if (!transformedData[ingressId]) {
-            transformedData[ingressId] = {};
+          if (sectionName === "Port List") {
+            transformedData[ingressId][transformedSectionName] = Object.values(
+              sectionData || {}
+            );
+            return;
           }
 
-          Object.entries(sections).forEach(([sectionName, sectionData]) => {
-            const transformedSectionName =
-              REVERSE_NAME_MAP[sectionName] || sectionName;
+          if (typeof sectionData !== "object" || sectionData === null) {
+            transformedData[ingressId][transformedSectionName] = sectionData;
+            return;
+          }
 
-            // Handle "Port List" section as array of values
-            if (sectionName === "Port List") {
-              transformedData[ingressId][transformedSectionName] =
-                Object.values(sectionData || {});
-              return;
-            }
+          transformedData[ingressId][transformedSectionName] =
+            transformedData[ingressId][transformedSectionName] || {};
 
-            // Handle primitives (non-objects)
-            if (typeof sectionData !== "object" || sectionData === null) {
-              transformedData[ingressId][transformedSectionName] = sectionData;
-              return;
-            }
-            transformedData[ingressId][transformedSectionName] =
-              transformedData[ingressId][transformedSectionName] || {};
-
-            Object.entries(sectionData).forEach(([field, value]) => {
-              if (field === "Rule To Action" && typeof value === "string") {
-                transformedData[ingressId][transformedSectionName][field] =
-                  Object.fromEntries(
-                    value.split(",").map((pair) => {
-                      const [key, val] = pair.split(":").map((v) => v.trim());
-                      return [key, isNaN(val) ? 0 : Number(val)];
-                    })
-                  );
-              } else {
-                transformedData[ingressId][transformedSectionName][field] =
-                  value;
-              }
-            });
-
-            // Special case: "Ingress Configuration" has comma-separated string for Decode Vxlan Port
-            if (
-              sectionName === "Ingress Configuration" &&
-              typeof sectionData["Decode Vxlan Port"] === "string"
-            ) {
-              transformedData[ingressId][transformedSectionName][
-                "Decode Vxlan Port"
-              ] = sectionData["Decode Vxlan Port"]
-                .split(",")
-                .map((v) => Number(v.trim()))
-                .filter((v) => !isNaN(v));
+          Object.entries(sectionData).forEach(([field, value]) => {
+            if (field === "Rule To Action" && typeof value === "string") {
+              transformedData[ingressId][transformedSectionName][field] =
+                Object.fromEntries(
+                  value.split(",").map((pair) => {
+                    const [key, val] = pair.split(":").map((v) => v.trim());
+                    return [key, isNaN(val) ? 0 : Number(val)];
+                  })
+                );
+            } else {
+              transformedData[ingressId][transformedSectionName][field] = value;
             }
           });
+
+          if (
+            sectionName === "Ingress Configuration" &&
+            typeof sectionData["Decode Vxlan Port"] === "string"
+          ) {
+            transformedData[ingressId][transformedSectionName][
+              "Decode Vxlan Port"
+            ] = sectionData["Decode Vxlan Port"]
+              .split(",")
+              .map((v) => Number(v.trim()))
+              .filter((v) => !isNaN(v));
+          }
+        });
+      });
+
+      console.log("transformedData", transformedData);
+
+      const payload = {
+        deviceId,
+        isUpdate: "true",
+        "Ingress Id": transformedData,
+      };
+
+      const response = await axios.post(
+        UPDATE_INGRESS_GROUP_CONFIG_DATA,
+        payload
+      );
+
+      if (response?.status === 200 || response?.statusCode === 200) {
+        const editedInterfaces = Object.keys(editedData).join(", ");
+        toast.success(`Update successful for interfaces: ${editedInterfaces}`, {
+          toastId: "ingress-update-success",
+          pauseOnFocusLoss: false,
         });
 
-        console.log("transformedData", transformedData);
-
-        const payload = {
-          deviceId,
-          isUpdate: "true",
-          ["Ingress Id"]: transformedData,
-        };
-
-        const response = await axios.post(
-          UPDATE_INGRESS_GROUP_CONFIG_DATA,
-          payload
-        );
-
-        if (response?.status === 200 || response?.statusCode === 200) {
-          const editedInterfaces = Object.keys(editedData).join(", ");
-          toast.success(
-            `Update successful for interfaces: ${editedInterfaces}`,
-            {
-              toastId: "ingress-update-success",
-              pauseOnFocusLoss: false,
-            }
-          );
-
-          fetchIngressGroupConfig(activeTab, "Update");
-          setEditedData({});
-        } else {
-          toast.success(response?.message || "Update failed", {
-            toastId: "ingress-update-error",
-            pauseOnFocusLoss: false,
-          });
-        }
-      } catch (error) {
-        toast.error("Update failed. Please try again.", {
+        fetchIngressGroupConfig(activeTab, "Update");
+        setEditedData({});
+      } else {
+        toast.error(response?.message || "Update failed", {
           toastId: "ingress-update-error",
           pauseOnFocusLoss: false,
         });
-        console.error("Save error:", error);
       }
-    },
+    } catch (error) {
+      toast.error("Update failed. Please try again.", {
+        toastId: "ingress-update-error",
+        pauseOnFocusLoss: false,
+      });
+      console.error("Save error:", error);
+    }
+  };
 
+  const handleDelete = (index) => {
+    const data = {
+      deviceId: deviceId,
+      id: activeTab,
+    };
+    const res = axios.delete(GET_INGRESS_GROUP_CONFIG_DATA_ID, {
+      data,
+    });
+    res.then((response) => {
+      toast
+        .success(response?.message || "Update failed", {
+          toastId: "ingress-update-error",
+          pauseOnFocusLoss: false,
+        })
+        .catch((error) => {
+          toast.error(error?.message || "Update failed. Please try again.", {
+            toastId: "ingress-update-error",
+            pauseOnFocusLoss: false,
+          });
+          console.error(error);
+        });
+      fetchIngressGroupConfig(activeTab);
+    });
+  };
+
+  useImperativeHandle(ref, () => ({
+    handleSave: handleSave,
     handleReferesh: async () => {
       const defaultConfigData = Array.from({ length: 64 }, (_, i) => ({
         [`IG${i + 1}`]: {},
@@ -314,6 +362,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
     handleFirstAPi: async () => {
       fetchIngressGroupConfig("IG1");
     },
+    handleDelete: handleDelete,
   }));
 
   const renderConfigField = useCallback(
@@ -485,19 +534,17 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       }
       if (title === "topLevel") {
         return (
-          <div>
-            <Row className="align-items-baseline">
-              {Object.entries(data).map(([key, value]) =>
-                renderConfigField(
-                  ingressId,
-                  "General Configuration",
-                  key,
-                  key,
-                  Array.isArray(value) ? value.join(", ") : String(value)
-                )
-              )}
-            </Row>
-          </div>
+          <Row className="align-items-baseline">
+            {Object.entries(data).map(([key, value]) =>
+              renderConfigField(
+                ingressId,
+                "General Configuration",
+                key,
+                key,
+                Array.isArray(value) ? value.join(", ") : String(value)
+              )
+            )}
+          </Row>
         );
       }
 

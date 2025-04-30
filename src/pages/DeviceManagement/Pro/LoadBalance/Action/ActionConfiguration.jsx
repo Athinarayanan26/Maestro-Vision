@@ -88,13 +88,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const [refillDmacSwitchValue, setRefillDmacSwitchValue] = useState(0);
   const [sampleOutputSwitchValue, setSampleOutputSwitchValue] = useState(0);
   const [macTagSwitchValue, setMacTagSwitchValue] = useState(0);
+  const [selected, setSelected] = useState([]);
 
-  const { pro_actionLoading, pro_getactiondatabyid, pro_getsflowconfig } =
-    useSelector((state) => ({
-      pro_getactiondatabyid: state?.AdvancedPP_reducer?.pro_getactiondatabyid,
-      pro_actionLoading: state?.AdvancedPP_reducer?.pro_actionLoading,
-      pro_getsflowconfig: state?.AdvancedPP_reducer?.pro_getsflowconfig,
-    }));
+  const pro_getactiondatabyid = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getactiondatabyid
+  );
+
+  const pro_getsflowconfig = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getsflowconfig
+  );
 
   useEffect(() => {
     dispatch(getSflowConfigData(deviceIpAddress));
@@ -104,14 +106,24 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     if (isNewAction) {
       setmodal_list2(false);
       tog_list();
+      updateAction.resetForm();
+      createNewAction.resetForm();
+      setSelected(() => []);
     } else {
       setmodal_list(false);
       tog_list2();
+      updateAction.resetForm();
+      createNewAction.resetForm();
+      setSelected(() => []);
     }
   }, [isNewAction]);
 
   useEffect(() => {
-    pro_getactiondatabyid && !isNewAction && handleAction(actionId);
+    if (!isNewAction) {
+      pro_getactiondatabyid && handleAction(actionId);
+    } else {
+      setSelected([]);
+    }
   }, [pro_getactiondatabyid]);
 
   const transformInputToOutput = (inputData) => {
@@ -146,7 +158,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   }, [dispatch]);
 
   const options = transformInputToOutput(pro_getsflowconfig["Interface Id"]);
-  const [selected, setSelected] = useState([]);
 
   // 3. Update the delete handler
   const handleDelete = (groupid) => {
@@ -397,15 +408,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (erspanSwitchValue !== undefined) {
         erspan_encapsulation["Switch"] = erspanSwitchValue;
       }
-      if (cpuVlanSwitchValue !== undefined) {
-        add_cpu_vlan["Switch"] = cpuVlanSwitchValue;
-      }
+      // if (cpuVlanSwitchValue !== undefined) {
+      //   add_cpu_vlan["Switch"] = cpuVlanSwitchValue;
+      // }
       if (editMacSwitchValue !== undefined) {
         edit_mac["Switch"] = editMacSwitchValue;
       }
-      if (tenantTagSwitchValue !== undefined) {
-        add_tenant_tag["Switch"] = tenantTagSwitchValue;
-      }
+      // if (tenantTagSwitchValue !== undefined) {
+      //   add_tenant_tag["Switch"] = tenantTagSwitchValue;
+      // }
       if (vlanSwitchValue !== undefined) {
         add_vlan["Switch"] = vlanSwitchValue;
       }
@@ -439,15 +450,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (desensitizationSwitchValue !== undefined) {
         desensitization["Switch"] = desensitizationSwitchValue;
       }
-      if (refillDmacSwitchValue !== undefined) {
-        refill_dmac_hash["Switch"] = refillDmacSwitchValue;
-      }
+      // if (refillDmacSwitchValue !== undefined) {
+      //   refill_dmac_hash["Switch"] = refillDmacSwitchValue;
+      // }
       if (sampleOutputSwitchValue !== undefined) {
         sample_output["Switch"] = sampleOutputSwitchValue;
       }
-      if (macTagSwitchValue !== undefined) {
-        add_mac_tag["Switch"] = macTagSwitchValue;
-      }
+      // if (macTagSwitchValue !== undefined) {
+      //   add_mac_tag["Switch"] = macTagSwitchValue;
+      // }
 
       const createbasicaction = (requestParams, actionid, basic_action) => {
         if (Object.keys(basic_action).length > 0) {
@@ -490,20 +501,20 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         "Erspan Encapsulation",
         erspan_encapsulation
       );
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Add CPU VLAN",
-        add_cpu_vlan
-      );
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Add MAC Tag",
-        add_mac_tag
-      );
+      // createadvancedaction(
+      //   requestParams,
+      //   values.actionid,
+      //   "Additional Action",
+      //   "Add CPU VLAN",
+      //   add_cpu_vlan
+      // );
+      // createadvancedaction(
+      //   requestParams,
+      //   values.actionid,
+      //   "Additional Action",
+      //   "Add MAC Tag",
+      //   add_mac_tag
+      // );
       createadvancedaction(
         requestParams,
         values.actionid,
@@ -511,13 +522,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         "Sample Output",
         sample_output
       );
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Refill DMAC Hash",
-        refill_dmac_hash
-      );
+      // createadvancedaction(
+      //   requestParams,
+      //   values.actionid,
+      //   "Additional Action",
+      //   "Refill DMAC Hash",
+      //   refill_dmac_hash
+      // );
       createadvancedaction(
         requestParams,
         values.actionid,
@@ -581,13 +592,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         "Add VLAN",
         add_vlan
       );
-      createadvancedaction(
-        requestParams,
-        values.actionid,
-        "Additional Action",
-        "Add Tenant Tag",
-        add_tenant_tag
-      );
+      // createadvancedaction(
+      //   requestParams,
+      //   values.actionid,
+      //   "Additional Action",
+      //   "Add Tenant Tag",
+      //   add_tenant_tag
+      // );
       createadvancedaction(
         requestParams,
         values.actionid,
@@ -721,20 +732,20 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         )
       ) || 0
     );
-    setCpuVlanSwitchValue(
-      Number(
-        checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")
-      ) || 0
-    );
+    // setCpuVlanSwitchValue(
+    //   Number(
+    //     checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")
+    //   ) || 0
+    // );
     setEditMacSwitchValue(
       Number(checkaditionalaction("Additional Action", "Edit MAC", "Switch")) ||
         0
     );
-    setTenantTagSwitchValue(
-      Number(
-        checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")
-      ) || 0
-    );
+    // setTenantTagSwitchValue(
+    //   Number(
+    //     checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")
+    //   ) || 0
+    // );
     setVlanSwitchValue(
       Number(checkaditionalaction("Additional Action", "Add VLAN", "Switch")) ||
         0
@@ -807,21 +818,21 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         checkaditionalaction("Additional Action", "Desensitization", "Switch")
       ) || 0
     );
-    setRefillDmacSwitchValue(
-      Number(
-        checkaditionalaction("Additional Action", "Refill DMAC Hash", "Switch")
-      ) || 0
-    );
+    // setRefillDmacSwitchValue(
+    //   Number(
+    //     checkaditionalaction("Additional Action", "Refill DMAC Hash", "Switch")
+    //   ) || 0
+    // );
     setSampleOutputSwitchValue(
       Number(
         checkaditionalaction("Additional Action", "Sample Output", "Switch")
       ) || 0
     );
-    setMacTagSwitchValue(
-      Number(
-        checkaditionalaction("Additional Action", "Add MAC Tag", "Switch")
-      ) || 0
-    );
+    // setMacTagSwitchValue(
+    //   Number(
+    //     checkaditionalaction("Additional Action", "Add MAC Tag", "Switch")
+    //   ) || 0
+    // );
   }, [editActionData]);
 
   const updateAction = useFormik({
@@ -836,6 +847,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       basicActionParams.forEach((param) => {
         if (param in values && values[param]) {
           basic_action[param] = values[param];
+        } else {
+          basic_action[param] = values[param]
+            ? values[param]
+            : editActionData["Basis Action"][param];
         }
       });
 
@@ -853,31 +868,51 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         );
       }
 
-      const add_cpu_vlan = {};
-      cpuVlanParams.forEach((param) => {
-        if (param in values && values[param]) {
-          add_cpu_vlan[param] = values[param];
-        }
-      });
-      if (selectedEditCpuVlanInterfaces.length > 0) {
-        add_cpu_vlan["Cpu Vlan Interfaces"] = selectedEditCpuVlanInterfaces.map(
-          (item) => item.value
-        );
-      }
+      // const add_cpu_vlan = {};
+      // cpuVlanParams.forEach((param) => {
+      //   if (param in values && values[param]) {
+      //     add_cpu_vlan[param] = values[param];
+      //   } else {
+      //     add_cpu_vlan[param] = values[param]
+      //       ? values[param]
+      //       : editActionData["Additional Action"]["Add CPU VLAN"][param];
+      //   }
+      // });
+      // if (selectedEditCpuVlanInterfaces.length > 0) {
+      //   add_cpu_vlan["Cpu Vlan Interfaces"] = selectedEditCpuVlanInterfaces.map(
+      //     (item) => item.value
+      //   );
+      // }
       const edit_mac = {};
       editMacParams.forEach((param) => {
-        if (param === "Edit MAC Switch") {
-          edit_mac["Switch"] = values[param];
-        } else if (param in values && values[param]) {
-          edit_mac[param] = values[param];
+        if (param in values && values[param]) {
+          param === "Edit Mac Switch"
+            ? (edit_mac["Switch"] = values[param])
+            : (edit_mac[param] = values[param]);
+        } else if (
+          values["Edit Mac Switch"] &&
+          values["Edit Mac Switch"] !== 0
+        ) {
+          edit_mac[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Edit MAC"][param];
         }
       });
+      console.log("edit_mac", edit_mac);
+
       const add_mac_tag = {};
       macTagParams.forEach((param) => {
         if (param in values && values[param]) {
           param === "Add MAC Tag Switch"
             ? (add_mac_tag["Switch"] = values[param])
             : (add_mac_tag[param] = values[param]);
+        } else if (
+          values["Add MAC Tag Switch"] &&
+          values["Add MAC Tag Switch"] !== 0
+        ) {
+          add_mac_tag[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Add MAC Tag"][param];
         }
       });
       const sample_output = {};
@@ -886,6 +921,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Sample Output Switch"
             ? (sample_output["Switch"] = values[param])
             : (sample_output[param] = values[param]);
+        } else if (
+          values["Sample Output Switch"] &&
+          values["Sample Output Switch"] !== 0
+        ) {
+          sample_output[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Sample Output"][param];
         }
       });
       const refill_dmac_hash = {};
@@ -894,6 +936,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Refill DMAC Hash Switch"
             ? (refill_dmac_hash["Switch"] = values[param])
             : (refill_dmac_hash[param] = values[param]);
+        } else if (
+          values["Refill DMAC Hash Switch"] &&
+          values["Refill DMAC Hash Switch"] !== 0
+        ) {
+          refill_dmac_hash[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Refill DMAC Hash"][param];
         }
       });
       const desensitization = {};
@@ -902,6 +951,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Desensitization Switch"
             ? (desensitization["Switch"] = values[param])
             : (desensitization[param] = values[param]);
+        } else if (
+          values["Desensitization Switch"] &&
+          values["Desensitization Switch"] !== 0
+        ) {
+          desensitization[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Desensitization"][param];
         }
       });
       if (values["Desensitization Regex"]) {
@@ -934,6 +990,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "GRE Encapsulation Switch"
             ? (gre_encapsulation["Switch"] = values[param])
             : (gre_encapsulation[param] = values[param]);
+        } else if (
+          values["GRE Encapsulation Switch"] &&
+          values["GRE Encapsulation Switch"] !== 0
+        ) {
+          gre_encapsulation[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["GRE Encapsulation"][param];
         }
       });
       const remove_tunnel_header_gre = {};
@@ -942,6 +1005,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header GRE Switch"
             ? (remove_tunnel_header_gre["Switch"] = values[param])
             : (remove_tunnel_header_gre[param] = values[param]);
+        } else if (
+          values["Remove Tunnel Header GRE Switch"] &&
+          values["Remove Tunnel Header GRE Switch"] !== 0
+        ) {
+          remove_tunnel_header_gre[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Remove Tunnel Header GRE"][
+                param
+              ];
         }
       });
       const remove_tunnel_header_vlan = {};
@@ -950,6 +1022,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header VLAN Switch"
             ? (remove_tunnel_header_vlan["Switch"] = values[param])
             : (remove_tunnel_header_vlan[param] = values[param]);
+        } else if (
+          values["Remove Tunnel Header VLAN Switch"] &&
+          values["Remove Tunnel Header VLAN Switch"] !== 0
+        ) {
+          remove_tunnel_header_vlan[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Remove Tunnel Header VLAN"][
+                param
+              ];
         }
       });
       if (values["Vlan Layers"]) {
@@ -963,6 +1044,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header VXLAN Switch"
             ? (remove_tunnel_header_vxlan["Switch"] = values[param])
             : (remove_tunnel_header_vxlan[param] = values[param]);
+        } else if (
+          values["Remove Tunnel Header VXLAN Switch"] &&
+          values["Remove Tunnel Header VXLAN Switch"] !== 0
+        ) {
+          remove_tunnel_header_vxlan[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Remove Tunnel Header VXLAN"][
+                param
+              ];
         }
       });
       if (values["Vxlan Layers"]) {
@@ -976,6 +1066,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Remove Tunnel Header MPLS Switch"
             ? (remove_tunnel_header_mpls["Switch"] = values[param])
             : (remove_tunnel_header_mpls[param] = values[param]);
+        } else if (
+          values["Remove Tunnel Header MPLS Switch"] &&
+          values["Remove Tunnel Header MPLS Switch"] !== 0
+        ) {
+          remove_tunnel_header_mpls[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Remove Tunnel Header MPLS"][
+                param
+              ];
         }
       });
       if (values["Mpls Layers"]) {
@@ -989,6 +1088,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "VXLAN Encapsulation Switch"
             ? (vxlan_encapsulation["Switch"] = values[param])
             : (vxlan_encapsulation[param] = values[param]);
+        } else if (
+          values["VXLAN Encapsulation Switch"] &&
+          values["VXLAN Encapsulation Switch"] !== 0
+        ) {
+          vxlan_encapsulation[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["VXLAN Encapsulation"][param];
         }
       });
       const slice = {};
@@ -997,6 +1103,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Slice Switch"
             ? (slice["Switch"] = values[param])
             : (slice[param] = values[param]);
+        } else if (values["Slice Switch"] && values["Slice Switch"] !== 0) {
+          slice[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Slice"][param];
         }
       });
       const time_stamping = {};
@@ -1005,6 +1115,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Time Stamping Switch"
             ? (time_stamping["Switch"] = values[param])
             : (time_stamping[param] = values[param]);
+        } else if (
+          values["Time Stamping Switch"] &&
+          values["Time Stamping Switch"] !== 0
+        ) {
+          time_stamping[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Time Stamping"][param];
         }
       });
       const designated_strip = {};
@@ -1013,12 +1130,23 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Designated Strip Switch"
             ? (designated_strip["Switch"] = values[param])
             : (designated_strip[param] = values[param]);
+        } else if (
+          values["Designated Strip Switch"] &&
+          values["Designated Strip Switch"] !== 0
+        ) {
+          designated_strip[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Designated Strip"][param];
         }
       });
       const add_vlan = {};
       addVlanParams.forEach((param) => {
         if (param in values && values[param]) {
           add_vlan[param] = values[param];
+        } else {
+          add_vlan[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Add VLAN"][param];
         }
       });
 
@@ -1039,17 +1167,33 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Add Tenant Tag Switch"
             ? (add_tenant_tag["Switch"] = values[param])
             : (add_tenant_tag[param] = values[param]);
+        } else if (
+          values["Add Tenant Tag Switch"] &&
+          values["Add Tenant Tag Switch"] !== 0
+        ) {
+          add_tenant_tag[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Add Tenant Tag"][param];
         }
       });
       const erspan_encapsulation = {};
+
       erspanEncapsulationParams.forEach((param) => {
         if (param in values && values[param]) {
           param === "Erspan Encapsulation Switch"
             ? (erspan_encapsulation["Switch"] = values[param])
             : (erspan_encapsulation[param] = values[param]);
+        } else if (
+          values["Erspan Encapsulation Switch"] &&
+          values["Erspan Encapsulation Switch"] !== 0
+        ) {
+          erspan_encapsulation[param] = values[param]
+            ? values[param]
+            : editActionData["Additional Action"]["Erspan Encapsulation"][
+                param
+              ];
         }
       });
-      console.log("erspan_encapsulation", erspan_encapsulation);
 
       if (values["Load Balance Mode"]) {
         basic_action["Load Balance Mode"] = values["Load Balance Mode"];
@@ -1058,15 +1202,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (erspanSwitchValue !== undefined) {
         erspan_encapsulation["Switch"] = erspanSwitchValue;
       }
-      if (cpuVlanSwitchValue !== undefined) {
-        add_cpu_vlan["Switch"] = cpuVlanSwitchValue;
-      }
+      // if (cpuVlanSwitchValue !== undefined) {
+      //   add_cpu_vlan["Switch"] = cpuVlanSwitchValue;
+      // }
       if (editMacSwitchValue !== undefined) {
         edit_mac["Switch"] = editMacSwitchValue;
       }
-      if (tenantTagSwitchValue !== undefined) {
-        add_tenant_tag["Switch"] = tenantTagSwitchValue;
-      }
+      // if (tenantTagSwitchValue !== undefined) {
+      //   add_tenant_tag["Switch"] = tenantTagSwitchValue;
+      // }
       if (vlanSwitchValue !== undefined) {
         add_vlan["Switch"] = vlanSwitchValue;
       }
@@ -1100,15 +1244,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (desensitizationSwitchValue !== undefined) {
         desensitization["Switch"] = desensitizationSwitchValue;
       }
-      if (refillDmacSwitchValue !== undefined) {
-        refill_dmac_hash["Switch"] = refillDmacSwitchValue;
-      }
+      // if (refillDmacSwitchValue !== undefined) {
+      //   refill_dmac_hash["Switch"] = refillDmacSwitchValue;
+      // }
       if (sampleOutputSwitchValue !== undefined) {
         sample_output["Switch"] = sampleOutputSwitchValue;
       }
-      if (macTagSwitchValue !== undefined) {
-        add_mac_tag["Switch"] = macTagSwitchValue;
-      }
+      // if (macTagSwitchValue !== undefined) {
+      //   add_mac_tag["Switch"] = macTagSwitchValue;
+      // }
 
       const requestParams = {
         deviceId: deviceIpAddress,
@@ -1129,14 +1273,14 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           "Erspan Encapsulation"
         ] = erspan_encapsulation;
       }
-      if (add_mac_tag && Object.keys(add_mac_tag).length > 0) {
-        requestParams["Id"][actionId]["Additional Action"]["Add MAC Tag"] =
-          add_mac_tag;
-      }
-      if (add_cpu_vlan && Object.keys(add_cpu_vlan).length > 0) {
-        requestParams["Id"][actionId]["Additional Action"]["Add CPU VLAN"] =
-          add_cpu_vlan;
-      }
+      // if (add_mac_tag && Object.keys(add_mac_tag).length > 0) {
+      //   requestParams["Id"][actionId]["Additional Action"]["Add MAC Tag"] =
+      //     add_mac_tag;
+      // }
+      // if (add_cpu_vlan && Object.keys(add_cpu_vlan).length > 0) {
+      //   requestParams["Id"][actionId]["Additional Action"]["Add CPU VLAN"] =
+      //     add_cpu_vlan;
+      // }
       if (edit_mac && Object.keys(edit_mac).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Edit MAC"] =
           edit_mac;
@@ -1145,10 +1289,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         requestParams["Id"][actionId]["Additional Action"]["Sample Output"] =
           sample_output;
       }
-      if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 0) {
-        requestParams["Id"][actionId]["Additional Action"]["Refill DMAC Hash"] =
-          refill_dmac_hash;
-      }
+      // if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 0) {
+      //   requestParams["Id"][actionId]["Additional Action"]["Refill DMAC Hash"] =
+      //     refill_dmac_hash;
+      // }
       if (desensitization && Object.keys(desensitization).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Desensitization"] =
           desensitization;
@@ -1200,10 +1344,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         requestParams["Id"][actionId]["Additional Action"]["Add VLAN"] =
           add_vlan;
       }
-      if (add_tenant_tag && Object.keys(add_tenant_tag).length > 0) {
-        requestParams["Id"][actionId]["Additional Action"]["Add Tenant Tag"] =
-          add_tenant_tag;
-      }
+      // if (add_tenant_tag && Object.keys(add_tenant_tag).length > 0) {
+      //   requestParams["Id"][actionId]["Additional Action"]["Add Tenant Tag"] =
+      //     add_tenant_tag;
+      // }
       if (gre_encapsulation && Object.keys(gre_encapsulation).length > 0) {
         requestParams["Id"][actionId]["Additional Action"][
           "GRE Encapsulation"
@@ -1217,16 +1361,42 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
       if (
         Object.keys(requestParams["Id"][actionId]["Additional Action"])
-          .length == 0
+          .length === 0
       ) {
         delete requestParams["Id"][actionId]["Additional Action"];
       }
+
       if (
-        Object.keys(requestParams["Id"][actionId]["Basis Action"]).length == 0
+        Object.keys(requestParams["Id"][actionId]["Basis Action"]).length === 0
       ) {
         delete requestParams["Id"][actionId]["Basis Action"];
       }
-      dispatch(updateActionData(requestParams));
+
+      // Deep clean: remove empty string values ("") at any nested level
+      function deepClean(obj) {
+        if (Array.isArray(obj)) {
+          return obj
+            .map(deepClean)
+            .filter((v) => v !== "" && v !== null && v !== undefined);
+        } else if (obj !== null && typeof obj === "object") {
+          const cleaned = {};
+          for (const key in obj) {
+            const value = deepClean(obj[key]);
+            if (value !== "" && value !== null && value !== undefined) {
+              cleaned[key] = value;
+            }
+          }
+          return cleaned;
+        }
+        return obj;
+      }
+
+      const cleanedRequestParams = deepClean(requestParams);
+
+      console.log("Final cleaned requestParams ➡️", cleanedRequestParams);
+
+      dispatch(updateActionData(cleanedRequestParams));
+      updateAction.resetForm();
     },
   });
 
@@ -1259,22 +1429,22 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
             break;
           }
 
-          case "Add CPU VLAN": {
-            const cpuVlanFields = [
-              "Cpu Vlan Load Balance Mode",
-              "Cpu Vlan Load Balance Weight",
-            ];
-            updateAction.setValues({
-              ...updateAction.values,
-              ...Object.fromEntries(cpuVlanFields.map((field) => [field, ""])),
-            });
-            setSelectedEditCpuVlanInterfaces([]);
-            cpuVlanFields.forEach((field) => {
-              const element = document.getElementById(field);
-              if (element) element.value = "";
-            });
-            break;
-          }
+          // case "Add CPU VLAN": {
+          //   const cpuVlanFields = [
+          //     "Cpu Vlan Load Balance Mode",
+          //     "Cpu Vlan Load Balance Weight",
+          //   ];
+          //   updateAction.setValues({
+          //     ...updateAction.values,
+          //     ...Object.fromEntries(cpuVlanFields.map((field) => [field, ""])),
+          //   });
+          //   setSelectedEditCpuVlanInterfaces([]);
+          //   cpuVlanFields.forEach((field) => {
+          //     const element = document.getElementById(field);
+          //     if (element) element.value = "";
+          //   });
+          //   break;
+          // }
 
           case "Edit MAC": {
             const editMacFields = [
@@ -1293,18 +1463,18 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
             break;
           }
 
-          case "Add Tenant Tag": {
-            const tenantFields = ["Tenant Vni", "Tenant Id"];
-            updateAction.setValues({
-              ...updateAction.values,
-              ...Object.fromEntries(tenantFields.map((field) => [field, ""])),
-            });
-            tenantFields.forEach((field) => {
-              const element = document.getElementById(field);
-              if (element) element.value = "";
-            });
-            break;
-          }
+          // case "Add Tenant Tag": {
+          //   const tenantFields = ["Tenant Vni", "Tenant Id"];
+          //   updateAction.setValues({
+          //     ...updateAction.values,
+          //     ...Object.fromEntries(tenantFields.map((field) => [field, ""])),
+          //   });
+          //   tenantFields.forEach((field) => {
+          //     const element = document.getElementById(field);
+          //     if (element) element.value = "";
+          //   });
+          //   break;
+          // }
 
           case "Add VLAN": {
             const vlanFields = [
@@ -1464,22 +1634,22 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
             break;
           }
 
-          case "Refill DMAC Hash": {
-            const hashFields = [
-              "Hash Modulus",
-              "Ip Length",
-              "Fill Zero Enable",
-            ];
-            updateAction.setValues({
-              ...updateAction.values,
-              ...Object.fromEntries(hashFields.map((field) => [field, ""])),
-            });
-            hashFields.forEach((field) => {
-              const element = document.getElementById(field);
-              if (element) element.value = "";
-            });
-            break;
-          }
+          // case "Refill DMAC Hash": {
+          //   const hashFields = [
+          //     "Hash Modulus",
+          //     "Ip Length",
+          //     "Fill Zero Enable",
+          //   ];
+          //   updateAction.setValues({
+          //     ...updateAction.values,
+          //     ...Object.fromEntries(hashFields.map((field) => [field, ""])),
+          //   });
+          //   hashFields.forEach((field) => {
+          //     const element = document.getElementById(field);
+          //     if (element) element.value = "";
+          //   });
+          //   break;
+          // }
 
           case "Sample Output": {
             const sampleFields = [
@@ -1500,23 +1670,23 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
             break;
           }
 
-          case "Add MAC Tag": {
-            const macTagFields = [
-              "Mac Tag Port Type",
-              "Mac Tag Region",
-              "Mac Tag Small Province",
-              "Mac Tag Big Province",
-            ];
-            updateAction.setValues({
-              ...updateAction.values,
-              ...Object.fromEntries(macTagFields.map((field) => [field, ""])),
-            });
-            macTagFields.forEach((field) => {
-              const element = document.getElementById(field);
-              if (element) element.value = "";
-            });
-            break;
-          }
+          // case "Add MAC Tag": {
+          //   const macTagFields = [
+          //     "Mac Tag Port Type",
+          //     "Mac Tag Region",
+          //     "Mac Tag Small Province",
+          //     "Mac Tag Big Province",
+          //   ];
+          //   updateAction.setValues({
+          //     ...updateAction.values,
+          //     ...Object.fromEntries(macTagFields.map((field) => [field, ""])),
+          //   });
+          //   macTagFields.forEach((field) => {
+          //     const element = document.getElementById(field);
+          //     if (element) element.value = "";
+          //   });
+          //   break;
+          // }
         }
       }
 
@@ -1953,7 +2123,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   />
                 </div>
               </Col>
-              <Col md="12 p-3 mb-2">
+              {/* <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add CPU VLAN</h5>
                   <ToggleSwitch
@@ -2052,7 +2222,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={cpuVlanSwitchValue !== 1}
                   />
                 </div>
-              </Col>
+              </Col> */}
               <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Edit MAC</h5>
@@ -2112,6 +2282,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={editMacSwitchValue !== 1}
                   />
                 </div>
+                <span style={{ display: "none" }}>
+                  {checkaditionalaction(
+                    "Additional Action",
+                    "Edit MAC",
+                    "Edit Mac Type"
+                  )}
+                </span>
                 <div className="mb-1 with-200 ml-1">
                   <label
                     htmlFor="Edit Mac Type"
@@ -2128,8 +2305,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       "Edit MAC",
                       "Edit Mac Type"
                     )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
+                    onChange={createNewAction.handleChange}
+                    onBlur={createNewAction.handleBlur}
                     disabled={editMacSwitchValue !== 1}
                   >
                     <option value="">Select Type</option>
@@ -2140,7 +2317,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                 </div>
               </Col>
 
-              <Col md="5 p-3 mb-2">
+              {/* <Col md="5 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add Tenant Tag</h5>
                   <ToggleSwitch
@@ -2200,7 +2377,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={tenantTagSwitchValue !== 1}
                   />
                 </div>
-              </Col>
+              </Col> */}
               <Col md="7 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add VLAN</h5>
@@ -2220,6 +2397,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     isDisabled={false}
                   />
                 </div>
+                <span style={{ display: "none" }}>
+                  {checkaditionalaction(
+                    "Additional Action",
+                    "Add VLAN",
+                    "Vlan Load Balance Mode"
+                  )}
+                </span>
                 <div className="mb-1 with-200 ml-1">
                   <label
                     htmlFor="Vlan Load Balance Mode"
@@ -3028,6 +3212,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Mode
                     </label>
+
                     <select
                       id="Desensitization Mode"
                       className="form-select form-select-sm"
@@ -3236,7 +3421,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                 </div>
               </Col>
 
-              <Col md="12 p-3 mb-2">
+              {/* <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Refill DMAC Hash</h5>
                   <ToggleSwitch
@@ -3335,7 +3520,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     }}
                   />
                 </div>
-              </Col>
+              </Col> */}
 
               <Col md="12 p-3 mb-2">
                 <div className="row">
@@ -3490,7 +3675,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </div>
                 </div>
               </Col>
-              <Col md="12 p-3 mb-2">
+              {/* <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add MAC Tag</h5>
                   <ToggleSwitch
@@ -3585,7 +3770,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
-              </Col>
+              </Col> */}
             </Row>
           </form>
         ) : (
@@ -3850,14 +4035,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   >
                     Erspan Type
                   </label>
-
-                  {console.log(
-                    checkaditionalaction(
+                  <span style={{ display: "none" }}>
+                    {checkaditionalaction(
                       "Additional Action",
                       "Erspan Encapsulation",
                       "Erspan Type"
-                    )
-                  )}
+                    )}
+                  </span>
                   <select
                     className="form-select form-select-sm"
                     data-trigger
@@ -3928,7 +4112,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   />
                 </div>
               </Col>
-              <Col md="12 p-3 mb-2">
+              {/* <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add CPU VLAN</h5>
                   <ToggleSwitch
@@ -4037,7 +4221,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={cpuVlanSwitchValue !== 1}
                   />
                 </div>
-              </Col>
+              </Col> */}
               <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Edit MAC</h5>
@@ -4134,7 +4318,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </select>
                 </div>
               </Col>
-              <Col md="5 p-3 mb-2">
+              {/* <Col md="5 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add Tenant Tag</h5>
                   <ToggleSwitch
@@ -4205,7 +4389,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={tenantTagSwitchValue !== 1}
                   />
                 </div>
-              </Col>
+              </Col> */}
               <Col md="7 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add VLAN</h5>
@@ -4346,7 +4530,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   <select
                     id="Strip Type Of Offset"
                     className="form-select form-select-sm"
-                    value={checkaditionalaction(
+                    defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Designated Strip",
                       "Strip Type Of Offset"
@@ -4490,6 +4674,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   >
                     Slice Type
                   </label>
+                  <span style={{ display: "none" }}>
+                    {checkaditionalaction(
+                      "Additional Action",
+                      "Slice",
+                      "Slice Type"
+                    )}{" "}
+                  </span>
                   <select
                     id="Slice Type"
                     className="form-select form-select-sm"
@@ -5019,6 +5210,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     />
                   </div>
                   {/* Second field */}
+
                   <div className="col-md-2 mb-4">
                     <label
                       htmlFor="Desensitization Select Mode"
@@ -5032,6 +5224,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Select Mode
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Desensitization",
+                        "Desensitization Select Mode"
+                      )}
+                    </span>
                     <select
                       className="form-select form-select-sm"
                       data-trigger
@@ -5186,6 +5385,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Mode
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Desensitization",
+                        "Desensitization Mode"
+                      )}
+                    </span>
                     <select
                       id="Desensitization Mode"
                       className="form-select form-select-sm"
@@ -5303,6 +5509,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Desensitization Offset Type
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Desensitization",
+                        "Desensitization Offset Type"
+                      )}
+                    </span>
                     <select
                       id="Desensitization Offset Type"
                       className="form-select form-select-sm"
@@ -5454,7 +5667,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </div>
                 </div>
               </Col>
-              <Col md="12 p-3 mb-2">
+              {/* <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Refill DMAC Hash</h5>
                   <ToggleSwitch
@@ -5571,7 +5784,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={refillDmacSwitchValue !== 1}
                   />
                 </div>
-              </Col>
+              </Col> */}
               <Col md="12 p-3 mb-2">
                 <div className="row">
                   <div className="d-flex align-items-center me-3 mb-2">
@@ -5685,6 +5898,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </div>
 
                   <div className="col-md-2 mb-2">
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Sample Output",
+                        "Sample Output Mode"
+                      )}
+                    </span>
                     <label
                       htmlFor="Sample Output Mode"
                       className="form-label"
@@ -5732,6 +5952,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     >
                       Sample Output Layer Type
                     </label>
+                    <span style={{ display: "none" }}>
+                      {checkaditionalaction(
+                        "Additional Action",
+                        "Sample Output",
+                        "Sample Output Layer Type"
+                      )}
+                    </span>
                     <select
                       id="Sample Output Layer Type"
                       className="form-select form-select-sm"
@@ -5756,7 +5983,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                 </div>
               </Col>
 
-              <Col md="12 p-3 mb-2">
+              {/* <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add MAC Tag</h5>
                   <ToggleSwitch
@@ -5872,7 +6099,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     disabled={macTagSwitchValue !== 1}
                   />
                 </div>
-              </Col>
+              </Col> */}
             </Row>
           </form>
         )}

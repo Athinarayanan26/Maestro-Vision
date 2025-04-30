@@ -3,35 +3,60 @@ import React, {
   useEffect,
   forwardRef,
   useImperativeHandle,
+  useMemo,
+  useRef,
 } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
+import { Button } from "reactstrap";
 import {
-  Row,
-  Col,
-  Nav,
-  NavItem,
-  NavLink,
-  TabContent,
-  TabPane,
-} from "reactstrap";
-import classnames from "classnames";
-import {
+  getGroupPriorityData,
   getGroupRuleByIdData,
   getGroupRuleData,
 } from "../../../../store/actions";
-import RuleConfigForm from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/ConfigPane/ACLRuleToAction/RuleConfigForm";
-import { LoadingState } from "../Interfaces/IngressGroup/IngressCommon";
+import ACLConfigRuleTabs from "./ACLConfigRuleTabs";
+import {
+  EmptyState,
+  LoadingState,
+} from "../Interfaces/IngressGroup/IngressCommon";
+import ACLGroupConfig from "./ACLGroupconfig";
+import axios from "axios";
+import { SET_ACL_GROUP_PRIORITY_LIST } from "../../../../helpers/url_helper";
+import { toast } from "react-toastify";
+
+// Constants
+const GROUP_PREFIX = "group_";
 
 // Utility functions
-const formatGroupId = (id) => id?.replace("Group ", "group_");
-const unformatGroupId = (id) => id?.replace("group_", "Group ");
+const formatGroupId = (id) => id?.replace("Group ", GROUP_PREFIX);
+const unformatGroupId = (id) => id?.replace(GROUP_PREFIX, "Group ");
+
+// Memoize the Tab button styles
+const useTabButtonStyles = (selectedTab) =>
+  useMemo(
+    () => (tabName) => ({
+      height: "28px",
+      padding: "0 10px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: "6px",
+      borderRadius: "4px",
+      background: selectedTab === tabName ? "#f0f7ff" : "transparent",
+      border: `1px solid ${selectedTab === tabName ? "#0d6efd" : "#e0e0e0"}`,
+      color: selectedTab === tabName ? "#0d6efd" : "#666",
+      fontSize: "13px",
+      fontWeight: selectedTab === tabName ? "500" : "400",
+    }),
+    [selectedTab]
+  );
 
 const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
-
+  const GroupConfigRef = useRef();
   const [selectedGroup, setSelectedGroup] = useState(groupId);
+  const [selectedTab, setSelectedTab] = useState("group");
   const [ruleList, setRuleList] = useState({});
   const [activeRule, setActiveRule] = useState("");
   const [editedTabs, setEditedTabs] = useState({});
@@ -52,7 +77,10 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   );
 
   useImperativeHandle(ref, () => ({
-    reloadConfig: fetchGroupRule,
+    reloadConfig: () => {
+      fetchGroupRule(groupId);
+      fetchGroupPriority();
+    },
   }));
 
   const resetRuleState = () => {
@@ -64,21 +92,19 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   };
 
   useEffect(() => {
-    if (groupId && !pro_groupLoading) {
-      fetchGroupRule(groupId);
-    }
-  }, [groupId]);
-
-  useEffect(() => {
     const aclId = formatGroupId(selectedGroup);
     const rules = pro_getgroupruledata[aclId]?.RuleList || {};
 
-    if (rules && Object.keys(rules).length > 0) {
-      const ruleKeys = Object.keys(rules);
-      setRuleList(rules);
-      handleTabChange(ruleKeys[0]);
-    } else {
-      resetRuleState();
+    if (activeRule !== "new") {
+      if (JSON.stringify(rules) !== JSON.stringify(ruleList)) {
+        if (rules && Object.keys(rules).length > 0) {
+          const ruleKeys = Object.keys(rules);
+          setRuleList(rules);
+          handleTabChange(ruleKeys[0]);
+        } else {
+          resetRuleState();
+        }
+      }
     }
   }, [pro_getgroupruledata, selectedGroup]);
 
@@ -103,15 +129,33 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
 
   const fetchGroupRule = (group) => {
     resetRuleState();
-    setSelectedGroup(() => groupId);
+    setSelectedGroup(group);
     const aclId = formatGroupId(group);
     if (aclId) {
       dispatch(getGroupRuleData({ deviceId, group: aclId }));
     }
   };
 
+  const fetchGroupPriority = () => {
+    const aclId = formatGroupId(selectedGroup);
+    const payload = {
+      deviceId,
+      group: aclId,
+    };
+    dispatch(getGroupPriorityData(payload));
+  };
+
+  useEffect(() => {
+    const aclId = formatGroupId(selectedGroup);
+
+    if (aclId && deviceId && !pro_groupLoading) {
+      fetchGroupPriority();
+    }
+  }, [selectedGroup, deviceId, dispatch]);
+
   const handleSelectACL = (key) => {
-    const formatted = key.includes("group_") ? unformatGroupId(key) : key;
+    const formatted = key.includes(GROUP_PREFIX) ? unformatGroupId(key) : key;
+
     setSelectedGroup(formatted);
     fetchGroupRule(formatted);
   };
@@ -166,7 +210,25 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
     dispatch(getGroupRuleByIdData(payload));
   };
 
-  const tabList = Object.keys(ruleList);
+  const getTabButtonStyles = useTabButtonStyles(selectedTab);
+
+  const handleSubmit = async (payload) => {
+    try {
+      const response = await axios.post(SET_ACL_GROUP_PRIORITY_LIST, payload);
+
+      if (response?.statusCode === 200) {
+        toast.success(response?.message || `Rule updated successfully`);
+      } else {
+        toast.error(response?.message || `Failed to update rule`);
+      }
+      fetchGroupPriority();
+    } catch (error) {
+      console.error(error);
+      toast.error(`Failed to update rule`);
+    } finally {
+      // setIsLoading(false);
+    }
+  };
 
   return (
     <>
@@ -174,64 +236,70 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
         <LoadingState />
       ) : selectedGroup ? (
         <div className="acl-tabs-container p-3">
-          <Row className="g-3">
-            <Col md={2} lg={1}>
-              <Nav vertical tabs className="acl-config-rule-tabs">
-                {tabList
-                  .filter((item) => item !== "new")
-                  .map((tabId) => (
-                    <NavItem key={tabId} className="mb-2">
-                      <NavLink
-                        className={classnames("acl-tab", {
-                          active: activeRule === tabId,
-                          edited: editedTabs[tabId],
-                        })}
-                        onClick={() => handleTabChange(tabId)}
-                      >
-                        <span className="tab-label">{tabId}</span>
-                        {editedTabs[tabId] && (
-                          <span className="edit-indicator">*</span>
-                        )}
-                      </NavLink>
-                    </NavItem>
-                  ))}
-                <NavItem key="new" className="mb-2">
-                  <NavLink
-                    className={classnames("acl-tab", {
-                      active: activeRule === "new",
-                      edited: editedTabs["new"],
-                    })}
-                    onClick={() => handleAddRule(`new`)}
-                    title="Add new rule"
-                  >
-                    <i className="ri-add-line fs-5"></i>
-                  </NavLink>
-                </NavItem>
-              </Nav>
-            </Col>
-            <Col md={10} lg={11}>
-              <TabContent activeTab={activeRule}>
-                <TabPane tabId={activeRule}>
-                  <div className="tab-content-wrapper">
-                    <RuleConfigForm
-                      deviceId={deviceId}
-                      groupid={formatGroupId(selectedGroup)}
-                      newRule={activeRule}
-                      isNew={activeRule === "new"}
-                      updateRuleList={updateRuleList}
-                      selectedRule={selectedRule}
-                      onSubmit={handleSelectACL}
-                    />
-                  </div>
-                </TabPane>
-              </TabContent>
-            </Col>
-          </Row>
+          {/* Tab Buttons */}{" "}
+          <div className="d-flex justify-content-space gap-2 mb-1">
+            {selectedTab === "group" && (
+              <div>
+                <Button
+                  id="saveButton"
+                  onClick={() => GroupConfigRef.current.submitForm()}
+                  style={{
+                    width: "28px",
+                    height: "28px",
+                    padding: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "4px",
+                    background: "#e6fff0",
+                    border: "1px solid #10b981",
+                    color: "#10b981",
+                  }}
+                >
+                  <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
+                </Button>
+              </div>
+            )}
+            <div className="d-flex justify-content-end gap-2 mb-1">
+              <Button
+                onClick={() => setSelectedTab("group")}
+                style={getTabButtonStyles("group")}
+              >
+                <span>Groups</span>
+              </Button>
+              <Button
+                onClick={() => setSelectedTab("rule")}
+                style={getTabButtonStyles("rule")}
+              >
+                <span>Rules</span>
+              </Button>
+            </div>
+          </div>
+          {/* Tabs Content */}
+          {selectedTab === "group" && (
+            <ACLGroupConfig
+              ref={GroupConfigRef}
+              selectedGroup={formatGroupId(selectedGroup)}
+              onSave={handleSubmit}
+            />
+          )}
+          {selectedTab === "rule" && (
+            <ACLConfigRuleTabs
+              tabList={Object.keys(ruleList)}
+              activeRule={activeRule}
+              selectedRule={selectedRule}
+              editedTabs={editedTabs}
+              selectedGroup={selectedGroup}
+              deviceId={deviceId}
+              onTabChange={handleTabChange}
+              onTabAdd={handleAddRule}
+              updateRuleList={updateRuleList}
+              onSubmit={handleSelectACL}
+            />
+          )}
         </div>
       ) : (
-        <div className="text-center mt-5 p-5">
-          <h4 className="text-muted">Select an ACL to view configuration</h4>
-        </div>
+        <EmptyState message={"Select an ACL to view configuration"} />
       )}
     </>
   );
@@ -239,4 +307,4 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
 
 ACLConfiguration.displayName = "ACLConfiguration";
 
-export default ACLConfiguration;
+export default React.memo(ACLConfiguration);

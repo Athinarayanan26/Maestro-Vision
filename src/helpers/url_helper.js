@@ -569,7 +569,9 @@ export const CLEAR_INGRESS_GROUP_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/a
 export const CLEAR_INGRESS_GROUP_STATS_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ingress_group/clearStat`;
 export const GET_ACL_GROUP_RULE_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleList`;
 export const GET_ACL_GROUP_RULE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleId`;
-
+export const GET_ACL_GROUP_PRIORITY_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/priority/groupId`;
+export const SET_ACL_GROUP_PRIORITY_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/setconfigrulemap`;
+ 
 //system mode
 export const UPDATE_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/setsysmode`;
 export const GET_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/mode`;
@@ -670,6 +672,7 @@ export const PRO_GET_ACL_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl
 export const PRO_ADD_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
 export const PRO_GET_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/configgroup`;
 export const PRO_GET_ACL_STATS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/statGroupId`;
+export const PRO_CLEAR_ACL_STATS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/clearstat`;
 export const PRO_UPDATE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/confignew`;
 export const PRO_DELETE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
 

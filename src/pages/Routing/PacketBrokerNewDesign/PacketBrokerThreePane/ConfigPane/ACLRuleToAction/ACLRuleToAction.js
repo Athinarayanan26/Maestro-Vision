@@ -50,10 +50,9 @@ const ACLRuleToAction = () => {
 
   const findActionList = (IGid) => {
     let temp = pro_getrule2actiondata.Id[IGid];
-    let to = temp["Ingress Config"]?.["Rule To Action"];
-    return to;
+    return temp?.["Ingress Config"]?.["Rule To Action"];
   };
-  // Separate effect to handle selectedGroup
+
   useEffect(() => {
     if (EditMap?.["Group ID"]) {
       setSelectedGroup(() => "group_" + EditMap["Group ID"]);
@@ -63,12 +62,8 @@ const ACLRuleToAction = () => {
   const defaultAction = useMemo(() => {
     if (EditMap) {
       if (EditMap["Group ID"]) {
-        let temp = EditMap.to.match(/\d+/g);
-        if (temp?.length > 0) {
-          let IGid = EditMap.from;
-          return findActionList(IGid);
-        }
-        return temp;
+        let IGid = EditMap.from;
+        return findActionList(IGid);
       } else {
         let IGid = EditMap.data?.mapData.from;
         return findActionList(IGid);
@@ -79,8 +74,6 @@ const ACLRuleToAction = () => {
   }, [EditMap, selectedAction, pro_getrule2actiondata]);
 
   useEffect(() => {
-    const groupIdFromEditMap = EditMap?.["Group ID"];
-
     if (!selectedGroup || !selectedDevice) return;
 
     setLoading(true);
@@ -99,7 +92,7 @@ const ACLRuleToAction = () => {
           (acc, [key, rule]) => {
             acc[key] = {
               ...rule,
-              action: defaultAction[key] ?? defaultAction[0],
+              action: defaultAction?.[key] ?? defaultAction?.[0] ?? "",
               isNew: false,
             };
             return acc;
@@ -113,7 +106,7 @@ const ACLRuleToAction = () => {
           (acc, [key]) => {
             acc[key] = {
               ruleIndex: key,
-              action: defaultAction[key] ?? defaultAction[0],
+              action: defaultAction?.[key] ?? defaultAction?.[0] ?? "",
               isNew: false,
             };
             return acc;
@@ -128,12 +121,12 @@ const ACLRuleToAction = () => {
           error?.response?.data?.message ||
           error?.message ||
           "Failed to load rules";
+        console.error(errorMessage);
         toast.error(errorMessage);
       })
       .finally(() => setLoading(false));
   }, [EditMap?.["Group ID"], selectedGroup, selectedDevice]);
 
-  // Handle input changes
   const handleInputChange = (key, field, value) => {
     setFormData((prev) => ({
       ...prev,
@@ -144,12 +137,10 @@ const ACLRuleToAction = () => {
     }));
   };
 
-  // Toggle accordion
   const toggleAccordion = (key) => {
     setOpenAccordion((prev) => (prev === key ? null : key));
   };
 
-  // Handle adding a new rule
   const handleAddRule = () => {
     if (!newRuleId) {
       toast.warning("Please enter a Rule ID.");
@@ -168,7 +159,7 @@ const ACLRuleToAction = () => {
           description: "New Rule Description",
           priority: 1,
         },
-        isNew: true, // New rule is marked as new
+        isNew: true,
       },
     }));
 
@@ -177,7 +168,7 @@ const ACLRuleToAction = () => {
       [newRuleId]: {
         ruleIndex: newRuleId,
         action: defaultAction[0],
-        isNew: true, // Mark as new in form data
+        isNew: true,
       },
     }));
 
@@ -209,7 +200,6 @@ const ACLRuleToAction = () => {
     axios
       .post(UPDATE_INGRESS_GROUP_CONFIG_DATA, payload)
       .then((response) => {
-        console.log("Response", response);
         if (response?.status === 200 || response?.statusCode === 200) {
           toast.success(
             response?.data?.message || "Configuration updated successfully"
@@ -224,7 +214,7 @@ const ACLRuleToAction = () => {
           );
         }
       })
-      .catch((error) => {
+      .catch(() => {
         toast.error("An error occurred while updating configuration");
       });
   };
@@ -272,13 +262,13 @@ const ACLRuleToAction = () => {
           response?.data?.message || "Failed to update configuration"
         );
       }
-    } catch (error) {
+    } catch {
       toast.error("An error occurred while updating configuration");
     }
   };
 
   const handleDropdownClick = (e) => {
-    e.stopPropagation(); // Prevent dropdown from toggling the accordion
+    e.stopPropagation();
   };
 
   const updateRuleList = (ruleId, updatedData) => {
@@ -292,27 +282,20 @@ const ACLRuleToAction = () => {
   };
 
   const handleRowSelect = (key) => {
-    setSelectedRows((prev) => {
-      if (prev.includes(key)) {
-        return prev.filter((item) => item !== key);
-      } else {
-        return [...prev, key];
-      }
-    });
+    setSelectedRows((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key]
+    );
   };
-  if (loading) {
-    return <LoadingState />;
-  }
+
+  if (loading) return <LoadingState />;
+
   return (
     <div style={{ position: "relative" }}>
-      <div className="p-1 d-flex flex-row   justify-content-end">
-        {/* Show Add Button or Input Section */}
+      <div className="p-1 d-flex flex-row justify-content-end">
         {!showNewRuleInput ? (
           <div
-            style={{
-              padding: "0px 5px",
-            }}
             className="d-flex flex-row gap-2 justify-content-end"
+            style={{ padding: "0px 5px" }}
           >
             <Button
               disabled={selectedRows.length === 0 || loading}
@@ -324,7 +307,7 @@ const ACLRuleToAction = () => {
                 height: "28px",
               }}
               onClick={(e) => {
-                e.stopPropagation(); // Prevent toggle on delete button click
+                e.stopPropagation();
                 handleDeleteRule();
               }}
             >
@@ -346,10 +329,9 @@ const ACLRuleToAction = () => {
                 border: "1px solid #10b981",
                 fontSize: "14px",
                 color: "#10b981",
-                // cursor: loading ? "pointer" : "not-allowed",
               }}
             >
-              <i className="ri-add-circle-line"></i>
+              <i className="ri-add-circle-line" />
             </Button>
           </div>
         ) : (
@@ -378,14 +360,7 @@ const ACLRuleToAction = () => {
         )}
       </div>
       <div style={{ padding: "20px" }}>
-        {loading ? (
-          <div
-            style={{ alignItems: "center" }}
-            className="d-flex justify-content-center"
-          >
-            <Spinner color="info" />
-          </div>
-        ) : Object.keys(ruleList).length === 0 ? (
+        {Object.keys(ruleList).length === 0 ? (
           <div style={{ textAlign: "center", color: "#888" }}>
             No rules available.
           </div>
@@ -416,35 +391,32 @@ const ACLRuleToAction = () => {
                         }}
                       >
                         <Input
-                          onClick={handleDropdownClick} // Stop accordion toggle on dropdown click
                           type="checkbox"
                           checked={selectedRows.includes(key)}
+                          onClick={handleDropdownClick}
                           onChange={() => handleRowSelect(key)}
                         />
                         <div>Rule ID: {key}</div>
-                      </div>{" "}
+                      </div>
                       <div>
-                        {/* Action Dropdown */}
                         <Input
                           type="select"
                           value={formData[key]?.action ?? ""}
-                          onChange={(e) => {
-                            e.preventDefault();
-                            handleInputChange(key, "action", e.target.value);
-                          }}
-                          onClick={handleDropdownClick} // Stop accordion toggle on dropdown click
+                          onChange={(e) =>
+                            handleInputChange(key, "action", e.target.value)
+                          }
+                          onClick={handleDropdownClick}
                           style={{ marginRight: "8px", width: "150px" }}
                         >
                           <option value="">Select Action</option>
-                          {pro_getactiondata?.ActionList
-                            ? Object.entries(pro_getactiondata.ActionList).map(
-                                ([actionName, actionId]) => (
-                                  <option key={actionName} value={actionName}>
-                                    {actionName}
-                                  </option>
-                                )
+                          {pro_getactiondata?.ActionList &&
+                            Object.entries(pro_getactiondata.ActionList).map(
+                              ([actionName, actionId]) => (
+                                <option key={actionName} value={actionName}>
+                                  {actionName}
+                                </option>
                               )
-                            : ""}
+                            )}
                         </Input>
                       </div>
                     </div>
@@ -463,14 +435,10 @@ const ACLRuleToAction = () => {
               </Accordion>
             ))}
             <div className="d-flex justify-content-center mt-2">
-              <Button
-                onClick={() => {
-                  handleSubmit();
-                }}
-              >
-                Submit
+              <Button onClick={handleSubmit}>
+                <i class="ri-links-line"></i> Rule to Action
               </Button>
-            </div>{" "}
+            </div>
           </>
         )}
       </div>

@@ -42,6 +42,7 @@ import {
   PRO_GET_INTERFACE_INTFCONFIG_DATA,
   PRO_GET_INTERFACE_INTFINFO_DATA,
   PRO_GET_ACL_STATS_DATA,
+  PRO_GET_GROUP_PRIORITY_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -158,6 +159,9 @@ import {
   getAclStatsInit,
   getAclStatsSuccess,
   getAclStatsFail,
+  getGroupPriorityInit,
+  getGroupPrioritySuccess,
+  getGroupPriorityFail,
 } from "./action";
 
 import {
@@ -193,6 +197,7 @@ import {
   pro_get_interface_init_config,
   pro_get_interface_initinfo,
   pro_get_acl_stats,
+  pro_get_group_priority_lists,
 } from "../../helpers/backend_helper";
 
 // Device list
@@ -628,6 +633,20 @@ export function* watchProGetGroupRule() {
   yield takeEvery(PRO_GET_GROUP_RULE_DATA, onProGetGroupRuleList);
 }
 
+// GET GROUP RULE
+function* onProGetGroupPriorityList({ payload: data }) {
+  try {
+    yield put(getGroupPriorityInit());
+    const response = yield call(pro_get_group_priority_lists, data);
+    yield put(getGroupPrioritySuccess(response));
+  } catch (error) {
+    yield put(getGroupPriorityFail(error));
+  }
+}
+export function* watchProGetGroupPriority() {
+  yield takeEvery(PRO_GET_GROUP_PRIORITY_DATA, onProGetGroupPriorityList);
+}
+
 // GET GROUP RULE BY ID
 function* onProGetGroupRuleByIdData({ payload: data }) {
   try {
@@ -713,6 +732,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProInterfacePhy)]);
   // yield all([fork(watchProAclConfig)]);
   yield all([fork(watchProAclRuleData)]);
+  yield all([fork(watchProGetGroupPriority)]);
   yield all([fork(watchProGetAclRuleData)]);
   yield all([fork(watchProUpdateAclRuleData)]);
   yield all([fork(watchProDeleteAclRuleData)]);

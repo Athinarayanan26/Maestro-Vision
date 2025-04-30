@@ -30,6 +30,7 @@ import {
 } from "../../../../helpers/url_helper";
 import axios from "axios";
 import ReactApexChart from "react-apexcharts";
+import { PORT_LIST } from "../../../../common/locale";
 
 const Interface = (props) => {
   const dispatch = useDispatch();
@@ -49,6 +50,8 @@ const Interface = (props) => {
   const [elagConfigData, setElagConfigData] = useState({});
   const [showElagModal, setShowElagModal] = useState(false);
   const [selectedElag, setSelectedElag] = useState(null);
+  const [showLegend, setShowLegend] = useState(false);
+
   const elagRef = useRef(null);
 
   const deviceVersion = "OCTEONTX";
@@ -402,55 +405,83 @@ const Interface = (props) => {
     );
   };
 
-  // Add these state variables in your Interface component
-  const [showLegend, setShowLegend] = useState(false);
-
   const renderPortLayout = () => {
-    if (!interfaceConfigData?.["Interface Id"]) {
-      return (
-        <div className="text-center p-5" style={{ width: "100%" }}>
-          <div className="d-flex flex-column align-items-center">
-            <NoDataFound />
-          </div>
-        </div>
-      );
+    const updatedPorts = PORT_LIST.map((port) => {
+      const match = interfaceConfigData?.["Interface Id"]
+        ? interfaceConfigData["Interface Id"][port.name]
+        : null;
+      return match
+        ? {
+            ...port,
+            ...match,
+            isHighSpeed: match.Speed === 100000,
+          }
+        : port;
+    });
+
+    const newPorts = [];
+
+    if (interfaceConfigData?.["Interface Id"]) {
+      const interfaces = Object.entries(interfaceConfigData["Interface Id"])
+        .map(([name, details]) => ({
+          name,
+          ...details,
+          isHighSpeed: details.Speed === 100000,
+        }))
+        .filter((port) =>
+          port.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+
+      const existingPortNames = new Set(PORT_LIST.map((p) => p.name));
+
+      interfaces.forEach((iface) => {
+        if (!existingPortNames.has(iface.name)) {
+          newPorts.push({ ...iface });
+        }
+      });
     }
 
-    // Convert interface data to array and filter based on search
-    const interfaces = Object.entries(interfaceConfigData["Interface Id"])
-      .map(([name, details]) => ({
-        name,
-        ...details,
-        isHighSpeed: details.Speed === 100000,
-      }))
-      .filter((port) =>
-        port.name.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+    const sortByName = (a, b) => {
+      const parse = (str) =>
+        str.split(/(\d+|_)/).map((part) => {
+          if (part === "_") return "";
+          return isNaN(part) ? part : parseInt(part, 10);
+        });
 
-    // Separate normal ports and high-speed ports
-    const normalPorts = interfaces
-      .filter((port) => !port.isHighSpeed)
-      .sort((a, b) => {
-        // Extract numbers from port names for proper numerical sorting
-        const aMatch = a.name.match(/\d+/);
-        const bMatch = b.name.match(/\d+/);
+      const aParts = parse(a.name);
+      const bParts = parse(b.name);
 
-        if (aMatch && bMatch) {
-          return parseInt(aMatch[0]) - parseInt(bMatch[0]);
-        }
+      for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
+        if (aParts[i] === undefined) return -1;
+        if (bParts[i] === undefined) return 1;
+        if (aParts[i] < bParts[i]) return -1;
+        if (aParts[i] > bParts[i]) return 1;
+      }
+      return 0;
+    };
 
-        // Fallback to string comparison if no numbers found
-        return a.name.localeCompare(b.name);
-      });
+    const separateOddEven = (list) => {
+      return {
+        oddPorts: list.filter((_, i) => i % 2 === 0),
+        evenPorts: list.filter((_, i) => i % 2 !== 0),
+      };
+    };
 
-    const highSpeedPorts = interfaces.filter((port) => port.isHighSpeed);
+    const { oddPorts: firstRowOdd, evenPorts: firstRowEven } =
+      separateOddEven(updatedPorts);
 
-    // Create rows for normal ports (6 ports per row)
-    const row1 = normalPorts.slice(0, 6);
-    const row2 = normalPorts.slice(6, 12);
+    const { oddPorts: secondRowOdd, evenPorts: secondRowEven } =
+      separateOddEven(newPorts.sort(sortByName));
+
+    const renderRow = (ports, isTopRow) => (
+      <div style={{ display: "flex", gap: "1px", marginBottom: "10px" }}>
+        {ports.map((port) => renderPort(port, isTopRow))}
+      </div>
+    );
 
     return (
       <div style={{ position: "relative" }}>
+        {/* Top right icons */}
         <div
           style={{
             position: "absolute",
@@ -499,6 +530,7 @@ const Interface = (props) => {
             }}
           />
         </div>
+
         <PortLegend
           isOpen={showLegend}
           toggle={() => setShowLegend(!showLegend)}
@@ -507,69 +539,52 @@ const Interface = (props) => {
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
+            flexDirection: "row",
             gap: "20px",
             marginBottom: "40px",
             paddingLeft: "25px",
           }}
         >
-          {/* Top row - 6 normal ports + high speed ports */}
+          {/* Static port block */}
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: "40px",
+              flexDirection: "column",
+              paddingLeft: "25px",
             }}
           >
-            <div style={{ display: "flex", gap: "3px" }}>
-              {row1.map((port) => renderPort(port, true))}
-            </div>
-            {highSpeedPorts.slice(0, 1).map((port) => (
-              <div key={port.name} style={{ marginLeft: "40px" }}>
-                {renderPort(port, true)}
-              </div>
-            ))}
+            {renderRow(firstRowOdd, true)}
+            {renderRow(firstRowEven, false)}
           </div>
 
-          {/* Bottom row - 6 normal ports + remaining high speed ports */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "40px",
-            }}
-          >
-            <div style={{ display: "flex", gap: "3px" }}>
-              {row2.map((port) => renderPort(port, false))}
+          {/* New ports from API block */}
+          {newPorts.length > 0 && (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                paddingLeft: "25px",
+              }}
+            >
+              {renderRow(secondRowOdd, true)}
+              {renderRow(secondRowEven, false)}
             </div>
-            {highSpeedPorts.slice(1, 2).map((port) => (
-              <div key={port.name} style={{ marginLeft: "40px" }}>
-                {renderPort(port, false)}
-              </div>
-            ))}
-          </div>
+          )}
         </div>
       </div>
     );
   };
 
   const renderPort = (port, isTopRow) => {
-    // Get interface status and log raw data
     const interfaceStatus = interfaceStatusData?.["Interface Id"]?.[port.name];
     const interfaceInfo = interfaceInfoData?.["Interface Id"]?.[port.name];
-    // Parse admin and link status
-    const adminStatus =
-      interfaceStatus?.["Admin Status"] === "1" ||
-      interfaceStatus?.["Admin Status"] === 1;
+
+    const adminStatus = String(interfaceStatus?.["Admin Status"]) === "1";
     const linkStatus =
       interfaceInfo?.["Port Info"]?.["Link Status"]?.toLowerCase() === "up";
     const speed = interfaceStatus?.Speed;
 
-    const getPortImage = () => {
-      return linkStatus ? PortUP : PortRED;
-    };
-
-    const portImage = getPortImage();
+    const portImage = linkStatus ? PortUP : PortRED;
 
     return (
       <div
@@ -585,51 +600,6 @@ const Interface = (props) => {
           cursor: "pointer",
           width: "45px",
         }}
-        //   onMouseEnter={(e) => {
-        //     const rect = e.currentTarget.getBoundingClientRect();
-        //     setTooltipContent(
-        //       <div style={{
-        //         display: 'flex',
-        //         flexDirection: 'column',
-        //         gap: '2px'
-        //       }}>
-        //         <div style={{
-        //           borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-        //           paddingBottom: '4px',
-        //           marginBottom: '4px',
-        //           fontSize: '12px',
-        //           fontWeight: 'bold',
-        //           display: 'flex',
-        //           alignItems: 'center',
-        //           gap: '8px'
-        //         }}>
-        //           {port.name}
-        //           {speed && (
-        //   <span style={{
-        //     backgroundColor: "#737373",
-        //     color: "#fafafa",
-        //     padding: '2px 6px',
-        //     borderRadius: '4px',
-        //     fontSize: '10px',
-        //     fontWeight: 'bold',
-        //   }}>
-        //     {speed/1000}G
-        //   </span>
-        // )}
-        //         </div>
-        //         <StatusLED status={linkStatus ? "Up" : "Down"} label="Link" />
-
-        //       </div>
-        //     );
-        //     setTooltipPosition({
-        //       x: rect.left + (rect.width / 2),
-        //       y: rect.top
-        //     });
-        //   }}
-        //   onMouseLeave={() => {
-        //     setTooltipContent(null);
-        //     setTooltipPosition(null);
-        //   }}
       >
         <div className="d-flex flex-column justify-content-between">
           {isTopRow && (
@@ -804,9 +774,9 @@ const Interface = (props) => {
 
           <div>{renderPortLayout()}</div>
           <div>
-            {renderElagPorts()} {/* Add this line */}
+            {renderElagPorts()} Add this line
           </div>
-          <HistoricalGraph deviceId={deviceIpAddress} />
+          {/* <HistoricalGraph deviceId={deviceIpAddress} /> */}
           <div className="mb-12">
             <>
               {!NoInterface && (

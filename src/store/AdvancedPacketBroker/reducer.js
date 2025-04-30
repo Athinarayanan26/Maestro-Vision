@@ -118,6 +118,9 @@ import {
   PRO_GET_INTERFACE_INTFINFO_INIT,
   PRO_GET_INTERFACE_INTFINFO_SUCCESS,
   PRO_GET_INTERFACE_INTFINFO_FAIL,
+  PRO_GET_GROUP_PRIORITY_INIT,
+  PRO_GET_GROUP_PRIORITY_SUCCESS,
+  PRO_GET_GROUP_PRIORITY_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -155,6 +158,7 @@ const INIT_STATE = {
   pro_deleteaclruledata: [],
   pro_getgroupdata: [],
   pro_getgroupruledata: [],
+  pro_getgroupPriorityData:[],
   pro_groupLoading: true,
   pro_groupRuleByIdLoading: true,
   pro_getgroupRuleByIddata: [],
@@ -661,6 +665,25 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
         pro_getgroupruledata: action.payload,
       };
     case PRO_GET_GROUP_RULE_FAIL:
+      return {
+        ...state,
+        pro_groupLoading: false,
+        error: action.payload,
+      };
+
+    case PRO_GET_GROUP_PRIORITY_INIT:
+      return {
+        ...state,
+        pro_groupLoading: true,
+      };
+
+    case PRO_GET_GROUP_PRIORITY_SUCCESS:
+      return {
+        ...state,
+        pro_groupLoading: false,
+        pro_getgroupPriorityData: action.payload,
+      };
+    case PRO_GET_GROUP_PRIORITY_FAIL:
       return {
         ...state,
         pro_groupLoading: false,
