@@ -435,7 +435,9 @@ const ACLRuleToAction = () => {
               </Accordion>
             ))}
             <div className="d-flex justify-content-center mt-2">
-              <Button onClick={handleSubmit}>Submit</Button>
+              <Button onClick={handleSubmit}>
+                <i class="ri-links-line"></i> Rule to Action
+              </Button>
             </div>
           </>
         )}
