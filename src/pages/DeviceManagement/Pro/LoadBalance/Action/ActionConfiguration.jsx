@@ -106,9 +106,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     if (isNewAction) {
       setmodal_list2(false);
       tog_list();
+      updateAction.resetForm();
+      createNewAction.resetForm();
+      setSelected(() => []);
     } else {
       setmodal_list(false);
       tog_list2();
+      updateAction.resetForm();
+      createNewAction.resetForm();
+      setSelected(() => []);
     }
   }, [isNewAction]);
 
@@ -726,20 +732,20 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         )
       ) || 0
     );
-    setCpuVlanSwitchValue(
-      Number(
-        checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")
-      ) || 0
-    );
+    // setCpuVlanSwitchValue(
+    //   Number(
+    //     checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")
+    //   ) || 0
+    // );
     setEditMacSwitchValue(
       Number(checkaditionalaction("Additional Action", "Edit MAC", "Switch")) ||
         0
     );
-    setTenantTagSwitchValue(
-      Number(
-        checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")
-      ) || 0
-    );
+    // setTenantTagSwitchValue(
+    //   Number(
+    //     checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")
+    //   ) || 0
+    // );
     setVlanSwitchValue(
       Number(checkaditionalaction("Additional Action", "Add VLAN", "Switch")) ||
         0
@@ -862,21 +868,21 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         );
       }
 
-      const add_cpu_vlan = {};
-      cpuVlanParams.forEach((param) => {
-        if (param in values && values[param]) {
-          add_cpu_vlan[param] = values[param];
-        } else {
-          add_cpu_vlan[param] = values[param]
-            ? values[param]
-            : editActionData["Additional Action"]["Add CPU VLAN"][param];
-        }
-      });
-      if (selectedEditCpuVlanInterfaces.length > 0) {
-        add_cpu_vlan["Cpu Vlan Interfaces"] = selectedEditCpuVlanInterfaces.map(
-          (item) => item.value
-        );
-      }
+      // const add_cpu_vlan = {};
+      // cpuVlanParams.forEach((param) => {
+      //   if (param in values && values[param]) {
+      //     add_cpu_vlan[param] = values[param];
+      //   } else {
+      //     add_cpu_vlan[param] = values[param]
+      //       ? values[param]
+      //       : editActionData["Additional Action"]["Add CPU VLAN"][param];
+      //   }
+      // });
+      // if (selectedEditCpuVlanInterfaces.length > 0) {
+      //   add_cpu_vlan["Cpu Vlan Interfaces"] = selectedEditCpuVlanInterfaces.map(
+      //     (item) => item.value
+      //   );
+      // }
       const edit_mac = {};
       editMacParams.forEach((param) => {
         if (param in values && values[param]) {
@@ -1390,6 +1396,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       console.log("Final cleaned requestParams ➡️", cleanedRequestParams);
 
       dispatch(updateActionData(cleanedRequestParams));
+      updateAction.resetForm();
     },
   });
 

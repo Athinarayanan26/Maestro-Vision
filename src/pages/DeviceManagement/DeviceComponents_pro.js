@@ -115,6 +115,8 @@ const DeviceComponents_pro = (props) => {
     applicationSubTab,
     setApplicationSubTab,
   } = useDeviceManagement();
+  const user = useSelector((state) => state.Profile.user);
+
   const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
@@ -375,9 +377,6 @@ const DeviceComponents_pro = (props) => {
     dispatch(getUserData());
   }, [dispatch]);
 
-  const { user } = useSelector((state) => ({
-    user: state.Profile.user,
-  }));
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
