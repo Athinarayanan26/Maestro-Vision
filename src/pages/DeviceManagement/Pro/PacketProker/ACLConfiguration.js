@@ -237,7 +237,21 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
       ) : selectedGroup ? (
         <div className="acl-tabs-container p-3">
           {/* Tab Buttons */}{" "}
-          <div className="d-flex justify-content-space gap-2 mb-1">
+          <div className="d-flex justify-content-between gap-2 mb-1">
+            <div className="d-flex justify-content-end gap-2 mb-1">
+              <Button
+                onClick={() => setSelectedTab("group")}
+                style={getTabButtonStyles("group")}
+              >
+                <span>Groups</span>
+              </Button>
+              <Button
+                onClick={() => setSelectedTab("rule")}
+                style={getTabButtonStyles("rule")}
+              >
+                <span>Rules</span>
+              </Button>
+            </div>
             {selectedTab === "group" && (
               <div>
                 <Button
@@ -260,20 +274,6 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
                 </Button>
               </div>
             )}
-            <div className="d-flex justify-content-end gap-2 mb-1">
-              <Button
-                onClick={() => setSelectedTab("group")}
-                style={getTabButtonStyles("group")}
-              >
-                <span>Groups</span>
-              </Button>
-              <Button
-                onClick={() => setSelectedTab("rule")}
-                style={getTabButtonStyles("rule")}
-              >
-                <span>Rules</span>
-              </Button>
-            </div>
           </div>
           {/* Tabs Content */}
           {selectedTab === "group" && (

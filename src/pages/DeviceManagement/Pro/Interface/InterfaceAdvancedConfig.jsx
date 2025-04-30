@@ -8,12 +8,12 @@ import React, {
 import {
   DEL_INTERFACE_PHY_CONFIG,
   UPDATE_INTF_PHY_CONFIG,
+  UPDATE_INTF_CONFIG,
 } from "../../../../helpers/url_helper";
 import axios from "axios";
 import { DeleteButton } from "../../../DeviceManagement/Pro/CommonStyle";
 import { Card, CardBody, Spinner, Input, Button, Row, Col } from "reactstrap";
 import { toast } from "react-toastify";
-import { UPDATE_INTF_CONFIG } from "../../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
 import { STATIC_FIELDS } from "../../../../common/locale";
 import { useDispatch, useSelector } from "react-redux";
@@ -29,11 +29,11 @@ import CommonFormField from "../../../../common/CommonFormField";
 
 const NON_EDITABLE_FIELDS = ["Fec", "Mode", "Speed"];
 
-const InterfaceAdvancedConfig = forwardRef((props, ref) => {
+const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
 
-  const [selectedInterfaceId, setSelectedInterfaceId] = useState(null);
+  const [selectedInterfaceId, setSelectedInterfaceId] = useState(port || null);
   const [interfaceData, setInterfaceData] = useState(null);
   const [editedData, setEditedData] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -55,6 +55,53 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
         reducer.pro_getinterfaceinitinfo?.["Interface Id"],
     };
   });
+
+  const fetchInterfaceConfig = useCallback(() => {
+    if (selectedInterfaceId) {
+      dispatch(
+        getInterfacesInitConfigData({
+          deviceId,
+          id: selectedInterfaceId,
+        })
+      );
+    }
+  }, [dispatch, deviceId, selectedInterfaceId]);
+
+  useImperativeHandle(ref, () => ({
+    fetchAdvancedConfig: fetchInterfaceConfig,
+  }));
+
+  useEffect(() => {
+    if (port) {
+      setSelectedInterfaceId(port);
+    }
+  }, [port]);
+
+  useEffect(() => {
+    if (selectedInterfaceId) {
+      fetchInterfaceConfig();
+    }
+    dispatch(getInterfacesInitInfoData({ deviceId }));
+  }, [deviceId, selectedInterfaceId, dispatch, fetchInterfaceConfig]);
+
+  useEffect(() => {
+    if (pro_getinterfaceinitconfig) {
+      const raw = pro_getinterfaceinitconfig || {};
+      const parsed = {
+        ...raw,
+        Speed: raw.Speed ? parseInt(raw.Speed) : "",
+      };
+      setInterfaceData(parsed);
+      setEditedData(parsed);
+    }
+  }, [pro_getinterfaceinitconfig]);
+
+  const handleFieldChange = (field, value) => {
+    setEditedData((prev) => ({
+      ...prev,
+      [field]: field === "Speed" && value ? parseInt(value) : value,
+    }));
+  };
 
   const handleDelete = () => {
     if (!selectedInterfaceId) return;
@@ -87,47 +134,6 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
       .finally(() => setDeleting(false));
   };
 
-  const fetchInterfaceConfig = useCallback(() => {
-    if (selectedInterfaceId) {
-      dispatch(
-        getInterfacesInitConfigData({
-          deviceId,
-          id: selectedInterfaceId,
-        })
-      );
-    }
-  }, [dispatch, deviceId, selectedInterfaceId]);
-
-  useImperativeHandle(ref, () => ({
-    fetchAdvancedConfig: fetchInterfaceConfig,
-  }));
-
-  useEffect(() => {
-    if (pro_getinterfaceinitconfig) {
-      const raw = pro_getinterfaceinitconfig || {};
-      const parsed = {
-        ...raw,
-        Speed: raw.Speed ? parseInt(raw.Speed) : "",
-      };
-      setInterfaceData(parsed);
-      setEditedData(parsed);
-    }
-  }, [pro_getinterfaceinitconfig]);
-
-  useEffect(() => {
-    if (selectedInterfaceId) {
-      fetchInterfaceConfig();
-    }
-    dispatch(getInterfacesInitInfoData({ deviceId }));
-  }, [deviceId, selectedInterfaceId, dispatch, fetchInterfaceConfig]);
-
-  const handleFieldChange = (field, value) => {
-    setEditedData((prev) => ({
-      ...prev,
-      [field]: field === "Speed" && value ? parseInt(value) : value,
-    }));
-  };
-
   const handleSaveInterfaceConfig = async () => {
     if (JSON.stringify(editedData) === JSON.stringify(interfaceData)) {
       toast.info("No changes to save.");
@@ -147,10 +153,9 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
         deviceId,
         id: selectedInterfaceId,
         isUpdate: true,
-        ...updatedNonEditable, // This includes fec, mode, speed
+        ...updatedNonEditable,
       };
 
-      // Sending the request to update
       const res = await axios.post(UPDATE_INTF_CONFIG, payload);
       if (res?.statusCode === 200) {
         toast.success("Interface Configuration updated");
@@ -175,7 +180,6 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
 
     setSaving(true);
     try {
-      // Only include the editable fields for the physical configuration
       const updatedEditable = Object.keys(editedData).filter(
         (key) => !NON_EDITABLE_FIELDS.includes(key)
       );
@@ -221,8 +225,8 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
 
   return (
     <div className="position-relative">
-      <div className="d-flex align-items-center  justify-content-between gap-2 p-2 bg-white rounded">
-        <div>
+      <div className="d-flex align-items-center justify-content-between gap-2 p-2 bg-white rounded">
+        {!port && (
           <Input
             type="select"
             value={selectedInterfaceId || ""}
@@ -238,7 +242,7 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                 </option>
               ))}
           </Input>
-        </div>
+        )}
       </div>
       <div className="p-2">
         {pro_getinterfaceinitconfigLoading ? (
@@ -256,39 +260,35 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                     </h5>
                   </Col>
                   <Col xs={4} className="d-flex justify-content-end">
-                    {selectedInterfaceId !== null && (
-                      <div className="d-flex align-items-center">
-                        <Button
-                          id="saveButton"
-                          onClick={handleSaveInterfaceConfig}
-                          disabled={saving}
-                          style={{
-                            width: "28px",
-                            height: "28px",
-                            padding: 0,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            borderRadius: "4px",
-                            background: "#e6fff0",
-                            border: "1px solid #10b981",
-                            color: "#10b981",
-                          }}
-                        >
-                          {saving ? (
-                            <Spinner
-                              size="sm"
-                              style={{ width: "14px", height: "14px" }}
-                            />
-                          ) : (
-                            <i
-                              className="ri-save-line"
-                              style={{ fontSize: "14px" }}
-                            ></i>
-                          )}
-                        </Button>
-                      </div>
-                    )}
+                    <Button
+                      id="saveButton"
+                      onClick={handleSaveInterfaceConfig}
+                      disabled={saving}
+                      style={{
+                        width: "28px",
+                        height: "28px",
+                        padding: 0,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: "4px",
+                        background: "#e6fff0",
+                        border: "1px solid #10b981",
+                        color: "#10b981",
+                      }}
+                    >
+                      {saving ? (
+                        <Spinner
+                          size="sm"
+                          style={{ width: "14px", height: "14px" }}
+                        />
+                      ) : (
+                        <i
+                          className="ri-save-line"
+                          style={{ fontSize: "14px" }}
+                        ></i>
+                      )}
+                    </Button>
                   </Col>
                 </Row>
                 <Row>
@@ -316,61 +316,57 @@ const InterfaceAdvancedConfig = forwardRef((props, ref) => {
                     </h5>
                   </Col>
                   <Col xs={4} className="d-flex justify-content-end">
-                    {selectedInterfaceId !== null && (
-                      <>
-                        <div className="d-flex align-items-center gap-1">
-                          <Button
-                            onClick={handleDelete}
-                            disabled={deleting}
-                            style={{
-                              ...DeleteButton,
-                              padding: 0,
-                              fontSize: "14px",
-                              width: "28px",
-                              height: "28px",
-                            }}
-                          >
-                            {deleting ? (
-                              <Spinner
-                                size="sm"
-                                style={{ width: "14px", height: "14px" }}
-                              />
-                            ) : (
-                              <i className="ri-delete-bin-line" />
-                            )}
-                          </Button>
-                          <Button
-                            id="saveButton"
-                            onClick={handleSavePhysicalConfig}
-                            disabled={saving}
-                            style={{
-                              width: "28px",
-                              height: "28px",
-                              padding: 0,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              borderRadius: "4px",
-                              background: "#e6fff0",
-                              border: "1px solid #10b981",
-                              color: "#10b981",
-                            }}
-                          >
-                            {saving ? (
-                              <Spinner
-                                size="sm"
-                                style={{ width: "14px", height: "14px" }}
-                              />
-                            ) : (
-                              <i
-                                className="ri-save-line"
-                                style={{ fontSize: "14px" }}
-                              ></i>
-                            )}
-                          </Button>
-                        </div>
-                      </>
-                    )}
+                    <div className="d-flex align-items-center gap-1">
+                      <Button
+                        onClick={handleDelete}
+                        disabled={deleting}
+                        style={{
+                          ...DeleteButton,
+                          padding: 0,
+                          fontSize: "14px",
+                          width: "28px",
+                          height: "28px",
+                        }}
+                      >
+                        {deleting ? (
+                          <Spinner
+                            size="sm"
+                            style={{ width: "14px", height: "14px" }}
+                          />
+                        ) : (
+                          <i className="ri-delete-bin-line" />
+                        )}
+                      </Button>
+                      <Button
+                        id="saveButton"
+                        onClick={handleSavePhysicalConfig}
+                        disabled={saving}
+                        style={{
+                          width: "28px",
+                          height: "28px",
+                          padding: 0,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          borderRadius: "4px",
+                          background: "#e6fff0",
+                          border: "1px solid #10b981",
+                          color: "#10b981",
+                        }}
+                      >
+                        {saving ? (
+                          <Spinner
+                            size="sm"
+                            style={{ width: "14px", height: "14px" }}
+                          />
+                        ) : (
+                          <i
+                            className="ri-save-line"
+                            style={{ fontSize: "14px" }}
+                          ></i>
+                        )}
+                      </Button>
+                    </div>
                   </Col>
                 </Row>
                 <Row>

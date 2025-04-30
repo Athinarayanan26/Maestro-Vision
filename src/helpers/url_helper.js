@@ -216,6 +216,10 @@ export const DELETE_FILE = "/delete/file";
 export const ADD_NEW_FILE = "/add/file";
 export const UPDATE_FILE = "/update/file";
 
+// Topology
+
+export const GET_TOPOLOGY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/lldp`;
+
 // To do
 export const GET_TODOS = "/todo";
 export const DELETE_TODO = "/delete/todo";
@@ -571,7 +575,7 @@ export const GET_ACL_GROUP_RULE_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const GET_ACL_GROUP_RULE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/groupId/ruleId`;
 export const GET_ACL_GROUP_PRIORITY_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/priority/groupId`;
 export const SET_ACL_GROUP_PRIORITY_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/setconfigrulemap`;
- 
+
 //system mode
 export const UPDATE_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/setsysmode`;
 export const GET_SYSTEM_MODE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/mode`;

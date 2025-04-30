@@ -7,6 +7,8 @@ import {
   NavLink,
   TabContent,
   TabPane,
+  Card,
+  CardBody,
 } from "reactstrap";
 import classnames from "classnames";
 import RuleConfigForm from "../../../Routing/PacketBrokerNewDesign/PacketBrokerThreePane/ConfigPane/ACLRuleToAction/RuleConfigForm";
@@ -77,15 +79,19 @@ const ACLConfigRuleTabs = ({
       <TabContent activeTab={activeRule}>
         <TabPane tabId={activeRule}>
           <div className="tab-content-wrapper">
-            <RuleConfigForm
-              deviceId={deviceId}
-              groupid={formatGroupId(selectedGroup)}
-              newRule={activeRule}
-              isNew={activeRule === "new"}
-              updateRuleList={updateRuleList}
-              selectedRule={selectedRule}
-              onSubmit={onSubmit}
-            />
+            <Card>
+              <CardBody>
+                <RuleConfigForm
+                  deviceId={deviceId}
+                  groupid={formatGroupId(selectedGroup)}
+                  newRule={activeRule}
+                  isNew={activeRule === "new"}
+                  updateRuleList={updateRuleList}
+                  selectedRule={selectedRule}
+                  onSubmit={onSubmit}
+                />
+              </CardBody>
+            </Card>
           </div>
         </TabPane>
       </TabContent>

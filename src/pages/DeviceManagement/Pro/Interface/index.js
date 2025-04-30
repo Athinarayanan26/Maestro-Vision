@@ -773,9 +773,7 @@ const Interface = (props) => {
           )}
 
           <div>{renderPortLayout()}</div>
-          <div>
-            {renderElagPorts()} Add this line
-          </div>
+          <div>{renderElagPorts()}</div>
           {/* <HistoricalGraph deviceId={deviceIpAddress} /> */}
           <div className="mb-12">
             <>
