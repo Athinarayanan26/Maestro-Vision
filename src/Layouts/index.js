@@ -27,29 +27,17 @@ import { useSelector, useDispatch } from "react-redux";
 const Layout = (props) => {
   const [headerClass, setHeaderClass] = useState("");
   const dispatch = useDispatch();
-  const {
-    layoutType,
-    leftSidebarType,
-    layoutModeType,
-    layoutWidthType,
-    layoutPositionType,
-    topbarThemeType,
-    leftsidbarSizeType,
-    leftSidebarViewType,
-    leftSidebarImageType,
-    sidebarVisibilitytype,
-  } = useSelector((state) => ({
-    layoutType: state.Layout.layoutType,
-    leftSidebarType: state.Layout.leftSidebarType,
-    layoutModeType: state.Layout.layoutModeType,
-    layoutWidthType: state.Layout.layoutWidthType,
-    layoutPositionType: state.Layout.layoutPositionType,
-    topbarThemeType: state.Layout.topbarThemeType,
-    leftsidbarSizeType: state.Layout.leftsidbarSizeType,
-    leftSidebarViewType: state.Layout.leftSidebarViewType,
-    leftSidebarImageType: state.Layout.leftSidebarImageType,
-    sidebarVisibilitytype: state.Layout.sidebarVisibilitytype,
-  }));
+  
+  const layoutType = useSelector((state) => state.Layout.layoutType);
+  const leftSidebarType = useSelector((state) => state.Layout.leftSidebarType);
+  const layoutModeType = useSelector((state) => state.Layout.layoutModeType);
+  const layoutWidthType = useSelector((state) => state.Layout.layoutWidthType);
+  const layoutPositionType = useSelector((state) => state.Layout.layoutPositionType);
+  const topbarThemeType = useSelector((state) => state.Layout.topbarThemeType);
+  const leftsidbarSizeType = useSelector((state) => state.Layout.leftsidbarSizeType);
+  const leftSidebarViewType = useSelector((state) => state.Layout.leftSidebarViewType);
+  const leftSidebarImageType = useSelector((state) => state.Layout.leftSidebarImageType);
+  const sidebarVisibilitytype = useSelector((state) => state.Layout.sidebarVisibilitytype);
 
   /*
     layout settings

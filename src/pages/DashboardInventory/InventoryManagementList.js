@@ -1952,7 +1952,7 @@ const handleNextPage = () => {
       <Modal isOpen={modalINS} toggle={toggle}>
         <ModalBody>
           <h2>Devices</h2>
-          <b>1.</b> Network Devices running <b>Packet Maestro</b>.
+          <b>1.</b> Network Devices running <b>Maestro Vision</b>.
           <br></br>
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.
