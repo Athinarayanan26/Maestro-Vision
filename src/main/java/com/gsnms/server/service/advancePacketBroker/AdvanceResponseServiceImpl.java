@@ -1323,7 +1323,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             }
         } catch (Exception e) {
             LOGGER.error("Error updating ACL config Rule for device: " + deviceId + " and group:" + groupId, " rule:"+ ruleId, e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
