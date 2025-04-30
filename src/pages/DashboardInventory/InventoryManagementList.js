@@ -14,10 +14,11 @@ import {
   Input,
   UncontrolledTooltip,
   Button,
-  Popover, PopoverBody,
+  Popover,
+  PopoverBody,
   Dropdown,
   DropdownItem,
-  DropdownMenu
+  DropdownMenu,
 } from "reactstrap";
 
 import add_device from "../../assets/images/docs/add_device.PNG";
@@ -62,9 +63,8 @@ import axios from "axios";
 import Pagination from "react-bootstrap/Pagination";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import Loader from "../../Components/Common/Loader";
-import { BsThreeDotsVertical } from 'react-icons/bs';
+import { BsThreeDotsVertical } from "react-icons/bs";
 import NoDataFound from "../DeviceManagement/Pro/NoData";
-
 
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
@@ -91,7 +91,7 @@ const InventoryManagementList = (props) => {
   const [totalKnownDownCount, setTotalKnownDownCount] = useState(0);
   const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
   const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
-  const [devicName,setDeviceName]=useState('SONIC');
+  const [devicName, setDeviceName] = useState("SONIC");
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
@@ -102,92 +102,107 @@ const InventoryManagementList = (props) => {
     dispatch(getUserData());
   }, []);
   const [filters, setFilters] = useState({
-    deviceId: '',
-    hostname: '',
-    osVersion: '',
-    vendor: '',
-    macAddress: '',
-    model: ''
+    deviceId: "",
+    hostname: "",
+    osVersion: "",
+    vendor: "",
+    macAddress: "",
+    model: "",
   });
-  const [openPopover, setOpenPopover] = useState('');
+  const [openPopover, setOpenPopover] = useState("");
   const filterRefs = useRef({});
   const [selectedRows, setSelectedRows] = useState([]);
   const [hoveredRow, setHoveredRow] = useState(null);
   const [selectAll, setSelectAll] = useState(false);
-const [showActionMenu, setShowActionMenu] = useState(false);
-const [actionMenuPosition, setActionMenuPosition] = useState({ top: 0, left: 0 });
-const [sonicTotalCount, setSonicTotalCount] = useState(0);
-const [sonicUpCount, setSonicUpCount] = useState(0);
-const [sonicDownCount, setSonicDownCount] = useState(0);
-const [octeontxTotalCount, setOcteontxTotalCount] = useState(0);
-const [octeontxUpCount, setOcteontxUpCount] = useState(0);
-const [octeontxDownCount, setOcteontxDownCount] = useState(0);
-const [deleteWarningModal, setDeleteWarningModal] = useState(false);
-const [devicesToDelete, setDevicesToDelete] = useState([]);
-const [sortConfig, setSortConfig] = useState({
-  key: 'deviceId',
-  direction: 'asc'
-});
+  const [showActionMenu, setShowActionMenu] = useState(false);
+  const [actionMenuPosition, setActionMenuPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+  const [sonicTotalCount, setSonicTotalCount] = useState(0);
+  const [sonicUpCount, setSonicUpCount] = useState(0);
+  const [sonicDownCount, setSonicDownCount] = useState(0);
+  const [octeontxTotalCount, setOcteontxTotalCount] = useState(0);
+  const [octeontxUpCount, setOcteontxUpCount] = useState(0);
+  const [octeontxDownCount, setOcteontxDownCount] = useState(0);
+  const [deleteWarningModal, setDeleteWarningModal] = useState(false);
+  const [devicesToDelete, setDevicesToDelete] = useState([]);
+  const [sortConfig, setSortConfig] = useState({
+    key: "deviceId",
+    direction: "asc",
+  });
 
-// Add this sorting function before the return statement
-const handleSort = (key) => {
-  let direction = 'asc';
-  if (sortConfig.key === key && sortConfig.direction === 'asc') {
-    direction = 'desc';
-  }
-  setSortConfig({ key, direction });
-};
+  // Add this sorting function before the return statement
+  const handleSort = (key) => {
+    let direction = "asc";
+    if (sortConfig.key === key && sortConfig.direction === "asc") {
+      direction = "desc";
+    }
+    setSortConfig({ key, direction });
+  };
 
-// Add this helper function to get the correct sort value based on device type
-const getSortValue = (item, key) => {
-  switch (key) {
-    case 'deviceId':
-      return item.deviceId;
-    case 'hostname':
-      return item.osVersion === "sonic" ? item.hostname :
-             item.osVersion === "OCTEONTX" ? item.systemInfo?.host_name : '';
-    case 'osVersion':
-      return item.osVersion;
-    case 'vendor':
-      return item.osVersion === "sonic" ? item.systemInfo?.vendorName :
-             item.osVersion === "OCTEONTX" ? item.systemInfo?.vendor_name : '';
-    case 'macAddress':
-      return item.osVersion === "sonic" ? item.systemInfo?.baseMacAddress :
-             item.osVersion === "OCTEONTX" ? item.systemInfo?.base_mac_address : '';
-    case 'model':
-      return item.osVersion === "sonic" ? item.systemInfo?.platformName :
-             item.osVersion === "OCTEONTX" ? item.systemInfo?.platform_name : '';
-    default:
-      return '';
-  }
-};
-
+  // Add this helper function to get the correct sort value based on device type
+  const getSortValue = (item, key) => {
+    switch (key) {
+      case "deviceId":
+        return item.deviceId;
+      case "hostname":
+        return item.osVersion === "sonic"
+          ? item.hostname
+          : item.osVersion === "OCTEONTX"
+          ? item.systemInfo?.host_name
+          : "";
+      case "osVersion":
+        return item.osVersion;
+      case "vendor":
+        return item.osVersion === "sonic"
+          ? item.systemInfo?.vendorName
+          : item.osVersion === "OCTEONTX"
+          ? item.systemInfo?.vendor_name
+          : "";
+      case "macAddress":
+        return item.osVersion === "sonic"
+          ? item.systemInfo?.baseMacAddress
+          : item.osVersion === "OCTEONTX"
+          ? item.systemInfo?.base_mac_address
+          : "";
+      case "model":
+        return item.osVersion === "sonic"
+          ? item.systemInfo?.platformName
+          : item.osVersion === "OCTEONTX"
+          ? item.systemInfo?.platform_name
+          : "";
+      default:
+        return "";
+    }
+  };
 
   // Add these handler functions
   const handleFilterChange = (field, value) => {
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
-  
+
   const togglePopover = (field) => {
-    setOpenPopover(openPopover === field ? '' : field);
+    setOpenPopover(openPopover === field ? "" : field);
   };
-  
+
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (openPopover && 
-          !event.target.closest('.popover') && 
-          !event.target.closest('button')) {
-        setOpenPopover('');
+      if (
+        openPopover &&
+        !event.target.closest(".popover") &&
+        !event.target.closest("button")
+      ) {
+        setOpenPopover("");
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [openPopover]);
-  
 
   useEffect(() => {
     if (tableRef.current) {
@@ -207,12 +222,12 @@ const getSortValue = (item, key) => {
       new List(tableRef.current, options);
     }
   }, [deviceList]);
-  
+
   const [showUnknownTable, setShowUnknownTable] = useState(false);
   const [rebootModalOpen, setrebootModalOpen] = useState(false);
   const [rebootingDeviceId, setRebootingDeviceId] = useState(null);
   const [modalINS, setModalINS] = useState(false);
-  const [validIp, setValidIp] = useState(false)
+  const [validIp, setValidIp] = useState(false);
   const toggle = () => setModalINS(!modalINS);
 
   const handleRebootButton = (deviceId) => {
@@ -260,37 +275,40 @@ const getSortValue = (item, key) => {
     ? JSON.parse(sessionStorage.getItem("authUser")).token
     : null;
 
-
   const handleSubmit = (event) => {
     setShowBtn(false);
     event.preventDefault();
     let formData;
 
     setShowBtn(false);
-    setValidIp(true)
+    setValidIp(true);
 
-  const ipAddress = event.target.elements["ip-address-field"].value;
+    const ipAddress = event.target.elements["ip-address-field"].value;
 
-  const deviceExists = uniqueDeviceList.some(device => device.deviceId === ipAddress);
-  
-  if (deviceExists) {
-    toast.error("Device with this IP already exists");
-    setShowBtn(true);
-    return;
-  }
+    const deviceExists = uniqueDeviceList.some(
+      (device) => device.deviceId === ipAddress
+    );
 
+    if (deviceExists) {
+      toast.error("Device with this IP already exists");
+      setShowBtn(true);
+      return;
+    }
 
     if (event.target.elements["device-type-field"].value === "S") {
-      if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)) {
-        
-        if(devicName === "OCTEONTX"){
+      if (
+        /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(
+          event.target.elements["ip-address-field"].value
+        )
+      ) {
+        if (devicName === "OCTEONTX") {
           formData = {
             ipAddress: event.target.elements["ip-address-field"].value,
             username: event.target.elements["username"].value,
             password: event.target.elements["password"].value,
-            osVersionName : "OCTEONTX",
+            osVersionName: "OCTEONTX",
           };
-        }else{
+        } else {
           formData = {
             ipAddress: event.target.elements["ip-address-field"].value,
             // username: event.target.elements["username"].value,
@@ -299,15 +317,21 @@ const getSortValue = (item, key) => {
           };
         }
 
-        setShowBtn(false)
-      } else { 
-        setShowBtn(true)
-        toast.error("Enter valid IP Address")
+        setShowBtn(false);
+      } else {
+        setShowBtn(true);
+        toast.error("Enter valid IP Address");
         return;
       }
-
     } else if (event.target.elements["device-type-field"].value === "M") {
-      if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["start-ip-field"].value) && /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["end-ip-field"].value)) {
+      if (
+        /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(
+          event.target.elements["start-ip-field"].value
+        ) &&
+        /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(
+          event.target.elements["end-ip-field"].value
+        )
+      ) {
         // formData = {
         //   startIp: event.target.elements["start-ip-field"].value,
         //   endIp: event.target.elements["end-ip-field"].value,
@@ -316,14 +340,14 @@ const getSortValue = (item, key) => {
         //   licenseKey: event.target.elements["License Key"].value,
         // };
 
-        if(devicName === "OCTEONTX"){
+        if (devicName === "OCTEONTX") {
           formData = {
             ipAddress: event.target.elements["ip-address-field"].value,
             username: event.target.elements["username"].value,
             password: event.target.elements["password"].value,
-            osVersionName : "OCTEONTX",
+            osVersionName: "OCTEONTX",
           };
-        }else{
+        } else {
           formData = {
             ipAddress: event.target.elements["ip-address-field"].value,
             // username: event.target.elements["username"].value,
@@ -331,21 +355,21 @@ const getSortValue = (item, key) => {
             // licenseKey: event.target.elements["License Key"].value,
           };
         }
-        setShowBtn(false)
+        setShowBtn(false);
       } else {
-        setShowBtn(true)
-        toast.error("Enter valid Start or End IP Address")
+        setShowBtn(true);
+        toast.error("Enter valid Start or End IP Address");
         return;
       }
     }
 
     setIsLoading(true);
     setDeviceList([]);
-    var addDeviceUrl = ''
+    var addDeviceUrl = "";
     if (event.target.elements["device-os-field"].value === "SONIC") {
-      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`
+      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`;
     } else {
-      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`
+      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`;
     }
 
     fetch(addDeviceUrl, {
@@ -364,14 +388,7 @@ const getSortValue = (item, key) => {
         setIsLoading(false);
       }, 3000);
     });
-
-
-
   };
-
-
-
-
 
   // const fetchDevices_pro = async () => {
   //   setIsLoading(true);
@@ -381,42 +398,42 @@ const getSortValue = (item, key) => {
   //       pageSize: 10,
   //       sortOrder: "ASC",
   //     };
-      
+
   //     const response = await axios.post(
   //       `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
   //       requestBodyPro
   //     );
-  
+
   //     const allDevices = [
   //       ...(response.deviceListResponseDTO || []),
-  //       ...(response.deviceResponseDTO || [])     
+  //       ...(response.deviceResponseDTO || [])
   //     ];
-      
+
   //     setDeviceList(allDevices);
-      
+
   //     setTotalCount(response.totalSize || 0);
-  
+
   //     const reachableDevices = allDevices.filter(device => device.status === "Reachable").length;
   //     const unreachableDevices = allDevices.filter(device => device.status === "Not Reachable").length;
-      
+
   //     setTotalKnownUpCount(reachableDevices);
   //     setTotalKnownDownCount(unreachableDevices);
-  
+
   //     const octeontxDevices = response.deviceListResponseDTO || [];
   //     const sonicDevices = response.deviceResponseDTO || [];
-  
+
   //     setOcteontxTotalCount(response.octeontxTotalSize || octeontxDevices.length);
   //     const octeontxReachable = octeontxDevices.filter(device => device.status === "Reachable").length;
   //     const octeontxUnreachable = octeontxDevices.filter(device => device.status === "Not Reachable").length;
   //     setOcteontxUpCount(octeontxReachable);
   //     setOcteontxDownCount(octeontxUnreachable);
-  
+
   //     setSonicTotalCount(response.sonicTotalSize || sonicDevices.length);
   //     const sonicReachable = sonicDevices.filter(device => device.status === "Reachable").length;
   //     const sonicUnreachable = sonicDevices.filter(device => device.status === "Not Reachable").length;
   //     setSonicUpCount(sonicReachable);
   //     setSonicDownCount(sonicUnreachable);
-  
+
   //   } catch (error) {
   //     console.error("Error fetching device data:", error);
   //     toast.error("Error fetching devices");
@@ -434,64 +451,75 @@ const getSortValue = (item, key) => {
         pageSize: 1000, // Large enough to get all devices
         sortOrder: "ASC",
       };
-      
+
       const allDevicesResponse = await axios.post(
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
         allDevicesRequest
       );
-  
+
       // Get all devices for counting
       const totalDevices = [
         ...(allDevicesResponse.deviceListResponseDTO || []),
-        ...(allDevicesResponse.deviceResponseDTO || [])     
+        ...(allDevicesResponse.deviceResponseDTO || []),
       ];
-  
+
       // Calculate total counts
-      const totalReachable = totalDevices.filter(device => device.status === "Reachable").length;
-      const totalUnreachable = totalDevices.filter(device => device.status === "Not Reachable").length;
-  
+      const totalReachable = totalDevices.filter(
+        (device) => device.status === "Reachable"
+      ).length;
+      const totalUnreachable = totalDevices.filter(
+        (device) => device.status === "Not Reachable"
+      ).length;
+
       // Calculate OCTEONTX counts
       const octeontxDevices = allDevicesResponse.deviceListResponseDTO || [];
-      const octeontxReachable = octeontxDevices.filter(device => device.status === "Reachable").length;
-      const octeontxUnreachable = octeontxDevices.filter(device => device.status === "Not Reachable").length;
-  
+      const octeontxReachable = octeontxDevices.filter(
+        (device) => device.status === "Reachable"
+      ).length;
+      const octeontxUnreachable = octeontxDevices.filter(
+        (device) => device.status === "Not Reachable"
+      ).length;
+
       // Calculate SONIC counts
       const sonicDevices = allDevicesResponse.deviceResponseDTO || [];
-      const sonicReachable = sonicDevices.filter(device => device.status === "Reachable").length;
-      const sonicUnreachable = sonicDevices.filter(device => device.status === "Not Reachable").length;
-  
+      const sonicReachable = sonicDevices.filter(
+        (device) => device.status === "Reachable"
+      ).length;
+      const sonicUnreachable = sonicDevices.filter(
+        (device) => device.status === "Not Reachable"
+      ).length;
+
       // Now fetch paginated data for display
       const paginatedRequest = {
         pageNo: currentPage,
         pageSize: 10,
         sortOrder: "ASC",
       };
-      
+
       const paginatedResponse = await axios.post(
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
         paginatedRequest
       );
-  
+
       // Set paginated data for display
       const currentPageDevices = [
         ...(paginatedResponse.deviceListResponseDTO || []),
-        ...(paginatedResponse.deviceResponseDTO || [])     
+        ...(paginatedResponse.deviceResponseDTO || []),
       ];
-      
+
       // Update all states
       setDeviceList(currentPageDevices);
       setTotalCount(totalDevices.length);
       setTotalKnownUpCount(totalReachable);
       setTotalKnownDownCount(totalUnreachable);
-      
+
       setOcteontxTotalCount(octeontxDevices.length);
       setOcteontxUpCount(octeontxReachable);
       setOcteontxDownCount(octeontxUnreachable);
-      
+
       setSonicTotalCount(sonicDevices.length);
       setSonicUpCount(sonicReachable);
       setSonicDownCount(sonicUnreachable);
-  
     } catch (error) {
       console.error("Error fetching device data:", error);
       toast.error("Error fetching devices");
@@ -499,8 +527,6 @@ const getSortValue = (item, key) => {
       setIsLoading(false);
     }
   };
-  
-
 
   const fetchUnknownDevices = async () => {
     setIsLoading(true);
@@ -533,24 +559,23 @@ const getSortValue = (item, key) => {
     }
   };
 
-const handlePreviousPage = () => {
-  if (currentPage > 1) {
-    setCurrentPage(prev => prev - 1);
-  }
-};
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
 
-const handleNextPage = () => {
-  if (currentPage < totalPages) {
-    setCurrentPage(prev => prev + 1);
-  }
-};
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
 
   const totalPages = Math.ceil(totalCount / 10);
 
   const UnknownTotalPages = Math.ceil(UnknowntotalCount / 10);
 
   useEffect(() => {
- 
     fetchDevices_pro();
     fetchUnknownDevices();
     dispatch(getDevicePolling());
@@ -559,7 +584,6 @@ const handleNextPage = () => {
   const handleRefresh = async () => {
     setIsLoading(true);
     try {
-  
       await fetchDevices_pro(); // Fetch OCTEONTX devices
     } catch (error) {
       console.error("Error refreshing devices:", error);
@@ -587,7 +611,6 @@ const handleNextPage = () => {
       await fetchUnknownDevices();
     };
 
-   
     setTimeout(fetchAndReset, 4000);
   };
 
@@ -613,12 +636,12 @@ const handleNextPage = () => {
 
   const handleBulkAction = async (action) => {
     setShowActionMenu(false);
-    
-    switch(action) {
-      case 'reboot':
-        selectedRows.forEach(deviceId => handleRebootButton(deviceId));
+
+    switch (action) {
+      case "reboot":
+        selectedRows.forEach((deviceId) => handleRebootButton(deviceId));
         break;
-      case 'delete':
+      case "delete":
         setDevicesToDelete(selectedRows);
         setDeleteWarningModal(true);
         break;
@@ -629,17 +652,19 @@ const handleNextPage = () => {
 
   const handleConfirmDelete = async () => {
     try {
-      await Promise.all(devicesToDelete.map(deviceId => deleteDevices(deviceId)));
-      if(devicesToDelete.length === 1) {
+      await Promise.all(
+        devicesToDelete.map((deviceId) => deleteDevices(deviceId))
+      );
+      if (devicesToDelete.length === 1) {
         toast.success("Device deleted successfully");
       } else {
         toast.success("Devices deleted successfully");
       }
-      setSelectedRows([]); 
-      setSelectAll(false); 
+      setSelectedRows([]);
+      setSelectAll(false);
     } catch (error) {
       console.error("Error deleting devices:", error);
-      if(devicesToDelete.length === 1) {
+      if (devicesToDelete.length === 1) {
         toast.error("Error deleting device");
       } else {
         toast.error("Error deleting devices");
@@ -792,23 +817,23 @@ const handleNextPage = () => {
     }
   }, [user]);
 
-
   useEffect(() => {
     const handleClickOutside = (event) => {
-      const isDeleteAction = event.target.closest('.dropdown-item') || 
-                            event.target.closest('.dropdown-menu');
-      
+      const isDeleteAction =
+        event.target.closest(".dropdown-item") ||
+        event.target.closest(".dropdown-menu");
+
       if (isDeleteAction) {
         return;
       }
-  
-      if (showActionMenu && !event.target.closest('.position-relative')) {
+
+      if (showActionMenu && !event.target.closest(".position-relative")) {
         setShowActionMenu(false);
       }
     };
-  
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showActionMenu]);
 
   function isEmpty(obj) {
@@ -957,179 +982,195 @@ const handleNextPage = () => {
     }
   };
 
-
   const removeDuplicates = (devices) => {
-    const uniqueDevices = devices.reduce((acc, device) => {
-      if (!acc.set.has(device.deviceId)) {
-        acc.set.add(device.deviceId);
-        acc.result.push(device);
-      }
-      return acc;
-    }, { set: new Set(), result: [] });
+    const uniqueDevices = devices.reduce(
+      (acc, device) => {
+        if (!acc.set.has(device.deviceId)) {
+          acc.set.add(device.deviceId);
+          acc.result.push(device);
+        }
+        return acc;
+      },
+      { set: new Set(), result: [] }
+    );
 
     return uniqueDevices.result;
   };
 
   const uniqueDeviceList = removeDuplicates(deviceList);
 
-
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
-            <Col xs={12}>
-              <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                <div className="flex-grow-1">
-              <div className="fs-18 mb-1" style={{ display: 'flex', alignItems: 'center' }}>
+        <Col xs={12}>
+          <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+            <div className="flex-grow-1">
+              <div
+                className="fs-18 mb-1"
+                style={{ display: "flex", alignItems: "center" }}
+              >
                 <span>Inventory ({totalCount})</span>
 
                 <span
                   id="reachabledevice"
                   style={{
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    backgroundColor: '#0ab39c',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginLeft: '10px',
-                    marginRight: '10px'
+                    width: "30px",
+                    height: "30px",
+                    borderRadius: "50%",
+                    backgroundColor: "#0ab39c",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginLeft: "10px",
+                    marginRight: "10px",
                   }}
                 >
-                  <span style={{
-                    color: 'white',
-                    fontSize: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}>
+                  <span
+                    style={{
+                      color: "white",
+                      fontSize: "12px",
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
                     {totalKnownUpCount}
                     <i className="ri-arrow-up-line" />
                   </span>
                 </span>
 
-                <UncontrolledTooltip placement="bottom" target="reachabledevice">
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="reachabledevice"
+                >
                   Reachable Devices
                 </UncontrolledTooltip>
 
                 <span
                   id="unreachabledevices"
                   style={{
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    backgroundColor: '#f06548',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginRight: '10px'
+                    width: "30px",
+                    height: "30px",
+                    borderRadius: "50%",
+                    backgroundColor: "#f06548",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: "10px",
                   }}
                 >
-                  <span style={{
-                    color: 'white',
-                    fontSize: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}>
+                  <span
+                    style={{
+                      color: "white",
+                      fontSize: "12px",
+                      display: "flex",
+                      alignItems: "center",
+                    }}
+                  >
                     {totalKnownDownCount}
                     <i className="ri-arrow-down-line" />
                   </span>
                 </span>
 
-                <UncontrolledTooltip placement="bottom" target="unreachabledevices">
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="unreachabledevices"
+                >
                   Unreachable Devices
                 </UncontrolledTooltip>
               </div>
-                </div>
+            </div>
 
-                <div className="mt-3 mt-lg-0">
-                  <form action="#">
-                    <Row className="g-2 mb-0 align-items-center">
-           
-                      <>
-                        {isAdmin && (
-                          <div className="col-auto">
-                            <button
-                              type="button"
-                              className="btn btn-success"
-                              onClick={() => {
-                                setShowBtn(true);
-                                tog_list();
-                              }}
-                              id="addnewdevices"
-                            >
-                              <i className="ri-add-circle-line align-middle me-1"></i>
-                              Add Device
-                            </button>
-
-                            <UncontrolledTooltip
-                              placement="bottom"
-                              target="addnewdevices"
-                            >
-                              Add New Devices
-                            </UncontrolledTooltip>
-                          </div>
-                        )}
-                      </>
+            <div className="mt-3 mt-lg-0">
+              <form action="#">
+                <Row className="g-2 mb-0 align-items-center">
+                  <>
+                    {isAdmin && (
                       <div className="col-auto">
                         <button
                           type="button"
-                          className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                          onClick={handleRefresh}
-                          id="tooltipBottom"
+                          className="btn btn-success"
+                          onClick={() => {
+                            setShowBtn(true);
+                            tog_list();
+                          }}
+                          id="addnewdevices"
                         >
-                          <i className="ri-refresh-line"></i>
+                          <i className="ri-add-circle-line align-middle me-1"></i>
+                          Add Device
                         </button>
+
                         <UncontrolledTooltip
                           placement="bottom"
-                          target="tooltipBottom"
+                          target="addnewdevices"
                         >
-                          Refresh
+                          Add New Devices
                         </UncontrolledTooltip>
                       </div>
-                      <div className="col-auto">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                          onClick={toggle}
-                          id="questionMark"
-                        >
-                         <i class="ri-question-line" style={{fontSize:"15px"}} ></i>
-                         </button>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="questionMark"
-                        >
-                          Information
-                        </UncontrolledTooltip>
-                      </div>
-                     
-                    </Row>
-                  </form>
-                </div>
-              </div>
-            </Col>
+                    )}
+                  </>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                      onClick={handleRefresh}
+                      id="tooltipBottom"
+                    >
+                      <i className="ri-refresh-line"></i>
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="tooltipBottom"
+                    >
+                      Refresh
+                    </UncontrolledTooltip>
+                  </div>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                      onClick={toggle}
+                      id="questionMark"
+                    >
+                      <i
+                        class="ri-question-line"
+                        style={{ fontSize: "15px" }}
+                      ></i>
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="questionMark"
+                    >
+                      Information
+                    </UncontrolledTooltip>
+                  </div>
+                </Row>
+              </form>
+            </div>
+          </div>
+        </Col>
       </Row>
       <Row>
         <Col lg={12}>
           <Card>
-
             <CardBody>
               <div id="deviceList">
                 <div className="table-responsive table-card p-2 mb-1">
-           
-               
-
                   <Table hover className="align-middle table-nowrap mb-4">
                     <thead className="table-light">
-                      <tr onMouseEnter={() => setHoveredRow('header')} onMouseLeave={() => setHoveredRow(null)}>
-                        <th style={{ width: '40px', minWidth: '40px' }}>
+                      <tr
+                        onMouseEnter={() => setHoveredRow("header")}
+                        onMouseLeave={() => setHoveredRow(null)}
+                      >
+                        <th style={{ width: "40px", minWidth: "40px" }}>
                           <Input
                             type="checkbox"
                             checked={selectAll}
                             onChange={(e) => {
                               setSelectAll(e.target.checked);
                               if (e.target.checked) {
-                                setSelectedRows(uniqueDeviceList.map(item => item.deviceId));
+                                setSelectedRows(
+                                  uniqueDeviceList.map((item) => item.deviceId)
+                                );
                               } else {
                                 setSelectedRows([]);
                               }
@@ -1137,27 +1178,37 @@ const handleNextPage = () => {
                           />
                         </th>
 
-                        <th onClick={() => handleSort('deviceId')}
-                          style={{ minWidth: '120px', padding: '12px 16px', cursor: 'pointer' }}>
+                        <th
+                          onClick={() => handleSort("deviceId")}
+                          style={{
+                            minWidth: "120px",
+                            padding: "12px 16px",
+                            cursor: "pointer",
+                          }}
+                        >
                           <div className="d-flex align-items-center">
                             Node IP
-                            {sortConfig.key === 'deviceId' && (
-                              <span className="ms-2">{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>
+                            {sortConfig.key === "deviceId" && (
+                              <span className="ms-2">
+                                {sortConfig.direction === "asc" ? "▲" : "▼"}
+                              </span>
                             )}
                             <button
-                              ref={el => filterRefs.current['deviceId'] = el}
+                              ref={(el) =>
+                                (filterRefs.current["deviceId"] = el)
+                              }
                               className="btn btn-sm p-0 ms-2"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                togglePopover('deviceId');
+                                togglePopover("deviceId");
                               }}
                             >
                               <i className="ri-filter-line"></i>
                             </button>
                             <Popover
-                              isOpen={openPopover === 'deviceId'}
-                              target={() => filterRefs.current['deviceId']}
-                              toggle={() => togglePopover('deviceId')}
+                              isOpen={openPopover === "deviceId"}
+                              target={() => filterRefs.current["deviceId"]}
+                              toggle={() => togglePopover("deviceId")}
                               trigger="legacy"
                               placement="right"
                             >
@@ -1166,7 +1217,12 @@ const handleNextPage = () => {
                                   type="text"
                                   placeholder="Filter IP..."
                                   value={filters.deviceId}
-                                  onChange={(e) => handleFilterChange('deviceId', e.target.value)}
+                                  onChange={(e) =>
+                                    handleFilterChange(
+                                      "deviceId",
+                                      e.target.value
+                                    )
+                                  }
                                   autoFocus
                                 />
                               </PopoverBody>
@@ -1174,27 +1230,37 @@ const handleNextPage = () => {
                           </div>
                         </th>
 
-                        <th onClick={() => handleSort('hostname')}
-                          style={{ minWidth: '120px', padding: '12px 16px', cursor: 'pointer' }}>
+                        <th
+                          onClick={() => handleSort("hostname")}
+                          style={{
+                            minWidth: "120px",
+                            padding: "12px 16px",
+                            cursor: "pointer",
+                          }}
+                        >
                           <div className="d-flex align-items-center">
                             Hostname
-                            {sortConfig.key === 'hostname' && (
-                              <span className="ms-2">{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>
+                            {sortConfig.key === "hostname" && (
+                              <span className="ms-2">
+                                {sortConfig.direction === "asc" ? "▲" : "▼"}
+                              </span>
                             )}
                             <button
-                              ref={el => filterRefs.current['hostname'] = el}
+                              ref={(el) =>
+                                (filterRefs.current["hostname"] = el)
+                              }
                               className="btn btn-sm p-0 ms-2"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                togglePopover('hostname');
+                                togglePopover("hostname");
                               }}
                             >
                               <i className="ri-filter-line"></i>
                             </button>
                             <Popover
-                              isOpen={openPopover === 'hostname'}
-                              target={() => filterRefs.current['hostname']}
-                              toggle={() => togglePopover('hostname')}
+                              isOpen={openPopover === "hostname"}
+                              target={() => filterRefs.current["hostname"]}
+                              toggle={() => togglePopover("hostname")}
                               trigger="legacy"
                               placement="right"
                             >
@@ -1203,7 +1269,12 @@ const handleNextPage = () => {
                                   type="text"
                                   placeholder="Filter Hostname..."
                                   value={filters.hostname}
-                                  onChange={(e) => handleFilterChange('hostname', e.target.value)}
+                                  onChange={(e) =>
+                                    handleFilterChange(
+                                      "hostname",
+                                      e.target.value
+                                    )
+                                  }
                                   autoFocus
                                 />
                               </PopoverBody>
@@ -1211,27 +1282,37 @@ const handleNextPage = () => {
                           </div>
                         </th>
 
-                        <th onClick={() => handleSort('osVersion')}
-                          style={{ minWidth: '120px', padding: '12px 16px', cursor: 'pointer' }}>
+                        <th
+                          onClick={() => handleSort("osVersion")}
+                          style={{
+                            minWidth: "120px",
+                            padding: "12px 16px",
+                            cursor: "pointer",
+                          }}
+                        >
                           <div className="d-flex align-items-center">
                             OS Version
-                            {sortConfig.key === 'osVersion' && (
-                              <span className="ms-2">{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>
+                            {sortConfig.key === "osVersion" && (
+                              <span className="ms-2">
+                                {sortConfig.direction === "asc" ? "▲" : "▼"}
+                              </span>
                             )}
                             <button
-                              ref={el => filterRefs.current['osVersion'] = el}
+                              ref={(el) =>
+                                (filterRefs.current["osVersion"] = el)
+                              }
                               className="btn btn-sm p-0 ms-2"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                togglePopover('osVersion');
+                                togglePopover("osVersion");
                               }}
                             >
                               <i className="ri-filter-line"></i>
                             </button>
                             <Popover
-                              isOpen={openPopover === 'osVersion'}
-                              target={() => filterRefs.current['osVersion']}
-                              toggle={() => togglePopover('osVersion')}
+                              isOpen={openPopover === "osVersion"}
+                              target={() => filterRefs.current["osVersion"]}
+                              toggle={() => togglePopover("osVersion")}
                               trigger="legacy"
                               placement="right"
                             >
@@ -1240,7 +1321,12 @@ const handleNextPage = () => {
                                   type="text"
                                   placeholder="Filter OS Version..."
                                   value={filters.osVersion}
-                                  onChange={(e) => handleFilterChange('osVersion', e.target.value)}
+                                  onChange={(e) =>
+                                    handleFilterChange(
+                                      "osVersion",
+                                      e.target.value
+                                    )
+                                  }
                                   autoFocus
                                 />
                               </PopoverBody>
@@ -1248,27 +1334,35 @@ const handleNextPage = () => {
                           </div>
                         </th>
 
-                        <th onClick={() => handleSort('vendor')}
-                          style={{ minWidth: '120px', padding: '12px 16px', cursor: 'pointer' }}>
+                        <th
+                          onClick={() => handleSort("vendor")}
+                          style={{
+                            minWidth: "120px",
+                            padding: "12px 16px",
+                            cursor: "pointer",
+                          }}
+                        >
                           <div className="d-flex align-items-center">
                             Vendor
-                            {sortConfig.key === 'vendor' && (
-                              <span className="ms-2">{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>
+                            {sortConfig.key === "vendor" && (
+                              <span className="ms-2">
+                                {sortConfig.direction === "asc" ? "▲" : "▼"}
+                              </span>
                             )}
                             <button
-                              ref={el => filterRefs.current['vendor'] = el}
+                              ref={(el) => (filterRefs.current["vendor"] = el)}
                               className="btn btn-sm p-0 ms-2"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                togglePopover('vendor');
+                                togglePopover("vendor");
                               }}
                             >
                               <i className="ri-filter-line"></i>
                             </button>
                             <Popover
-                              isOpen={openPopover === 'vendor'}
-                              target={() => filterRefs.current['vendor']}
-                              toggle={() => togglePopover('vendor')}
+                              isOpen={openPopover === "vendor"}
+                              target={() => filterRefs.current["vendor"]}
+                              toggle={() => togglePopover("vendor")}
                               trigger="legacy"
                               placement="right"
                             >
@@ -1277,7 +1371,9 @@ const handleNextPage = () => {
                                   type="text"
                                   placeholder="Filter Vendor..."
                                   value={filters.vendor}
-                                  onChange={(e) => handleFilterChange('vendor', e.target.value)}
+                                  onChange={(e) =>
+                                    handleFilterChange("vendor", e.target.value)
+                                  }
                                   autoFocus
                                 />
                               </PopoverBody>
@@ -1285,27 +1381,37 @@ const handleNextPage = () => {
                           </div>
                         </th>
 
-                        <th onClick={() => handleSort('macAddress')}
-                          style={{ minWidth: '120px', padding: '12px 16px', cursor: 'pointer' }}>
+                        <th
+                          onClick={() => handleSort("macAddress")}
+                          style={{
+                            minWidth: "120px",
+                            padding: "12px 16px",
+                            cursor: "pointer",
+                          }}
+                        >
                           <div className="d-flex align-items-center">
                             MAC Address
-                            {sortConfig.key === 'macAddress' && (
-                              <span className="ms-2">{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>
+                            {sortConfig.key === "macAddress" && (
+                              <span className="ms-2">
+                                {sortConfig.direction === "asc" ? "▲" : "▼"}
+                              </span>
                             )}
                             <button
-                              ref={el => filterRefs.current['macAddress'] = el}
+                              ref={(el) =>
+                                (filterRefs.current["macAddress"] = el)
+                              }
                               className="btn btn-sm p-0 ms-2"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                togglePopover('macAddress');
+                                togglePopover("macAddress");
                               }}
                             >
                               <i className="ri-filter-line"></i>
                             </button>
                             <Popover
-                              isOpen={openPopover === 'macAddress'}
-                              target={() => filterRefs.current['macAddress']}
-                              toggle={() => togglePopover('macAddress')}
+                              isOpen={openPopover === "macAddress"}
+                              target={() => filterRefs.current["macAddress"]}
+                              toggle={() => togglePopover("macAddress")}
                               trigger="legacy"
                               placement="right"
                             >
@@ -1314,7 +1420,12 @@ const handleNextPage = () => {
                                   type="text"
                                   placeholder="Filter MAC Address..."
                                   value={filters.macAddress}
-                                  onChange={(e) => handleFilterChange('macAddress', e.target.value)}
+                                  onChange={(e) =>
+                                    handleFilterChange(
+                                      "macAddress",
+                                      e.target.value
+                                    )
+                                  }
                                   autoFocus
                                 />
                               </PopoverBody>
@@ -1322,27 +1433,35 @@ const handleNextPage = () => {
                           </div>
                         </th>
 
-                        <th onClick={() => handleSort('model')}
-                          style={{ minWidth: '120px', padding: '12px 16px', cursor: 'pointer' }}>
+                        <th
+                          onClick={() => handleSort("model")}
+                          style={{
+                            minWidth: "120px",
+                            padding: "12px 16px",
+                            cursor: "pointer",
+                          }}
+                        >
                           <div className="d-flex align-items-center">
                             Model
-                            {sortConfig.key === 'model' && (
-                              <span className="ms-2">{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>
+                            {sortConfig.key === "model" && (
+                              <span className="ms-2">
+                                {sortConfig.direction === "asc" ? "▲" : "▼"}
+                              </span>
                             )}
                             <button
-                              ref={el => filterRefs.current['model'] = el}
+                              ref={(el) => (filterRefs.current["model"] = el)}
                               className="btn btn-sm p-0 ms-2"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                togglePopover('model');
+                                togglePopover("model");
                               }}
                             >
                               <i className="ri-filter-line"></i>
                             </button>
                             <Popover
-                              isOpen={openPopover === 'model'}
-                              target={() => filterRefs.current['model']}
-                              toggle={() => togglePopover('model')}
+                              isOpen={openPopover === "model"}
+                              target={() => filterRefs.current["model"]}
+                              toggle={() => togglePopover("model")}
                               trigger="legacy"
                               placement="right"
                             >
@@ -1351,18 +1470,30 @@ const handleNextPage = () => {
                                   type="text"
                                   placeholder="Filter Model..."
                                   value={filters.model}
-                                  onChange={(e) => handleFilterChange('model', e.target.value)}
+                                  onChange={(e) =>
+                                    handleFilterChange("model", e.target.value)
+                                  }
                                   autoFocus
                                 />
                               </PopoverBody>
                             </Popover>
                           </div>
                         </th>
-                        <th>
-                
-                </th>
-                        <th className="action" style={{ minWidth: '50px', padding: '12px 16px', marginLeft: '20px' }}>
-                          <div style={{ position: 'relative', display: 'inline-block' }}>
+                        <th></th>
+                        <th
+                          className="action"
+                          style={{
+                            minWidth: "50px",
+                            padding: "12px 16px",
+                            marginLeft: "20px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              position: "relative",
+                              display: "inline-block",
+                            }}
+                          >
                             <button
                               className="btn btn-sm btn-icon p-0"
                               onClick={(e) => {
@@ -1370,9 +1501,9 @@ const handleNextPage = () => {
                                 setShowActionMenu(!showActionMenu);
                               }}
                               style={{
-                                border: 'none',
-                                background: 'none',
-                                cursor: 'pointer'
+                                border: "none",
+                                background: "none",
+                                cursor: "pointer",
                               }}
                             >
                               <BsThreeDotsVertical size={18} />
@@ -1382,38 +1513,55 @@ const handleNextPage = () => {
                               <div>
                                 <Dropdown
                                   isOpen={showActionMenu}
-                                  toggle={() => setShowActionMenu(!showActionMenu)}
+                                  toggle={() =>
+                                    setShowActionMenu(!showActionMenu)
+                                  }
                                   className="ms-sm-3"
                                   style={{
                                     position: "absolute",
-                                    top: '30px',
+                                    top: "30px",
                                     right: 120,
                                     zIndex: 1000,
                                   }}
                                 >
-                                  <DropdownMenu style={{ minWidth: '120px' }} className="dropdown-menu-end">
+                                  <DropdownMenu
+                                    style={{ minWidth: "120px" }}
+                                    className="dropdown-menu-end"
+                                  >
                                     <DropdownItem
-                                      onClick={() => handleBulkAction('reboot')}
+                                      onClick={() => handleBulkAction("reboot")}
                                       disabled={selectedRows.length === 0}
                                       style={{
-                                        cursor: selectedRows.length > 0 ? 'pointer' : 'not-allowed',
-                                        opacity: selectedRows.length > 0 ? 1 : 0.5
+                                        cursor:
+                                          selectedRows.length > 0
+                                            ? "pointer"
+                                            : "not-allowed",
+                                        opacity:
+                                          selectedRows.length > 0 ? 1 : 0.5,
                                       }}
                                     >
                                       <RiRestartLine className="text-muted fs-16 align-middle me-1" />
-                                      <span className="align-middle">&nbsp;&nbsp;Reboot</span>
+                                      <span className="align-middle">
+                                        &nbsp;&nbsp;Reboot
+                                      </span>
                                     </DropdownItem>
                                     <DropdownItem
-                                      onClick={() => handleBulkAction('delete')}
+                                      onClick={() => handleBulkAction("delete")}
                                       className="text-danger"
                                       disabled={selectedRows.length === 0}
                                       style={{
-                                        cursor: selectedRows.length > 0 ? 'pointer' : 'not-allowed',
-                                        opacity: selectedRows.length > 0 ? 1 : 0.5
+                                        cursor:
+                                          selectedRows.length > 0
+                                            ? "pointer"
+                                            : "not-allowed",
+                                        opacity:
+                                          selectedRows.length > 0 ? 1 : 0.5,
                                       }}
                                     >
                                       <RiDeleteBin5Fill className="text-danger fs-16 align-middle me-1" />
-                                      <span className="align-middle">&nbsp;&nbsp;Delete </span>
+                                      <span className="align-middle">
+                                        &nbsp;&nbsp;Delete{" "}
+                                      </span>
                                     </DropdownItem>
                                   </DropdownMenu>
                                 </Dropdown>
@@ -1421,11 +1569,13 @@ const handleNextPage = () => {
                             )}
                           </div>
                         </th>
-                    
                       </tr>
                     </thead>
 
-                    <tbody style={{ fontSize: '11.5px' }} className="list form-check-all">
+                    <tbody
+                      style={{ fontSize: "11.5px" }}
+                      className="list form-check-all"
+                    >
                       {isLoading ? (
                         <tr>
                           <td colSpan="8" className="text-center">
@@ -1435,7 +1585,10 @@ const handleNextPage = () => {
                       ) : uniqueDeviceList.length === 0 ? (
                         <tr>
                           <td colSpan="8" className="text-center">
-                            <div className="d-flex align-items-center justify-content-center" style={{ minHeight: '100px' }}>
+                            <div
+                              className="d-flex align-items-center justify-content-center"
+                              style={{ minHeight: "100px" }}
+                            >
                               <div>
                                 <NoDataFound />
                               </div>
@@ -1444,29 +1597,42 @@ const handleNextPage = () => {
                         </tr>
                       ) : (
                         [...uniqueDeviceList]
-                          .filter(item => {
-                            if (!item?.osVersion || item.osVersion.toString().toLowerCase() === "unknown") {
+                          .filter((item) => {
+                            if (
+                              !item?.osVersion ||
+                              item.osVersion.toString().toLowerCase() ===
+                                "unknown"
+                            ) {
                               return false;
                             }
 
-                            return Object.entries(filters).every(([field, filterValue]) => {
-                              if (!filterValue) return true;
-                              const itemValue = getSortValue(item, field);
-                              return itemValue?.toString().toLowerCase().includes(filterValue.toLowerCase());
-                            });
+                            return Object.entries(filters).every(
+                              ([field, filterValue]) => {
+                                if (!filterValue) return true;
+                                const itemValue = getSortValue(item, field);
+                                return itemValue
+                                  ?.toString()
+                                  .toLowerCase()
+                                  .includes(filterValue.toLowerCase());
+                              }
+                            );
                           })
                           .sort((a, b) => {
                             const aValue = getSortValue(a, sortConfig.key);
                             const bValue = getSortValue(b, sortConfig.key);
 
-                            if (aValue === null || aValue === undefined) return 1;
-                            if (bValue === null || bValue === undefined) return -1;
+                            if (aValue === null || aValue === undefined)
+                              return 1;
+                            if (bValue === null || bValue === undefined)
+                              return -1;
 
                             let comparison = 0;
                             if (aValue > bValue) comparison = 1;
                             if (aValue < bValue) comparison = -1;
 
-                            return sortConfig.direction === 'desc' ? comparison * -1 : comparison;
+                            return sortConfig.direction === "desc"
+                              ? comparison * -1
+                              : comparison;
                           })
                           .map((item, index) => (
                             <tr
@@ -1474,16 +1640,26 @@ const handleNextPage = () => {
                               onMouseEnter={() => setHoveredRow(item.deviceId)}
                               onMouseLeave={() => setHoveredRow(null)}
                             >
-                              <td style={{ width: '40px', minWidth: '40px' }}>
-                                {(hoveredRow === item.deviceId || selectedRows.length > 0) && (
+                              <td style={{ width: "40px", minWidth: "40px" }}>
+                                {(hoveredRow === item.deviceId ||
+                                  selectedRows.length > 0) && (
                                   <Input
                                     type="checkbox"
-                                    checked={selectedRows.includes(item.deviceId)}
+                                    checked={selectedRows.includes(
+                                      item.deviceId
+                                    )}
                                     onChange={(e) => {
                                       if (e.target.checked) {
-                                        setSelectedRows([...selectedRows, item.deviceId]);
+                                        setSelectedRows([
+                                          ...selectedRows,
+                                          item.deviceId,
+                                        ]);
                                       } else {
-                                        setSelectedRows(selectedRows.filter(id => id !== item.deviceId));
+                                        setSelectedRows(
+                                          selectedRows.filter(
+                                            (id) => id !== item.deviceId
+                                          )
+                                        );
                                         setSelectAll(false);
                                       }
                                     }}
@@ -1497,12 +1673,12 @@ const handleNextPage = () => {
                                     <span
                                       id={`reachabledevice_${index}`}
                                       style={{
-                                        width: '10px',
-                                        height: '10px',
-                                        borderRadius: '50%',
-                                        backgroundColor: '#0ab39c',
-                                        display: 'inline-block',
-                                        marginRight: '10px',
+                                        width: "10px",
+                                        height: "10px",
+                                        borderRadius: "50%",
+                                        backgroundColor: "#0ab39c",
+                                        display: "inline-block",
+                                        marginRight: "10px",
                                       }}
                                     />
                                     <UncontrolledTooltip
@@ -1517,12 +1693,12 @@ const handleNextPage = () => {
                                     <span
                                       id={`unreachabledevice_${index}`}
                                       style={{
-                                        width: '10px',
-                                        height: '10px',
-                                        borderRadius: '50%',
-                                        display: 'inline-block',
-                                        marginRight: '10px',
-                                        backgroundColor: '#f06548',
+                                        width: "10px",
+                                        height: "10px",
+                                        borderRadius: "50%",
+                                        display: "inline-block",
+                                        marginRight: "10px",
+                                        backgroundColor: "#f06548",
                                       }}
                                     />
                                     <UncontrolledTooltip
@@ -1532,7 +1708,8 @@ const handleNextPage = () => {
                                       Device Unreachable
                                     </UncontrolledTooltip>
                                   </>
-                                )}&nbsp;
+                                )}
+                                &nbsp;
                                 {item?.deviceId}
                               </td>
 
@@ -1540,8 +1717,8 @@ const handleNextPage = () => {
                                 {item?.osVersion === "sonic"
                                   ? item?.hostname
                                   : item?.osVersion === "OCTEONTX"
-                                    ? item?.systemInfo?.host_name
-                                    : null}
+                                  ? item?.systemInfo?.host_name
+                                  : null}
                               </td>
 
                               <td className="os_version">{item?.osVersion}</td>
@@ -1550,24 +1727,24 @@ const handleNextPage = () => {
                                 {item.osVersion === "sonic"
                                   ? item?.systemInfo?.vendorName
                                   : item?.osVersion === "OCTEONTX"
-                                    ? item?.systemInfo?.vendor_name
-                                    : null}
+                                  ? item?.systemInfo?.vendor_name
+                                  : null}
                               </td>
 
                               <td className="mac_address">
                                 {item.osVersion === "sonic"
                                   ? item?.systemInfo?.baseMacAddress
                                   : item?.osVersion === "OCTEONTX"
-                                    ? item?.systemInfo?.base_mac_address
-                                    : null}
+                                  ? item?.systemInfo?.base_mac_address
+                                  : null}
                               </td>
 
                               <td className="model">
                                 {item?.osVersion === "sonic"
                                   ? item?.systemInfo?.platformName
                                   : item?.osVersion === "OCTEONTX"
-                                    ? item?.systemInfo?.platform_name
-                                    : null}
+                                  ? item?.systemInfo?.platform_name
+                                  : null}
                               </td>
 
                               <td>
@@ -1579,12 +1756,22 @@ const handleNextPage = () => {
                                       data-bs-target="#showModal"
                                       id={`viewdeviceinfo_${index}`}
                                       onClick={() => {
-                                        history(`/device/${item?.deviceId}/${item?.osVersion}`);
+                                        history(
+                                          `/device/${item?.deviceId}/${item?.osVersion}`
+                                        );
                                       }}
                                       style={{
-                                        fontSize: '10px',
-                                        opacity: item?.status.toLowerCase() === "reachable" ? 1 : 0.5,
-                                        cursor: item?.status.toLowerCase() === "reachable" ? "pointer" : "not-allowed"
+                                        fontSize: "10px",
+                                        opacity:
+                                          item?.status.toLowerCase() ===
+                                          "reachable"
+                                            ? 1
+                                            : 0.5,
+                                        cursor:
+                                          item?.status.toLowerCase() ===
+                                          "reachable"
+                                            ? "pointer"
+                                            : "not-allowed",
                                       }}
                                     >
                                       Manage
@@ -1593,7 +1780,8 @@ const handleNextPage = () => {
                                       placement="bottom"
                                       target={`viewdeviceinfo_${index}`}
                                     >
-                                      {item?.status.toLowerCase() === "reachable"
+                                      {item?.status.toLowerCase() ===
+                                      "reachable"
                                         ? "Manage Device"
                                         : "Device is unreachable"}
                                     </UncontrolledTooltip>
@@ -1601,31 +1789,53 @@ const handleNextPage = () => {
 
                                   {isAdmin && (
                                     <>
-                                      <div className="console" id={`console_${index}`}>
+                                      <div
+                                        className="console"
+                                        id={`console_${index}`}
+                                      >
                                         <Link
                                           onClick={() => {
-                                            document.cookie.split(";").forEach((c) => {
-                                              document.cookie = c
-                                                .replace(/^ +/, "")
-                                                .replace(
-                                                  /=.*/,
-                                                  "=;expires=" + new Date().toUTCString() + ";path=/"
-                                                );
-                                            });
+                                            document.cookie
+                                              .split(";")
+                                              .forEach((c) => {
+                                                document.cookie = c
+                                                  .replace(/^ +/, "")
+                                                  .replace(
+                                                    /=.*/,
+                                                    "=;expires=" +
+                                                      new Date().toUTCString() +
+                                                      ";path=/"
+                                                  );
+                                              });
                                           }}
                                           to={consoleurl + item?.deviceId}
                                           target="_blank"
                                         >
                                           <button
                                             className="btn btn-sm btn-warning open-item-btn"
-                                            disabled={item?.status.toLowerCase() !== "reachable"}
+                                            disabled={
+                                              item?.status.toLowerCase() !==
+                                              "reachable"
+                                            }
                                             style={{
-                                              opacity: item?.status.toLowerCase() === "reachable" ? 1 : 0.5,
-                                              cursor: item?.status.toLowerCase() === "reachable" ? "pointer" : "not-allowed"
+                                              opacity:
+                                                item?.status.toLowerCase() ===
+                                                "reachable"
+                                                  ? 1
+                                                  : 0.5,
+                                              cursor:
+                                                item?.status.toLowerCase() ===
+                                                "reachable"
+                                                  ? "pointer"
+                                                  : "not-allowed",
                                             }}
                                           >
                                             <VscDebugConsole
-                                              style={{ color: "white", width: 15, height: 15 }}
+                                              style={{
+                                                color: "white",
+                                                width: 15,
+                                                height: 15,
+                                              }}
                                             />
                                           </button>
                                         </Link>
@@ -1633,7 +1843,8 @@ const handleNextPage = () => {
                                           placement="bottom"
                                           target={`console_${index}`}
                                         >
-                                          {item?.status.toLowerCase() === "reachable"
+                                          {item?.status.toLowerCase() ===
+                                          "reachable"
                                             ? "Open console"
                                             : "Console unavailable - Device is unreachable"}
                                         </UncontrolledTooltip>
@@ -1643,9 +1854,7 @@ const handleNextPage = () => {
                                 </div>
                               </td>
 
-                              <td>
-
-                              </td>
+                              <td></td>
                             </tr>
                           ))
                       )}
@@ -1676,7 +1885,13 @@ const handleNextPage = () => {
                         ) : (
                           // If more than 5 pages, show current page with neighbors
                           <>
-                            {currentPage > 2 && <Pagination.Item onClick={() => handlePagination(1)}>1</Pagination.Item>}
+                            {currentPage > 2 && (
+                              <Pagination.Item
+                                onClick={() => handlePagination(1)}
+                              >
+                                1
+                              </Pagination.Item>
+                            )}
                             {currentPage > 3 && <Pagination.Ellipsis />}
 
                             {[...Array(5)].map((_, index) => {
@@ -1698,9 +1913,13 @@ const handleNextPage = () => {
                               return null;
                             })}
 
-                            {currentPage < totalPages - 2 && <Pagination.Ellipsis />}
+                            {currentPage < totalPages - 2 && (
+                              <Pagination.Ellipsis />
+                            )}
                             {currentPage < totalPages - 1 && (
-                              <Pagination.Item onClick={() => handlePagination(totalPages)}>
+                              <Pagination.Item
+                                onClick={() => handlePagination(totalPages)}
+                              >
                                 {totalPages}
                               </Pagination.Item>
                             )}
@@ -1716,14 +1935,13 @@ const handleNextPage = () => {
                       </Pagination>
                     </div>
                   )}
-                 
                 </div>
               </div>
             </CardBody>
           </Card>
         </Col>
       </Row>
-      
+
       <ToastContainer />
       {/* Add Modal */}
       <Modal
@@ -1771,10 +1989,7 @@ const handleNextPage = () => {
               <label htmlFor="ip-address-field" className="form-label">
                 IP Address
               </label>
-              <span
-                className="text-danger ps-1"
-                style={{ fontSize: "0.5rem" }}
-              >
+              <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
                 <AiTwotoneStar />
               </span>
               <input
@@ -1799,7 +2014,11 @@ const handleNextPage = () => {
                 data-trigger
                 name="device-os-field"
                 id="device-os-field"
-                onChange={()=>setDeviceName(document.getElementById('device-os-field').value)}
+                onChange={() =>
+                  setDeviceName(
+                    document.getElementById("device-os-field").value
+                  )
+                }
                 required
               >
                 <option value="SONIC">SONIC</option>
@@ -1847,35 +2066,43 @@ const handleNextPage = () => {
               </>
             )}
 
-
-            {(devicName ==='OCTEONTX') ? <>
-            
-              <FormGroup>
-              <Label htmlFor="username">Username</Label>
-              <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
-                <AiTwotoneStar />
-              </span>
-              <Input
-                id="username"
-                name="username"
-                placeholder="username"
-                type="text"
-                required
-              />
-            </FormGroup>
-            <FormGroup>
-              <Label htmlFor="password">Password</Label>
-              <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
-                <AiTwotoneStar />
-              </span>
-              <Input id="password" placeholder="password" type="password" required />
-            </FormGroup> 
-            </>: <>
-            
-            </>}
-
-
-           
+            {devicName === "OCTEONTX" ? (
+              <>
+                <FormGroup>
+                  <Label htmlFor="username">Username</Label>
+                  <span
+                    className="text-danger ps-1"
+                    style={{ fontSize: "0.5rem" }}
+                  >
+                    <AiTwotoneStar />
+                  </span>
+                  <Input
+                    id="username"
+                    name="username"
+                    placeholder="username"
+                    type="text"
+                    required
+                  />
+                </FormGroup>
+                <FormGroup>
+                  <Label htmlFor="password">Password</Label>
+                  <span
+                    className="text-danger ps-1"
+                    style={{ fontSize: "0.5rem" }}
+                  >
+                    <AiTwotoneStar />
+                  </span>
+                  <Input
+                    id="password"
+                    placeholder="password"
+                    type="password"
+                    required
+                  />
+                </FormGroup>
+              </>
+            ) : (
+              <></>
+            )}
           </ModalBody>
           <ModalFooter>
             <div className="hstack gap-2 justify-content-end">
@@ -1947,18 +2174,17 @@ const handleNextPage = () => {
           </div>
         </ModalBody>
       </Modal>
-     
+
       {/* instructions */}
       <Modal isOpen={modalINS} toggle={toggle}>
         <ModalBody>
           <h2>Devices</h2>
-          <b>1.</b> Network Devices running <b>Maestro Vision</b>.
-          <br></br>
+          <b>1.</b> Network Devices running <b>Maestro Vision</b>.<br></br>
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.
           <br></br>
-          <b>3.</b> To delete multiple devices from the list, select the devices
-          and click <img src={multiple_device_delete} height={40} />.<br></br>
+          <b>3.</b>To delete devices: Select device(s) with checkboxes → Click 3-dot menu ( ⋮ ) → Choose Delete → Confirm removal.
+          <br></br>
           <b>4.</b> Click on manage button{" "}
           <img src={manage_devices} height={40} /> to edit device
           configurations.
@@ -1966,62 +2192,63 @@ const handleNextPage = () => {
           <b>5.</b> Click on open console button{" "}
           <img src={device_terminal} height={40} /> to open device console.
           <br></br>
-          <b>6.</b> State <img src={device_status} height={40} /> shows the
-          current state of device.
+          <b>6.</b> State{" "}
+          <span
+            style={{
+              width: "10px",
+              height: "10px",
+              borderRadius: "50%",
+              backgroundColor: "#0ab39c",
+              display: "inline-block",
+              marginRight: "10px",
+            }}
+          />{" "}
+          shows the current state of device.
           <br></br>
-          <b>7.</b> Click on delete{" "}
+          {/* <b>7.</b> Click on delete{" "}
           <img src={single_device_delete} height={40} /> in device tray to
           delete that device from NMS
-    
-          <br></br>
+          <br></br> */}
         </ModalBody>
       </Modal>
       {/* Delete Warning Modal */}
-{/* Delete Warning Modal */}
-<Modal 
-  isOpen={deleteWarningModal} 
-  toggle={() => setDeleteWarningModal(false)}
-  style={{ maxWidth: '500px' }}  // Add specific width
->
-  <ModalBody className="text-center">
-    <div className="mt-2">
-      <lord-icon
-        src="https://cdn.lordicon.com/gsqxdxog.json"
-        trigger="loop"
-        colors="primary:#f7b84b,secondary:#f06548"
-        style={{ width: "100px", height: "100px" }}
-      ></lord-icon>
-      <div className="mt-4 pt-2 fs-15">
-       
-        <p className="text-muted mb-4">
-          {devicesToDelete.length === 1
-            ? "Are you sure you want to delete this device?"
-            : `Are you sure you want to delete these ${devicesToDelete.length} devices?`}
-        </p>
-        <div className="hstack gap-2 justify-content-center">
-          <Button
-            className="btn-light"
-            onClick={() => setDeleteWarningModal(false)}
-          >
-            Cancel
-          </Button>
-          <Button
-            className="btn-danger"
-            onClick={handleConfirmDelete}
-          >
-            Yes, Delete
-          </Button>
-        </div>
-      </div>
-    </div>
-  </ModalBody>
-</Modal>
+      {/* Delete Warning Modal */}
+      <Modal
+        isOpen={deleteWarningModal}
+        toggle={() => setDeleteWarningModal(false)}
+        style={{ maxWidth: "500px" }} // Add specific width
+      >
+        <ModalBody className="text-center">
+          <div className="mt-2">
+            <lord-icon
+              src="https://cdn.lordicon.com/gsqxdxog.json"
+              trigger="loop"
+              colors="primary:#f7b84b,secondary:#f06548"
+              style={{ width: "100px", height: "100px" }}
+            ></lord-icon>
+            <div className="mt-4 pt-2 fs-15">
+              <p className="text-muted mb-4">
+                {devicesToDelete.length === 1
+                  ? "Are you sure you want to delete this device?"
+                  : `Are you sure you want to delete these ${devicesToDelete.length} devices?`}
+              </p>
+              <div className="hstack gap-2 justify-content-center">
+                <Button
+                  className="btn-light"
+                  onClick={() => setDeleteWarningModal(false)}
+                >
+                  Cancel
+                </Button>
+                <Button className="btn-danger" onClick={handleConfirmDelete}>
+                  Yes, Delete
+                </Button>
+              </div>
+            </div>
+          </div>
+        </ModalBody>
+      </Modal>
     </React.Fragment>
   );
 };
 
 export default InventoryManagementList;
-
-
-
-
