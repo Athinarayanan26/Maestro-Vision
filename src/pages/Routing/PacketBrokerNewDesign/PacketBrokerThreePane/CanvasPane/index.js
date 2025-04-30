@@ -21,7 +21,6 @@ import ExistingBezierEdge from "./CustomEdge/ExistingbezierEdge";
 import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import NewBezierEdge from "./CustomEdge/NewEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
-import { getAclConfigData } from "../../../../../store/actions";
 import '../styles/reactflow.css';
 import dagre from 'dagre';
 import ConnectionLine from './CustomConnectionLine/connectionLine';

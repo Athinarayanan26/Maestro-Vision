@@ -142,7 +142,8 @@ const Graph = () => {
   useEffect(() => {
     const fetchLLDPData = async () => {
       try {
-        const response = await axios.get(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/lldp`);    
+        //const response = await axios.get(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/lldp`);  
+        const response = await axios.get('http://localhost:8081/device/lldp');  
         setLldpData(response);
       } catch (error) {
         console.error('Error fetching LLDP data:', error);

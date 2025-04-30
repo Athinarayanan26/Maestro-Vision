@@ -59,12 +59,10 @@ function InterfaceConfigs(props) {
               interfaceconfigfields += `<td align="center" class="textwrap p-2" style="    background: lightgray;width:300px;font-size:10px !important;text-wrap: nowrap !important;font-weight:300">${keysin}</td>`
             })
             interfaceconfigfields += `</tr></table></td>`
-
           } else {
             interfaceconfigfields += `<td align="center" class="textwrap">${keys}</td>`
           }
         })
-
         interfaceconfigfields += `<td align="center">Action</td>`
       }
     }) : <></>
@@ -75,7 +73,6 @@ function InterfaceConfigs(props) {
       Object.keys(item[1]).map((keys, indexval) => {
         //interfaceconfigvalues += `<td align="center">${item[1][keys]}</td>`
         if (isObject(item[1][keys])) {
-
           interfaceconfigvalues += `<td align="center" class="textwrap"><table><tr>`
           Object.keys(item[1][keys]).map((keysin, indexvalin) => {
 
@@ -84,13 +81,11 @@ function InterfaceConfigs(props) {
           interfaceconfigvalues += `</tr></table></td>`
 
         } else {
-
           interfaceconfigvalues += `<td align="center">${item[1][keys]}</td>`
         }
       })
       interfaceconfigvalues += `<td align="center" onClick="alert('hi')">Edit</td></tr>`
     }) : <></>
-
 
 
   const devicesystemdata = sflowconfig != undefined ? Object.fromEntries(
@@ -113,7 +108,6 @@ function InterfaceConfigs(props) {
       SystemInfoTableRow?.slice(index * columnSize, (index + 1) * columnSize)
   );
 
-
   return (
     <div>
       <Col lg={12}>
@@ -135,7 +129,6 @@ function InterfaceConfigs(props) {
               >
                 Edit
               </button>
-
               <UncontrolledTooltip placement="bottom" target="refreshstats">
                 Refresh Stats
               </UncontrolledTooltip>
@@ -216,7 +209,6 @@ function InterfaceConfigs(props) {
               >
                 <i className="ri-refresh-line"></i>
               </button>
-
               <UncontrolledTooltip placement="bottom" target="refreshstats">
                 Refresh Stats
               </UncontrolledTooltip>
@@ -230,13 +222,10 @@ function InterfaceConfigs(props) {
               <Table className="table-striped table-nowrap align-middle mb-0">
                 <thead>
                   <tr dangerouslySetInnerHTML={{ __html: interfaceconfigfields }} className="bgdarkgray">
-
                   </tr>
                 </thead>
                 <tbody dangerouslySetInnerHTML={{ __html: interfaceconfigvalues }}>
-
                 </tbody>
-
               </Table>
             </div>
           </CardBody>
