@@ -180,6 +180,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateIngressStat(IngressStatDTO deviceBaseDTO);
 
+    ResponseEntity<Object> clearIngressStat(AdvanceDeviceBaseDTO advanceDeviceBaseDTO);
 
     ResponseEntity<Object> clearAllnetflowStat(AdvanceDeviceBaseDTO configListDTO);
 
@@ -210,6 +211,8 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<BaseResponseDTO> deleteSnmpUser(AdvanceDeviceBaseDTO baseDTO);
 
     ResponseEntity<BaseResponseDTO> deleteSnmpUserOne(AdvanceDeviceBaseDTO baseDTO);
+
+    ResponseEntity<Object> deleteIngressGroupById(String deviceId, String id);
 
     ResponseEntity<Object> addSystemSysmode(SystemModeDTO configDTO);
 

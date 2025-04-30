@@ -33,7 +33,6 @@ public class SystemSyncDropDTO {
 
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("mapping inside the value");
         if (this.drop_pkt != null) map.put("drop_pkt", this.drop_pkt);
         return map;
     }

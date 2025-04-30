@@ -3,6 +3,7 @@ package com.gsnms.server.dto.advanceResponse.acl;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -11,6 +12,8 @@ import java.util.Map;
 
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
+
 public class AclConfigRuleMapDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
@@ -39,24 +42,5 @@ public class AclConfigRuleMapDTO {
             }
         }
 
-    }
-
-
-    @JsonAnySetter
-    public void setDynamicField(String key, Object value) {
-        if (!"deviceId".equals(key) && !"isUpdate".equals(key) && value instanceof Map) {
-            @SuppressWarnings("unchecked")
-            Map<String, Object> dynamicValue = (Map<String, Object>) value;
-            if (aclGroups.containsKey(key)) {
-                aclGroups.get(key).updateAclConfigRuleMap(dynamicValue);
-            } else {
-                aclGroups.put(key, new AclConfigRuleMapListDTO(dynamicValue));
-            }
-        }
-    }
-
-    @JsonAnyGetter
-    public Map<String, AclConfigRuleMapListDTO> getAclGroups() {
-        return aclGroups;
     }
 }

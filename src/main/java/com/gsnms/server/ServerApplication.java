@@ -109,5 +109,4 @@ public class ServerApplication {
 
 		return objectMapper;
 	}
-
 }

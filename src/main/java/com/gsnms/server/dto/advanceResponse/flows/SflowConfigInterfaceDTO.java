@@ -122,9 +122,7 @@ public class SflowConfigInterfaceDTO {
 
     public Map<String, Object> setSimpleValue(Map<String, Object> dynamicAttributes) {
 
-        System.out.println("====dynamicAttributes=============" + dynamicAttributes);
         Map<String, Object> map = new HashMap<>();
-        System.out.println("Converting DTO to Map:");
 
         // Define attributes and their corresponding mapping
         Map<String, String> attrMapping = new HashMap<>();
@@ -192,10 +190,6 @@ public class SflowConfigInterfaceDTO {
                 case "sflow_sampled_record_bytes":
                     map.put(attributeName, this.sflow_sampled_record_bytes);
                     break;
-                // Handle the new case for "sflow_flow_drop_enable"
-//                case "sflow_flow_drop_enable":
-//                    map.put(attributeName, this.sflow_flow_drop_enable); // Assuming you have this field in your class
-//                    break;
             }
         }
 
@@ -207,17 +201,11 @@ public class SflowConfigInterfaceDTO {
 
             if (attrMapping.containsKey(attr_name)) {
                 String actualFieldName = attrMapping.get(attr_name);
-                System.out.println("=====actualFieldName====" + actualFieldName + "," + value);
                 combinedMap.put(actualFieldName, value);
                 map.put(actualFieldName, value);
-
-                System.out.println("Set dynamic attributes combinedMap: " + combinedMap);
                 return combinedMap;
             }
         }
-
-        System.out.println("====mapaeeeeeeeeeee=====" + map);
-        System.out.println("Set dynamic attributes: " + dynamicAttributes);
         return combinedMap;
     }
 

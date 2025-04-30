@@ -58,36 +58,35 @@ public class ActionsConfigBasicListDTO {
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
-            //    System.out.println("valueeeeeeedynamicAttributes"+dynamicAttributes);
+            //System.out.println("key & value" + key + "," + value);
+            //    //System.out.println("valueeeeeeedynamicAttributes"+dynamicAttributes);
             resultMap = new HashMap<>();
             if (key.equals("Type")) {
-                System.out.println("type");
+                //System.out.println("type");
                 resultMap.put("type", value);
             }
 
             else if (key.equals("Interfaces")) {
-                System.out.println("interfaces");
+                //System.out.println("interfaces");
                 resultMap.put("interfaces", value);
             }
 
             else if (key.equals("Elags")) {
-                System.out.println("elags");
+                //System.out.println("elags");
                 resultMap.put("elags", value);
             }
 
             else if (key.equals("Load Balance Mode")) {
-                System.out.println("load_balance_mode");
+                //System.out.println("load_balance_mode");
                 resultMap.put("load_balance_mode", value);
             }
             else if (key.equals("Load Balance Weight")) {
-                System.out.println("load_balance_weight");
+                //System.out.println("load_balance_weight");
                 resultMap.put("load_balance_weight", value);
             }
 

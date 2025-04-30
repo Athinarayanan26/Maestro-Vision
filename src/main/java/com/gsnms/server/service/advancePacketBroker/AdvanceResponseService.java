@@ -1,8 +1,6 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 import com.gsnms.server.dto.DeviceIfRequestDTO;
-import com.gsnms.server.dto.StatisticsDTO;
-import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import org.springframework.http.ResponseEntity;
 
 public interface AdvanceResponseService {
@@ -132,15 +130,13 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getSfrSyslogConfig(String deviceId);
 
-    ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String id);
-
     ResponseEntity<Object> getAclConfigRuleMap(String deviceId);
 
     ResponseEntity<Object> getAllLicenseRawTxt(String deviceId);
 
     ResponseEntity<Object> getSystemStatusWithFilter(DeviceIfRequestDTO deviceIfRequestDTO);
 
-    ResponseEntity<Object> getInterfaceintfConfig(String deviceId);
+    ResponseEntity<Object> getInterfaceintfConfig(String deviceId, String id);
 
     ResponseEntity<Object> getInterfaceintfInfo(String deviceId);
 
@@ -156,8 +152,21 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getSystemSyncdrop(String deviceId);
 
-    ResponseEntity<Object> getParticularIngressGroup(String deviceId, String id);
+    ResponseEntity<Object> getIngressGroupById(String deviceId, String id);
 
-    ResponseEntity<Object> getActionParitucularConfig(String deviceId, String id);
+    ResponseEntity<Object> getActionById(String deviceId, String id);
+
+    ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String id);
+
+    ResponseEntity<Object> getAclConfigByGroupRuleId(String deviceId, String groupId, String id);
+
+    ResponseEntity<Object> getAclConfigByGroupRuleList(String deviceId, String groupId);
+
+    ResponseEntity<Object> getAclStatByGroupId(String deviceId, String groupId);
+
+    ResponseEntity<Object> getActionList(String deviceId);
+
+    ResponseEntity<Object> getAclConfigRuleMapByGroupId(String deviceId, String id);
+
 
 }

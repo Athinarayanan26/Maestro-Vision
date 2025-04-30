@@ -29,22 +29,22 @@ public class ActionConfigStripDTO {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.switchField = obj.getOrDefault("switch", 0);
         this.strip_type_of_offset = obj.getOrDefault("strip_type_of_offset", "").toString();
-        this.strip_offset = obj.getOrDefault("strip_offset", 0);
-        this.strip_length = obj.getOrDefault("strip_length", 0);
+        this.strip_offset = obj.getOrDefault("strip_offset", null);
+        this.strip_length = obj.getOrDefault("strip_length", null);
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        //System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
+            //System.out.println("key & value" + key + "," + value);
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
-                System.out.println("switchfield");
+                //System.out.println("switchfield");
                 resultMap.put("switch", value);
             } else if (key.equals("Strip Type Of Offset")) {
                 resultMap.put("strip_type_of_offset", value);
@@ -55,7 +55,7 @@ public class ActionConfigStripDTO {
             }
 
         }
-        System.out.println("Result Map: " + resultMap);
+        //System.out.println("Result Map: " + resultMap);
         return resultMap;
     }
     public Map<String, Object> toPutMap() {

@@ -57,7 +57,7 @@
 //                    // Process dynamic key and value
 //                    if ("Additional Action".equalsIgnoreCase(mainSection)) {
 //                        additionalActionsDTO.addDynamicValue(dynamicKey, actionValue);
-//                        System.out.println("============");
+//                        //System.out.println("============");
 //                    }
 //                }
 //            }
@@ -113,7 +113,7 @@ public class ActionsConfigListDTO {
 
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributes) {
-        System.out.println("====listvalue====" + dynamicAttributes);
+        //System.out.println("====listvalue====" + dynamicAttributes);
         Map<String, Object> resultMap = new HashMap<>();
 
 
@@ -125,7 +125,7 @@ public class ActionsConfigListDTO {
 
             // Split the key by '/'
             String[] parts = key.split("/");
-            System.out.println("partsssss"+parts.length);
+            //System.out.println("partsssss"+parts.length);
             if (parts.length >= 3) {
                 // Check if the first part is "Additional Action" and create a new map for the remaining parts
                 if (parts[0].equals("Additional Action")) {
@@ -149,7 +149,7 @@ public class ActionsConfigListDTO {
             }
 
             if (parts[0].equals("Basic Action")) {
-                System.out.println("Basis Action===========");
+                //System.out.println("Basis Action===========");
                 this.basis_actions = new ActionsConfigBasicListDTO(new HashMap<>());
                 String attrMapping = String.valueOf(new HashMap<>());
                 attrMapping ="basis_actions";
@@ -164,7 +164,7 @@ public class ActionsConfigListDTO {
                 for (Map.Entry<String, Object> additionalEntry : additionalActionMap.entrySet()) {
                     //   String flattenedKey = "additional_actions/" + additionalEntry.getKey();
                     String flattenedKey = attrMapping + "/" + additionalEntry.getKey();
-                    System.out.println("====flattenedKey==="+flattenedKey);
+                    //System.out.println("====flattenedKey==="+flattenedKey);
                     resultMap.put(flattenedKey, additionalEntry.getValue());
                 }
             }
@@ -176,7 +176,6 @@ public class ActionsConfigListDTO {
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (additional_actions != null) {
-            System.out.println("insode");
             map.put("additional_actions", additional_actions.toPutMap());
         }
         if (basis_actions != null) {

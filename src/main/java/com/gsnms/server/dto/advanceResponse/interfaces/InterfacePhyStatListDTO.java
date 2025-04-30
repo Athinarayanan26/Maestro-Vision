@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
 import java.util.Map;
 
 @Data
@@ -44,6 +45,9 @@ public class InterfacePhyStatListDTO {
     @JsonProperty(value = "TX PPS")
     private Object tx_pps;
 
+    @JsonProperty(value = "Timestamp")
+    private Instant timestamp;
+
     public InterfacePhyStatListDTO(Map<String, Object> jsonObject) {
         this.rx_bps = jsonObject.getOrDefault("rx_bps", 0);
         this.rx_error_packets = jsonObject.getOrDefault("rx_error_packets", 0);
@@ -55,6 +59,20 @@ public class InterfacePhyStatListDTO {
         this.tx_octets = jsonObject.getOrDefault("tx_octets", 0);
         this.tx_packets = jsonObject.getOrDefault("tx_packets", 0);
         this.tx_pps = jsonObject.getOrDefault("tx_pps", 0);
+    }
+
+    public InterfacePhyStatListDTO(Map<String, Object> jsonObject, Instant timestamp) {
+        this.rx_bps = jsonObject.getOrDefault("rx_bps", 0);
+        this.rx_error_packets = jsonObject.getOrDefault("rx_error_packets", 0);
+        this.rx_octets = jsonObject.getOrDefault("rx_octets", 0);
+        this.rx_packets = jsonObject.getOrDefault("rx_packets", 0);
+        this.rx_pps = jsonObject.getOrDefault("rx_pps", 0);
+        this.tx_bps = jsonObject.getOrDefault("tx_bps", 0);
+        this.tx_error_packets = jsonObject.getOrDefault("tx_error_packets", 0);
+        this.tx_octets = jsonObject.getOrDefault("tx_octets", 0);
+        this.tx_packets = jsonObject.getOrDefault("tx_packets", 0);
+        this.tx_pps = jsonObject.getOrDefault("tx_pps", 0);
+        this.timestamp = timestamp;
     }
 
 }

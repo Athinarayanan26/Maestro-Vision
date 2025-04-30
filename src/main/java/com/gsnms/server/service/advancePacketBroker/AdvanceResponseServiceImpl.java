@@ -30,6 +30,7 @@ import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
 import com.gsnms.server.dto.advanceResponse.ingress.IngressStatusDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseRawTextDTO;
@@ -48,10 +49,11 @@ import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpCommonDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.sftm.SftmCommonDTO;
-import com.gsnms.server.entity.InterfaceStatisticsEntity;
 import com.gsnms.server.entity.LldpEntity;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
+import com.gsnms.server.utils.AdvanceCommonUtils;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,6 +65,8 @@ import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
 
 @Service
 public class AdvanceResponseServiceImpl implements AdvanceResponseService {
@@ -157,6 +161,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Autowired
     AdvLldpRepository lldpRepository;
+
+    @Autowired
+    AdvanceCommonUtils advanceCommonUtils;
+
 
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
@@ -293,16 +301,33 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
 
     @Override
-    public ResponseEntity<Object> getInterfaceintfConfig(String deviceId) {
+    public ResponseEntity<Object> getInterfaceintfConfig(String deviceId, String id) {
         try {
-            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
-            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getIntfconfig();
-            InterfaceIntfConfigDTO interfaceConfigDTO = new InterfaceIntfConfigDTO(dynamicMap);
-            return ResponseEntity.ok(interfaceConfigDTO);
+            JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "interfaces/intf_config/" + id);
+            JSONObject jsonObject_phy = advanceCommonUtils.invokeREST(deviceId, "interfaces/phy_config/" + id);
 
+            // Check if JSON objects are not null before processing
+            if (jsonObject == null || jsonObject_phy == null) {
+                LOGGER.error("Failed to retrieve interface configuration for device: " + deviceId + " and Interface ID: " + id);
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Interface configuration not found for device " + deviceId);
+            }
+
+            // Convert JSONObject to Map<String, Object>
+            Map<String, Object> configMap = new HashMap<>();
+            try {
+                configMap.putAll(jsonObject.toMap());
+                configMap.putAll(jsonObject_phy.toMap());
+            } catch (Exception e) {
+                LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + " and Interface ID: " + id, e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            }
+
+            // Pass the combined map into the DTO constructor
+            InterfaceIntfConfigListDTO interfacecfgDTO = new InterfaceIntfConfigListDTO(configMap);
+            return ResponseEntity.ok(interfacecfgDTO);
         } catch (Exception e) {
-            LOGGER.error("Error converting Interface InftConfig to JSON", e);
-            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+            LOGGER.error("Error while fetching Interface config : " + id + "for device: " + deviceId, e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
         }
     }
 
@@ -354,7 +379,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getInterfaceStatisticsWithFilter(DeviceIfRequestDTO deviceIfRequestDTO) {
         try {
             Iterable<InterfaceStatisticsEntity> interfaceStatisticsEntityIterable;
-            List<InterfaceStatDTO> interfaceStatDTOList = new ArrayList<>();
+            List<InterfacePhyStatDTO> interfaceStatDTOList = new ArrayList<>();
             Instant instant = Instant.now();
 
             // Fetch data based on filter
@@ -367,7 +392,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
             for (InterfaceStatisticsEntity entity : interfaceStatisticsEntityIterable) {
                 Map<String, Object> dynamicMap = (Map<String, Object>) entity.getInterfaces();
-                interfaceStatDTOList.add(new InterfaceStatDTO(dynamicMap, entity.getTimestamp(), deviceIfRequestDTO.getName()));
+                interfaceStatDTOList.add(new InterfacePhyStatDTO(dynamicMap, entity.getTimestamp(), deviceIfRequestDTO.getName()));
             }
 
             return ResponseEntity.ok(interfaceStatDTOList);
@@ -1005,7 +1030,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             RuleToActionEntity entity = ruleToActionRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(mapDataObj);
+            // Sort mapDataObj by IG numeric values
+            Map<String, Object> sortedMap = mapDataObj.entrySet()
+                    .stream()
+                    .sorted(Comparator.comparingInt(e -> Integer.parseInt(e.getKey().substring(2))))
+                    .collect(LinkedHashMap::new, (m, e) -> m.put(e.getKey(), e.getValue()), Map::putAll);
+            Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(sortedMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting RuleToAction Config to JSON", e);
@@ -1060,65 +1090,6 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         } catch (Exception e) {
             LOGGER.error("Error converting Ingress Group to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
-        }
-    }
-
-
-    @Override
-    public ResponseEntity<Object> getParticularIngressGroup(String deviceId, String id) {
-        try {
-            IngressEntity system = ingressRepository.findByDeviceId(deviceId)
-                    .orElseThrow(() -> new RuntimeException("Device ID not found: " + deviceId));
-
-            Map<String, Object> configMap = (Map<String, Object>) system.getConfig();
-            if (configMap == null || !configMap.containsKey(id)) {
-                throw new RuntimeException("Ingress Group id " + id +" not found for device ID: " + deviceId);
-            }
-
-            Object ingressConfig = configMap.get(id);
-            if (!(ingressConfig instanceof Map)) {
-                throw new RuntimeException("Invalid IG48 format for device ID: " + deviceId);
-            }
-
-            IngressConfigListDTO ingressDTO = new IngressConfigListDTO((Map<String, Object>) ingressConfig);
-            return ResponseEntity.ok(ingressDTO);
-
-        } catch (RuntimeException e) {
-            LOGGER.warn(e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        } catch (Exception e) {
-            LOGGER.error("Error processing Ingress Group IG48 for device ID: {}", deviceId, e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error processing request: " + e.getMessage());
-        }
-    }
-
-    @Override
-    public ResponseEntity<Object> getActionParitucularConfig(String deviceId, String id) {
-        try {
-            ActionsEntity system = actionsRepository.findByDeviceId(deviceId)
-                    .orElseThrow(() -> new RuntimeException("Device ID not found: " + deviceId));
-
-            Map<String, Object> configMap = (Map<String, Object>) system.getConfig();
-            if (configMap == null || !configMap.containsKey(id)) {
-                throw new RuntimeException("Actions id " + id +" not found for device ID: " + deviceId);
-            }
-
-            Object actionsConfig = configMap.get(id);
-            if (!(actionsConfig instanceof Map)) {
-                throw new RuntimeException("Invalid IG48 format for device ID: " + deviceId);
-            }
-
-            ActionsConfigListDTO actionsDTO = new ActionsConfigListDTO((Map<String, Object>) actionsConfig);
-            return ResponseEntity.ok(actionsDTO);
-
-        } catch (RuntimeException e) {
-            LOGGER.warn(e.getMessage());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
-        } catch (Exception e) {
-            LOGGER.error("Error processing Ingress Group IG48 for device ID: {}", deviceId, e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Error processing request: " + e.getMessage());
         }
     }
 
@@ -1228,6 +1199,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getAclConfigRuleMap(String deviceId) {
         try {
+
             AclEntity acl = aclRepository.findByDeviceId(deviceId).get();
             Map<String, Object> stringObjectMap = (Map<String, Object>) acl.getRuleGroup();
             AclConfigRuleMapDTO aclDTO = new AclConfigRuleMapDTO(stringObjectMap);
@@ -1241,100 +1213,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getAllLicenseRawTxt(String deviceId) {
         try {
-//            String methodName = "getList";
-//            LicenseEntity entity = new LicenseEntity();
-//            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO();
-//            getFunction(entity,deviceId,methodName,systemDTO );
             LicenseEntity entity = licenseRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getList();
             LicenseRawTextDTO systemDTO = new LicenseRawTextDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting License RawTxt to JSON", e);
-            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
-        }
-    }
-
-//    @Override
-//    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
-//        try {
-//            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
-//            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-//            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get("group_3");
-//            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData.get("3");
-//            return ResponseEntity.ok(groupIdByRule);
-//        } catch (Exception e) {
-//            LOGGER.error("Error converting acl get by group ID to JSON", e);
-//            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
-//        }
-//    }
-
-   /* @Override
-    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
-        try {
-            AclEntity entity = aclRepository.findByDeviceId(deviceId).orElse(null);
-
-            if (entity == null || entity.getConfig() == null) {
-                return ResponseEntity.status(404).body("Config not found for device ID: " + deviceId);
-            }
-
-            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-
-            if (mapDataObj == null || !mapDataObj.containsKey("group_8")) {
-                return ResponseEntity.status(404).body("Group 'group_3' not found in config for device ID: " + deviceId);
-            }
-
-            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get("group_3");
-
-            if (groupIdData == null || !groupIdData.containsKey("8")) {
-                return ResponseEntity.status(404).body("Group ID '3' not found in 'group_3' for device ID: " + deviceId);
-            }
-
-            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData.get("3");
-            return ResponseEntity.ok(groupIdByRule);
-
-        } catch (Exception e) {
-            LOGGER.error("Error converting ACL get by group ID to JSON", e);
-            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
-        }
-    }*/
-
-    @Override
-    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String id) {
-        try {
-            AclConfigEntity entity = aclConfigRepository.findByDeviceId(deviceId).orElse(null);
-
-            if (entity == null || entity.getConfig() == null) {
-                return ResponseEntity.status(404).body("Config not found for device ID: " + deviceId);
-            }
-
-            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            LOGGER.info("Retrieved config for device ID {}: {}", deviceId, mapDataObj);
-
-            // Check for the group key dynamically based on available groups in config
-            if (!mapDataObj.containsKey(id)) {
-                return ResponseEntity.status(404).body("Group '" + id + "' not found in config for device ID: " + deviceId);
-            }
-
-            // Extract the `group` field and `groupIdData`
-            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get(id);
-            LOGGER.info("Group ID data: {}", groupIdData);
-
-            // Fetch group information (e.g., "group_38") from the input or some source
-            String groupKey = id; // You can dynamically fetch this if needed, e.g., from another part of the request
-
-            // Wrap the `groupIdData` inside the `group`
-            Map<String, Object> wrappedData = new HashMap<>();
-            wrappedData.put(groupKey, groupIdData);
-
-
-            // Convert to DTO or return as-is
-            AclConfigDTO aclConfigDTO = new AclConfigDTO(wrappedData);
-
-            return ResponseEntity.ok(aclConfigDTO);
-
-        } catch (Exception e) {
-            LOGGER.error("Error converting ACL get by group ID to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
@@ -1348,6 +1232,285 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.ok(interfaceDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting Interface PhyConfig to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getIngressGroupById(String deviceId, String id) {
+        try {
+            // Fetch ruleToAction object from the DB
+            RuleToActionEntity ruleToActionEntity = ruleToActionRepository.findByDeviceId(deviceId).orElse(null);
+            if (ruleToActionEntity == null) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Rule to Action config not found.");
+            }
+
+            // Extract Rule 2 Action mapping from DB
+            Map<String, Object> rule2actionObj = (Map<String, Object>) ruleToActionEntity.getConfig();
+
+            // Invoke REST API to fetch ingress configuration
+            JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "ingress_group/config/" + id);
+
+            // Directly convert JSONObject to Map<String, Object>
+            try {
+                Map<String, Object> configMap = jsonObject.toMap();
+
+                IngressConfigDTO ingressDTO = new IngressConfigDTO(configMap);
+
+                // Fetch corresponding rule_to_action from DB based on Ingress ID (id)
+                Map<String, Object> ruleToActionForId = new HashMap<>();
+                if (rule2actionObj.containsKey(id)) {
+                    Map<String, Object> ingressData = (Map<String, Object>) rule2actionObj.get(id);
+                    if (ingressData.containsKey("ingress_config")) {
+                        Map<String, Object> ingressConfigMap = (Map<String, Object>) ingressData.get("ingress_config");
+                        if (ingressConfigMap.containsKey("rule_to_action")) {
+                            ruleToActionForId = (Map<String, Object>) ingressConfigMap.get("rule_to_action");
+                        }
+                    }
+                }
+
+                // Assign rule_to_action inside ingress_config instead of as a separate field
+                IngressConfigListDTO ingressConfigListDTO = ingressDTO.getIngressId().get(id);
+                if (ingressConfigListDTO != null) {
+                    IngressIngressConfigDTO ingressConfig = ingressConfigListDTO.getIngress_config();
+                    if (ingressConfig != null) {
+                        ingressConfig.setRule_to_action(ruleToActionForId);
+                    }
+                }
+                return ResponseEntity.ok(ingressDTO);
+            } catch (Exception e) {
+                LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + " and ingress ID: " + id, e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error while fetching action " + id + "for device: " + deviceId, e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+
+    @Override
+    public ResponseEntity<Object> getActionById(String deviceId, String id) {
+        try {
+            JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "actions/" + id);
+            // Directly convert JSONObject to Map<String, Object>
+            Map<String, Object> configMap;
+            try {
+                configMap = jsonObject.toMap();
+                ActionsConfigDTO actionsDTO = new ActionsConfigDTO(configMap);
+                return ResponseEntity.ok(actionsDTO);
+            } catch (Exception e) {
+                LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + " and action ID: " + id, e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error while fetching action " + id + "for device: " + deviceId, e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclConfigByGroupRuleId(String deviceId, String groupId, String ruleId) {
+        try {
+            String endpoint = "acl/config/" + groupId + "/" + ruleId;
+            JSONObject aclConfigObj = advanceCommonUtils.invokeREST(deviceId, endpoint);
+            if (aclConfigObj != null && !aclConfigObj.isEmpty()) {
+                Map<String, Object> configMap = aclConfigObj.toMap();
+                AclConfigDTO aclConfigDTO = new AclConfigDTO(configMap);
+                return ResponseEntity.ok(aclConfigDTO);
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid Group/Rule ID");
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error updating ACL config Rule for device: " + deviceId + " and group:" + groupId, " rule:"+ ruleId, e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclConfigByGroupRuleList(String deviceId, String groupId) {
+        try {
+            JSONObject aclConfigObj = advanceCommonUtils.invokeREST(deviceId, "acl/config/" + groupId);
+            if (aclConfigObj != null && !aclConfigObj.isEmpty()) {
+                Map<String, Object> configMap = aclConfigObj.toMap();
+                AclConfigDTO aclConfigDTO = new AclConfigDTO(configMap);
+                return ResponseEntity.ok(aclConfigDTO);
+            } else {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid Group ID");
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error updating ACL config Rule List for device: " + deviceId + " and group: " + groupId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclStatByGroupId(String deviceId, String groupId) {
+        try {
+            String groupNumber = groupId.split("_")[1];
+            String endpoint = "acl/single/stat?group=" + groupNumber + "&index=1-10000";
+            JSONObject aclstatobj = advanceCommonUtils.invokeREST(deviceId, endpoint);
+
+            if (aclstatobj == null) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid Group ID");
+            }
+
+            if (aclstatobj.isEmpty()) {
+                return ResponseEntity.ok(aclstatobj);
+            }
+
+            JSONObject groupObj = aclstatobj.getJSONObject(groupId);
+            LinkedHashMap<String, Object> sorted = sortGroupWithSumLast(groupObj);
+            return ResponseEntity.ok(sorted);
+        } catch (Exception e) {
+            LOGGER.error("Error updating ACL Stat for device: " + deviceId + " and group:" + groupId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+
+    public static LinkedHashMap<String, Object> sortGroupWithSumLast(JSONObject groupObj) {
+        TreeMap<Integer, Integer> numericMap = new TreeMap<>();
+        Integer sumValue = null;
+
+        for (String key : groupObj.keySet()) {
+            if ("sum".equals(key)) {
+                sumValue = groupObj.getInt(key);
+            } else {
+                numericMap.put(Integer.parseInt(key), groupObj.getInt(key));
+            }
+        }
+
+        LinkedHashMap<String, Object> orderedMap = new LinkedHashMap<>();
+        for (Map.Entry<Integer, Integer> entry : numericMap.entrySet()) {
+            orderedMap.put(String.valueOf(entry.getKey()), entry.getValue());
+        }
+        if (sumValue != null) {
+            orderedMap.put("sum", sumValue);
+        }
+
+        return (orderedMap);
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId, String groupId) {
+        try {
+            JSONObject aclConfigObj = advanceCommonUtils.invokeREST(deviceId, "acl/config/" + groupId);
+            // Process the specific group ID only
+            JSONObject jsonObject = new JSONObject();
+            if (aclConfigObj != null && !aclConfigObj.isEmpty()) {
+                jsonObject = processAndSaveAclConfig(aclConfigObj, groupId, deviceId);
+            } else {
+                LOGGER.warn("Received empty ACL config for group: " + groupId + " and device: " + deviceId);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Invalid Group ID");
+            }
+            try {
+                Map<String, Object> configMap = jsonObject.toMap();
+                AclConfigDTO aclConfigDTO = new AclConfigDTO(configMap);
+                return ResponseEntity.ok(aclConfigDTO);
+            } catch (Exception e) {
+                LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + " and groupID: " + groupId, e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error updating ACL config for device: " + deviceId + " and group: " + groupId, e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+        }
+    }
+
+    private JSONObject processAndSaveAclConfig(JSONObject aclConfigObj, String groupId, String deviceId) {
+        JSONObject groupNodesave = new JSONObject();
+        JSONObject groupRulesJson = new JSONObject();
+        List<JSONObject> trimmedResponsesList = new ArrayList<>();
+
+        for (String groupKey : aclConfigObj.keySet()) {
+            JSONObject groupNode = aclConfigObj.getJSONObject(groupKey);
+            // Store the empty group directly in groupNodesave if no rules are found
+            if (groupNode.isEmpty()) {
+                LOGGER.info("Empty groupNode for key: " + groupKey + ", storing as empty.");
+                groupNodesave.put(groupKey, new JSONObject()); // Store as an empty JSON object
+            } else {
+                // Process the group if it has rules
+                for (String nestedKeygroup : groupNode.keySet()) {
+                    String nestedKey = nestedKeygroup;
+                    String endpoint = "acl/config/" + groupId + "/" + nestedKey;
+                    JSONObject apiResponse = advanceCommonUtils.invokeREST(deviceId, endpoint);
+                    if (apiResponse == null || apiResponse.isEmpty()) {
+                        LOGGER.warn("Received empty response for key: " + nestedKey + " at endpoint: " + endpoint);
+                        JSONObject emptyResponse = new JSONObject();
+                        emptyResponse.put(nestedKey, JSONObject.NULL); // Store as a null value
+                        groupRulesJson.put(nestedKey, emptyResponse);
+                    } else {
+                        if (apiResponse.has(groupKey)) {
+                            JSONObject trimmedResponse = apiResponse.getJSONObject(groupKey);  // Extract the nested content
+                            trimmedResponsesList.add(trimmedResponse);
+                        }
+                    }
+                }
+                // Create a nested object structure and add it to groupRulesJson
+                for (JSONObject trimmedResponse : trimmedResponsesList) {
+                    for (String nestedKey : trimmedResponse.keySet()) {
+                        groupRulesJson.put(nestedKey, trimmedResponse.get(nestedKey));
+                    }
+                }
+                groupNodesave.put(groupKey, groupRulesJson);
+            }
+        }
+        return groupNodesave;
+    }
+    @Override
+    public ResponseEntity<Object> getActionList(String deviceId) {
+        try {
+            JSONObject jsonObject = advanceCommonUtils.invokeREST(deviceId, "actions");
+            // Directly convert JSONObject to Map<String, Object>
+            Map<String, Object> configMap;
+            try {
+                configMap = jsonObject.toMap();
+                ActionsConfigDTO actionsDTO = new ActionsConfigDTO(configMap);
+                return ResponseEntity.ok(actionsDTO);
+            } catch (Exception e) {
+                LOGGER.error("Error converting JSONObject to Map for device: " + deviceId + e);
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(e.getMessage());
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error while fetching action " + "for device: " + deviceId, e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclConfigRuleMapByGroupId(String deviceId, String groupId) {
+        try {
+            // Construct URLs for fetching group details
+            String groupNumber = groupId.split("_")[1];
+            String aclPriorityUrl = "acl/config?group=" + groupNumber + "&depth=1&keys=priority";
+            String aclMatchUrl = "acl/config?group=" + groupNumber + "&depth=1&keys=match_mode";
+
+            // Fetch ACL configuration for the specific group
+            JSONObject aclPriorityIntf = advanceCommonUtils.invokeREST(deviceId, aclPriorityUrl);
+            JSONObject aclMatchIntf = advanceCommonUtils.invokeREST(deviceId, aclMatchUrl);
+
+            // Create a map to hold both priority and match_mode under the same group key
+            Map<String, Object> groupData = new HashMap<>();
+
+            if (aclPriorityIntf != null && !aclPriorityIntf.isEmpty()) {
+                Map<String, Object> priorityMap = aclPriorityIntf.toMap();
+                groupData.put("priority", ((Map<String, Object>) priorityMap.get(groupId)).get("priority")); // Extract priority data
+            }
+
+            if (aclMatchIntf != null && !aclMatchIntf.isEmpty()) {
+                Map<String, Object> matchModeMap = aclMatchIntf.toMap();
+                groupData.put("match_mode", ((Map<String, Object>) matchModeMap.get(groupId)).get("match_mode")); // Extract match_mode data
+            }
+
+            // Store the group data using the group key
+            Map<String, Object> ruleGroupMap = new HashMap<>();
+            ruleGroupMap.put(groupId, groupData);
+
+            AclConfigRuleMapDTO aclDTO = new AclConfigRuleMapDTO(ruleGroupMap);
+            return ResponseEntity.ok(aclDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting AclConfig RuleMap to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }

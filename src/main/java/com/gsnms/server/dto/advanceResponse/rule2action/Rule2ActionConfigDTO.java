@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Data
@@ -15,7 +16,7 @@ import java.util.Map;
 @NoArgsConstructor
 public class Rule2ActionConfigDTO {
     @JsonProperty(value = "Id")
-    private Map<String, Rule2ActionConfigListDTO> interfaceId = new HashMap<>();
+    private Map<String, Rule2ActionConfigListDTO> interfaceId = new LinkedHashMap<>();
 
 
     public Rule2ActionConfigDTO(Map<String, Object> sflowMap) {
@@ -36,14 +37,7 @@ public class Rule2ActionConfigDTO {
             } else {
                 // Log or handle the case where value is not a Map
                 System.err.println("Unexpected value type for key: " + key);
-
             }
-
         }
     }
-//    @JsonAnyGetter
-//    public Map<String, Rule2ActionConfigListDTO> getInterfaceId() {
-//        return interfaceId;
-//    }
-
 }

@@ -1,6 +1,5 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 import com.fasterxml.jackson.annotation.*;
-import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigListDTO;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -8,10 +7,7 @@ import java.util.*;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 //import org.springframework.beans.factory.annotation.Autowired;
 
 //import java.util.ArrayList;
@@ -20,22 +16,16 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-@AllArgsConstructor
-
-
-
 @Data
-//@AllArgsConstructor
+@AllArgsConstructor
 @NoArgsConstructor
 public class IngressConfigDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
 
-
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
-
 
     @JsonProperty("Ingress Params")
     private Map<String, Object> ingressParams = new HashMap<>();
@@ -66,7 +56,7 @@ public class IngressConfigDTO {
 
     public Map<String, Object> toMap() {
 
-        System.out.println("mapping to");
+        //System.out.println("mapping to");
 
         Map<String, Object> map = new HashMap<>();
         Map<String, Object> modifiedSflowParams = new HashMap<>();
@@ -106,16 +96,10 @@ public class IngressConfigDTO {
     }
 
 
-    @JsonAnyGetter
-    public Map<String, Object> getIngressParams() {
-        return ingressParams;
-    }
-
-
    public Map<String, Object> toPutMap() {
 
 
-        System.out.println("mapping");
+        //System.out.println("mapping");
          Map<String, Object> map = new HashMap<>();
 
          for (Map.Entry<String, IngressConfigListDTO> entry : ingressId.entrySet()) {
@@ -127,5 +111,4 @@ public class IngressConfigDTO {
         }
         return map;
     }
-
 }

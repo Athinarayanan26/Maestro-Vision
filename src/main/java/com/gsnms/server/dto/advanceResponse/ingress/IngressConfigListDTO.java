@@ -15,16 +15,15 @@ import java.util.Map;
 @NoArgsConstructor
 
 public class IngressConfigListDTO {
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
 
-
     @JsonProperty(value = "Alias")
     private String alias;
-
-
 
     @JsonProperty(value = "Deduplication Enable")
     private Object deduplication_enable;
@@ -44,12 +43,12 @@ public class IngressConfigListDTO {
     @JsonProperty(value = "Deduplication Config")
     private IngressDeduplicationDTO deduplication_config;
 
-
-
     @JsonProperty(value = "Ingress Config")
     private IngressIngressConfigDTO ingress_config;
+
     @JsonProperty(value = "IP Reass Config")
     private IngressIpReassConfigDTO ip_reass_config;
+
     @JsonProperty(value = "Tcp Reass Config")
     private IngressTcpReassConfigDTO tcp_reass_config;
 
@@ -105,19 +104,11 @@ public class IngressConfigListDTO {
 
     public IngressConfigListDTO(Map<String, Object> dynamicValue) {
 
-
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.alias = dynamicValue.containsKey("alias") ?advanceCommonUtils.convertToString(dynamicValue.get("alias")) : "";
-
-
-
       //  Object deduplication = dynamicValue.getOrDefault("deduplication_enable", "0");
-
         this.deduplication_enable = dynamicValue.getOrDefault("deduplication_enable", 0);
         this.ignore_l5_node = dynamicValue.getOrDefault("ignore_l5_node", 0);
-
-
-
 //        this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
       //  this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
         this.interface_type = getStringFromMap(dynamicValue, "interface_type");
@@ -372,7 +363,7 @@ public class IngressConfigListDTO {
     // Simplified toMap function
 
     public Map<String, Object> toMap() {
-        System.out.println("to to to map");
+        //System.out.println("to to to map");
         Map<String, Object> map = new HashMap<>();
 
         if (this.alias != null) {

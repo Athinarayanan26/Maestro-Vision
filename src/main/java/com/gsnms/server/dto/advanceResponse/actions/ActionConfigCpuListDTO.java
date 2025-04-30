@@ -27,41 +27,41 @@ public class ActionConfigCpuListDTO {
     public ActionConfigCpuListDTO(Map<String, Object> stringObjectMap) {
 
         this.switchField = stringObjectMap.getOrDefault("switch", 0);
-        this.cpu_vlan_interfaces = stringObjectMap.getOrDefault("cpu_vlan_interfaces", "");
+        this.cpu_vlan_interfaces = stringObjectMap.getOrDefault("cpu_vlan_interfaces", null);
         this.cpu_vlan_load_balance_mode = stringObjectMap.getOrDefault("cpu_vlan_load_balance_mode",  "").toString();
         this.cpu_vlan_load_balance_weight = stringObjectMap.getOrDefault("cpu_vlan_load_balance_weight",  "").toString();
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        //System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
+            //System.out.println("key & value" + key + "," + value);
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
-                System.out.println("switchfield");
+                //System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
             if (key.equals("Cpu Vlan Interfaces")) {
-                System.out.println("cpu_vlan_interfaces");
+                //System.out.println("cpu_vlan_interfaces");
                 resultMap.put("cpu_vlan_interfaces", value);
             } else if (key.equals("Cpu Vlan Load Balance Mode")) {
                 resultMap.put("cpu_vlan_load_balance_mode", value);
             }
 
         }
-        System.out.println("Result Map: " + resultMap);
+        //System.out.println("Result Map: " + resultMap);
         return resultMap;  // Return the mapped attributes
 
     }
     // toMap function with original snake_case field names
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("coming action");
+        //System.out.println("coming action");
         if (this.switchField != null) map.put("switch", this.switchField);
         if (this.cpu_vlan_interfaces != null) map.put("cpu_vlan_interfaces", this.cpu_vlan_interfaces);
         if (this.cpu_vlan_load_balance_mode != null) map.put("cpu_vlan_load_balance_mode", this.cpu_vlan_load_balance_mode);

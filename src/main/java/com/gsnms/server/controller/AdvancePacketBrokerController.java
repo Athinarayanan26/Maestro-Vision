@@ -164,7 +164,7 @@ public class AdvancePacketBrokerController {
 
     @PostMapping("/interface/intfconfig") //Checked          //INTERFACE MODULE
     public ResponseEntity<Object> getInterfaceintfConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getInterfaceintfConfig(baseDTO.getDeviceId());
+        return advanceResponseService.getInterfaceintfConfig(baseDTO.getDeviceId(), baseDTO.getId());
     }
 
     @PostMapping("/interface/setintfconfig") //Checked       //INTERFACE MODULE PUT
@@ -464,9 +464,14 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getActionConfig(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/actions/particularconfig") //Checked
-    public ResponseEntity<Object> getActionParitucularConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getActionParitucularConfig(baseDTO.getDeviceId(),baseDTO.getId());
+    @PostMapping("/actions/id") //Checked
+    public ResponseEntity<Object> getActionById(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getActionById(baseDTO.getDeviceId(),baseDTO.getId());
+    }
+
+    @PostMapping("/actions/list") //Checked
+    public ResponseEntity<Object> getActionList(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getActionList(baseDTO.getDeviceId());
     }
 
     @PostMapping("/actions") //Checked             //Module netflow patch
@@ -540,19 +545,35 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getAclConfig(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/acl/configgroup") //IF NEED USE IT GET BY GROUP ID OR INDEX NEED TO PROCESS THE METHOD
+    @PostMapping("/acl/groupId") //IF NEED USE IT GET BY GROUP ID OR INDEX NEED TO PROCESS THE METHOD
     public ResponseEntity<Object> getAclConfigByGroupId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId(),baseDTO.getGroup());
+        return advanceResponseService.getAclConfigByGroupId(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
+    @PostMapping("/acl/groupId/ruleId")
+    public ResponseEntity<Object> getAclConfigByGroupRuleId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclConfigByGroupRuleId(baseDTO.getDeviceId(),baseDTO.getGroup(), baseDTO.getId());
+    }
 
+    @PostMapping("/acl/groupId/ruleList")
+    public ResponseEntity<Object> getAclConfigByGroupRuleList(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclConfigByGroupRuleList(baseDTO.getDeviceId(),baseDTO.getGroup());
+    }
 
+    @PostMapping("/acl/statGroupId")
+    public ResponseEntity<Object> getAclStatByGroupId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclStatByGroupId(baseDTO.getDeviceId(),baseDTO.getGroup());
+    }
+
+    @PostMapping("/acl/priority/groupId")
+    public ResponseEntity<Object> getAclConfigRuleMapByGroupId(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclConfigRuleMapByGroupId(baseDTO.getDeviceId(),baseDTO.getGroup());
+    }
 
     @DeleteMapping("/acl/config") //TcpEncap Module Delete
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceService.deleteAclConfig(baseDTO);
     }
-
 
     @PostMapping("/acl/stat")
     public ResponseEntity<Object> getAclStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -579,9 +600,14 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/ingress_group/particularconfig") //Checked
-    public ResponseEntity<Object> getParticularIngressGroup(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getParticularIngressGroup(baseDTO.getDeviceId(),baseDTO.getId());
+    @PostMapping("/ingress_group/id") //Checked
+    public ResponseEntity<Object> getIngressGroupById(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getIngressGroupById(baseDTO.getDeviceId(),baseDTO.getId());
+    }
+
+    @DeleteMapping("/ingress_group/id") //Checked
+    public ResponseEntity<Object> deleteIngressGroupById(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteIngressGroupById(baseDTO.getDeviceId(),baseDTO.getId());
     }
 
 
@@ -593,6 +619,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/ingress_group/updatestat") //Checked
     public ResponseEntity<Object> updateHttpConfig(@RequestBody IngressStatDTO deviceBaseDTO) {
         return advanceService.updateIngressStat(deviceBaseDTO);
+    }
+
+    @PostMapping("/ingress_group/clearStat") //Checked
+    public ResponseEntity<Object> clearStat(@RequestBody AdvanceDeviceBaseDTO advanceDeviceBaseDTO) {
+        return advanceService.clearIngressStat(advanceDeviceBaseDTO);
     }
 
 //    @PostMapping("/ingress_group/stat")

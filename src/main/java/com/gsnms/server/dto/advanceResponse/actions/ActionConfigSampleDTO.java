@@ -39,28 +39,28 @@ public class ActionConfigSampleDTO {
 
         this.sample_output_layer_type = obj.getOrDefault("sample_output_layer_type", "").toString();
 
-        this.sample_output_interval_start = obj.getOrDefault("sample_output_interval_start", 0);
-        this.sample_output_interval_end = obj.getOrDefault("sample_output_interval_end", 0);
-        this.sample_output_interval_base = obj.getOrDefault("sample_output_interval_base", 0);
+        this.sample_output_interval_start = obj.getOrDefault("sample_output_interval_start", null);
+        this.sample_output_interval_end = obj.getOrDefault("sample_output_interval_end", null);
+        this.sample_output_interval_base = obj.getOrDefault("sample_output_interval_base", null);
 
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        //System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
+            //System.out.println("key & value" + key + "," + value);
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
-                System.out.println("switchfield");
+                //System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
             if (key.equals("Sample Output Mode")) {
-                System.out.println("sample_output_mode");
+                //System.out.println("sample_output_mode");
                 resultMap.put("sample_output_mode", value);
             } else if (key.equals("Sample Output Layer Type")) {
                 resultMap.put("sample_output_layer_mode", value);
@@ -73,14 +73,14 @@ public class ActionConfigSampleDTO {
             }
 
         }
-        System.out.println("Result Map: " + resultMap);
+        //System.out.println("Result Map: " + resultMap);
         return resultMap;
 
     }
     // toMap function to convert the DTO back to a Map
     public Map<String, Object> toPutMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("sample action");
+        //System.out.println("sample action");
         if (this.switchField != null) map.put("switch", this.switchField);
         if (this.sample_output_mode != null) map.put("sample_output_mode", this.sample_output_mode);
         if (this.sample_output_layer_type != null) map.put("sample_output_layer_type", this.sample_output_layer_type);

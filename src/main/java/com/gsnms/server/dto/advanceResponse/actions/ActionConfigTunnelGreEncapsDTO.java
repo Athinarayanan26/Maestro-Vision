@@ -35,35 +35,35 @@ public class ActionConfigTunnelGreEncapsDTO {
     }
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
-        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        //System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
         Map<String, Object> resultMap = new HashMap<>();
 
         for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
-            System.out.println("key & value" + key + "," + value);
+            //System.out.println("key & value" + key + "," + value);
 
             // Split the key if necessary and map the corresponding value
             if (key.equals("Switch")) {
-                System.out.println("switchfield");
+                //System.out.println("switchfield");
                 resultMap.put("switch", value);
             }
             if (key.equals("Gre Destination Mac")) {
-                System.out.println("gre_dmac");
+                //System.out.println("gre_dmac");
                 resultMap.put("gre_dmac", value);
             }
             if (key.equals("Gre Destination Ip")) {
-                System.out.println("gre_dip");
+                //System.out.println("gre_dip");
                 resultMap.put("gre_dip", value);
             }
 
             if (key.equals("Gre Dscp")) {
-                System.out.println("gre_dscp");
+                //System.out.println("gre_dscp");
                 resultMap.put("gre_dscp", value);
             }
 
         }
-        System.out.println("Result Map: " + resultMap);
+        //System.out.println("Result Map: " + resultMap);
         return resultMap;
 
     }

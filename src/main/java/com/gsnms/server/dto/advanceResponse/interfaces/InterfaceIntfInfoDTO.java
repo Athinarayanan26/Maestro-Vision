@@ -19,8 +19,6 @@ public class InterfaceIntfInfoDTO {
 
     public InterfaceIntfInfoDTO(Map<String, Object> jsonObject) {
 
-
-        System.out.println("json obh"+jsonObject);
         for (Map.Entry<String, Object> entry : jsonObject.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();

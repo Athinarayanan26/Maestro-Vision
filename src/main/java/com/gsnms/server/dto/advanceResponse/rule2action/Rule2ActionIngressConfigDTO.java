@@ -13,7 +13,5 @@ public class Rule2ActionIngressConfigDTO {
 
     public Rule2ActionIngressConfigDTO(Map<String, Object> dynamicValue) {
         this.rule_to_action = dynamicValue.getOrDefault("rule_to_action", "");
-
-
     }
 }

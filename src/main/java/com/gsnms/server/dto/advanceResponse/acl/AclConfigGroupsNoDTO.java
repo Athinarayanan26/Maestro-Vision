@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,11 @@ public class AclConfigGroupsNoDTO {
 
     @JsonProperty(value = "Rules")
     private Map<String, AclConfigGroupRuleDTO> rules = new HashMap<>();
+
+    @JsonProperty(value = "RuleList")
+    private Map<String, Object> ruleList = new HashMap<>();
+
+
     public AclConfigGroupsNoDTO(Map<String, Object> sflowMap) {
 
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
@@ -26,6 +32,12 @@ public class AclConfigGroupsNoDTO {
                 try {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
+
+                    // Skip for RuleList
+                    if (dynamicValue.isEmpty()) {
+                        this.ruleList.put(key, Collections.emptyMap());
+                        continue;
+                    }
                     AclConfigGroupRuleDTO interfaceDTO = new AclConfigGroupRuleDTO(dynamicValue);
                     this.rules.put(key, interfaceDTO);
                 } catch (ClassCastException e) {

@@ -309,6 +309,7 @@ public class DeviceServiceImpl implements DeviceService {
                 snmpTrapRepository.deleteByDeviceId(deviceId);
                 snmpCommunityRepository.deleteByDeviceId(deviceId);
                 usersRepository.deleteByDeviceId(deviceId);
+                routeRepository.deleteByDeviceId(deviceId);
 
             } else {
                 Optional<AdvanceDeviceEntity> advdevicesEntityList = advanceDeviceRepository.findByDeviceId(deviceId);
@@ -908,7 +909,7 @@ public class DeviceServiceImpl implements DeviceService {
                 }
             }
         }
-        response = acllist(response);
+        //response = acllist(response);
         response.put("totalItems", totalItems);
         response.put("devices", mapRuleResponseList);
         response.put("totalPages", calculateTotalPages(mapRuleResponseList.size(), paginationDTO.getPageSize()));
