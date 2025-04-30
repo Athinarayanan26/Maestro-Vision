@@ -77,7 +77,10 @@ const ACLConfiguration = forwardRef(({ groupId }, ref) => {
   );
 
   useImperativeHandle(ref, () => ({
-    reloadConfig: () => fetchGroupRule(groupId),
+    reloadConfig: () => {
+      fetchGroupRule(groupId);
+      fetchGroupPriority();
+    },
   }));
 
   const resetRuleState = () => {

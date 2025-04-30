@@ -774,9 +774,9 @@ const Interface = (props) => {
 
           <div>{renderPortLayout()}</div>
           <div>
-            {renderElagPorts()} {/* Add this line */}
+            {renderElagPorts()} Add this line
           </div>
-          <HistoricalGraph deviceId={deviceIpAddress} />
+          {/* <HistoricalGraph deviceId={deviceIpAddress} /> */}
           <div className="mb-12">
             <>
               {!NoInterface && (

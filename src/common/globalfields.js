@@ -13,8 +13,7 @@ export const Global_Basic_Action = [
   "Load Balance Mode",
   "Load Balance Weight",
 ];
-export const Global_sample_output_mode = ["outer", "sub_inner", "most_inner"];
-export const Gloabl_sample_output_layer_type = [
+export const Global_sample_output_mode = [
   "sip_dip_sp_dp_pro",
   "sip",
   "dip_dp_pro",
@@ -25,6 +24,11 @@ export const Gloabl_sample_output_layer_type = [
   "dip_sp",
   "dp_pro",
   "dip",
+];
+export const Gloabl_sample_output_layer_type = [
+  "outer",
+  "sub_inner",
+  "most_inner",
 ];
 export const Global_Designated_Strip = [
   "mac_hdr_start",

@@ -401,6 +401,12 @@ const RuleConfigForm = ({
         updateRuleList(newRule, selectedRule);
       })
       .catch((error) => {
+        updateRuleList(newRule, {
+          index: parseInt(newRule),
+          ruleType: "",
+          ruleCfg: {},
+        });
+
         const errorMessage =
           error?.response?.data?.message ||
           error?.message ||

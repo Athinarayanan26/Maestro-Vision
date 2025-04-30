@@ -45,6 +45,7 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   useImperativeHandle(ref, () => ({
     fetchData: fetchACLStats,
     handleClear: handleClear,
+    reloadStats: fetchACLStats,
   }));
 
   const handleClear = () => {
