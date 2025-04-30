@@ -24,17 +24,8 @@ public class ActionConfigAdditionalListDTO {
     @JsonProperty(value = "Erspan Encapsulation")
     private ActionConfigEncapsListDTO erspan_encapsulation;
 
-    @JsonProperty(value = "Add CPU VLAN")
-    private ActionConfigCpuListDTO add_cpu_vlan;
-
     @JsonProperty(value = "Add VLAN")
     private ActionConfigVlanListDTO add_vlan;
-
-    @JsonProperty(value = "Add MAC Tag")
-    private ActionConfigMacListDTO add_mac_tag;
-
-    @JsonProperty(value = "Add Tenant Tag")
-    private ActionConfigTenantListDTO add_tenant_tag;
 
     @JsonProperty(value = "Edit MAC")
     private ActionConfigEditMacDTO edit_mac;
@@ -69,11 +60,22 @@ public class ActionConfigAdditionalListDTO {
     @JsonProperty(value = "Desensitization")
     private ActionConfigDesensitizeDTO desensitization;
 
+    @JsonProperty(value = "Sample Output")
+    private ActionConfigSampleDTO sample_output;
+
+    /* Unsupported actions
     @JsonProperty(value = "Refill DMAC Hash")
     private ActionConfigDmacDTO refill_dmac_hash;
 
-    @JsonProperty(value = "Sample Output")
-    private ActionConfigSampleDTO sample_output;
+    @JsonProperty(value = "Add MAC Tag")
+    private ActionConfigMacListDTO add_mac_tag;
+
+    @JsonProperty(value = "Add Tenant Tag")
+    private ActionConfigTenantListDTO add_tenant_tag;
+
+    @JsonProperty(value = "Add CPU VLAN")
+    private ActionConfigCpuListDTO add_cpu_vlan;
+    */
 
 
     // Constructor to initialize from mapServerObj
@@ -82,14 +84,11 @@ public class ActionConfigAdditionalListDTO {
                 ? new ActionConfigEncapsListDTO((Map<String, Object>) mapServerObj.get("erspan_encapsulation"))
                 : new ActionConfigEncapsListDTO(new HashMap<>());
 
-        this.add_cpu_vlan = mapServerObj.containsKey("add_cpu_vlan")
-                ? new ActionConfigCpuListDTO((Map<String, Object>) mapServerObj.get("add_cpu_vlan"))
-                : new ActionConfigCpuListDTO(new HashMap<>());
-
         this.add_vlan = mapServerObj.containsKey("add_vlan")
                 ? new ActionConfigVlanListDTO((Map<String, Object>) mapServerObj.get("add_vlan"))
                 : new ActionConfigVlanListDTO(new HashMap<>());
 
+        /* Commenting unsupported Actions
         this.add_mac_tag = mapServerObj.containsKey("add_mac_tag")
                 ? new ActionConfigMacListDTO((Map<String, Object>) mapServerObj.get("add_mac_tag"))
                 : new ActionConfigMacListDTO(new HashMap<>());
@@ -97,6 +96,15 @@ public class ActionConfigAdditionalListDTO {
         this.add_tenant_tag = mapServerObj.containsKey("add_tenant_tag")
                 ? new ActionConfigTenantListDTO((Map<String, Object>) mapServerObj.get("add_tenant_tag"))
                 : new ActionConfigTenantListDTO(new HashMap<>());
+
+        this.add_cpu_vlan = mapServerObj.containsKey("add_cpu_vlan")
+                ? new ActionConfigCpuListDTO((Map<String, Object>) mapServerObj.get("add_cpu_vlan"))
+                : new ActionConfigCpuListDTO(new HashMap<>());
+
+        this.refill_dmac_hash = mapServerObj.containsKey("refill_dmac_hash")
+                ? new ActionConfigDmacDTO((Map<String, Object>) mapServerObj.get("refill_dmac_hash"))
+                : new ActionConfigDmacDTO(new HashMap<>());
+        */
 
         this.edit_mac = mapServerObj.containsKey("edit_mac")
                 ? new ActionConfigEditMacDTO((Map<String, Object>) mapServerObj.get("edit_mac"))
@@ -142,73 +150,11 @@ public class ActionConfigAdditionalListDTO {
                 ? new ActionConfigDesensitizeDTO((Map<String, Object>) mapServerObj.get("desensitization"))
                 : new ActionConfigDesensitizeDTO(new HashMap<>());
 
-        this.refill_dmac_hash = mapServerObj.containsKey("refill_dmac_hash")
-                ? new ActionConfigDmacDTO((Map<String, Object>) mapServerObj.get("refill_dmac_hash"))
-                : new ActionConfigDmacDTO(new HashMap<>());
-
         this.sample_output = mapServerObj.containsKey("sample_output")
                 ? new ActionConfigSampleDTO((Map<String, Object>) mapServerObj.get("sample_output"))
                 : new ActionConfigSampleDTO(new HashMap<>());
     }
 
-
-/*    public ActionConfigAdditionalListDTO(Map<String, Object> mapServerObj) {
-
-        if (mapServerObj.containsKey("erspan_encapsulation")) {
-            this.erspan_encapsulation = new ActionConfigEncapsListDTO((Map<String, Object>) mapServerObj.get("erspan_encapsulation"));
-        }
-        if (mapServerObj.containsKey("add_cpu_vlan")) {
-            this.add_cpu_vlan = new ActionConfigCpuListDTO((Map<String, Object>) mapServerObj.get("add_cpu_vlan"));
-        }
-        if (mapServerObj.containsKey("add_vlan")) {
-            this.add_vlan = new ActionConfigVlanListDTO((Map<String, Object>) mapServerObj.get("add_vlan"));
-        }
-        if (mapServerObj.containsKey("add_mac_tag")) {
-            this.add_mac_tag = new ActionConfigMacListDTO((Map<String, Object>) mapServerObj.get("add_mac_tag"));
-        }
-        if (mapServerObj.containsKey("add_tenant_tag")) {
-            this.add_tenant_tag = new ActionConfigTenantListDTO((Map<String, Object>) mapServerObj.get("add_tenant_tag"));
-        }
-        if (mapServerObj.containsKey("edit_mac")) {
-            this.edit_mac = new ActionConfigEditMacDTO((Map<String, Object>) mapServerObj.get("edit_mac"));
-        }
-        if (mapServerObj.containsKey("designated_strip")) {
-            this.designated_strip = new ActionConfigStripDTO((Map<String, Object>) mapServerObj.get("designated_strip"));
-        }
-        if (mapServerObj.containsKey("vxlan_encapsulation")) {
-            this.vxlan_encapsulation = new ActionConfigVxlanDTO((Map<String, Object>) mapServerObj.get("vxlan_encapsulation"));
-        }
-        if (mapServerObj.containsKey("time_stamping")) {
-            this.time_stamping = new ActionConfigTimeDTO((Map<String, Object>) mapServerObj.get("time_stamping"));
-        }
-        if (mapServerObj.containsKey("slice")) {
-            this.slice = new ActionConfigsliceDTO((Map<String, Object>) mapServerObj.get("slice"));
-        }
-        if (mapServerObj.containsKey("remove_tunnel_header_vxlan")) {
-            this.remove_tunnel_header_vxlan = new ActionConfigTunnelVxlanDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_vxlan"));
-        }
-        if (mapServerObj.containsKey("remove_tunnel_header_mpls")) {
-            this.remove_tunnel_header_mpls = new ActionConfigTunnelMplsDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_mpls"));
-        }
-        if (mapServerObj.containsKey("remove_tunnel_header_vlan")) {
-            this.remove_tunnel_header_vlan = new ActionConfigTunnelVlanDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_vlan"));
-        }
-        if (mapServerObj.containsKey("remove_tunnel_header_gre")) {
-            this.remove_tunnel_header_gre = new ActionConfigTunnelGreDTO((Map<String, Object>) mapServerObj.get("remove_tunnel_header_gre"));
-        }
-        if (mapServerObj.containsKey("gre_encapsulation")) {
-            this.gre_encapsulation = new ActionConfigTunnelGreEncapsDTO((Map<String, Object>) mapServerObj.get("gre_encapsulation"));
-        }
-        if (mapServerObj.containsKey("desensitization")) {
-            this.desensitization = new ActionConfigDesensitizeDTO((Map<String, Object>) mapServerObj.get("desensitization"));
-        }
-        if (mapServerObj.containsKey("refill_dmac_hash")) {
-            this.refill_dmac_hash = new ActionConfigDmacDTO((Map<String, Object>) mapServerObj.get("refill_dmac_hash"));
-        }
-        if (mapServerObj.containsKey("sample_output")) {
-            this.sample_output = new ActionConfigSampleDTO((Map<String, Object>) mapServerObj.get("sample_output"));
-        }
-    } */
 
     public Map<String, Object> toMap(Map<String, Object> dynamicAttributes) {
         Map<String, Object> resultMap = new HashMap<>();
@@ -243,23 +189,6 @@ public class ActionConfigAdditionalListDTO {
                 addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
             }
 
-
-            if (parts.length >= 2 && "Add CPU VLAN".equals(parts[0])) {
-
-                // Initialize method and remaining attributes
-                method = "add_cpu_vlan";
-                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
-
-                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
-
-                // Create ActionConfigEncapsListDTO and extract dynamic attributes
-                ActionConfigCpuListDTO interfaceDTO = new ActionConfigCpuListDTO(new HashMap<>());
-                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
-
-                // Call the new function to add dynamic attributes to the resultMap
-                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
-            }
-
             if (parts.length >= 2 && "Add VLAN".equals(parts[0])) {
 
                 // Initialize method and remaining attributes
@@ -270,6 +199,22 @@ public class ActionConfigAdditionalListDTO {
 
                 // Create ActionConfigEncapsListDTO and extract dynamic attributes
                 ActionConfigVlanListDTO interfaceDTO = new ActionConfigVlanListDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+            /* Commenting unsupported actions
+            if (parts.length >= 2 && "Add CPU VLAN".equals(parts[0])) {
+
+                // Initialize method and remaining attributes
+                method = "add_cpu_vlan";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigCpuListDTO interfaceDTO = new ActionConfigCpuListDTO(new HashMap<>());
                 Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
 
                 // Call the new function to add dynamic attributes to the resultMap
@@ -307,6 +252,23 @@ public class ActionConfigAdditionalListDTO {
                 // Call the new function to add dynamic attributes to the resultMap
                 addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
             }
+
+            if (parts.length >= 2 && "Refill DMAC Hash".equals(parts[0])) {
+
+                // Initialize method and remaining attributes
+                method = "refill_dmac_hash";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigDmacDTO interfaceDTO = new ActionConfigDmacDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+            */
 
             if (parts.length >= 2 && "Designated Strip".equals(parts[0])) {
 
@@ -469,22 +431,6 @@ public class ActionConfigAdditionalListDTO {
                 addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
             }
 
-            if (parts.length >= 2 && "Refill DMAC Hash".equals(parts[0])) {
-
-                // Initialize method and remaining attributes
-                method = "refill_dmac_hash";
-                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
-
-                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
-
-                // Create ActionConfigEncapsListDTO and extract dynamic attributes
-                ActionConfigDmacDTO interfaceDTO = new ActionConfigDmacDTO(new HashMap<>());
-                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
-
-                // Call the new function to add dynamic attributes to the resultMap
-                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
-            }
-
             if (parts.length >= 2 && "Sample Output".equals(parts[0])) {
 
                 // Initialize method and remaining attributes
@@ -517,10 +463,13 @@ public class ActionConfigAdditionalListDTO {
     public Object toPutMap() {
         Map<String, Object> map = new HashMap<>();
         if (erspan_encapsulation != null) map.put("erspan_encapsulation", erspan_encapsulation.toPutMap());
-        if (add_cpu_vlan != null) map.put("add_cpu_vlan", add_cpu_vlan.toPutMap());
         if (this.add_vlan != null) map.put("add_vlan", this.add_vlan.toPutMap());
+        /*
         if (add_mac_tag != null) map.put("add_mac_tag", add_mac_tag.toPutMap());
         if (add_tenant_tag != null) map.put("add_tenant_tag", add_tenant_tag.toPutMap());
+        if (add_cpu_vlan != null) map.put("add_cpu_vlan", add_cpu_vlan.toPutMap());
+        if (refill_dmac_hash != null) map.put("refill_dmac_hash", refill_dmac_hash.toPutMap());
+        */
         if (edit_mac != null) map.put("edit_mac", edit_mac.toPutMap());
         if (designated_strip != null) map.put("designated_strip", designated_strip.toPutMap());
         if (vxlan_encapsulation != null) map.put("vxlan_encapsulation", vxlan_encapsulation.toPutMap());
@@ -535,7 +484,6 @@ public class ActionConfigAdditionalListDTO {
         if (remove_tunnel_header_gre != null) map.put("remove_tunnel_header_gre", remove_tunnel_header_gre.toPutMap());
         if (gre_encapsulation != null) map.put("gre_encapsulation", gre_encapsulation.toPutMap());
         if (desensitization != null) map.put("desensitization", desensitization.toPutMap());
-        if (refill_dmac_hash != null) map.put("refill_dmac_hash", refill_dmac_hash.toPutMap());
         if (sample_output != null) map.put("sample_output", sample_output.toPutMap());
         return map;
     }
