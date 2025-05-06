@@ -39,20 +39,22 @@ import {
 } from "./IngressCommon";
 
 const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
-  const { id: deviceId } = useParams();
+  const { id: deviceIpAddress } = useParams();
+  const deviceId = props.deviceId || deviceIpAddress;
+
   const dispatch = useDispatch();
 
   const [loading, setLoading] = useState(true);
   const [InterfaceContentloading, setInterfaceContentloading] = useState(false);
   const [configData, setConfigData] = useState({});
   const [selectedInterfaces, setSelectedInterfaces] = useState();
-  const [activeTab, setActiveTab] = useState("");
+  const [activeTab, setActiveTab] = useState(props.activeTab || "");
   const [editedData, setEditedData] = useState({});
   const [selected, setSelected] = useState([]);
 
-  const { pro_getsflowconfig } = useSelector((state) => ({
-    pro_getsflowconfig: state?.AdvancedPP_reducer?.pro_getsflowconfig,
-  }));
+  const pro_getsflowconfig = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getsflowconfig
+  );
 
   const transformInputToOutput = (inputData) => {
     return Object.keys(inputData !== undefined ? inputData : {}).map((key) => ({
@@ -689,7 +691,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
 
   return (
     <div>
-      {renderTabs}
+      {!props?.activeTab && renderTabs}
       {InterfaceContentloading ? (
         <LoadingState />
       ) : selectedInterfaces ? (

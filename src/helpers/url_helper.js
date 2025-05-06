@@ -636,7 +636,6 @@ export const GET_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 export const UPDATE_SNMP_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/updateconfig`;
 
 //interface config
-export const GET_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
 export const DEL_INTERFACE_PHY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interfaces/phyconfig`;
 export const UPDATE_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setConfig`;
 export const GET_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phystat`;
