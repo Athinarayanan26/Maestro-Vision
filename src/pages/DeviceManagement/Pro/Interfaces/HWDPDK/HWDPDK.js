@@ -31,9 +31,9 @@ const HWDPDK = () => {
         "Tx Packets"
     ];
 
-    useEffect(() => {
-        fetchData();
-    }, []);
+    // useEffect(() => {
+    //     fetchData();
+    // }, []);
 
     const fetchData = async () => {
         try {

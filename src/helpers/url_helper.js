@@ -308,9 +308,8 @@ export const ADD_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/sign
 export const CHANGE_PASSWORD = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 //Events
 
-export const GET_ALARM_EVENTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
+export const ALARM_EVENTS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
-export const DELETE_ALARM_EVENTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 //Alarms
 
 export const GET_ALARMS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/alarms`;
@@ -381,17 +380,7 @@ export const OCNOS_LDP_INTERFACE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/
 //SERVR DEVICE MGMT IP FOR SYSLOG
 export const SYSLOG_MGMT_IP = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/syslog_server`;
 
-export const DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
-export const GET_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
 export const DELETE_ALL_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarms`;
-
-export const DELETE_PARTICULAR_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
-export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
-export const POST_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
 export const POST_DEVICE_LOGS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarms`;
 
@@ -473,6 +462,9 @@ export const CLEAR_ELAG_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/el
 export const UPDATE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`;
 export const CREATE_NEW_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`;
 export const DELETE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`;
+
+// Historical
+export const GET_HISTORICAL_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/status/historicaldata`;
 
 //TCP Reassembly
 export const GET_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/stat`;
@@ -636,7 +628,6 @@ export const GET_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 export const UPDATE_SNMP_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/updateconfig`;
 
 //interface config
-export const GET_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
 export const DEL_INTERFACE_PHY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interfaces/phyconfig`;
 export const UPDATE_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setConfig`;
 export const GET_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phystat`;

@@ -106,15 +106,11 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     if (isNewAction) {
       setmodal_list2(false);
       tog_list();
-      updateAction.resetForm();
-      createNewAction.resetForm();
-      setSelected(() => []);
+      resetForm();
     } else {
       setmodal_list(false);
       tog_list2();
-      updateAction.resetForm();
-      createNewAction.resetForm();
-      setSelected(() => []);
+      resetForm();
     }
   }, [isNewAction]);
 
@@ -670,7 +666,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     setMacTagSwitchValue(0);
 
     // Reset selected interfaces
-    setSelected([]);
+    setSelected(() => []);
+
     setSelectedCpuVlanInterfaces([]);
     setSelectedEditCpuVlanInterfaces([]);
 
@@ -5931,7 +5928,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       disabled={sampleOutputSwitchValue !== 1}
                     >
                       <option value="">Select Output Mode</option>
-                      {Gloabl_sample_output_layer_type.map((mode, index) => (
+                      {Global_sample_output_mode.map((mode, index) => (
                         <option key={index} value={mode}>
                           {mode}
                         </option>
@@ -5973,11 +5970,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                       disabled={sampleOutputSwitchValue !== 1}
                     >
                       <option value="">Select Layer Type</option>
-                      {Global_sample_output_mode.map((layerType, index) => (
-                        <option key={index} value={layerType}>
-                          {layerType}
-                        </option>
-                      ))}
+                      {Gloabl_sample_output_layer_type.map(
+                        (layerType, index) => (
+                          <option key={index} value={layerType}>
+                            {layerType}
+                          </option>
+                        )
+                      )}
                     </select>
                   </div>
                 </div>

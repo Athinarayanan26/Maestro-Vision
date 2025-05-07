@@ -230,9 +230,9 @@ const SyslogyLogs_logs = () => {
     }
   };
 
-  React.useEffect(() => {
-    fetchSyslogConfig();
-  }, [deviceId]);
+  // React.useEffect(() => {
+  //   fetchSyslogConfig();
+  // }, [deviceId]);
 
   const handleSave = async () => {
     if (activeTab === "remote" && !validateRemoteForm()) return;

@@ -91,9 +91,9 @@ const DNSSync = forwardRef((props, ref) => {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, [deviceId]);
+  // useEffect(() => {
+  //   fetchData();
+  // }, [deviceId]);
 
   if (loading) {
     return (

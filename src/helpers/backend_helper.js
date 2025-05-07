@@ -566,10 +566,10 @@ export const changePassword = (userdata) =>
 export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
 
 // Alarms
-export const getAlarmEventsData = () => api.get(url.GET_ALARM_EVENTS_DATA);
+export const getAlarmEventsData = () => api.get(url.ALARM_EVENTS_URL);
 
 export const deleteAlarmEventsData = (deviceIds) => {
-  return api.delete(url.DELETE_ALARM_EVENTS_DATA, {
+  return api.delete(url.ALARM_EVENTS_URL, {
     data: {
       deviceId: deviceIds.payload,
     },
@@ -577,7 +577,7 @@ export const deleteAlarmEventsData = (deviceIds) => {
 };
 
 export const deleteParticularAlarmEventsData = (deviceIds, name) => {
-  return api.delete(url.DELETE_ALARM_EVENTS_DATA, {
+  return api.delete(url.ALARM_EVENTS_URL, {
     deviceIds: deviceIds,
     name: name,
   });
@@ -675,15 +675,15 @@ export const SyslogDeviceMgmtIPHelper = (server_ips) => {
 };
 
 export const getAlarmsEventsDataHelper = (data) => {
-  return api.get(url.GET_DEVICE_ALARMS_EVENT_URL, data);
+  return api.get(url.ALARM_EVENTS_URL, data);
 };
 
 export const PostAlarmEventsHeper = (pageNo) => {
-  return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+  return api.create(url.ALARM_EVENTS_URL, pageNo.payload);
 };
 //POST_DEVICE_LOGS_URL
 export const PostDeviceAlarmEventsHeper = (pageNo) => {
-  return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+  return api.create(url.ALARM_EVENTS_URL, pageNo.payload);
 };
 
 export const PostDeviceLogsHeper = (pageNo) => {
@@ -691,20 +691,17 @@ export const PostDeviceLogsHeper = (pageNo) => {
 };
 
 export const PostLatestAlarmEventsHeper = (pageNo) => {
-  return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+  return api.create(url.ALARM_EVENTS_URL, pageNo.payload);
 };
 export const DeleteAllDeviceAlarmsHelper = () => {
   return api.delete(url.DELETE_ALL_DEVICE_ALARMS_EVENT_URL);
 };
 
 export const DeleteParticularAlarmsHelper = (pageNo) => {
-  return api.delete(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+  return api.delete(url.ALARM_EVENTS_URL, pageNo.payload);
 };
 export const DeleteParticularDeviceAllAlarmsHelper = (pageNo) => {
-  return api.delete(
-    url.DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL,
-    pageNo.payload
-  );
+  return api.delete(url.ALARM_EVENTS_URL, pageNo.payload);
 };
 
 // export const getISISDataHelper = () => {

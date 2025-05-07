@@ -22,9 +22,9 @@ const TCP_ENCAP_ServiceConf = React.forwardRef((props, ref) => {
     const [hasChanges, setHasChanges] = useState(false);
     const deviceId = useParams().id;
 
-    useEffect(() => {
-        fetchData();
-    }, [deviceId])
+    // useEffect(() => {
+    //     fetchData();
+    // }, [deviceId])
 
     useEffect(() => {
         if (serviceData) {

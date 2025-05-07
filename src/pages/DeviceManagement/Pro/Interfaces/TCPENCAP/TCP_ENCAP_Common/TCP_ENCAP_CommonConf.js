@@ -35,9 +35,9 @@ const TCP_ENCAP_CommonConf = forwardRef((props, ref) => {
         fetchData
     }));
 
-    useEffect(() => {
-        fetchData();
-    }, [deviceId]);
+    // useEffect(() => {
+    //     fetchData();
+    // }, [deviceId]);
 
 
 
