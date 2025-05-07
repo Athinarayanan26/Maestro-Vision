@@ -23,9 +23,9 @@ function InterfaceConfigs(props) {
   const sflowconfig = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getinterfaceconfig
   );
-  useEffect(() => {
-    dispatch(getInterfacesConfigData(deviceIpAddress));
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(getInterfacesConfigData(deviceIpAddress));
+  // }, [dispatch]);
 
   const capitalizeAndSplit = (str) => {
     const words = str.split(/(?=[A-Z])/);

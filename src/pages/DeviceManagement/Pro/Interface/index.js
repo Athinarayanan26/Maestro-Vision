@@ -14,14 +14,12 @@ import { Modals } from "../../../Layer/XConnect/Modal";
 import "react-toastify/dist/ReactToastify.css";
 // import "../XConnect/App.css";
 import PortRED from "../../../../assets/images/device/image (7).png";
-
 import PortUP from "../../../../assets/images/device/image (8).png";
-import PortDOWN from "../../../../assets/images/device/image (9).png";
+// import PortDOWN from "../../../../assets/images/device/image (9).png";
 import QSPF from "../../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
-import HistoricalGraph from "./interfaceTrafficChartPro";
-import NoDataFound from "../NoData";
+// import HistoricalGraph from "./interfaceTrafficChartPro";
+// import NoDataFound from "../NoData";
 import {
   GET_INTERFACE_STATUS,
   GET_INTERFACE_INTFCONFIG,
@@ -125,11 +123,11 @@ const Interface = (props) => {
     }
   };
 
-  useEffect(() => {
-    if (deviceIpAddress) {
-      fetchInterfaceData();
-    }
-  }, [deviceIpAddress, showModal]);
+  // useEffect(() => {
+  //   if (deviceIpAddress) {
+  //     fetchInterfaceData();
+  //   }
+  // }, [deviceIpAddress, showModal]);
 
   const fetchInterfaceInfo = async () => {
     setIsLoading(true);
@@ -301,9 +299,9 @@ const Interface = (props) => {
   // Destructure with the correct property names
   const { upCount: linkUpCount, downCount: linkDownCount } =
     calculateLinkStatus();
-  useEffect(() => {
-    dispatch(getInterfacesConfigData(deviceIpAddress));
-  }, [deviceIpAddress, showModal]);
+  // useEffect(() => {
+  //   dispatch(getInterfacesConfigData(deviceIpAddress));
+  // }, [deviceIpAddress, showModal]);
 
   const NoInterface = !interfaceStatus || interfaceStatus.length === 0;
 

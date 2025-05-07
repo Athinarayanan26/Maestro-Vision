@@ -16,9 +16,9 @@ const TCP_ENCAP_PanelStats = React.forwardRef((props, ref) => {
     const [clearingStats, setClearingStats] = useState({});
     const deviceId = useParams().id;
 
-    useEffect(() => {
-        fetchData();
-    }, [deviceId]);
+    // useEffect(() => {
+    //     fetchData();
+    // }, [deviceId]);
 
     const fetchData = async () => {
         setLoading(true);
