@@ -474,6 +474,9 @@ export const UPDATE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 export const CREATE_NEW_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`;
 export const DELETE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`;
 
+// Historical
+export const GET_HISTORICAL_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/status/historicaldata`;
+
 //TCP Reassembly
 export const GET_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/stat`;
 export const CLEAR_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/clearstat`;

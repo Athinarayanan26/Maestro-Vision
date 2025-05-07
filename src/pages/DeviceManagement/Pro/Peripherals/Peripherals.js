@@ -12,9 +12,15 @@ import {
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
+import {
+  DOMAIN,
+  GET_HISTORICAL_DATA,
+  PORT_8081,
+  PROTOCOL,
+} from "../../../../helpers/url_helper";
 import Chart from "react-apexcharts";
 import NoDataFound from "../NoData";
+import { TIME_FILTER_OPTION } from "../../../../common/locale";
 
 const Systemstatus = () => {
   const deviceIpAddress = useParams().id;
@@ -22,25 +28,17 @@ const Systemstatus = () => {
   const [historicalData, setHistoricalData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [timeFilters, setTimeFilters] = useState({
-    CPU: 60,
-    Disk: 60,
-    Memory: 60,
+    CPU: null,
+    Disk: null,
+    Memory: null,
   });
-
+  const [lastChangedKey, setLastChangedKey] = useState(null);
   const [viewModes, setViewModes] = useState({
     CPU: "table",
     Disk: "table",
     Memory: "table",
   });
 
-  const timeFilterOptions = [
-    { value: null, label: "All time" },
-    { value: 5, label: "5 min" },
-    { value: 10, label: "10 min" },
-    { value: 15, label: "15 min" },
-    { value: 30, label: "30 min" },
-    { value: 60, label: "60 min" },
-  ];
   const [maxDataPoints] = useState(100);
 
   useEffect(() => {
@@ -60,35 +58,6 @@ const Systemstatus = () => {
   }, [deviceIpAddress]);
 
   useEffect(() => {
-    const fetchHistoricalData = () => {
-      axios
-        .post(
-          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/status/historicaldata`,
-          {
-            deviceId: deviceIpAddress,
-            filterBy: Math.max(...Object.values(timeFilters)), // Use maximum time filter to fetch all needed data
-          }
-        )
-        .then((response) => {
-          if (!Array.isArray(response)) {
-            console.warn("Received invalid historical data format:", response);
-            return;
-          }
-
-          setHistoricalData((prevData) => {
-            const lastTimestamp = prevData[prevData.length - 1]?.Timestamp;
-            const newDataPoints = response.filter(
-              (point) => !lastTimestamp || point.Timestamp > lastTimestamp
-            );
-            const combinedData = [...prevData, ...newDataPoints];
-            return combinedData.slice(-maxDataPoints);
-          });
-        })
-        .catch((error) => {
-          console.error("Error fetching historical data:", error);
-        });
-    };
-
     // Initial fetch
     fetchHistoricalData();
 
@@ -100,6 +69,33 @@ const Systemstatus = () => {
       clearInterval(intervalId);
     };
   }, [deviceIpAddress, timeFilters, maxDataPoints]);
+
+  const fetchHistoricalData = () => {
+    const filterValue = lastChangedKey ? timeFilters[lastChangedKey] : null;
+
+    axios
+      .post(GET_HISTORICAL_DATA, {
+        deviceId: deviceIpAddress,
+        filterBy: filterValue,
+      })
+      .then((response) => {
+        if (!Array.isArray(response)) {
+          console.warn("Received invalid historical data format:", response);
+          return;
+        }
+
+        setHistoricalData((prevData) => {
+          const lastTimestamp = prevData[prevData.length - 1]?.timestamp;
+          const newDataPoints = response.filter(
+            (point) => !lastTimestamp || point.timestamp > lastTimestamp
+          );
+          return [...prevData, ...newDataPoints].slice(-maxDataPoints);
+        });
+      })
+      .catch((error) => {
+        console.error("Error fetching historical data:", error);
+      });
+  };
 
   const setViewMode = (section, mode) => {
     setViewModes((prevModes) => ({
@@ -114,14 +110,19 @@ const Systemstatus = () => {
         className="form-select"
         style={{ width: "auto" }}
         value={timeFilters[section]}
-        onChange={(e) =>
-          setTimeFilters((prev) => ({
-            ...prev,
-            [section]: Number(e.target.value),
-          }))
-        }
+        onChange={(e) => {
+          const newValue = Number(e.target.value);
+          setTimeFilters((prev) => {
+            if (prev[section] === newValue) return prev;
+            return {
+              ...prev,
+              [section]: newValue,
+            };
+          });
+          setLastChangedKey(section); // Track the updated key
+        }}
       >
-        {timeFilterOptions.map((option) => (
+        {TIME_FILTER_OPTION.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>

@@ -259,3 +259,12 @@ export const PRIORITIES_LIST = [
   "sip",
   "combined",
 ];
+
+export const TIME_FILTER_OPTION = [
+  { value: null, label: "All time" },
+  { value: 5, label: "5 min" },
+  { value: 10, label: "10 min" },
+  { value: 15, label: "15 min" },
+  { value: 30, label: "30 min" },
+  { value: 60, label: "60 min" },
+];
