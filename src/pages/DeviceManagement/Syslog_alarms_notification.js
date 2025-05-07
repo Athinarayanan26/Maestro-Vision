@@ -16,12 +16,7 @@ import axios from "axios";
 import { isEmpty } from "lodash";
 import { UncontrolledTooltip, Tooltip } from "reactstrap";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
-import {
-  DOMAIN,
-  PROTOCOL,
-  PORT_8081,
-  PORT_8082,
-} from "../../helpers/url_helper";
+import { ALARM_EVENTS_URL } from "../../helpers/url_helper";
 
 const SyslogyLogs_alarms_notification = (props) => {
   const dispatch = useDispatch();
@@ -113,7 +108,7 @@ const SyslogyLogs_alarms_notification = (props) => {
       name: name,
     };
     axios
-      .delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`, {
+      .delete(ALARM_EVENTS_URL, {
         data: pageNo,
       })
       .then((response) => {

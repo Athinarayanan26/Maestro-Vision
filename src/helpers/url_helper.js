@@ -308,9 +308,8 @@ export const ADD_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/sign
 export const CHANGE_PASSWORD = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 //Events
 
-export const GET_ALARM_EVENTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
+export const ALARM_EVENTS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
-export const DELETE_ALARM_EVENTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 //Alarms
 
 export const GET_ALARMS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/alarms`;
@@ -381,17 +380,7 @@ export const OCNOS_LDP_INTERFACE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/
 //SERVR DEVICE MGMT IP FOR SYSLOG
 export const SYSLOG_MGMT_IP = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/syslog_server`;
 
-export const DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
-export const GET_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
 export const DELETE_ALL_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarms`;
-
-export const DELETE_PARTICULAR_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
-export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
-
-export const POST_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
 export const POST_DEVICE_LOGS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarms`;
 

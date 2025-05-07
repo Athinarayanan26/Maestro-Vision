@@ -12,9 +12,7 @@ import { isEmpty } from "lodash";
 import { UncontrolledTooltip, Tooltip } from "reactstrap";
 import { postlatestalarmeventdata } from "../../../store/TopologyLogs/action";
 import {
-  DOMAIN,
-  PROTOCOL,
-  PORT_8081,
+  ALARM_EVENTS_URL,
 } from "../../../helpers/url_helper";
 const SyslogyLogs_alarms = () => {
 
@@ -107,7 +105,7 @@ const SyslogyLogs_alarms = () => {
     };
 
     axios
-      .delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`, {
+      .delete(ALARM_EVENTS_URL, {
         data: requestBody,
       })
       .then((response) => {
@@ -125,7 +123,7 @@ const SyslogyLogs_alarms = () => {
     };
 
     axios
-      .delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`, {
+      .delete(ALARM_EVENTS_URL, {
         data: requestBody,
       })
       .then((response) => {
