@@ -87,18 +87,19 @@ public class InterfaceIntfConfigListDTO {
 
     public Object toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("mode", this.mode);  // converting field back to map key
-        map.put("fec", this.fec);
-        map.put("speed", this.speed);
-        map.put("interface_type", this.interface_type);
-        map.put("mac", this.mac);
-        map.put("ipv4_addr", this.ipv4_addr);
-        map.put("ipv6_addr", this.ipv6_addr);
-        map.put("ipv4_gateway", this.ipv4_gateway);
-        map.put("ipv6_gateway", this.ipv6_gateway);
-        map.put("ipaddr_mask", this.ipaddr_mask);
-        map.put("arp_send_flag", this.arp_send_flag);
-        map.put("neighbor_discover_flag", this.neighbor_discover_flag);
+        if (this.mode != null) map.put("mode", this.mode);
+        if (this.fec != null) map.put("fec", this.fec);
+        if (this.speed != null) map.put("speed", this.speed);
+        if (this.interface_type != null) map.put("interface_type", this.interface_type);
+        if (this.mac != null) map.put("mac", this.mac);
+        if (this.ipv4_addr != null) map.put("ipv4_addr", this.ipv4_addr);
+        if (this.ipv6_addr != null) map.put("ipv6_addr", this.ipv6_addr);
+        if (this.ipv4_gateway != null) map.put("ipv4_gateway", this.ipv4_gateway);
+        if (this.ipv6_gateway != null) map.put("ipv6_gateway", this.ipv6_gateway);
+        if (this.ipaddr_mask != null) map.put("ipaddr_mask", this.ipaddr_mask);
+        if (this.arp_send_flag != null) map.put("arp_send_flag", this.arp_send_flag);
+        if (this.neighbor_discover_flag != null) map.put("neighbor_discover_flag", this.neighbor_discover_flag);
         return map;
     }
+
 }
