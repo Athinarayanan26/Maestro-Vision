@@ -49,9 +49,9 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const contextData = useAdvancedPacketBroker() || {};
-  const deviceId = contextData.deviceId || null;
+  const deviceId = deviceIpAddress || contextData.deviceId;
   const [deletedActionId, setDeletedActionId] = useState(null);
- 
+
   const [selectedEditCpuVlanInterfaces, setSelectedEditCpuVlanInterfaces] =
     useState([]);
   const [editActionData, setEditActionData] = useState({});
@@ -94,8 +94,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   );
 
   useEffect(() => {
-    dispatch(getSflowConfigData(deviceIpAddress || deviceId));
-  }, [dispatch, deviceIpAddress]);
+    dispatch(getSflowConfigData(deviceId));
+  }, [dispatch, deviceId]);
 
   useEffect(() => {
     if (isNewAction) {
@@ -133,7 +133,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     setDeletedActionId(groupid);
     dispatch(
       deleteActionData({
-        deviceId: deviceIpAddress,
+        deviceId: deviceId,
         id: parseInt(groupid),
       })
     );
@@ -414,7 +414,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const requestParams = {
-        deviceId: deviceId ? deviceId : deviceIpAddress,
+        deviceId: deviceId,
         isUpdate: false,
         Id: {},
       };
@@ -1047,7 +1047,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const requestParams = {
-        deviceId: deviceIpAddress,
+        deviceId: deviceId,
         isUpdate: true,
         Id: {},
       };
