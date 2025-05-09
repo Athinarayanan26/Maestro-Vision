@@ -300,8 +300,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         });
       });
 
-      console.log("transformedData", transformedData);
-
       const payload = {
         deviceId,
         isUpdate: "true",
@@ -315,24 +313,14 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
 
       if (response?.status === 200 || response?.statusCode === 200) {
         const editedInterfaces = Object.keys(editedData).join(", ");
-        toast.success(`Update successful for interfaces: ${editedInterfaces}`, {
-          toastId: "ingress-update-success",
-          pauseOnFocusLoss: false,
-        });
-
+        toast.success(`Update successful for interfaces: ${editedInterfaces}`);
         fetchIngressGroupConfig(activeTab, "Update");
         setEditedData({});
       } else {
-        toast.error(response?.message || "Update failed", {
-          toastId: "ingress-update-error",
-          pauseOnFocusLoss: false,
-        });
+        toast.error(response?.message || "Update failed");
       }
     } catch (error) {
-      toast.error("Update failed. Please try again.", {
-        toastId: "ingress-update-error",
-        pauseOnFocusLoss: false,
-      });
+      toast.error("Update failed. Please try again.");
       console.error("Save error:", error);
     }
   };
@@ -342,24 +330,17 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
       deviceId: deviceId,
       id: activeTab,
     };
-    const res = axios.delete(GET_INGRESS_GROUP_CONFIG_DATA_ID, {
-      data,
-    });
-    res.then((response) => {
-      toast
-        .success(response?.message || "Update failed", {
-          toastId: "ingress-update-error",
-          pauseOnFocusLoss: false,
-        })
-        .catch((error) => {
-          toast.error(error?.message || "Update failed. Please try again.", {
-            toastId: "ingress-update-error",
-            pauseOnFocusLoss: false,
-          });
-          console.error(error);
-        });
-      fetchIngressGroupConfig(activeTab);
-    });
+
+    axios
+      .delete(GET_INGRESS_GROUP_CONFIG_DATA_ID, { data })
+      .then((response) => {
+        toast.success(response?.message || "Deleted successfully");
+        fetchIngressGroupConfig(activeTab);
+      })
+      .catch((error) => {
+        toast.error(error?.message || "Delete failed. Please try again.");
+        console.error(error);
+      });
   };
 
   useImperativeHandle(ref, () => ({
