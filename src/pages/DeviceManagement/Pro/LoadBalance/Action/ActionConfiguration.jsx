@@ -25,27 +25,25 @@ import {
   createActionData,
 } from "../../../../../store/AdvancedPacketBroker/action";
 import { AddButton, DeleteButton } from "../../CommonStyle";
+import { Loading } from "../../Interfaces/IngressGroup/IngressCommon.jsx";
 import {
-  addTenantTagParams,
-  addVlanParams,
-  basicActionParams,
-  cpuVlanParams,
-  desensitizationParams,
-  designatedStripParams,
-  editMacParams,
-  erspanEncapsulationParams,
-  greEncapsulationParams,
-  macTagParams,
-  refillDmacHashParams,
-  removeGreParams,
-  removeMplsParams,
-  removeVlanParams,
-  removeVxlanParams,
-  sampleOutputParams,
-  sliceParams,
-  timeStampingParams,
-  vxlanEncapsulationParams,
-} from "./helperFuction";
+  ADD_TENANT_TAG_PARAMS,
+  ADD_VLAN_PARAMS,
+  BASIC_ACTION_PARAMS,
+  DESENSITIZATION_PARAMS,
+  DESIGNATED_STRIP_PARAMS,
+  EDIT_MAC_PARAMS,
+  ERSPAN_ENCAPSULATION_PARAMS,
+  GRE_ENCAPSULATION_PARAMS,
+  REMOVE_GRE_PARAMS,
+  REMOVE_MPLS_PARAMS,
+  REMOVE_VLAN_PARAMS,
+  REMOVE_VXLAN_PARAMS,
+  SAMPLE_OUT_PARAMS,
+  SLICE_PARAMS,
+  TIME_STAMPING_PARAMS,
+  VXLA_ENCAPSULATION_PARAMS,
+} from "../../../../../common/locale.js";
 
 const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const dispatch = useDispatch();
@@ -69,9 +67,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     setmodal_list2(!modal_list2);
   };
   const [erspanSwitchValue, setErspanSwitchValue] = useState(0);
-  const [cpuVlanSwitchValue, setCpuVlanSwitchValue] = useState(0);
   const [editMacSwitchValue, setEditMacSwitchValue] = useState(0);
-  const [tenantTagSwitchValue, setTenantTagSwitchValue] = useState(0);
   const [vlanSwitchValue, setVlanSwitchValue] = useState(0);
   const [designatedStripSwitchValue, setDesignatedStripSwitchValue] =
     useState(0);
@@ -99,7 +95,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   );
 
   useEffect(() => {
-    dispatch(getSflowConfigData(deviceIpAddress));
+    dispatch(getSflowConfigData(deviceIpAddress || deviceId));
   }, [dispatch, deviceIpAddress]);
 
   useEffect(() => {
@@ -116,7 +112,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
   useEffect(() => {
     if (!isNewAction) {
-      pro_getactiondatabyid && handleAction(actionId);
+      !pro_getactiondatabyid?.loader && handleAction(actionId);
     } else {
       setSelected([]);
     }
@@ -173,7 +169,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     onSubmit: async (values) => {
       // Initialize action objects using the parameter variables
       const basic_action = {};
-      basicActionParams.forEach((param) => {
+      BASIC_ACTION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           basic_action[param] = values[param];
         }
@@ -185,21 +181,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         );
       }
 
-      const add_cpu_vlan = {};
-      cpuVlanParams.forEach((param) => {
-        if (param in values && values[param]) {
-          add_cpu_vlan[param] = values[param];
-        }
-      });
-
-      if (selectedCpuVlanInterfaces.length > 0) {
-        add_cpu_vlan["Cpu Vlan Interfaces"] = selectedCpuVlanInterfaces.map(
-          (item) => item.value
-        );
-      }
-
       const edit_mac = {};
-      editMacParams.forEach((param) => {
+      EDIT_MAC_PARAMS.forEach((param) => {
         if (param === "Edit MAC Switch") {
           edit_mac["Switch"] = values[param];
         } else if (param in values && values[param]) {
@@ -207,17 +190,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         }
       });
 
-      const add_mac_tag = {};
-      macTagParams.forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Add MAC Tag Switch"
-            ? (add_mac_tag["Switch"] = values[param])
-            : (add_mac_tag[param] = values[param]);
-        }
-      });
-
       const sample_output = {};
-      sampleOutputParams.forEach((param) => {
+      SAMPLE_OUT_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Sample Output Switch"
             ? (sample_output["Switch"] = values[param])
@@ -225,17 +199,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         }
       });
 
-      const refill_dmac_hash = {};
-      refillDmacHashParams.forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Refill DMAC Hash Switch"
-            ? (refill_dmac_hash["Switch"] = values[param])
-            : (refill_dmac_hash[param] = values[param]);
-        }
-      });
-
       const desensitization = {};
-      desensitizationParams.forEach((param) => {
+      DESENSITIZATION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Desensitization Switch"
             ? (desensitization["Switch"] = values[param])
@@ -268,7 +233,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const gre_encapsulation = {};
-      greEncapsulationParams.forEach((param) => {
+      GRE_ENCAPSULATION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "GRE Encapsulation Switch"
             ? (gre_encapsulation["Switch"] = values[param])
@@ -277,7 +242,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       });
 
       const remove_tunnel_header_gre = {};
-      removeGreParams.forEach((param) => {
+      REMOVE_GRE_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header GRE Switch"
             ? (remove_tunnel_header_gre["Switch"] = values[param])
@@ -286,7 +251,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       });
 
       const remove_tunnel_header_vlan = {};
-      removeVlanParams.forEach((param) => {
+      REMOVE_VLAN_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header VLAN Switch"
             ? (remove_tunnel_header_vlan["Switch"] = values[param])
@@ -301,7 +266,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const remove_tunnel_header_vxlan = {};
-      removeVxlanParams.forEach((param) => {
+      REMOVE_VXLAN_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header VXLAN Switch"
             ? (remove_tunnel_header_vxlan["Switch"] = values[param])
@@ -316,7 +281,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const remove_tunnel_header_mpls = {};
-      removeMplsParams.forEach((param) => {
+      REMOVE_MPLS_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header MPLS Switch"
             ? (remove_tunnel_header_mpls["Switch"] = values[param])
@@ -331,7 +296,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const vxlan_encapsulation = {};
-      vxlanEncapsulationParams.forEach((param) => {
+      VXLA_ENCAPSULATION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "VXLAN Encapsulation Switch"
             ? (vxlan_encapsulation["Switch"] = values[param])
@@ -340,7 +305,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       });
 
       const slice = {};
-      sliceParams.forEach((param) => {
+      SLICE_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Slice Switch"
             ? (slice["Switch"] = values[param])
@@ -349,7 +314,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       });
 
       const time_stamping = {};
-      timeStampingParams.forEach((param) => {
+      TIME_STAMPING_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Time Stamping Switch"
             ? (time_stamping["Switch"] = values[param])
@@ -358,7 +323,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       });
 
       const designated_strip = {};
-      designatedStripParams.forEach((param) => {
+      DESIGNATED_STRIP_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Designated Strip Switch"
             ? (designated_strip["Switch"] = values[param])
@@ -367,7 +332,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       });
 
       const add_vlan = {};
-      addVlanParams.forEach((param) => {
+      ADD_VLAN_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           add_vlan[param] = values[param];
         }
@@ -384,7 +349,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       const add_tenant_tag = {};
-      addTenantTagParams.forEach((param) => {
+      ADD_TENANT_TAG_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Add Tenant Tag Switch"
             ? (add_tenant_tag["Switch"] = values[param])
@@ -393,7 +358,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       });
 
       const erspan_encapsulation = {};
-      erspanEncapsulationParams.forEach((param) => {
+      ERSPAN_ENCAPSULATION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Erspan Encapsulation Switch"
             ? (erspan_encapsulation["Switch"] = values[param])
@@ -404,15 +369,11 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (erspanSwitchValue !== undefined) {
         erspan_encapsulation["Switch"] = erspanSwitchValue;
       }
-      // if (cpuVlanSwitchValue !== undefined) {
-      //   add_cpu_vlan["Switch"] = cpuVlanSwitchValue;
-      // }
+
       if (editMacSwitchValue !== undefined) {
         edit_mac["Switch"] = editMacSwitchValue;
       }
-      // if (tenantTagSwitchValue !== undefined) {
-      //   add_tenant_tag["Switch"] = tenantTagSwitchValue;
-      // }
+
       if (vlanSwitchValue !== undefined) {
         add_vlan["Switch"] = vlanSwitchValue;
       }
@@ -446,15 +407,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (desensitizationSwitchValue !== undefined) {
         desensitization["Switch"] = desensitizationSwitchValue;
       }
-      // if (refillDmacSwitchValue !== undefined) {
-      //   refill_dmac_hash["Switch"] = refillDmacSwitchValue;
-      // }
+
       if (sampleOutputSwitchValue !== undefined) {
         sample_output["Switch"] = sampleOutputSwitchValue;
       }
-      // if (macTagSwitchValue !== undefined) {
-      //   add_mac_tag["Switch"] = macTagSwitchValue;
-      // }
 
       const createbasicaction = (requestParams, actionid, basic_action) => {
         if (Object.keys(basic_action).length > 0) {
@@ -497,20 +453,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         "Erspan Encapsulation",
         erspan_encapsulation
       );
-      // createadvancedaction(
-      //   requestParams,
-      //   values.actionid,
-      //   "Additional Action",
-      //   "Add CPU VLAN",
-      //   add_cpu_vlan
-      // );
-      // createadvancedaction(
-      //   requestParams,
-      //   values.actionid,
-      //   "Additional Action",
-      //   "Add MAC Tag",
-      //   add_mac_tag
-      // );
+
       createadvancedaction(
         requestParams,
         values.actionid,
@@ -518,13 +461,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         "Sample Output",
         sample_output
       );
-      // createadvancedaction(
-      //   requestParams,
-      //   values.actionid,
-      //   "Additional Action",
-      //   "Refill DMAC Hash",
-      //   refill_dmac_hash
-      // );
+
       createadvancedaction(
         requestParams,
         values.actionid,
@@ -588,13 +525,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         "Add VLAN",
         add_vlan
       );
-      // createadvancedaction(
-      //   requestParams,
-      //   values.actionid,
-      //   "Additional Action",
-      //   "Add Tenant Tag",
-      //   add_tenant_tag
-      // );
+
       createadvancedaction(
         requestParams,
         values.actionid,
@@ -647,9 +578,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const resetForm = () => {
     // Reset all toggle switches
     setErspanSwitchValue(0);
-    setCpuVlanSwitchValue(0);
     setEditMacSwitchValue(0);
-    setTenantTagSwitchValue(0);
     setVlanSwitchValue(0);
     setDesignatedStripSwitchValue(0);
     setTimeStampingSwitchValue(0);
@@ -729,20 +658,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         )
       ) || 0
     );
-    // setCpuVlanSwitchValue(
-    //   Number(
-    //     checkaditionalaction("Additional Action", "Add CPU VLAN", "Switch")
-    //   ) || 0
-    // );
     setEditMacSwitchValue(
       Number(checkaditionalaction("Additional Action", "Edit MAC", "Switch")) ||
         0
     );
-    // setTenantTagSwitchValue(
-    //   Number(
-    //     checkaditionalaction("Additional Action", "Add Tenant Tag", "Switch")
-    //   ) || 0
-    // );
     setVlanSwitchValue(
       Number(checkaditionalaction("Additional Action", "Add VLAN", "Switch")) ||
         0
@@ -815,21 +734,11 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         checkaditionalaction("Additional Action", "Desensitization", "Switch")
       ) || 0
     );
-    // setRefillDmacSwitchValue(
-    //   Number(
-    //     checkaditionalaction("Additional Action", "Refill DMAC Hash", "Switch")
-    //   ) || 0
-    // );
     setSampleOutputSwitchValue(
       Number(
         checkaditionalaction("Additional Action", "Sample Output", "Switch")
       ) || 0
     );
-    // setMacTagSwitchValue(
-    //   Number(
-    //     checkaditionalaction("Additional Action", "Add MAC Tag", "Switch")
-    //   ) || 0
-    // );
   }, [editActionData]);
 
   const updateAction = useFormik({
@@ -841,7 +750,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         values.actionId = actionId; // Use the state variable that was set when opening the edit modal
       }
       const basic_action = {};
-      basicActionParams.forEach((param) => {
+      BASIC_ACTION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           basic_action[param] = values[param];
         } else {
@@ -865,147 +774,104 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         );
       }
 
-      // const add_cpu_vlan = {};
-      // cpuVlanParams.forEach((param) => {
-      //   if (param in values && values[param]) {
-      //     add_cpu_vlan[param] = values[param];
-      //   } else {
-      //     add_cpu_vlan[param] = values[param]
-      //       ? values[param]
-      //       : editActionData["Additional Action"]["Add CPU VLAN"][param];
-      //   }
-      // });
-      // if (selectedEditCpuVlanInterfaces.length > 0) {
-      //   add_cpu_vlan["Cpu Vlan Interfaces"] = selectedEditCpuVlanInterfaces.map(
-      //     (item) => item.value
-      //   );
-      // }
       const edit_mac = {};
-      editMacParams.forEach((param) => {
+      EDIT_MAC_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Edit Mac Switch"
             ? (edit_mac["Switch"] = values[param])
             : (edit_mac[param] = values[param]);
-        } else if (
-          values["Edit Mac Switch"] &&
-          values["Edit Mac Switch"] !== 0
-        ) {
+        } else if (editMacSwitchValue && editMacSwitchValue !== 0) {
           edit_mac[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Edit MAC"][param];
         }
       });
-      console.log("edit_mac", edit_mac);
 
-      const add_mac_tag = {};
-      macTagParams.forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Add MAC Tag Switch"
-            ? (add_mac_tag["Switch"] = values[param])
-            : (add_mac_tag[param] = values[param]);
-        } else if (
-          values["Add MAC Tag Switch"] &&
-          values["Add MAC Tag Switch"] !== 0
-        ) {
-          add_mac_tag[param] = values[param]
-            ? values[param]
-            : editActionData["Additional Action"]["Add MAC Tag"][param];
-        }
-      });
       const sample_output = {};
-      sampleOutputParams.forEach((param) => {
+      SAMPLE_OUT_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Sample Output Switch"
             ? (sample_output["Switch"] = values[param])
             : (sample_output[param] = values[param]);
-        } else if (
-          values["Sample Output Switch"] &&
-          values["Sample Output Switch"] !== 0
-        ) {
+        } else if (sampleOutputSwitchValue && sampleOutputSwitchValue !== 0) {
           sample_output[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Sample Output"][param];
         }
       });
-      const refill_dmac_hash = {};
-      refillDmacHashParams.forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Refill DMAC Hash Switch"
-            ? (refill_dmac_hash["Switch"] = values[param])
-            : (refill_dmac_hash[param] = values[param]);
-        } else if (
-          values["Refill DMAC Hash Switch"] &&
-          values["Refill DMAC Hash Switch"] !== 0
-        ) {
-          refill_dmac_hash[param] = values[param]
-            ? values[param]
-            : editActionData["Additional Action"]["Refill DMAC Hash"][param];
-        }
-      });
-      const desensitization = {};
-      desensitizationParams.forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Desensitization Switch"
-            ? (desensitization["Switch"] = values[param])
-            : (desensitization[param] = values[param]);
-        } else if (
-          values["Desensitization Switch"] &&
-          values["Desensitization Switch"] !== 0
-        ) {
-          desensitization[param] = values[param]
-            ? values[param]
-            : editActionData["Additional Action"]["Desensitization"][param];
-        }
-      });
-      if (values["Desensitization Regex"]) {
-        desensitization["Desensitization Regex"] = values[
-          "Desensitization Regex"
-        ]
-          .split(",")
-          .map((str) => str.trim());
-      }
-      // Convert Keyword Offset string to array of integers
-      if (values["Desensitization Keyword Offset"]) {
-        desensitization["Desensitization Keyword Offset"] = values[
-          "Desensitization Keyword Offset"
-        ]
-          .split(",")
-          .map((num) => parseInt(num.trim()));
-      }
 
-      // Convert Keyword Length string to array of integers
-      if (values["Desensitization Keyword Length"]) {
-        desensitization["Desensitization Keyword Length"] = values[
-          "Desensitization Keyword Length"
-        ]
-          .split(",")
-          .map((num) => parseInt(num.trim()));
+      let desensitization = {};
+
+      if (desensitizationSwitchValue === 0) {
+        // Only send Switch with value 0
+        desensitization = { Switch: 0 };
+      } else {
+        // Build full desensitization object
+        DESENSITIZATION_PARAMS.forEach((param) => {
+          if (
+            param in values &&
+            values[param] !== null &&
+            values[param] !== ""
+          ) {
+            desensitization[
+              param === "Desensitization Switch" ? "Switch" : param
+            ] = values[param];
+          } else {
+            desensitization[param] =
+              values[param] ??
+              editActionData["Additional Action"]["Desensitization"][param];
+          }
+        });
+
+        if (desensitizationSwitchValue !== undefined) {
+          desensitization["Switch"] = desensitizationSwitchValue;
+        }
+
+        // Parse fields into arrays
+        if (values["Desensitization Regex"]) {
+          desensitization["Desensitization Regex"] = values[
+            "Desensitization Regex"
+          ]
+            .split(",")
+            .map((str) => str.trim());
+        }
+
+        if (values["Desensitization Keyword Offset"]) {
+          desensitization["Desensitization Keyword Offset"] = values[
+            "Desensitization Keyword Offset"
+          ]
+            .split(",")
+            .map((num) => parseInt(num.trim()));
+        }
+
+        if (values["Desensitization Keyword Length"]) {
+          desensitization["Desensitization Keyword Length"] = values[
+            "Desensitization Keyword Length"
+          ]
+            .split(",")
+            .map((num) => parseInt(num.trim()));
+        }
       }
       const gre_encapsulation = {};
-      greEncapsulationParams.forEach((param) => {
+      GRE_ENCAPSULATION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "GRE Encapsulation Switch"
             ? (gre_encapsulation["Switch"] = values[param])
             : (gre_encapsulation[param] = values[param]);
-        } else if (
-          values["GRE Encapsulation Switch"] &&
-          values["GRE Encapsulation Switch"] !== 0
-        ) {
+        } else if (greEncapSwitchValue !== 0) {
           gre_encapsulation[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["GRE Encapsulation"][param];
         }
       });
+
       const remove_tunnel_header_gre = {};
-      removeGreParams.forEach((param) => {
+      REMOVE_GRE_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header GRE Switch"
             ? (remove_tunnel_header_gre["Switch"] = values[param])
             : (remove_tunnel_header_gre[param] = values[param]);
-        } else if (
-          values["Remove Tunnel Header GRE Switch"] &&
-          values["Remove Tunnel Header GRE Switch"] !== 0
-        ) {
+        } else if (removeGreSwitchValue !== 0) {
           remove_tunnel_header_gre[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header GRE"][
@@ -1014,15 +880,12 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         }
       });
       const remove_tunnel_header_vlan = {};
-      removeVlanParams.forEach((param) => {
+      REMOVE_VLAN_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header VLAN Switch"
             ? (remove_tunnel_header_vlan["Switch"] = values[param])
             : (remove_tunnel_header_vlan[param] = values[param]);
-        } else if (
-          values["Remove Tunnel Header VLAN Switch"] &&
-          values["Remove Tunnel Header VLAN Switch"] !== 0
-        ) {
+        } else if (removeVlanSwitchValue !== 0) {
           remove_tunnel_header_vlan[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header VLAN"][
@@ -1036,15 +899,12 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           .map((num) => parseInt(num.trim()));
       }
       const remove_tunnel_header_vxlan = {};
-      removeVxlanParams.forEach((param) => {
+      REMOVE_VXLAN_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header VXLAN Switch"
             ? (remove_tunnel_header_vxlan["Switch"] = values[param])
             : (remove_tunnel_header_vxlan[param] = values[param]);
-        } else if (
-          values["Remove Tunnel Header VXLAN Switch"] &&
-          values["Remove Tunnel Header VXLAN Switch"] !== 0
-        ) {
+        } else if (removeVxlanSwitchValue !== 0) {
           remove_tunnel_header_vxlan[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header VXLAN"][
@@ -1058,15 +918,12 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           .map((num) => parseInt(num.trim()));
       }
       const remove_tunnel_header_mpls = {};
-      removeMplsParams.forEach((param) => {
+      REMOVE_MPLS_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Remove Tunnel Header MPLS Switch"
             ? (remove_tunnel_header_mpls["Switch"] = values[param])
             : (remove_tunnel_header_mpls[param] = values[param]);
-        } else if (
-          values["Remove Tunnel Header MPLS Switch"] &&
-          values["Remove Tunnel Header MPLS Switch"] !== 0
-        ) {
+        } else if (removeMplsSwitchValue !== 0) {
           remove_tunnel_header_mpls[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Remove Tunnel Header MPLS"][
@@ -1080,27 +937,24 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           .map((num) => parseInt(num.trim()));
       }
       const vxlan_encapsulation = {};
-      vxlanEncapsulationParams.forEach((param) => {
+      VXLA_ENCAPSULATION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "VXLAN Encapsulation Switch"
             ? (vxlan_encapsulation["Switch"] = values[param])
             : (vxlan_encapsulation[param] = values[param]);
-        } else if (
-          values["VXLAN Encapsulation Switch"] &&
-          values["VXLAN Encapsulation Switch"] !== 0
-        ) {
+        } else if (vxlanEncapSwitchValue !== 0) {
           vxlan_encapsulation[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["VXLAN Encapsulation"][param];
         }
       });
       const slice = {};
-      sliceParams.forEach((param) => {
+      SLICE_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Slice Switch"
             ? (slice["Switch"] = values[param])
             : (slice[param] = values[param]);
-        } else if (values["Slice Switch"] && values["Slice Switch"] !== 0) {
+        } else if (sliceSwitchValue !== 0) {
           slice[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Slice"][param];
@@ -1112,35 +966,30 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           param === "Time Stamping Switch"
             ? (time_stamping["Switch"] = values[param])
             : (time_stamping[param] = values[param]);
-        } else if (
-          values["Time Stamping Switch"] &&
-          values["Time Stamping Switch"] !== 0
-        ) {
+        } else if (timeStampingSwitchValue !== 0) {
           time_stamping[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Time Stamping"][param];
         }
       });
       const designated_strip = {};
-      designatedStripParams.forEach((param) => {
+      DESIGNATED_STRIP_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Designated Strip Switch"
             ? (designated_strip["Switch"] = values[param])
             : (designated_strip[param] = values[param]);
-        } else if (
-          values["Designated Strip Switch"] &&
-          values["Designated Strip Switch"] !== 0
-        ) {
+        } else if (designatedStripSwitchValue !== 0) {
           designated_strip[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Designated Strip"][param];
         }
       });
+
       const add_vlan = {};
-      addVlanParams.forEach((param) => {
+      ADD_VLAN_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           add_vlan[param] = values[param];
-        } else {
+        } else if (vlanSwitchValue !== 0) {
           add_vlan[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Add VLAN"][param];
@@ -1158,32 +1007,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (values["Add VLAN Switch"]) {
         add_vlan["Switch"] = values["Add VLAN Switch"];
       }
-      const add_tenant_tag = {};
-      addTenantTagParams.forEach((param) => {
-        if (param in values && values[param]) {
-          param === "Add Tenant Tag Switch"
-            ? (add_tenant_tag["Switch"] = values[param])
-            : (add_tenant_tag[param] = values[param]);
-        } else if (
-          values["Add Tenant Tag Switch"] &&
-          values["Add Tenant Tag Switch"] !== 0
-        ) {
-          add_tenant_tag[param] = values[param]
-            ? values[param]
-            : editActionData["Additional Action"]["Add Tenant Tag"][param];
-        }
-      });
+
       const erspan_encapsulation = {};
 
-      erspanEncapsulationParams.forEach((param) => {
+      ERSPAN_ENCAPSULATION_PARAMS.forEach((param) => {
         if (param in values && values[param]) {
           param === "Erspan Encapsulation Switch"
             ? (erspan_encapsulation["Switch"] = values[param])
             : (erspan_encapsulation[param] = values[param]);
-        } else if (
-          values["Erspan Encapsulation Switch"] &&
-          values["Erspan Encapsulation Switch"] !== 0
-        ) {
+        } else if (erspanSwitchValue !== 0) {
           erspan_encapsulation[param] = values[param]
             ? values[param]
             : editActionData["Additional Action"]["Erspan Encapsulation"][
@@ -1199,15 +1031,9 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (erspanSwitchValue !== undefined) {
         erspan_encapsulation["Switch"] = erspanSwitchValue;
       }
-      // if (cpuVlanSwitchValue !== undefined) {
-      //   add_cpu_vlan["Switch"] = cpuVlanSwitchValue;
-      // }
       if (editMacSwitchValue !== undefined) {
         edit_mac["Switch"] = editMacSwitchValue;
       }
-      // if (tenantTagSwitchValue !== undefined) {
-      //   add_tenant_tag["Switch"] = tenantTagSwitchValue;
-      // }
       if (vlanSwitchValue !== undefined) {
         add_vlan["Switch"] = vlanSwitchValue;
       }
@@ -1241,15 +1067,10 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       if (desensitizationSwitchValue !== undefined) {
         desensitization["Switch"] = desensitizationSwitchValue;
       }
-      // if (refillDmacSwitchValue !== undefined) {
-      //   refill_dmac_hash["Switch"] = refillDmacSwitchValue;
-      // }
+
       if (sampleOutputSwitchValue !== undefined) {
         sample_output["Switch"] = sampleOutputSwitchValue;
       }
-      // if (macTagSwitchValue !== undefined) {
-      //   add_mac_tag["Switch"] = macTagSwitchValue;
-      // }
 
       const requestParams = {
         deviceId: deviceIpAddress,
@@ -1270,14 +1091,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           "Erspan Encapsulation"
         ] = erspan_encapsulation;
       }
-      // if (add_mac_tag && Object.keys(add_mac_tag).length > 0) {
-      //   requestParams["Id"][actionId]["Additional Action"]["Add MAC Tag"] =
-      //     add_mac_tag;
-      // }
-      // if (add_cpu_vlan && Object.keys(add_cpu_vlan).length > 0) {
-      //   requestParams["Id"][actionId]["Additional Action"]["Add CPU VLAN"] =
-      //     add_cpu_vlan;
-      // }
+
       if (edit_mac && Object.keys(edit_mac).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Edit MAC"] =
           edit_mac;
@@ -1286,10 +1100,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         requestParams["Id"][actionId]["Additional Action"]["Sample Output"] =
           sample_output;
       }
-      // if (refill_dmac_hash && Object.keys(refill_dmac_hash).length > 0) {
-      //   requestParams["Id"][actionId]["Additional Action"]["Refill DMAC Hash"] =
-      //     refill_dmac_hash;
-      // }
+
       if (desensitization && Object.keys(desensitization).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Desensitization"] =
           desensitization;
@@ -1341,10 +1152,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
         requestParams["Id"][actionId]["Additional Action"]["Add VLAN"] =
           add_vlan;
       }
-      // if (add_tenant_tag && Object.keys(add_tenant_tag).length > 0) {
-      //   requestParams["Id"][actionId]["Additional Action"]["Add Tenant Tag"] =
-      //     add_tenant_tag;
-      // }
       if (gre_encapsulation && Object.keys(gre_encapsulation).length > 0) {
         requestParams["Id"][actionId]["Additional Action"][
           "GRE Encapsulation"
@@ -1390,8 +1197,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
       const cleanedRequestParams = deepClean(requestParams);
 
-      console.log("Final cleaned requestParams ➡️", cleanedRequestParams);
-
       dispatch(updateActionData(cleanedRequestParams));
       updateAction.resetForm();
     },
@@ -1426,23 +1231,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
             break;
           }
 
-          // case "Add CPU VLAN": {
-          //   const cpuVlanFields = [
-          //     "Cpu Vlan Load Balance Mode",
-          //     "Cpu Vlan Load Balance Weight",
-          //   ];
-          //   updateAction.setValues({
-          //     ...updateAction.values,
-          //     ...Object.fromEntries(cpuVlanFields.map((field) => [field, ""])),
-          //   });
-          //   setSelectedEditCpuVlanInterfaces([]);
-          //   cpuVlanFields.forEach((field) => {
-          //     const element = document.getElementById(field);
-          //     if (element) element.value = "";
-          //   });
-          //   break;
-          // }
-
           case "Edit MAC": {
             const editMacFields = [
               "Edit Mac Source",
@@ -1460,30 +1248,14 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
             break;
           }
 
-          // case "Add Tenant Tag": {
-          //   const tenantFields = ["Tenant Vni", "Tenant Id"];
-          //   updateAction.setValues({
-          //     ...updateAction.values,
-          //     ...Object.fromEntries(tenantFields.map((field) => [field, ""])),
-          //   });
-          //   tenantFields.forEach((field) => {
-          //     const element = document.getElementById(field);
-          //     if (element) element.value = "";
-          //   });
-          //   break;
-          // }
-
           case "Add VLAN": {
-            const vlanFields = [
-              "Vlans",
-              "Vlan Load Balance Mode",
-              "Load Balance Weight",
-            ];
             updateAction.setValues({
               ...updateAction.values,
-              ...Object.fromEntries(vlanFields.map((field) => [field, ""])),
+              ...Object.fromEntries(
+                ADD_VLAN_PARAMS.map((field) => [field, ""])
+              ),
             });
-            vlanFields.forEach((field) => {
+            ADD_VLAN_PARAMS.forEach((field) => {
               const element = document.getElementById(field);
               if (element) element.value = "";
             });
@@ -1508,16 +1280,11 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           }
 
           case "Slice": {
-            const sliceFields = [
-              "Slice Bytes",
-              "Slice Type",
-              "Slice Flag Update",
-            ];
             updateAction.setValues({
               ...updateAction.values,
-              ...Object.fromEntries(sliceFields.map((field) => [field, ""])),
+              ...Object.fromEntries(SLICE_PARAMS.map((field) => [field, ""])),
             });
-            sliceFields.forEach((field) => {
+            SLICE_PARAMS.forEach((field) => {
               const element = document.getElementById(field);
               if (element) element.value = "";
             });
@@ -1525,18 +1292,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           }
 
           case "VXLAN Encapsulation": {
-            const vxlanFields = [
-              "Vxlan Destination Mac",
-              "Vxlan Destination Ip",
-              "Vxlan Destination Port",
-              "Vxlan Vni",
-              "Vxlan Dscp",
-            ];
             updateAction.setValues({
               ...updateAction.values,
-              ...Object.fromEntries(vxlanFields.map((field) => [field, ""])),
+              ...Object.fromEntries(
+                VXLA_ENCAPSULATION_PARAMS.map((field) => [field, ""])
+              ),
             });
-            vxlanFields.forEach((field) => {
+            VXLA_ENCAPSULATION_PARAMS.forEach((field) => {
               const element = document.getElementById(field);
               if (element) element.value = "";
             });
@@ -1586,16 +1348,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           }
 
           case "GRE Encapsulation": {
-            const greEncapFields = [
-              "Gre Destination Mac",
-              "Gre Destination Ip",
-              "Gre Dscp",
-            ];
             updateAction.setValues({
               ...updateAction.values,
-              ...Object.fromEntries(greEncapFields.map((field) => [field, ""])),
+              ...Object.fromEntries(
+                GRE_ENCAPSULATION_PARAMS.map((field) => [field, ""])
+              ),
             });
-            greEncapFields.forEach((field) => {
+            GRE_ENCAPSULATION_PARAMS.forEach((field) => {
               const element = document.getElementById(field);
               if (element) element.value = "";
             });
@@ -1603,87 +1362,32 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
           }
 
           case "Desensitization": {
-            const desensitizationFields = [
-              "Desensitization Select Mode",
-              "Desensitization From",
-              "Desensitization To",
-              "Desensitization Times",
-              "Desensitization Regex",
-              "Desensitization Mode",
-              "Desensitization Set Hex",
-              "Desensitization Keyword Offset",
-              "Desensitization Keyword Length",
-              "Desensitization Offset Type",
-              "Desensitization Offset",
-              "Desensitization Length",
-              "Desensitization Rc4 Key",
-            ];
             updateAction.setValues({
               ...updateAction.values,
               ...Object.fromEntries(
-                desensitizationFields.map((field) => [field, ""])
+                DESENSITIZATION_PARAMS.map((field) => [field, ""])
               ),
             });
-            desensitizationFields.forEach((field) => {
+            DESENSITIZATION_PARAMS.forEach((field) => {
               const element = document.getElementById(field);
               if (element) element.value = "";
             });
             break;
           }
-
-          // case "Refill DMAC Hash": {
-          //   const hashFields = [
-          //     "Hash Modulus",
-          //     "Ip Length",
-          //     "Fill Zero Enable",
-          //   ];
-          //   updateAction.setValues({
-          //     ...updateAction.values,
-          //     ...Object.fromEntries(hashFields.map((field) => [field, ""])),
-          //   });
-          //   hashFields.forEach((field) => {
-          //     const element = document.getElementById(field);
-          //     if (element) element.value = "";
-          //   });
-          //   break;
-          // }
 
           case "Sample Output": {
-            const sampleFields = [
-              "Sample Output Interval Base",
-              "Sample Output Interval Start",
-              "Sample Output Interval End",
-              "Sample Output Mode",
-              "Sample Output Layer Type",
-            ];
             updateAction.setValues({
               ...updateAction.values,
-              ...Object.fromEntries(sampleFields.map((field) => [field, ""])),
+              ...Object.fromEntries(
+                SAMPLE_OUT_PARAMS.map((field) => [field, ""])
+              ),
             });
-            sampleFields.forEach((field) => {
+            SAMPLE_OUT_PARAMS.forEach((field) => {
               const element = document.getElementById(field);
               if (element) element.value = "";
             });
             break;
           }
-
-          // case "Add MAC Tag": {
-          //   const macTagFields = [
-          //     "Mac Tag Port Type",
-          //     "Mac Tag Region",
-          //     "Mac Tag Small Province",
-          //     "Mac Tag Big Province",
-          //   ];
-          //   updateAction.setValues({
-          //     ...updateAction.values,
-          //     ...Object.fromEntries(macTagFields.map((field) => [field, ""])),
-          //   });
-          //   macTagFields.forEach((field) => {
-          //     const element = document.getElementById(field);
-          //     if (element) element.value = "";
-          //   });
-          //   break;
-          // }
         }
       }
 
@@ -1737,6 +1441,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     }
     setmodal_list2(true);
   };
+
+  if (pro_getactiondatabyid?.loader) return <Loading />;
 
   return (
     <React.Fragment>
@@ -1931,54 +1637,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     isCreatable={true}
                   />
                 </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Load Balance Mode"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Load Balance Mode
-                  </label>
-                  <select
-                    className="form-select form-select-sm"
-                    data-trigger
-                    name="Load Balance Mode"
-                    id="Load Balance Mode"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                  >
-                    <option value="">Select Load Balance Mode</option>
-                    {Global_load_balance_mode.map((mode, index) => (
-                      <option
-                        key={index}
-                        value={mode}
-                        selected={
-                          mode ===
-                          checkbasicaction("Basis Action", "Load Balance Mode")
-                        }
-                      >
-                        {mode}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="username"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Load Balance Weight
-                  </label>
-                  <input
-                    type="text"
-                    id="Load Balance Weight"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 2:1"
-                  />
-                </div>
+
                 <div className="mb-1 with-200 ml-1">
                   <label
                     htmlFor="Elags"
@@ -2120,106 +1779,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   />
                 </div>
               </Col>
-              {/* <Col md="12 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Add CPU VLAN</h5>
-                  <ToggleSwitch
-                    id="Add CPU VLAN Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Add CPU VLAN Switch" // Optional - can be used if name differs from id
-                    isEnabled={cpuVlanSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setCpuVlanSwitchValue(value);
-
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setCpuVlanSwitchValue,
-                        "Add CPU VLAN Switch"
-                      );
-                    }}
-                    onChange={createNewAction.handleChange} // Formik's handleChange
-                    onBlur={createActionData.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                    disabled={cpuVlanSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Cpu Vlan Interfaces"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Cpu Vlan Interfaces
-                  </label>
-                  <MultiSelect
-                    options={options.sort((a, b) => {
-                      return a.value.localeCompare(b.value, undefined, {
-                        numeric: true,
-                      });
-                    })}
-                    value={selectedCpuVlanInterfaces}
-                    onChange={setSelectedCpuVlanInterfaces}
-                    labelledBy="Select CPU VLAN Interfaces"
-                    isCreatable={true}
-                    disabled={cpuVlanSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Cpu Vlan Load Balance Mode"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Cpu Vlan Load Balance Mode
-                  </label>
-                  <select
-                    //type="text"
-                    id="Cpu Vlan Load Balance Mode"
-                    className="form-select form-select-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    // placeholder="Enter load balance mode"
-                    disabled={cpuVlanSwitchValue !== 1}
-                  >
-                    <option value="">Select Load Balance Mode</option>
-                    {Global_load_balance_mode.map((mode, index) => (
-                      <option
-                        key={index}
-                        value={mode}
-                        selected={
-                          mode ===
-                          checkaditionalaction(
-                            "Additional Action",
-                            "Add CPU VLAN",
-                            "Cpu Vlan Load Balance Mode"
-                          )
-                        }
-                      >
-                        {mode}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Cpu Vlan Load Balance Weight"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Cpu Vlan Load Balance Weight
-                  </label>
-                  <input
-                    type="text"
-                    id="Cpu Vlan Load Balance Weight"
-                    className="form-control form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 2:1"
-                    disabled={cpuVlanSwitchValue !== 1}
-                  />
-                </div>
-              </Col> */}
               <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Edit MAC</h5>
@@ -2314,67 +1873,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                 </div>
               </Col>
 
-              {/* <Col md="5 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Add Tenant Tag</h5>
-                  <ToggleSwitch
-                    id="Add Tenant Tag Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Add Tenant Tag Switch" // Optional - can be used if name differs from id
-                    isEnabled={tenantTagSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setTenantTagSwitchValue(value);
-
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setTenantTagSwitchValue,
-                        "Erspan Encapsulation"
-                      );
-                    }}
-                    onChange={updateAction.handleChange} // Formik's handleChange
-                    onBlur={updateAction.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Tenant Vni"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Tenant Vni
-                  </label>
-                  <input
-                    type="number"
-                    id="Tenant Vni"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    defaultValue={0}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0-16777215"
-                    disabled={tenantTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Tenant Id"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Tenant Id
-                  </label>
-                  <input
-                    type="text"
-                    id="Tenant Id"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Enter Tenant Id"
-                    disabled={tenantTagSwitchValue !== 1}
-                  />
-                </div>
-              </Col> */}
               <Col md="7 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add VLAN</h5>
@@ -3418,107 +2916,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                 </div>
               </Col>
 
-              {/* <Col md="12 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Refill DMAC Hash</h5>
-                  <ToggleSwitch
-                    id="Refill DMAC Hash Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Refill DMAC Hash Switch" // Optional - can be used if name differs from id
-                    isEnabled={refillDmacSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setRefillDmacSwitchValue(value);
-
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setRefillDmacSwitchValue,
-                        "Refill DMAC Hash"
-                      );
-                    }}
-                    onChange={createNewAction.handleChange} // Formik's handleChange
-                    onBlur={createNewAction.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Hash Modulus"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Hash Modulus
-                  </label>
-                  <input
-                    type="number"
-                    id="Hash Modulus"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 1-65535"
-                    disabled={refillDmacSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Ip Length"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Ip Length
-                  </label>
-                  <input
-                    type="number"
-                    id="Ip Length"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 1-4"
-                    disabled={refillDmacSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Fill Zero Enable"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Fill Zero Enable
-                  </label>
-                  <input
-                    type="number"
-                    id="Fill Zero Enable"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0-1"
-                    disabled={refillDmacSwitchValue !== 1}
-                    pattern="[0-1]"
-                    onKeyPress={(e) => {
-                      // Prevent any key press that isn't 0 or 1
-                      if (e.key !== "0" && e.key !== "1") {
-                        e.preventDefault();
-                      }
-                      // Also prevent if there's already a digit
-                      if (e.target.value.length > 0) {
-                        e.preventDefault();
-                      }
-                    }}
-                    onPaste={(e) => {
-                      // Prevent paste
-                      e.preventDefault();
-                    }}
-                    onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                    onKeyDown={(e) => {
-                      // Prevent up/down arrow keys
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
-                    }}
-                  />
-                </div>
-              </Col> */}
-
               <Col md="12 p-3 mb-2">
                 <div className="row">
                   <div className="d-flex align-items-center me-3 mb-2">
@@ -3672,102 +3069,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </div>
                 </div>
               </Col>
-              {/* <Col md="12 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Add MAC Tag</h5>
-                  <ToggleSwitch
-                    id="Add MAC Tag Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Add MAC Tag Switch" // Optional - can be used if name differs from id
-                    isEnabled={macTagSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setMacTagSwitchValue(value);
-
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setMacTagSwitchValue,
-                        "Add MAC Tag"
-                      );
-                    }}
-                    onChange={createNewAction.handleChange} // Formik's handleChange
-                    onBlur={createNewAction.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Port Type"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Port Type
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Port Type"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0-255"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Region"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Region
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Region"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0-15"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Small Province"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Small Province
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Small Province"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0-1023"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Big Province"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Big Province
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Big Province"
-                    className="form-control  form-control-sm"
-                    onChange={createNewAction.handleChange}
-                    onBlur={createNewAction.handleBlur}
-                    placeholder="Ex: 0-1023"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-              </Col> */}
             </Row>
           </form>
         ) : (
@@ -3874,63 +3175,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                     isCreatable={true}
                   />
                 </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Load Balance Mode"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Load Balance Mode
-                  </label>
-                  <select
-                    className="form-select form-select-sm"
-                    data-trigger
-                    name="Load Balance Mode"
-                    id="Load Balance Mode"
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                  >
-                    <option value="">Select Load Balance Mode</option>
-                    {Global_load_balance_mode.map((mode, index) => (
-                      <option
-                        key={index}
-                        value={mode}
-                        selected={
-                          mode ===
-                          checkbasicaction("Basis Action", "Load Balance Mode")
-                        }
-                      >
-                        {mode}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="username"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Load Balance Weight
-                  </label>
-                  <input
-                    type="text"
-                    id="Load Balance Weight"
-                    className="form-control  form-control-sm"
-                    defaultValue={
-                      editActionData?.["Basis Action"] !== undefined &&
-                      editActionData?.["Basis Action"] !== null
-                        ? editActionData?.["Basis Action"][
-                            "Load Balance Weight"
-                          ]
-                        : ""
-                    }
-                    //defaultValue={checkbasicaction("Basis Action", "Load Balance Weight")}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 2:1"
-                  />
-                </div>
+
                 <div className="mb-1 with-200 ml-1">
                   <label
                     htmlFor="Elags"
@@ -4109,116 +3354,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   />
                 </div>
               </Col>
-              {/* <Col md="12 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Add CPU VLAN</h5>
-                  <ToggleSwitch
-                    id="Add CPU VLAN Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Add CPU VLAN Switch" // Optional - can be used if name differs from id
-                    isEnabled={cpuVlanSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setCpuVlanSwitchValue(value);
 
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setCpuVlanSwitchValue,
-                        "Add CPU VLAN Switch"
-                      );
-                    }}
-                    onChange={updateAction.handleChange} // Formik's handleChange
-                    onBlur={updateAction.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                    disabled={cpuVlanSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Cpu Vlan Interfaces"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Cpu Vlan Interfaces
-                  </label>
-                  <MultiSelect
-                    options={options.sort((a, b) => {
-                      return a.value.localeCompare(b.value, undefined, {
-                        numeric: true,
-                      });
-                    })}
-                    value={selectedEditCpuVlanInterfaces}
-                    onChange={setSelectedEditCpuVlanInterfaces}
-                    labelledBy="Select CPU VLAN Interfaces"
-                    isCreatable={true}
-                    disabled={cpuVlanSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Cpu Vlan Load Balance Mode"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Cpu Vlan Load Balance Mode
-                  </label>
-                  <select
-                    //type="text"
-                    id="Cpu Vlan Load Balance Mode"
-                    className="form-select form-select-sm"
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add CPU VLAN",
-                      "Cpu Vlan Load Balance Mode"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    //placeholder="Enter load balance mode"
-                    disabled={cpuVlanSwitchValue !== 1}
-                  >
-                    <option value="">Select Load Balance Mode</option>
-                    {Global_load_balance_mode.map((mode, index) => (
-                      <option
-                        key={index}
-                        value={mode}
-                        selected={
-                          mode ===
-                          checkaditionalaction(
-                            "Additional Action",
-                            "Add CPU VLAN",
-                            "Cpu Vlan Load Balance Mode"
-                          )
-                        }
-                      >
-                        {mode}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Cpu Vlan Load Balance Weight"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Cpu Vlan Load Balance Weight
-                  </label>
-                  <input
-                    type="text"
-                    id="Cpu Vlan Load Balance Weight"
-                    className="form-control form-control-sm"
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add CPU VLAN",
-                      "Cpu Vlan Load Balance Weight"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 2:1"
-                    disabled={cpuVlanSwitchValue !== 1}
-                  />
-                </div>
-              </Col> */}
               <Col md="12 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Edit MAC</h5>
@@ -4315,78 +3451,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </select>
                 </div>
               </Col>
-              {/* <Col md="5 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Add Tenant Tag</h5>
-                  <ToggleSwitch
-                    id="Add Tenant Tag Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Add Tenant Tag Switch" // Optional - can be used if name differs from id
-                    isEnabled={tenantTagSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setTenantTagSwitchValue(value);
-
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setTenantTagSwitchValue,
-                        "Add Tenant Tag"
-                      );
-                    }}
-                    onChange={updateAction.handleChange} // Formik's handleChange
-                    onBlur={updateAction.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Tenant Vni"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Tenant Vni
-                  </label>
-                  <input
-                    type="number"
-                    id="Tenant Vni"
-                    className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['Tenant Vni'] : ""}
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add Tenant Tag",
-                      "Tenant Vni"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0-16777215"
-                    disabled={tenantTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Tenant Id"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Tenant Id
-                  </label>
-                  <input
-                    type="text"
-                    id="Tenant Id"
-                    className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add Tenant Tag"] !== null ? editActionData['Additional Action']["Add Tenant Tag"]['Tenant Id'] : ""}
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add Tenant Tag",
-                      "Tenant Id"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Enter Tenant Id"
-                    disabled={tenantTagSwitchValue !== 1}
-                  />
-                </div>
-              </Col> */}
               <Col md="7 p-3 mb-2">
                 <div className="d-flex align-items-center me-3 mb-2">
                   <h5 className="mb-0 me-4">Add VLAN</h5>
@@ -5664,124 +4728,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </div>
                 </div>
               </Col>
-              {/* <Col md="12 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Refill DMAC Hash</h5>
-                  <ToggleSwitch
-                    id="Refill DMAC Hash Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Refill DMAC Hash Switch" // Optional - can be used if name differs from id
-                    isEnabled={refillDmacSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setRefillDmacSwitchValue(value);
-
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setRefillDmacSwitchValue,
-                        "Refill DMAC Hash"
-                      );
-                    }}
-                    onChange={updateAction.handleChange} // Formik's handleChange
-                    onBlur={updateAction.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Hash Modulus"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Hash Modulus
-                  </label>
-                  <input
-                    type="number"
-                    id="Hash Modulus"
-                    className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Hash Modulus'] : ""}
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Refill DMAC Hash",
-                      "Hash Modulus"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 1-65535"
-                    disabled={refillDmacSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Ip Length"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Ip Length
-                  </label>
-                  <input
-                    type="number"
-                    id="Ip Length"
-                    className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Ip Length'] : ""}
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Refill DMAC Hash",
-                      "Ip Length"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 1-4"
-                    disabled={refillDmacSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Fill Zero Enable"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Fill Zero Enable
-                  </label>
-                  <input
-                    type="number"
-                    id="Fill Zero Enable"
-                    className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Refill DMAC Hash"] !== null ? editActionData['Additional Action']["Refill DMAC Hash"]['Fill Zero Enable'] : ""}
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Refill DMAC Hash",
-                      "Fill Zero Enable"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0-1"
-                    pattern="[0-1]"
-                    onKeyPress={(e) => {
-                      // Prevent any key press that isn't 0 or 1
-                      if (e.key !== "0" && e.key !== "1") {
-                        e.preventDefault();
-                      }
-                      // Also prevent if there's already a digit
-                      if (e.target.value.length > 0) {
-                        e.preventDefault();
-                      }
-                    }}
-                    onPaste={(e) => {
-                      // Prevent paste
-                      e.preventDefault();
-                    }}
-                    onWheel={(e) => e.target.blur()} // Prevent mouse wheel from changing value
-                    onKeyDown={(e) => {
-                      // Prevent up/down arrow keys
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                      }
-                    }}
-                    disabled={refillDmacSwitchValue !== 1}
-                  />
-                </div>
-              </Col> */}
               <Col md="12 p-3 mb-2">
                 <div className="row">
                   <div className="d-flex align-items-center me-3 mb-2">
@@ -5981,124 +4927,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   </div>
                 </div>
               </Col>
-
-              {/* <Col md="12 p-3 mb-2">
-                <div className="d-flex align-items-center me-3 mb-2">
-                  <h5 className="mb-0 me-4">Add MAC Tag</h5>
-                  <ToggleSwitch
-                    id="Add MAC Tag Switch" // Use the exact same ID as the original input for form compatibility
-                    name="Add MAC Tag Switch" // Optional - can be used if name differs from id
-                    isEnabled={macTagSwitchValue}
-                    onToggle={(value) => {
-                      // Update local state
-                      setMacTagSwitchValue(value);
-
-                      // Use your existing handler
-                      handleSwitchChange(
-                        value,
-                        setMacTagSwitchValue,
-                        "Add MAC Tag"
-                      );
-                    }}
-                    onChange={updateAction.handleChange} // Formik's handleChange
-                    onBlur={updateAction.handleBlur} // Formik's handleBlur
-                    isDisabled={false}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Port Type"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Port Type
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Port Type"
-                    className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add MAC Tag"] !== null ? editActionData['Additional Action']["Add MAC Tag"]['Mac Tag Port Type'] : ""}
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add MAC Tag",
-                      "Mac Tag Port Type"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0-255"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Region"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Region
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Region"
-                    className="form-control  form-control-sm"
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add MAC Tag",
-                      "Mac Tag Region"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0-15"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Small Province"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Small Province
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Small Province"
-                    className="form-control  form-control-sm"
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add MAC Tag",
-                      "Mac Tag Small Province"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0-1023"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-                <div className="mb-1 with-200 ml-1">
-                  <label
-                    htmlFor="Mac Tag Big Province"
-                    className="form-label"
-                    style={{ marginBottom: "0px" }}
-                  >
-                    Mac Tag Big Province
-                  </label>
-                  <input
-                    type="number"
-                    id="Mac Tag Big Province"
-                    className="form-control  form-control-sm"
-                    defaultValue={checkaditionalaction(
-                      "Additional Action",
-                      "Add MAC Tag",
-                      "Mac Tag Big Province"
-                    )}
-                    onChange={updateAction.handleChange}
-                    onBlur={updateAction.handleBlur}
-                    placeholder="Ex: 0-1023"
-                    disabled={macTagSwitchValue !== 1}
-                  />
-                </div>
-              </Col> */}
             </Row>
           </form>
         )}

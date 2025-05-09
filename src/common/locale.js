@@ -268,3 +268,103 @@ export const TIME_FILTER_OPTION = [
   { value: 30, label: "30 min" },
   { value: 60, label: "60 min" },
 ];
+
+export const BASIC_ACTION_PARAMS = ["Type", "Interfaces", "Elags"];
+
+export const CPU_VALN_PARAMS = [
+  "Cpu Vlan Interfaces",
+  "Cpu Vlan Load Balance Mode",
+  "Cpu Vlan Load Balance Weight",
+];
+
+export const EDIT_MAC_PARAMS = [
+  "Edit Mac Source",
+  "Edit Mac Destination",
+  "Edit Mac Type",
+];
+
+export const MAC_TAG_PARAMS = [
+  "Mac Tag Port Type",
+  "Mac Tag Region",
+  "Mac Tag Small Province",
+  "Mac Tag Big Province",
+];
+
+export const SAMPLE_OUT_PARAMS = [
+  "Sample Output Interval Base",
+  "Sample Output Interval Start",
+  "Sample Output Interval End",
+  "Sample Output Mode",
+  "Sample Output Layer Type",
+];
+
+export const REFILL_DMAC_HASH_PARAMS = [
+  "Hash Modulus",
+  "Ip Length",
+  "Fill Zero Enable",
+];
+
+export const DESENSITIZATION_PARAMS = [
+  "Desensitization Select Mode",
+  "Desensitization From",
+  "Desensitization To",
+  "Desensitization Times",
+  "Desensitization Regex",
+  "Desensitization Mode",
+  "Desensitization Set Hex",
+  "Desensitization Keyword Offset",
+  "Desensitization Keyword Length",
+  "Desensitization Offset Type",
+  "Desensitization Offset",
+  "Desensitization Length",
+  "Desensitization Rc4 Key",
+];
+
+export const GRE_ENCAPSULATION_PARAMS = [
+  "Gre Destination Mac",
+  "Gre Destination Ip",
+  "Gre Dscp",
+];
+
+export const REMOVE_GRE_PARAMS = ["Remove Tunnel Header Gre Update Crc"];
+
+export const REMOVE_VLAN_PARAMS = ["Vlan Layers"];
+
+export const REMOVE_VXLAN_PARAMS = ["Vxlan Layers"];
+
+export const REMOVE_MPLS_PARAMS = ["Mpls Layers"];
+
+export const VXLA_ENCAPSULATION_PARAMS = [
+  "Vxlan Destination Mac",
+  "Vxlan Destination Ip",
+  "Vxlan Destination Port",
+  "Vxlan Vni",
+  "Vxlan Dscp",
+];
+
+export const SLICE_PARAMS = ["Slice Bytes", "Slice Type", "Slice Flag Update"];
+
+export const TIME_STAMPING_PARAMS = [""];
+
+export const DESIGNATED_STRIP_PARAMS = [
+  "Strip Type Of Offset",
+  "Strip Offset",
+  "Strip Length",
+];
+
+export const ADD_VLAN_PARAMS = [
+  "Vlans",
+  "Vlan Load Balance Mode",
+  "Load Balance Weight",
+];
+
+export const ADD_TENANT_TAG_PARAMS = ["Tenant Vni", "Tenant Id"];
+
+export const ERSPAN_ENCAPSULATION_PARAMS = [
+  "Erspan Encapsulation Switch",
+  "Erspan Destination Mac",
+  "Erspan Destination Ip",
+  "Erspan Type",
+  "Erspan Dscp",
+  "Erspan Session Id",
+];

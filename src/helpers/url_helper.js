@@ -615,7 +615,7 @@ export const DELETE_ALL_SNMP_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const DELETE_ONE_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/onecommunity`;
 export const DELETE_ALL_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;
 export const DELETE_ONE_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/oneusmuser`;
-export const DELETE_ALL_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/usmserver`;
+export const DELETE_ALL_SNMP_USM_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/usmuser`;
 
 //get
 export const GET_SNMP_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;

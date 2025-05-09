@@ -1,15 +1,18 @@
-import React, { memo, useMemo, useState, useEffect } from "react";
+import React, { memo, useMemo, useState, useRef } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import "../../styles/reactflow.css";
 import { Handle, Position, useNodeId } from "@xyflow/react";
 import { useStore } from "@xyflow/react";
 import { ReactComponent as InterfaceSVG } from "../../../../../../assets/images/packetbroker/port.svg";
-import SonicInterfaceConfig from "../../ConfigPane/InterfaceConfig/InterfaceConfig";
-import { getInterfaceData } from "../../../../../../store/actions";
-import { getIngressConfigData } from "../../../../../../store/AdvancedPacketBroker/action";
+import {
+  getActionDataById,
+  getIngressConfigData,
+} from "../../../../../../store/AdvancedPacketBroker/action";
+import IngressGroupConfig from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressGroupConfig";
+import { Modal, ModalHeader, ModalBody, Button, Spinner } from "reactstrap";
+import ActionConfiguration from "../../../../../DeviceManagement/Pro/LoadBalance/Action/ActionConfiguration";
 
-// Constant empty array fallback to maintain referential equality
 const EMPTY_ARRAY = [];
 
 export function ExistingIG({
@@ -19,16 +22,13 @@ export function ExistingIG({
   sourcePosition = Position.Right,
 }) {
   const dispatch = useDispatch();
-  const {
-    EditMap,
-    selectedDeviceOSVersion,
-    deviceId,
-    isAdmin,
-    selectedDevice,
-  } = useAdvancedPacketBroker();
+  const { selectedDeviceOSVersion, deviceId } = useAdvancedPacketBroker();
 
+  const configRef = useRef();
   const nodeId = useNodeId();
   const [showModal, setShowModal] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const interfaceData = useSelector(
     (state) =>
@@ -39,6 +39,10 @@ export function ExistingIG({
     (state) =>
       state?.AdvancedPP_reducer?.pro_getingressgroupdata?.["ingressId"] ||
       EMPTY_ARRAY
+  );
+
+  const pro_getActionLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getActionLoading
   );
 
   const edges = useStore((store) => store.edges);
@@ -53,20 +57,12 @@ export function ExistingIG({
     [edges, nodeId]
   );
 
-  const handleEditClick = () => {
-    if (isAdmin && Object.keys(matchingInterface).length > 0) {
-      dispatch(getInterfaceData(deviceId));
-      setShowModal(true);
-    }
-  };
-
   const pro_getinterfacephy =
-    pro_getingressgroupdata != null &&
-    Object.keys(pro_getingressgroupdata).length > 0
+    pro_getingressgroupdata && Object.keys(pro_getingressgroupdata).length > 0
       ? pro_getingressgroupdata
       : EMPTY_ARRAY;
 
-  useEffect(() => {
+  useMemo(() => {
     if (deviceId) {
       dispatch(getIngressConfigData({ deviceId }));
     }
@@ -101,6 +97,26 @@ export function ExistingIG({
       : "down";
   };
 
+  const handleClose = () => setShowModal(false);
+
+  const handleRefresh = () => {
+    if (configRef.current?.handleFirstAPi) {
+      setRefreshing(true);
+      Promise.resolve(configRef.current.handleFirstAPi()).finally(() =>
+        setRefreshing(false)
+      );
+    }
+  };
+
+  const handleSave = () => {
+    if (configRef.current?.handleSave) {
+      setIsSaving(true);
+      Promise.resolve(configRef.current.handleSave()).finally(() =>
+        setIsSaving(false)
+      );
+    }
+  };
+
   return (
     <>
       <Handle
@@ -119,7 +135,9 @@ export function ExistingIG({
       >
         <div
           style={{ marginBottom: "5px", cursor: "pointer" }}
-          onClick={handleEditClick}
+          onClick={() => {
+            setShowModal(true);
+          }}
         >
           <InterfaceSVG />
         </div>
@@ -158,9 +176,7 @@ export function ExistingIG({
           )
         </div>
         <div style={{ marginBottom: "5px", textAlign: "center" }}>
-          <span htmlFor="text">
-            <strong>{data.label}</strong>
-          </span>
+          <strong>{data.label}</strong>
         </div>
       </div>
       <Handle
@@ -171,11 +187,109 @@ export function ExistingIG({
         }
       />
       {showModal && (
-        <SonicInterfaceConfig
-          showModal={showModal}
-          setShowModal={setShowModal}
-          goldstonemodalProps={matchingInterface}
-        />
+        <Modal
+          isOpen={showModal}
+          toggle={handleClose}
+          size="lg"
+          onOpened={() => {
+            if (data?.label?.includes("IG")) {
+              configRef.current?.handleReferesh();
+            } else {
+              dispatch(
+                getActionDataById({
+                  deviceId,
+                  id: data?.label?.split(" ")[1],
+                })
+              );
+            }
+          }}
+        >
+          <ModalHeader toggle={handleClose}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center" }}>
+                {data.label}
+                {data?.label?.includes("IG") && (
+                  <Button
+                    onClick={handleRefresh}
+                    disabled={refreshing}
+                    style={{
+                      marginLeft: "10px",
+                      height: "28px",
+                      width: "28px",
+                      padding: 0,
+                      background: "#e6f3ff",
+                      border: "1px solid #0d6efd",
+                      color: "#0d6efd",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {refreshing ? (
+                      <Spinner
+                        size="sm"
+                        style={{ width: "14px", height: "14px" }}
+                      />
+                    ) : (
+                      <i className="ri-refresh-line" />
+                    )}
+                  </Button>
+                )}
+              </div>
+              {data?.label?.includes("IG") && (
+                <Button
+                  onClick={handleSave}
+                  disabled={isSaving}
+                  style={{
+                    width: "28px",
+                    marginLeft: "6px",
+                    height: "28px",
+                    padding: 0,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "4px",
+                    background: "#e6fff0",
+                    border: "1px solid #10b981",
+                    color: "#10b981",
+                  }}
+                >
+                  {isSaving ? (
+                    <Spinner
+                      size="sm"
+                      style={{ width: "14px", height: "14px" }}
+                    />
+                  ) : (
+                    <i className="ri-save-line" style={{ fontSize: "14px" }} />
+                  )}
+                </Button>
+              )}
+            </div>
+          </ModalHeader>
+
+          <ModalBody>
+            {data?.label?.includes("IG") ? (
+              <IngressGroupConfig
+                ref={configRef}
+                activeTab={data.label}
+                deviceId={deviceId}
+              />
+            ) : (
+              <ActionConfiguration
+                actionId={data?.label?.split(" ")[1]}
+                isNewAction={false}
+                handleRefresh={() => {}}
+              />
+            )}
+          </ModalBody>
+        </Modal>
       )}
     </>
   );

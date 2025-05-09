@@ -236,6 +236,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
     }
   };
 
+  // MODIFIED: This function has been updated to only send filled data to payload
   const handleBulkEdit = async () => {
     setIsSaving(true);
     const requestBody = {
@@ -263,40 +264,74 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
       }
 
       requestBody.isUpdate = false;
-      requestBody[formData.elagId] = {
-        "Interfaces": Array.isArray(formData.interfaces)
-          ? formData.interfaces.map(item => item.value)
-          : formData.interfaces,
-        "Admin Status": formData.admin_status,
-        "Load Balance Mode": formData.load_balance_mode,
-        "Load Balance Weight": formData.load_balance_weight,
-        "Is Dynamic Or Elastic": formData.is_dynamic_or_elastic
-      };
+      
+      // Create object for new ELAG but only include non-empty fields
+      const newElagData = {};
+      
+      // Add required fields
+      if (Array.isArray(formData.interfaces) && formData.interfaces.length > 0) {
+        newElagData["Interfaces"] = formData.interfaces.map(item => 
+          typeof item === 'object' && item !== null ? item.value : item
+        );
+      }
+      
+      if (formData.admin_status && formData.admin_status.trim() !== '') {
+        newElagData["Admin Status"] = formData.admin_status;
+      }
+      
+      // Add optional fields only if they have values
+      if (formData.load_balance_mode && formData.load_balance_mode.trim() !== '') {
+        newElagData["Load Balance Mode"] = formData.load_balance_mode;
+      }
+      
+      if (formData.load_balance_weight && formData.load_balance_weight.trim() !== '') {
+        newElagData["Load Balance Weight"] = formData.load_balance_weight;
+      }
+      
+      if (formData.is_dynamic_or_elastic && formData.is_dynamic_or_elastic.trim() !== '') {
+        newElagData["Is Dynamic Or Elastic"] = formData.is_dynamic_or_elastic;
+      }
+      
+      requestBody[formData.elagId] = newElagData;
     }
 
-      selectedRows.forEach(elagId => {
-        const elagData = {
-         "Interfaces": Array.isArray(elagInfo[elagId]['Interfaces'])
-           ? elagInfo[elagId]['Interfaces'].map(item =>
-               typeof item === 'object' && item !== null ? item.value : item
-             )
-           : elagInfo[elagId]['Interfaces'],
-          "Admin Status": elagInfo[elagId]['Admin Status'],
-          "Load Balance Mode": elagInfo[elagId]['Load Balance Mode'],
-          "Load Balance Weight": elagInfo[elagId]['Load Balance Weight'],
-          "Is Dynamic Or Elastic": elagInfo[elagId]['Is Dynamic Or Elastic']
-        };
-
-        // Remove fields without value
-        Object.keys(elagData).forEach(key => {
-          if (!elagData[key]) {
-            delete elagData[key];
-          }
-        });
-
+    // Handle editing existing ELAGs
+    selectedRows.forEach(elagId => {
+      const elagData = {};
+      
+      // Add Interfaces if they exist
+      if (elagInfo[elagId]['Interfaces'] && 
+          (Array.isArray(elagInfo[elagId]['Interfaces']) && elagInfo[elagId]['Interfaces'].length > 0)) {
+        elagData["Interfaces"] = elagInfo[elagId]['Interfaces'].map(item =>
+          typeof item === 'object' && item !== null ? item.value : item
+        );
+      }
+      
+      // Add Admin Status if it exists and is not empty
+      if (elagInfo[elagId]['Admin Status'] && elagInfo[elagId]['Admin Status'].trim() !== '') {
+        elagData["Admin Status"] = elagInfo[elagId]['Admin Status'];
+      }
+      
+      // Add optional fields only if they have values
+      if (elagInfo[elagId]['Load Balance Mode'] && elagInfo[elagId]['Load Balance Mode'].trim() !== '') {
+        elagData["Load Balance Mode"] = elagInfo[elagId]['Load Balance Mode'];
+      }
+      
+      if (elagInfo[elagId]['Load Balance Weight'] && elagInfo[elagId]['Load Balance Weight'].trim() !== '') {
+        elagData["Load Balance Weight"] = elagInfo[elagId]['Load Balance Weight'];
+      }
+      
+      if (elagInfo[elagId]['Is Dynamic Or Elastic'] && elagInfo[elagId]['Is Dynamic Or Elastic'].trim() !== '') {
+        elagData["Is Dynamic Or Elastic"] = elagInfo[elagId]['Is Dynamic Or Elastic'];
+      }
+      
+      // Only add the ELAG to the request if it has at least one property
+      if (Object.keys(elagData).length > 0) {
         requestBody[elagId] = elagData;
-      });
-      try {
+      }
+    });
+
+    try {
       const response = await axios.post(CREATE_ELAG_NEW_CONFIG, requestBody);
       
       if (response?.statusCode === 200) {
@@ -384,7 +419,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('elagId')}>
-                    ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    ELAG ID <span style={{ color: 'red' }}>&nbsp;*</span> {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"
@@ -416,14 +451,14 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center mb-1">
                   <span onClick={() => handleSort('Admin Status')}>
-                    Admin Status {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Admin Status <span style={{ color: 'red' }}>&nbsp;*</span> {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                 </div>
               </th>
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Interfaces')}>
-                    Interfaces {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Interfaces <span style={{ color: 'red' }}>&nbsp;*</span> {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"
@@ -455,7 +490,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Load Balance Weight')}>
-                    Load Balance Weight {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Load Balance Weight  {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"
@@ -487,7 +522,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Load Balance Mode')}>
-                    Load Balance Mode {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Load Balance Mode  {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"

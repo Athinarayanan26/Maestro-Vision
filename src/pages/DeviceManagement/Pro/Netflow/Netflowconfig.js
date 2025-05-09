@@ -30,7 +30,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
     "Version": { type: "int", range: "5-9" },
     "Netflow Enable": { type: "int", default: "0" },
     "Netflow Packet Enable": { type: "int", default: "0" },
-    "Ingress Interface": { type: "string", default: "X1" },
+    // "Ingress Interface": { type: "string", default: "X1" },
     "Netflow Sample Mode": { type: "string", default: "None" },
     "Netflow Sample Rate Interval": { type: "int", range: "0-16000", default: "0" },
     "Repot Data Cnt": { type: "int", default: "16384" },
@@ -81,7 +81,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
         Version: netflowConfig.Version ?? "",
         "Netflow Enable": netflowConfig["Netflow Enable"] ?? "",
         "Netflow Packet Enable": netflowConfig["Netflow Packet Enable"] ?? "",
-        "Ingress Interface": netflowConfig["Ingress Interface"] ?? "",
+        // "Ingress Interface": netflowConfig["Ingress Interface"] ?? "",
         Mode: netflowConfig.Mode ?? "",
         "Netflow Data Timeout": netflowConfig["Netflow Data Timeout"] ?? "",
         "Netflow Delay Timeout": netflowConfig["Netflow Delay Timeout"] ?? "",
@@ -298,46 +298,51 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
 
 
   return (
-    <div>
-      <Row className="g-2">
+    <div className="px-2 py-3">
+      <Row className="g-3 mb-3">
         {Object.entries(formData)
           .filter(([key]) => !["Source Mac", "Destination Mac List", "Destination Ip List", "Source Ip"].includes(key))
           .map(([key, value]) => {
             const displayKey = key.replace("Netflow ", "");
             const validation = validations[key];
+            
+            // Define sizes for different field types
+            const isSmallField = ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", 
+                               "Netflow Sample Mode", "Source Port", "Destination Port", 
+                               "Netflow Packet Flow Number", "Output Interval"].includes(key);
+            
             return (
               <Col
-                xs={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
-                sm={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
-                md={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
-                lg={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
-                xl={key === "Netflow Sample Rate Interval" ? undefined : ["Version", "Netflow Enable", "Netflow Packet Enable", "Mode", "Netflow Sample Mode", "Source Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? 1 : 2}
+                xs={6}  // Base size for mobile
+                sm={isSmallField ? 4 : 6}
+                md={isSmallField ? 3 : 4}
+                lg={isSmallField ? 2 : 3}
+                xl={isSmallField ? 2 : 3}
                 key={key}>
                 <FormGroup>
                   <Label for={key}    
                   style={{ 
-                height: '30px',  // Fixed height for all labels
-                display: 'flex',
-                alignItems: 'flex-start'
-              }}>
+                    height: '30px',  
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    marginBottom: '8px',
+                    fontWeight: '500'
+                  }}>
                     {displayKey}
                     {validation?.range && ` (${validation.range})`}
                   </Label>
-                  {key === "Ingress Interface" ?(
+                  {
+                  key === "Ingress Interface" ?(
                      <Input
                       id={key}
                       type="select"
                       value={value}
                       onChange={(e) => handleInputChange(key, e.target.value)}
-                      className="dropdown-menu-down" // Added form-select-sm for smaller height
-                     
+                      className="form-select-sm"
                     >
                       <option value="">Select Interface</option>
                       {interfaceOptions.map(option => (
-                        <option key={option} value={option} 
-                        style={{
-                          maxHeight: '100px'
-                        }}>
+                        <option key={option} value={option}>
                           {option}
                         </option>
                       ))}
@@ -353,6 +358,18 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
                         onChange={(e) => handleInputChange(key, e.target.checked ? "1" : "0")}
                       />
                     </div>
+                  ) : key === "Netflow Sample Mode" ? (
+                    <Input
+                      id={key}
+                      type="select"
+                      value={value}
+                      onChange={(e) => handleInputChange(key, e.target.value)}
+                      className="form-select-sm"
+                    >
+                      <option value="None">None</option>
+                      <option value="Random">Random</option>
+                      <option value="Deterministic">Deterministic</option>
+                    </Input>
                   ) : (
                     <>
                       <Input
@@ -362,6 +379,7 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
                           "Repot Data Cnt", "Repot Data Minutes",
                           "Source Port", "Destination Port", "Netflow Packet Flow Number", "Output Interval"].includes(key) ? "number" : "text"}
                         value={value}
+                        className="form-control-sm"
                         onChange={(e) => handleInputChange(key, e.target.value)}
                         onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                         placeholder={validation?.default ? `Default: ${validation.default}` : ""}
@@ -377,22 +395,27 @@ const Netflowconfig = forwardRef(function Netflowconfig({ onConfigChange, isRelo
             );
           })}
       </Row>
-      <Row className="g-2">
+      <Row className="g-3">
         {Object.entries(formData)
           .filter(([key]) => ["Source Mac", "Destination Mac List", "Destination Ip List", "Source Ip"].includes(key))
           .map(([key, value]) => {
             const displayKey = key.replace("Netflow ", "");
             const validation = validations[key];
             return (
-              <Col xs={5} sm={5} md={3} lg={3} xl={3} key={key}>
+              <Col xs={12} sm={6} md={6} lg={3} xl={3} key={key}>
                 <FormGroup>
-                  <Label for={key}>
+                  <Label for={key}
+                    style={{
+                      marginBottom: '8px',
+                      fontWeight: '500'
+                    }}>
                     {displayKey}
                     {validation?.maxLength && ` (max ${validation.maxLength})`}
                   </Label>
                   <Input
                     id={key}
                     type="textarea"
+                    rows={3}
                     value={value}
                     onChange={(e) => handleInputChange(key, e.target.value)}
                     invalid={!!validationErrors[key]}

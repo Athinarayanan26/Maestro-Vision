@@ -226,6 +226,20 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         return;
       }
 
+      if (activeTab) {
+        const currentConfig = configData[activeTab] || {};
+        const currentEdits = editedData[activeTab] || {};
+
+        // Check Alias (required field)
+        const alias = currentEdits["Alias"] ?? currentConfig["Alias"] ?? "";
+        if (!alias.trim()) {
+          toast.error(`Alias is required for ${activeTab}`, {
+            toastId: "required-field-error",
+          });
+          return;
+        }
+      }
+
       const cleanedData = removeEmptyValues(editedData);
       if (!cleanedData || Object.keys(cleanedData).length === 0) {
         toast.info("No valid changes to save");
@@ -463,9 +477,17 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         <Col md={2}>
           <FormGroup className="p-0">
             <Label for={fieldId} className="text-wrap mb-2">
-              {label}
+              {label === "Alias" ? (
+                <label>
+                  {label}
+                  <span style={{ color: "red" }}>&nbsp;*</span>
+                </label>
+              ) : (
+                <label>{label}</label>
+              )}
             </Label>
             <Input
+              required
               id={fieldId}
               type={type}
               value={getValue()}
