@@ -121,7 +121,6 @@ const InterfaceList = React.memo(function InterfaceList() {
       actionLists.push(idKey);
     });
   }
-
   const fetchDevices = async (page = 1, deviceSearchId = "") => {
     setIsLoading(true);
     try {
@@ -137,6 +136,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
         requestBody
       );
+      console.log("Response ::: ---- ", response);
 
       const devices = [
         ...(response?.deviceListResponseDTO || []),
@@ -246,11 +246,14 @@ const InterfaceList = React.memo(function InterfaceList() {
     [dispatch, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]
   );
 
-  if (selectedDevice == null) {
-    const firstDevice = deviceList.length != 0 ? deviceList[0] : [];
+  useEffect(() => {
+  if (!selectedDevice && deviceList.length > 0) {
+    const firstDevice = deviceList[0];
     handleDefaultDeviceSelect(firstDevice.deviceId, firstDevice.osVersion);
     setEditMap(null);
   }
+}, [selectedDevice, deviceList]);
+
 
   const handleDeviceSelect = useCallback(
     (deviceId, osVersion) => {

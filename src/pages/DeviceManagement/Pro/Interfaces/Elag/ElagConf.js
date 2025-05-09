@@ -384,7 +384,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('elagId')}>
-                    ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    ELAG ID <span style={{ color: 'red' }}>&nbsp;*</span> {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"
@@ -416,14 +416,14 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center mb-1">
                   <span onClick={() => handleSort('Admin Status')}>
-                    Admin Status {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Admin Status <span style={{ color: 'red' }}>&nbsp;*</span> {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                 </div>
               </th>
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Interfaces')}>
-                    Interfaces {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Interfaces <span style={{ color: 'red' }}>&nbsp;*</span> {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"
@@ -455,7 +455,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Load Balance Weight')}>
-                    Load Balance Weight {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Load Balance Weight  {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"
@@ -487,7 +487,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Load Balance Mode')}>
-                    Load Balance Mode {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Load Balance Mode  {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"
@@ -519,7 +519,7 @@ const Elag = forwardRef(function Elag({  showNewElagForm, setShowNewElagForm }, 
               <th style={{ cursor: 'pointer' }}>
                 <div className="d-flex align-items-center">
                   <span onClick={() => handleSort('Is Dynamic Or Elastic')}>
-                    Is Dynamic Or Elastic {sortColumn === 'Is Dynamic Or Elastic' && (sortDirection === 'asc' ? '▲' : '▼')}
+                    Is Dynamic Or Elastic <span style={{ color: 'red' }}>&nbsp;*</span> {sortColumn === 'Is Dynamic Or Elastic' && (sortDirection === 'asc' ? '▲' : '▼')}
                   </span>
                   <button
                     className="ms-2 btn btn-sm"

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import {
   Accordion,
   AccordionItem,
@@ -52,8 +52,11 @@ const ACLRuleToAction = () => {
     return temp?.["Ingress Config"]?.["Rule To Action"];
   };
 
+  
+
   useEffect(() => {
     if (EditMap?.["Group ID"]) {
+      if (loading) return;
       setSelectedGroup(() => "group_" + EditMap["Group ID"]);
     }
   }, [EditMap]);
@@ -72,11 +75,31 @@ const ACLRuleToAction = () => {
     }
   }, [EditMap, selectedAction, pro_getrule2actiondata]);
 
-  useEffect(() => {
-    if (!selectedGroup || !selectedDevice) return;
+  const prevInputs = useRef({ deviceId: null, group: null });
+const hasFetched = useRef(false);
 
-    fetchGroupRule();
-  }, [EditMap?.["Group ID"], selectedGroup, selectedDevice]);
+useEffect(() => {
+  if (!selectedGroup || !selectedDevice || loading) return;
+
+  const deviceId = selectedDevice;
+  const group = selectedGroup;
+
+  const valuesChanged =
+    prevInputs.current.deviceId !== deviceId ||
+    prevInputs.current.group !== group;
+
+  if (!valuesChanged || hasFetched.current) return;
+
+  prevInputs.current = { deviceId, group };
+  hasFetched.current = true;
+
+  fetchGroupRule();
+}, [selectedDevice, selectedGroup]);
+
+useEffect(() => {
+  hasFetched.current = false;
+}, [selectedGroup, selectedDevice]);
+
 
   const fetchGroupRule = () => {
     setLoading(true);

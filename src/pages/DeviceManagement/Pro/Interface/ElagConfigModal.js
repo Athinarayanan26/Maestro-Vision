@@ -205,7 +205,7 @@ const toggleDeleteModal = () => {
                     <Row>
                         <Col md={6}>
                             <FormGroup>
-                                <Label for="elagId">ELAG ID</Label>
+                                <Label for="elagId">ELAG ID <span style={{ color: 'red' }}>&nbsp;*</span> </Label>
                                 <Input
                                     type="text"
                                     name="elagId"
@@ -218,7 +218,7 @@ const toggleDeleteModal = () => {
                         </Col>
                         <Col md={6}>
                             <FormGroup>
-                                <Label for="Admin Status">Admin Status</Label>
+                                <Label for="Admin Status">Admin Status <span style={{ color: 'red' }}>&nbsp;*</span></Label>
                                 <Input
                                     type="text"
                                     name="Admin Status"
@@ -233,7 +233,7 @@ const toggleDeleteModal = () => {
                     <Row>
                         <Col md={6}>
                             <FormGroup>
-                                <Label for="Is Dynamic Or Elastic">ELAG Type</Label>
+                                <Label for="Is Dynamic Or Elastic">ELAG Type <span style={{ color: 'red' }}>&nbsp;*</span> </Label>
                                 <Input
                                     type="select"
                                     name="Is Dynamic Or Elastic"
@@ -273,7 +273,7 @@ const toggleDeleteModal = () => {
                     <Row>
           <Col md={6}>
             <FormGroup>
-              <Label for="Interfaces">Interfaces </Label>
+              <Label for="Interfaces">Interfaces <span style={{ color: 'red' }}>&nbsp;*</span></Label>
               <Input
                 type="text"
                 name="Interfaces"

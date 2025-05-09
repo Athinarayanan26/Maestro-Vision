@@ -71,6 +71,7 @@ const ActionCreate = () => {
                         onChange={createNewAction.handleChange}
                         onBlur={createNewAction.handleBlur}
                         placeholder="Ex: name"
+                        
                       />
                     </div>
                     <div className="mb-1 with-30 ml-1">
