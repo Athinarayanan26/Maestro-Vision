@@ -3,6 +3,7 @@ package com.gsnms.scheduler.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.regex.*;
 
@@ -45,8 +46,21 @@ public class LldpStateDTO {
             this.chassisIdType = stateObj.has("chassis-id-type") ? stateObj.getString("chassis-id-type") : "";
             this.chassisId = stateObj.has("chassis-id") ? stateObj.getString("chassis-id") : "";
             this.age = stateObj.has("age") ? stateObj.getString("age") : "";
-          //  this.managementAddress = stateObj.has("management-address") ? stateObj.getString("management-address") : "";
-            extractVersionAndModel(this.systemDescription);
+            if (stateObj.has("management-address")) {
+                Object managementAddressObj = stateObj.get("management-address");
+
+                if (managementAddressObj instanceof JSONArray) {
+                    JSONArray jsonArray = (JSONArray) managementAddressObj;
+                    if (jsonArray.length() > 0) {
+                        this.managementAddress = jsonArray.getString(0); // Use the first address
+                    }
+                } else if (managementAddressObj instanceof String) {
+                    this.managementAddress = (String) managementAddressObj;
+                } else {
+                    this.managementAddress = null;
+                }
+            }
+        extractVersionAndModel(this.systemDescription);
     }
 
     public void extractVersionAndModel(String description) {
