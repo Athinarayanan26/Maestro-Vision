@@ -51,10 +51,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const contextData = useAdvancedPacketBroker() || {};
   const deviceId = contextData.deviceId || null;
   const [deletedActionId, setDeletedActionId] = useState(null);
-  const [selectedFromOptions, setSelectedFromOptions] = useState(null);
-  const [selectedCpuVlanInterfaces, setSelectedCpuVlanInterfaces] = useState(
-    []
-  );
+ 
   const [selectedEditCpuVlanInterfaces, setSelectedEditCpuVlanInterfaces] =
     useState([]);
   const [editActionData, setEditActionData] = useState({});
@@ -81,13 +78,15 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const [greEncapSwitchValue, setGreEncapSwitchValue] = useState(0);
   const [desensitizationSwitchValue, setDesensitizationSwitchValue] =
     useState(0);
-  const [refillDmacSwitchValue, setRefillDmacSwitchValue] = useState(0);
   const [sampleOutputSwitchValue, setSampleOutputSwitchValue] = useState(0);
-  const [macTagSwitchValue, setMacTagSwitchValue] = useState(0);
   const [selected, setSelected] = useState([]);
 
   const pro_getactiondatabyid = useSelector(
     (state) => state?.AdvancedPP_reducer?.pro_getactiondatabyid
+  );
+
+  const pro_getActionLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getActionLoading
   );
 
   const pro_getsflowconfig = useSelector(
@@ -112,11 +111,13 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
   useEffect(() => {
     if (!isNewAction) {
-      !pro_getactiondatabyid?.loader && handleAction(actionId);
+      if (!pro_getActionLoading && pro_getactiondatabyid.Id) {
+        handleAction(actionId);
+      }
     } else {
       setSelected([]);
     }
-  }, [pro_getactiondatabyid]);
+  }, [isNewAction, pro_getactiondatabyid, pro_getActionLoading]);
 
   const transformInputToOutput = (inputData) => {
     return Object.keys(inputData !== undefined ? inputData : {}).map((key) => ({
@@ -124,30 +125,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       label: key,
     }));
   };
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const response = await axios.post(GET_ELAG_STATS, {
-          deviceId: deviceIpAddress,
-        });
-        setSelectedFromOptions(
-          response !== undefined &&
-            response !== null &&
-            !Array.isArray(response)
-            ? response.Id
-            : {}
-        );
-      } catch (error) {
-        console.error("Error fetching data");
-      }
-    };
-
-    fetchData();
-    setSelectedFromOptions(
-      transformInputToOutput(pro_getsflowconfig["Interface Id"])
-    );
-  }, [dispatch]);
 
   const options = transformInputToOutput(pro_getsflowconfig["Interface Id"]);
 
@@ -590,14 +567,11 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     setRemoveGreSwitchValue(0);
     setGreEncapSwitchValue(0);
     setDesensitizationSwitchValue(0);
-    setRefillDmacSwitchValue(0);
     setSampleOutputSwitchValue(0);
-    setMacTagSwitchValue(0);
 
     // Reset selected interfaces
     setSelected(() => []);
 
-    setSelectedCpuVlanInterfaces([]);
     setSelectedEditCpuVlanInterfaces([]);
 
     // Clear the editActionData and actionId
@@ -1402,8 +1376,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
   const handleAction = (key) => {
     setEditActionData(
-      pro_getactiondatabyid["Id"][key] !== undefined
-        ? pro_getactiondatabyid["Id"][key]
+      pro_getactiondatabyid?.["Id"][key] !== undefined
+        ? pro_getactiondatabyid?.["Id"][key]
         : { Id: {} }
     );
 
@@ -1442,7 +1416,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     setmodal_list2(true);
   };
 
-  if (pro_getactiondatabyid?.loader) return <Loading />;
+  if (pro_getActionLoading) return <Loading />;
 
   return (
     <React.Fragment>
