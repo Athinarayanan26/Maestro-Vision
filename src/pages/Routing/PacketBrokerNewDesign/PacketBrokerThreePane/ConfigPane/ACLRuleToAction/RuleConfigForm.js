@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
   Input,
   Button,
@@ -54,8 +54,14 @@ const RuleConfigForm = ({
   const [selectedRuleTypes, setSelectedRuleTypes] = useState([]);
   const [combinedRules, setCombinedRules] = useState([]);
   const [selected, setSelected] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const hasFetched = useRef(false);
+  const prevValues = useRef({ deviceId: null, newRule: null, groupid: null });
+  
 
   useEffect(() => {
+    if (loading) return;
     if (selectedRule && selectedRule.ruleType) {
       if (selectedRule.ruleType === "combined") {
         setRuleType("combined");
@@ -145,6 +151,7 @@ const RuleConfigForm = ({
   }, [selectedRule, newRule]);
 
   useEffect(() => {
+    if (loading) return;
     if (!isEdit && !isNew && newRule !== "new") {
       // setIsEdit(true);
       setIsEdit(false);
@@ -157,12 +164,34 @@ const RuleConfigForm = ({
     }
   }, []);
 
+
   useEffect(() => {
-    if (!isNew && newRule && newRule !== "new" && !isRuleLoading) {
-      handleReload();
+    const valuesChanged =
+      prevValues.current.deviceId !== deviceId ||
+      prevValues.current.newRule !== newRule ||
+      prevValues.current.groupid !== groupid;
+  
+    if (loading ||
+      isRuleLoading ||
+      isNew ||
+      !newRule ||
+      newRule === "new" ||
+      !valuesChanged ||
+      hasFetched.current
+    ) {
+      return;
     }
+  
+    prevValues.current = { deviceId, newRule, groupid };
+    hasFetched.current = true;
+  
+    handleReload();
   }, [deviceId, newRule, groupid]);
 
+  useEffect(() => {
+    hasFetched.current = false;
+  }, [newRule]);
+  
   const handleResetType = (typeValue) => {
     const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
     const newFormData = { ...formData };
