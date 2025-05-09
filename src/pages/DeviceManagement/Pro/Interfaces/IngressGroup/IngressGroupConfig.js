@@ -462,7 +462,7 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
               <RuleToActionEditor
                 value={
                   configData[selectedInterfaces]?.[REVERSE_NAME_MAP[section]]?.[
-                  "Rule To Action"
+                    "Rule To Action"
                   ]
                 }
                 onChange={(newValue) =>
@@ -477,10 +477,10 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
         <Col md={2}>
           <FormGroup className="p-0">
             <Label for={fieldId} className="text-wrap mb-2">
-              {label === 'Alias' ? (
+              {label === "Alias" ? (
                 <label>
                   {label}
-                  <span style={{ color: 'red' }}>&nbsp;*</span>
+                  <span style={{ color: "red" }}>&nbsp;*</span>
                 </label>
               ) : (
                 <label>{label}</label>
@@ -507,7 +507,6 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
               }
               aria-label={label}
               {...config}
-
             />
           </FormGroup>
         </Col>
@@ -586,8 +585,8 @@ const IngressGroupConfig = forwardRef(function IngressGroupConfig(props, ref) {
                 value === null
                   ? ""
                   : Array.isArray(value)
-                    ? value.join(", ")
-                    : String(value)
+                  ? value.join(", ")
+                  : String(value)
               );
             })}
           </Row>

@@ -525,7 +525,7 @@ const Systemstatus = () => {
                   {cores.map(([core]) => (
                     <th key={core}>{core}</th>
                   ))}
-                  <th>Worker CPU</th>
+                  {/* <th>Worker CPU</th> */}
                 </tr>
               </thead>
               <tbody>
@@ -533,7 +533,7 @@ const Systemstatus = () => {
                   {cores.map(([_, usage]) => (
                     <td key={_}>{parseFloat(usage).toFixed(1)}%</td>
                   ))}
-                  <td>{parseFloat(workerCpu).toFixed(1)}%</td>
+                  {/* <td>{parseFloat(workerCpu).toFixed(1)}%</td> */}
                 </tr>
               </tbody>
             </Table>

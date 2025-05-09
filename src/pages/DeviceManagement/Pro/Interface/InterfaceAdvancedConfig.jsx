@@ -29,6 +29,24 @@ import CommonFormField from "../../../../common/CommonFormField";
 
 const NON_EDITABLE_FIELDS = ["Fec", "Mode", "Speed"];
 
+// Helper function to determine available speeds based on Interface ID pattern
+const getSpeedOptions = (interfaceId) => {
+  if (!interfaceId) return [];
+  
+  // If interface ID is exactly C1, C2, etc.
+  if (/^C\d+$/.test(interfaceId)) {
+    return [100000, 40000];
+  }
+  
+  // If interface ID follows the pattern C1_1, C2_1, etc.
+  if (/^C\d+_\d+$/.test(interfaceId)) {
+    return [25000, 10000];
+  }
+  
+  // Default fallback speeds
+  return [10000, 1000];
+};
+
 const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
   const dispatch = useDispatch();
   const { id: deviceId } = useParams();
@@ -38,7 +56,8 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
   const [editedData, setEditedData] = useState(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
+  const [speedOptions, setSpeedOptions] = useState([]);
+  
   const {
     pro_getinterfaceinitconfig,
     pro_getinterfaceinitinfo,
@@ -77,6 +96,14 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
     }
   }, [port]);
 
+  // Update speed options when interface ID changes
+  useEffect(() => {
+    if (selectedInterfaceId) {
+      const options = getSpeedOptions(selectedInterfaceId);
+      setSpeedOptions(options);
+    }
+  }, [selectedInterfaceId]);
+
   useEffect(() => {
     if (selectedInterfaceId) {
       fetchInterfaceConfig();
@@ -91,10 +118,18 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
         ...raw,
         Speed: raw.Speed ? parseInt(raw.Speed) : "",
       };
+      
+      // Ensure speed is within allowed options for this interface type
+      if (parsed.Speed && speedOptions.length > 0) {
+        if (!speedOptions.includes(parsed.Speed)) {
+          parsed.Speed = speedOptions[0]; // Set to first available option if current is invalid
+        }
+      }
+      
       setInterfaceData(parsed);
       setEditedData(parsed);
     }
-  }, [pro_getinterfaceinitconfig]);
+  }, [pro_getinterfaceinitconfig, speedOptions]);
 
   const handleFieldChange = (field, value) => {
     setEditedData((prev) => ({
@@ -211,6 +246,29 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
     }
   };
 
+  // Custom CommonFormField wrapper for Speed to show dynamic speed options
+  const SpeedFormField = () => {
+    return (
+      <div className="form-group">
+        <label htmlFor="Speed">Speed</label>
+        <Input
+          type="select"
+          id="Speed"
+          name="Speed"
+          value={editedData?.Speed || ""}
+          onChange={(e) => handleFieldChange("Speed", e.target.value)}
+        >
+          <option value="" disabled>Select Speed</option>
+          {speedOptions.map((speed) => (
+            <option key={speed} value={speed}>
+              {speed}
+            </option>
+          ))}
+        </Input>
+      </div>
+    );
+  };
+
   if (pro_getinterfaceinitinfoLoading) {
     return (
       <div className="text-center my-5">
@@ -226,23 +284,25 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
   return (
     <div className="position-relative">
       <div className="d-flex align-items-center justify-content-between gap-2 p-2 bg-white rounded">
-        {!port && (
-          <Input
-            type="select"
-            value={selectedInterfaceId || ""}
-            onChange={(e) => setSelectedInterfaceId(e.target.value)}
-          >
-            <option value="" disabled hidden>
-              Select an Interface
-            </option>
-            {pro_getinterfaceinitinfo &&
-              Object.keys(pro_getinterfaceinitinfo).map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-          </Input>
-        )}
+        <div>
+          {!port && (
+            <Input
+              type="select"
+              value={selectedInterfaceId || ""}
+              onChange={(e) => setSelectedInterfaceId(e.target.value)}
+            >
+              <option value="" disabled hidden>
+                Select an Interface
+              </option>
+              {pro_getinterfaceinitinfo &&
+                Object.keys(pro_getinterfaceinitinfo).map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+            </Input>
+          )}
+        </div>
       </div>
       <div className="p-2">
         {pro_getinterfaceinitconfigLoading ? (
@@ -293,7 +353,7 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
                 </Row>
                 <Row>
                   {Object.entries(editedData)
-                    .filter(([field]) => NON_EDITABLE_FIELDS.includes(field))
+                    .filter(([field]) => NON_EDITABLE_FIELDS.includes(field) && field !== "Speed")
                     .map(([field, value]) => (
                       <Col sm={6} md={4} className="mb-3" key={field}>
                         <CommonFormField
@@ -304,6 +364,9 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
                         />
                       </Col>
                     ))}
+                  <Col sm={6} md={4} className="mb-3">
+                    <SpeedFormField />
+                  </Col>
                 </Row>
               </CardBody>
             </Card>
