@@ -79,7 +79,6 @@ const InventoryManagementList = (props) => {
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
   const [licenseKey, setLicenseKey] = useState("");
-  const [isLicenseKeyChanged, setIsLicenseKeyChanged] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
@@ -96,6 +95,7 @@ const InventoryManagementList = (props) => {
   const history = useNavigate();
   const tog_list = () => {
     setmodal_list(!modal_list);
+    setDeviceName("SONIC");
   };
   const tableRef = useRef(null);
   useEffect(() => {
@@ -2183,7 +2183,8 @@ const InventoryManagementList = (props) => {
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.
           <br></br>
-          <b>3.</b>To delete devices: Select device(s) with checkboxes → Click 3-dot menu ( ⋮ ) → Choose Delete → Confirm removal.
+          <b>3.</b>To delete devices: Select device(s) with checkboxes → Click
+          3-dot menu ( ⋮ ) → Choose Delete → Confirm removal.
           <br></br>
           <b>4.</b> Click on manage button{" "}
           <img src={manage_devices} height={40} /> to edit device
