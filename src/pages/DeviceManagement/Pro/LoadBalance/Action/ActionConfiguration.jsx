@@ -46,6 +46,7 @@ import {
   timeStampingParams,
   vxlanEncapsulationParams,
 } from "./helperFuction";
+import { Loading } from "../../Interfaces/IngressGroup/IngressCommon.jsx";
 
 const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const dispatch = useDispatch();
@@ -99,7 +100,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   );
 
   useEffect(() => {
-    dispatch(getSflowConfigData(deviceIpAddress));
+    dispatch(getSflowConfigData(deviceIpAddress || deviceId));
   }, [dispatch, deviceIpAddress]);
 
   useEffect(() => {
@@ -116,7 +117,9 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
   useEffect(() => {
     if (!isNewAction) {
-      pro_getactiondatabyid && handleAction(actionId);
+      console.log("pro_getactiondatabyid", pro_getactiondatabyid);
+
+      !pro_getactiondatabyid?.loader && handleAction(actionId);
     } else {
       setSelected([]);
     }
@@ -895,7 +898,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
             : editActionData["Additional Action"]["Edit MAC"][param];
         }
       });
-      console.log("edit_mac", edit_mac);
+      // console.log("edit_mac", edit_mac);
 
       const add_mac_tag = {};
       macTagParams.forEach((param) => {
@@ -1390,7 +1393,7 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
       const cleanedRequestParams = deepClean(requestParams);
 
-      console.log("Final cleaned requestParams ➡️", cleanedRequestParams);
+      // console.log("Final cleaned requestParams ➡️", cleanedRequestParams);
 
       dispatch(updateActionData(cleanedRequestParams));
       updateAction.resetForm();
@@ -1737,6 +1740,8 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     }
     setmodal_list2(true);
   };
+
+  if (pro_getactiondatabyid?.loader) return <Loading />;
 
   return (
     <React.Fragment>
