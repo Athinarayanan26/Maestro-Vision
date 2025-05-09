@@ -996,15 +996,15 @@ const DeviceManagentSetupFlow = ({
           {selectedDeviceOSVersion === "OCTEONTX" && (
             <>
               <Panel position="top-left" className="d-none d-md-block">
-                Network Ports 
+                Network Ports
                 {/* ({fromCount}) */}
               </Panel>
               <Panel position="top-center" className="d-none d-md-block">
                 Dynamic Filter
-                 {/* ({mapCount}) */}
+                {/* ({mapCount}) */}
               </Panel>
               <Panel position="top-right" className="d-none d-md-block">
-                Tool Ports 
+                Tool Ports
                 {/* ({toCount}) */}
               </Panel>
             </>

@@ -6,7 +6,6 @@ import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import {
   getActionData,
   getIngressConfigData,
-  getAclConfigData,
 } from "../../../../../store/AdvancedPacketBroker/action";
 import ActionConfiguration from "../../../../DeviceManagement/Pro/LoadBalance/Action/ActionConfiguration";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
@@ -16,16 +15,7 @@ import { ReactComponent as Por } from "../../../../../assets/images/packetbroker
 import { TabContent, TabPane } from "reactstrap";
 import { GoDotFill } from "react-icons/go";
 import "react-toastify/dist/ReactToastify.css";
-
-import {
-  ModalFooter,
-  Row,
-  Col,
-  ModalHeader,
-  ModalBody,
-  Modal,
-  UncontrolledTooltip,
-} from "reactstrap";
+import { ModalHeader, Modal, UncontrolledTooltip } from "reactstrap";
 
 const InterfaceList = React.memo(function InterfaceList() {
   const {
@@ -89,21 +79,10 @@ const InterfaceList = React.memo(function InterfaceList() {
     (state) => state.AdvancedPP_reducer.pro_getactiondata
   );
 
-  const pro_getsflowconfig = useSelector(
-    (state) => state.AdvancedPP_reducer.pro_getsflowconfig
-  );
-
   const pro_getrule2actiondata = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
   );
 
-  const transformInputToOutput = (inputData) => {
-    return Object.keys(inputData !== undefined ? inputData : {}).map((key) => ({
-      value: key,
-      label: key,
-    }));
-  };
-  const options = transformInputToOutput(pro_getsflowconfig["Interface Id"]);
   const tog_list = () => {
     setActionForm(!actionForm);
   };
@@ -136,7 +115,6 @@ const InterfaceList = React.memo(function InterfaceList() {
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
         requestBody
       );
-      console.log("Response ::: ---- ", response);
 
       const devices = [
         ...(response?.deviceListResponseDTO || []),
@@ -247,13 +225,12 @@ const InterfaceList = React.memo(function InterfaceList() {
   );
 
   useEffect(() => {
-  if (!selectedDevice && deviceList.length > 0) {
-    const firstDevice = deviceList[0];
-    handleDefaultDeviceSelect(firstDevice.deviceId, firstDevice.osVersion);
-    setEditMap(null);
-  }
-}, [selectedDevice, deviceList]);
-
+    if (!selectedDevice && deviceList.length > 0) {
+      const firstDevice = deviceList[0];
+      handleDefaultDeviceSelect(firstDevice.deviceId, firstDevice.osVersion);
+      setEditMap(null);
+    }
+  }, [selectedDevice, deviceList]);
 
   const handleDeviceSelect = useCallback(
     (deviceId, osVersion) => {

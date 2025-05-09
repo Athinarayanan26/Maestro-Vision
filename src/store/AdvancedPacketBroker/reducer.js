@@ -158,7 +158,7 @@ const INIT_STATE = {
   pro_deleteaclruledata: [],
   pro_getgroupdata: [],
   pro_getgroupruledata: [],
-  pro_getgroupPriorityData:[],
+  pro_getgroupPriorityData: [],
   pro_groupLoading: true,
   pro_groupRuleByIdLoading: true,
   pro_getgroupRuleByIddata: [],
@@ -539,14 +539,12 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_actionLoading: false,
-
         pro_getactiondata: action.payload,
       };
     case PRO_GET_ACTION_FAIL:
       return {
         ...state,
         pro_actionLoading: false,
-
         error: action.payload,
       };
 
@@ -554,20 +552,18 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_getActionLoading: true,
-        pro_getactiondatabyid: { loader: true, ...action.payload },
       };
 
     case PRO_GET_ACTION_SUCCESS_ID:
       return {
         ...state,
         pro_getActionLoading: false,
-        pro_getactiondatabyid: { loader: false, ...action.payload },
+        pro_getactiondatabyid: action.payload,
       };
     case PRO_GET_ACTION_FAIL_ID:
       return {
         ...state,
         pro_getActionLoading: false,
-        pro_getactiondatabyid: { loader: false },
         error: action.payload,
       };
 
