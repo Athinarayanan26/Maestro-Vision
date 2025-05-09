@@ -226,23 +226,25 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
   return (
     <div className="position-relative">
       <div className="d-flex align-items-center justify-content-between gap-2 p-2 bg-white rounded">
-        {!port && (
-          <Input
-            type="select"
-            value={selectedInterfaceId || ""}
-            onChange={(e) => setSelectedInterfaceId(e.target.value)}
-          >
-            <option value="" disabled hidden>
-              Select an Interface
-            </option>
-            {pro_getinterfaceinitinfo &&
-              Object.keys(pro_getinterfaceinitinfo).map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-          </Input>
-        )}
+        <div>
+          {!port && (
+            <Input
+              type="select"
+              value={selectedInterfaceId || ""}
+              onChange={(e) => setSelectedInterfaceId(e.target.value)}
+            >
+              <option value="" disabled hidden>
+                Select an Interface
+              </option>
+              {pro_getinterfaceinitinfo &&
+                Object.keys(pro_getinterfaceinitinfo).map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+            </Input>
+          )}
+        </div>
       </div>
       <div className="p-2">
         {pro_getinterfaceinitconfigLoading ? (
