@@ -227,10 +227,8 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.ok(systemInfoDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting System Info to JSON", e);
-//            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
-
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
-        return null;
     }
 
     @Override
