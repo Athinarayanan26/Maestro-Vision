@@ -297,7 +297,7 @@ public class SonicDeviceService {
 
             if (!device.getLldp().equals(sonicLLDPResponseDTOList))
                 System.out.println("......Going to UPDATE INTERFACES.....");
-            updateInterfaces(lldpList, device);
+            //updateInterfaces(lldpList, device);
             updateInterfaceStat(device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
