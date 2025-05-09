@@ -46,7 +46,7 @@ const LoadBalance = () => {
   );
 
   useEffect(() => {
-    if (deviceId) {
+    if (deviceId && pro_actionLoading) {
       setActiveTab("");
       dispatch(getActionData({ deviceId }));
     }
