@@ -1,15 +1,15 @@
 package com.gsnms.server.service.device;
 
+import com.arangodb.springframework.repository.ArangoRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advanceResponse.acl.AclDTO;
+import com.gsnms.server.dto.advanceResponse.lldp.LldpTopologyDTO;
 import com.gsnms.server.entity.*;
 
-import com.gsnms.server.entity.advance.AclEntity;
-import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
-import com.gsnms.server.entity.advance.IngressEntity;
-import com.gsnms.server.entity.advance.RuleToActionEntity;
+import com.gsnms.server.entity.InterfaceStatisticsEntity;
+import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.service.common.CommonService;
@@ -167,6 +167,8 @@ public class DeviceServiceImpl implements DeviceService {
     private LldpRepository lldpRepository;
     @Autowired
     private DeviceRepository devicesRepository;
+    @Autowired
+    private AdvLldpRepository advLldpRepository;
 
     public static String toJsonString(Map<String, String> map) {
         try {
@@ -2144,9 +2146,8 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
 
-    public ResponseEntity<List<LldpDTO>> getLldpResponse() {
-        List<LldpDTO> lldpResponseDTOList = new ArrayList<>();
-
+    public ResponseEntity<Object> getLldpResponse() {
+        List<Object> lldpResponseDTOList = new ArrayList<>();
         Iterable<DevicesEntity> devicesEntities = devicesRepository.findAll();
 
         devicesEntities.forEach(device -> {
@@ -2160,10 +2161,6 @@ public class DeviceServiceImpl implements DeviceService {
                     if (lldpEntity.getName().startsWith("Ethernet")) {
                         filteredLldpEntities.add(lldpEntity);
                     }
-
-
-
-
                 }
                 if (!filteredLldpEntities.isEmpty()) {
                     lldpResponseDTOList.add(new LldpDTO(device.getDeviceId(),
@@ -2173,6 +2170,35 @@ public class DeviceServiceImpl implements DeviceService {
                 }
             }
         });
+        //OCteontx LLDP
+        List<AdvlldpEntity> lldpList = (List<AdvlldpEntity>) advLldpRepository.findAll();
+
+        for (AdvlldpEntity entity : lldpList) {
+            String deviceId = entity.getDeviceId();
+            Optional<SystemEntity> systemEntityOpt = systemRepository.findByDeviceId(deviceId);
+            String platform = null;
+            String hostName = null;
+            String release_version = null;
+
+            if (systemEntityOpt.isPresent()) {
+                SystemEntity system = systemEntityOpt.get();
+                Object systemInfoObj = system.getInfo();
+
+                if (systemInfoObj instanceof Map) {
+                    Map<String, Object> sysInfoMap = (Map<String, Object>) systemInfoObj;
+
+                    platform = (String) sysInfoMap.getOrDefault("platform_name", null);
+                    hostName = (String) sysInfoMap.getOrDefault("host_name", null);
+                    release_version = (String) sysInfoMap.getOrDefault("release_version", null);
+                }
+            }
+            Object statObj = entity.getStat();
+
+            Map<String, Object> stringObjectMap = (Map<String, Object>) entity.getStat();
+
+            LldpTopologyDTO lldpTopologyDTO = new LldpTopologyDTO(deviceId, platform, hostName, release_version, stringObjectMap);
+            lldpResponseDTOList.add(lldpTopologyDTO);
+        }
         return ResponseEntity.ok(lldpResponseDTOList);
     }
 }

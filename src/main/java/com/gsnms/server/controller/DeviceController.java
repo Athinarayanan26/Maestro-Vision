@@ -288,7 +288,7 @@ public class DeviceController {
     }
 
     @GetMapping("/lldp")
-    public ResponseEntity<List<LldpDTO>> getLldpResponse() {
+    public ResponseEntity<Object> getLldpResponse() {
         return deviceService.getLldpResponse();
     }
 }
