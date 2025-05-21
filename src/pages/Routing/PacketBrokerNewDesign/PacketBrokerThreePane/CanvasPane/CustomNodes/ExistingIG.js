@@ -41,10 +41,6 @@ export function ExistingIG({
       EMPTY_ARRAY
   );
 
-  const pro_getActionLoading = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getActionLoading
-  );
-
   const edges = useStore((store) => store.edges);
 
   const connectedToSource = useMemo(

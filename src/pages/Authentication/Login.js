@@ -3,10 +3,8 @@ import {
   Card,
   CardBody,
   Col,
-  Container,
   Input,
   Label,
-  Row,
   Button,
   Form,
   FormFeedback,
@@ -15,31 +13,18 @@ import {
 } from "reactstrap";
 import ParticlesAuth from "../AuthenticationInner/ParticlesAuth";
 import { ToastContainer, toast } from "react-toastify";
-//redux
 import { useSelector, useDispatch } from "react-redux";
-
 import { Link } from "react-router-dom";
-
-// Formik validation
 import * as Yup from "yup";
 import { useFormik } from "formik";
 
-// actions
-import {
-  loginUser,
-  loginSuccess,
-  socialLogin,
-  resetLoginFlag,
-} from "../../store/actions";
-
+import { loginUser, resetLoginFlag } from "../../store/actions";
 import logoLight from "../../assets/images/ECI_LOGO-transformed.png";
-//Import config
-import { facebook, google } from "../../config";
-
 import withRouter from "../../Components/Common/withRouter";
 
 const Login = (props) => {
   const dispatch = useDispatch();
+
   const { user, errorMsg, loading, error } = useSelector((state) => ({
     user: state.Account.user,
     errorMsg: state.Login.errorMsg,
@@ -47,25 +32,16 @@ const Login = (props) => {
     error: state.Login.error,
   }));
 
-  const [userLogin, setUserLogin] = useState([]);
   const [passwordShow, setPasswordShow] = useState(false);
 
-  useEffect(() => {
-    if (user && user) {
-      setUserLogin({
-        email: user.user.email,
-        password: user.user.confirm_password,
-      });
-    }
-  }, [user]);
+  const initialEmail = user?.user?.email || "";
+  const initialPassword = user?.user?.confirm_password || "";
 
   const validation = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: true,
-
     initialValues: {
-      email: userLogin.email || "" || "",
-      password: userLogin.password || "" || "",
+      email: initialEmail,
+      password: initialPassword,
     },
     validationSchema: Yup.object({
       email: Yup.string().required("Please Enter Your Username"),
@@ -76,186 +52,111 @@ const Login = (props) => {
     },
   });
 
-  const signIn = (res, type) => {
-    if (type === "google" && res) {
-      const postData = {
-        name: res.profileObj.name,
-        email: res.profileObj.email,
-        token: res.tokenObj.access_token,
-        idToken: res.tokenId,
-      };
-      dispatch(socialLogin(postData, props.router.navigate, type));
-    } else if (type === "facebook" && res) {
-      const postData = {
-        name: res.name,
-        email: res.email,
-        token: res.accessToken,
-        idToken: res.tokenId,
-      };
-      dispatch(socialLogin(postData, props.router.navigate, type));
+  // Show error toast once
+  useEffect(() => {
+    if (loading && error) {
+      toast.error("Invalid username and password, SSH connection failed!", {
+        position: toast.POSITION.TOP_RIGHT,
+        toastId: "loginError",
+        autoClose: 3000,
+      });
     }
-  };
-  if(loading == true && error == true){
-    toast.error("Invalid username and password, SSH connection failed!.", {
-      position: toast.POSITION.TOP_RIGHT,
-      toastId: "loginError",
-      autoClose: 3000,
-    });
-  }
+  }, [loading, error]);
+
   useEffect(() => {
     if (error) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         dispatch(resetLoginFlag());
       }, 3000);
+      return () => clearTimeout(timer);
     }
   }, [dispatch, error]);
 
   document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "MV-NMS" + " Login";
+    process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS Login";
+
   return (
     <React.Fragment>
       <ParticlesAuth>
         <div className="auth-page-content">
-          {/* <Container> */}
-          {/* <Row>
-              <Col lg={12}>
-                <div className="text-center mt-sm-5 mb-4 text-white-50">
-                  <div>
-                    <Link to="/" className="d-inline-block auth-logo">
-                      <img src={logoLight} alt="" height="20" />
-                    </Link>
-                  </div>
-                </div>
-              </Col>
-            </Row> */}
+          <Card className="mt-4" style={{ width: "400px", margin: "auto" }}>
+            <CardBody className="p-4">
+              {errorMsg && <Alert color="danger">{errorMsg}</Alert>}
+              <div className="p-2 mt-1">
+                <Form onSubmit={validation.handleSubmit}>
+                  <Col lg={12}>
+                    <div className="text-center mb-4">
+                      <Link to="/" className="d-inline-block auth-logo">
+                        <img src={logoLight} alt="ECI Logo" height="120" />
+                      </Link>
+                    </div>
+                  </Col>
 
-          <Row className="justify-content-center">
-            <Col md={6} lg={6} xl={6}>
-              <Card className="mt-4" style={{ width: "400px", margin: "auto" }}>
-                <CardBody className="p-4">
-                  {errorMsg && errorMsg ? (
-                    <Alert color="danger"> {errorMsg} </Alert>
-                  ) : null}
-                  <div className="p-2 mt-1">
-                    <Form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        validation.handleSubmit();
-                        return false;
-                      }}
-                      action="#"
+                  <div className="mb-3">
+                    <Label htmlFor="email">Username</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="text"
+                      placeholder="Enter Username"
+                      value={validation.values.email}
+                      onChange={validation.handleChange}
+                      onBlur={validation.handleBlur}
+                      invalid={
+                        validation.touched.email && validation.errors.email
+                      }
+                    />
+                    <FormFeedback>{validation.errors.email}</FormFeedback>
+                  </div>
+
+                  <div className="mb-3">
+                    <Label htmlFor="password-input">Password</Label>
+                    <div className="position-relative auth-pass-inputgroup mb-3">
+                      <Input
+                        id="password-input"
+                        name="password"
+                        type={passwordShow ? "text" : "password"}
+                        placeholder="Enter Password"
+                        className="form-control pe-5"
+                        value={validation.values.password}
+                        onChange={validation.handleChange}
+                        onBlur={validation.handleBlur}
+                        invalid={
+                          validation.touched.password &&
+                          validation.errors.password
+                        }
+                      />
+                      <FormFeedback>{validation.errors.password}</FormFeedback>
+                      <button
+                        type="button"
+                        className="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted"
+                        onClick={() => setPasswordShow((prev) => !prev)}
+                      >
+                        <i className="ri-eye-fill align-middle" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <Button
+                      type="submit"
+                      color="success"
+                      className="w-100"
+                      disabled={loading && !error}
                     >
-                      <Col lg={12}>
-                        <div className="text-left mb-4 text-white-50 text-center">
-                          <div>
-                            <Link to="/" className="d-inline-block auth-logo">
-                              <img src={logoLight} alt="" height="120" />
-                            </Link>
-                          </div>
-                        </div>
-                      </Col>
-
-                      <div className="mb-3">
-                        <Label htmlFor="email" className="form-label">
-                          Username
-                        </Label>
-                        <Input
-                          name="email"
-                          className="form-control"
-                          placeholder="Enter Username"
-                          type="text"
-                          onChange={validation.handleChange}
-                          onBlur={validation.handleBlur}
-                          value={validation.values.email || ""}
-                          required
-                        />
-                      </div>
-
-                      <div className="mb-3">
-                        <div className="float-end">
-                          {/* <Link to="/forgot-password" className="text-muted">
-                              Forgot password?
-                            </Link> */}
-                        </div>
-                        <Label className="form-label" htmlFor="password-input">
-                          Password
-                        </Label>
-                        <div className="position-relative auth-pass-inputgroup mb-3">
-                          <Input
-                            name="password"
-                            value={validation.values.password || ""}
-                            type={passwordShow ? "text" : "password"}
-                            className="form-control pe-5"
-                            placeholder="Enter Password"
-                            onChange={validation.handleChange}
-                            onBlur={validation.handleBlur}
-                            invalid={
-                              validation.touched.password &&
-                              validation.errors.password
-                                ? true
-                                : false
-                            }
-                          />
-                          {validation.touched.password &&
-                          validation.errors.password ? (
-                            <FormFeedback type="invalid">
-                              {validation.errors.password}
-                            </FormFeedback>
-                          ) : null}
-                          <button
-                            className="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted"
-                            type="button"
-                            id="password-addon"
-                            onClick={() => setPasswordShow(!passwordShow)}
-                          >
-                            <i className="ri-eye-fill align-middle"></i>
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* <div className="form-check">
-                          <Input
-                            className="form-check-input"
-                            type="checkbox"
-                            value=""
-                            id="auth-remember-check"
-                          />
-                          <Label
-                            className="form-check-label"
-                            htmlFor="auth-remember-check"
-                          >
-                            Remember me
-                          </Label>
-                        </div> */}
-
-                      <div className="mt-4">
-                        <Button
-                          disabled={error ? null : loading ? true : false}
-                          color="success"
-                          className="btn btn-success w-100"
-                          type="submit"
-                        >
-                          {error ? null : loading ? (
-                            <Spinner size="sm" className="me-2">
-                              {" "}
-                              Loading...{" "}
-                            </Spinner>
-                          ) : null}
-                          Sign In
-                        </Button>
-                      </div>
-                    </Form>
+                      {loading && !error && (
+                        <Spinner size="sm" className="me-2" />
+                      )}
+                      Sign In
+                    </Button>
                   </div>
-                </CardBody>
-              </Card>
-            </Col>
-          </Row>
-          {/* </Container> */}
+                </Form>
+              </div>
+            </CardBody>
+          </Card>
         </div>
       </ParticlesAuth>
-      <ToastContainer/>
+      <ToastContainer />
     </React.Fragment>
   );
 };

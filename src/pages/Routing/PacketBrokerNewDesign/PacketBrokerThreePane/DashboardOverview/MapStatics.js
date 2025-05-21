@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { getRuleStatData } from "../../../../../store/actions";
 import { useSelector, useDispatch } from "react-redux";
-import { BasicColumn2 , StatisticsChart} from "../../../../Charts/ColumnCharts";
+import { BasicColumn2, StatisticsChart } from "../../../../Charts/ColumnCharts";
 import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
@@ -113,13 +113,20 @@ const MapRuleStatics = (props) => {
               Enter number of top rules
             </UncontrolledTooltip>
             <input
-
               autoComplete="off"
               id="numberoftoprules"
               type="number"
-              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+              onFocus={(e) =>
+                e.target.addEventListener(
+                  "wheel",
+                  function (e) {
+                    e.preventDefault();
+                  },
+                  { passive: false }
+                )
+              }
               value={statnumber}
-              style={{ padding:"0px 5px" , height:"38px" }}
+              style={{ padding: "0px 5px", height: "38px" }}
               min="1"
               className="form-control w-100"
               onInput={(event) => setStatnumber(event.target.value)}
@@ -128,14 +135,18 @@ const MapRuleStatics = (props) => {
           </label>
         </Col>
 
-        <Col md={8} className="d-flex justify-content-center" style={{padding:"0px"}}>
+        <Col
+          md={8}
+          className="d-flex justify-content-center"
+          style={{ padding: "0px" }}
+        >
           <label htmlFor="ruleidsepbycomma" className="radio-label w-100">
             <input
               autoComplete="off"
               type="radio"
               id="ruleidsepbycomma"
               value="search"
-              style={{marginRight:"0px"}}
+              style={{ marginRight: "0px" }}
               checked={status === "search"}
               onChange={handleModeChange}
             />
@@ -162,25 +173,42 @@ const MapRuleStatics = (props) => {
         </Col>
       </Row>
       <Row className="mt-2 w-100">
-      <Col md={12} className="d-flex justify-content-center align-items-center">
+        <Col
+          md={12}
+          className="d-flex justify-content-center align-items-center"
+        >
           {status === "select" ? (
             <span className="radio-label w-100 text-center">
-              <p style={{ fontSize: '14px', margin: "0 auto" }}>
-                Map {EditMap?.mapId}: Top {isNaN(statnumber) ? "" : statnumber} Active Flows ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})
+              <p style={{ fontSize: "14px", margin: "0 auto" }}>
+                Map {EditMap?.mapId}: Top {isNaN(statnumber) ? "" : statnumber}{" "}
+                Active Flows (
+                {statLabel
+                  .map((label) => label.replace("Rule ", ""))
+                  .join(", ")}
+                )
               </p>
             </span>
           ) : (
             <span className="radio-label w-100 text-center">
-              <p style={{ fontSize: '14px', margin: "0 auto" }}>Stats of Specified Rules ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})</p>
+              <p style={{ fontSize: "14px", margin: "0 auto" }}>
+                Stats of Specified Rules (
+                {statLabel
+                  .map((label) => label.replace("Rule ", ""))
+                  .join(", ")}
+                )
+              </p>
             </span>
           )}
         </Col>
       </Row>
       <Row>
         <Col md={12}>
-          <div className="chart-container" style={{ width: '100%' }}>
-            <BasicColumn2 data={statData}
-              label={statLabel} dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]' />
+          <div className="chart-container" style={{ width: "100%" }}>
+            <BasicColumn2
+              data={statData}
+              label={statLabel}
+              dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+            />
           </div>
         </Col>
       </Row>
