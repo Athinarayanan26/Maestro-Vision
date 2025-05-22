@@ -16,11 +16,13 @@ import { getAlarmsData } from "../../store/TopologyLogs/action";
 const MyCartDropdown = () => {
   const dispatch = useDispatch();
   const cardItemTotal = useRef(null);
-  const [firstTwoLetters, setFirstTwoLetters] = useState('');
+  const [firstTwoLetters, setFirstTwoLetters] = useState("");
   const [isCartDropdown, setIsCartDropdown] = useState(false);
-  
-  const alarmsData = useSelector((state) => state.TopologyLogsData.getAlarmsData);
-  
+
+  const alarmsData = useSelector(
+    (state) => state.TopologyLogsData.getAlarmsData
+  );
+
   const AlarmsLogData = useMemo(() => {
     return alarmsData?.slice(0, 5) || [];
   }, [alarmsData]);
@@ -60,7 +62,6 @@ const MyCartDropdown = () => {
     } else {
       ecart.style.display = "none";
     }
-
   };
 
   return (
@@ -94,14 +95,22 @@ const MyCartDropdown = () => {
               <Col>
                 <h6 className="m-0 fs-16 fw-semibold"> Latest Events</h6>
               </Col>
-              <div className="col-auto" style={{cursor:"pointer"}}  onClick={()=>setIsCartDropdown(!isCartDropdown)}>
-                <span className="badge  badge-soft-info fs-13" >
+              <div
+                className="col-auto"
+                style={{ cursor: "pointer" }}
+                onClick={() => setIsCartDropdown(!isCartDropdown)}
+              >
+                <span className="badge  badge-soft-info fs-13">
                   <span className="cartitem-badge">close</span>
                 </span>
               </div>
               <div className="col-auto">
                 <span className="badge badge-soft-warning fs-13">
-                  <span className="cartitem-badge"> {AlarmsLogData?.length} </span> LOGS
+                  <span className="cartitem-badge">
+                    {" "}
+                    {AlarmsLogData?.length}{" "}
+                  </span>{" "}
+                  LOGS
                 </span>
               </div>
             </Row>
@@ -166,6 +175,7 @@ const MyCartDropdown = () => {
             <Link
               to="/events"
               className="btn btn-success text-center w-100"
+              onClick={toggleCartDropdown}
             >
               View All Events
             </Link>
