@@ -189,37 +189,23 @@ public class AdvanceCommonUtils {
 
     }
 
-//    public String getUserLogin(String device) {
-//        try {
-//            ServerApplication.disableSSLVerification();
-//            Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(device);
-//            AdvanceDeviceEntity advanceDeviceEntity;
-//            if (devicesEntityOptional.isPresent()) {
-//                advanceDeviceEntity = devicesEntityOptional.get();
-//                return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
-//            }
-//        } catch (Exception e) {
-//            System.out.println("device details"+device);
-//            LOGGER.error("Error while getting Login into device: " + device, e);
-//              return ResponseEntity.ok(new BaseResponseDTO("Unauthorized", 500));
-//
-//        }
-//    }
-
     public String getUserLogin(String device) {
         try {
             ServerApplication.disableSSLVerification();
             Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(device);
             AdvanceDeviceEntity advanceDeviceEntity;
-            if (devicesEntityOptional.isPresent()) {
-                advanceDeviceEntity = devicesEntityOptional.get();
-                return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" + advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null, String.class);
+            if (devicesEntityOptional.isEmpty()) {
+                LOGGER.warn("Device not found: {}", device);
+                return "Failed";
             }
+            advanceDeviceEntity = devicesEntityOptional.get();
+            return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=" +
+                            advanceDeviceEntity.getUsername() + "&password=" + advanceDeviceEntity.getPassword(), null,
+                    String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + device, e);
-
+            return "Failed";
         }
-        return device;
     }
 
 

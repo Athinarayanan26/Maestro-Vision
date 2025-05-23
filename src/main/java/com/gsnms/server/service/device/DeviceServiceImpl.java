@@ -10,11 +10,15 @@ import com.gsnms.server.entity.*;
 
 import com.gsnms.server.entity.InterfaceStatisticsEntity;
 import com.gsnms.server.entity.advance.*;
+import com.gsnms.server.enums.EventDescriptionType;
+import com.gsnms.server.enums.EventType;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.repository.advance.*;
+import com.gsnms.server.security.AuthUtil;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.CommonUtils;
+import com.gsnms.server.utils.EventLogger;
 import com.gsnms.server.utils.ObjectToDtoConverter;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -169,6 +173,8 @@ public class DeviceServiceImpl implements DeviceService {
     private DeviceRepository devicesRepository;
     @Autowired
     private AdvLldpRepository advLldpRepository;
+    @Autowired
+    private EventLogger eventLogger;
 
     public static String toJsonString(Map<String, String> map) {
         try {
@@ -191,6 +197,10 @@ public class DeviceServiceImpl implements DeviceService {
         // Capturing device details
         commonUtils.updateDeviceDetails(deviceDTO);
 
+        // Log event
+        eventLogger.logEvent(deviceDTO.getIpAddress(), EventType.INVENTORY, null, null, 200,
+                AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_ADDED.format(null));
+
         return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
     }
 
@@ -202,6 +212,9 @@ public class DeviceServiceImpl implements DeviceService {
             devicesEntity.setUsername(deviceDTO.getUsername());
             devicesEntity.setPassword(deviceDTO.getPassword());
             deviceRepository.save(devicesEntity);
+            // Log event
+            eventLogger.logEvent(deviceDTO.getIpAddress(), EventType.INVENTORY, null, null, 200,
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_ADDED.format(null));
             return ResponseEntity.ok(new BaseResponseDTO("Given device is updated successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
@@ -350,7 +363,10 @@ public class DeviceServiceImpl implements DeviceService {
                     advanceDeviceRepository.deleteByDeviceId(deviceId);
                 }
             }
+            eventLogger.logEvent(deviceId, EventType.INVENTORY, null, null, 200,
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_DELETED.format(null));
         }
+
         /*
         List<InterfacesEntity> interfacesEntityList = new ArrayList<>();
         List<InterfaceEdgeEntity> interfaceEdgeEntityList = new ArrayList<>();
@@ -481,7 +497,8 @@ public class DeviceServiceImpl implements DeviceService {
             map.put("description", deviceIfRequestDTO.getDescription());
 
         String status = "";
-        status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
+        String url = "http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName();
+        status = restTemplate.postForObject(url, map, String.class);
 
         if (status != null && status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO(status, 400));
@@ -503,6 +520,18 @@ public class DeviceServiceImpl implements DeviceService {
 
         devicesEntity.setInterfaces(interfaceMapList);
         deviceRepository.save(devicesEntity);
+
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            String payload = objectMapper.writeValueAsString(map);
+
+            eventLogger.logEvent(deviceIfRequestDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, 200,
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Interfaces"));
+        } catch (JsonProcessingException e) {
+            // handle exception, e.g. log it or throw a RuntimeException
+            System.err.println("JSON serialization error: " + e.getMessage());
+            throw new RuntimeException("Failed to serialize payload", e);
+        }
 
         if (deviceIfRequestDTO.getLagValue() != null) {
             if (deviceIfRequestDTO.getIsLagRemoved() != null && deviceIfRequestDTO.getIsLagRemoved()) {
@@ -533,6 +562,8 @@ public class DeviceServiceImpl implements DeviceService {
             }
             devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceList);
             deviceRepository.save(devicesEntity);
+            eventLogger.logEvent(devicesEntity.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("PortChannel"));
         }
     }
 
@@ -589,11 +620,22 @@ public class DeviceServiceImpl implements DeviceService {
 //        } else {
         map.put("admin_status", "up");
 //        }
-        String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
-                String.class);
+        String url ="http://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue();
+        String status = restTemplate.postForObject(url, map, String.class);
         if (!status.contains("errval")) {
             deviceRepository.save(devicesEntity);
             LOGGER.info("PortChannel configured successfully!");
+            try {
+                ObjectMapper objectMapper = new ObjectMapper();
+                String payload = objectMapper.writeValueAsString(map);
+
+                eventLogger.logEvent(deviceIfRequestDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, 200,
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_CREATED.format("PortChannel"));
+            } catch (JsonProcessingException e) {
+                // handle exception, e.g. log it or throw a RuntimeException
+                System.err.println("JSON serialization error: " + e.getMessage());
+                throw new RuntimeException("Failed to serialize payload", e);
+            }
             return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO(status, 400));
@@ -762,6 +804,9 @@ public class DeviceServiceImpl implements DeviceService {
           //  pollingIntervalRepository.save(pollingIntervalEntity);
         }
         pollingIntervalRepository.save(pollingIntervalEntity);
+        // Log event
+        eventLogger.logEvent(null, EventType.CONFIGURATION_CHANGE, null, null, 200,
+                AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Devices Polling"));
         return ResponseEntity.ok(new BaseResponseDTO("Given polling details is updated successfully", 200));
     }
 
@@ -805,6 +850,8 @@ public class DeviceServiceImpl implements DeviceService {
                 if (!status.contains("errval")) {
                     deviceLicenseEntity.setIsVerified(true);
                     deviceLicenseEntity.setStatus("License key verified successfully");
+                    eventLogger.logEvent(licenseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("License"));
                 } else {
                     deviceLicenseEntity.setIsVerified(false);
                     deviceLicenseEntity.setStatus("License key not verified");
@@ -873,7 +920,6 @@ public class DeviceServiceImpl implements DeviceService {
         for (RuleEntity ruleEntity : ruleEntities) {
             ruleIdList.add(String.valueOf(ruleEntity.getRuleId()));
         }
-
         return ruleIdList;
     }
 
@@ -1484,6 +1530,9 @@ public class DeviceServiceImpl implements DeviceService {
 //                }
 
                 updateDevicePolling(devicePollingRequestDTO);
+                // Log event
+                eventLogger.logEvent(deviceId, EventType.CONFIGURATION_CHANGE, null, null, 200,
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Device Ip"));
 
             }
             return ResponseEntity.ok(new BaseResponseDTO("Device ip updated successfully", 200));
@@ -1575,10 +1624,12 @@ public class DeviceServiceImpl implements DeviceService {
             saveSnmpCommunity(snmpCommunityDTO);
 
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200",String.valueOf(entity));
+            eventLogger.logEvent(snmpCommunityDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, toJsonString(mapRequest), url, 200,
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("SNMP"));
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200",String.valueOf(entity));
             return ResponseEntity.ok(new BaseResponseDTO("Snmp Community is configured successfully", 200));
         }
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400",String.valueOf(entity));
+        //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400",String.valueOf(entity));
         return ResponseEntity.ok(new BaseResponseDTO("Snmp Community configuration failed: " + response.getBody(), 400));
     }
 
@@ -1590,11 +1641,13 @@ public class DeviceServiceImpl implements DeviceService {
         if (!status.contains("errval")) {
             snmpCommunityRepository.deleteByDeviceIdAndCommunity(snmpCommunityDTO.getDeviceId(), snmpCommunityDTO.getCommunity());
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_DESC, AppUtils.SNMP_COMMUNITY_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200",String.valueOf(snmpCommunityDTO.getCommunity()));
+            eventLogger.logEvent(snmpCommunityDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, 200,
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_DESC, AppUtils.SNMP_COMMUNITY_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200",String.valueOf(snmpCommunityDTO.getCommunity()));
             return ResponseEntity.ok(new BaseResponseDTO("Snmp Community is deleted successfully", 200));
         }
         // Capturing alarms
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_FAIL_DESC, AppUtils.SNMP_COMMUNITY_DELETE_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400",String.valueOf(snmpCommunityDTO.getCommunity()));
+        //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_FAIL_DESC, AppUtils.SNMP_COMMUNITY_DELETE_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400",String.valueOf(snmpCommunityDTO.getCommunity()));
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -1638,11 +1691,13 @@ public class DeviceServiceImpl implements DeviceService {
                 snmpTrapRepository.save(SnmpTrapEntity.getSnmpTrapObject(snmpTrapEntityOptional, snmpTrapDTO));
 
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_CONFIG_DESC, AppUtils.SNMP_TRAP_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "200",String.valueOf(entity));
+                //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_CONFIG_DESC, AppUtils.SNMP_TRAP_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "200",String.valueOf(entity));
+                eventLogger.logEvent(snmpTrapDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, toJsonString(map), url, 200,
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("SNMP"));
                 return ResponseEntity.ok(new BaseResponseDTO("Snmp Trap is configured successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_FAIL_DESC, AppUtils.SNMP_TRAP_FAIL_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "400",String.valueOf(entity));
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_FAIL_DESC, AppUtils.SNMP_TRAP_FAIL_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "400",String.valueOf(entity));
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
 
         } catch (Exception e) {
@@ -1668,11 +1723,13 @@ public class DeviceServiceImpl implements DeviceService {
                 }
 
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_DELETE_DESC, AppUtils.SNMP_TRAP_DELETE_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "200"," ");
+                //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_DELETE_DESC, AppUtils.SNMP_TRAP_DELETE_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "200"," ");
+                eventLogger.logEvent(snmpTrapDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, 200,
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
                 return ResponseEntity.ok(new BaseResponseDTO("Snmp Trap is deleted successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_FAIL_DESC, AppUtils.SNMP_TRAP_DELETE_FAIL_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "400"," ");
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_FAIL_DESC, AppUtils.SNMP_TRAP_DELETE_FAIL_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "400"," ");
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
@@ -1794,11 +1851,11 @@ public class DeviceServiceImpl implements DeviceService {
                 routeRepository.save(RouteEntity.getRouteObject(routeEntityOptional, requestDTO));
 
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_CONFIG_DESC, AppUtils.ROUTE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200"," ");
+                //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_CONFIG_DESC, AppUtils.ROUTE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200"," ");
                 return ResponseEntity.ok(new BaseResponseDTO("Route is configured successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_CONFIG_FAIL_DESC, AppUtils.ROUTE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400"," ");
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_CONFIG_FAIL_DESC, AppUtils.ROUTE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400"," ");
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
@@ -1832,11 +1889,11 @@ public class DeviceServiceImpl implements DeviceService {
 
                 updateDevicePort(requestDTO.getDeviceId(), requestDTO.getMgmtIpAddress());
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_CONFIG_DESC, AppUtils.MGMT_IP_ALARM_TYPE, requestDTO.getDeviceId(), status, "200",String.valueOf(entity));
+                //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_CONFIG_DESC, AppUtils.MGMT_IP_ALARM_TYPE, requestDTO.getDeviceId(), status, "200",String.valueOf(entity));
                 return ResponseEntity.ok(new BaseResponseDTO("Mgmt IP is configured successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_CONFIG_FAIL_DESC, AppUtils.MGMT_IP_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400",String.valueOf(entity));
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_CONFIG_FAIL_DESC, AppUtils.MGMT_IP_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400",String.valueOf(entity));
             return ResponseEntity.ok(new BaseResponseDTO(status, 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
@@ -1859,11 +1916,11 @@ public class DeviceServiceImpl implements DeviceService {
             RouteEntity routeEntity = routeRepository.findByDeviceIdAndRouteIpAddress(requestDTO.getDeviceId(), requestDTO.getRouteIpAddress()).get();
             routeRepository.delete(routeEntity);
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_DELETE_DESC, AppUtils.ROUTE_DELETE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200"," ");
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_DELETE_DESC, AppUtils.ROUTE_DELETE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200"," ");
             return ResponseEntity.ok(new BaseResponseDTO("Route is deleted successfully", 200));
         }
         // Capturing alarms
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_DELETE_FAIL_DESC, AppUtils.ROUTE_DELETE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400"," ");
+        //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_DELETE_FAIL_DESC, AppUtils.ROUTE_DELETE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400"," ");
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -1878,11 +1935,11 @@ public class DeviceServiceImpl implements DeviceService {
             pollingIntervalEntity.setMgmtGatewayIp(null);
             pollingIntervalRepository.save(pollingIntervalEntity);
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_DELETE_DESC, AppUtils.MGMT_IP_DELETE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200"," ");
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_DELETE_DESC, AppUtils.MGMT_IP_DELETE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200"," ");
             return ResponseEntity.ok(new BaseResponseDTO("Mgmt is deleted successfully", 200));
         }
         // Capturing alarms
-        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_DELETE_FAIL_DESC, AppUtils.MGMT_IP_DELETE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400"," ");
+        //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_DELETE_FAIL_DESC, AppUtils.MGMT_IP_DELETE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400"," ");
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -1919,11 +1976,11 @@ public class DeviceServiceImpl implements DeviceService {
 
             if (!status.contains("errval")) {
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200",String.valueOf(entity));
+                //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200",String.valueOf(entity));
                 return ResponseEntity.ok(new BaseResponseDTO("Device license is configured successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400",String.valueOf(entity));
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400",String.valueOf(entity));
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
@@ -1966,11 +2023,11 @@ public class DeviceServiceImpl implements DeviceService {
 
             if (!status.contains("errval")) {
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200"," ");
+                //captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200"," ");
                 return ResponseEntity.ok(new BaseResponseDTO("Device license is configured successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400"," ");
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400"," ");
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
@@ -2025,11 +2082,11 @@ public class DeviceServiceImpl implements DeviceService {
 
                 commonUtils.rebootDevice(licenseDTO.getDeviceId());
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_DELETE_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_DELETE_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200"," ");
+                //captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_DELETE_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_DELETE_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200"," ");
                 return ResponseEntity.ok(new BaseResponseDTO("Device license is deleted successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_DELETE_FAIL_DESC, AppUtils.DEVICE_LICENSE_DELETE_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400"," ");
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_DELETE_FAIL_DESC, AppUtils.DEVICE_LICENSE_DELETE_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400"," ");
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
@@ -2051,11 +2108,11 @@ public class DeviceServiceImpl implements DeviceService {
             String status = response.getBody() != null ? response.getBody() : "";
             if (!status.contains("errval")) {
                 // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_ADDON_DELETE_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_ADDON_DELETE_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200"," ");
+                //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_ADDON_DELETE_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_ADDON_DELETE_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200"," ");
                 return ResponseEntity.ok(new BaseResponseDTO("Device license addon is deleted successfully", 200));
             }
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_ADDON_DELETE_FAIL_DESC, AppUtils.DEVICE_LICENSE_ADDON_DELETE_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400"," ");
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_ADDON_DELETE_FAIL_DESC, AppUtils.DEVICE_LICENSE_ADDON_DELETE_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400"," ");
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
