@@ -71,8 +71,18 @@ const MapConfiguration = () => {
     }
   };
 
+  console.log("Selected grp : ", selectedGroup);
+
+  const MapID = selectedGroup.replace("group_", "");
+  console.log("MapID : ", MapID);
+
   return (
     <div>
+      {selectedDeviceOSVersion === "OCTEONTX" && (
+        <>
+        <h2>&nbsp; &nbsp; Map {MapID}</h2>
+        </>
+      )}
       <div className="card-header align-items-center d-flex w-100 h-10">
         <div className="flex-shrink-0 ms-2 ">
           <Nav
@@ -128,13 +138,26 @@ const MapConfiguration = () => {
                   <NavLink
                     style={{ cursor: "pointer" }}
                     className={classnames({
+                      active: ConfTab === "",
+                    })}
+                    onClick={() => {
+                      cardHeaderToggle("");
+                    }}
+                  >
+                    Map
+                  </NavLink>
+                </NavItem>
+                <NavItem>
+                  <NavLink
+                    style={{ cursor: "pointer" }}
+                    className={classnames({
                       active: ConfTab === "GroupConfig",
                     })}
                     onClick={() => {
                       cardHeaderToggle("GroupConfig");
                     }}
                   >
-                    {selectedGroup}
+                    Filter Criteria
                   </NavLink>
                 </NavItem>
                 <NavItem>
@@ -183,8 +206,13 @@ const MapConfiguration = () => {
           {selectedDeviceOSVersion === "OCTEONTX" && (
             <>
               <TabPane tabId="GroupConfig" id="GroupConfig">
-                <ACLRuleToAction />
+                {/* <ACLRuleToAction /> */}
               </TabPane>
+              {EditMap && (
+                <TabPane tabId="GroupConfig" id="GroupConfig">
+                  <ACLRuleToAction />
+                </TabPane>
+              )}
               <TabPane tabId="GroupStatistics" id="GroupStatistics">
                 <ACLStats groupId={selectedGroup} />
               </TabPane>
