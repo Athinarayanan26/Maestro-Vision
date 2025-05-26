@@ -12,13 +12,12 @@ import { getRandomColor } from "../../helpers/function";
 
 const Graph = () => {
   const navigate = useNavigate();
-  const ref = useRef(null);
-  const graphRef = useRef(null);
   const [showLabels, setShowLabels] = useState(true);
   const [selectedDevice, setSelectedDevice] = useState(null);
-  const [parsedNodes, setParsedNodes] = useState([]);
   const [showNeighborOnlyNodes, setShowNeighborOnlyNodes] = useState(true);
   const [lldpData, setLldpData] = useState([]); // New state for LLDP data
+  const ref = useRef(null);
+  const graphRef = useRef(null);
   const graphInitialized = useRef(false);
   const containerRef = useRef(null);
   const showLabelsRef = useRef(showLabels);
@@ -37,7 +36,6 @@ const Graph = () => {
       setLldpData(response);
     } catch (error) {
       console.error("Error fetching LLDP data:", error);
-      // Optionally handle error state here
     }
   };
 
@@ -102,9 +100,7 @@ const Graph = () => {
   useEffect(() => {
     if (!graphRef.current && !graphInitialized.current) {
       graphInitialized.current = true;
-
       const nodes = new Set();
-
       const edges = [];
       const connectionMap = new Map();
 
@@ -189,14 +185,38 @@ const Graph = () => {
         }
       });
 
-      setParsedNodes(Array.from(nodes));
-
       const data = {
         nodes: Array.from(nodes),
         edges,
       };
 
-      console.log("data", data);
+      const connectedNodeIds = new Set();
+      edges.forEach((edge) => {
+        connectedNodeIds.add(edge.source);
+        connectedNodeIds.add(edge.target);
+      });
+      const connectedNodes = [];
+      const disconnectedNodes = [];
+      nodes.forEach((node) => {
+        if (connectedNodeIds.has(node.id)) {
+          connectedNodes.push({ ...node });
+        } else {
+          disconnectedNodes.push({ ...node });
+        }
+      });
+
+      const maxX =
+        connectedNodes.length > 0
+          ? Math.max(...connectedNodes.map((n) => n.x || 0))
+          : 0;
+      disconnectedNodes.forEach((node, index) => {
+        node.x = maxX + 200;
+        node.y = index * 100;
+      });
+
+      // Combine nodes and render
+      const finalNodes = [...connectedNodes, ...disconnectedNodes];
+      const finalEdges = [...edges];
 
       const width = ref.current.scrollWidth;
       const height = ref.current.scrollHeight || 500;
@@ -211,58 +231,11 @@ const Graph = () => {
         modes: {
           default: ["drag-canvas", "drag-node", "zoom-canvas", "brush-select"],
         },
-        // layout: {
-        //   type: 'dagre',
-        //   rankdir: 'TB',  // Change from 'TB' to 'LR' for left-to-right layout
-        //   align: 'DL',    // Change alignment
-        //   nodesep: 140,   // Horizontal separation between nodes
-        //   ranksep: 150,   // Vertical separation between ranks
-        //   controlPoints: true,
-        //   // Sort nodes to ensure source nodes are processed first
-        //   sortByCombo: false,
-        //   nodeSize: 100,
-        //   // Custom node ranking
-        //   assign: {
-        //     // Assign ranks to ensure source nodes are centered
-        //     rankSep: function(node) {
-        //       // Check if node is a source node (PacketMaestro)
-        //       const isSourceNode = lldpData.some(device => device.deviceId === node.id);
-        //       return isSourceNode ? 0 : 1; // Source nodes get rank 0, neighbors get rank 1
-        //     }
-        //   }
-        // },
-        // layout: {
-        //   type: 'force',
-        //   preventOverlap: true,      // Prevent node overlap
-        //   nodeSpacing: 300,          // Minimum space between nodes
-        //   linkDistance: 200,         // Ideal edge length
-        //   nodeStrength: -300,        // Node repulsion strength (-ve for repulsion)
-        //   edgeStrength: 0.8,         // Edge elasticity
-        //   gravity: 0.1,              // Global gravity pull
-        //   alpha: 0.3,                // Force strength (lower means more stable)
-        //   alphaDecay: 0.028,         // Cooling rate
-        //   alphaMin: 0.001,           // Minimum alpha (stop threshold)
-        //   forceSimulation: null,
-        //   clustering: true,          // Enable clustering
-        //   clusterNodeStrength: 200,  // Cluster center gravity
-        //   // Optional: center the source nodes (PacketMaestro)
-        //   workerEnabled: true,       // Enable web worker for better performance
-        //   // tick: () => {
-        //   //   const nodes = graphRef.current.getNodes();
-        //   //   nodes.forEach(node => {
-        //   //     const model = node.getModel();
-        //   //     // If it's a source node (PacketMaestro), try to keep it more centered
-        //   //     if (lldpData.some(device => device.deviceId === model.id)) {
-        //   //       model.fx = ref.current.scrollWidth / 2;  // Fix X position to center
-        //   //       model.fy = ref.current.scrollHeight / 3; // Fix Y position to upper third
-        //   //     }
-        //   //   });
-        //   // }
-        // },
         layout: {
           type: "force",
+          rankdir: "LR",
           preventOverlap: true,
-          nodeSpacing: 200, // Reduced from 300 to allow more natural clustering
+          nodeSpacing: 90, // Reduced from 300 to allow more natural clustering
           linkDistance: 200,
           nodeStrength: -100, // Reduced strength to allow more movement
           edgeStrength: 0.3, // Reduced to make edges more elastic
@@ -287,8 +260,8 @@ const Graph = () => {
                 // Apply slight centering force to main nodes
                 const dx = width / 2 - model.x;
                 const dy = height / 2 - model.y;
-                model.x += dx * 0.01;
-                model.y += dy * 0.01;
+                model.x += dx * 0.02;
+                model.y += dy * 0.02;
               }
             });
           },
@@ -298,7 +271,7 @@ const Graph = () => {
           img: Router,
           size: 200,
           style: {
-            cursor: "pointer", // Set a default cursor
+            cursor: "pointer",
           },
           labelCfg: {
             position: "bottom",
@@ -306,7 +279,7 @@ const Graph = () => {
             style: {
               fill: "#595959",
               fontSize: 25,
-              opacity: showLabelsRef.current ? 1 : 0, // Use state to set initial opacity
+              opacity: showLabelsRef.current ? 1 : 0,
             },
           },
         },
@@ -318,6 +291,8 @@ const Graph = () => {
           },
         },
       });
+
+      graphRef.current.data({ nodes: finalNodes, edges: finalEdges });
 
       graphRef.current.on("node:mouseenter", (evt) => {
         const { item } = evt;
