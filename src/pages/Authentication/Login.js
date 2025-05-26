@@ -25,12 +25,10 @@ import withRouter from "../../Components/Common/withRouter";
 const Login = (props) => {
   const dispatch = useDispatch();
 
-  const { user, errorMsg, loading, error } = useSelector((state) => ({
-    user: state.Account.user,
-    errorMsg: state.Login.errorMsg,
-    loading: state.Login.loading,
-    error: state.Login.error,
-  }));
+  const user = useSelector((state) => state.Account.user);
+  const errorMsg = useSelector((state) => state.Login.errorMsg);
+  const loading = useSelector((state) => state.Login.loading);
+  const error = useSelector((state) => state.Login.error);
 
   const [passwordShow, setPasswordShow] = useState(false);
 

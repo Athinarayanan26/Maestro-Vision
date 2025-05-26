@@ -1,45 +1,54 @@
 import React, { useEffect } from "react";
-import { Navigate, Route } from "react-router-dom";
-import { setAuthorization } from "../helpers/api_helper";
+import { Navigate, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-
 import { useProfile } from "../Components/Hooks/UserHooks";
-
+import { setAuthorization } from "../helpers/api_helper";
 import { logoutUser } from "../store/actions";
+import { authProtectedRoutes } from "./allRoutes";
+import ROUTES from "./routePaths";
 
-const AuthProtected = (props) => {
+const AuthProtected = ({ children }) => {
   const dispatch = useDispatch();
+  const location = useLocation();
   const { userProfile, loading, token } = useProfile();
+
+  // Set authorization or logout when profile is ready
   useEffect(() => {
-    if (userProfile && !loading && token) {
-      setAuthorization(token);
-    } else if (!userProfile && loading && !token) {
-      dispatch(logoutUser());
+    if (!loading) {
+      if (userProfile && token) {
+        setAuthorization(token);
+      } else {
+        dispatch(logoutUser());
+      }
     }
-  }, [token, userProfile, loading, dispatch]);
+  }, [loading, userProfile, token, dispatch]);
 
-  /*
-    redirect is un-auth access protected routes via url
-  */
-
-  if (!userProfile && loading && !token) {
-    return (
-      <Navigate to={{ pathname: "/login", state: { from: props.location } }} />
-    );
+  // While loading, don't render anything yet (optional: loading spinner)
+  if (loading) {
+    return null;
   }
 
-  return <>{props.children}</>;
+  // If not authenticated, redirect to login
+  if (!userProfile || !token) {
+    return <Navigate to={ROUTES.LOGIN} replace state={{ from: location }} />;
+  }
+
+  // Role-based access control
+  const currentPath = location.pathname;
+  const route = authProtectedRoutes?.find((r) => r.path === currentPath);
+
+  if (route?.roles?.length > 0) {
+    const userRoles = Array.isArray(userProfile.roles)
+      ? userProfile.roles
+      : [userProfile.roles];
+    const hasAccess = route.roles.some((role) => userRoles.includes(role));
+    if (!hasAccess) {
+      return <Navigate to={ROUTES.DASHBOARD} replace />;
+    }
+  }
+
+  // If all checks pass, render children
+  return <>{children}</>;
 };
 
-const AccessRoute = ({ component: Component, ...rest }) => {
-  return (
-    <Route
-      {...rest}
-      render={props => {
-        return (<> <Component {...props} /> </>);
-      }}
-    />
-  );
-};
-
-export { AuthProtected, AccessRoute };
+export default AuthProtected;

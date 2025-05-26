@@ -19,6 +19,7 @@ import SettingModel from "../Components/Common/SettingModel";
 import { changeSidebarVisibility } from "../store/actions";
 import { postlatestalarmeventdata } from "../store/TopologyLogs/action";
 import ROUTES from "../Routes/routePaths";
+import { useProfile } from "../Components/Hooks/UserHooks";
 
 const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
   const [search, setSearch] = useState(false);
@@ -28,6 +29,11 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
   const sidebarVisibilitytype = useSelector(
     (state) => state.Layout.sidebarVisibilitytype
   );
+  const { userProfile } = useProfile();
+  console.log("userProfile", userProfile);
+
+  const user = sessionStorage.getItem("authUser");
+  const isAdmin = JSON.parse(user)?.roles?.includes("ROLE_ADMIN");
 
   const toogleSearch = () => setSearch(!search);
 
@@ -154,7 +160,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     <li className="nav-item">
                       <Link
                         className={`nav-link menu-link ${
-                          isActive(ROUTES.DEVICES ) ? "active" : ""
+                          isActive(ROUTES.DEVICES) ? "active" : ""
                         }`}
                         to={ROUTES.DEVICES}
                         style={isActive(ROUTES.DEVICES) ? activeStyle : {}}
@@ -202,7 +208,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
             </Dropdown>
 
             <SettingModel />
-            <MyCartDropdown />
+            {isAdmin && <MyCartDropdown />}
             <FullScreenDropdown />
             <NotificationDropdown />
             <div style={{ marginLeft: "-10px" }}>

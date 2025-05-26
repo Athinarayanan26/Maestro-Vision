@@ -2,26 +2,27 @@ import { useEffect, useState } from "react";
 import { getLoggedinUser } from "../../helpers/api_helper";
 
 const useProfile = () => {
-  const userProfileSession = getLoggedinUser();
-  var token =
-  userProfileSession &&
-  userProfileSession["token"];
-  const [loading, setLoading] = useState(userProfileSession ? false : true);
-  const [userProfile, setUserProfile] = useState(
-    userProfileSession ? userProfileSession : null
-  );
+  const [loading, setLoading] = useState(true);
+  const [userProfile, setUserProfile] = useState(null);
+  const [token, setToken] = useState(null);
 
   useEffect(() => {
-    const userProfileSession = getLoggedinUser();
-    var token =
-      userProfileSession &&
-      userProfileSession["token"];
-    setUserProfile(userProfileSession ? userProfileSession : null);
-    setLoading(token ? false : true);
+    const session = getLoggedinUser();
+    if (session) {
+      setUserProfile(session);
+      setToken(session.token || null);
+      setLoading(false);
+    } else {
+      setUserProfile(null);
+      setToken(null);
+      setLoading(true);
+    }
   }, []);
 
+  const userRole = userProfile?.roles || [];
+  const isAdmin = userRole.includes("ROLE_ADMIN");
 
-  return { userProfile, loading,token };
+  return { userProfile, isAdmin, userRole, loading, token };
 };
 
 export { useProfile };

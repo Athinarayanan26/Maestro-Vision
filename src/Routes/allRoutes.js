@@ -29,7 +29,11 @@ const authProtectedRoutes = [
   { path: ROUTES.INTERFACE, component: <Interface /> },
   { path: ROUTES.USER, component: <User /> },
   { path: ROUTES.XCONNECT, component: <XConnect /> },
-  { path: ROUTES.EVENTS, component: <TopologyLogs /> },
+  {
+    path: ROUTES.EVENTS,
+    component: <TopologyLogs />,
+    roles: ["ROLE_ADMIN"], // Only these roles can access
+  },
   { path: ROUTES.DEVICE_DETAIL, component: <DeviceManagement /> },
   { path: ROUTES.DEVICE_ELAG, component: <ElagIndex /> },
   { path: ROUTES.LOGS, component: <SyslogyLogs_logs /> },
