@@ -60,7 +60,7 @@ public class AlarmsController {
 
 
     // GET all logs with pagination
-    @GetMapping("/events")
+    @GetMapping("/event/logs")
     public ResponseEntity<?> getAllEventLogs(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
@@ -97,7 +97,7 @@ public class AlarmsController {
     }
 
     // DELETE all logs
-    @DeleteMapping("/events")
+    @DeleteMapping("/event/logs")
     public ResponseEntity<?> deleteAllEventLogs() {
         try {
             eventLogsRepository.deleteAllLogs();
