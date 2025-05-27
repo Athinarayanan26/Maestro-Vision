@@ -1,18 +1,21 @@
 import React, { useEffect } from "react";
-import { Navigate, useLocation } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { Navigate, useLocation, matchPath } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { useProfile } from "../Components/Hooks/UserHooks";
 import { setAuthorization } from "../helpers/api_helper";
 import { logoutUser } from "../store/actions";
 import { authProtectedRoutes } from "./allRoutes";
 import ROUTES from "./routePaths";
+import Loader from "../Components/Common/Loader";
 
 const AuthProtected = ({ children }) => {
   const dispatch = useDispatch();
   const location = useLocation();
   const { userProfile, loading, token } = useProfile();
+  const user = useSelector((state) => state.Login.user);
+  console.log("user", user);
 
-  // Set authorization or logout when profile is ready
+  // Set token or logout based on profile info
   useEffect(() => {
     if (!loading) {
       if (userProfile && token) {
@@ -23,9 +26,13 @@ const AuthProtected = ({ children }) => {
     }
   }, [loading, userProfile, token, dispatch]);
 
-  // While loading, don't render anything yet (optional: loading spinner)
+  // Optional: show loading UI
   if (loading) {
-    return null;
+    return (
+      <div className="d-flex justify-content-center align-items-center vh-100 vw-100">
+        <Loader />
+      </div>
+    );
   }
 
   // If not authenticated, redirect to login
@@ -33,21 +40,26 @@ const AuthProtected = ({ children }) => {
     return <Navigate to={ROUTES.LOGIN} replace state={{ from: location }} />;
   }
 
-  // Role-based access control
+  // Role-based access check
   const currentPath = location.pathname;
-  const route = authProtectedRoutes?.find((r) => r.path === currentPath);
+  const route = authProtectedRoutes?.find((r) =>
+    matchPath({ path: r.path, end: true }, currentPath)
+  );
 
   if (route?.roles?.length > 0) {
-    const userRoles = Array.isArray(userProfile.roles)
+    const userRoles = Array.isArray(userProfile?.roles)
       ? userProfile.roles
-      : [userProfile.roles];
+      : userProfile?.roles
+      ? [userProfile.roles]
+      : [];
+
     const hasAccess = route.roles.some((role) => userRoles.includes(role));
     if (!hasAccess) {
       return <Navigate to={ROUTES.DASHBOARD} replace />;
     }
   }
 
-  // If all checks pass, render children
+  // All checks passed — render protected content
   return <>{children}</>;
 };
 

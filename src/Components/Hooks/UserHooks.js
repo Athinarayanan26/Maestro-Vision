@@ -11,15 +11,19 @@ const useProfile = () => {
     if (session) {
       setUserProfile(session);
       setToken(session.token || null);
-      setLoading(false);
     } else {
       setUserProfile(null);
       setToken(null);
-      setLoading(true);
     }
+    setLoading(false); // ✅ Always stop loading after session check
   }, []);
 
-  const userRole = userProfile?.roles || [];
+  const userRole = Array.isArray(userProfile?.roles)
+    ? userProfile.roles
+    : userProfile?.roles
+    ? [userProfile.roles]
+    : [];
+
   const isAdmin = userRole.includes("ROLE_ADMIN");
 
   return { userProfile, isAdmin, userRole, loading, token };

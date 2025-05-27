@@ -10,7 +10,7 @@ import AccountIcon from "../../assets/images/account.png";
 import { Link } from "react-router-dom";
 
 const ProfileDropdown = () => {
-  const reduxUser = useSelector((state) => state.Profile.user);
+  const reduxUser = useSelector((state) => state.Login.user);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const toggleDropdown = () => setDropdownOpen((prev) => !prev);

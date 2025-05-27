@@ -5,7 +5,8 @@ import {
   LOGOUT_USER_SUCCESS,
   API_ERROR,
   SOCIAL_LOGIN,
-  RESET_LOGIN_FLAG
+  RESET_LOGIN_FLAG,
+  LOGIN_INIT,
 } from "./actionTypes";
 
 export const loginUser = (user, history) => {
@@ -14,15 +15,21 @@ export const loginUser = (user, history) => {
     payload: { user, history },
   };
 };
+export const loginInit = (user) => {
+  return {
+    type: LOGIN_INIT,
+    payload: user,
+  };
+};
 
-export const loginSuccess = user => {
+export const loginSuccess = (user) => {
   return {
     type: LOGIN_SUCCESS,
     payload: user,
   };
 };
 
-export const logoutUser = history => {
+export const logoutUser = (history) => {
   return {
     type: LOGOUT_USER,
     payload: { history },
@@ -36,7 +43,7 @@ export const logoutUserSuccess = () => {
   };
 };
 
-export const apiError = error => {
+export const apiError = (error) => {
   return {
     type: API_ERROR,
     payload: error,
@@ -53,5 +60,5 @@ export const socialLogin = (data, history, type) => {
 export const resetLoginFlag = () => {
   return {
     type: RESET_LOGIN_FLAG,
-  }
-}
+  };
+};
