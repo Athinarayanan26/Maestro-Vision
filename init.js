@@ -14,6 +14,7 @@ db._create("devices");
 db._create("dns");
 db._create("elag");
 db._create("events");
+db._create("eventlogs");
 db._create("flow");
 db._create("flow_regex");
 db._create("gre");
