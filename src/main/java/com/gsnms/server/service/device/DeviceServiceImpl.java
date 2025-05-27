@@ -360,6 +360,7 @@ public class DeviceServiceImpl implements DeviceService {
                     tcpEncapRepository.deleteByDeviceId(deviceId);
                     tcpipStackRepository.deleteByDeviceId(deviceId);
                     tcpReassRepository.deleteByDeviceId(deviceId);
+                    advLldpRepository.deleteByDeviceId(deviceId);
                     advanceDeviceRepository.deleteByDeviceId(deviceId);
                 }
             }

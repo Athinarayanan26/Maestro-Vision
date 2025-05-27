@@ -159,49 +159,43 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
-
     @Override
     public ResponseEntity<BaseResponseDTO> saveAdvanceDevices(AdvanceDeviceDTO advanceDeviceDTO) throws IOException {
         if (advanceDeviceDTO.getIpAddress() != null) {
             Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(advanceDeviceDTO.getIpAddress());
-            if (!devicesEntityOptional.isEmpty())
+            if (devicesEntityOptional.isPresent())
                 return ResponseEntity
                         .status(400)
-                        .body(new BaseResponseDTO("Given device is already exist!", 400));
+                        .body(new BaseResponseDTO("Given device already exists!", 400));
         }
-
-        String response = null;
         try {
-            response = restTemplate.postForObject("https://" + advanceDeviceDTO.getIpAddress() + ":2020/rest/v1/login?username=" +
-                            advanceDeviceDTO.getUsername() + "&password=" + advanceDeviceDTO.getPassword(), null, String.class);
+            String url = "https://" + advanceDeviceDTO.getIpAddress() + ":2020/rest/v1/login?username=" +
+                    advanceDeviceDTO.getUsername() + "&password=" + advanceDeviceDTO.getPassword();
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, null, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                eventLogger.logEvent(advanceDeviceDTO.getIpAddress(), EventType.INVENTORY, null, null, 200,
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_ADDED.format(null));
+
+                advanceCommonUtils.updateAdvanceDeviceDetails(advanceDeviceDTO);
+
+                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully", 200));
+            } else {
+                return ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(new BaseResponseDTO("Unexpected response from device login", 500));
+            }
         } catch (HttpClientErrorException.Unauthorized e) {
-            // HTTP 401 Unauthorized
             LOGGER.error("Authentication error for device: " + advanceDeviceDTO.getIpAddress(), e);
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
                     .body(new BaseResponseDTO("Authentication error: Invalid credentials", 401));
         } catch (Exception e) {
-            // Other exceptions like device unreachable, timeout, etc.
             LOGGER.error("Device unreachable: " + advanceDeviceDTO.getIpAddress(), e);
             return ResponseEntity
                     .status(HttpStatus.SERVICE_UNAVAILABLE)
                     .body(new BaseResponseDTO("Device unreachable or not responding", 503));
-        }
-        // If response is null, assume login success
-        if (response == null) {
-            // Log event
-            eventLogger.logEvent(advanceDeviceDTO.getIpAddress(), EventType.INVENTORY, null, null, 200,
-                    AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_ADDED.format(null));
-
-            // Proceed to update device details
-            advanceCommonUtils.updateAdvanceDeviceDetails(advanceDeviceDTO);
-
-            return ResponseEntity.ok(new BaseResponseDTO("Device added successfully", 200));
-        } else {
-            // Handle unexpected non-null responses (if any)
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new BaseResponseDTO("Unexpected response from device login", 500));
         }
     }
 
