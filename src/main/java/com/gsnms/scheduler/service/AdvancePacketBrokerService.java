@@ -1698,9 +1698,10 @@ public class AdvancePacketBrokerService {
                 lldp = new LldpEntity();
                 lldp.setDeviceId(deviceId);
             }
-
+            /*
             JSONObject lldpConfigNode = deviceGetCall.invokeREST(deviceId, "lldp/config");
             lldp.setConfig(lldpConfigNode.toMap());
+            */
 
             JSONObject lldpStatNode = deviceGetCall.invokeREST(deviceId, "lldp/stat");
             lldp.setStat(lldpStatNode.toMap());
