@@ -1,13 +1,5 @@
-import React, { useEffect, useMemo, useState, useRef } from "react";
-import {
-  Button,
-  Input,
-  Table,
-  Modal,
-  ModalHeader,
-  ModalBody,
-  ModalFooter
-} from "reactstrap";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { Button, Input, Table } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import {
   GET_ACL_GROUP_RULE_LIST,
@@ -16,10 +8,20 @@ import {
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
-import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
+import {
+  DeleteButton,
+  EditButton,
+  ViewButton,
+} from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
-import { getRule2actionData } from "../../../../../../store/actions";
+import {
+  getAclStatsData,
+  getRule2actionData,
+  resetAclStats,
+} from "../../../../../../store/actions";
 import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
+import CommonModal from "../../../../../../Components/Common/CommonModal";
+import ACLDetailsView from "./ACLDetailsView";
 
 const ACLRuleToAction = () => {
   const {
@@ -42,11 +44,17 @@ const ACLRuleToAction = () => {
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [currentRuleEditing, setCurrentRuleEditing] = useState(null);
+  const [modalType, setModalType] = useState("View");
+
   const pro_getactiondata = useSelector(
     (state) => state?.AdvancedPP_reducer?.pro_getactiondata
   );
   const pro_getrule2actiondata = useSelector(
     (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
+  );
+
+  const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector(
+    (state) => state?.AdvancedPP_reducer || {}
   );
 
   const findActionList = (IGid) => {
@@ -59,7 +67,32 @@ const ACLRuleToAction = () => {
       if (loading) return;
       setSelectedGroup(() => "group_" + EditMap["Group ID"]);
     }
-  }, [EditMap]);
+  }, [EditMap, loading]);
+
+  const fetchACLStats = () => {
+    const deviceId = selectedDevice;
+    const group = selectedGroup;
+    const payload = {
+      deviceId,
+      group,
+    };
+
+    if (group && !pro_aclStatsLoading) {
+      dispatch(getAclStatsData(payload));
+    }
+  };
+
+  useEffect(() => {
+    fetchACLStats();
+    const interval = setInterval(() => {
+      fetchACLStats();
+    }, 15000);
+
+    return () => {
+      dispatch(resetAclStats([]));
+      clearInterval(interval);
+    };
+  }, []);
 
   const defaultAction = useMemo(() => {
     if (EditMap) {
@@ -79,14 +112,14 @@ const ACLRuleToAction = () => {
   const hasFetched = useRef(false);
 
   useEffect(() => {
-    if (!selectedGroup || !selectedDevice || loading) return;
+    if (loading || !selectedDevice || !selectedGroup) return;
 
     const deviceId = selectedDevice;
     const group = selectedGroup;
 
-    const valuesChanged =
-      prevInputs.current.deviceId !== deviceId ||
-      prevInputs.current.group !== group;
+    const hasDeviceChanged = prevInputs.current.deviceId !== deviceId;
+    const hasGroupChanged = prevInputs.current.group !== group;
+    const valuesChanged = hasDeviceChanged || hasGroupChanged;
 
     if (!valuesChanged || hasFetched.current) return;
 
@@ -94,7 +127,7 @@ const ACLRuleToAction = () => {
     hasFetched.current = true;
 
     fetchGroupRule();
-  }, [selectedDevice, selectedGroup]);
+  }, [selectedDevice, loading, selectedGroup]);
 
   useEffect(() => {
     hasFetched.current = false;
@@ -307,13 +340,10 @@ const ACLRuleToAction = () => {
     );
   };
 
-  const handleEditRule = (ruleId) => {
+  const handleRuleAction = (ruleId, type) => {
     setCurrentRuleEditing(ruleId);
     setConfigModalOpen(true);
-  };
-
-  const handleClearAction = (ruleId) => {
-    handleInputChange(ruleId, "action", "");
+    setModalType(type);
   };
 
   const toggleConfigModal = () => {
@@ -324,105 +354,107 @@ const ACLRuleToAction = () => {
 
   return (
     <div style={{ position: "relative" }}>
-      <div className="p-1 d-flex flex-row justify-content-end">
-        {!showNewRuleInput ? (
-          <div
-            className="d-flex flex-row gap-2 justify-content-end"
-            style={{ padding: "0px 5px" }}
-          >
-            <button
-              disabled={selectedRows.length === 0 || loading}
-              style={{
-                ...DeleteButton,
-                padding: 0,
-                fontSize: "14px",
-                width: "28px",
-                height: "28px",
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDeleteRule();
-              }}
-              data-toggle="tooltip"
-              data-placement="left"
-              title="Unbind"
+      <div className="p-1 d-flex flex-row align-items-center justify-content-between">
+        <p>Total Stats: {pro_getaclstatsdata?.sum || 0} </p>
+        <div className="p-1 d-flex flex-row justify-content-end">
+          {!showNewRuleInput ? (
+            <div
+              className="d-flex flex-row gap-2 justify-content-end"
+              style={{ padding: "0px 5px" }}
             >
-              <i className="ri-delete-bin-line" />
-            </button>
+              <button
+                disabled={selectedRows.length === 0 || loading}
+                style={{
+                  ...DeleteButton,
+                  padding: 0,
+                  fontSize: "14px",
+                  width: "28px",
+                  height: "28px",
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteRule();
+                }}
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Unbind"
+              >
+                <i className="ri-delete-bin-line" />
+              </button>
 
-            <button
-              className="btn btn-success mb-2 btn-sm"
-              disabled={loading}
-              data-toggle="tooltip"
-              data-placement="left"
-              title="Add rule"
-              onClick={() => setShowNewRuleInput(true)}
-              style={{
-                width: "28px",
-                height: "28px",
-                padding: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "4px",
-                background: "#e6fff0",
-                border: "1px solid #10b981",
-                fontSize: "14px",
-                color: "#10b981",
-              }}
-            >
-              <i className="ri-add-circle-line" />
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: "flex", gap: "8px" }}>
-            <Input
-              type="text"
-              value={newRuleId}
-              onChange={(e) => setNewRuleId(e.target.value)}
-              placeholder="Enter Rule ID"
-              style={{ width: "200px" }}
-            />
+              <button
+                className="btn btn-success mb-2 btn-sm"
+                disabled={loading}
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Add rule"
+                onClick={() => setShowNewRuleInput(true)}
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  padding: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: "4px",
+                  background: "#e6fff0",
+                  border: "1px solid #10b981",
+                  fontSize: "14px",
+                  color: "#10b981",
+                }}
+              >
+                <i className="ri-add-circle-line" />
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: "flex", gap: "8px" }}>
+              <Input
+                type="text"
+                value={newRuleId}
+                onChange={(e) => setNewRuleId(e.target.value)}
+                placeholder="Enter Rule ID"
+                style={{ width: "200px" }}
+              />
 
-            <Button
-              data-toggle="tooltip"
-              data-placement="left"
-              title="Add rule"
-              color="success"
-              onClick={handleAddRule}
-              style={{
-                background: "#10b981",
-                borderColor: "#10b981",
-                padding: "6px 10px",
-                fontSize: "14px",
-                borderRadius: "4px",
-              }}
-            >
-              Add
-            </Button>
+              <Button
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Add rule"
+                color="success"
+                onClick={handleAddRule}
+                style={{
+                  background: "#10b981",
+                  borderColor: "#10b981",
+                  padding: "6px 10px",
+                  fontSize: "14px",
+                  borderRadius: "4px",
+                }}
+              >
+                Add
+              </Button>
 
-            <Button
-              data-toggle="tooltip"
-              data-placement="left"
-              title="Clear"
-              color="danger"
-              onClick={() => setShowNewRuleInput(false)}
-              style={{
-                background: "rgb(255, 230, 230)",
-                color: "rgb(239, 68, 68)",
-                border: "1px solid rgb(239, 68, 68)",
-                padding: "6px 10px",
-                fontSize: "14px",
-                borderRadius: "4px",
-              }}
-            >
-              x
-            </Button>
-          </div>
-        )}
+              <Button
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Clear"
+                color="danger"
+                onClick={() => setShowNewRuleInput(false)}
+                style={{
+                  background: "rgb(255, 230, 230)",
+                  color: "rgb(239, 68, 68)",
+                  border: "1px solid rgb(239, 68, 68)",
+                  padding: "6px 10px",
+                  fontSize: "14px",
+                  borderRadius: "4px",
+                }}
+              >
+                x
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
-
-      <div style={{ padding: "20px" }}>
+      <div>
         {Object.keys(ruleList).length === 0 ? (
           <div style={{ textAlign: "center", color: "#888" }}>
             No rules available.
@@ -436,7 +468,9 @@ const ACLRuleToAction = () => {
                     <Input
                       type="checkbox"
                       onChange={() => {
-                        if (selectedRows.length === Object.keys(ruleList).length) {
+                        if (
+                          selectedRows.length === Object.keys(ruleList).length
+                        ) {
                           setSelectedRows([]);
                         } else {
                           setSelectedRows(Object.keys(ruleList));
@@ -451,8 +485,7 @@ const ACLRuleToAction = () => {
                   <th>ID</th>
                   <th>Stats</th>
                   <th>Filter</th>
-                  {/* <th>Action</th> */}
-                  <th style={{ width: "180px" }}>Options</th>
+                  <th style={{ width: "180px" }}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -466,96 +499,86 @@ const ACLRuleToAction = () => {
                       />
                     </td>
                     <td>{key}</td>
-                    <td>-</td>
                     <td>
-                      {/* <div style={{ maxWidth: "250px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {rule["Rule Cfg"]?.description || "No description"}
-                      </div> */}
+                      {pro_getaclstatsdata?.[key] ? (
+                        pro_getaclstatsdata[key]
+                      ) : (
+                        <>0</>
+                      )}
+                    </td>
+                    <td>
                       <div className="d-flex gap-2">
-                      <Button
-                          color="primary"
-                          size="sm"
-                          onClick={() => handleEditRule(key)}
+                        <Input
+                          type="select"
+                          value={formData[key]?.action ?? ""}
+                          onChange={(e) =>
+                            handleInputChange(key, "action", e.target.value)
+                          }
+                          style={{ width: "150px" }}
+                        >
+                          <option value="">Select Action</option>
+                          {pro_getactiondata?.ActionList &&
+                            Object.entries(pro_getactiondata.ActionList).map(
+                              ([actionName, actionId]) => (
+                                <option key={actionName} value={actionName}>
+                                  {actionName}
+                                </option>
+                              )
+                            )}
+                        </Input>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="d-flex gap-2">
+                        <button
+                          style={{
+                            ...ViewButton,
+                            padding: 0,
+                            fontSize: "14px",
+                            width: "28px",
+                            height: "28px",
+                          }}
+                          onClick={() => handleRuleAction(key, "View")}
                           data-toggle="tooltip"
                           data-placement="top"
                           title="View Rule config"
                         >
                           <i className="ri-eye-line"></i>
-                           View
-                        </Button>
-                      <Input
-                        type="select"
-                        value={formData[key]?.action ?? ""}
-                        onChange={(e) =>
-                          handleInputChange(key, "action", e.target.value)
-                        }
-                        style={{ width: "150px" }}
-                      >
-                        
-                        <option value="">Select Action</option>
-                        {pro_getactiondata?.ActionList &&
-                          Object.entries(pro_getactiondata.ActionList).map(
-                            ([actionName, actionId]) => (
-                              <option key={actionName} value={actionName}>
-                                {actionName}
-                              </option>
-                            )
-                          )}
-                      </Input>
-                      </div>
-                    </td>
-                    {/* <td>
-                      <Input
-                        type="select"
-                        value={formData[key]?.action ?? ""}
-                        onChange={(e) =>
-                          handleInputChange(key, "action", e.target.value)
-                        }
-                        style={{ width: "150px" }}
-                      >
-                        <option value="">Select Action</option>
-                        {pro_getactiondata?.ActionList &&
-                          Object.entries(pro_getactiondata.ActionList).map(
-                            ([actionName, actionId]) => (
-                              <option key={actionName} value={actionName}>
-                                {actionName}
-                              </option>
-                            )
-                          )}
-                      </Input>
-                    </td> */}
-                    <td>
-                      <div className="d-flex gap-2">
-                        <Button
-                          color="primary"
-                          size="sm"
-                          onClick={() => handleEditRule(key)}
+                        </button>
+                        <button
+                          style={{
+                            ...EditButton,
+                            padding: 0,
+                            fontSize: "14px",
+                            width: "28px",
+                            height: "28px",
+                          }}
+                          onClick={() => handleRuleAction(key, "Edit")}
                           data-toggle="tooltip"
                           data-placement="top"
                           title="Edit Rule"
                         >
                           <i className="ri-edit-line"></i>
-                        </Button>
-                        <Button
-                          color="warning"
-                          size="sm"
-                          onClick={() => handleClearAction(key)}
-                          data-toggle="tooltip"
-                          data-placement="top"
-                          title="Clear Action"
-                        >
-                          <i className="ri-eraser-line"></i>
-                        </Button>
-                        <Button
-                          color="danger"
-                          size="sm"
-                          onClick={() => handleDeleteRule(key)}
+                        </button>
+                        <button
+                          disabled={selectedRows.length === 0 || loading}
+                          style={{
+                            ...DeleteButton,
+                            padding: 0,
+                            fontSize: "14px",
+                            width: "28px",
+                            height: "28px",
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteRule(key);
+                          }}
                           data-toggle="tooltip"
                           data-placement="top"
                           title="Delete Rule"
                         >
-                          <i className="ri-delete-bin-line"></i>
-                        </Button>
+                          <i className="ri-delete-bin-line" />
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -570,34 +593,33 @@ const ACLRuleToAction = () => {
           </>
         )}
       </div>
-
       {/* Configuration Modal */}
-      <Modal isOpen={configModalOpen} toggle={toggleConfigModal} size="lg">
-        <ModalHeader toggle={toggleConfigModal}>
-          Edit Rule: {currentRuleEditing}
-        </ModalHeader>
-        <ModalBody>
-          {currentRuleEditing && (
-            <RuleConfigForm
-              deviceId={selectedDevice}
-              groupid={selectedGroup}
-              newRule={currentRuleEditing}
-              isNew={ruleList[currentRuleEditing]?.isNew}
-              updateRuleList={updateRuleList}
-              selectedRule={ruleList[currentRuleEditing]}
-              onSubmit={() => {
-                fetchGroupRule();
-                toggleConfigModal();
-              }}
-            />
-          )}
-        </ModalBody>
-        <ModalFooter>
-          <Button color="secondary" onClick={toggleConfigModal}>
-            Cancel
-          </Button>
-        </ModalFooter>
-      </Modal>
+      <CommonModal
+        isOpen={configModalOpen}
+        toggle={toggleConfigModal}
+        title={`${modalType} Rule: ${currentRuleEditing}`}
+      >
+        {modalType === "View" ? (
+          <ACLDetailsView
+            deviceId={selectedDevice}
+            newRule={currentRuleEditing}
+            group={selectedGroup}
+          />
+        ) : (
+          <RuleConfigForm
+            deviceId={selectedDevice}
+            groupid={selectedGroup}
+            newRule={currentRuleEditing}
+            isNew={ruleList[currentRuleEditing]?.isNew}
+            updateRuleList={updateRuleList}
+            selectedRule={ruleList[currentRuleEditing]}
+            onSubmit={() => {
+              fetchGroupRule();
+              toggleConfigModal();
+            }}
+          />
+        )}
+      </CommonModal>
     </div>
   );
 };
