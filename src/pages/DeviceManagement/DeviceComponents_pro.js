@@ -83,7 +83,7 @@ import { useDeviceManagement } from "./Context/DeviceManagementContext";
 import SftmIndex from "./Pro/SF_TM/SftmIndex";
 import LoadBalance from "./Pro/LoadBalance/Action";
 
-const DeviceComponents_pro = (props) => {
+const DeviceComponentsPro = (props) => {
   const {
     arrowNavTab,
     setarrowNavTab,
@@ -1484,4 +1484,4 @@ const DeviceComponents_pro = (props) => {
   );
 };
 
-export default DeviceComponents_pro;
+export default DeviceComponentsPro;

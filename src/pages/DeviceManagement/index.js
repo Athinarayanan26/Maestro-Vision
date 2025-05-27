@@ -1,27 +1,26 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import DeviceComponents from "./DeviceComponents";
-import DeviceComponents_pro from "./DeviceComponents_pro";
+import DeviceComponentsPro from "./DeviceComponents_pro";
 import { DeviceManagementProvider } from "./Context/DeviceManagementContext";
 
 const DeviceManagement = () => {
-  document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS" 
-      ? "MV-NMS"
-      : "MV-NMS" + " | Device Management";
+  const { osVersion } = useParams();
 
-  const deviceosVersion = useParams().osVersion;
+  useEffect(() => {
+    const title =
+      process.env.REACT_APP_NMS === "DPB_MODE_NMS"
+        ? "MV-NMS"
+        : "MV-NMS | Device Management";
+    document.title = title;
+  }, []);
 
-  return (
-    <React.Fragment>
-      {deviceosVersion == 'sonic' ? (
-        <DeviceComponents />
-      ) : (
-        <DeviceManagementProvider>
-          <DeviceComponents_pro />
-        </DeviceManagementProvider>
-      )}
-    </React.Fragment>
+  return osVersion === "sonic" ? (
+    <DeviceComponents />
+  ) : (
+    <DeviceManagementProvider>
+      <DeviceComponentsPro />
+    </DeviceManagementProvider>
   );
 };
 

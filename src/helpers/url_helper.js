@@ -283,6 +283,9 @@ export const GET_DEVICE_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/devi
 export const GET_SYSTEM_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/system/info`;
 export const GET_STATS_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/statistics`;
 export const DELETE_STATS_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/clear/interface-counters`;
+
+export const GET_DEVICES_LIST_URL =`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`
+
 // Interfaces List
 export const GET_INTERFACES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/id`;
 export const UPDATE_INTERFACES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces/update`;
