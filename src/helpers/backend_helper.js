@@ -6,7 +6,7 @@ const api = new APIClient();
 
 // Gets the logged in user data from local session
 export const getLoggedInUser = () => {
-  const user = localStorage.getItem("user");
+  const user = sessionStorage.getItem("authUser");
   if (user) return JSON.parse(user);
   return null;
 };
@@ -60,6 +60,9 @@ export const postJwtRegister = (url, data) => {
 
 // Login Method
 export const postJwtLogin = (data) => api.create(url.POST_FAKE_JWT_LOGIN, data);
+
+export const postJwtLogOut = (data) =>
+  api.create(url.POST_FAKE_JWT_LOGOUT, data);
 
 // postForgetPwd
 export const postJwtForgetPwd = (data) =>

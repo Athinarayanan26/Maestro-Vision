@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getLoggedinUser } from "../../helpers/api_helper";
+import { getLoggedInUser } from "../../helpers/backend_helper";
 
 const useProfile = () => {
   const [loading, setLoading] = useState(true);
@@ -7,7 +7,7 @@ const useProfile = () => {
   const [token, setToken] = useState(null);
 
   useEffect(() => {
-    const session = getLoggedinUser();
+    const session = getLoggedInUser();
     if (session) {
       setUserProfile(session);
       setToken(session.token || null);

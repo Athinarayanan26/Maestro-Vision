@@ -9,6 +9,7 @@ export const POST_FAKE_REGISTER = "/api/auth/signin-nms";
 //LOGIN
 export const POST_FAKE_LOGIN = "/api/auth/signin-nms"; //api/auth/signin
 export const POST_FAKE_JWT_LOGIN = "/api/auth/signin-nms"; //post-jwt-login
+export const POST_FAKE_JWT_LOGOUT = "/api/auth/signout-nms"; //post-jwt-logout
 export const POST_FAKE_PASSWORD_FORGET = "/auth/forgot-password";
 export const POST_FAKE_JWT_PASSWORD_FORGET = "/jwt-forget-pwd";
 export const SOCIAL_LOGIN = "/social-login";

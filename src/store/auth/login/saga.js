@@ -1,7 +1,7 @@
-import { call, put, takeEvery, takeLatest } from "redux-saga/effects";
+import { call, put, takeEvery } from "redux-saga/effects";
 
 // Login Redux States
-import { LOGIN_USER, LOGOUT_USER, SOCIAL_LOGIN } from "./actionTypes";
+import { LOGIN_USER, LOGOUT_USER } from "./actionTypes";
 import {
   apiError,
   loginInit,
@@ -13,7 +13,7 @@ import {
 import {
   postFakeLogin,
   postJwtLogin,
-  postSocialLogin,
+  postJwtLogOut,
 } from "../../../helpers/backend_helper";
 
 function* loginUser({ payload: { user, history } }) {
@@ -49,12 +49,22 @@ function* loginUser({ payload: { user, history } }) {
   }
 }
 
-function* logoutUser() {
+function* logoutUser(action) {
+  const { payload } = action || {};
+  const { refreshToken, navigate } = payload;
+
   try {
+    if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
+      yield call(postJwtLogOut, { refreshToken });
+    }
+
     sessionStorage.removeItem("authUser");
-    if (process.env.REACT_APP_DEFAULTAUTH != "firebase") {
+
+    if (process.env.REACT_APP_DEFAULTAUTH !== "firebase") {
       yield put(logoutUserSuccess(LOGOUT_USER, true));
     }
+
+    navigate("/login");
   } catch (error) {
     yield put(apiError(LOGOUT_USER, error));
   }

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import {
   Dropdown,
   DropdownItem,
@@ -7,9 +7,13 @@ import {
   DropdownToggle,
 } from "reactstrap";
 import AccountIcon from "../../assets/images/account.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { logoutUser } from "../../store/actions";
 
 const ProfileDropdown = () => {
+  const dispatch = useDispatch();
+  let navigate = useNavigate();
+
   const reduxUser = useSelector((state) => state.Login.user);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -33,6 +37,11 @@ const ProfileDropdown = () => {
     return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
   }, [username]);
 
+  const handleLogout = () => {
+    const authUser = JSON.parse(sessionStorage.getItem("authUser") || "{}");
+    dispatch(logoutUser({ refreshToken: authUser.refreshToken, navigate }));
+  };
+
   return (
     <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} className="ms-sm-3">
       <DropdownToggle tag="button" type="button" className="btn border-0">
@@ -46,7 +55,7 @@ const ProfileDropdown = () => {
           <i className="mdi mdi-account-circle text-muted fs-16 align-middle me-1" />
           <span className="align-middle">Profile</span>
         </DropdownItem>
-        <DropdownItem tag={Link} to="/logout">
+        <DropdownItem onClick={() => handleLogout()}>
           <i className="mdi mdi-logout text-muted fs-16 align-middle me-1" />
           <span className="align-middle" data-key="t-logout">
             Logout

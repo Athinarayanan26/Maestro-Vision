@@ -83,7 +83,7 @@ class APIClient {
 
     return response;
   };
- 
+
   /**
    * Sends a POST request to create a new resource
    * @param {string} url
@@ -117,13 +117,4 @@ class APIClient {
   delete = (url, config) => axios.delete(url, { ...config });
 }
 
-/**
- * Retrieves the logged-in user from session storage
- * @returns {object | null}
- */
-const getLoggedinUser = () => {
-  const user = sessionStorage.getItem("authUser");
-  return user ? JSON.parse(user) : null;
-};
-
-export { APIClient, setAuthorization, getLoggedinUser };
+export { APIClient, setAuthorization };
