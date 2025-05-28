@@ -72,6 +72,7 @@ import com.gsnms.scheduler.entity.PollingIntervalEntity;
 import com.gsnms.scheduler.repository.PollingIntervalRepository;
 import com.gsnms.scheduler.service.advance.AdvanceDeviceService;
 import com.gsnms.scheduler.service.device.DeviceService;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
@@ -80,6 +81,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.logging.Logger;
 import java.util.stream.StreamSupport;
 
 @Component
@@ -106,48 +108,93 @@ public class RunAfterStartupService {
     @Autowired
     private PollingIntervalRepository pollingIntervalRepository;
 
+    private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(ScheduledTaskForDeviceEntity.class);
+
     @EventListener(ApplicationReadyEvent.class)
+
     public void runAfterStartup() {
-        // Fetch polling interval from ArangoDB
-        Iterable<PollingIntervalEntity> pollingEntities = pollingIntervalRepository.findAll();
+        try {
+            // Fetch polling interval from ArangoDB
+            Iterable<PollingIntervalEntity> pollingEntities = pollingIntervalRepository.findAll();
+            Optional<PollingIntervalEntity> pollingEntityOpt = StreamSupport
+                    .stream(pollingEntities.spliterator(), false)
+                    .findFirst();
 
-        // Convert Iterable to Stream and get the first entity
-        Optional<PollingIntervalEntity> pollingEntityOpt = StreamSupport.stream(pollingEntities.spliterator(), false).findFirst();
+            if (pollingEntityOpt.isPresent()) {
+                PollingIntervalEntity pollingEntity = pollingEntityOpt.get();
 
-        if (pollingEntityOpt.isPresent()) {
-            PollingIntervalEntity pollingEntity = pollingEntityOpt.get();
+                // Get integer seconds from DB with defaults
+                int devicePollingSeconds = pollingEntity.getDevicePollingInterval() != null
+                        ? pollingEntity.getDevicePollingInterval() : 15;
+                int deviceProcessSeconds = pollingEntity.getDeviceProcessPollingInterval() != null
+                        ? pollingEntity.getDeviceProcessPollingInterval() : 30;
 
-            // Use polling values from DB, fallback to defaults if null
-            int devicePollingInterval = pollingEntity.getDevicePollingInterval() != null ? pollingEntity.getDevicePollingInterval() : 15;
-            int deviceProcessPollingInterval = pollingEntity.getDeviceProcessPollingInterval() != null ? pollingEntity.getDeviceProcessPollingInterval() : 30;
-            int aclPollingInterval = 1000; // Default, modify if needed
+                LOGGER.info("DB Values - Device: " + devicePollingSeconds + "s, Process: " + deviceProcessSeconds + "s");
 
-            // Apply values dynamically to cron expressions
-            cronConfigForDeviceEntity.setCronExpression("*/" + devicePollingInterval + " * * * * *");
-            scheduledTaskForDeviceEntity.enableScheduling();
+                // Convert seconds to proper cron expressions
+                String deviceCronExpression = convertSecondsToCron(devicePollingSeconds);
+                String processCronExpression = convertSecondsToCron(deviceProcessSeconds);
 
-            cronConfigForDeviceEntity.setCronExpression("*/" + deviceProcessPollingInterval + " * * * * *");
-            scheduledTaskForDeviceProcessEntity.enableScheduling();
+                LOGGER.info("Cron Expressions - Device: " + deviceCronExpression + ", Process: " + processCronExpression);
 
-            /*  Commenting out this since ACL is now only Ondemand */
-            //cronConfigForDeviceEntity.setCronExpression("*/1000 * * * * *");
-            //scheduledTaskForAclEntity.enableScheduling();
+                // Pass the converted cron expressions
+                scheduledTaskForDeviceEntity.enableScheduling(deviceCronExpression);
+                scheduledTaskForDeviceProcessEntity.enableScheduling(processCronExpression);
 
-            System.out.println("Cron expressions updated from DB values: " +
-                    "Device: " + devicePollingInterval + "s, " +
-                    "Process: " + deviceProcessPollingInterval + "s");
-        } else {
-            System.out.println("No polling interval found in DB. Using default values.");
+            } else {
+                System.out.println("No polling interval found in DB. Using default values.");
+                initializeWithDefaults();
+            }
+        } catch (Exception e) {
+            System.err.println("Error initializing schedulers: " + e.getMessage());
+            e.printStackTrace();
+            initializeWithDefaults();
         }
     }
 
-    @Scheduled(cron = "0 */1 * * * *")
-    public void updateDeviceOSVersions() throws IOException {
-        deviceService.syncDevices();
+    /**
+     * Convert seconds to proper cron expression
+     * @param seconds - Interval in seconds from database
+     * @return Valid cron expression string
+     */
+    private String convertSecondsToCron(int seconds) {
+        if (seconds <= 0) {
+            return "0 */1 * * * *";  // Every 1 minute
+        }
+
+        if (seconds < 60) {
+            // For intervals less than 1 minute, use minimum 1 minute
+            return "0 */1 * * * *";  // Every 1 minute
+        }
+
+        // Convert seconds to minutes
+        int minutes = seconds / 60;
+        if (minutes == 0) minutes = 1;  // Minimum 1 minute
+
+        return "0 */" + minutes + " * * * *";  // Every X minutes
     }
 
-    @Scheduled(cron = "0 */1 * * * *")
-    public void updateAdvanceDeviceOSVersions() throws IOException {
-        advanceDeviceService.advancesyncDevices();
+    private void initializeWithDefaults() {
+        System.out.println("Using default scheduling intervals");
+        scheduledTaskForDeviceEntity.enableScheduling("0 */1 * * * *");    // Every 1 minute
+        scheduledTaskForDeviceProcessEntity.enableScheduling("0 */2 * * * *"); // Every 2 minutes
+    }
+
+    @Scheduled(cron = "0 */1 * * * *")  // Every 1 minute
+    public void updateDeviceOSVersions() {
+        try {
+            deviceService.syncDevices();
+        } catch (IOException e) {
+            System.err.println("Error updating SONIC devices: " + e.getMessage());
+        }
+    }
+
+    @Scheduled(cron = "0 */1 * * * *")  // Every 1 minute
+    public void updateAdvanceDeviceOSVersions() {
+        try {
+            advanceDeviceService.advancesyncDevices();
+        } catch (IOException e) {
+            System.err.println("Error updating OCTEONX devices: " + e.getMessage());
+        }
     }
 }

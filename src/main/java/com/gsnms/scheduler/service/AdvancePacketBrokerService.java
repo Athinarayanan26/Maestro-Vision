@@ -781,21 +781,27 @@ public class AdvancePacketBrokerService {
 
     @Async
     public void updateIngressGroup(String deviceId) {
-        Optional<IngressGroupEntity> existingIngressGroupOpt = ingressGroupRepository.findByDeviceId(deviceId);
-        IngressGroupEntity ingressGroup = existingIngressGroupOpt.orElseGet(() -> {
-            IngressGroupEntity newEntity = new IngressGroupEntity();
-            newEntity.setDeviceId(deviceId);
-            return newEntity;
-        });
+        //Ingress
+        try {
+            Optional<IngressGroupEntity> existingIngressGroupOpt = ingressGroupRepository.findByDeviceId(deviceId);
+            IngressGroupEntity ingressGroup = existingIngressGroupOpt.orElseGet(() -> {
+                IngressGroupEntity newEntity = new IngressGroupEntity();
+                newEntity.setDeviceId(deviceId);
+                return newEntity;
+            });
 
-        JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
-        ingressGroup.setStat(ingressGroupStatNode.toMap());
-        JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
-        ingressGroup.setGroupstatus(ingressGroupStatusNode.toMap());
-        if (advancePBDeviceRepository.existsById(deviceId)) {
-            ingressGroupRepository.save(ingressGroup);
-            LOGGER.info("Ingress Group Stat and Status Data updated : " + deviceId);
+            JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
+            ingressGroup.setStat(ingressGroupStatNode.toMap());
+            JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
+            ingressGroup.setGroupstatus(ingressGroupStatusNode.toMap());
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                ingressGroupRepository.save(ingressGroup);
+                LOGGER.info("Ingress Group Stat and Status Data updated : " + deviceId);
+            }
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
         }
+
         /*
         JSONObject ingressGroupConfigObj = deviceGetCall.invokeREST1(deviceId, "ingress_group/config");
         long endTime = System.nanoTime();

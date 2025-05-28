@@ -12,23 +12,32 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.concurrent.ScheduledFuture;
+import java.util.List;
+import java.util.concurrent.*;
 
 @Component
 public class ScheduledTaskForDeviceEntity {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ScheduledTaskForDeviceEntity.class);
 
-    boolean login;
+    // Separate thread pool for device processing to avoid blocking scheduler
+    private final ExecutorService asyncExecutor = Executors.newFixedThreadPool(10, r -> {
+        Thread t = new Thread(r, "device-entity-async-" + System.currentTimeMillis());
+        t.setDaemon(true);
+        return t;
+    });
 
-    @Autowired
-    private CronConfig cronConfig;
+    boolean login;
 
     @Autowired
     private TaskScheduler taskScheduler;
 
     private ScheduledFuture<?> scheduledFuture;
+
+    private String currentCronExpression;
 
     @Autowired
     private DeviceRepository deviceRepository;
@@ -42,92 +51,115 @@ public class ScheduledTaskForDeviceEntity {
     @Autowired
     private AdvancePacketBrokerService advancePacketBrokerService;
 
-//    public void enableScheduling() {
-//        String cronExpression = cronConfig.getCronExpression();
-//        System.out.println("Cron Expression"+cronExpression);
-//        if (scheduledFuture != null) {
-//            scheduledFuture.cancel(false);
-//        }
-//        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
-//    }
+    public void enableScheduling(String cronExpression) {
+        if (cronExpression == null || cronExpression.trim().isEmpty()) {
+            LOGGER.error("Cron expression is null or empty. Cannot enable Device Process scheduling.");
+            return;
+        }
 
+        this.currentCronExpression = cronExpression;
+        LOGGER.info("Device Process Scheduler - Cron Expression: {}", cronExpression);
 
-    public void enableScheduling() {
-        String cronExpression = cronConfig.getCronExpression();
-        System.out.println("Original Cron Expression: " + cronExpression);
-
-        // Convert seconds to minutes
-        String convertedCronExpression = convertSecondsToMinutes(cronExpression);
-
-        System.out.println("Converted Cron Expression: " + convertedCronExpression);
-
-        if (scheduledFuture != null) {
+        // Cancel existing scheduler if running
+        if (scheduledFuture != null && !scheduledFuture.isCancelled()) {
             scheduledFuture.cancel(false);
         }
-        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(convertedCronExpression));
-    }
 
-    private String convertSecondsToMinutes(String cronExpression) {
-        // Check if cron has seconds (6 parts instead of 5)
-        String[] parts = cronExpression.split(" ");
-
-        if (parts.length == 6) {
-            try {
-                int seconds = Integer.parseInt(parts[0].replace("*/", ""));
-                int minutes = seconds / 60; // Convert to minutes
-
-                if (minutes == 0) minutes = 1; // Minimum interval should be 1 min
-
-                return "0 */" + minutes + " * * * *"; // New cron format
-            } catch (NumberFormatException e) {
-                System.err.println("Invalid cron expression format: " + cronExpression);
-            }
+        try {
+            scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
+            LOGGER.info("Device Process Scheduler enabled successfully with: {}", cronExpression);
+        } catch (Exception e) {
+            LOGGER.error("Failed to enable Device Process scheduler: {}", e.getMessage(), e);
         }
-        return cronExpression; // Return original if conversion fails
     }
-
 
     public void disableScheduling() {
         if (scheduledFuture != null) {
+            LOGGER.info("Disabling Device Process scheduler");
             scheduledFuture.cancel(false);
+            scheduledFuture = null;
         }
     }
 
     private void executeTask() {
-        LOGGER.info("DEVICE ENTITY");
-        Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
-        Iterable<AdvancePBDeviceEntity> advanceDeviceList = advancePBDeviceRepository.findAll();
+        try {
+            Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
 
+            // Convert to lists
+            List<DevicesEntity> deviceEntityList = new ArrayList<>();
+            deviceList.forEach(deviceEntityList::add);
 
-        if (((Collection<?>) deviceList).size() > 0) {
-            deviceList.forEach(device -> {
-                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
-                        System.out.println("SONIC START DEVICE ENTITY:" + device.getDeviceId());
-                        sonicDeviceService.updateSonicDevice(device);
-                        sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
-                        System.out.println("SONIC END DEVICE ENTITY" + device.getDeviceId());
-                        //sonicDeviceService.updateSonicMapRule(device.getDeviceId());
-                    }
-                }
-            });
+            // Process devices asynchronously - DON'T block the scheduler thread
+            CompletableFuture<Void> sonicProcessing = processSonicDevicesAsync(deviceEntityList);
+
+            // Let them run in background - scheduler thread returns immediately
+            CompletableFuture.allOf(sonicProcessing)
+                    .whenComplete((result, throwable) -> {
+                        if (throwable != null) {
+                            LOGGER.error("Error in device processing: {}", throwable.getMessage(), throwable);
+                        } else {
+                            LOGGER.debug("Device processing completed successfully");
+                        }
+                    });
+        } catch (Exception e) {
+            LOGGER.error("Error in executeTask: {}", e.getMessage(), e);
         }
-        /*
-        if (((Collection<?>) advanceDeviceList).size() > 0) {
-            advanceDeviceList.forEach(device -> {
-                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+    }
 
-                            //advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
-                            //advancePacketBrokerService.updateSystem(device.getDeviceId());
-//                       advancePacketBrokerService.updateAdvanceDevice(device);
-//                       advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
-                    }
+    private CompletableFuture<Void> processSonicDevicesAsync(List<DevicesEntity> deviceEntityList) {
+        return CompletableFuture.runAsync(() -> {
+            if (!deviceEntityList.isEmpty()) {
+                deviceEntityList.parallelStream()
+                        .filter(device -> device.getDeviceId() != null
+                                && "Reachable".equalsIgnoreCase(device.getStatus())
+                                && Constants.SONIC.equalsIgnoreCase(device.getOsVersion()))
+                        .forEach(this::processSonicDevice);
+            }
+        }, asyncExecutor);
+    }
 
-                }
-            });
+    private void processSonicDevice(DevicesEntity device) {
+        try {
+            List<CompletableFuture<Void>> futures = Arrays.asList(
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicDevice(device)), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId())), asyncExecutor)
+            );
+
+            // Wait for all SONIC operations to complete (with timeout)
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .get(30, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            LOGGER.error("Error processing SONIC device {}: {}", device.getDeviceId(), e.getMessage());
         }
-       */
+    }
+
+    /**
+     * Safe execution wrapper to prevent individual operation failures from crashing the whole process
+     */
+    private void safeExecute(Runnable operation) {
+        try {
+            operation.run();
+        } catch (Exception e) {
+            LOGGER.error("Error executing operation: {}", e.getMessage());
+            // Don't rethrow - let other operations continue
+        }
+    }
+
+    /**
+     * Cleanup method for graceful shutdown
+     */
+    public void shutdown() {
+        disableScheduling();
+        asyncExecutor.shutdown();
+        try {
+            if (!asyncExecutor.awaitTermination(60, TimeUnit.SECONDS)) {
+                asyncExecutor.shutdownNow();
+                LOGGER.warn("Device Process executor did not terminate gracefully");
+            }
+        } catch (InterruptedException e) {
+            asyncExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 }
 

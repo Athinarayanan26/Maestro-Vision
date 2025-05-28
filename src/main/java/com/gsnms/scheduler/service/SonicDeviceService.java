@@ -985,6 +985,7 @@ public class SonicDeviceService {
         }
     }
 
+    @Async
     public void updateSNMPCommunity(String deviceId) {
         try {
             String snmpListStr = restTemplate.getForObject("http://" + deviceId + ":9898/snmpcommunity", String.class);

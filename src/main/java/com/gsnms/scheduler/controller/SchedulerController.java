@@ -37,7 +37,7 @@ public class SchedulerController {
         expression = "*/" + expression + " * * * * *";
         scheduledTaskForDeviceEntity.disableScheduling();
         cronConfig.setCronExpression(expression);
-        scheduledTaskForDeviceEntity.enableScheduling();
+        scheduledTaskForDeviceEntity.enableScheduling(expression);
         return ResponseEntity.ok(Constants.SCHEDULER_STARTED);
     }
 
@@ -52,7 +52,7 @@ public class SchedulerController {
         expression = "*/" + expression + " * * * * *";
         scheduledTaskForDeviceProcessEntity.disableScheduling();
         cronConfig.setCronExpression(expression);
-        scheduledTaskForDeviceProcessEntity.enableScheduling();
+        scheduledTaskForDeviceProcessEntity.enableScheduling(expression);
         return ResponseEntity.ok(Constants.SCHEDULER_STARTED);
     }
 
