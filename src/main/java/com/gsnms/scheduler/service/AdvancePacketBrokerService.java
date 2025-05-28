@@ -652,7 +652,6 @@ public class AdvancePacketBrokerService {
                 LOGGER.info("Sflow Stat Data saved : " + deviceId);
             }
 
-            sflow = existingSflowOpt.get();
             JSONObject sflowConfigObj = deviceGetCall.invokeREST(deviceId, "sflow/config");
             JSONObject sflowConfigNode = sflowConfigObj;
 
@@ -702,7 +701,6 @@ public class AdvancePacketBrokerService {
                 LOGGER.info("Elag Stat saved : " + deviceId);
             }
 
-            elag = existingElagOpt.get();
             JSONObject elagConfigObj = deviceGetCall.invokeREST(deviceId, "elag/config");
             JSONObject elagConfigNode = elagConfigObj;
 
