@@ -12,8 +12,6 @@ const AuthProtected = ({ children }) => {
   const dispatch = useDispatch();
   const location = useLocation();
   const { userProfile, loading, token } = useProfile();
-  const user = useSelector((state) => state.Login.user);
-  console.log("user", user);
 
   // Set token or logout based on profile info
   useEffect(() => {

@@ -114,15 +114,15 @@ const Graph = () => {
           systemName: device.systemName,
           deviceId: device.deviceId,
         });
-        device.lldp.forEach((interfaceitem) => {
+        device?.lldp.forEach((interfaceitem) => {
           interfaceitem.neighborsList.forEach((neighbor) => {
-            const neighborLabel = `${neighbor.state.managementAddress} (${neighbor.state.systemName})`;
+            const neighborLabel = `${neighbor?.state?.managementAddress} (${neighbor.state.systemName})`;
             nodes.add({
-              id: neighbor.state.managementAddress,
+              id: neighbor?.state?.managementAddress,
               label: neighborLabel,
               isMainDevice: false,
-              systemName: neighbor.state.systemName,
-              deviceId: neighbor.state.managementAddress,
+              systemName: neighbor?.state?.systemName,
+              deviceId: neighbor?.state?.managementAddress,
             });
 
             // Create a unique key for this connection

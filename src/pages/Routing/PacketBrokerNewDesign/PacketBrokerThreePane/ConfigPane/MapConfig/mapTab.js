@@ -74,9 +74,9 @@ const MapConfiguration = () => {
 
   return (
     <div>
-      {selectedDeviceOSVersion === "OCTEONTX" && (
+      {/* {selectedDeviceOSVersion === "OCTEONTX" && (
         <h2>&nbsp; &nbsp; Map {MapID}</h2>
-      )}
+      )} */}
       <div className="card-header align-items-center d-flex w-100 h-10">
         <div className="flex-shrink-0 ms-2 ">
           <Nav

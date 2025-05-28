@@ -29,11 +29,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
   const sidebarVisibilitytype = useSelector(
     (state) => state.Layout.sidebarVisibilitytype
   );
-  const { userProfile } = useProfile();
-  console.log("userProfile", userProfile);
-
-  const user = sessionStorage.getItem("authUser");
-  const isAdmin = JSON.parse(user)?.roles?.includes("ROLE_ADMIN");
+  const { isAdmin } = useProfile();
 
   const toogleSearch = () => setSearch(!search);
 

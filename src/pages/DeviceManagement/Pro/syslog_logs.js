@@ -74,7 +74,7 @@ const SyslogField = ({ label, type, value, onChange, error, placeholder, options
   );
 };
 
-const SyslogyLogs_logs = () => {
+const SyslogyLogs = () => {
 
   const [activeTab, setActiveTab] = useState('remote');
   const [loading, setLoading] = useState(false);
@@ -425,4 +425,4 @@ $ModLoad imudp.so'
   );
 };
 
-export default SyslogyLogs_logs;
+export default SyslogyLogs;
