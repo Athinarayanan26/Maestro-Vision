@@ -313,6 +313,7 @@ export const CHANGE_PASSWORD = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 //Events
 
 export const ALARM_EVENTS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
+export const EVENTS_LOG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/event/logs`;
 
 //Alarms
 

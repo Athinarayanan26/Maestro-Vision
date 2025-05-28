@@ -1,9 +1,12 @@
 import React, { useEffect } from "react";
-import { Navigate, useLocation, matchPath } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
+import {
+  Navigate,
+  useLocation,
+  matchPath,
+  useNavigate,
+} from "react-router-dom";
+import { useDispatch } from "react-redux";
 import { useProfile } from "../Components/Hooks/UserHooks";
-import { setAuthorization } from "../helpers/api_helper";
-import { logoutUser } from "../store/actions";
 import { authProtectedRoutes } from "./allRoutes";
 import ROUTES from "./routePaths";
 import Loader from "../Components/Common/Loader";
@@ -11,15 +14,14 @@ import Loader from "../Components/Common/Loader";
 const AuthProtected = ({ children }) => {
   const dispatch = useDispatch();
   const location = useLocation();
+  const navigate = useNavigate();
   const { userProfile, loading, token } = useProfile();
 
   // Set token or logout based on profile info
   useEffect(() => {
     if (!loading) {
-      if (userProfile && token) {
-        setAuthorization(token);
-      } else {
-        dispatch(logoutUser());
+      if (!userProfile && !token) {
+        navigate(ROUTES.LOGIN);
       }
     }
   }, [loading, userProfile, token, dispatch]);

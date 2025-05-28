@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
   Dropdown,
@@ -12,8 +12,7 @@ import { logoutUser } from "../../store/actions";
 
 const ProfileDropdown = () => {
   const dispatch = useDispatch();
-  let navigate = useNavigate();
-
+  const navigate = useNavigate();
   const reduxUser = useSelector((state) => state.Login.user);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -28,25 +27,31 @@ const ProfileDropdown = () => {
     }
   };
 
-  const username = useMemo(() => {
-    return reduxUser?.username || getStoredUsername() || "guest";
-  }, [reduxUser]);
-
-  const displayName = useMemo(() => {
-    const name = username.split("@")[0];
-    return name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
-  }, [username]);
+  const username = reduxUser?.username || getStoredUsername() || "guest";
+  const displayName =
+    username.split("@")[0]?.replace(/^./, (c) => c.toUpperCase()) || "Guest";
 
   const handleLogout = () => {
     const authUser = JSON.parse(sessionStorage.getItem("authUser") || "{}");
-    dispatch(logoutUser({ refreshToken: authUser.refreshToken, navigate }));
+    dispatch(
+      logoutUser({
+        refreshToken: authUser?.refreshToken || null,
+        navigate,
+      })
+    );
+    setDropdownOpen(false);
   };
 
   return (
     <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown} className="ms-sm-3">
       <DropdownToggle tag="button" type="button" className="btn border-0">
         <span className="d-flex align-items-center gap-1">
-          <img src={AccountIcon} width={18} height={18} alt="User" />
+          <img
+            src={AccountIcon}
+            width={18}
+            height={18}
+            alt={`${displayName}'s profile`}
+          />
           <span className="d-none d-sm-inline">{displayName}</span>
         </span>
       </DropdownToggle>
@@ -55,7 +60,7 @@ const ProfileDropdown = () => {
           <i className="mdi mdi-account-circle text-muted fs-16 align-middle me-1" />
           <span className="align-middle">Profile</span>
         </DropdownItem>
-        <DropdownItem onClick={() => handleLogout()}>
+        <DropdownItem onClick={handleLogout}>
           <i className="mdi mdi-logout text-muted fs-16 align-middle me-1" />
           <span className="align-middle" data-key="t-logout">
             Logout

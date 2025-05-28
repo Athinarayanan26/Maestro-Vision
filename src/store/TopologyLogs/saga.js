@@ -1,11 +1,54 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import { DELETE_ALL_DEVICES_ALARMS_EVENTS, GET_ALARMS_DATA, GET_SYSLOG_DATA, POST_ALARM_EVENTS_DATA, POST_ALARM_EVENTS_DEVICE_DATA, POST_ALARM_EVENTS_LATEST5_DATA, POST_LOGS_DATA_ACTION_TYPE, GET_ALARMS_EVENT_DATA_ACTION, DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS, DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS } from "./actionTypes";
-import { getAlarmsDataSuccess, getAlarmsDataFail, getsyslogdatasuccess, getsyslogdatafail, deletealldevicesalarmseventsfail, deletealldevicesalarmseventssuccess, postalarmeventdatafail, postalarmeventdatasuccess, postdevicealarmeventdatafail, postdevicealarmeventdatasuccess, getAlarmsEventDataSuccess, getAlarmsEventDataFail, postlatestalarmeventdatasuccess, postlatestalarmeventdatafail, deleteparticulardevicesalarmseventssuccess, deleteparticulardevicesalarmseventsfail, deleteparticulardeviceallalarmseventsfail, deleteparticulardeviceallalarmseventssuccess, postLogsDataSuccess, postLogsDataFail } from "./action";
+import {
+  DELETE_ALL_DEVICES_ALARMS_EVENTS,
+  GET_ALARMS_DATA,
+  GET_SYSLOG_DATA,
+  POST_ALARM_EVENTS_DATA,
+  POST_ALARM_EVENTS_DEVICE_DATA,
+  POST_ALARM_EVENTS_LATEST5_DATA,
+  POST_LOGS_DATA_ACTION_TYPE,
+  GET_ALARMS_EVENT_DATA_ACTION,
+  DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
+  DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
+} from "./actionTypes";
+import {
+  getAlarmsDataSuccess,
+  getAlarmsDataFail,
+  getsyslogdatasuccess,
+  getsyslogdatafail,
+  deletealldevicesalarmseventsfail,
+  deletealldevicesalarmseventssuccess,
+  postalarmeventdatafail,
+  postalarmeventdatasuccess,
+  postdevicealarmeventdatafail,
+  postdevicealarmeventdatasuccess,
+  getAlarmsEventDataSuccess,
+  getAlarmsEventDataFail,
+  postlatestalarmeventdatasuccess,
+  postlatestalarmeventdatafail,
+  deleteparticulardevicesalarmseventssuccess,
+  deleteparticulardevicesalarmseventsfail,
+  deleteparticulardeviceallalarmseventsfail,
+  deleteparticulardeviceallalarmseventssuccess,
+  postLogsDataSuccess,
+  postLogsDataFail,
+} from "./action";
 
-import { getAlarmsData, getSysLogData, PostAlarmEventsHeper, DeleteAllDeviceAlarmsHelper, PostDeviceAlarmEventsHeper, getAlarmsEventsDataHelper, PostLatestAlarmEventsHeper, DeleteParticularAlarmsHelper, DeleteParticularDeviceAllAlarmsHelper, PostDeviceLogsHeper } from "../../helpers/backend_helper";
+import {
+  getAlarmsData,
+  getSysLogData,
+  PostAlarmEventsHeper,
+  DeleteAllDeviceAlarmsHelper,
+  PostDeviceAlarmEventsHeper,
+  getAlarmsEventsDataHelper,
+  PostLatestAlarmEventsHeper,
+  DeleteParticularAlarmsHelper,
+  DeleteParticularDeviceAllAlarmsHelper,
+  PostDeviceLogsHeper,
+  getEventsLogDataHelper,
+} from "../../helpers/backend_helper";
 
 // TOPOLOGY LOGS CONFIGURATION
 
@@ -28,7 +71,6 @@ function* fetchSysLogData() {
   }
 }
 
-
 function* getalarmeventData() {
   try {
     const response = yield call(getAlarmsEventsDataHelper);
@@ -38,7 +80,6 @@ function* getalarmeventData() {
     yield put(getAlarmsEventDataFail(error));
   }
 }
-
 
 function* PostAlarmSaga(pageNo) {
   try {
@@ -120,31 +161,40 @@ export function* watchalarmeventData() {
 }
 
 export function* watchpostalarmseventdata() {
-  yield takeEvery(POST_ALARM_EVENTS_DATA, PostAlarmSaga)
+  yield takeEvery(POST_ALARM_EVENTS_DATA, PostAlarmSaga);
 }
 
 export function* watchpostdevicealarmseventdata() {
-  yield takeEvery(POST_ALARM_EVENTS_DEVICE_DATA, PostDeviceAlarmSaga)
+  yield takeEvery(POST_ALARM_EVENTS_DEVICE_DATA, PostDeviceAlarmSaga);
 }
 
 export function* watchpostdeviceLogsdata() {
-  yield takeEvery(POST_LOGS_DATA_ACTION_TYPE, PostDeviceLogsSaga)
+  yield takeEvery(POST_LOGS_DATA_ACTION_TYPE, PostDeviceLogsSaga);
 }
 
 export function* watchpostlatestalarmseventdata() {
-  yield takeEvery(POST_ALARM_EVENTS_LATEST5_DATA, PostLatestAlarmSaga)
+  yield takeEvery(POST_ALARM_EVENTS_LATEST5_DATA, PostLatestAlarmSaga);
 }
 
 export function* watchdeleteAllDevicesAllAlarmsEvents() {
-  yield takeEvery(DELETE_ALL_DEVICES_ALARMS_EVENTS, DeleteAllDevicesAlarmsEventsSaga);
+  yield takeEvery(
+    DELETE_ALL_DEVICES_ALARMS_EVENTS,
+    DeleteAllDevicesAlarmsEventsSaga
+  );
 }
 
 export function* watchdeleteParticularAlarmsEvents() {
-  yield takeEvery(DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS, DeleteParticularAlarmsEventsSaga);
+  yield takeEvery(
+    DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
+    DeleteParticularAlarmsEventsSaga
+  );
 }
 
 export function* watchdeleteAllDevicesParticularAlarmsEvents() {
-  yield takeEvery(DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS, DeleteParticularDeviceAllAlarmsEventsSaga);
+  yield takeEvery(
+    DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
+    DeleteParticularDeviceAllAlarmsEventsSaga
+  );
 }
 
 function* getAlarmSaga() {
