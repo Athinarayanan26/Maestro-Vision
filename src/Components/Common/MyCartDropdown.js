@@ -10,23 +10,23 @@ import {
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import SimpleBar from "simplebar-react";
-import { getAlarmsData } from "../../store/TopologyLogs/action";
+import { getEventLogData } from "../../store/TopologyLogs/action";
 import ROUTES from "../../Routes/routePaths";
 
 const MyCartDropdown = () => {
   const dispatch = useDispatch();
   const [isCartDropdown, setIsCartDropdown] = useState(false);
 
-  const alarmsData = useSelector(
-    (state) => state.TopologyLogsData.getAlarmsData
+  const eventLogList = useSelector(
+    (state) => state.TopologyLogsData.eventLogList
   );
 
-  const AlarmsLogData = useMemo(() => {
-    return alarmsData?.slice(0, 5) || [];
-  }, [alarmsData]);
+  const EventLogList = useMemo(() => {
+    return eventLogList.logs?.slice(0, 5) || [];
+  }, [eventLogList]);
 
   useEffect(() => {
-    dispatch(getAlarmsData());
+    dispatch(getEventLogData());
   }, [dispatch]);
 
   const toggleCartDropdown = () => {
@@ -46,7 +46,7 @@ const MyCartDropdown = () => {
       >
         <i className="bx bx-calendar fs-22"></i>
         <span className="position-absolute cartitem-badge topbar-badge fs-10 translate-middle badge rounded-pill bg-info">
-          {AlarmsLogData.length}
+          {EventLogList.length}
           <span className="visually-hidden">unread messages</span>
         </span>
       </DropdownToggle>
@@ -73,7 +73,7 @@ const MyCartDropdown = () => {
             </div>
             <div className="col-auto">
               <span className="badge badge-soft-warning fs-13">
-                {AlarmsLogData.length} LOGS
+                {EventLogList.length} LOGS
               </span>
             </div>
           </Row>
@@ -81,8 +81,8 @@ const MyCartDropdown = () => {
 
         <SimpleBar style={{ maxHeight: "300px" }}>
           <div className="p-2">
-            {AlarmsLogData.length > 0 ? (
-              AlarmsLogData.map((item) => (
+            {EventLogList.length > 0 ? (
+              EventLogList.map((item) => (
                 <div
                   className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
                   key={item.id || item.createdDate}
@@ -91,7 +91,7 @@ const MyCartDropdown = () => {
                     <div className="flex-1">
                       <h6 className="mt-0 mb-1 fs-12">
                         <Link to="#" className="text-reset">
-                          {item.alarmType}
+                          {item.eventType}
                           {item.deviceId && <> / {item.deviceId}</>}
                         </Link>
                       </h6>
@@ -104,7 +104,7 @@ const MyCartDropdown = () => {
                     </div>
                     <div className="px-2">
                       <h6 className="m-0 fw-normal fs-10">
-                        <b>{item.createdDate}</b>
+                        <b>{item.eventTime}</b>
                       </h6>
                     </div>
                   </div>

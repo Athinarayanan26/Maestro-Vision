@@ -29,6 +29,9 @@ import {
   DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
   DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_SUCCESS,
   DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_FAIL,
+  GET_EVENT_LOG_LIST,
+  GET_EVENT_LOG_DATA_SUCCESS,
+  GET_EVENT_LOG_DATA_FAIL,
 } from "./actionTypes";
 
 // ALARAMS
@@ -94,9 +97,25 @@ export const getAlarmsEventDataFail = (error) => ({
   payload: error,
 });
 
+export const getEventLogDataSuccess = (data) => ({
+  type: GET_EVENT_LOG_DATA_SUCCESS,
+  payload: data,
+});
+
+export const getEventLogDataFail = (error) => ({
+  type: GET_EVENT_LOG_DATA_FAIL,
+  payload: error,
+});
+
 export const getAlarmsEventData = () => {
   return {
     type: GET_ALARMS_EVENT_DATA_ACTION,
+  };
+};
+
+export const getEventLogData = () => {
+  return {
+    type: GET_EVENT_LOG_LIST,
   };
 };
 

@@ -12,6 +12,7 @@ import {
   GET_ALARMS_EVENT_DATA_ACTION,
   DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
   DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
+  GET_EVENT_LOG_LIST,
 } from "./actionTypes";
 import {
   getAlarmsDataSuccess,
@@ -34,6 +35,8 @@ import {
   deleteparticulardeviceallalarmseventssuccess,
   postLogsDataSuccess,
   postLogsDataFail,
+  getEventLogDataSuccess,
+  getEventLogDataFail,
 } from "./action";
 
 import {
@@ -78,6 +81,15 @@ function* getalarmeventData() {
     yield put(getAlarmsEventDataSuccess(response));
   } catch (error) {
     yield put(getAlarmsEventDataFail(error));
+  }
+}
+
+function* getEventLogData() {
+  try {
+    const response = yield call(getEventsLogDataHelper);
+    yield put(getEventLogDataSuccess(response));
+  } catch (error) {
+    yield put(getEventLogDataFail(error));
   }
 }
 
@@ -156,6 +168,10 @@ export function* watchSysLogData() {
   yield takeEvery(GET_SYSLOG_DATA, fetchSysLogData);
 }
 
+export function* watchEventLogData() {
+  yield takeEvery(GET_EVENT_LOG_LIST, getEventLogData);
+}
+
 export function* watchalarmeventData() {
   yield takeEvery(GET_ALARMS_EVENT_DATA_ACTION, getalarmeventData);
 }
@@ -200,6 +216,7 @@ export function* watchdeleteAllDevicesParticularAlarmsEvents() {
 function* getAlarmSaga() {
   yield all([fork(watchAlarmsData)]);
   yield all([fork(watchSysLogData)]);
+  yield all([fork(watchEventLogData)]);
   yield all([fork(watchpostdevicealarmseventdata)]);
   yield all([fork(watchpostalarmseventdata)]);
   yield all([fork(watchpostdeviceLogsdata)]);
