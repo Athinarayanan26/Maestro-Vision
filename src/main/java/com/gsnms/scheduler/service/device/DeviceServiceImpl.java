@@ -83,7 +83,7 @@ public class DeviceServiceImpl implements DeviceService{
         Map<String, DevicePingStatusDTO> pingStatusMap = getPingStatus(deviceIds);
 
         // Update devices using parallelStream for better performance
-        existingDevices.parallelStream().forEach(device -> {
+        existingDevices.forEach(device -> {
             DevicePingStatusDTO pingStatus = pingStatusMap.get(device.getDeviceId());
             if (pingStatus != null) {
                 device.setStatus(pingStatus.getStatus());
@@ -95,6 +95,4 @@ public class DeviceServiceImpl implements DeviceService{
         deviceRepository.saveAll(existingDevices);
         LOGGER.info("Sonic Devices Status updated! | Total devices updated: {}", existingDevices.size());
     }
-
-
 }

@@ -194,7 +194,7 @@ public class RunAfterStartupService {
         try {
             advanceDeviceService.advancesyncDevices();
         } catch (IOException e) {
-            System.err.println("Error updating OCTEONX devices: " + e.getMessage());
+            System.err.println("Error updating OCTEONTX devices: " + e.getMessage());
         }
     }
 }

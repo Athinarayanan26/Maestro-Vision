@@ -94,7 +94,7 @@ public class ScheduledTaskForDeviceProcessEntity {
 
             // Process devices asynchronously - DON'T block the scheduler thread
 
-            CompletableFuture<Void> octeonProcessing = processOcteonDevicesAsync(advanceEntityList);
+            CompletableFuture<Void> octeonProcessing = processOcteontxDevicesAsync(advanceEntityList);
             CompletableFuture<Void> sonicProcessing = processSonicDevicesAsync(deviceEntityList);
 
             // Let them run in background - scheduler thread returns immediately
@@ -123,14 +123,14 @@ public class ScheduledTaskForDeviceProcessEntity {
         }, asyncExecutor);
     }
 
-    private CompletableFuture<Void> processOcteonDevicesAsync(List<AdvancePBDeviceEntity> advanceEntityList) {
+    private CompletableFuture<Void> processOcteontxDevicesAsync(List<AdvancePBDeviceEntity> advanceEntityList) {
         return CompletableFuture.runAsync(() -> {
             if (!advanceEntityList.isEmpty()) {
                 advanceEntityList.parallelStream()
                         .filter(device -> device.getDeviceId() != null
                                 && "Reachable".equalsIgnoreCase(device.getStatus())
                                 && Constants.OCTEONTX.equalsIgnoreCase(device.getOsVersion()))
-                        .forEach(this::processOcteonDevice);
+                        .forEach(this::processOcteontxDevice);
             }
         }, asyncExecutor);
     }
@@ -156,7 +156,7 @@ public class ScheduledTaskForDeviceProcessEntity {
         }
     }
 
-    private void processOcteonDevice(AdvancePBDeviceEntity device) {
+    private void processOcteontxDevice(AdvancePBDeviceEntity device) {
         try {
             List<CompletableFuture<Void>> futures = Arrays.asList(
                     CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateSystem(device.getDeviceId())), asyncExecutor),
@@ -179,7 +179,7 @@ public class ScheduledTaskForDeviceProcessEntity {
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
                     .get(30, TimeUnit.SECONDS);
         } catch (Exception e) {
-            LOGGER.error("Error processing OCTEON device {}: {}", device.getDeviceId(), e.getMessage());
+            LOGGER.error("Error processing OCTEONTX device {}: {}", device.getDeviceId(), e.getMessage());
         }
     }
 

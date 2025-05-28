@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -41,10 +42,10 @@ public class AdvanceDeviceServiceImpl implements AdvanceDeviceService {
 
         Map<String, DevicePingStatusDTO> pingStatusMap = getPingStatus(deviceIps);
 
-        List<String> devicesToLogin = new ArrayList<>();
+        // Thread-safe list
+        List<String> devicesToLogin = Collections.synchronizedList(new ArrayList<>());
 
-        // Update devices in a parallel stream for better performance
-        existingDevices.parallelStream().forEach(device -> {
+        existingDevices.forEach(device -> {
             DevicePingStatusDTO pingStatus = pingStatusMap.get(device.getDeviceId());
 
             if (pingStatus != null) {
@@ -53,13 +54,22 @@ public class AdvanceDeviceServiceImpl implements AdvanceDeviceService {
                 device.setStatus(newStatus);
                 device.setPingTime(pingStatus.getPingDelay());
 
-                // Collect devices that need login
+                // Log both status changes
                 if ("Not Reachable".equalsIgnoreCase(oldStatus) && "Reachable".equalsIgnoreCase(newStatus)) {
                     LOGGER.info("Device status changed from UNREACHABLE to REACHABLE for device ID: {}", device.getDeviceId());
                     devicesToLogin.add(device.getDeviceId());
+                } else if ("Reachable".equalsIgnoreCase(oldStatus) && "Not Reachable".equalsIgnoreCase(newStatus)) {
+                    LOGGER.info("Device status changed from REACHABLE to UNREACHABLE for device ID: {}", device.getDeviceId());
                 }
+
             } else {
-                LOGGER.warn("Ping status not found for device ID: {}", device.getDeviceId());
+                // Handle ping failure - mark device as unreachable
+                LOGGER.warn("Ping status not found for device ID: {} - marking as unreachable", device.getDeviceId());
+                String oldStatus = device.getStatus();
+                if (!"Not Reachable".equalsIgnoreCase(oldStatus)) {
+                    device.setStatus("Not Reachable");
+                    device.setPingTime(null);
+                }
             }
         });
 
@@ -67,12 +77,11 @@ public class AdvanceDeviceServiceImpl implements AdvanceDeviceService {
         advancePBDeviceRepository.saveAll(existingDevices);
 
         // Perform login for all devices that became reachable
-        devicesToLogin.parallelStream().forEach(deviceId -> {
+        devicesToLogin.forEach(deviceId -> {
             String response = deviceGetCallConnection.getUserLogin(deviceId);
             LOGGER.info("Login response for device {}: {}", deviceId, response);
         });
 
         LOGGER.info("OcteonX Devices Status updated! Total devices updated: {}", existingDevices.size());
     }
-
 }
