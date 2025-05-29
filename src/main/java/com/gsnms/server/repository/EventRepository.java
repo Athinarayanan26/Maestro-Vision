@@ -14,7 +14,7 @@ public interface EventRepository extends ArangoRepository<EventLogsEntity, Strin
     // Delete by deviceId directly
     void deleteByDeviceId(String deviceId);
 
-    @Query("FOR log IN eventlogs SORT log.EventTime DESC LIMIT @offset, @size RETURN log")
+    @Query("FOR log IN eventlogs SORT log.eventTime DESC LIMIT @offset, @size RETURN log")
     List<EventLogsEntity> findAllPaginated(@Param("offset") int offset, @Param("size") int size);
 
     // Count total logs

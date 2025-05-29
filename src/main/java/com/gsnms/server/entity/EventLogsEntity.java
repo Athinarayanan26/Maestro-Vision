@@ -2,6 +2,7 @@ package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.Document;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
@@ -19,22 +20,30 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class EventLogsEntity {
 
+    @JsonProperty("User")
     private String User;
 
-    private String DeviceId;
+    @JsonProperty("DeviceId")
+    private String deviceId;
 
-    private String EventType;
+    @JsonProperty("EventType")
+    private String eventType;
 
-    private String Description;
+    @JsonProperty("Description")
+    private String description;
 
+    @JsonProperty("EventTime")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    private LocalDateTime EventTime;
+    private LocalDateTime eventTime;
 
+    @JsonProperty("Payload")
     private String Payload;
 
-    private String Url;
+    @JsonProperty("Url")
+    private String url;
 
-    private int Status;
+    @JsonProperty("Status")
+    private int status;
 }
