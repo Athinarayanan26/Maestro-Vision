@@ -500,9 +500,7 @@ export const getEdgesData = () => api.get(url.GET_EDGES_DATA);
 export const getDevicesData = () => api.get(url.GET_DEVICES_DATA);
 export const deleteDevicesData = (deviceIds) => {
   return api.delete(url.DELETE_DEVICES_DATA, {
-    data: {
-      deviceId: [deviceIds.payload],
-    },
+    deviceId: deviceIds.payload,
   });
 };
 export const getDeviceProcessInfo = (deviceid, filterby) =>

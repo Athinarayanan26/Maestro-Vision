@@ -281,7 +281,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   );
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUsername = sessionstoragedata.username;
+  const sessionUsername = sessionstoragedata?.username;
   const currentUser = useMemo(
     () => usersDataList.find((user) => user.username === sessionUsername),
     [usersDataList, sessionUsername]

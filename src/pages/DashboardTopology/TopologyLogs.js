@@ -3,6 +3,7 @@ import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col } from "react-bootstrap";
 import { getAlarmsData } from "../../store/TopologyLogs/action";
+import CommonModal from "../../Components/Common/CommonModal";
 
 const TopologyLogs = () => {
   document.title =
@@ -10,7 +11,7 @@ const TopologyLogs = () => {
 
   const dispatch = useDispatch();
   const [popupVisible, setPopupVisible] = useState(false);
-  const [selectedDetails, setSelectedDetails] = useState([]);
+  const [selectedDetails, setSelectedDetails] = useState();
 
   const EventLogList = useSelector(
     (state) => state.TopologyLogsData?.eventLogList?.logs
@@ -21,13 +22,13 @@ const TopologyLogs = () => {
   }, [dispatch]);
 
   const showDetails = (item) => {
-    setSelectedDetails([item]);
+    setSelectedDetails(item);
     setPopupVisible(true);
   };
 
   const closePopup = () => {
     setPopupVisible(false);
-    setSelectedDetails([]);
+    setSelectedDetails();
   };
 
   if (!EventLogList) return <Loader />;
@@ -59,13 +60,13 @@ const TopologyLogs = () => {
                         ).toLocaleString()}
                       </td>
                       <td>
-                        <i
+                        {/* <i
                           className={
                             item?.status === 200
                               ? "ri-check-fill success-icon fs-22"
                               : "ri-close-fill failure-icon fs-22"
                           }
-                        ></i>
+                        ></i> */}
                         <p style={{ marginLeft: "20px" }}>
                           {item?.description}
                         </p>
@@ -84,73 +85,57 @@ const TopologyLogs = () => {
               </table>
 
               {/* Popup Modal */}
-              {popupVisible && (
-                <div style={overlayStyle} onClick={closePopup}>
-                  <div style={popupStyle} onClick={(e) => e.stopPropagation()}>
-                    {selectedDetails.map((item, index) => (
-                      <div key={index} style={{ marginBottom: "1rem" }}>
-                        <div className="d-flex justify-content-between align-items-center mb-3">
-                          <h4 className="text-center mb-0 text-capitalize text-wrap">
-                            {(item.alarmType || item.eventType)
-                              ?.replace(/_/g, " ")
-                              .toLowerCase()
-                              .replace(/\b\w/g, (c) => c.toUpperCase())}
-                          </h4>
-                          <span
-                            onClick={closePopup}
-                            style={{
-                              cursor: "pointer",
-                              fontSize: "1.5rem",
-                              color: "#000",
-                            }}
-                            aria-label="Close"
-                            title="Close"
-                          >
-                            &times;
-                          </span>
-                        </div>
-
-                        <table className="table table-bordered w-100">
-                          <tbody>
-                            {Object.entries(item)
-                              .filter(
-                                ([_, value]) =>
-                                  value !== null && value !== undefined
-                              )
-                              .map(([key, value]) => (
-                                <tr key={key}>
-                                  <td>
-                                    <b>
-                                      {key
-                                        .replace(/_/g, " ")
-                                        .toLowerCase()
-                                        .replace(/\b\w/g, (c) =>
-                                          c.toUpperCase()
-                                        )}
-                                      :
-                                    </b>
-                                  </td>
-                                  <td
-                                    style={{
-                                      whiteSpace: "pre-wrap",
-                                      wordBreak: "break-word",
-                                    }}
-                                  >
-                                    {typeof value === "object"
-                                      ? JSON.stringify(value, null, 2)
-                                      : key.toLowerCase().includes("date") ||
-                                        key.toLowerCase().includes("time")
-                                      ? new Date(value).toLocaleString()
-                                      : value?.toString()}
-                                  </td>
-                                </tr>
-                              ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    ))}
+              {selectedDetails && (
+                <CommonModal
+                  isOpen={popupVisible}
+                  toggle={() => closePopup()}
+                  title={(
+                    selectedDetails.alarmType || selectedDetails.eventType
+                  )
+                    ?.replace(/_/g, " ")
+                    // .toLowerCase()
+                    .replace(/\b\w/g, (c) => c.toUpperCase())}
+                  size="lg"
+                  style={{ maxWidth: "500px" }}
+                >
+                  <div style={{ maxHeight: "500px", overflowY: "auto" }}>
+                    <table className="table table-bordered w-100">
+                      <tbody>
+                        {Object.entries(selectedDetails)
+                          .filter(
+                            ([_, value]) =>
+                              value !== null && value !== undefined
+                          )
+                          .map(([key, value]) => (
+                            <tr key={key}>
+                              <td>
+                                <b>
+                                  {key
+                                    .replace(/_/g, " ")
+                                    .toLowerCase()
+                                    .replace(/\b\w/g, (c) => c.toUpperCase())}
+                                  :
+                                </b>
+                              </td>
+                              <td
+                                style={{
+                                  whiteSpace: "pre-wrap",
+                                  wordBreak: "break-word",
+                                }}
+                              >
+                                {typeof value === "object"
+                                  ? JSON.stringify(value, null, 2)
+                                  : key.toLowerCase().includes("date") ||
+                                    key.toLowerCase().includes("time")
+                                  ? new Date(value).toLocaleString()
+                                  : value?.toString()}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
                   </div>
-                </div>
+                </CommonModal>
               )}
             </div>
           </Card>
@@ -158,29 +143,6 @@ const TopologyLogs = () => {
       </Row>
     </Container>
   );
-};
-
-const overlayStyle = {
-  position: "fixed",
-  top: 0,
-  left: 0,
-  width: "100%",
-  height: "100%",
-  backgroundColor: "rgba(0, 0, 0, 0.5)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  zIndex: 1000,
-};
-
-const popupStyle = {
-  backgroundColor: "white",
-  padding: "20px",
-  borderRadius: "8px",
-  boxShadow: "0 2px 10px rgba(0,0,0,0.1)",
-  zIndex: 1001,
-  maxWidth: "600px",
-  width: "100%",
 };
 
 export default TopologyLogs;

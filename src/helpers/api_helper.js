@@ -1,6 +1,7 @@
 import axios from "axios";
 import { api } from "../config";
 
+// Base configuration
 axios.defaults.baseURL = api.API_URL;
 axios.defaults.headers.post["Content-Type"] = "application/json";
 axios.defaults.headers.post["Accept"] = "*/*";
@@ -17,11 +18,10 @@ const processQueue = (error, token = null) => {
       prom.resolve(token);
     }
   });
-
   failedQueue = [];
 };
 
-// Attach access token before each request
+// Request interceptor to attach access token
 axios.interceptors.request.use(
   (config) => {
     const user = JSON.parse(sessionStorage.getItem("authUser"));
@@ -36,37 +36,18 @@ axios.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Handle responses
+// Response interceptor for error handling and token refresh
 axios.interceptors.response.use(
   (response) => (response.data ? response.data : response),
   async (error) => {
     const originalRequest = error.config;
     const user = JSON.parse(sessionStorage.getItem("authUser"));
 
-    // Handle network errors
-    const isNetworkError =
-      !error.response &&
-      (error.code === "ERR_NETWORK" ||
-        error.code === "ERR_CONNECTION_REFUSED" ||
-        error.message?.includes("Network Error"));
-
-    if (isNetworkError) {
-      sessionStorage.removeItem("authUser");
-      delete axios.defaults.headers.common["Authorization"];
-
-      return Promise.reject({
-        message: "Internet connection or server is down.",
-        status: null,
-        data: null,
-        original: error,
-      });
-    }
-
     const status = error?.response?.status;
     const requestUrl = originalRequest?.url;
     const serverMessage = error?.response?.data?.message;
 
-    // Handle 401 and try refresh token
+    // Token refresh logic for 401
     if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -87,13 +68,17 @@ axios.interceptors.response.use(
       try {
         const refreshToken = user?.refreshToken;
 
-        const response = await axios.post("/auth/refreshtoken", {
+        const response = await axios.post("/api/auth/refreshtoken", {
           refreshToken,
         });
-        console.log(response);
-
         const newToken = response.token;
-        const newUser = { ...user, token: newToken };
+        const newrefreshToken = response.refreshToken;
+
+        const newUser = {
+          ...user,
+          token: newToken,
+          refreshToken: newrefreshToken,
+        };
         sessionStorage.setItem("authUser", JSON.stringify(newUser));
 
         axios.defaults.headers.common["Authorization"] = "Bearer " + newToken;
@@ -103,13 +88,15 @@ axios.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         sessionStorage.removeItem("authUser");
-        return Promise.reject(refreshError);
+        return Promise.reject(
+          new Error("Session expired. Please log in again.")
+        );
       } finally {
         isRefreshing = false;
       }
     }
 
-    // Handle 404 device redirect
+    // 404 redirection logic for device-related routes
     if (status === 404 && requestUrl?.includes("/device")) {
       window.dispatchEvent(new CustomEvent("redirect-to-devices"));
       window.dispatchEvent(
@@ -117,18 +104,17 @@ axios.interceptors.response.use(
       );
     }
 
-    return Promise.reject({
-      message: serverMessage || error.message || "Something went wrong",
-      status,
-      data: error.response?.data,
-      original: error,
-    });
+    // Return simplified error object
+    return Promise.reject(
+      new Error(serverMessage || error.message || "Something went wrong")
+    );
   }
 );
 
-// APIClient
+// APIClient class
 class APIClient {
   getAll = (url) => axios.get(url);
+
   get = (url, params) => {
     const queryString = params
       ? Object.entries(params)
@@ -137,6 +123,7 @@ class APIClient {
       : "";
     return axios.get(`${url}${queryString ? `?${queryString}` : ""}`);
   };
+
   create = (url, data) => axios.post(url, data);
   update = (url, data) => axios.patch(url, data);
   put = (url, data) => axios.put(url, data);
