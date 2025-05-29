@@ -26,10 +26,22 @@ const MyCartDropdown = () => {
   }, [eventLogList]);
 
   useEffect(() => {
-    dispatch(getEventLogData());
+    dispatch(
+      getEventLogData({
+        page: 0,
+        size: 15,
+      })
+    );
   }, [dispatch]);
 
   const toggleCartDropdown = () => {
+    dispatch(
+      getEventLogData({
+        page: 0,
+        size: 15,
+      })
+    );
+
     setIsCartDropdown((prev) => !prev);
   };
 

@@ -84,9 +84,11 @@ function* getalarmeventData() {
   }
 }
 
-function* getEventLogData() {
+function* getEventLogData(quary) {
+  console.log("kkk", quary);
+
   try {
-    const response = yield call(getEventsLogDataHelper);
+    const response = yield call(getEventsLogDataHelper, quary.payload);
     yield put(getEventLogDataSuccess(response));
   } catch (error) {
     yield put(getEventLogDataFail(error));

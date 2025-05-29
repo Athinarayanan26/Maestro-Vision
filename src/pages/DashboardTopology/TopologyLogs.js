@@ -1,8 +1,7 @@
-import { React, useEffect, useState } from "react";
-import Loader from "../../Components/Common/Loader";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col } from "react-bootstrap";
-import { getAlarmsData } from "../../store/TopologyLogs/action";
+import { getEventLogData } from "../../store/TopologyLogs/action";
 import CommonModal from "../../Components/Common/CommonModal";
 
 const TopologyLogs = () => {
@@ -11,15 +10,17 @@ const TopologyLogs = () => {
 
   const dispatch = useDispatch();
   const [popupVisible, setPopupVisible] = useState(false);
-  const [selectedDetails, setSelectedDetails] = useState();
+  const [selectedDetails, setSelectedDetails] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 15;
 
   const EventLogList = useSelector(
-    (state) => state.TopologyLogsData?.eventLogList?.logs
+    (state) => state.TopologyLogsData?.eventLogList
   );
 
   useEffect(() => {
-    dispatch(getAlarmsData());
-  }, [dispatch]);
+    dispatch(getEventLogData({ page: currentPage, size: itemsPerPage }));
+  }, [dispatch, currentPage]);
 
   const showDetails = (item) => {
     setSelectedDetails(item);
@@ -28,17 +29,21 @@ const TopologyLogs = () => {
 
   const closePopup = () => {
     setPopupVisible(false);
-    setSelectedDetails();
+    setSelectedDetails(null);
   };
 
-  if (!EventLogList) return <Loader />;
+  const handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= EventLogList?.totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
 
   return (
     <Container fluid>
       <Row>
         <Col lg={12} style={{ paddingTop: "50px" }}>
           <Card>
-            <div>
+            <div style={{ padding: "10px" }}>
               <table className="table align-left" id="customerTable">
                 <thead>
                   <tr>
@@ -50,45 +55,70 @@ const TopologyLogs = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {EventLogList.map((item, index) => (
-                    <tr key={index}>
-                      <td>{item.deviceId}</td>
-                      <td>{item.alarmType || item.eventType}</td>
-                      <td>
-                        {new Date(
-                          item.eventTime || item.createdDate
-                        ).toLocaleString()}
-                      </td>
-                      <td>
-                        {/* <i
-                          className={
-                            item?.status === 200
-                              ? "ri-check-fill success-icon fs-22"
-                              : "ri-close-fill failure-icon fs-22"
-                          }
-                        ></i> */}
-                        <p style={{ marginLeft: "20px" }}>
-                          {item?.description}
-                        </p>
-                      </td>
-                      <td>
-                        <button
-                          className="btn btn-sm btn-success edit-item-btn"
-                          onClick={() => showDetails(item)}
-                        >
-                          Show Details
-                        </button>
+                  {EventLogList?.logs?.length > 0 ? (
+                    EventLogList?.logs.map((item, index) => (
+                      <tr key={index}>
+                        <td>{item.deviceId}</td>
+                        <td>{item.alarmType || item.eventType}</td>
+                        <td>
+                          {new Date(
+                            item.eventTime || item.createdDate
+                          ).toLocaleString()}
+                        </td>
+                        <td>
+                          <p style={{ marginLeft: "20px" }}>
+                            {item?.description}
+                          </p>
+                        </td>
+                        <td>
+                          <button
+                            className="btn btn-sm btn-success edit-item-btn"
+                            onClick={() => showDetails(item)}
+                          >
+                            Show Details
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="5" className="text-center p-5">
+                        No logs found.
                       </td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
 
-              {/* Popup Modal */}
+              {/* Pagination */}
+              <div className="d-flex justify-content-end mt-3">
+                <div className="pagination-wrap hstack gap-2">
+                  <button
+                    className="page-item pagination-next"
+                    disabled={!EventLogList?.hasPrevious}
+                    onClick={() => handlePageChange(currentPage - 1)}
+                  >
+                    Previous
+                  </button>
+                  <span>
+                    Page {EventLogList?.currentPage + 1} of{" "}
+                    {EventLogList?.totalPages}
+                  </span>
+                  <button
+                    className="page-item pagination-next"
+                    disabled={!EventLogList?.hasNext}
+                    onClick={() => handlePageChange(currentPage + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+
+              {/* Details Popup */}
               {selectedDetails && (
                 <CommonModal
                   isOpen={popupVisible}
-                  toggle={() => closePopup()}
+                  toggle={closePopup}
                   title={(
                     selectedDetails.alarmType || selectedDetails.eventType
                   )

@@ -679,8 +679,9 @@ export const getAlarmsEventsDataHelper = (data) => {
   return api.get(url.ALARM_EVENTS_URL, data);
 };
 
-export const getEventsLogDataHelper = (data) => {
-  return api.get(url.EVENTS_LOG_URL, data);
+export const getEventsLogDataHelper = (params) => {
+  const queryString = new URLSearchParams(params).toString();
+  return api.get(`${url.EVENTS_LOG_URL}?${queryString}`);
 };
 
 export const PostAlarmEventsHeper = (pageNo) => {

@@ -258,12 +258,12 @@ function* createCustumFieldByOID({ payload: data }) {
     yield put(createCustumFieldInit());
     const response = yield call(CreateCustumField, data);
     yield put(createCustumFieldSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
     yield put(createCustumFieldFail(error));
-    if (error != undefined) {
+    if (error) {
       toast.error("Status: " + error, { autoClose: 1000 });
     }
   }
