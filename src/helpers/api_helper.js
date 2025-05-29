@@ -25,8 +25,7 @@ const processQueue = (error, token = null) => {
 axios.interceptors.request.use(
   (config) => {
     const user = JSON.parse(sessionStorage.getItem("authUser"));
-    const token =
-      "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbkBlY2luZXR3b3Jrcy5jb20iLCJpYXQiOjE3NDg0MzQxMTMsImV4cCI6MTc0ODQ3MDExM30.vxZlYVa4CvEGnK-sGAtihcOL_z0WLVdJOStUQcaZNM9oGuD2h6cbAqjdfmrsSQmOd2W11xd3BNLXj7aakgvd0w";
+    const token = user?.token;
 
     if (token) {
       config.headers["Authorization"] = "Bearer " + token;
