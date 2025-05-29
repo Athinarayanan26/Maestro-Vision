@@ -48,8 +48,8 @@ const TopologyLogs = () => {
                 <thead>
                   <tr>
                     <th>Device ID</th>
-                    <th>Alarm Type</th>
-                    <th>Created Date</th>
+                    <th>Events Type</th>
+                    <th>Events Date</th>
                     <th>Description</th>
                     <th>Action</th>
                   </tr>
@@ -58,16 +58,12 @@ const TopologyLogs = () => {
                   {EventLogList?.logs?.length > 0 ? (
                     EventLogList?.logs.map((item, index) => (
                       <tr key={index}>
-                        <td>{item.deviceId}</td>
-                        <td>{item.alarmType || item.eventType}</td>
-                        <td>
-                          {new Date(
-                            item.eventTime || item.createdDate
-                          ).toLocaleString()}
-                        </td>
+                        <td>{item.DeviceId}</td>
+                        <td>{item.EventType}</td>
+                        <td>{new Date(item.EventTime).toLocaleString()}</td>
                         <td>
                           <p style={{ marginLeft: "20px" }}>
-                            {item?.description}
+                            {item?.Description}
                           </p>
                         </td>
                         <td>

@@ -97,26 +97,26 @@ const MyCartDropdown = () => {
               EventLogList.map((item) => (
                 <div
                   className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
-                  key={item.id || item.createdDate}
+                  key={item.id || item.EventTime}
                 >
                   <div className="d-flex align-items-center">
                     <div className="flex-1">
                       <h6 className="mt-0 mb-1 fs-12">
                         <Link to="#" className="text-reset">
-                          {item.eventType}
-                          {item.deviceId && <> / {item.deviceId}</>}
+                          {item.EventTime}
+                          {item.DeviceId && <> / {item.DeviceId}</>}
                         </Link>
                       </h6>
-                      {item.description &&
-                        item.description.trim().toLowerCase() !== "null" && (
+                      {item.Description &&
+                        item.Description.trim().toLowerCase() !== "null" && (
                           <p className="mb-0 fs-12 text-muted">
-                            <b>Desc:</b> <span>{item.description}</span>
+                            <b>Desc:</b> <span>{item.Description}</span>
                           </p>
                         )}
                     </div>
                     <div className="px-2">
                       <h6 className="m-0 fw-normal fs-10">
-                        <b>{item.eventTime}</b>
+                        <b>{item.EventTime}</b>
                       </h6>
                     </div>
                   </div>
