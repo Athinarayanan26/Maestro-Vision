@@ -78,14 +78,14 @@ public class DeviceGetCallConnection {
                 return makeRestCall(deviceId, node);
             } catch (Exception retryException) {
                 LOGGER.error("Retry failed for {} on device {}: {}", node, deviceId, retryException.getMessage());
-                return new JSONObject();
+                return null;
             }
         } catch (ResourceAccessException e) {
             LOGGER.error("Connection timed out or refused when accessing node '{}' on device '{}'", node, deviceId, e.getMessage());
-            return new JSONObject();
+            return null;
         } catch (Exception e) {
             LOGGER.error("Error while getting {} for device {}: {}", node, deviceId, e.getMessage());
-            return new JSONObject();
+            return null;
         }
     }
 
