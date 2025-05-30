@@ -68,7 +68,6 @@ import {
   CLEAR_ONE_RULE_STATS_SUCCESS,
   CLEAR_ONE_RULE_STATS_FAIL,
 
-
   // PORTCHANNEL
   //GET
   GET_PORTCHANNEL_DATA_SUCCESS,
@@ -101,11 +100,10 @@ import {
   GET_MAP_DATA_BY_DEVICEID_INIT,
   GET_MAP_DATA_BY_DEVICEID_SUCCESS,
   GET_MAP_DATA_BY_DEVICEID_FAIL,
-
   DELETE_ALL_MEMBERPORTS_FAIL,
   DELETE_ALL_MEMBERPORTS_SUCCESS,
 
-  //delete particular port 
+  //delete particular port
   DELETE_PARTICULAR_MEMBERPORT_FAIL,
   DELETE_PARTICULAR_MEMBERPORT_SUCCESS,
 
@@ -227,7 +225,7 @@ const INIT_STATE = {
 
 const PacketProker_reducer = (state = INIT_STATE, action) => {
   switch (action.type) {
-    // Map configuration  
+    // Map configuration
     case GET_MAP_DATA_INIT:
       return {
         ...state,
@@ -283,7 +281,6 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         mapLoading: false,
         error: action.payload,
       };
-
 
     // Get Rule
     case GET_RULE_DATA_INIT:
@@ -382,7 +379,6 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ruleLoading: false,
         delRule_redLoading: false,
         delRule_redSuccess: false,
-
       };
     // CLEAR Maps COUNTERS
 
@@ -520,7 +516,6 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
-
     case DELETE_ALL_MEMBERPORTS_SUCCESS:
       return {
         ...state,
@@ -580,11 +575,10 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
-
     case CREATE_SNMP_COMM_INIT:
       return {
         ...state,
-        snmpcommunityLoading: true
+        snmpcommunityLoading: true,
       };
     case CREATE_SNMP_COMM_SUCCESS:
       return {
@@ -853,19 +847,18 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ...state,
         overviewDataLoading: false,
         error: action.payload,
-      }
+      };
     default:
       return {
         ...state,
         snmpcommunityLoading: undefined,
         snmptrapLoading: undefined,
         packetprokerLoading: undefined,
-        packetprokerLoading: undefined,
         mapLoading: undefined,
         mapListLoading: undefined,
         ruleLoading: undefined,
         maprulestatsLoading: undefined,
-        overviewDataLoading: undefined
+        overviewDataLoading: undefined,
         // Reset loading state
       };
   }

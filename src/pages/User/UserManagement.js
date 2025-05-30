@@ -29,7 +29,7 @@ import {
 } from "../../store/user/action";
 
 const UserManagement = (props) => {
-  document.title = "MV-NMS" + " | User Management";
+  document.title = "MV-NMS | User Management";
   const dispatch = useDispatch();
   const [showPassword, setShowPassword] = useState(false);
   const { user } = useSelector((state) => ({

@@ -32,6 +32,7 @@ import {
   GET_EVENT_LOG_LIST,
   GET_EVENT_LOG_DATA_SUCCESS,
   GET_EVENT_LOG_DATA_FAIL,
+  CLEAR_EVENT_LOG_LIST,
 } from "./actionTypes";
 
 // ALARAMS
@@ -117,6 +118,12 @@ export const getEventLogData = (quary) => {
   return {
     type: GET_EVENT_LOG_LIST,
     payload: quary,
+  };
+};
+
+export const clearEventLog = () => {
+  return {
+    type: CLEAR_EVENT_LOG_LIST,
   };
 };
 

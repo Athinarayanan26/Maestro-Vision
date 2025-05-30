@@ -684,6 +684,10 @@ export const getEventsLogDataHelper = (params) => {
   return api.get(`${url.EVENTS_LOG_URL}?${queryString}`);
 };
 
+export const clearEventsLogDataHelper = () => {
+   return api.delete(url.EVENTS_LOG_URL);
+};
+
 export const PostAlarmEventsHeper = (pageNo) => {
   return api.create(url.ALARM_EVENTS_URL, pageNo.payload);
 };

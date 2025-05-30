@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col } from "react-bootstrap";
-import { getEventLogData } from "../../store/TopologyLogs/action";
+import {
+  clearEventLog,
+  getEventLogData,
+} from "../../store/TopologyLogs/action";
 import CommonModal from "../../Components/Common/CommonModal";
+import Loader from "../../Components/Common/Loader";
 
 const TopologyLogs = () => {
   document.title =
@@ -12,6 +16,8 @@ const TopologyLogs = () => {
   const [popupVisible, setPopupVisible] = useState(false);
   const [selectedDetails, setSelectedDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
+  const [EventLogData, setEventLogData] = useState([]);
+  const [loading, setLoading] = useState(false);
   const itemsPerPage = 15;
 
   const EventLogList = useSelector(
@@ -22,6 +28,10 @@ const TopologyLogs = () => {
     dispatch(getEventLogData({ page: currentPage, size: itemsPerPage }));
   }, [dispatch, currentPage]);
 
+  useEffect(() => {
+    setEventLogData(EventLogList);
+  }, [EventLogList]);
+
   const showDetails = (item) => {
     setSelectedDetails(item);
     setPopupVisible(true);
@@ -30,6 +40,16 @@ const TopologyLogs = () => {
   const closePopup = () => {
     setPopupVisible(false);
     setSelectedDetails(null);
+  };
+
+  const handleClear = async () => {
+    setLoading(true);
+    try {
+      await dispatch(clearEventLog());
+      setCurrentPage(0);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handlePageChange = (newPage) => {
@@ -42,6 +62,16 @@ const TopologyLogs = () => {
     <Container fluid>
       <Row>
         <Col lg={12} style={{ paddingTop: "50px" }}>
+          {" "}
+          <div className="d-flex justify-content-between p-2">
+            <h3>Inventory ({EventLogData?.totalElements})</h3>
+            <button
+              className="btn btn-sm btn-warning edit-item-btn"
+              onClick={() => handleClear()}
+            >
+              Clear
+            </button>
+          </div>
           <Card>
             <div style={{ padding: "10px" }}>
               <table className="table align-left" id="customerTable">
@@ -55,8 +85,8 @@ const TopologyLogs = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {EventLogList?.logs?.length > 0 ? (
-                    EventLogList?.logs.map((item, index) => (
+                  {EventLogData?.logs?.length > 0 ? (
+                    EventLogData?.logs.map((item, index) => (
                       <tr key={index}>
                         <td>{item.DeviceId}</td>
                         <td>{item.EventType}</td>
@@ -76,6 +106,11 @@ const TopologyLogs = () => {
                         </td>
                       </tr>
                     ))
+                  ) : loading ? (
+                    <tr>
+                      <td colSpan="5" className="text-center p-5"></td>
+                      <Loader />
+                    </tr>
                   ) : (
                     <tr>
                       <td colSpan="5" className="text-center p-5">
@@ -91,18 +126,18 @@ const TopologyLogs = () => {
                 <div className="pagination-wrap hstack gap-2">
                   <button
                     className="page-item pagination-next"
-                    disabled={!EventLogList?.hasPrevious}
+                    disabled={!EventLogData?.hasPrevious}
                     onClick={() => handlePageChange(currentPage - 1)}
                   >
                     Previous
                   </button>
                   <span>
-                    Page {EventLogList?.currentPage + 1} of{" "}
-                    {EventLogList?.totalPages}
+                    Page {EventLogData?.currentPage + 1} of{" "}
+                    {EventLogData?.totalPages}
                   </span>
                   <button
                     className="page-item pagination-next"
-                    disabled={!EventLogList?.hasNext}
+                    disabled={!EventLogData?.hasNext}
                     onClick={() => handlePageChange(currentPage + 1)}
                   >
                     Next

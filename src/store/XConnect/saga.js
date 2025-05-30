@@ -83,7 +83,7 @@ function* createXConnectData({ payload: data }) {
   try {
     const response = yield call(setXConnectData, data);
     yield put(setXConnectConfigSuccess(response));
-    if (response.statusCode == 200)
+    if (response.statusCode === 200)
       toast.success("Xconnect config update successfully");
     else toast.error("Xconnect config update failed");
   } catch (error) {

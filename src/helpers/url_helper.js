@@ -1,6 +1,6 @@
 export const ENVIRONMENT_URL = process.env.REACT_APP_API_URL;
 export const DOMAIN = process.env.REACT_APP_IP;
-export const PROTOCOL = "http";
+export const PROTOCOL = process.env.REACT_APP_PROTOCOL;
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
 //REGISTER
@@ -285,7 +285,7 @@ export const GET_SYSTEM_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/devi
 export const GET_STATS_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/statistics`;
 export const DELETE_STATS_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/clear/interface-counters`;
 
-export const GET_DEVICES_LIST_URL =`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`
+export const GET_DEVICES_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`;
 
 // Interfaces List
 export const GET_INTERFACES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/id`;
