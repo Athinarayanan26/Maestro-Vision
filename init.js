@@ -14,6 +14,7 @@ db._create("devices");
 db._create("dns");
 db._create("elag");
 db._create("events");
+db._create("eventlogs");
 db._create("flow");
 db._create("flow_regex");
 db._create("gre");
@@ -74,7 +75,7 @@ db.users.save({
   "email": "admin@ecinetworks.com",
   "password": "$2a$10$HU6HCdDeKXP.McQS1fVj0OzGzekRsQs.LC3z.9LXlordmjt197dmG",
   "roles": ["ROLE_ADMIN"],
-  "username": "admin@ecinetworks.com",
+  "username": "admin",
   "isCli": true
 });
 db.polling_interval_entity.save(
