@@ -93,18 +93,22 @@ public class SystemInfoDTO {
         this.service_tag = systemMap.containsKey("service_tag") ? (String) systemMap.get("service_tag") : "null";
         this.device_type = systemMap.containsKey("device_type") ? (String) systemMap.get("device_type") : "null";
         this.platform = systemMap.containsKey("platform") ? (String) systemMap.get("platform") : "null";
-        this.manufacturer = systemMap.containsKey("manufacturer") ? (String) systemMap.get("manufacturer") : "null";
+        // Replace 'asterfusion' with ECIN
+        this.manufacturer = "ECIN";//systemMap.containsKey("manufacturer") ? (String) systemMap.get("manufacturer") : "null";
         this.system_mode = systemMap.containsKey("system_mode") ? (String) systemMap.get("system_mode") : "null";
         this.board_2_version = systemMap.containsKey("board_2_version") ? (String) systemMap.get("board_2_version") : "null";
         this.manufacture_date = systemMap.containsKey("manufacture_date") ? (String) systemMap.get("manufacture_date") : "null";
         this.main_board_version = systemMap.containsKey("main_board_version") ? (String) systemMap.get("main_board_version") : "null";
         this.cpu_type = systemMap.containsKey("cpu_type") ? (String) systemMap.get("cpu_type") : "null";
         this.diag_version = systemMap.containsKey("diag_version") ? (String) systemMap.get("diag_version") : "null";
-        this.platform_name = systemMap.containsKey("platform_name") ? (String) systemMap.get("platform_name") : "null";
+
+        String original = systemMap.containsKey("platform_name") ? (String) systemMap.get("platform_name") : "null";
+        this.platform_name = original.replace("asterfusion", "ECIN");
+
         this.release_version = systemMap.containsKey("release_version") ? (String) systemMap.get("release_version") : "null";
         this.base_mac_address = systemMap.containsKey("base_mac_address") ? (String) systemMap.get("base_mac_address") : "null";
         this.mac_addresses = systemMap.containsKey("mac_addresses") ? (String) systemMap.get("mac_addresses") : "null";
-        this.vendor_name = systemMap.containsKey("vendor_name") ? (String) systemMap.get("vendor_name") : "null";
+        this.vendor_name = "ECIN";//systemMap.containsKey("vendor_name") ? (String) systemMap.get("vendor_name") : "null";
         this.serial_number = systemMap.containsKey("serial_number") ? (String) systemMap.get("serial_number") : "null";
         this.sf_version = systemMap.containsKey("sf_version") ? (String) systemMap.get("sf_version") : "null";
         this.product_name = systemMap.containsKey("product_name") ? (String) systemMap.get("product_name") : "null";

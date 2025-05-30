@@ -9,6 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
+import java.util.Map;
 import java.util.Optional;
 
 @Data
@@ -48,7 +49,22 @@ public class AdvanceDevicesListResponseDTO {
 
         if (systemInfoEntity.isPresent()) {
             SystemEntity systemEntity = systemInfoEntity.get();
-            this.systemInfo = systemEntity.getInfo();
+            Object rawInfo = systemEntity.getInfo();
+
+            if (rawInfo instanceof Map) {
+                Map<String, Object> infoMap = (Map<String, Object>) rawInfo;
+                // Replace 'asterfusion' with ECIN
+
+                if ("asterfusion".equalsIgnoreCase((String) infoMap.get("vendor_name"))) {
+                    infoMap.put("vendor_name", "ECIN");
+                }
+                if (infoMap.containsKey("platform_name")) {
+                    String platformName = (String) infoMap.get("platform_name");
+                    platformName = platformName.replace("asterfusion", "ECIN");
+                    infoMap.put("platform_name", platformName);
+                }
+                this.systemInfo = infoMap;
+            }
         } else {
             // Add logging to see what's happening
             System.out.println("No SystemEntity found for deviceId: " + deviceId);
