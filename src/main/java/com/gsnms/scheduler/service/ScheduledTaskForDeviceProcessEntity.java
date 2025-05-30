@@ -103,7 +103,7 @@ public class ScheduledTaskForDeviceProcessEntity {
                         if (throwable != null) {
                             LOGGER.error("Error in device processing: {}", throwable.getMessage(), throwable);
                         } else {
-                            LOGGER.debug("Device processing completed successfully");
+                            LOGGER.info("Device processing completed successfully");
                         }
                     });
         } catch (Exception e) {
@@ -150,7 +150,7 @@ public class ScheduledTaskForDeviceProcessEntity {
 
             // Wait for all SONIC operations to complete (with timeout)
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
-                    .get(30, TimeUnit.SECONDS);
+                    .get(45, TimeUnit.SECONDS);
         } catch (Exception e) {
             LOGGER.error("Error processing SONIC device {}: {}", device.getDeviceId(), e.getMessage());
         }
@@ -177,7 +177,7 @@ public class ScheduledTaskForDeviceProcessEntity {
 
             // Wait for all OCTEON operations to complete (with timeout)
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
-                    .get(30, TimeUnit.SECONDS);
+                    .get(45, TimeUnit.SECONDS);
         } catch (Exception e) {
             LOGGER.error("Error processing OCTEONTX device {}: {}", device.getDeviceId(), e.getMessage());
         }

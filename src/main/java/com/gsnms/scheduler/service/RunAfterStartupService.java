@@ -142,12 +142,11 @@ public class RunAfterStartupService {
                 scheduledTaskForDeviceProcessEntity.enableScheduling(processCronExpression);
 
             } else {
-                System.out.println("No polling interval found in DB. Using default values.");
+                LOGGER.warn("No polling interval found in DB. Using default values.");
                 initializeWithDefaults();
             }
         } catch (Exception e) {
-            System.err.println("Error initializing schedulers: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error initializing schedulers: {}", e.getMessage(), e);
             initializeWithDefaults();
         }
     }
@@ -175,26 +174,28 @@ public class RunAfterStartupService {
     }
 
     private void initializeWithDefaults() {
-        System.out.println("Using default scheduling intervals");
+        LOGGER.info("Using default scheduling intervals");
         scheduledTaskForDeviceEntity.enableScheduling("0 */1 * * * *");    // Every 1 minute
         scheduledTaskForDeviceProcessEntity.enableScheduling("0 */2 * * * *"); // Every 2 minutes
     }
 
-    @Scheduled(cron = "0 */1 * * * *")  // Every 1 minute
+    @Scheduled(cron = "0 * * * * *")
     public void updateDeviceOSVersions() {
         try {
             deviceService.syncDevices();
-        } catch (IOException e) {
-            System.err.println("Error updating SONIC devices: " + e.getMessage());
+        } catch (Exception e) {
+            LOGGER.error("Error updating SONIC devices: {}", e.getMessage(), e);
+            // Don't re-throw - let scheduler continue
         }
     }
 
-    @Scheduled(cron = "0 */1 * * * *")  // Every 1 minute
+    @Scheduled(cron = "0 * * * * *")
     public void updateAdvanceDeviceOSVersions() {
         try {
             advanceDeviceService.advancesyncDevices();
-        } catch (IOException e) {
-            System.err.println("Error updating OCTEONTX devices: " + e.getMessage());
+        } catch (Exception e) {
+            LOGGER.error("Error updating OCTEONTX devices: {}", e.getMessage(), e);
+            // Don't re-throw - let scheduler continue
         }
     }
 }
