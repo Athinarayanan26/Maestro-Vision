@@ -7,7 +7,8 @@ import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
 const MapRuleStatics = (props) => {
-  const { EditMap, deviceId } = useAdvancedPacketBroker();
+  const { EditMap, deviceId, selectedDeviceOSVersion } =
+    useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [mode, setMode] = useState("select");
   const [status, setStatus] = useState("select");
@@ -43,8 +44,9 @@ const MapRuleStatics = (props) => {
         );
       }
     };
-
-    fetchData();
+    if (selectedDeviceOSVersion !== "OCTEONTX") {
+      fetchData();
+    }
     if (EditMap?.mapId) {
       const intervalId = setInterval(fetchData, 30000);
       return () => {

@@ -7,9 +7,9 @@ import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
 const GroupStatics = (props) => {
-  const { EditMap, deviceId } = useAdvancedPacketBroker();
+  const { EditMap, deviceId, selectedDeviceOSVersion } =
+    useAdvancedPacketBroker();
   const dispatch = useDispatch();
-  const [mode, setMode] = useState("select");
   const [status, setStatus] = useState("select");
   const [statnumber, setStatnumber] = useState(5);
   const [statid, setStatId] = useState("");
@@ -19,39 +19,41 @@ const GroupStatics = (props) => {
   );
 
   useEffect(() => {
-    const fetchData = () => {
-      if (!deviceId) return;
-
-      if (status === "select") {
-        dispatch(
-          getRuleStatData({
-            deviceId: deviceId,
-            groupId: EditMap?.groupId,
-            count: statnumber,
-          })
-        );
-      } else {
-        const ruleidlist =
-          statid.trim() !== "" ? statid.split(",").map(Number) : [];
-        const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
-        dispatch(
-          getRuleStatData({
-            deviceId: deviceId,
-            groupId: EditMap?.groupId,
-            ruleList: sortedruleidlist,
-          })
-        );
+    if (selectedDeviceOSVersion !== "OCTEONTX") {
+      fetchData();
+      if (EditMap?.groupId) {
+        const intervalId = setInterval(fetchData, 30000);
+        return () => {
+          clearInterval(intervalId);
+        };
       }
-    };
-
-    fetchData();
-    if (EditMap?.groupId) {
-      const intervalId = setInterval(fetchData, 30000);
-      return () => {
-        clearInterval(intervalId);
-      };
     }
   }, [status, statnumber, statid, deviceId, EditMap?.groupId]);
+
+  const fetchData = () => {
+    if (!deviceId) return;
+
+    if (status === "select") {
+      dispatch(
+        getRuleStatData({
+          deviceId: deviceId,
+          groupId: EditMap?.groupId,
+          count: statnumber,
+        })
+      );
+    } else {
+      const ruleidlist =
+        statid.trim() !== "" ? statid.split(",").map(Number) : [];
+      const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
+      dispatch(
+        getRuleStatData({
+          deviceId: deviceId,
+          groupId: EditMap?.groupId,
+          ruleList: sortedruleidlist,
+        })
+      );
+    }
+  };
 
   const handleModeChange = (event) => {
     const newMode = event.target.value;
@@ -175,7 +177,8 @@ const GroupStatics = (props) => {
           {status === "select" ? (
             <span className="radio-label w-100 text-center">
               <p style={{ fontSize: "14px", margin: "0 auto" }}>
-                Group {EditMap?.groupId}: Top {isNaN(statnumber) ? "" : statnumber} Active Flows (
+                Group {EditMap?.groupId}: Top
+                {isNaN(statnumber) ? "" : statnumber} Active Flows (
                 {statLabel
                   .map((label) => label.replace("Rule ", ""))
                   .join(", ")}

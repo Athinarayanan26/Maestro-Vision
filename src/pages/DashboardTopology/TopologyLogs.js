@@ -33,7 +33,7 @@ const TopologyLogs = () => {
   };
 
   const handlePageChange = (newPage) => {
-    if (newPage > 0 && newPage <= EventLogList?.totalPages) {
+    if (newPage >= 0) {
       setCurrentPage(newPage);
     }
   };
@@ -48,8 +48,8 @@ const TopologyLogs = () => {
                 <thead>
                   <tr>
                     <th>Device ID</th>
-                    <th>Events Type</th>
-                    <th>Events Date</th>
+                    <th>Event Type</th>
+                    <th>Event Date</th>
                     <th>Description</th>
                     <th>Action</th>
                   </tr>
@@ -115,11 +115,8 @@ const TopologyLogs = () => {
                 <CommonModal
                   isOpen={popupVisible}
                   toggle={closePopup}
-                  title={(
-                    selectedDetails.alarmType || selectedDetails.eventType
-                  )
-                    ?.replace(/_/g, " ")
-                    // .toLowerCase()
+                  title={selectedDetails.EventType?.replace(/_/g, " ")
+                    .toLowerCase()
                     .replace(/\b\w/g, (c) => c.toUpperCase())}
                   size="lg"
                   style={{ maxWidth: "500px" }}
@@ -135,13 +132,7 @@ const TopologyLogs = () => {
                           .map(([key, value]) => (
                             <tr key={key}>
                               <td>
-                                <b>
-                                  {key
-                                    .replace(/_/g, " ")
-                                    .toLowerCase()
-                                    .replace(/\b\w/g, (c) => c.toUpperCase())}
-                                  :
-                                </b>
+                                <b>{key}:</b>
                               </td>
                               <td
                                 style={{
