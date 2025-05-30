@@ -71,14 +71,16 @@ axios.interceptors.response.use(
         const response = await axios.post("/api/auth/refreshtoken", {
           refreshToken,
         });
-        const newToken = response.token;
+        console.log("response", response);
+        const newToken = response.accessToken;
         const newrefreshToken = response.refreshToken;
-
+        console.log("user", user);
         const newUser = {
           ...user,
           token: newToken,
           refreshToken: newrefreshToken,
         };
+        console.log("newUser", newUser);
         sessionStorage.setItem("authUser", JSON.stringify(newUser));
 
         axios.defaults.headers.common["Authorization"] = "Bearer " + newToken;

@@ -114,8 +114,6 @@ export const getAlarmsEventData = () => {
 };
 
 export const getEventLogData = (quary) => {
-      console.log("getEventLogData", quary);
-
   return {
     type: GET_EVENT_LOG_LIST,
     payload: quary,
