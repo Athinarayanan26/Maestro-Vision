@@ -278,7 +278,7 @@ function ExistingGroup({ data, isConnectable }) {
   const handleEditClick = (event) => {
     event.stopPropagation();
     setEditMap(data?.mapData);
-    setConfTab("GroupConfig");
+    setConfTab("GroupMap");
     setSelectedGroup(() => incomerNode.replace("IG", "group_"));
     setConfigModal(true);
   };

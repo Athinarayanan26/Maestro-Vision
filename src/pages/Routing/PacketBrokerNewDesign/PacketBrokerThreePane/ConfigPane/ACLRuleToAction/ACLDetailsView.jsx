@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import { GET_ACL_GROUP_RULE } from "../../../../../../helpers/url_helper";
 import axios from "axios";
 
-const ACLDetailsView = ({ deviceId, group, newRule }) => {
+const ACLDetailsView = ({ deviceId, group, newRule, isNewRule }) => {
   const [ruleIsLoading, setRuleIsLoading] = useState(true);
   const [selectedRule, setSelectedRule] = useState(null);
 
@@ -42,8 +42,8 @@ const ACLDetailsView = ({ deviceId, group, newRule }) => {
   };
 
   useEffect(() => {
-    fetchACLStats();
-  }, [deviceId, group, newRule]);
+    !isNewRule && fetchACLStats();
+  }, [deviceId, group, isNewRule, newRule]);
 
   return (
     <div>
@@ -70,11 +70,12 @@ const ACLDetailsView = ({ deviceId, group, newRule }) => {
             <strong>Rule Config</strong>
           </p>
           <div style={{ padding: "0px 10px" }}>
-            {Object.entries(selectedRule?.ruleCfg).map(([k, v]) => (
-              <p key={k}>
-                <strong>{k}:</strong> {String(v)}
-              </p>
-            ))}
+            {selectedRule &&
+              Object.entries(selectedRule?.ruleCfg).map(([k, v]) => (
+                <p key={k}>
+                  <strong>{k}:</strong> {String(v)}
+                </p>
+              ))}
           </div>
         </div>
       )}

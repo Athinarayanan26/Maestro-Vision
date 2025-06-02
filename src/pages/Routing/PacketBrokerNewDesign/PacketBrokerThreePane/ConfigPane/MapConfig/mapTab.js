@@ -189,11 +189,9 @@ const MapConfiguration = () => {
               <TabPane tabId="GroupMap" id="GroupMap">
                 <ACLIngressViewer />
               </TabPane>
-              {EditMap && (
-                <TabPane tabId="GroupConfig" id="GroupConfig">
-                  <ACLRuleToAction />
-                </TabPane>
-              )}
+              <TabPane tabId="GroupConfig" id="GroupConfig">
+                <ACLRuleToAction />
+              </TabPane>
             </>
           )}
         </TabContent>

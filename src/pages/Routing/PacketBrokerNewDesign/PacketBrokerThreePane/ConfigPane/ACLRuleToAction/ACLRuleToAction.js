@@ -41,6 +41,7 @@ const ACLRuleToAction = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({});
   const [newRuleId, setNewRuleId] = useState("");
+  const [isNewRule, setIsNewRule] = useState(false);  
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [currentRuleEditing, setCurrentRuleEditing] = useState(null);
@@ -229,6 +230,7 @@ const ACLRuleToAction = () => {
     setCurrentRuleEditing(newRuleId);
     setConfigModalOpen(true);
     setNewRuleId("");
+    setIsNewRule(false)
     setShowNewRuleInput(false);
   };
 
@@ -411,7 +413,10 @@ const ACLRuleToAction = () => {
               <Input
                 type="text"
                 value={newRuleId}
-                onChange={(e) => setNewRuleId(e.target.value)}
+                onChange={(e) => {
+                  setIsNewRule(true)
+                  setNewRuleId(e.target.value);
+                }}
                 placeholder="Enter Rule ID"
                 style={{ width: "200px" }}
               />
@@ -604,6 +609,7 @@ const ACLRuleToAction = () => {
             deviceId={selectedDevice}
             newRule={currentRuleEditing}
             group={selectedGroup}
+            isNewRule={isNewRule}
           />
         ) : (
           <RuleConfigForm
