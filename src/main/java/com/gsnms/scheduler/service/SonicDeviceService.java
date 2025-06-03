@@ -306,7 +306,7 @@ public class SonicDeviceService {
 
     private String getInterfaceData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/interfaces", String.class);
+            return restTemplate.getForObject("https://" + deviceId + ":9898/interfaces", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
             return null;
@@ -315,7 +315,7 @@ public class SonicDeviceService {
 
     private String getLldpData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/lldp", String.class);
+            return restTemplate.getForObject("https://" + deviceId + ":9898/lldp", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting lldp for device: " + deviceId, e);
             return null;
@@ -324,7 +324,7 @@ public class SonicDeviceService {
 
     private String getPlatformData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/platform", String.class);
+            return restTemplate.getForObject("https://" + deviceId + ":9898/platform", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting platform for device: " + deviceId, e);
             return null;
@@ -333,7 +333,7 @@ public class SonicDeviceService {
 
     private String getVersionData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/version", String.class);
+            return restTemplate.getForObject("https://" + deviceId + ":9898/version", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting version for device: " + deviceId, e);
             return null;
@@ -565,7 +565,7 @@ public class SonicDeviceService {
 
     private String getSystemData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/system", String.class);
+            return restTemplate.getForObject("https://" + deviceId + ":9898/system", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
             return null;
@@ -580,7 +580,7 @@ public class SonicDeviceService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapIdIn(deviceId, mapIdList);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(), String.class);
+                String ruleInfoStr = restTemplate.getForObject("https://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(), String.class);
                 JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
                 if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
                     JSONArray ruleArray = ruleInfoObj.getJSONArray("rules");
@@ -608,7 +608,7 @@ public class SonicDeviceService {
     @Async
     public void updateSonicPacketBrokerInfo(String deviceId) {
         try {
-            String mapListStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps", String.class);
+            String mapListStr = restTemplate.getForObject("https://" + deviceId + ":9898/maps", String.class);
             JSONArray mapObj = new JSONArray(mapListStr);
             List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
             if (mapObj != null && !mapObj.isEmpty()) {
@@ -695,7 +695,7 @@ public class SonicDeviceService {
             List<RuleEntity> existingRuleList = ruleRepository.findByDeviceIdAndMapId(deviceId, mapId);
             List<Long> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
 
-            String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + mapId + "/rules", String.class);
+            String ruleListStr = restTemplate.getForObject("https://" + deviceId + ":9898/maps/" + mapId + "/rules", String.class);
             JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
             // RuleResponseDTO.getListFromJSONArray(ruleArray);
             for (int i = 0; i < ruleArray.length(); i++) {
@@ -728,13 +728,13 @@ public class SonicDeviceService {
     }
 
     public void saveConfig(String deviceId) {
-        String url = "http://" + deviceId + ":9898/saveconfig";
+        String url = "https://" + deviceId + ":9898/saveconfig";
         restTemplate.exchange(url, HttpMethod.POST, null, String.class);
     }
 
     public void updateSonicPacketBrokerPortChannelInfo(String deviceId) {
         try {
-            String portChannelList = restTemplate.getForObject("http://" + deviceId + ":9898/channelgroup", String.class);
+            String portChannelList = restTemplate.getForObject("https://" + deviceId + ":9898/channelgroup", String.class);
             JSONArray portChannelObj = new JSONArray(portChannelList);
             if (portChannelObj != null && !portChannelObj.isEmpty()) {
                 List<PortChannelDTO> portChannelDTOList = new ArrayList<>();
@@ -790,7 +790,7 @@ public class SonicDeviceService {
     @Async
     public void updateSonicSNMPTrapInfo(String deviceId) {
         try {
-            String snmpListStr = restTemplate.getForObject("http://" + deviceId + ":9898/snmptrap", String.class);
+            String snmpListStr = restTemplate.getForObject("https://" + deviceId + ":9898/snmptrap", String.class);
             JSONArray snmpArray = (snmpListStr != null && !snmpListStr.contains("errval")) ? new JSONArray(snmpListStr) : new JSONArray();
             List<SnmpTrapEntity> existingSnmpTrapList = snmpTrapRepository.findByDeviceId(deviceId);
             if (!snmpArray.isEmpty()) {
@@ -925,7 +925,7 @@ public class SonicDeviceService {
         }*/
         try {
             // Fetch user data from device
-            String userListStr = restTemplate.getForObject("http://" + deviceId + ":9898/user", String.class);
+            String userListStr = restTemplate.getForObject("https://" + deviceId + ":9898/user", String.class);
 
             if (userListStr != null && !userListStr.contains("errval")) {
                 JSONArray userArray = new JSONArray(userListStr);
@@ -988,7 +988,7 @@ public class SonicDeviceService {
     @Async
     public void updateSNMPCommunity(String deviceId) {
         try {
-            String snmpListStr = restTemplate.getForObject("http://" + deviceId + ":9898/snmpcommunity", String.class);
+            String snmpListStr = restTemplate.getForObject("https://" + deviceId + ":9898/snmpcommunity", String.class);
             if (snmpListStr != null && !snmpListStr.contains("errval")) {
                 JSONArray snmpArray = new JSONArray(snmpListStr);
                 List<SnmpCommunityResponseDTO> snmpCommunityResponseDTOList = new ArrayList<>();
@@ -1030,7 +1030,7 @@ public class SonicDeviceService {
     @Async
     public void updateSonicRoute(String deviceId) {
         try {
-            String routeListStr = restTemplate.getForObject("http://" + deviceId + ":9898/set_route", String.class);
+            String routeListStr = restTemplate.getForObject("https://" + deviceId + ":9898/set_route", String.class);
             if (routeListStr != null && !routeListStr.contains("errval") && new JSONObject(routeListStr).has("route_ip")) {
                 JSONArray routeArray = new JSONObject(routeListStr).getJSONArray("route_ip");
                 List<String> routeResponseList = new ArrayList<>();
@@ -1081,7 +1081,7 @@ public class SonicDeviceService {
     @Async
     public void updateSonicImageInfo(String deviceId) {
         try {
-            String imageStr = restTemplate.getForObject("http://" + deviceId + ":9898/boot_image_list", String.class);
+            String imageStr = restTemplate.getForObject("https://" + deviceId + ":9898/boot_image_list", String.class);
             JSONObject imageObj = new JSONObject(imageStr);
             if (imageObj != null) {
                 Optional<ImageEntity> imageEntityOptional = imageRepository.findByDeviceId(deviceId);
