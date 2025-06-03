@@ -43,10 +43,11 @@ public class AclConfigGroupsNoDTO {
                 } catch (ClassCastException e) {
                     System.err.println("Failed to cast value to Map<String, Object> for key: " + key);
                 }
+            } else if (value instanceof String) {
+                this.ruleList.put(key, Collections.emptyMap());
             } else {
-                System.err.println("Unexpected value type for key: " + key);
+                System.err.println("Unexpected value type for key: " + key + value.getClass().getName());
             }
-
         }
     }
 
