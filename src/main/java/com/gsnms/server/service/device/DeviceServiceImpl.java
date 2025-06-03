@@ -325,7 +325,8 @@ public class DeviceServiceImpl implements DeviceService {
                 snmpCommunityRepository.deleteByDeviceId(deviceId);
                 usersRepository.deleteByDeviceId(deviceId);
                 routeRepository.deleteByDeviceId(deviceId);
-
+                eventLogger.logEvent(deviceId, EventType.INVENTORY, null, null, 200,
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_DELETED.format(null));
             } else {
                 Optional<AdvanceDeviceEntity> advdevicesEntityList = advanceDeviceRepository.findByDeviceId(deviceId);
 
@@ -498,7 +499,7 @@ public class DeviceServiceImpl implements DeviceService {
             map.put("description", deviceIfRequestDTO.getDescription());
 
         String status = "";
-        String url = "http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName();
+        String url = "https://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName();
         status = restTemplate.postForObject(url, map, String.class);
 
         if (status != null && status.contains("errval")) {
@@ -546,7 +547,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private void updatePortChannelList(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
         String portId = deviceIfRequestDTO.getLagValue().toString();
-        String url = "http://" + devicesEntity.getDeviceId() + ":9898/channelgroup/" + portId + "/" + deviceIfRequestDTO.getName();
+        String url = "https://" + devicesEntity.getDeviceId() + ":9898/channelgroup/" + portId + "/" + deviceIfRequestDTO.getName();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
 
@@ -621,7 +622,7 @@ public class DeviceServiceImpl implements DeviceService {
 //        } else {
         map.put("admin_status", "up");
 //        }
-        String url ="http://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue();
+        String url ="https://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue();
         String status = restTemplate.postForObject(url, map, String.class);
         if (!status.contains("errval")) {
             deviceRepository.save(devicesEntity);
@@ -835,7 +836,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (devices.getOsVersion().equals("sonic")) {
                 Map<String, String> map = new HashMap<>();
                 Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license", license));
-                String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
+                String url = "https://" + licenseDTO.getDeviceId() + ":9898/license";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
@@ -874,7 +875,7 @@ public class DeviceServiceImpl implements DeviceService {
                 if (rebootDTO.getConfigsave() != null && rebootDTO.getConfigsave().equalsIgnoreCase("true"))
                     map.put("configsave", "true");
                 //    map.put("configsave", "false");
-                String url = "http://" + rebootDTO.getDeviceId() + ":9898/reboot";
+                String url = "https://" + rebootDTO.getDeviceId() + ":9898/reboot";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -1412,7 +1413,7 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> clearInterfaceCounters(String deviceId) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
         if (devicesEntityOptional.isPresent()) {
-            String status = restTemplate.postForObject("http://" + deviceId + ":9898/clearcounters", "", String.class);
+            String status = restTemplate.postForObject("https://" + deviceId + ":9898/clearcounters", "", String.class);
 
             if (status != null && status.contains("errval")) {
                 return ResponseEntity.ok(new BaseResponseDTO(status, 400));
@@ -1612,7 +1613,7 @@ public class DeviceServiceImpl implements DeviceService {
         mapRequest.put("community_string", snmpCommunityDTO.getCommunity());
         mapRequest.put("type", snmpCommunityDTO.getType());
 
-        String url = "http://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity";
+        String url = "https://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
@@ -1636,7 +1637,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
-        String url = "http://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity/" + snmpCommunityDTO.getCommunity();
+        String url = "https://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity/" + snmpCommunityDTO.getCommunity();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
@@ -1679,7 +1680,7 @@ public class DeviceServiceImpl implements DeviceService {
             Optional.ofNullable(snmpTrapDTO.getVrf()).ifPresent(vrf -> map.put("vrf", vrf));
             Optional.ofNullable(snmpTrapDTO.getCommunity()).ifPresent(community -> map.put("Community", community));
 
-            String url = "http://" + snmpTrapDTO.getDeviceId() + ":9898/snmptrap/" + snmpTrapDTO.getVersion();
+            String url = "https://" + snmpTrapDTO.getDeviceId() + ":9898/snmptrap/" + snmpTrapDTO.getVersion();
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1710,7 +1711,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> deleteSnmpTrap(SnmpTrapDTO snmpTrapDTO) {
         try {
-            String url = "http://" + snmpTrapDTO.getDeviceId() + ":9898/snmptrap/" + snmpTrapDTO.getVersion();
+            String url = "https://" + snmpTrapDTO.getDeviceId() + ":9898/snmptrap/" + snmpTrapDTO.getVersion();
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1771,7 +1772,7 @@ public class DeviceServiceImpl implements DeviceService {
             Optional.ofNullable(imageUpgradeRequestDTO.getSkipMigration()).ifPresent(skipMigration -> map.put("skipmigration", skipMigration.toString()));
         }
 
-        String url = "http://" + devicesEntityOptional.get().getDeviceId() + ":9898/software_image_upgrade";
+        String url = "https://" + devicesEntityOptional.get().getDeviceId() + ":9898/software_image_upgrade";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1798,7 +1799,7 @@ public class DeviceServiceImpl implements DeviceService {
         Optional.ofNullable(imageUpgradeRequestDTO.getImageVersion()).ifPresent(imageVersion -> map.put("image_version", imageVersion));
         Optional.ofNullable(imageUpgradeRequestDTO.getReboot()).ifPresent(reboot -> map.put("reboot", reboot.toString()));
 
-        String url = "http://" + deviceId + ":9898/next_boot_image";
+        String url = "https://" + deviceId + ":9898/next_boot_image";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1810,7 +1811,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (data.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         }
-        url = "http://" + deviceId + ":9898/boot_image_list";
+        url = "https://" + deviceId + ":9898/boot_image_list";
         response = restTemplate.exchange(url, HttpMethod.GET, null, String.class);
         data = response.getBody();
 
@@ -1839,7 +1840,7 @@ public class DeviceServiceImpl implements DeviceService {
 
             Optional.ofNullable(requestDTO.getRouteIpAddress()).ifPresent(routeIpAddress -> map.put("route_ip_address", routeIpAddress));
 
-            String url = "http://" + requestDTO.getDeviceId() + ":9898/set_route";
+            String url = "https://" + requestDTO.getDeviceId() + ":9898/set_route";
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1876,7 +1877,7 @@ public class DeviceServiceImpl implements DeviceService {
             Optional.ofNullable(requestDTO.getMgmtIpAddress()).ifPresent(mgmtIpAddress -> map.put("mgmt_ip_address", mgmtIpAddress + "/24"));
             Optional.ofNullable(requestDTO.getMgmtGatewayIp()).ifPresent(mgmtGatewayIp -> map.put("mgmt_gateway_ip", mgmtGatewayIp));
 
-            String url = "http://" + requestDTO.getDeviceId() + ":9898/set_mgmt_ip";
+            String url = "https://" + requestDTO.getDeviceId() + ":9898/set_mgmt_ip";
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1910,7 +1911,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> deleteRoute(RouteRequestDTO requestDTO) {
-        String url = "http://" + requestDTO.getDeviceId() + ":9898/set_route/" + requestDTO.getRouteIpAddress();
+        String url = "https://" + requestDTO.getDeviceId() + ":9898/set_route/" + requestDTO.getRouteIpAddress();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody() != null ? response.getBody() : "";
         if (!status.contains("errval")) {
@@ -1927,7 +1928,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> deleteMgmtIp(RouteRequestDTO requestDTO) {
-        String url = "http://" + requestDTO.getDeviceId() + ":9898/set_mgmt_ip";
+        String url = "https://" + requestDTO.getDeviceId() + ":9898/set_mgmt_ip";
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody() != null ? response.getBody() : "";
         if (!status.contains("errval")) {
@@ -1963,7 +1964,7 @@ public class DeviceServiceImpl implements DeviceService {
 
             Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license", license));
 
-            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
+            String url = "https://" + licenseDTO.getDeviceId() + ":9898/license";
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -1992,7 +1993,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> validateLicense(LicenseDTO licenseDTO) {
 
-        String url = "http://" + licenseDTO.getDeviceId() + ":9898/system";
+        String url = "https://" + licenseDTO.getDeviceId() + ":9898/system";
 
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, null, String.class);
         String status = response.getBody() != null ? response.getBody() : "";
@@ -2014,7 +2015,7 @@ public class DeviceServiceImpl implements DeviceService {
 
             Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license-addon", license));
 
-            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license_addon";
+            String url = "https://" + licenseDTO.getDeviceId() + ":9898/license_addon";
 
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
@@ -2060,7 +2061,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String getVersionData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/version", String.class);
+            return restTemplate.getForObject("https://" + deviceId + ":9898/version", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting version for device: " + deviceId, e);
             return null;
@@ -2074,7 +2075,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (devicesEntityOptional.isEmpty()) {
                 return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
             }
-            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
+            String url = "https://" + licenseDTO.getDeviceId() + ":9898/license";
 
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
             String status = response.getBody() != null ? response.getBody() : "";
@@ -2103,7 +2104,7 @@ public class DeviceServiceImpl implements DeviceService {
                 return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
             }
 
-            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license_addon/" + licenseDTO.getLicense();
+            String url = "https://" + licenseDTO.getDeviceId() + ":9898/license_addon/" + licenseDTO.getLicense();
 
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
             String status = response.getBody() != null ? response.getBody() : "";

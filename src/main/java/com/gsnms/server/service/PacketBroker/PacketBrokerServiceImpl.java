@@ -85,7 +85,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         mapRequest.put("description", configureMapRequestDTO.getDescription());
         //  mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
 
-        String url = "http://" + configureMapRequestDTO.getDeviceId() + ":9898/maps/" + configureMapRequestDTO.getMapId();
+        String url = "https://" + configureMapRequestDTO.getDeviceId() + ":9898/maps/" + configureMapRequestDTO.getMapId();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
@@ -133,7 +133,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteMap(ConfigureMapRequestDTO configureMapRequestDTO) {
-        String url = "http://" + configureMapRequestDTO.getDeviceId() + ":9898/maps/" + configureMapRequestDTO.getMapId();
+        String url = "https://" + configureMapRequestDTO.getDeviceId() + ":9898/maps/" + configureMapRequestDTO.getMapId();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
@@ -203,7 +203,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
                 }
         );
 
-        String url = "http://" + ruleRequestDTO.getDeviceId() + ":9898/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId();
+        String url = "https://" + ruleRequestDTO.getDeviceId() + ":9898/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId();
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -237,7 +237,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteRule(RuleRequestDTO ruleRequestDTO) {
-        String url = "http://" + ruleRequestDTO.getDeviceId() + ":9898/maps/" + ruleRequestDTO.getMapId() + "/rules/" + ruleRequestDTO.getRuleId();
+        String url = "https://" + ruleRequestDTO.getDeviceId() + ":9898/maps/" + ruleRequestDTO.getMapId() + "/rules/" + ruleRequestDTO.getRuleId();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
@@ -309,7 +309,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(portChannelDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
         Optional.ofNullable(portChannelDTO.getMember_ports()).ifPresent(member_ports -> map.put("member_ports", member_ports));
 
-        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId().replace("PortChannel", "");
+        String url = "https://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId().replace("PortChannel", "");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -333,9 +333,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<BaseResponseDTO> deletePortChannel(PortChannelDTO portChannelDTO) {
         String portId = portChannelDTO.getPortId().replace("PortChannel", "");
-        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId + "/all";
+        String url = "https://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId + "/all";
         restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
-        url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId;
+        url = "https://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId;
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (status.contains("errval")) {
@@ -371,7 +371,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deletePortChannelAll(PortChannelDTO portChannelDTO) {
-        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId();
+        String url = "https://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
@@ -422,7 +422,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     public ResponseEntity<Object> clearMapCounters(RulesReqDTO rulesReqDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(rulesReqDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
-            String status = restTemplate.postForObject("http://" + rulesReqDTO.getDeviceId() + ":9898/clearcounters/dpbcounters/" + rulesReqDTO.getMapId(), "", String.class);
+            String status = restTemplate.postForObject("https://" + rulesReqDTO.getDeviceId() + ":9898/clearcounters/dpbcounters/" + rulesReqDTO.getMapId(), "", String.class);
 
             if (status != null && status.contains("errval")) {
                 return ResponseEntity.ok(new BaseResponseDTO(status, 400));
@@ -440,7 +440,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     public ResponseEntity<Object> clearRuleCounters(RulesReqDTO rulesReqDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(rulesReqDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
-            String status = restTemplate.postForObject("http://" + rulesReqDTO.getDeviceId() + ":9898//clearcounters/dpbcounters/" + rulesReqDTO.getMapId() + "/" + rulesReqDTO.getRuleId(), "", String.class);
+            String status = restTemplate.postForObject("https://" + rulesReqDTO.getDeviceId() + ":9898//clearcounters/dpbcounters/" + rulesReqDTO.getMapId() + "/" + rulesReqDTO.getRuleId(), "", String.class);
 
             if (status != null && status.contains("errval")) {
                 return ResponseEntity.ok(new BaseResponseDTO(status, 400));

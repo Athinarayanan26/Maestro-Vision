@@ -130,7 +130,7 @@ public class UserServiceImpl implements UserService {
                 return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
             }
 
-            String url = "http://" + createUserRequestDTO.getDeviceId() + ":9898/user";
+            String url = "https://" + createUserRequestDTO.getDeviceId() + ":9898/user";
 
             Map<String, String> map = new HashMap<>();
 
@@ -182,7 +182,7 @@ public class UserServiceImpl implements UserService {
                 return ResponseEntity.badRequest().body(new MessageResponse("Error: Username not exists!"));
             }
 
-            String url = "http://" + createUserRequestDTO.getDeviceId() + ":9898/user/" + createUserRequestDTO.getUsername();
+            String url = "https://" + createUserRequestDTO.getDeviceId() + ":9898/user/" + createUserRequestDTO.getUsername();
 
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
             String status = response.getBody();
