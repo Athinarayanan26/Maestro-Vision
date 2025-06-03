@@ -70,7 +70,7 @@ const MapConfiguration = () => {
     }
   };
 
-  const MapID = selectedGroup.replace("group_", "");
+  // const MapID = selectedGroup.replace("group_", "");
 
   return (
     <div>
