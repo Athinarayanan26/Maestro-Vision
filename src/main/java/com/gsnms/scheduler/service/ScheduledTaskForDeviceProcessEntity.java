@@ -17,20 +17,25 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.*;
 
 @Component
 public class ScheduledTaskForDeviceProcessEntity {
     private static final Logger LOGGER = LoggerFactory.getLogger(ScheduledTaskForDeviceProcessEntity.class);
 
-    @Autowired
-    private CronConfig cronConfig;
+    // Separate thread pool for device processing to avoid blocking scheduler
+    private final ExecutorService asyncExecutor = Executors.newFixedThreadPool(20, r -> {
+        Thread t = new Thread(r, "device-process-async-" + System.currentTimeMillis());
+        t.setDaemon(true);
+        return t;
+    });
 
     @Autowired
     private TaskScheduler taskScheduler;
 
     private ScheduledFuture<?> scheduledFuture;
+
+    private String currentCronExpression;
 
     @Autowired
     private DeviceRepository deviceRepository;
@@ -44,174 +49,166 @@ public class ScheduledTaskForDeviceProcessEntity {
     @Autowired
     private SonicDeviceService sonicDeviceService;
 
-    public void enableScheduling() {
-        String cronExpression = cronConfig.getCronExpression();
-        System.out.println("Original Cron Expression in Device Process: " + cronExpression);
+    public void enableScheduling(String cronExpression) {
+        if (cronExpression == null || cronExpression.trim().isEmpty()) {
+            LOGGER.error("Cron expression is null or empty. Cannot enable Device Process scheduling.");
+            return;
+        }
 
-        String convertedCronExpression = convertSecondsToMinutes(cronExpression);
-        System.out.println("Converted Cron Expression: " + convertedCronExpression);
-        if (scheduledFuture != null) {
+        this.currentCronExpression = cronExpression;
+        LOGGER.info("Device Process Scheduler - Cron Expression: {}", cronExpression);
+
+        // Cancel existing scheduler if running
+        if (scheduledFuture != null && !scheduledFuture.isCancelled()) {
+            LOGGER.info("Cancelling existing Device Process scheduler");
             scheduledFuture.cancel(false);
         }
-        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(convertedCronExpression));
-    }
 
-    private String convertSecondsToMinutes(String cronExpression) {
-        // Check if cron has seconds (6 parts instead of 5)
-        String[] parts = cronExpression.split(" ");
-
-        if (parts.length == 6) {
-            try {
-                int seconds = Integer.parseInt(parts[0].replace("*/", ""));
-                int minutes = seconds / 60; // Convert to minutes
-
-                if (minutes == 0) minutes = 1; // Minimum interval should be 1 min
-
-                return "0 */" + minutes + " * * * *"; // New cron format
-            } catch (NumberFormatException e) {
-                System.err.println("Invalid cron expression format: " + cronExpression);
-            }
+        try {
+            scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
+            LOGGER.info("Device Process Scheduler enabled successfully with: {}", cronExpression);
+        } catch (Exception e) {
+            LOGGER.error("Failed to enable Device Process scheduler: {}", e.getMessage(), e);
         }
-        return cronExpression; // Return original if conversion fails
     }
 
     public void disableScheduling() {
         if (scheduledFuture != null) {
+            LOGGER.info("Disabling Device Process scheduler");
             scheduledFuture.cancel(false);
+            scheduledFuture = null;
         }
     }
 
-    /*  private void executeTask() {
-
-        LOGGER.info("Device Process");
-        Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
-        Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
-
-        if (((Collection<?>) deviceList).size() > 0) {
-            deviceList.forEach(device -> {
-                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
-                        sonicDeviceService.updateSonicDeviceSystemProcessInfo(device);
-                        sonicDeviceService.updateSonicPacketBrokerInfo(device.getDeviceId());
-                        sonicDeviceService.updateSonicPacketBrokerPortChannelInfo(device.getDeviceId());
-                        sonicDeviceService.updateAdminUserDetail(device.getDeviceId());
-                        sonicDeviceService.updateSNMPCommunity(device.getDeviceId());
-                        sonicDeviceService.updateSonicSNMPTrapInfo(device.getDeviceId());
-                        sonicDeviceService.updateSonicRoute(device.getDeviceId());
-                        sonicDeviceService.updateSonicImageInfo(device.getDeviceId());
-                    }
-                }
-            });
-        }
-
-        if (((Collection<?>) advanceList).size() > 0) {
-            advanceList.forEach(device -> {
-
-                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
-                        //advancePacketBrokerService.updateIngressGroup1(device.getDeviceId());
-                        //advancePacketBrokerService.updateActions1(device.getDeviceId());
-
-                        advancePacketBrokerService.updateSystem(device.getDeviceId());
-                        advancePacketBrokerService.updateInterfaces(device.getDeviceId());
-
-                        advancePacketBrokerService.updateNetflow(device.getDeviceId());
-                        advancePacketBrokerService.updateFlowRegex(device.getDeviceId());
-                        advancePacketBrokerService.updateSflow(device.getDeviceId());
-                        advancePacketBrokerService.updateElag(device.getDeviceId());
-                        advancePacketBrokerService.updateTcpReass(device.getDeviceId());
-                        //advancePacketBrokerService.updateHttp(device.getDeviceId());
-                        advancePacketBrokerService.updateGtpv2(device.getDeviceId());
-                        //advancePacketBrokerService.updateSip(device.getDeviceId());
-                        advancePacketBrokerService.updateIpReass(device.getDeviceId());
-                        //advancePacketBrokerService.updateTcpipStack(device.getDeviceId());
-                        //advancePacketBrokerService.updateSysDebug(device.getDeviceId());
-                        //advancePacketBrokerService.updateGre(device.getDeviceId());
-                        //advancePacketBrokerService.updateLicense(device.getDeviceId());
-                        //advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
-                        advancePacketBrokerService.updateAcl(device.getDeviceId());
-                        advancePacketBrokerService.updateSnmp(device.getDeviceId());
-                        //advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
-                        //on demand advancePacketBrokerService.updateActions(device.getDeviceId());
-                        //advancePacketBrokerService.updateHwDpdk(device.getDeviceId());
-                        //advancePacketBrokerService.updateDns(device.getDeviceId());
-                        advancePacketBrokerService.updateRule2Action(device.getDeviceId());
-                        //advancePacketBrokerService.updateSfTm(device.getDeviceId());
-                        advancePacketBrokerService.updateFlow(device.getDeviceId());
-                        // ondemand advancePacketBrokerService.updateSyslog(device.getDeviceId());
-                        advancePacketBrokerService.updateLldp(device.getDeviceId());
-                    }
-                }
-            });
-        }
-    } */
     private void executeTask() {
-        LOGGER.info("Device Process");
-        Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
-        Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
+        try {
+            Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
+            Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
 
-        // Convert iterable to list to use parallelStream()
-        List<DevicesEntity> deviceEntityList = new ArrayList<>();
-        deviceList.forEach(deviceEntityList::add);
+            // Convert to lists
+            List<DevicesEntity> deviceEntityList = new ArrayList<>();
+            deviceList.forEach(deviceEntityList::add);
 
-        List<AdvancePBDeviceEntity> advanceEntityList = new ArrayList<>();
-        advanceList.forEach(advanceEntityList::add);
+            List<AdvancePBDeviceEntity> advanceEntityList = new ArrayList<>();
+            advanceList.forEach(advanceEntityList::add);
 
-        // Parallel stream for device list
-        if (!deviceEntityList.isEmpty()) {
-            deviceEntityList.parallelStream().forEach(device -> {
-                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
+            // Process devices asynchronously - DON'T block the scheduler thread
 
-                        List<CompletableFuture<Void>> futures = Arrays.asList(
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateSonicDeviceSystemProcessInfo(device)),
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateSonicPacketBrokerInfo(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateSonicPacketBrokerPortChannelInfo(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateAdminUserDetail(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateSNMPCommunity(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateSonicSNMPTrapInfo(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateSonicRoute(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> sonicDeviceService.updateSonicImageInfo(device.getDeviceId()))
-                        );
-                        // Wait for all tasks to complete
-                        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+            CompletableFuture<Void> octeonProcessing = processOcteontxDevicesAsync(advanceEntityList);
+            CompletableFuture<Void> sonicProcessing = processSonicDevicesAsync(deviceEntityList);
 
-                    }
-                }
-            });
+            // Let them run in background - scheduler thread returns immediately
+            CompletableFuture.allOf(sonicProcessing, octeonProcessing)
+                    .whenComplete((result, throwable) -> {
+                        if (throwable != null) {
+                            LOGGER.error("Error in device processing: {}", throwable.getMessage(), throwable);
+                        } else {
+                            LOGGER.info("Device processing completed successfully");
+                        }
+                    });
+        } catch (Exception e) {
+            LOGGER.error("Error in executeTask: {}", e.getMessage(), e);
         }
+    }
 
+    private CompletableFuture<Void> processSonicDevicesAsync(List<DevicesEntity> deviceEntityList) {
+        return CompletableFuture.runAsync(() -> {
+            if (!deviceEntityList.isEmpty()) {
+                deviceEntityList.parallelStream()
+                        .filter(device -> device.getDeviceId() != null
+                                && "Reachable".equalsIgnoreCase(device.getStatus())
+                                && Constants.SONIC.equalsIgnoreCase(device.getOsVersion()))
+                        .forEach(this::processSonicDevice);
+            }
+        }, asyncExecutor);
+    }
 
-        // Parallel stream for advance list
-        if (((Collection<?>) advanceEntityList).size() > 0) {
-            (advanceEntityList).parallelStream().forEach(device -> {
-                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+    private CompletableFuture<Void> processOcteontxDevicesAsync(List<AdvancePBDeviceEntity> advanceEntityList) {
+        return CompletableFuture.runAsync(() -> {
+            if (!advanceEntityList.isEmpty()) {
+                advanceEntityList.parallelStream()
+                        .filter(device -> device.getDeviceId() != null
+                                && "Reachable".equalsIgnoreCase(device.getStatus())
+                                && Constants.OCTEONTX.equalsIgnoreCase(device.getOsVersion()))
+                        .forEach(this::processOcteontxDevice);
+            }
+        }, asyncExecutor);
+    }
 
-                        List<CompletableFuture<Void>> futures = Arrays.asList(
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSystem(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateNetflow(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateFlowRegex(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSflow(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateElag(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateTcpReass(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateGtpv2(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateIpReass(device.getDeviceId())),
-                                //CompletableFuture.runAsync(() -> advancePacketBrokerService.updateAcl(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateSnmp(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateRule2Action(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateFlow(device.getDeviceId())),
-                                //CompletableFuture.runAsync(() -> advancePacketBrokerService.updateLldp(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateInterfaces(device.getDeviceId())),
-                                CompletableFuture.runAsync(() -> advancePacketBrokerService.updateIngressGroup(device.getDeviceId()))
-                        );
+    private void processSonicDevice(DevicesEntity device) {
+        try {
+            List<CompletableFuture<Void>> futures = Arrays.asList(
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicDeviceSystemProcessInfo(device)), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicPacketBrokerInfo(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicPacketBrokerPortChannelInfo(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateAdminUserDetail(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSNMPCommunity(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicSNMPTrapInfo(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicRoute(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> sonicDeviceService.updateSonicImageInfo(device.getDeviceId())), asyncExecutor)
+            );
 
-                        // Wait for all tasks to complete
-                        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+            // Wait for all SONIC operations to complete (with timeout)
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .get(45, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            LOGGER.error("Error processing SONIC device {}: {}", device.getDeviceId(), e.getMessage());
+        }
+    }
 
-                    }
-                }
-            });
+    private void processOcteontxDevice(AdvancePBDeviceEntity device) {
+        try {
+            List<CompletableFuture<Void>> futures = Arrays.asList(
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateSystem(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateNetflow(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateFlowRegex(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateSflow(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateElag(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateTcpReass(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateGtpv2(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateIpReass(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateSnmp(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateRule2Action(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateFlow(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateLldp(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateInterfaces(device.getDeviceId())), asyncExecutor),
+                    CompletableFuture.runAsync(() -> safeExecute(() -> advancePacketBrokerService.updateIngressGroup(device.getDeviceId())), asyncExecutor)
+            );
+
+            // Wait for all OCTEON operations to complete (with timeout)
+            CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+                    .get(45, TimeUnit.SECONDS);
+        } catch (Exception e) {
+            LOGGER.error("Error processing OCTEONTX device {}: {}", device.getDeviceId(), e.getMessage());
+        }
+    }
+
+    /**
+     * Safe execution wrapper to prevent individual operation failures from crashing the whole process
+     */
+    private void safeExecute(Runnable operation) {
+        try {
+            operation.run();
+        } catch (Exception e) {
+            LOGGER.error("Error executing operation: {}", e.getMessage());
+            // Don't rethrow - let other operations continue
+        }
+    }
+
+    /**
+     * Cleanup method for graceful shutdown
+     */
+    public void shutdown() {
+        disableScheduling();
+        asyncExecutor.shutdown();
+        try {
+            if (!asyncExecutor.awaitTermination(60, TimeUnit.SECONDS)) {
+                asyncExecutor.shutdownNow();
+                LOGGER.warn("Device Process executor did not terminate gracefully");
+            }
+        } catch (InterruptedException e) {
+            asyncExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
         }
     }
 }

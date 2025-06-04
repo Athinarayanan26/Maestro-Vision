@@ -187,9 +187,13 @@ public class AdvancePacketBrokerService {
 
             //Netflow
             JSONObject netflowConfigNode = deviceGetCall.invokeREST(deviceId, "netflow/config");
-            netflow.setConfig(netflowConfigNode.toMap());
+            if (netflowConfigNode != null) {
+                netflow.setConfig(netflowConfigNode.toMap());
+            }
             JSONObject netflowStatNode = deviceGetCall.invokeREST(deviceId, "netflow/stat");
-            netflow.setStat(netflowStatNode.toMap());
+            if (netflowStatNode != null) {
+                netflow.setStat(netflowStatNode.toMap());
+            }
             if (advancePBDeviceRepository.existsById(deviceId)) {
                 netFlowRepository.save(netflow);
                 LOGGER.info("Netflow Data saved : " + deviceId);
@@ -213,9 +217,13 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject flowRegexConfigNode = deviceGetCall.invokeREST(deviceId, "flow_regex/config");
-            flowRegex.setConfig(flowRegexConfigNode.toMap());
+            if (flowRegexConfigNode != null) {
+                flowRegex.setConfig(flowRegexConfigNode.toMap());
+            }
             JSONObject flowRegexStatNode = deviceGetCall.invokeREST(deviceId, "flow_regex/stat");
-            flowRegex.setStat(flowRegexStatNode.toMap());
+            if (flowRegexStatNode != null) {
+                flowRegex.setStat(flowRegexStatNode.toMap());
+            }
             if (advancePBDeviceRepository.existsById(deviceId)) {
                 flowRegexRepository.save(flowRegex);
                 LOGGER.info("Flow Regex Data saved : " + deviceId);
@@ -239,9 +247,13 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject tcpReassConfigNode = deviceGetCall.invokeREST(deviceId, "tcp_reass/config");
-            tcpReass.setConfig(tcpReassConfigNode.toMap());
+            if (tcpReassConfigNode != null) {
+                tcpReass.setConfig(tcpReassConfigNode.toMap());
+            }
             JSONObject tcpReassStatNode = deviceGetCall.invokeREST(deviceId, "tcp_reass/stat");
-            tcpReass.setStat(tcpReassStatNode.toMap());
+            if (tcpReassStatNode != null) {
+                tcpReass.setStat(tcpReassStatNode.toMap());
+            }
             if (advancePBDeviceRepository.existsById(deviceId)) {
                 tcpReassRepository.save(tcpReass);
                 LOGGER.info("TCP Reass Data Saved : "+ deviceId);
@@ -291,10 +303,13 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject gtpv2ConfigNode = deviceGetCall.invokeREST(deviceId, "gtpv2/config");
-
-            gtpv2.setConfig(gtpv2ConfigNode.toMap());
+            if (gtpv2ConfigNode != null) {
+                gtpv2.setConfig(gtpv2ConfigNode.toMap());
+            }
             JSONObject gtpv2StatNode = deviceGetCall.invokeREST(deviceId, "gtpv2/stat");
-            gtpv2.setStat(gtpv2StatNode.toMap());
+            if (gtpv2StatNode != null) {
+                gtpv2.setStat(gtpv2StatNode.toMap());
+            }
             if (advancePBDeviceRepository.existsById(deviceId)) {
                 gtpv2Repository.save(gtpv2);
                 LOGGER.info("gtpv2 Data saved : "+ deviceId);
@@ -344,10 +359,12 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject ipReassStatNode = deviceGetCall.invokeREST(deviceId, "ip_reass/stat");
-            ipReass.setStat(ipReassStatNode.toMap());
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                ipReassRepository.save(ipReass);
-                LOGGER.info("IpReass Data saved : " + deviceId);
+            if (ipReassStatNode != null) {
+                ipReass.setStat(ipReassStatNode.toMap());
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    ipReassRepository.save(ipReass);
+                    LOGGER.info("IpReass Data saved : " + deviceId);
+                }
             }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -486,16 +503,23 @@ public class AdvancePacketBrokerService {
 
             // Fetch additional system info and store it in the system entity
             JSONObject systemInfoNode = deviceGetCall.invokeREST(deviceId, "system/info");
-            system.setInfo(systemInfoNode.toMap());
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                systemRepository.save(system);
-                LOGGER.info("System Info Data saved : " + deviceId);
+            if (systemInfoNode != null) {
+                system.setInfo(systemInfoNode.toMap());
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    systemRepository.save(system);
+                    LOGGER.info("System Info Data saved : " + deviceId);
+                }
             }
 
             JSONObject systemSlotNode = deviceGetCall.invokeREST(deviceId, "system/slot");
-            system.setSlot(systemSlotNode.toMap());
+            if (systemSlotNode != null) {
+                system.setSlot(systemSlotNode.toMap());
+            }
             JSONObject systemSystemstatusNode = deviceGetCall.invokeREST(deviceId, "system/status");
-            system.setSystemstatus(systemSystemstatusNode.toMap());
+            if (systemSystemstatusNode != null) {
+                system.setSystemstatus(systemSystemstatusNode.toMap());
+            }
+
             updateSystemStat(deviceId, systemSystemstatusNode.toMap());
                 /*
                 JSONObject systemSfcfgNode = deviceGetCall.invokeREST(deviceId, "system/sfcfg");
@@ -504,7 +528,9 @@ public class AdvancePacketBrokerService {
                 system.setSfrestmem(systemSfrestmemNode.toMap());
                  */
             JSONObject systemSysmodeNode = deviceGetCall.invokeREST(deviceId, "system/sysmode");
-            system.setSysmode(systemSysmodeNode.toMap());
+            if (systemSysmodeNode != null) {
+                system.setSysmode(systemSysmodeNode.toMap());
+            }
                 /*
                 JSONObject systemConfigStatusNode = deviceGetCall.invokeREST(deviceId, "system/config/status");
                 system.setSystemConfigStatus(systemConfigStatusNode.toMap());*/
@@ -646,36 +672,41 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject sflowStatNode = deviceGetCall.invokeREST(deviceId, "sflow/stat");
-            sflow.setStat(sflowStatNode.toMap());
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                sFlowRepository.save(sflow);
-                LOGGER.info("Sflow Stat Data saved : " + deviceId);
-            }
-
-            sflow = existingSflowOpt.get();
-            JSONObject sflowConfigObj = deviceGetCall.invokeREST(deviceId, "sflow/config");
-            JSONObject sflowConfigNode = sflowConfigObj;
-
-            String substring = "/sflow/config/";
-            List<String> extractedValues = new ArrayList<>();
-
-            for (String key : sflowConfigObj.keySet()) {
-                if (sflowConfigObj.get(key) instanceof String) {
-                    String value = sflowConfigObj.getString(key);
-                    int index = value.indexOf(substring);
-                    if (index != -1) {
-                        String extractedValue = value.substring(index + substring.length());
-                        extractedValues.add(extractedValue);
-                        JSONObject sflowConfigIntf = deviceGetCall.invokeREST(deviceId, "sflow/config/" + extractedValue);
-                        merge(sflowConfigNode, sflowConfigIntf);
-                    }
+            if (sflowStatNode != null) {
+                sflow.setStat(sflowStatNode.toMap());
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    sFlowRepository.save(sflow);
+                    LOGGER.info("Sflow Stat Data saved : " + deviceId);
                 }
             }
-            sflow.setConfig(sflowConfigNode.toMap());
 
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                sFlowRepository.save(sflow);
-                LOGGER.info("Sflow Config Data saved : " + deviceId);
+            JSONObject sflowConfigObj = deviceGetCall.invokeREST(deviceId, "sflow/config");
+            if (sflowConfigObj != null) {
+
+                JSONObject sflowConfigNode = sflowConfigObj;
+
+                String substring = "/sflow/config/";
+                List<String> extractedValues = new ArrayList<>();
+
+                for (String key : sflowConfigObj.keySet()) {
+                    if (sflowConfigObj.get(key) instanceof String) {
+                        String value = sflowConfigObj.getString(key);
+                        int index = value.indexOf(substring);
+                        if (index != -1) {
+                            String extractedValue = value.substring(index + substring.length());
+                            extractedValues.add(extractedValue);
+                            JSONObject sflowConfigIntf = deviceGetCall.invokeREST(deviceId, "sflow/config/" + extractedValue);
+                            merge(sflowConfigNode, sflowConfigIntf);
+                        }
+                    }
+                }
+
+                sflow.setConfig(sflowConfigNode.toMap());
+
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    sFlowRepository.save(sflow);
+                    LOGGER.info("Sflow Config Data saved : " + deviceId);
+                }
             }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -696,34 +727,37 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject elagStatNode = deviceGetCall.invokeREST(deviceId, "elag/stat");
-            elag.setStat(elagStatNode.toMap());
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                elagRepository.save(elag);
-                LOGGER.info("Elag Stat saved : " + deviceId);
-            }
-
-            elag = existingElagOpt.get();
-            JSONObject elagConfigObj = deviceGetCall.invokeREST(deviceId, "elag/config");
-            JSONObject elagConfigNode = elagConfigObj;
-
-            String substring = "/elag/config/";
-            List<String> extractedValues = new ArrayList<>();
-            for (String key : elagConfigObj.keySet()) {
-                if (elagConfigObj.get(key) instanceof String) {
-                    String value = elagConfigObj.getString(key);
-                    int index = value.indexOf(substring);
-                    if (index != -1) {
-                        String extractedValue = value.substring(index + substring.length());
-                        extractedValues.add(extractedValue);
-                        JSONObject elagConfigIntf = deviceGetCall.invokeREST(deviceId, "elag/config/" + extractedValue);
-                        merge(elagConfigNode, elagConfigIntf);
-                    }
+            if (elagStatNode != null) {
+                elag.setStat(elagStatNode.toMap());
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    elagRepository.save(elag);
+                    LOGGER.info("Elag Stat saved : " + deviceId);
                 }
             }
-            elag.setConfig(elagConfigNode.toMap());
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                elagRepository.save(elag);
-                LOGGER.info("Elag Config Data saved : " + deviceId);
+
+            JSONObject elagConfigObj = deviceGetCall.invokeREST(deviceId, "elag/config");
+            if (elagConfigObj != null) {
+                JSONObject elagConfigNode = elagConfigObj;
+
+                String substring = "/elag/config/";
+                List<String> extractedValues = new ArrayList<>();
+                for (String key : elagConfigObj.keySet()) {
+                    if (elagConfigObj.get(key) instanceof String) {
+                        String value = elagConfigObj.getString(key);
+                        int index = value.indexOf(substring);
+                        if (index != -1) {
+                            String extractedValue = value.substring(index + substring.length());
+                            extractedValues.add(extractedValue);
+                            JSONObject elagConfigIntf = deviceGetCall.invokeREST(deviceId, "elag/config/" + extractedValue);
+                            merge(elagConfigNode, elagConfigIntf);
+                        }
+                    }
+                }
+                elag.setConfig(elagConfigNode.toMap());
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    elagRepository.save(elag);
+                    LOGGER.info("Elag Config Data saved : " + deviceId);
+                }
             }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -781,21 +815,31 @@ public class AdvancePacketBrokerService {
 
     @Async
     public void updateIngressGroup(String deviceId) {
-        Optional<IngressGroupEntity> existingIngressGroupOpt = ingressGroupRepository.findByDeviceId(deviceId);
-        IngressGroupEntity ingressGroup = existingIngressGroupOpt.orElseGet(() -> {
-            IngressGroupEntity newEntity = new IngressGroupEntity();
-            newEntity.setDeviceId(deviceId);
-            return newEntity;
-        });
+        //Ingress
+        try {
+            Optional<IngressGroupEntity> existingIngressGroupOpt = ingressGroupRepository.findByDeviceId(deviceId);
+            IngressGroupEntity ingressGroup = existingIngressGroupOpt.orElseGet(() -> {
+                IngressGroupEntity newEntity = new IngressGroupEntity();
+                newEntity.setDeviceId(deviceId);
+                return newEntity;
+            });
 
-        JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
-        ingressGroup.setStat(ingressGroupStatNode.toMap());
-        JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
-        ingressGroup.setGroupstatus(ingressGroupStatusNode.toMap());
-        if (advancePBDeviceRepository.existsById(deviceId)) {
-            ingressGroupRepository.save(ingressGroup);
-            LOGGER.info("Ingress Group Stat and Status Data updated : " + deviceId);
+            JSONObject ingressGroupStatNode = deviceGetCall.invokeREST(deviceId, "ingress_group/stat");
+            if (ingressGroupStatNode != null) {
+                ingressGroup.setStat(ingressGroupStatNode.toMap());
+            }
+            JSONObject ingressGroupStatusNode = deviceGetCall.invokeREST(deviceId, "ingress_group/status");
+            if (ingressGroupStatusNode != null) {
+                ingressGroup.setGroupstatus(ingressGroupStatusNode.toMap());
+            }
+            if (advancePBDeviceRepository.existsById(deviceId)) {
+                ingressGroupRepository.save(ingressGroup);
+                LOGGER.info("Ingress Group Stat and Status Data updated : " + deviceId);
+            }
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
         }
+
         /*
         JSONObject ingressGroupConfigObj = deviceGetCall.invokeREST1(deviceId, "ingress_group/config");
         long endTime = System.nanoTime();
@@ -857,7 +901,9 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject interfacesIntfinfoNode = deviceGetCall.invokeREST(deviceId, "interfaces/intf_info");
-            interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
+            if (interfacesIntfinfoNode != null) {
+                interfaces.setIntfinfo(interfacesIntfinfoNode.toMap());
+            }
             /*
             if (advancePBDeviceRepository.existsById(deviceId)) {
                 interfaceRepository.save(interfaces);
@@ -866,7 +912,9 @@ public class AdvancePacketBrokerService {
             interfaces = existingInterfacesOpt.get();
             */
             JSONObject interfacesPhystatNode = deviceGetCall.invokeREST(deviceId, "interfaces/phy_stat");
-            interfaces.setPhyStat(interfacesPhystatNode.toMap());
+            if (interfacesPhystatNode != null) {
+                interfaces.setPhyStat(interfacesPhystatNode.toMap());
+            }
             //updateInterfaceStat(deviceId, interfacesPhystatNode.toMap());
 
             if (advancePBDeviceRepository.existsById(deviceId)) {
@@ -1619,11 +1667,13 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject ruleConfigNode = deviceGetCall.invokeREST(deviceId, "rule2action/config");
-            rule.setConfig(ruleConfigNode.toMap());
+            if (ruleConfigNode != null) {
+                rule.setConfig(ruleConfigNode.toMap());
 
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                ruleRepository.save(rule);
-                LOGGER.info("Rule2Action Data saved : " + deviceId);
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    ruleRepository.save(rule);
+                    LOGGER.info("Rule2Action Data saved : " + deviceId);
+                }
             }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -1668,11 +1718,13 @@ public class AdvancePacketBrokerService {
             }
 
             JSONObject flowConfigNode = deviceGetCall.invokeREST(deviceId, "flow/config");
-            flow.setConfig(flowConfigNode.toMap());
+            if (flowConfigNode != null) {
+                flow.setConfig(flowConfigNode.toMap());
 
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                flowRepository.save(flow);
-                LOGGER.info("Flow Data saved : " + deviceId);
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    flowRepository.save(flow);
+                    LOGGER.info("Flow Data saved : " + deviceId);
+                }
             }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -1698,16 +1750,19 @@ public class AdvancePacketBrokerService {
                 lldp = new LldpEntity();
                 lldp.setDeviceId(deviceId);
             }
-
+            /*
             JSONObject lldpConfigNode = deviceGetCall.invokeREST(deviceId, "lldp/config");
             lldp.setConfig(lldpConfigNode.toMap());
+            */
 
             JSONObject lldpStatNode = deviceGetCall.invokeREST(deviceId, "lldp/stat");
-            lldp.setStat(lldpStatNode.toMap());
+            if (lldpStatNode != null) {
+                lldp.setStat(lldpStatNode.toMap());
 
-            if (advancePBDeviceRepository.existsById(deviceId)) {
-                lldpRepository.save(lldp);
-                LOGGER.info("Lldp Data saved : " + deviceId);
+                if (advancePBDeviceRepository.existsById(deviceId)) {
+                    lldpRepository.save(lldp);
+                    LOGGER.info("Lldp Data saved : " + deviceId);
+                }
             }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
