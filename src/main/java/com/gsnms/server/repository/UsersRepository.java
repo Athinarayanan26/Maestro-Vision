@@ -14,13 +14,17 @@ public interface UsersRepository extends ArangoRepository<UsersEntity, String> {
 
     Optional<UsersEntity> findByUsername(String username);
 
+    Optional<UsersEntity> findByEmail(String email);
+
+    //UsersEntity findByUsername(String username);
+
     Boolean existsByUsername(String username);
 
     Boolean existsByEmail(String email);
 
     List<UsersEntity> findByRoles(List<RoleEnum> roles);
 
-    UsersEntity findByEmail(String username);
+    //UsersEntity findByEmail(String username);
 
     List<UsersEntity> findByDeviceId(String deviceId);
 

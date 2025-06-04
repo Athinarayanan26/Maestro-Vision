@@ -79,7 +79,8 @@ public class AclConfigGroupRuleDTO {
                 List<Map<String, Object>> combinedObj = (List<Map<String, Object>>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj).getRuleCfg();
                 break;
-/*      Commenting out unsupported rule types as per V1 doc
+
+        //Mobile Features
             case "gre":
                 Map<String, Object> greobj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleGreDTO(greobj);
@@ -114,7 +115,7 @@ public class AclConfigGroupRuleDTO {
                 Map<String, Object> sipObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleSipDTO(sipObj);
                 break;
-*/
+
             default:
                 throw new IllegalArgumentException("Unknown rule_type: " + this.rule_type);
         }
@@ -237,7 +238,7 @@ public class AclConfigGroupRuleDTO {
                 ruleCfgMap = tcpValue.toMap((Map<String, Object>) ruleCfg);
                 break;
 
-/*      Commenting out unsupported rule types as per V1 doc
+      //Mobile features
             case "gre":
                 AclConfigGroupRuleGreDTO greValue = new AclConfigGroupRuleGreDTO((Map<String, Object>) ruleCfg);
                 ruleCfgMap = greValue.toMap((Map<String, Object>) ruleCfg);
@@ -272,7 +273,7 @@ public class AclConfigGroupRuleDTO {
                 AclConfigGroupRuleSipDTO sipValue = new AclConfigGroupRuleSipDTO((Map<String, Object>) ruleCfg);
                 ruleCfgMap = sipValue.toMap((Map<String, Object>) ruleCfg);
                 break;
-    */
+
             default:
                 System.out.println("Unknown rule type: " + ruleType);
         }

@@ -199,7 +199,7 @@ public class CommonUtils {
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
         for (DevicesEntity devicesEntity : devicesEntityList) {
             if (devicesEntity.getDeviceId() != null) {
-                String url = "http://" + devicesEntity.getDeviceId() + ":9898/syslog_server";
+                String url = "https://" + devicesEntity.getDeviceId() + ":9898/syslog_server";
                 restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
         }
@@ -242,7 +242,7 @@ public class CommonUtils {
                 usersRepository.save(usersEntity);
 
                 if (device.getOsVersion().equalsIgnoreCase("sonic")) {
-                    String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
+                    String systemStr = restTemplate.getForObject("https://" + device.getDeviceId() + ":9898/version",
                             String.class);
                     if (systemStr != null && !systemStr.isBlank()) {
                         JSONObject systemVersionObj = new JSONObject(systemStr);
@@ -276,7 +276,7 @@ public class CommonUtils {
             if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 Map<String, String> map = new HashMap<>();
                 map.put("license", licenseKey);
-                String url = "http://" + devicesEntity.getDeviceId() + ":9898/license";
+                String url = "https://" + devicesEntity.getDeviceId() + ":9898/license";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -310,7 +310,7 @@ public class CommonUtils {
     public void rebootDevice(String deviceId) {
         HashMap map = new HashMap<>();
         map.put("configsave", "true");
-        String url = "http://" + deviceId + ":9898/reboot";
+        String url = "https://" + deviceId + ":9898/reboot";
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);

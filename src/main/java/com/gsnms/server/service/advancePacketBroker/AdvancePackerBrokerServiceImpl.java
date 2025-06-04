@@ -44,8 +44,11 @@ import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.*;
+import com.gsnms.server.enums.EventDescriptionType;
+import com.gsnms.server.enums.EventType;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.advance.*;
+import com.gsnms.server.security.AuthUtil;
 import com.gsnms.server.utils.*;
 import org.apache.http.conn.HttpHostConnectException;
 import org.slf4j.Logger;
@@ -142,6 +145,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private ActionsRepository actionsRepository;
     @Autowired
     private RuleToActionRepository ruleToActionRepository;
+    @Autowired
+    private EventLogger eventLogger;
 
     public static String toJsonString(Map<String, Object> map) {
         try {
@@ -154,19 +159,44 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
-
     @Override
     public ResponseEntity<BaseResponseDTO> saveAdvanceDevices(AdvanceDeviceDTO advanceDeviceDTO) throws IOException {
         if (advanceDeviceDTO.getIpAddress() != null) {
             Optional<AdvanceDeviceEntity> devicesEntityOptional = advanceDeviceRepository.findByDeviceId(advanceDeviceDTO.getIpAddress());
-            if (!devicesEntityOptional.isEmpty())
+            if (devicesEntityOptional.isPresent())
                 return ResponseEntity
                         .status(400)
-                        .body(new BaseResponseDTO("Given device is already exist!", 400));
+                        .body(new BaseResponseDTO("Given device already exists!", 400));
         }
-        // Capturing device details
-        advanceCommonUtils.updateAdvanceDeviceDetails(advanceDeviceDTO);
-        return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
+        try {
+            String url = "https://" + advanceDeviceDTO.getIpAddress() + ":2020/rest/v1/login?username=" +
+                    advanceDeviceDTO.getUsername() + "&password=" + advanceDeviceDTO.getPassword();
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, null, String.class);
+
+            if (response.getStatusCode() == HttpStatus.OK) {
+                eventLogger.logEvent(advanceDeviceDTO.getIpAddress(), EventType.INVENTORY, null, null, 200,
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_ADDED.format(null));
+
+                advanceCommonUtils.updateAdvanceDeviceDetails(advanceDeviceDTO);
+
+                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully", 200));
+            } else {
+                return ResponseEntity
+                        .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body(new BaseResponseDTO("Unexpected response from device login", 500));
+            }
+        } catch (HttpClientErrorException.Unauthorized e) {
+            LOGGER.error("Authentication error for device: " + advanceDeviceDTO.getIpAddress(), e);
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(new BaseResponseDTO("Authentication error: Invalid credentials", 401));
+        } catch (Exception e) {
+            LOGGER.error("Device unreachable: " + advanceDeviceDTO.getIpAddress(), e);
+            return ResponseEntity
+                    .status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(new BaseResponseDTO("Device unreachable or not responding", 503));
+        }
     }
 
     @Override
@@ -374,7 +404,19 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
 
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
 
+                    EventDescriptionType eventDescType = configDTO.getIsUpdate() ? EventDescriptionType.CONFIG_UPDATED : EventDescriptionType.CONFIG_CREATED;
+
+                    eventLogger.logEvent(configDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), eventDescType.format("ACL"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                  /* Since we moved to ondemand this DB mapping is commented out
                 Optional<AclEntity> existingIngressOpt = aclRepository.findByDeviceId(configDTO.getDeviceId());
                 AclEntity acl;
@@ -575,6 +617,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Ingress Group"));
                     /* Since we moved to ondemand this DB mapping is commented out
                     Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     IngressEntity ingress;
@@ -655,28 +699,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
         return dbMap;
     }
-
-    /* extract rule to action to store it in ruletoaction collection
-    private Map<String, Object> extractRuleToAction1(Map<String, Object> map) {
-        Map<String, Object> result = new HashMap<>();
-
-        // Check if the map contains the "ingress_config" directly
-        if (map.containsKey("ingress_config")) {
-            Map<String, Object> ingressConfig = (Map<String, Object>) map.get("ingress_config");
-
-            // Check if "rule_to_action" exists within "ingress_config"
-            if (ingressConfig.containsKey("rule_to_action")) {
-                Map<String, Object> ruleToAction = (Map<String, Object>) ingressConfig.get("rule_to_action");
-
-                // Wrap it in "ingress_config" and add to the result
-                Map<String, Object> wrappedIngressConfig = new HashMap<>();
-                wrappedIngressConfig.put("rule_to_action", ruleToAction);
-
-                result.put("ingress_config", wrappedIngressConfig);
-            }
-        }
-        return result;
-    } */
 
     private Map<String, Object> extractRuleToAction(Map<String, Object> map) {
         Map<String, Object> result = new HashMap<>();
@@ -775,6 +797,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Ingress Group"));
                     /* Since we moved to ondemand this DB mapping is commented out
                     Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     InterfaceEntity interfaceEntity;
@@ -937,7 +961,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
             }
 
-            ////System.out.println("========url========: " + url);
             ObjectMapper objectMapper = new ObjectMapper();
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
@@ -947,6 +970,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Actions"));
                     /* Since we moved to ondemand this DB mapping is commented out
                     Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     ActionsEntity actions;
@@ -1029,53 +1054,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         return dbMap;
     }
 
-
-
-/*
-
-    private Map<String, Object> dbPatchMappings(String key, Map<String, Object> updatedValues, Map<String, Object> dbMap) {
-        if (dbMap == null) {
-            dbMap = new HashMap<>(); // Initialize dbMap if it is null
-        }
-
-        if (dbMap.containsKey(key)) {
-            Map<String, Object> dbInstance = (Map<String, Object>) dbMap.get(key);
-
-            // Update each field in the dbInstance with values from the updatedValues
-            for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
-                String field = updatedEntry.getKey();
-                Object newValue = updatedEntry.getValue();
-
-                if (newValue instanceof Map && dbInstance.get(field) instanceof Map) {
-                    Map<String, Object> nestedDbMap = (Map<String, Object>) dbInstance.get(field);
-                    Map<String, Object> nestedUpdateMap = (Map<String, Object>) newValue;
-
-                    // Recursively update the nested map
-                    for (Map.Entry<String, Object> nestedEntry : nestedUpdateMap.entrySet()) {
-                        String nestedField = nestedEntry.getKey();
-                        Object nestedValue = nestedEntry.getValue();
-
-                        if (nestedValue != null) {
-                            nestedDbMap.put(nestedField, nestedValue);
-                        }
-                    }
-                } else {
-                    // Update non-map fields or overwrite if not null
-                    if (newValue != null) {
-                        dbInstance.put(field, newValue);
-                    }
-                }
-            }
-
-            // Put the updated instance back into dbMap (optional, as dbMap is reference)
-            dbMap.put(key, dbInstance);
-        } else {
-            dbMap.put(key, updatedValues);
-        }
-        return dbMap;
-    }
-*/
-
     @Override
     public ResponseEntity<Object> setVideoIpManage(DnsConfigAgeDTO configDTO) {
         ResponseEntity<String> response;
@@ -1155,6 +1133,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + configureSflowConfigDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
             response = getDeviceConnect(mapRequest, configureSflowConfigDTO.getIsUpdate(), url, configureSflowConfigDTO.getDeviceId());
             String status = response.getBody();
+
             return ResponseEntity
                     .status(response.getStatusCode().value())
                     .body(new BaseResponseDTO(response.getBody(), response.getStatusCode().value()));
@@ -1278,76 +1257,34 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         return response;
     }
 
-/*
-
-    @Override
     public ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO) {
         ResponseEntity<String> response;
-        try {
-            Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
-            response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
-            //System.out.println("response valuye"+response);
-            String status = response.getBody();
-            //System.out.println("respose body"+response.getBody() + "," +response.getStatusCode());
-            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
-                Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
-                //System.out.println("actions inside");
-                ActionsEntity actions;
-                if (existingActionsOpt.isPresent()) {
-                    actions = existingActionsOpt.get();
-                } else {
-                    actions = new ActionsEntity();
-                    actions.setDeviceId(actionsConfigDTO.getDeviceId());
-                }
-                Map<String, Object> mapFromDb = (Map<String, Object>) actions.getConfig();
-                mapFromDb = dbMappings(mapRequest,mapFromDb);
-                actions.setConfig(mapFromDb);
-                actionsRepository.save(actions);
-                return ResponseEntity.ok(status);
-            }
-            return ResponseEntity.ok(status);
-        } catch (HttpClientErrorException e) {
-            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
-            throw e;
-        } catch (Exception e) {
-            System.err.println("Unexpected Error: " + e.getMessage());
-            throw e;
-        }
-    }
-*/
-
-    public ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO) {
-        ResponseEntity<String> response;
-        ObjectMapper objectMapper = new ObjectMapper(); // Ensure proper Jackson instance
-
         try {
             // Convert DTO to map
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            ////System.out.println("=== Map Request ===: " + mapRequest);
-
-            // Serialize the map to JSON for debugging
-            try {
-                String requestJson = objectMapper.writeValueAsString(mapRequest);
-               // //System.out.println("=== JSON Payload Sent to Device ===: " + requestJson);
-            } catch (JsonProcessingException e) {
-                System.err.println("Error serializing map to JSON: " + e.getMessage());
-                e.printStackTrace();
-                throw new RuntimeException("Failed to process JSON", e);
-            }
 
             // REST API call
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
-            //System.out.println("=== Response ===: " + response);
-
             // Check response status
             String status = response.getBody();
-            //System.out.println("=== Response Body ===: " + status + ", " + response.getStatusCode());
 
             if (response != null && response.getStatusCode() == HttpStatus.OK ||
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
                     response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    EventDescriptionType eventDescType = actionsConfigDTO.getIsUpdate() ? EventDescriptionType.CONFIG_UPDATED : EventDescriptionType.CONFIG_CREATED;
+
+                    eventLogger.logEvent(actionsConfigDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), eventDescType.format("Actions"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 /* Since we moved to ondemand this DB mapping is commented out
 
                 // Update database with new config
@@ -1701,6 +1638,19 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                 Optional<FlowRegexEntity> existingTcpReassOpt = flowRegexRepository.findByDeviceId(configDTO.getDeviceId());
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    EventDescriptionType eventDescType = configDTO.getIsUpdate() ? EventDescriptionType.CONFIG_UPDATED : EventDescriptionType.CONFIG_CREATED;
+
+                    eventLogger.logEvent(configDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), eventDescType.format("Flow Regex"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 FlowRegexEntity flowRegex;
                 if (existingTcpReassOpt.isPresent()) {
                     flowRegex = existingTcpReassOpt.get();
@@ -1739,6 +1689,19 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    EventDescriptionType eventDescType = configDTO.getIsUpdate() ? EventDescriptionType.CONFIG_UPDATED : EventDescriptionType.CONFIG_CREATED;
+
+                    eventLogger.logEvent(configDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), eventDescType.format("GTP"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 Optional<Gtpv2Entity> existingGreOpt = gtpv2Repository.findByDeviceId(configDTO.getDeviceId());
                 Gtpv2Entity gtpv2;
                 if (existingGreOpt.isPresent()) {
@@ -1887,6 +1850,19 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (response != null && response.getStatusCode() == HttpStatus.OK ||
                     response.getStatusCode() == HttpStatus.NO_CONTENT ||
                     response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    EventDescriptionType eventDescType = Boolean.valueOf(configDTO.getIsUpdate()) ? EventDescriptionType.CONFIG_UPDATED : EventDescriptionType.CONFIG_CREATED;
+
+                    eventLogger.logEvent(configDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), eventDescType.format("ACL"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/sync";
                 String value = "[{\"op\": \"replace\", \"path\": \"/\", \"value\": 1}]";
 
@@ -1959,6 +1935,17 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
 
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    eventLogger.logEvent(elagConfigDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_CREATED.format("Elag"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(elagConfigDTO.getDeviceId());
                 ElagEntity elag;
                 if (existingElagOpt.isPresent()) {
@@ -2273,6 +2260,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(elagDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("Elag"));
             Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(elagDTO.getDeviceId());
             ElagEntity elag;
             if (existingElagOpt.isPresent()) {
@@ -2603,6 +2592,19 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             // Check response status to proceed with database update
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    EventDescriptionType eventDescType = interfaceIntfConfigDTO.getIsUpdate() ? EventDescriptionType.CONFIG_UPDATED : EventDescriptionType.CONFIG_CREATED;
+
+                    eventLogger.logEvent(interfaceIntfConfigDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), eventDescType.format("Interfaces"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 Optional<InterfaceEntity> existingIngressOpt = interfaceRepository.findByDeviceId(interfaceIntfConfigDTO.getDeviceId());
                 InterfaceEntity interfaceEntity;
 
@@ -2861,6 +2863,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Netflow"));
                 Optional<NetflowEntity> existingGreOpt = netflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 NetflowEntity netflow;
                 if (existingGreOpt.isPresent()) {
@@ -2940,6 +2944,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Flow Regex"));
                     Optional<FlowRegexEntity> existingGreOpt = flowRegexRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     FlowRegexEntity flowRegex;
                     if (existingGreOpt.isPresent()) {
@@ -3031,6 +3037,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Flow"));
                 Optional<FlowEntity> existnetflowOpt = flowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 FlowEntity flow;
                 if (existnetflowOpt.isPresent()) {
@@ -3126,6 +3134,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Sflow"));
                     Optional<SflowEntity> existingGreOpt = sflowRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     SflowEntity sflow;
                     if (existingGreOpt.isPresent()) {
@@ -3286,6 +3296,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
                 //System.out.println("respose val"+response.getStatusCode());
                 if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Elag"));
                     Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                     ElagEntity elag;
                     if (existingElagOpt.isPresent()) {
@@ -3518,6 +3530,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("Gtpv2"));
                 Optional<Gtpv2Entity> existingGreOpt = gtpv2Repository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 Gtpv2Entity gtpv2;
                 if (existingGreOpt.isPresent()) {
@@ -3672,6 +3686,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("TCP Reassembly"));
                 Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 TcpReassEntity tcpReass;
                 if (existingTcpReassOpt.isPresent()) {
@@ -3831,6 +3847,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(actionsConfigDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("Actions"));
             /* Since we moved to ondemand this DB mapping is commented out
             Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
             ActionsEntity actions;
@@ -3861,6 +3879,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
             HttpStatus status = response.getStatusCode();
             if (response != null && (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT)) {
+                eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("ACL"));
                 return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
             }
             return ResponseEntity
@@ -3904,6 +3924,17 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, snmpTrapsDTO.getIsUpdate(), url, snmpTrapsDTO.getDeviceId());
             String status = response.getBody();
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    eventLogger.logEvent(snmpTrapsDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_CREATED.format("SNMP"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpTrapsDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -3939,6 +3970,17 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, snmpInformsDTO.getIsUpdate(), url, snmpInformsDTO.getDeviceId());
             String status = response.getBody();
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    eventLogger.logEvent(snmpInformsDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_CREATED.format("SNMP"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpInformsDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -3974,6 +4016,17 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = getDeviceConnect(mapRequest, snmpCommunityDTO.getIsUpdate(), url, snmpCommunityDTO.getDeviceId());
             String status = response.getBody();
             if (response !=null & response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    eventLogger.logEvent(snmpCommunityDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_CREATED.format("SNMP"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpCommunityDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -4008,8 +4061,18 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String url = "https://" + snmpUserDTO.getDeviceId() + ":2020/rest/v1/snmp/usm_user";
             response = getDeviceConnect(mapRequest, snmpUserDTO.getIsUpdate(), url, snmpUserDTO.getDeviceId());
             String status = response.getBody();
-            System.err.println("response " + response);
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(mapRequest);
+
+                    eventLogger.logEvent(snmpUserDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_CREATED.format("SNMP"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
                 Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(snmpUserDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingElagOpt.isPresent()) {
@@ -4043,6 +4106,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4069,6 +4134,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4095,6 +4162,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4121,6 +4190,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4147,6 +4218,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4173,6 +4246,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4199,6 +4274,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4225,6 +4302,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         if (!status.equals("400")) {
+            eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("SNMP"));
             Optional<SnmpEntity> existingElagOpt = snmpRepository.findByDeviceId(baseDTO.getDeviceId());
             SnmpEntity snmp;
             if (existingElagOpt.isPresent()) {
@@ -4254,6 +4333,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT || response.getStatusCode() == HttpStatus.CREATED) {
+                eventLogger.logEvent(deviceBaseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, patchPayload, url, response.getStatusCodeValue(),
+                        AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_UPDATED.format("SNMP"));
+
                 Optional<SnmpEntity> existingGreOpt = snmpRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
                 SnmpEntity snmp;
                 if (existingGreOpt.isPresent()) {
@@ -4287,6 +4369,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/interfaces/phy_config/" + baseDTO.getId();
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+
+        eventLogger.logEvent(baseDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("Interfaces"));
       //  HttpStatus status = response.getStatusCode();
 
 //        if (!status.equals(HttpStatus.BAD_REQUEST)) { // Correct status check
@@ -4332,6 +4417,21 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String status = response.getBody();
 
             if (response != null && (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT)) {
+
+                try {
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    String payload = objectMapper.writeValueAsString(interfaceConfig);
+
+                    EventDescriptionType eventDescType = configDTO.getIsUpdate() ? EventDescriptionType.CONFIG_UPDATED : EventDescriptionType.CONFIG_CREATED;
+
+                    eventLogger.logEvent(configDTO.getDeviceId(), EventType.CONFIGURATION_CHANGE, payload, url, response.getStatusCodeValue(),
+                            AuthUtil.getCurrentUsername(), eventDescType.format("Interfaces"));
+                } catch (JsonProcessingException e) {
+                    // handle exception, e.g. log it or throw a RuntimeException
+                    System.err.println("JSON serialization error: " + e.getMessage());
+                    throw new RuntimeException("Failed to serialize payload", e);
+                }
+
                 /* Since we moved to ondemand this DB mapping is commented out
                 Optional<InterfaceEntity> existingInterfaceOpt = interfaceRepository.findByDeviceId(configDTO.getDeviceId());
                 InterfaceEntity interfaces;
@@ -4368,10 +4468,15 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<Object> deleteIngressGroupById(String deviceId, String id) {
         String url = "https://" + deviceId + ":2020/rest/v1/ingress_group/config/" + id;
+
         advanceCommonUtils.getUserLogin(deviceId);
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
+
         if (response != null && (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT)) {
+
+            eventLogger.logEvent(deviceId, EventType.CONFIGURATION_CHANGE, null, url, response.getStatusCodeValue(),
+                    AuthUtil.getCurrentUsername(), EventDescriptionType.CONFIG_DELETED.format("Ingress Group"));
 
             Optional<RuleToActionEntity> ruleToActionEntity = ruleToActionRepository.findByDeviceId(deviceId);
             RuleToActionEntity ruleToAction;

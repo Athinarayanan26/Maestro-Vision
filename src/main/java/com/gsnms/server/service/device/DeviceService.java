@@ -114,6 +114,8 @@ public interface DeviceService {
 
     ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
 
-    ResponseEntity<List<LldpDTO>> getLldpResponse();
+    ResponseEntity<Object> getLldpResponse();
+
+    ResponseEntity<Object> saveConfig(String deviceId);
 
 }

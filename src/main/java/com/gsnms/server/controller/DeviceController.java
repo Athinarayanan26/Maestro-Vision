@@ -288,7 +288,12 @@ public class DeviceController {
     }
 
     @GetMapping("/lldp")
-    public ResponseEntity<List<LldpDTO>> getLldpResponse() {
+    public ResponseEntity<Object> getLldpResponse() {
         return deviceService.getLldpResponse();
+    }
+
+    @PostMapping("/saveconfig")
+    public ResponseEntity<Object> saveConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return deviceService.saveConfig(deviceIfRequestDTO.getDeviceId());
     }
 }
