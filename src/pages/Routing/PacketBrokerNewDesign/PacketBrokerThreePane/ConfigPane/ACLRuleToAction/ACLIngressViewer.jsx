@@ -23,7 +23,7 @@ const ACLIngressViewer = () => {
   const { EditMap, deviceId, isAdmin, setEditMap, MapIdList } =
     useAdvancedPacketBroker();
   const dispatch = useDispatch();
- 
+
   // Form data state
   const [createMapformData, setCreateMapFormData] = useState({
     deviceId: deviceId,
@@ -277,9 +277,7 @@ const ACLIngressViewer = () => {
                   </Form.Control.Feedback>
                 </FloatingLabel>
               </Col>
-            </Row>
 
-            <Row>
               <Col md={6} lg={6}>
                 <label>Network Ports</label>
                 <Select
@@ -312,64 +310,6 @@ const ACLIngressViewer = () => {
                 )}
               </Col>
             </Row>
-
-            <Row>
-              <Col md={12} lg={12}>
-                <FloatingLabel label="Description">
-                  <Form.Control
-                    type="text"
-                    placeholder="Description"
-                    name="description"
-                    value={createMapformData.description}
-                    onChange={handleFormInputChange}
-                    isInvalid={!!inputFieldErrors.description}
-                  />
-                  <Form.Control.Feedback type="invalid">
-                    {inputFieldErrors.description}
-                  </Form.Control.Feedback>
-                </FloatingLabel>
-              </Col>
-            </Row>
-
-            <div className="d-flex flex-row gap-2 justify-content-center mt-3">
-              <Button
-                type="submit"
-                variant="primary"
-                disabled={isCreateButtonDisabled}
-              >
-                {isLoading ? (
-                  <Spinner
-                    animation="border"
-                    size="sm"
-                    aria-hidden="true"
-                    role="status"
-                  />
-                ) : createMapformData.isUpdate ? (
-                  "Update Map"
-                ) : (
-                  "Create Map"
-                )}
-              </Button>
-
-              {createMapformData.isUpdate && isAdmin && (
-                <Button
-                  variant="danger"
-                  disabled={isDeleteLoading}
-                  onClick={handleDeleteMap}
-                >
-                  {isDeleteLoading ? (
-                    <Spinner
-                      animation="border"
-                      size="sm"
-                      aria-hidden="true"
-                      role="status"
-                    />
-                  ) : (
-                    "Delete Map"
-                  )}
-                </Button>
-              )}
-            </div>
           </Row>
         </Form>
       )}

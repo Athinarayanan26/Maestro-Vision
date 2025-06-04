@@ -47,7 +47,7 @@ const ACLDetailsView = ({ deviceId, group, newRule, isNewRule }) => {
 
   return (
     <div>
-      <h4>Selected Rule Detail</h4>
+      <h4>Rule Detail</h4>
 
       {ruleIsLoading ? (
         <p style={{ marginTop: 20, color: "#666" }}>Loading selected rule...</p>

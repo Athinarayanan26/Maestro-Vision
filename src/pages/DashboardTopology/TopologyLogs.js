@@ -64,7 +64,7 @@ const TopologyLogs = () => {
         <Col lg={12} style={{ paddingTop: "50px" }}>
           {" "}
           <div className="d-flex justify-content-between p-2">
-            <h3>Inventory ({EventLogData?.totalElements})</h3>
+            <h3>Events ({EventLogData?.totalElements})</h3>
             <button
               className="btn btn-sm btn-warning edit-item-btn"
               onClick={() => handleClear()}

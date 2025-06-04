@@ -22,6 +22,7 @@ import {
 import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
 import CommonModal from "../../../../../../Components/Common/CommonModal";
 import ACLDetailsView from "./ACLDetailsView";
+import { Pagination } from "react-bootstrap";
 
 const ACLRuleToAction = () => {
   const {
@@ -31,7 +32,6 @@ const ACLRuleToAction = () => {
     selectedAction,
     setConfigModal,
     EditMap,
-    allNodes,
     setAllNodes,
     setAllEdges,
   } = useAdvancedPacketBroker();
@@ -41,11 +41,13 @@ const ACLRuleToAction = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({});
   const [newRuleId, setNewRuleId] = useState("");
-  const [isNewRule, setIsNewRule] = useState(false);  
+  const [isNewRule, setIsNewRule] = useState(false);
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [currentRuleEditing, setCurrentRuleEditing] = useState(null);
   const [modalType, setModalType] = useState("View");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   const pro_getactiondata = useSelector(
     (state) => state?.AdvancedPP_reducer?.pro_getactiondata
@@ -56,6 +58,13 @@ const ACLRuleToAction = () => {
 
   const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector(
     (state) => state?.AdvancedPP_reducer || {}
+  );
+
+  const ruleEntries = Object.entries(ruleList);
+  const totalPages = Math.ceil(ruleEntries.length / itemsPerPage);
+  const paginatedRules = ruleEntries.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   const findActionList = (IGid) => {
@@ -93,7 +102,7 @@ const ACLRuleToAction = () => {
       dispatch(resetAclStats([]));
       clearInterval(interval);
     };
-  }, []);
+  }, [selectedDevice, selectedGroup]);
 
   const defaultAction = useMemo(() => {
     if (EditMap) {
@@ -230,7 +239,7 @@ const ACLRuleToAction = () => {
     setCurrentRuleEditing(newRuleId);
     setConfigModalOpen(true);
     setNewRuleId("");
-    setIsNewRule(false)
+    setIsNewRule(false);
     setShowNewRuleInput(false);
   };
 
@@ -384,29 +393,17 @@ const ACLRuleToAction = () => {
                 <i className="ri-delete-bin-line" />
               </button>
 
-              <button
-                className="btn btn-success mb-2 btn-sm"
-                disabled={loading}
+              <Button
+                id="add_new_map"
+                color="success"
+                title="Add rule"
                 data-toggle="tooltip"
                 data-placement="left"
-                title="Add rule"
+                className="p-1 mb-2 mb-md-0"
                 onClick={() => setShowNewRuleInput(true)}
-                style={{
-                  width: "28px",
-                  height: "28px",
-                  padding: 0,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "4px",
-                  background: "#e6fff0",
-                  border: "1px solid #10b981",
-                  fontSize: "14px",
-                  color: "#10b981",
-                }}
               >
-                <i className="ri-add-circle-line" />
-              </button>
+                Add Rule
+              </Button>
             </div>
           ) : (
             <div style={{ display: "flex", gap: "8px" }}>
@@ -414,7 +411,7 @@ const ACLRuleToAction = () => {
                 type="text"
                 value={newRuleId}
                 onChange={(e) => {
-                  setIsNewRule(true)
+                  setIsNewRule(true);
                   setNewRuleId(e.target.value);
                 }}
                 placeholder="Enter Rule ID"
@@ -457,6 +454,43 @@ const ACLRuleToAction = () => {
               </Button>
             </div>
           )}
+          <div className="d-flex flex-column flex-md-row align-items-center">
+            <Pagination className="mb-2 mb-md-0 me-md-2">
+              <Pagination.First
+                onClick={() => setCurrentPage(1)}
+                disabled={currentPage === 1}
+              />
+              <Pagination.Prev
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+              />
+
+              {/* Dynamically generated page number buttons */}
+              {Array.from({ length: totalPages }, (_, idx) => {
+                const pageNum = idx + 1;
+                return (
+                  <Pagination.Item
+                    key={pageNum}
+                    active={currentPage === pageNum}
+                    onClick={() => setCurrentPage(pageNum)}
+                  >
+                    {pageNum}
+                  </Pagination.Item>
+                );
+              })}
+
+              <Pagination.Next
+                onClick={() =>
+                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                }
+                disabled={currentPage === totalPages}
+              />
+              <Pagination.Last
+                onClick={() => setCurrentPage(totalPages)}
+                disabled={currentPage === totalPages}
+              />
+            </Pagination>
+          </div>
         </div>
       </div>
       <div>
@@ -489,37 +523,40 @@ const ACLRuleToAction = () => {
                   </th>
                   <th>ID</th>
                   <th>Stats</th>
+                  <th>Rule to Action</th>
                   <th>Filter</th>
                   <th style={{ width: "180px" }}>Action</th>
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(ruleList).map(([key, rule]) => (
-                  <tr key={key}>
+                {paginatedRules.map(([ruleId, ruleData]) => (
+                  <tr key={ruleId}>
+                    {" "}
                     <td>
                       <Input
                         type="checkbox"
-                        checked={selectedRows.includes(key)}
-                        onChange={() => handleRowSelect(key)}
+                        checked={selectedRows.includes(ruleId)}
+                        onChange={() => handleRowSelect(ruleId)}
                       />
                     </td>
-                    <td>{key}</td>
+                    <td>{ruleId}</td>
                     <td>
-                      {pro_getaclstatsdata?.[key] ? (
-                        pro_getaclstatsdata[key]
+                      {pro_getaclstatsdata?.[ruleId] ? (
+                        pro_getaclstatsdata[ruleId]
                       ) : (
                         <>0</>
                       )}
-                    </td>
+                    </td>{" "}
                     <td>
+                      {" "}
                       <div className="d-flex gap-2">
                         <Input
                           type="select"
-                          value={formData[key]?.action ?? ""}
+                          value={formData[ruleId]?.action ?? ""}
                           onChange={(e) =>
-                            handleInputChange(key, "action", e.target.value)
+                            handleInputChange(ruleId, "action", e.target.value)
                           }
-                          style={{ width: "150px" }}
+                          style={{ width: "100px" }}
                         >
                           <option value="">Select Action</option>
                           {pro_getactiondata?.ActionList &&
@@ -534,22 +571,25 @@ const ACLRuleToAction = () => {
                       </div>
                     </td>
                     <td>
+                      {" "}
+                      <button
+                        style={{
+                          ...ViewButton,
+                          padding: 0,
+                          fontSize: "14px",
+                          width: "28px",
+                          height: "28px",
+                        }}
+                        onClick={() => handleRuleAction(ruleId, "View")}
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title="View Rule config"
+                      >
+                        <i className="ri-eye-line"></i>
+                      </button>
+                    </td>
+                    <td>
                       <div className="d-flex gap-2">
-                        <button
-                          style={{
-                            ...ViewButton,
-                            padding: 0,
-                            fontSize: "14px",
-                            width: "28px",
-                            height: "28px",
-                          }}
-                          onClick={() => handleRuleAction(key, "View")}
-                          data-toggle="tooltip"
-                          data-placement="top"
-                          title="View Rule config"
-                        >
-                          <i className="ri-eye-line"></i>
-                        </button>
                         <button
                           style={{
                             ...EditButton,
@@ -558,7 +598,7 @@ const ACLRuleToAction = () => {
                             width: "28px",
                             height: "28px",
                           }}
-                          onClick={() => handleRuleAction(key, "Edit")}
+                          onClick={() => handleRuleAction(ruleId, "Edit")}
                           data-toggle="tooltip"
                           data-placement="top"
                           title="Edit Rule"
@@ -576,7 +616,7 @@ const ACLRuleToAction = () => {
                           }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleDeleteRule(key);
+                            handleDeleteRule(ruleId);
                           }}
                           data-toggle="tooltip"
                           data-placement="top"
@@ -590,9 +630,10 @@ const ACLRuleToAction = () => {
                 ))}
               </tbody>
             </Table>
+
             <div className="d-flex justify-content-center mt-2">
               <Button onClick={handleSubmit} color="primary">
-                <i className="ri-links-line"></i> Rule to Action
+                <i className="ri-links-line"></i> update
               </Button>
             </div>
           </>
@@ -602,7 +643,9 @@ const ACLRuleToAction = () => {
       <CommonModal
         isOpen={configModalOpen}
         toggle={toggleConfigModal}
-        title={`${modalType} Rule: ${currentRuleEditing}`}
+        title={`${
+          modalType !== "View" && modalType
+        } Rule: ${currentRuleEditing}`}
       >
         {modalType === "View" ? (
           <ACLDetailsView

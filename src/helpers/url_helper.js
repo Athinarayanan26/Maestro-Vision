@@ -693,3 +693,4 @@ export const PRO_GET_RULE2ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const GET_SF_CFG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfcfg`;
 //NOS Information
 export const GET_NOS_INFORMATION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/fusionnos`;
+export const DEVICE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/saveconfig`
