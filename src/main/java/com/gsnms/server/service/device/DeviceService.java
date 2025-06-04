@@ -116,4 +116,6 @@ public interface DeviceService {
 
     ResponseEntity<Object> getLldpResponse();
 
+    ResponseEntity<Object> saveConfig(String deviceId);
+
 }

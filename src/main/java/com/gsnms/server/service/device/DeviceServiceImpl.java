@@ -325,8 +325,6 @@ public class DeviceServiceImpl implements DeviceService {
                 snmpCommunityRepository.deleteByDeviceId(deviceId);
                 usersRepository.deleteByDeviceId(deviceId);
                 routeRepository.deleteByDeviceId(deviceId);
-                eventLogger.logEvent(deviceId, EventType.INVENTORY, null, null, 200,
-                        AuthUtil.getCurrentUsername(), EventDescriptionType.DEVICE_DELETED.format(null));
             } else {
                 Optional<AdvanceDeviceEntity> advdevicesEntityList = advanceDeviceRepository.findByDeviceId(deviceId);
 
@@ -2260,4 +2258,21 @@ public class DeviceServiceImpl implements DeviceService {
         }
         return ResponseEntity.ok(lldpResponseDTOList);
     }
+
+    public ResponseEntity<Object> saveConfig(String deviceId) {
+        ResponseEntity<String> response = null;
+        try {
+            String url = "https://" + deviceId + ":9898/saveconfig";
+            response = restTemplate.exchange(url, HttpMethod.POST, null, String.class);
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+        return ResponseEntity
+                .status(response.getStatusCode().value())
+                .body(new BaseResponseDTO(response.getBody(), response.getStatusCode().value()));
+
+    }
+
+
 }
