@@ -557,3 +557,10 @@ export const COLORS = [
   "#ba55d3",
   "#da70d6",
 ];
+
+export const HEADER_CONFIG  = [
+  { label: "Name", key: "username" },
+  { label: "Email", key: "email" },
+  { label: "Phone", key: "phoneNumber" },
+  { label: "Role", key: "roles" },
+];

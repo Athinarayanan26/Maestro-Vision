@@ -59,10 +59,8 @@ import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 import PacketBroker from "../DeviceManagement/Pro/PacketProker";
 import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
 import {
-  DOMAIN,
-  PORT_8081,
-  PROTOCOL,
   CLEAR_ALL_SYSTEM_CONFIG,
+  PRO_DEVICE_LIST_URL,
 } from "../../helpers/url_helper";
 import axios from "axios";
 import {
@@ -341,10 +339,7 @@ const DeviceComponentsPro = (props) => {
           deviceId: deviceId,
         };
 
-        const response = await axios.post(
-          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
-          requestBody
-        );
+        const response = await axios.post(PRO_DEVICE_LIST_URL, requestBody);
 
         // Find the device in the response
         const device = response?.deviceListResponseDTO?.find(
@@ -376,7 +371,6 @@ const DeviceComponentsPro = (props) => {
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
-
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
@@ -1404,7 +1398,11 @@ const DeviceComponentsPro = (props) => {
                     {arrowNavTab === "config" ? <Interfaces /> : ""}
                   </TabPane>
                   <TabPane tabId="interfaceconfig" id="arrow-contact">
-                    {arrowNavTab === "interfaceconfig" ? <InterfaceIndex /> : ""}
+                    {arrowNavTab === "interfaceconfig" ? (
+                      <InterfaceIndex />
+                    ) : (
+                      ""
+                    )}
                   </TabPane>
                 </TabContent>
               </CardBody>

@@ -22,7 +22,7 @@ import {
 import add_device from "../../assets/images/docs/add_device.PNG";
 import manage_devices from "../../assets/images/docs/manage_devices.PNG";
 import device_terminal from "../../assets/images/docs/device_terminal.PNG";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
 import { RiDeleteBin5Fill, RiRestartLine } from "react-icons/ri";
@@ -36,7 +36,11 @@ import {
 } from "../../store/DevicesList/action";
 import Table from "react-bootstrap/Table";
 import { getUserData } from "../../store/user/action";
-import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
+import {
+  GET_DEVICES_DATA,
+  PRO_ADD_DEVICE_URL,
+  PRO_DEVICE_LIST_URL,
+} from "../../helpers/url_helper";
 import axios from "axios";
 import Pagination from "react-bootstrap/Pagination";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
@@ -44,6 +48,9 @@ import Loader from "../../Components/Common/Loader";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import NoDataFound from "../DeviceManagement/Pro/NoData";
 import CommonModal from "../../Components/Common/CommonModal";
+import { APIClient } from "../../helpers/api_helper";
+
+const api = new APIClient();
 
 const InventoryManagementList = (props) => {
   const dispatch = useDispatch();
@@ -289,19 +296,17 @@ const InventoryManagementList = (props) => {
     setDeviceList([]);
     var addDeviceUrl = "";
     if (event.target.elements["device-os-field"].value === "SONIC") {
-      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`;
+      addDeviceUrl = GET_DEVICES_DATA;
     } else {
-      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`;
+      addDeviceUrl = PRO_ADD_DEVICE_URL;
     }
-
-    fetch(addDeviceUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(formData),
-    }).then(() => {
+    api.create(addDeviceUrl, formData).then((res) => {
+      console.log("res", res);
+      if (res.statusCode === 400) {
+        toast.error(res.message);
+      } else if (res.statusCode === 200) {
+        toast.success(res.message);
+      }
       setmodal_list(false);
       setTimeout(() => {
         setIsLoading(true);
@@ -321,8 +326,8 @@ const InventoryManagementList = (props) => {
         sortOrder: "ASC",
       };
 
-      const allDevicesResponse = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
+      const allDevicesResponse = await api.create(
+        PRO_DEVICE_LIST_URL,
         allDevicesRequest
       );
 
@@ -348,7 +353,7 @@ const InventoryManagementList = (props) => {
       };
 
       const paginatedResponse = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
+        PRO_DEVICE_LIST_URL,
         paginatedRequest
       );
 
@@ -1508,13 +1513,13 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
 
-      <ToastContainer />
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
         toggle={() => {
           tog_list();
         }}
+        backdrop={"static"}
         centered
       >
         <ModalHeader
@@ -1685,7 +1690,18 @@ const InventoryManagementList = (props) => {
                 className="btn btn-success"
                 id="add-btn"
               >
-                Add Devices
+                {!showBtn ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    Adding...
+                  </>
+                ) : (
+                  "Add Devices"
+                )}
               </button>
             </div>
           </ModalFooter>
@@ -1788,7 +1804,7 @@ const InventoryManagementList = (props) => {
             onClick: handleConfirmDelete,
           },
         ]}
-        size="md"
+        size="sm"
         style={{ maxWidth: "500px" }}
       >
         <p className="text-muted mb-4">

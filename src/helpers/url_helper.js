@@ -439,6 +439,8 @@ export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/d
 // ***************************************************
 
 // Overview
+export const PRO_ADD_DEVICE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`;
+export const PRO_DEVICE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`;
 export const PRO_GET_DEVICE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/list`;
 export const PRO_GET_SYSTEM_INFO_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/info`;
 export const PRO_GET_SFLOW_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/config`;
@@ -693,4 +695,4 @@ export const PRO_GET_RULE2ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const GET_SF_CFG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfcfg`;
 //NOS Information
 export const GET_NOS_INFORMATION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/fusionnos`;
-export const DEVICE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/saveconfig`
+export const DEVICE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/saveconfig`;

@@ -7,11 +7,19 @@ const CommonModal = ({
   children,
   footer = false,
   footerButtons = [],
+  backdrop = "static",
   size = "lg", // default to 'lg'
   style = {}, // allow custom width or styling
 }) => {
   return (
-    <Modal isOpen={isOpen} toggle={toggle} centered size={size} style={style}>
+    <Modal
+      isOpen={isOpen}
+      toggle={toggle}
+      backdrop={backdrop}
+      centered
+      size={size}
+      style={style}
+    >
       <ModalHeader toggle={toggle}>{title}</ModalHeader>
       <ModalBody>{children}</ModalBody>
       {footer && (

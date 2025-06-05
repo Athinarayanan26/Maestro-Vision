@@ -1,6 +1,5 @@
 import { takeEvery, fork, put, all, call } from "redux-saga/effects";
-import "react-toastify/dist/ReactToastify.css";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 //Account Redux states
 import {
   ADD_USER_DATA,
@@ -137,7 +136,6 @@ function* onGetCliUser({ payload: data }) {
 }
 function* onAddCliUser({ payload: data }) {
   try {
-    
     yield put(cliadduserInit());
     const response = yield call(addcliuser, data);
     yield put(cliadduserSuccess(response));
@@ -156,7 +154,7 @@ function* onUpdateCliUser({ payload: data }) {
 
 function* onDeleteCliUser({ payload: data }) {
   try {
-    yield put(clideleteuserInit())
+    yield put(clideleteuserInit());
     const response = yield call(deletecliuser, data);
     yield put(clideleteuserSuccess(response));
   } catch (error) {
