@@ -11,10 +11,7 @@ import {
   Row,
   UncontrolledTooltip,
 } from "reactstrap";
-import { ToastContainer, toast } from "react-toastify";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-
-//redux
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
 // Formik validation
@@ -28,6 +25,7 @@ import {
   getUserDataById,
 } from "../../store/user/action";
 import { HEADER_CONFIG } from "../../common/locale";
+import { AiTwotoneStar } from "react-icons/ai";
 
 const UserManagement = (props) => {
   document.title = "MV-NMS | User Management";
@@ -162,14 +160,6 @@ const UserManagement = (props) => {
         dispatch(getUserData());
       }, 3000);
     },
-  });
-
-  const [updateFields, setUpdateFields] = useState({
-    userId: editUserData !== undefined ? editUserData.userId : null,
-    username: editUserData !== undefined ? editUserData.username : "",
-    email: editUserData !== undefined ? editUserData.email : "",
-    phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
-    roles: editUserData !== undefined ? editUserData.roles : "",
   });
 
   const handleRefresh = () => {
@@ -460,7 +450,13 @@ const UserManagement = (props) => {
 
             <div className="mb-3">
               <label htmlFor="username" className="form-label">
-                User Name
+                User Name{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="text"
@@ -476,6 +472,12 @@ const UserManagement = (props) => {
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
                 Email
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="email"
@@ -490,7 +492,13 @@ const UserManagement = (props) => {
 
             <div className="mb-3">
               <label htmlFor="password" className="form-label">
-                Password
+                Password{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="text"
@@ -515,12 +523,17 @@ const UserManagement = (props) => {
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Phone no.with country code +91 8888888888"
                 pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
-                required
               />
             </div>
             <div>
               <label htmlFor="role" className="form-label">
-                Role
+                Role{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <select
                 className="form-select"
@@ -554,7 +567,6 @@ const UserManagement = (props) => {
           </ModalFooter>
         </form>
       </Modal>
-      <ToastContainer />
       {/* Edit Modal */}
       <Modal
         isOpen={modal_edit}
@@ -578,7 +590,13 @@ const UserManagement = (props) => {
           <ModalBody>
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
-                Email
+                Email{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="email"
@@ -609,7 +627,13 @@ const UserManagement = (props) => {
             </div>
             <div className="mb-3">
               <label htmlFor="newPassword" className="form-label">
-                New Password
+                New Password{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <div className="input-group">
                 <input
@@ -631,7 +655,13 @@ const UserManagement = (props) => {
             </div>
             <div>
               <label htmlFor="role" className="form-label">
-                Role
+                Role{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <select
                 className="form-control"
