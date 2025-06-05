@@ -4,11 +4,13 @@ import {
   LOGOUT_USER,
   LOGOUT_USER_SUCCESS,
   API_ERROR,
-  RESET_LOGIN_FLAG
+  RESET_LOGIN_FLAG,
+  LOGIN_INIT,
 } from "./actionTypes";
 
 const initialState = {
   errorMsg: "",
+  user: null,
   loading: false,
   error: false,
 };
@@ -22,9 +24,15 @@ const login = (state = initialState, action) => {
         error: false,
       };
       break;
-    case LOGIN_SUCCESS:
+    case LOGIN_INIT:
       state = {
         ...state,
+        loading: true,
+      };
+      break;
+    case LOGIN_SUCCESS:
+      state = {
+        user: action.payload,
         loading: false,
         error: false,
       };

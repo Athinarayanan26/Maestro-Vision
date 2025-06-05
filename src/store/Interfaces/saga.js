@@ -1,7 +1,5 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
-
+import { toast } from "react-toastify";
 import {
   GET_INTERFACE_DATA,
   UPDATE_INTERFACE_CONFIG_DATA,
@@ -48,10 +46,10 @@ function* updateInterfaceConfigData(interfaceConfigData) {
       interfaceConfigData.payload
     );
     yield put(updateInterfaceConfigDataSuccess(response));
-    if(response.message != undefined && response.statusCode == 400){      
-      toast.error("Status: " + response.message,{autoClose: 1000});
-    }else{
-      toast.success("Interface updated successfully.")
+    if (response.message && response.statusCode === 400) {
+      toast.error("Status: " + response.message, { autoClose: 1000 });
+    } else {
+      toast.success("Interface updated successfully.");
     }
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));

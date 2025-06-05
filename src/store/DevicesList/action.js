@@ -82,7 +82,7 @@ import {
   ADDON_LICENSE_FAIL,
   GET_LICENSE_LIST_SUCCESS,
   GET_LICENSE_LIST_FAIL,
-  GET_LICENSE_LIST
+  GET_LICENSE_LIST,
 } from "./actionTypes";
 
 // GET
@@ -203,7 +203,7 @@ export const getDeviceStatsInfoAction = (deviceid) => {
 // Delete Device Stats Info
 
 export const deleteDeviceStatsInfoInit = () => ({
-  type: DELETE_DEVICE_STATS_INFO_INIT
+  type: DELETE_DEVICE_STATS_INFO_INIT,
 });
 export const deleteDeviceStatsInfoSuccess = (data) => ({
   type: DELETE_DEVICE_STATS_INFO_SUCCESS,
@@ -357,7 +357,7 @@ export const getDeviceCredentials = (data) => {
 // Set Device Custum  Name and OID
 
 export const createCustumFieldInit = () => ({
-  type: CREATE_CUSTUM_FIELD_BY_OID_INIT
+  type: CREATE_CUSTUM_FIELD_BY_OID_INIT,
 });
 export const createCustumFieldSuccess = (data) => ({
   type: CREATE_CUSTUM_FIELD_BY_OID_SUCCESS,
@@ -375,8 +375,6 @@ export const createCustumField = (data) => {
     payload: data,
   };
 };
-
-
 
 // Get OID list
 
@@ -399,7 +397,7 @@ export const getOidList = (deviceid) => {
 
 // Delete Oid LIST
 export const deleteOidListDataInit = () => ({
-  type: DELETE_OID_LIST_INIT
+  type: DELETE_OID_LIST_INIT,
 });
 export const deleteOidListDataSuccess = (data) => ({
   type: DELETE_OID_LIST_SUCCESS,
@@ -418,20 +416,20 @@ export const deleteOidListData = (data) => {
   };
 };
 
-// get License list 
+// get License list
 
 export const getLicenseListSuccess = (data) => ({
   type: GET_LICENSE_LIST_SUCCESS,
   payload: data,
-})
+});
 export const getLicenseListFail = (error) => ({
   type: GET_LICENSE_LIST_FAIL,
   payload: error,
-})
+});
 export const getLicenseListAction = (data) => ({
   type: GET_LICENSE_LIST,
   payload: data,
-})
+});
 
 // Verifyu Device License Key
 
@@ -563,7 +561,6 @@ export const registerDeviceaction = (osVersions) => {
   };
 };
 
-
 //Syslog Device
 export const syslogDeviceSuccessaction = (server_ips) => ({
   type: SYSLOG_DEVICE_SUCCESS_ACTION_TYPE,
@@ -581,4 +578,3 @@ export const syslogDeviceaction = (server_ips) => {
     payload: server_ips,
   };
 };
-

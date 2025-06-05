@@ -12,13 +12,18 @@ import {
   Input,
   FormFeedback,
   Form,
-  UncontrolledTooltip
+  UncontrolledTooltip,
 } from "reactstrap";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { useSelector, useDispatch } from "react-redux";
-import { editProfile, resetProfileFlag, changePassword } from "../../store/actions";
-import { toast } from 'react-toastify';
+import {
+  editProfile,
+  resetProfileFlag,
+  changePassword,
+} from "../../store/actions";
+import { toast } from "react-toastify";
+import Avatar from "../../Components/Common/Avatar";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
@@ -41,7 +46,7 @@ const UserProfile = () => {
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
         "Password must contain at least one uppercase letter, one lowercase letter, one number and one special character"
-      )
+      ),
   });
 
   const validation = useFormik({
@@ -56,9 +61,13 @@ const UserProfile = () => {
       try {
         await dispatch(changePassword(values));
         if (success) {
-          toast.success("Password updated successfully", { toastId: "password-update-success" });
+          toast.success("Password updated successfully", {
+            toastId: "password-update-success",
+          });
         } else {
-          toast.error(error || "Failed to update password", { toastId: "password-update-error" });
+          toast.error(error || "Failed to update password", {
+            toastId: "password-update-error",
+          });
         }
       } catch (err) {
         toast.error("An error occurred", { toastId: "password-update-error" });
@@ -87,12 +96,18 @@ const UserProfile = () => {
 
   const formattedRoles = useMemo(() => {
     if (Array.isArray(roles)) {
-      return roles.map(role => role.replace('ROLE_', '').toLowerCase()).join(', ');
+      return roles
+        .map((role) => role.replace("ROLE_", "").toLowerCase())
+        .join(", ");
     }
-    return typeof roles === 'string' ? roles.replace('ROLE_', '').toLowerCase() : '';
+    return typeof roles === "string"
+      ? roles.replace("ROLE_", "").toLowerCase()
+      : "";
   }, [roles]);
 
-  document.title = `${process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS"} | Profile`;
+  document.title = `${
+    process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS"
+  } | Profile`;
 
   return (
     <React.Fragment>
@@ -100,31 +115,61 @@ const UserProfile = () => {
         <Container fluid>
           <Row>
             <Col lg="12">
-              {error && <Alert color="danger" style={{ borderRadius: '8px', marginBottom: '20px' }}>{error}</Alert>}
-              {success && <Alert color="success" style={{ borderRadius: '8px', marginBottom: '20px' }}>Profile Updated Successfully</Alert>}
+              {error && (
+                <Alert
+                  color="danger"
+                  style={{ borderRadius: "8px", marginBottom: "20px" }}
+                >
+                  {error}
+                </Alert>
+              )}
+              {success && (
+                <Alert
+                  color="success"
+                  style={{ borderRadius: "8px", marginBottom: "20px" }}
+                >
+                  Profile Updated Successfully
+                </Alert>
+              )}
 
-              <Card className="shadow-sm" style={{ borderRadius: '12px', border: 'none' }}>
-                <CardBody style={{ padding: '25px' }}>
+              <Card
+                className="shadow-sm"
+                style={{ borderRadius: "12px", border: "none" }}
+              >
+                <CardBody style={{ padding: "25px" }}>
                   <div className="d-flex">
                     <div className="mx-3">
-                      <div className="avatar-md bg-primary rounded-circle" style={{ 
-                        width: '80px', 
-                        height: '80px', 
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        justifyContent: 'center',
-                        boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
-                      }}>
-                        <span className="avatar-title">
-                          <i className="ri-user-line fs-24 text-white" style={{ fontSize: '32px' }}></i>
-                        </span>
-                      </div>
+                      <Avatar username={username} size={80} />
                     </div>
-                    <div className="flex-grow-1 align-self-center" style={{ marginLeft: '15px' }}>
+                    <div
+                      className="flex-grow-1 align-self-center"
+                      style={{ marginLeft: "15px" }}
+                    >
                       <div>
-                        <h5 className="font-size-16 mb-2" style={{ fontSize: '20px', fontWeight: '600', color: '#2c3e50' }}>{username}</h5>
-                        <p className="mb-1 text-muted" style={{ fontSize: '15px' }}><i className="ri-mail-line me-2"></i>{email}</p>
-                        <p className="mb-1 text-muted" style={{ fontSize: '15px' }}><i className="ri-shield-user-line me-2"></i>{formattedRoles}</p>
+                        <h5
+                          className="font-size-16 mb-2"
+                          style={{
+                            fontSize: "20px",
+                            fontWeight: "600",
+                            color: "#2c3e50",
+                          }}
+                        >
+                          {username}
+                        </h5>
+                        <p
+                          className="mb-1 text-muted"
+                          style={{ fontSize: "15px" }}
+                        >
+                          <i className="ri-mail-line me-2"></i>
+                          {email}
+                        </p>
+                        <p
+                          className="mb-1 text-muted"
+                          style={{ fontSize: "15px" }}
+                        >
+                          <i className="ri-shield-user-line me-2"></i>
+                          {formattedRoles}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -133,15 +178,23 @@ const UserProfile = () => {
             </Col>
           </Row>
 
-          <h4 className="card-title mb-4" style={{ 
-            marginTop: '30px', 
-            color: '#2c3e50',
-            fontSize: '24px',
-            fontWeight: '600'
-          }}>Change Password</h4>
+          <h4
+            className="card-title mb-4"
+            style={{
+              marginTop: "30px",
+              color: "#2c3e50",
+              fontSize: "24px",
+              fontWeight: "600",
+            }}
+          >
+            Change Password
+          </h4>
 
-          <Card className="shadow-sm" style={{ borderRadius: '12px', border: 'none' }}>
-            <CardBody style={{ padding: '30px' }}>
+          <Card
+            className="shadow-sm"
+            style={{ borderRadius: "12px", border: "none" }}
+          >
+            <CardBody style={{ padding: "30px" }}>
               <Form
                 className="form-horizontal"
                 onSubmit={(e) => {
@@ -152,7 +205,16 @@ const UserProfile = () => {
               >
                 <Input name="id" value={id} type="hidden" />
                 <div className="form-group">
-                  <Label className="form-label" style={{ fontSize: '16px', fontWeight: '500', marginBottom: '10px' }}>New Password</Label>
+                  <Label
+                    className="form-label"
+                    style={{
+                      fontSize: "16px",
+                      fontWeight: "500",
+                      marginBottom: "10px",
+                    }}
+                  >
+                    New Password
+                  </Label>
                   <Input
                     name="newPassword"
                     className="form-control"
@@ -160,34 +222,41 @@ const UserProfile = () => {
                     type="password"
                     onChange={validation.handleChange}
                     onBlur={validation.handleBlur}
-                    invalid={validation.touched.newPassword && validation.errors.newPassword}
-                    style={{ 
-                      padding: '12px 15px',
-                      borderRadius: '8px',
-                      border: '1px solid #dee2e6',
-                      fontSize: '15px',
-                      transition: 'all 0.3s ease'
+                    invalid={
+                      validation.touched.newPassword &&
+                      validation.errors.newPassword
+                    }
+                    style={{
+                      padding: "12px 15px",
+                      borderRadius: "8px",
+                      border: "1px solid #dee2e6",
+                      fontSize: "15px",
+                      transition: "all 0.3s ease",
                     }}
                   />
-                  {validation.touched.newPassword && validation.errors.newPassword && (
-                    <FormFeedback style={{ fontSize: '14px' }}>{validation.errors.newPassword}</FormFeedback>
-                  )}
+                  {validation.touched.newPassword &&
+                    validation.errors.newPassword && (
+                      <FormFeedback style={{ fontSize: "14px" }}>
+                        {validation.errors.newPassword}
+                      </FormFeedback>
+                    )}
                 </div>
                 <div className="text-center mt-4">
-                  <Button 
+                  <Button
                     id="updatePasswordBtn"
-                    type="submit" 
+                    type="submit"
                     color="primary"
                     disabled={isLoading || !validation.isValid}
                     className="me-2"
-                    style={{ 
-                      padding: '12px 30px',
-                      borderRadius: '8px',
-                      fontWeight: '500',
-                      fontSize: '15px',
-                      textTransform: 'none',
-                      boxShadow: '0 4px 6px rgba(50,50,93,.11), 0 1px 3px rgba(0,0,0,.08)',
-                      transition: 'all 0.3s ease'
+                    style={{
+                      padding: "12px 30px",
+                      borderRadius: "8px",
+                      fontWeight: "500",
+                      fontSize: "15px",
+                      textTransform: "none",
+                      boxShadow:
+                        "0 4px 6px rgba(50,50,93,.11), 0 1px 3px rgba(0,0,0,.08)",
+                      transition: "all 0.3s ease",
                     }}
                   >
                     {isLoading ? (
@@ -196,7 +265,9 @@ const UserProfile = () => {
                         Updating...
                       </>
                     ) : (
-                      <><i className="ri-save-line me-2"></i>Update Password</>
+                      <>
+                        <i className="ri-save-line me-2"></i>Update Password
+                      </>
                     )}
                   </Button>
                 </div>

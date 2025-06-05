@@ -6,9 +6,14 @@ export const RULE_TYPES = [
   { value: "ipset4", label: "IPSET 4" },
   { value: "ipset6", label: "IPSET 6" },
   { value: "packet_type", label: "Packet Type" },
-  // { value: "imsi", label: "IMSI" },
+  { value: "imsi", label: "IMSI" },
+  { value: "imei", label: "IMEI" },
   { value: "url", label: "URL" },
   { value: "tcpflag", label: "TCP Flag" },
+  { value: "ci", label: "Ci" },
+  { value: "sip", label: "Sip" },
+  { value: "tac", label: "Tac" },
+  { value: "msisdn", label: "Msisdn" },
   { value: "regex", label: "Regex" },
   { value: "combined", label: "Combined" },
 ];
@@ -151,7 +156,23 @@ export const RULE_TYPE_FIELDS = {
       ],
     },
   ],
-  // imsi: [{ name: "Imsi", type: "text", placeholder: "Ex: 431" }],
+  msisdn: [{ name: "Msisdn", type: "number", placeholder: "Enter Msisdn" }],
+  imsi: [{ name: "Imsi", type: "text", placeholder: "Ex: 431" }],
+  imei: [{ name: "Imei", type: "number", placeholder: "Ex: 431" }],
+  tac: [{ name: "Tac", type: "number", placeholder: "Enter Tac" }],
+  ci: [{ name: "Ci", type: "number", placeholder: "Enter Ci" }],
+  sip: [
+    { name: "From User", type: "text", placeholder: "Enter From User" },
+    { name: "To User", type: "text", placeholder: "Enter To User" },
+    { name: "From Prefix", type: "text", placeholder: "Enter From Prefix" },
+    { name: "To Prefix", type: "text", placeholder: "Enter To Prefix" },
+    {
+      name: "From User Range",
+      type: "text",
+      placeholder: "Enter User User Range",
+    },
+    { name: "To User Range", type: "text", placeholder: "Enter To User Range" },
+  ],
   url: [
     { name: "Url", type: "text", placeholder: "Ex: https://eci.com" },
     { name: "Host", type: "text", placeholder: "Ex: 1.1.1.1" },
@@ -367,4 +388,179 @@ export const ERSPAN_ENCAPSULATION_PARAMS = [
   "Erspan Type",
   "Erspan Dscp",
   "Erspan Session Id",
+];
+
+export const COLORS = [
+  // Blues
+  "#1f77b4",
+  "#0066cc",
+  "#4169e1",
+  "#000080",
+  "#6495ed",
+  "#87ceeb",
+  "#00bfff",
+
+  // Greens
+  "#2ca02c",
+  "#228b22",
+  "#32cd32",
+  "#90ee90",
+  "#3cb371",
+  "#2e8b57",
+  "#006400",
+
+  // Reds
+  "#d62728",
+  "#ff0000",
+  "#dc143c",
+  "#b22222",
+  "#cd5c5c",
+  "#ff4500",
+  "#ff6347",
+
+  // Purples
+
+  // Oranges
+  "#ff7f0e",
+  "#ffa500",
+  "#ff8c00",
+  "#ff7f50",
+  "#ff6b6b",
+  "#ffa07a",
+  "#ff4500",
+
+  // Yellows
+  "#bcbd22",
+  "#ffd700",
+  "#ffff00",
+  "#f0e68c",
+  "#bdb76b",
+  "#daa520",
+  "#fafad2",
+
+  // Browns
+  "#8c564b",
+  "#a0522d",
+  "#8b4513",
+  "#d2691e",
+  "#cd853f",
+  "#deb887",
+  "#f4a460",
+
+  // Pinks
+
+  // Teals/Cyans
+  "#17becf",
+  "#00ced1",
+  "#20b2aa",
+  "#48d1cc",
+  "#40e0d0",
+  "#7fffd4",
+  "#66cdaa",
+
+  // Grays
+  "#7f7f7f",
+  "#808080",
+  "#a9a9a9",
+  "#696969",
+  "#778899",
+  "#708090",
+  "#2f4f4f",
+
+  // Lime/Yellow-Greens
+  "#9acd32",
+  "#7cba3b",
+  "#adff2f",
+  "#7fff00",
+  "#00ff00",
+  "#98fb98",
+  "#00fa9a",
+
+  // Magentas/Violets
+  "#ff00ff",
+  "#ee82ee",
+  "#da70d6",
+  "#ba55d3",
+  "#9370db",
+  "#8b008b",
+  "#c71585",
+
+  // Deep Blues
+  "#000066",
+  "#191970",
+  "#00008b",
+  "#0000cd",
+  "#0000ff",
+  "#4169e1",
+  "#1e90ff",
+
+  // Burgundy/Wine
+  "#800000",
+  "#8b0000",
+  "#a52a2a",
+  "#b22222",
+  "#dc143c",
+  "#c71585",
+  "#ff1493",
+
+  // Olive/Army Greens
+  "#556b2f",
+  "#6b8e23",
+  "#808000",
+  "#bdb76b",
+  "#daa520",
+  "#b8860b",
+  "#cd853f",
+
+  // Slate Blues
+  "#483d8b",
+  "#6a5acd",
+  "#7b68ee",
+  "#8470ff",
+  "#0000cd",
+  "#4169e1",
+  "#1e90ff",
+
+  // Coral Shades
+  "#ff7f50",
+  "#ff6347",
+  "#ff4500",
+  "#fa8072",
+  "#e9967a",
+  "#f08080",
+  "#cd5c5c",
+
+  // Aqua/Turquoise
+  "#00ffff",
+  "#00ced1",
+  "#20b2aa",
+  "#48d1cc",
+  "#40e0d0",
+  "#7fffd4",
+  "#66cdaa",
+
+  // Forest Greens
+  "#228b22",
+  "#006400",
+  "#3cb371",
+  "#2e8b57",
+  "#008000",
+  "#006400",
+  "#004225",
+
+  // Royal Colors
+  "#4b0082",
+  "#800080",
+  "#8b008b",
+  "#9400d3",
+  "#9932cc",
+  "#ba55d3",
+  "#da70d6",
+];
+
+export const HEADER_CONFIG  = [
+  { label: "Name", key: "username" },
+  { label: "Email", key: "email" },
+  { label: "Phone", key: "phoneNumber" },
+  { label: "Role", key: "roles" },
 ];

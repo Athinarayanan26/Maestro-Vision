@@ -1,12 +1,5 @@
-import React, { useEffect, useMemo, useState, useRef } from "react";
-import {
-  Accordion,
-  AccordionItem,
-  AccordionHeader,
-  AccordionBody,
-  Button,
-  Input,
-} from "reactstrap";
+import { useEffect, useMemo, useState, useRef } from "react";
+import { Button, Input, Table } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import {
   GET_ACL_GROUP_RULE_LIST,
@@ -15,10 +8,21 @@ import {
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
-import { DeleteButton } from "../../../../../DeviceManagement/Pro/CommonStyle";
+import {
+  DeleteButton,
+  EditButton,
+  ViewButton,
+} from "../../../../../DeviceManagement/Pro/CommonStyle";
 import RuleConfigForm from "./RuleConfigForm";
-import { getRule2actionData } from "../../../../../../store/actions";
+import {
+  getAclStatsData,
+  getRule2actionData,
+  resetAclStats,
+} from "../../../../../../store/actions";
 import { LoadingState } from "../../../../../DeviceManagement/Pro/Interfaces/IngressGroup/IngressCommon";
+import CommonModal from "../../../../../../Components/Common/CommonModal";
+import ACLDetailsView from "./ACLDetailsView";
+import { Pagination } from "react-bootstrap";
 
 const ACLRuleToAction = () => {
   const {
@@ -28,7 +32,6 @@ const ACLRuleToAction = () => {
     selectedAction,
     setConfigModal,
     EditMap,
-    allNodes,
     setAllNodes,
     setAllEdges,
   } = useAdvancedPacketBroker();
@@ -37,9 +40,15 @@ const ACLRuleToAction = () => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({});
-  const [openAccordion, setOpenAccordion] = useState(null);
   const [newRuleId, setNewRuleId] = useState("");
+  const [isNewRule, setIsNewRule] = useState(false);
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
+  const [configModalOpen, setConfigModalOpen] = useState(false);
+  const [currentRuleEditing, setCurrentRuleEditing] = useState(null);
+  const [modalType, setModalType] = useState("View");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
+
   const pro_getactiondata = useSelector(
     (state) => state?.AdvancedPP_reducer?.pro_getactiondata
   );
@@ -47,19 +56,53 @@ const ACLRuleToAction = () => {
     (state) => state.AdvancedPP_reducer.pro_getrule2actiondata
   );
 
+  const { pro_aclStatsLoading, pro_getaclstatsdata } = useSelector(
+    (state) => state?.AdvancedPP_reducer || {}
+  );
+
+  const ruleEntries = Object.entries(ruleList);
+  const totalPages = Math.ceil(ruleEntries.length / itemsPerPage);
+  const paginatedRules = ruleEntries.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   const findActionList = (IGid) => {
     let temp = pro_getrule2actiondata.Id[IGid];
     return temp?.["Ingress Config"]?.["Rule To Action"];
   };
-
-  
 
   useEffect(() => {
     if (EditMap?.["Group ID"]) {
       if (loading) return;
       setSelectedGroup(() => "group_" + EditMap["Group ID"]);
     }
-  }, [EditMap]);
+  }, [EditMap, loading]);
+
+  const fetchACLStats = () => {
+    const deviceId = selectedDevice;
+    const group = selectedGroup;
+    const payload = {
+      deviceId,
+      group,
+    };
+
+    if (group && !pro_aclStatsLoading) {
+      dispatch(getAclStatsData(payload));
+    }
+  };
+
+  useEffect(() => {
+    fetchACLStats();
+    const interval = setInterval(() => {
+      fetchACLStats();
+    }, 15000);
+
+    return () => {
+      dispatch(resetAclStats([]));
+      clearInterval(interval);
+    };
+  }, [selectedDevice, selectedGroup]);
 
   const defaultAction = useMemo(() => {
     if (EditMap) {
@@ -76,30 +119,29 @@ const ACLRuleToAction = () => {
   }, [EditMap, selectedAction, pro_getrule2actiondata]);
 
   const prevInputs = useRef({ deviceId: null, group: null });
-const hasFetched = useRef(false);
+  const hasFetched = useRef(false);
 
-useEffect(() => {
-  if (!selectedGroup || !selectedDevice || loading) return;
+  useEffect(() => {
+    if (loading || !selectedDevice || !selectedGroup) return;
 
-  const deviceId = selectedDevice;
-  const group = selectedGroup;
+    const deviceId = selectedDevice;
+    const group = selectedGroup;
 
-  const valuesChanged =
-    prevInputs.current.deviceId !== deviceId ||
-    prevInputs.current.group !== group;
+    const hasDeviceChanged = prevInputs.current.deviceId !== deviceId;
+    const hasGroupChanged = prevInputs.current.group !== group;
+    const valuesChanged = hasDeviceChanged || hasGroupChanged;
 
-  if (!valuesChanged || hasFetched.current) return;
+    if (!valuesChanged || hasFetched.current) return;
 
-  prevInputs.current = { deviceId, group };
-  hasFetched.current = true;
+    prevInputs.current = { deviceId, group };
+    hasFetched.current = true;
 
-  fetchGroupRule();
-}, [selectedDevice, selectedGroup]);
+    fetchGroupRule();
+  }, [selectedDevice, loading, selectedGroup]);
 
-useEffect(() => {
-  hasFetched.current = false;
-}, [selectedGroup, selectedDevice]);
-
+  useEffect(() => {
+    hasFetched.current = false;
+  }, [selectedGroup, selectedDevice]);
 
   const fetchGroupRule = () => {
     setLoading(true);
@@ -152,6 +194,7 @@ useEffect(() => {
       })
       .finally(() => setLoading(false));
   };
+
   const handleInputChange = (key, field, value) => {
     setFormData((prev) => ({
       ...prev,
@@ -160,10 +203,6 @@ useEffect(() => {
         [field]: value,
       },
     }));
-  };
-
-  const toggleAccordion = (key) => {
-    setOpenAccordion((prev) => (prev === key ? null : key));
   };
 
   const handleAddRule = () => {
@@ -196,16 +235,19 @@ useEffect(() => {
         isNew: true,
       },
     }));
-
-    setOpenAccordion(newRuleId);
+    setModalType("Edit");
+    setIsNewRule(true);
+    setCurrentRuleEditing(newRuleId);
+    setConfigModalOpen(true);
     setNewRuleId("");
     setShowNewRuleInput(false);
   };
 
-  const handleDeleteRule = () => {
+  const handleDeleteRule = (ruleId) => {
     let ingressId = selectedGroup.replace("group_", "IG");
+    const rulesToDelete = ruleId ? [ruleId] : selectedRows;
 
-    const updatedRules = selectedRows.reduce((acc, key) => {
+    const updatedRules = rulesToDelete.reduce((acc, key) => {
       acc[key] = 0;
       return acc;
     }, {});
@@ -232,7 +274,8 @@ useEffect(() => {
           dispatch(getRule2actionData({ deviceId: selectedDevice }));
           setAllNodes([]);
           setAllEdges([]);
-          setConfigModal(false);
+          fetchGroupRule();
+          setSelectedRows([]);
         } else {
           toast.error(
             response?.data?.message || "Failed to update configuration"
@@ -292,10 +335,6 @@ useEffect(() => {
     }
   };
 
-  const handleDropdownClick = (e) => {
-    e.stopPropagation();
-  };
-
   const updateRuleList = (ruleId, updatedData) => {
     setRuleList((prev) => ({
       ...prev,
@@ -312,155 +351,216 @@ useEffect(() => {
     );
   };
 
+  const handleRuleAction = (ruleId, type) => {
+    setCurrentRuleEditing(ruleId);
+    setConfigModalOpen(true);
+    setIsNewRule(false);
+    setModalType(type);
+  };
+
+  const toggleConfigModal = () => {
+    setConfigModalOpen(!configModalOpen);
+  };
+
   if (loading) return <LoadingState />;
 
   return (
     <div style={{ position: "relative" }}>
-      <div className="p-1 d-flex flex-row justify-content-end">
-        {!showNewRuleInput ? (
-          <div
-            className="d-flex flex-row gap-2 justify-content-end"
-            style={{ padding: "0px 5px" }}
-          >
-            <button
-              disabled={selectedRows.length === 0 || loading}
-              style={{
-                ...DeleteButton,
-                padding: 0,
-                fontSize: "14px",
-                width: "28px",
-                height: "28px",
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDeleteRule();
-              }}
-              data-toggle="tooltip"
-              data-placement="left"
-              title="Unbind"
+      <div className="p-1 d-flex flex-row align-items-center justify-content-between">
+        <p>Total Stats: {pro_getaclstatsdata?.sum || 0} </p>
+        <div className="p-1 d-flex flex-row justify-content-end">
+          {!showNewRuleInput ? (
+            <div
+              className="d-flex flex-row gap-2 justify-content-end"
+              style={{ padding: "0px 5px" }}
             >
-              <i className="ri-delete-bin-line" />
-            </button>
+              <button
+                disabled={selectedRows.length === 0 || loading}
+                style={{
+                  ...DeleteButton,
+                  padding: 0,
+                  fontSize: "14px",
+                  width: "28px",
+                  height: "28px",
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleDeleteRule();
+                }}
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Unbind"
+              >
+                <i className="ri-delete-bin-line" />
+              </button>
 
-            <button
-              className="btn btn-success mb-2 btn-sm"
-              disabled={loading}
-              data-toggle="tooltip"
-              data-placement="left"
-              title="Add rule"
-              onClick={() => setShowNewRuleInput(true)}
-              style={{
-                width: "28px",
-                height: "28px",
-                padding: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "4px",
-                background: "#e6fff0",
-                border: "1px solid #10b981",
-                fontSize: "14px",
-                color: "#10b981",
-              }}
-            >
-              <i className="ri-add-circle-line" />
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: "flex", gap: "8px" }}>
-            <Input
-              type="text"
-              value={newRuleId}
-              onChange={(e) => setNewRuleId(e.target.value)}
-              placeholder="Enter Rule ID"
-              style={{ width: "200px" }}
-            />
+              <Button
+                id="add_new_map"
+                color="success"
+                title="Add rule"
+                data-toggle="tooltip"
+                data-placement="left"
+                className="p-1 mb-2 mb-md-0"
+                onClick={() => setShowNewRuleInput(true)}
+              >
+                Add Rule
+              </Button>
+            </div>
+          ) : (
+            <div style={{ display: "flex", gap: "8px" }}>
+              <Input
+                type="text"
+                value={newRuleId}
+                onChange={(e) => {
+                  setNewRuleId(e.target.value);
+                }}
+                placeholder="Enter Rule ID"
+                style={{ width: "200px" }}
+              />
 
-            <Button
-              data-toggle="tooltip"
-              data-placement="left"
-              title="Add rule"
-              color="success"
-              onClick={handleAddRule}
-              style={{
-                background: "#10b981",
-                borderColor: "#10b981",
-                padding: "6px 10px",
-                fontSize: "14px",
-                borderRadius: "4px",
-              }}
-            >
-              Add
-            </Button>
+              <Button
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Add rule"
+                color="success"
+                onClick={handleAddRule}
+                style={{
+                  background: "#10b981",
+                  borderColor: "#10b981",
+                  padding: "6px 10px",
+                  fontSize: "14px",
+                  borderRadius: "4px",
+                }}
+              >
+                Add
+              </Button>
 
-            <Button
-             data-toggle="tooltip"
-             data-placement="left"
-             title="Clear"
-              color="danger"
-              onClick={() => setShowNewRuleInput(false)}
-              style={{
-                background: "rgb(255, 230, 230)",
-                color: "rgb(239, 68, 68)",
-                border: "1px solid rgb(239, 68, 68)",
-                padding: "6px 10px",
-                fontSize: "14px",
-                borderRadius: "4px",
-              }}
-            >
-              x
-            </Button>
-          </div>
-        )}
+              <Button
+                data-toggle="tooltip"
+                data-placement="left"
+                title="Clear"
+                color="danger"
+                onClick={() => setShowNewRuleInput(false)}
+                style={{
+                  background: "rgb(255, 230, 230)",
+                  color: "rgb(239, 68, 68)",
+                  border: "1px solid rgb(239, 68, 68)",
+                  padding: "6px 10px",
+                  fontSize: "14px",
+                  borderRadius: "4px",
+                }}
+              >
+                x
+              </Button>
+            </div>
+          )}
+          {totalPages > 0 && (
+            <div className="d-flex flex-column flex-md-row align-items-center">
+              <Pagination className="mb-2 mb-md-0 me-md-2">
+                <Pagination.First
+                  onClick={() => setCurrentPage(1)}
+                  disabled={currentPage === 1}
+                />
+                <Pagination.Prev
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                  }
+                  disabled={currentPage === 1}
+                />
+
+                {/* Dynamically generated page number buttons */}
+                {Array.from({ length: totalPages }, (_, idx) => {
+                  const pageNum = idx + 1;
+                  return (
+                    <Pagination.Item
+                      key={pageNum}
+                      active={currentPage === pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                    >
+                      {pageNum}
+                    </Pagination.Item>
+                  );
+                })}
+
+                <Pagination.Next
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                  }
+                  disabled={currentPage === totalPages}
+                />
+                <Pagination.Last
+                  onClick={() => setCurrentPage(totalPages)}
+                  disabled={currentPage === totalPages}
+                />
+              </Pagination>
+            </div>
+          )}
+        </div>
       </div>
-      <div style={{ padding: "20px" }}>
+      <div>
         {Object.keys(ruleList).length === 0 ? (
           <div style={{ textAlign: "center", color: "#888" }}>
             No rules available.
           </div>
         ) : (
           <>
-            {Object.entries(ruleList).map(([key, rule]) => (
-              <Accordion
-                key={key}
-                open={openAccordion === key ? key : ""}
-                toggle={() => toggleAccordion(key)}
-              >
-                <AccordionItem>
-                  <AccordionHeader targetId={key}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        width: "100%",
-                        gap: "20px",
+            <Table responsive bordered hover className="mb-3">
+              <thead>
+                <tr>
+                  <th style={{ width: "40px" }}>
+                    <Input
+                      type="checkbox"
+                      onChange={() => {
+                        if (
+                          selectedRows.length === Object.keys(ruleList).length
+                        ) {
+                          setSelectedRows([]);
+                        } else {
+                          setSelectedRows(Object.keys(ruleList));
+                        }
                       }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "20px",
-                        }}
-                      >
-                        <Input
-                          type="checkbox"
-                          checked={selectedRows.includes(key)}
-                          onClick={handleDropdownClick}
-                          onChange={() => handleRowSelect(key)}
-                        />
-                        <div>Rule ID: {key}</div>
-                      </div>
-                      <div>
+                      checked={
+                        selectedRows.length === Object.keys(ruleList).length &&
+                        Object.keys(ruleList).length > 0
+                      }
+                    />
+                  </th>
+                  <th>ID</th>
+                  <th>Stats</th>
+                  <th>Rule to Action</th>
+                  <th>Filter</th>
+                  <th style={{ width: "180px" }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedRules.map(([ruleId, ruleData]) => (
+                  <tr key={ruleId}>
+                    {" "}
+                    <td className="p-1">
+                      <Input
+                        type="checkbox"
+                        checked={selectedRows.includes(ruleId)}
+                        onChange={() => handleRowSelect(ruleId)}
+                      />
+                    </td>
+                    <td className="p-1">{ruleId}</td>
+                    <td className="p-1">
+                      {pro_getaclstatsdata?.[ruleId] ? (
+                        pro_getaclstatsdata[ruleId]
+                      ) : (
+                        <>0</>
+                      )}
+                    </td>{" "}
+                    <td className="p-1">
+                      {" "}
+                      <div className="d-flex gap-2">
                         <Input
                           type="select"
-                          value={formData[key]?.action ?? ""}
+                          value={formData[ruleId]?.action ?? ""}
                           onChange={(e) =>
-                            handleInputChange(key, "action", e.target.value)
+                            handleInputChange(ruleId, "action", e.target.value)
                           }
-                          onClick={handleDropdownClick}
-                          style={{ marginRight: "8px", width: "150px" }}
+                          style={{ width: "100px" }}
                         >
                           <option value="">Select Action</option>
                           {pro_getactiondata?.ActionList &&
@@ -473,30 +573,106 @@ useEffect(() => {
                             )}
                         </Input>
                       </div>
-                    </div>
-                  </AccordionHeader>
-                  <AccordionBody accordionId={key}>
-                    <RuleConfigForm
-                      deviceId={selectedDevice}
-                      groupid={selectedGroup}
-                      newRule={key}
-                      isNew={ruleList[key]?.isNew}
-                      updateRuleList={updateRuleList}
-                      selectedRule={ruleList[key]}
-                      onSubmit={fetchGroupRule}
-                    />
-                  </AccordionBody>
-                </AccordionItem>
-              </Accordion>
-            ))}
+                    </td>
+                    <td className="p-1">
+                      {" "}
+                      <button
+                        style={{
+                          ...ViewButton,
+                          padding: 0,
+                          fontSize: "14px",
+                          width: "28px",
+                          height: "28px",
+                        }}
+                        onClick={() => handleRuleAction(ruleId, "View")}
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        title="View Rule config"
+                      >
+                        <i className="ri-eye-line"></i>
+                      </button>
+                    </td>
+                    <td className="p-1">
+                      <div className="d-flex gap-2">
+                        <button
+                          style={{
+                            ...EditButton,
+                            padding: 0,
+                            fontSize: "14px",
+                            width: "28px",
+                            height: "28px",
+                          }}
+                          onClick={() => handleRuleAction(ruleId, "Edit")}
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title="Edit Rule"
+                        >
+                          <i className="ri-edit-line"></i>
+                        </button>
+                        <button
+                          disabled={selectedRows.length === 0 || loading}
+                          style={{
+                            ...DeleteButton,
+                            padding: 0,
+                            fontSize: "14px",
+                            width: "28px",
+                            height: "28px",
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteRule(ruleId);
+                          }}
+                          data-toggle="tooltip"
+                          data-placement="top"
+                          title="Delete Rule"
+                        >
+                          <i className="ri-delete-bin-line" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+
             <div className="d-flex justify-content-center mt-2">
-              <Button onClick={handleSubmit}>
-                <i class="ri-links-line"></i> Rule to Action
+              <Button onClick={handleSubmit} color="primary">
+                <i className="ri-links-line"></i> update
               </Button>
             </div>
           </>
         )}
       </div>
+      {/* Configuration Modal */}
+      <CommonModal
+        isOpen={configModalOpen}
+        toggle={toggleConfigModal}
+        title={`${
+          modalType !== "View" ? modalType : ""
+        } Rule: ${currentRuleEditing}`}
+      >
+        {modalType === "View" ? (
+          <ACLDetailsView
+            deviceId={selectedDevice}
+            newRule={currentRuleEditing}
+            group={selectedGroup}
+            isNewRule={isNewRule}
+          />
+        ) : (
+          <RuleConfigForm
+            deviceId={selectedDevice}
+            groupid={selectedGroup}
+            newRule={currentRuleEditing}
+            isNew={ruleList[currentRuleEditing]?.isNew}
+            updateRuleList={updateRuleList}
+            selectedRule={ruleList[currentRuleEditing]}
+            onSubmit={() => {
+              fetchGroupRule();
+              toggleConfigModal();
+            }}
+          />
+        )}
+      </CommonModal>
     </div>
   );
 };

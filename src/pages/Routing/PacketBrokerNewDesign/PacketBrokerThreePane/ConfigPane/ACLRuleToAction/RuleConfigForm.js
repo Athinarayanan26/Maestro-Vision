@@ -8,7 +8,6 @@ import {
   Form,
   FormGroup,
   Label,
-  UncontrolledTooltip,
   FormFeedback,
 } from "reactstrap";
 import { toast } from "react-toastify";
@@ -20,7 +19,6 @@ import { RiBrush2Line } from "react-icons/ri";
 import Select from "react-select";
 import {
   buttonStyles,
-  EditButton,
   DeleteButton,
 } from "../../../../../DeviceManagement/Pro/CommonStyle";
 import {
@@ -58,7 +56,6 @@ const RuleConfigForm = ({
 
   const hasFetched = useRef(false);
   const prevValues = useRef({ deviceId: null, newRule: null, groupid: null });
-  
 
   useEffect(() => {
     if (loading) return;
@@ -164,14 +161,14 @@ const RuleConfigForm = ({
     }
   }, []);
 
-
   useEffect(() => {
     const valuesChanged =
       prevValues.current.deviceId !== deviceId ||
       prevValues.current.newRule !== newRule ||
       prevValues.current.groupid !== groupid;
-  
-    if (loading ||
+
+    if (
+      loading ||
       isRuleLoading ||
       isNew ||
       !newRule ||
@@ -181,17 +178,17 @@ const RuleConfigForm = ({
     ) {
       return;
     }
-  
+
     prevValues.current = { deviceId, newRule, groupid };
     hasFetched.current = true;
-  
+
     handleReload();
   }, [deviceId, newRule, groupid]);
 
   useEffect(() => {
     hasFetched.current = false;
   }, [newRule]);
-  
+
   const handleResetType = (typeValue) => {
     const fieldsToReset = RULE_TYPE_FIELDS[typeValue] || [];
     const newFormData = { ...formData };

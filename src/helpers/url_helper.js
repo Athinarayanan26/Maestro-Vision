@@ -1,6 +1,6 @@
 export const ENVIRONMENT_URL = process.env.REACT_APP_API_URL;
 export const DOMAIN = process.env.REACT_APP_IP;
-export const PROTOCOL = "http";
+export const PROTOCOL = process.env.REACT_APP_PROTOCOL;
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
 //REGISTER
@@ -9,6 +9,7 @@ export const POST_FAKE_REGISTER = "/api/auth/signin-nms";
 //LOGIN
 export const POST_FAKE_LOGIN = "/api/auth/signin-nms"; //api/auth/signin
 export const POST_FAKE_JWT_LOGIN = "/api/auth/signin-nms"; //post-jwt-login
+export const POST_FAKE_JWT_LOGOUT = "/api/auth/signout-nms"; //post-jwt-logout
 export const POST_FAKE_PASSWORD_FORGET = "/auth/forgot-password";
 export const POST_FAKE_JWT_PASSWORD_FORGET = "/jwt-forget-pwd";
 export const SOCIAL_LOGIN = "/social-login";
@@ -283,6 +284,9 @@ export const GET_DEVICE_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/devi
 export const GET_SYSTEM_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/system/info`;
 export const GET_STATS_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/statistics`;
 export const DELETE_STATS_INFO_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/clear/interface-counters`;
+
+export const GET_DEVICES_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`;
+
 // Interfaces List
 export const GET_INTERFACES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/id`;
 export const UPDATE_INTERFACES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces/update`;
@@ -309,6 +313,7 @@ export const CHANGE_PASSWORD = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 //Events
 
 export const ALARM_EVENTS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
+export const EVENTS_LOG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/event/logs`;
 
 //Alarms
 
@@ -434,6 +439,8 @@ export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/d
 // ***************************************************
 
 // Overview
+export const PRO_ADD_DEVICE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`;
+export const PRO_DEVICE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`;
 export const PRO_GET_DEVICE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/list`;
 export const PRO_GET_SYSTEM_INFO_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/info`;
 export const PRO_GET_SFLOW_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/config`;
@@ -688,3 +695,4 @@ export const PRO_GET_RULE2ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const GET_SF_CFG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfcfg`;
 //NOS Information
 export const GET_NOS_INFORMATION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/fusionnos`;
+export const DEVICE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/saveconfig`;

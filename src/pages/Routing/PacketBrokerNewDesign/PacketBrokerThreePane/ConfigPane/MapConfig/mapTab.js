@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import ACLStats from "../../../../../DeviceManagement/Pro/PacketProker/ACLStats";
 import {
   CardBody,
   Nav,
@@ -17,10 +16,10 @@ import Mapconfig from "./mapConfig";
 import RuleList from "../RuleConfig/RuleList";
 import RuleStats from "../RuleConfig/RuleStatistics";
 import RuleConfig from "../RuleConfig/RuleConfig";
-import MapInterfaceInNOut from "./MapInterfaceInNOut";
 import { useDispatch } from "react-redux";
 import { getOverviewData } from "../../../../../../store/actions";
 import ACLRuleToAction from "../ACLRuleToAction/ACLRuleToAction";
+import ACLIngressViewer from "../ACLRuleToAction/ACLIngressViewer";
 
 const MapConfiguration = () => {
   const {
@@ -71,8 +70,13 @@ const MapConfiguration = () => {
     }
   };
 
+  // const MapID = selectedGroup.replace("group_", "");
+
   return (
     <div>
+      {/* {selectedDeviceOSVersion === "OCTEONTX" && (
+        <h2>&nbsp; &nbsp; Map {MapID}</h2>
+      )} */}
       <div className="card-header align-items-center d-flex w-100 h-10">
         <div className="flex-shrink-0 ms-2 ">
           <Nav
@@ -128,26 +132,26 @@ const MapConfiguration = () => {
                   <NavLink
                     style={{ cursor: "pointer" }}
                     className={classnames({
-                      active: ConfTab === "GroupConfig",
+                      active: ConfTab === "GroupMap",
                     })}
                     onClick={() => {
-                      cardHeaderToggle("GroupConfig");
+                      cardHeaderToggle("GroupMap");
                     }}
                   >
-                    {selectedGroup}
+                    Map
                   </NavLink>
                 </NavItem>
                 <NavItem>
                   <NavLink
                     style={{ cursor: "pointer" }}
                     className={classnames({
-                      active: ConfTab === "GroupStatistics",
+                      active: ConfTab === "GroupConfig",
                     })}
                     onClick={() => {
-                      cardHeaderToggle("GroupStatistics");
+                      cardHeaderToggle("GroupConfig");
                     }}
                   >
-                    Stats
+                    Filter Criteria
                   </NavLink>
                 </NavItem>
               </>
@@ -182,11 +186,11 @@ const MapConfiguration = () => {
           )}
           {selectedDeviceOSVersion === "OCTEONTX" && (
             <>
+              <TabPane tabId="GroupMap" id="GroupMap">
+                <ACLIngressViewer />
+              </TabPane>
               <TabPane tabId="GroupConfig" id="GroupConfig">
                 <ACLRuleToAction />
-              </TabPane>
-              <TabPane tabId="GroupStatistics" id="GroupStatistics">
-                <ACLStats groupId={selectedGroup} />
               </TabPane>
             </>
           )}

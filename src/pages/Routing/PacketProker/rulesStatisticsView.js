@@ -1,19 +1,14 @@
 import React, { useState, useEffect } from "react";
-import ReactApexChart from "react-apexcharts";
-import axios from "axios";
-import { ENVIRONMENT_URL } from "../../../helpers/url_helper";
 import { useParams } from "react-router-dom";
 import { getRuleStatData } from "../../../store/PacketProker/action";
 import { useSelector, useDispatch } from "react-redux";
 import { CustomDataLabel } from "../../Charts/BarCharts";
+import { useAdvancedPacketBroker } from "../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
 const HorizontalBarChart = (props) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
+  const { selectedDeviceOSVersion } = useAdvancedPacketBroker();
   const [mode, setMode] = useState("select");
-  const [topN, setTopN] = useState(5);
-  const [ruleIdsInput, setRuleIdsInput] = useState("");
-  const [data, setData] = useState([]);
-  const [error, setError] = useState(null);
 
   // set rule id
 
@@ -25,13 +20,15 @@ const HorizontalBarChart = (props) => {
     (state) => state.PacketProker_reducer.maprulestats
   );
   useEffect(() => {
-    dispatch(
-      getRuleStatData({
-        deviceId: deviceIpAddress,
-        mapId: props.MapId,
-        count: statnumber,
-      })
-    );
+    if (selectedDeviceOSVersion !== "OCTEONTX") {
+      dispatch(
+        getRuleStatData({
+          deviceId: deviceIpAddress,
+          mapId: props.MapId,
+          count: statnumber,
+        })
+      );
+    }
   }, [dispatch]);
   const handleModeChange = (event) => {
     const newMode = event.target.value;
@@ -139,7 +136,15 @@ const HorizontalBarChart = (props) => {
                 style={{ maxWidth: "500px" }}
                 className="form-control"
                 onInput={(event) => setStatnumber(event.target.value)}
-                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                onFocus={(e) =>
+                  e.target.addEventListener(
+                    "wheel",
+                    function (e) {
+                      e.preventDefault();
+                    },
+                    { passive: false }
+                  )
+                }
                 disabled={status === "search"} // Disable if mode is 'search'
               />
             </label>

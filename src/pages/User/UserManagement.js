@@ -11,15 +11,10 @@ import {
   Row,
   UncontrolledTooltip,
 } from "reactstrap";
-import { ToastContainer, toast } from "react-toastify";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-
-//redux
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
-// Formik validation
 import { useFormik } from "formik";
-
 import {
   addUserData,
   getUserData,
@@ -27,19 +22,35 @@ import {
   deleteUserData,
   getUserDataById,
 } from "../../store/user/action";
+import { HEADER_CONFIG } from "../../common/locale";
+import { AiTwotoneStar } from "react-icons/ai";
 
 const UserManagement = (props) => {
-  document.title = "MV-NMS" + " | User Management";
+  document.title = "MV-NMS | User Management";
+
   const dispatch = useDispatch();
   const [showPassword, setShowPassword] = useState(false);
-  const { user } = useSelector((state) => ({
-    user: state.Profile.user,
-  }));
+  const [usersDataListSearch, setUsersDataListSearch] = useState([]);
+  const [userDataList, setUserDataList] = useState([]);
+  const [showModalList, setShowModalList] = useState(false);
+  const [modal_edit, setmodal_edit] = useState(false);
+  const [sortConfig, setSortConfig] = useState({
+    key: null,
+    direction: "ascending",
+  });
+
+  const user = useSelector((state) => state.Profile.user);
+  const usersDataList = useSelector((state) => state.Users.usersDataList);
+  const editUserData = useSelector((state) => state.Users.editUserData);
+
+  const [admins, users] = [
+    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
+    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
+  ];
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
       if (!isEmpty(user)) {
         obj.data.username = user.username;
         sessionStorage.removeItem("authUser");
@@ -47,13 +58,16 @@ const UserManagement = (props) => {
       }
     }
   }, [user]);
-  const [usersDataListSearch, setUsersDataListSearch] = useState([]);
-  const [userDataList, setUserDataList] = useState([]);
-  const [modal_list, setmodal_list] = useState(false);
-  const tog_list = () => {
-    setmodal_list(!modal_list);
-  };
-  const [modal_edit, setmodal_edit] = useState(false);
+
+  useEffect(() => {
+    setUsersDataListSearch(usersDataList);
+    setUserDataList(usersDataList);
+  }, [usersDataList]);
+
+  useEffect(() => {
+    dispatch(getUserData());
+  }, [dispatch]);
+
   const tog_edit = () => {
     editUserData.userId = "";
     editUserData.userName = "";
@@ -61,15 +75,10 @@ const UserManagement = (props) => {
     editUserData.phoneNumber = "";
     setmodal_edit(!modal_edit);
   };
+
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
-  const [modal_delete, setmodal_delete] = useState(false);
-  const tog_delete = () => {
-    setmodal_delete(!modal_delete);
-  };
-  const [modal_update, setmodal_update] = useState(false);
-  useEffect(() => {}, [dispatch]);
 
   const userEdit = async (userId) => {
     await dispatch(getUserDataById(parseInt(userId)));
@@ -101,27 +110,9 @@ const UserManagement = (props) => {
       setTimeout(() => {
         dispatch(getUserData());
       }, 3000);
-      setmodal_list(false);
+      setShowModalList(false);
     },
   });
-
-  const {
-    usersDataList,
-    editUserData,
-  } = useSelector((state) => ({
-    usersDataList: state.Users.usersDataList,
-    editUserData: state.Users.editUserData,
-  }));
-
-  useEffect(() => {
-    setUsersDataListSearch(usersDataList);
-    setUserDataList(usersDataList);
-  }, [usersDataList]);
-
-  const [admins, users] = [
-    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
-    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
-  ];
 
   const userUpdateData = useFormik({
     enableReinitialize: true,
@@ -158,45 +149,6 @@ const UserManagement = (props) => {
     },
   });
 
-  const userEditData = useFormik({
-    enableReinitialize: false,
-    initialValues: {
-      username: "",
-      userId: "",
-      email: "",
-      phoneNumber: "",
-      role: "",
-    },
-    onSubmit: (values) => {
-      setmodal_update(!modal_update);
-      dispatch(getUserDataById(values));
-    },
-  });
-
-  const [updateFields, setUpdateFields] = useState({
-    userId: editUserData !== undefined ? editUserData.userId : null,
-    username: editUserData !== undefined ? editUserData.username : "",
-    email: editUserData !== undefined ? editUserData.email : "",
-    phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
-    roles: editUserData !== undefined ? editUserData.roles : "",
-  });
-
-  useEffect(() => {
-    dispatch(updateUserDataById());
-  }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(getUserData());
-  }, [dispatch]);
-
-
-  const headerConfig = [
-    { label: "Name", key: "username" },
-    { label: "Email", key: "email" },
-    { label: "Phone", key: "phoneNumber" },
-    { label: "Role", key: "roles" },
-  ];
-
   const handleRefresh = () => {
     dispatch(getUserData());
   };
@@ -221,21 +173,16 @@ const UserManagement = (props) => {
   const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
   const Role = userUpdateData?.values?.roles?.replace("ROLE_", "");
 
-  const [sortConfig, setSortConfig] = useState({
-    key: null,
-    direction: 'ascending'
-  });
-
   const sortData = (key) => {
-    let direction = 'ascending';
-    if (sortConfig.key === key && sortConfig.direction === 'ascending') {
-      direction = 'descending';
+    let direction = "ascending";
+    if (sortConfig.key === key && sortConfig.direction === "ascending") {
+      direction = "descending";
     }
     setSortConfig({ key, direction });
 
     const sortedData = [...userDataList].sort((a, b) => {
-      if (a[key] < b[key]) return direction === 'ascending' ? -1 : 1;
-      if (a[key] > b[key]) return direction === 'ascending' ? 1 : -1;
+      if (a[key] < b[key]) return direction === "ascending" ? -1 : 1;
+      if (a[key] > b[key]) return direction === "ascending" ? 1 : -1;
       return 0;
     });
     setUserDataList(sortedData);
@@ -249,7 +196,6 @@ const UserManagement = (props) => {
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
                 Total Users ({usersDataList?.length}){" "}
-                
                 <Badge color="warning" id="reachabledevice">
                   <span>Admin</span> {" : "} {admins?.length}
                 </Badge>
@@ -304,7 +250,7 @@ const UserManagement = (props) => {
                         <button
                           type="button"
                           className="btn btn-success d-flex align-items-center gap-1"
-                          onClick={() => tog_list()}
+                          onClick={() => setShowModalList(!showModalList)}
                           id="addnewdevices"
                         >
                           <i className="ri-user-add-fill"></i> Add
@@ -355,10 +301,10 @@ const UserManagement = (props) => {
                   >
                     <thead className="table-light">
                       <tr>
-                        {headerConfig.map((column) => (
+                        {HEADER_CONFIG.map((column) => (
                           <th
                             className="sort text-center"
-                            style={{cursor: 'pointer'}}
+                            style={{ cursor: "pointer" }}
                             onClick={() => sortData(column.key)}
                             key={column.key}
                           >
@@ -372,13 +318,22 @@ const UserManagement = (props) => {
                       {(userDataList || []).map((user) => {
                         return (
                           <tr key={user.userId}>
-                            <td className="text-center" style={{ fontSize: "15px" }}>
+                            <td
+                              className="text-center"
+                              style={{ fontSize: "15px" }}
+                            >
                               {user?.username}
                             </td>
-                            <td className="text-center" style={{ fontSize: "15px" }}>
+                            <td
+                              className="text-center"
+                              style={{ fontSize: "15px" }}
+                            >
                               {user?.email}
                             </td>
-                            <td className="text-center" style={{ fontSize: "15px" }}>
+                            <td
+                              className="text-center"
+                              style={{ fontSize: "15px" }}
+                            >
                               {user?.phoneNumber}
                             </td>
                             <td className="text-center">
@@ -402,7 +357,9 @@ const UserManagement = (props) => {
                                       className="btn btn-sm btn-success edit-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#showModal"
-                                      disabled={user.username === currentUser.username}
+                                      disabled={
+                                        user.username === currentUser.username
+                                      }
                                     >
                                       Edit
                                     </button>
@@ -415,7 +372,9 @@ const UserManagement = (props) => {
                                       className="btn btn-sm btn-danger remove-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#deleteRecordModal"
-                                      disabled={user.username === currentUser.username}
+                                      disabled={
+                                        user.username === currentUser.username
+                                      }
                                     >
                                       Remove
                                     </button>
@@ -438,16 +397,16 @@ const UserManagement = (props) => {
 
       {/* Add Modal */}
       <Modal
-        isOpen={modal_list}
+        isOpen={showModalList}
         toggle={() => {
-          tog_list();
+          setShowModalList(!showModalList);
         }}
         centered
       >
         <ModalHeader
           className="bg-light p-3"
           toggle={() => {
-            tog_list();
+            setShowModalList(!showModalList);
           }}
         >
           {" "}
@@ -478,7 +437,13 @@ const UserManagement = (props) => {
 
             <div className="mb-3">
               <label htmlFor="username" className="form-label">
-                User Name
+                User Name{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="text"
@@ -494,6 +459,12 @@ const UserManagement = (props) => {
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
                 Email
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="email"
@@ -508,7 +479,13 @@ const UserManagement = (props) => {
 
             <div className="mb-3">
               <label htmlFor="password" className="form-label">
-                Password
+                Password{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="text"
@@ -533,12 +510,17 @@ const UserManagement = (props) => {
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Phone no.with country code +91 8888888888"
                 pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
-                required
               />
             </div>
             <div>
               <label htmlFor="role" className="form-label">
-                Role
+                Role{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <select
                 className="form-select"
@@ -560,7 +542,7 @@ const UserManagement = (props) => {
               <button
                 type="button"
                 className="btn btn-light"
-                onClick={() => setmodal_list(false)}
+                onClick={() => setShowModalList(false)}
               >
                 Close
               </button>
@@ -572,7 +554,6 @@ const UserManagement = (props) => {
           </ModalFooter>
         </form>
       </Modal>
-      <ToastContainer />
       {/* Edit Modal */}
       <Modal
         isOpen={modal_edit}
@@ -596,7 +577,13 @@ const UserManagement = (props) => {
           <ModalBody>
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
-                Email
+                Email{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <input
                 type="email"
@@ -627,7 +614,13 @@ const UserManagement = (props) => {
             </div>
             <div className="mb-3">
               <label htmlFor="newPassword" className="form-label">
-                New Password
+                New Password{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <div className="input-group">
                 <input
@@ -649,13 +642,19 @@ const UserManagement = (props) => {
             </div>
             <div>
               <label htmlFor="role" className="form-label">
-                Role
+                Role{" "}
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
               </label>
               <select
                 className="form-control"
                 data-trigger
                 name="role"
-                // value={userUpdateData.values.roles}
+                value={userUpdateData.values.roles}
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
@@ -681,40 +680,6 @@ const UserManagement = (props) => {
             </div>
           </ModalFooter>
         </form>
-      </Modal>
-
-      <Modal
-        isOpen={modal_delete}
-        toggle={() => {
-          tog_delete();
-        }}
-        className="modal fade zoomIn"
-        id="deleteRecordModal"
-        centered
-      >
-        <ModalHeader
-          toggle={() => {
-            tog_delete();
-          }}
-        ></ModalHeader>
-        <ModalBody>
-                   <div className="d-flex gap-2 justify-content-center mt-4 mb-2">
-            <button
-              type="button"
-              className="btn w-sm btn-light"
-              onClick={() => setmodal_delete(false)}
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              className="btn w-sm btn-danger "
-              id="delete-record"
-            >
-              Yes, Delete It!
-            </button>
-          </div>
-        </ModalBody>
       </Modal>
     </React.Fragment>
   );

@@ -1,129 +1,135 @@
 import axios from "axios";
 import { api } from "../config";
 
-// Set base URL
+// Base configuration
 axios.defaults.baseURL = api.API_URL;
-
-// Default headers
 axios.defaults.headers.post["Content-Type"] = "application/json";
 axios.defaults.headers.post["Accept"] = "*/*";
 axios.defaults.headers.post["maxBodyLength"] = Infinity;
 
-// Retrieve auth token from session storage
-const authUser = JSON.parse(sessionStorage.getItem("authUser") || "{}");
-if (authUser.token) {
-  axios.defaults.headers.common["Authorization"] = "Bearer " + authUser.token;
-}
+let isRefreshing = false;
+let failedQueue = [];
 
-// Intercepting responses to handle errors globally
-axios.interceptors.response.use(
-  function (response) {
-    return response.data ? response.data : response;
-  },
-  function (error) {
-    let message;
-    const status = error.response?.status;
-    switch (status) {
-      case 500:
-        message = "Internal Server Error";
-        break;
-      case 401:
-        message = "Invalid credentials";
-        break;
-      case 404:
-        message = "Sorry! The data you are looking for could not be found";
-        break;
-      default:
-        message =
-          error.response?.data?.message || error.message || "An error occurred";
+const processQueue = (error, token = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
     }
-    return Promise.reject(new Error(message));
+  });
+  failedQueue = [];
+};
+
+// Request interceptor to attach access token
+axios.interceptors.request.use(
+  (config) => {
+    const user = JSON.parse(sessionStorage.getItem("authUser"));
+    const token = user?.token;
+
+    if (token) {
+      config.headers["Authorization"] = "Bearer " + token;
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Response interceptor for error handling and token refresh
+axios.interceptors.response.use(
+  (response) => (response.data ? response.data : response),
+  async (error) => {
+    const originalRequest = error.config;
+    const user = JSON.parse(sessionStorage.getItem("authUser"));
+
+    const status = error?.response?.status;
+    const requestUrl = originalRequest?.url;
+    const serverMessage = error?.response?.data?.message;
+
+    // Token refresh logic for 401
+    if (status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({
+            resolve: (token) => {
+              originalRequest.headers["Authorization"] = "Bearer " + token;
+              resolve(axios(originalRequest));
+            },
+            reject: (err) => reject(err),
+          });
+        });
+      }
+
+      isRefreshing = true;
+
+      try {
+        const refreshToken = user?.refreshToken;
+
+        const response = await axios.post("/api/auth/refreshtoken", {
+          refreshToken,
+        });
+        console.log("response", response);
+        const newToken = response.accessToken;
+        const newrefreshToken = response.refreshToken;
+        console.log("user", user);
+        const newUser = {
+          ...user,
+          token: newToken,
+          refreshToken: newrefreshToken,
+        };
+        console.log("newUser", newUser);
+        sessionStorage.setItem("authUser", JSON.stringify(newUser));
+
+        axios.defaults.headers.common["Authorization"] = "Bearer " + newToken;
+        processQueue(null, newToken);
+
+        return axios(originalRequest);
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        sessionStorage.removeItem("authUser");
+        return Promise.reject(
+          new Error("Session expired. Please log in again.")
+        );
+      } finally {
+        isRefreshing = false;
+      }
+    }
+
+    // 404 redirection logic for device-related routes
+    if (status === 404 && requestUrl?.includes("/device")) {
+      window.dispatchEvent(new CustomEvent("redirect-to-devices"));
+      window.dispatchEvent(
+        new CustomEvent("show-redirect-message", { detail: serverMessage })
+      );
+    }
+
+    // Return simplified error object
+    return Promise.reject(
+      new Error(serverMessage || error.message || "Something went wrong")
+    );
   }
 );
 
-/**
- * Sets the default authorization token
- * @param {string} token
- */
-const setAuthorization = (token) => {
-  axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-};
-
+// APIClient class
 class APIClient {
-  /**
-   * Fetches all data from the given URL
-   * @param {string} url
-   * @returns {Promise}
-   */
   getAll = (url) => axios.get(url);
 
-  /**
-   * Fetches data from the given URL with optional query parameters
-   * @param {string} url
-   * @param {object} params
-   * @returns {Promise}
-   */
   get = (url, params) => {
-    let response;
-
-    let paramKeys = [];
-
-    if (params) {
-      Object.keys(params).map((key) => {
-        paramKeys.push(key + "=" + params[key]);
-        return paramKeys;
-      });
-
-      const queryString =
-        paramKeys && paramKeys.length ? paramKeys.join("&") : "";
-      response = axios.get(`${url}?${queryString}`, params);
-    } else {
-      response = axios.get(`${url}`, params);
-    }
-
-    return response;
+    const queryString = params
+      ? Object.entries(params)
+          .map(([key, val]) => `${key}=${val}`)
+          .join("&")
+      : "";
+    return axios.get(`${url}${queryString ? `?${queryString}` : ""}`);
   };
- 
-  /**
-   * Sends a POST request to create a new resource
-   * @param {string} url
-   * @param {object} data
-   * @returns {Promise}
-   */
+
   create = (url, data) => axios.post(url, data);
-
-  /**
-   * Updates a resource with PATCH request
-   * @param {string} url
-   * @param {object} data
-   * @returns {Promise}
-   */
   update = (url, data) => axios.patch(url, data);
-
-  /**
-   * Replaces a resource with a PUT request
-   * @param {string} url
-   * @param {object} data
-   * @returns {Promise}
-   */
   put = (url, data) => axios.put(url, data);
-
-  /**
-   * Deletes a resource
-   * @param {string} url
-   * @param {object} config
-   * @returns {Promise}
-   */
-  delete = (url, config) => axios.delete(url, { ...config });
+  delete = (url, data) => axios.delete(url, { data });
 }
 
-/**
- * Retrieves the logged-in user from session storage
- * @returns {object | null}
- */
-const getLoggedinUser = () => {
-  const user = sessionStorage.getItem("authUser");
-  return user ? JSON.parse(user) : null;
-};
-
-export { APIClient, setAuthorization, getLoggedinUser };
+export { APIClient };

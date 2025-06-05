@@ -1,19 +1,25 @@
-import { call, put, takeEvery, takeLatest } from "redux-saga/effects";
+import { call, put, takeEvery } from "redux-saga/effects";
 
 // Login Redux States
-import { LOGIN_USER, LOGOUT_USER, SOCIAL_LOGIN } from "./actionTypes";
-import { apiError, loginSuccess, logoutUserSuccess } from "./actions";
+import { LOGIN_USER, LOGOUT_USER } from "./actionTypes";
+import {
+  apiError,
+  loginInit,
+  loginSuccess,
+  logoutUserSuccess,
+} from "./actions";
 
 //Include Both Helper File with needed methods
 import {
   postFakeLogin,
   postJwtLogin,
-  postSocialLogin,
+  postJwtLogOut,
 } from "../../../helpers/backend_helper";
 
 function* loginUser({ payload: { user, history } }) {
   try {
     if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
+      yield put(loginInit());
       const response = yield call(postJwtLogin, {
         username: user.email,
         password: user.password,
@@ -43,12 +49,22 @@ function* loginUser({ payload: { user, history } }) {
   }
 }
 
-function* logoutUser() {
+function* logoutUser(action) {
+  const { payload } = action || {};
+  const { refreshToken, navigate } = payload;
+
   try {
+    if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
+      yield call(postJwtLogOut, { refreshToken });
+    }
+
     sessionStorage.removeItem("authUser");
-    if (process.env.REACT_APP_DEFAULTAUTH != "firebase") {
+
+    if (process.env.REACT_APP_DEFAULTAUTH !== "firebase") {
       yield put(logoutUserSuccess(LOGOUT_USER, true));
     }
+
+    navigate("/login");
   } catch (error) {
     yield put(apiError(LOGOUT_USER, error));
   }

@@ -18,13 +18,16 @@ import {
   DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_FAIL,
   DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_SUCCESS,
   GET_ALARMS_EVENT_DATA_ACTION_SUCCESS,
-  GET_ALARMS_EVENT_DATA_ACTION_FAIL
+  GET_ALARMS_EVENT_DATA_ACTION_FAIL,
+  GET_EVENT_LOG_DATA_SUCCESS,
+  GET_EVENT_LOG_DATA_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
   getAlarmsData: [],
   getSysLogData: [],
   getAlarmsEventsData: [],
+  eventLogList: [],
   deleteAlarmsEventsData: [],
   deleteParticularAlarmData: [],
   deleteParticulardeviceallAlarmData: [],
@@ -38,7 +41,7 @@ const INIT_STATE = {
 const TopologyLogsData = (state = INIT_STATE, action) => {
   // TOPOLOGY LOGS
   switch (action.type) {
-    // POST ALARMS DATA 
+    // POST ALARMS DATA
     case POST_LOGS_DATA_ACTION_TYPE_SUCCESS:
       return {
         ...state,
@@ -79,15 +82,24 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
     case GET_ALARMS_EVENT_DATA_ACTION_SUCCESS:
       return {
         ...state,
-        getAlarmsEventsData: action.payload
-      }
+        getAlarmsEventsData: action.payload,
+      };
 
     case GET_ALARMS_EVENT_DATA_ACTION_FAIL:
       return {
         ...state,
-        error: action.payload
-      }
-
+        error: action.payload,
+      };
+    case GET_EVENT_LOG_DATA_SUCCESS:
+      return {
+        ...state,
+        eventLogList: action.payload,
+      };
+    case GET_EVENT_LOG_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
     case POST_ALARM_EVENTS_DATA_SUCCESS:
       return {
         ...state,
@@ -112,7 +124,6 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
-
     case POST_ALARM_EVENTS_LATEST5_DATA_SUCCESS:
       return {
         ...state,
@@ -128,33 +139,33 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
     case DELETE_ALL_DEVICES_ALARMS_EVENTS_SUCCESS:
       return {
         ...state,
-        deleteAllDevicesAlarmsEventsData: action.payload
-      }
+        deleteAllDevicesAlarmsEventsData: action.payload,
+      };
     case DELETE_ALL_DEVICES_ALARMS_EVENTS_FAIL:
       return {
         ...state,
-        error: action.payload
-      }
+        error: action.payload,
+      };
     case DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_FAIL:
       return {
         ...state,
-        error: action.payload
-      }
+        error: action.payload,
+      };
     case DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_SUCCESS:
       return {
         ...state,
-        deleteParticularAlarmData: action.payload
-      }
+        deleteParticularAlarmData: action.payload,
+      };
     case DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_FAIL:
       return {
         ...state,
-        error: action.payload
-      }
+        error: action.payload,
+      };
     case DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_SUCCESS:
       return {
         ...state,
-        deleteParticulardeviceallAlarmData: action.payload
-      }
+        deleteParticulardeviceallAlarmData: action.payload,
+      };
     default:
       return state;
   }
