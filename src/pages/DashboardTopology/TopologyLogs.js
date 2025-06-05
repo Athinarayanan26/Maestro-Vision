@@ -133,7 +133,7 @@ const TopologyLogs = () => {
                   </button>
                   <span>
                     Page {EventLogData?.currentPage + 1} of{" "}
-                    {EventLogData?.totalPages}
+                    {EventLogData?.totalPages ? EventLogData?.totalPages : 1}
                   </span>
                   <button
                     className="page-item pagination-next"

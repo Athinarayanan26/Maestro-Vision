@@ -12,7 +12,7 @@ import {
   Spinner,
 } from "reactstrap";
 import ParticlesAuth from "../AuthenticationInner/ParticlesAuth";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import * as Yup from "yup";
@@ -154,7 +154,6 @@ const Login = (props) => {
           </Card>
         </div>
       </ParticlesAuth>
-      <ToastContainer />
     </React.Fragment>
   );
 };

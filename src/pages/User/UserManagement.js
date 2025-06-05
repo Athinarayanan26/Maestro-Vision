@@ -14,9 +14,7 @@ import {
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
-// Formik validation
 import { useFormik } from "formik";
-
 import {
   addUserData,
   getUserData,
@@ -29,14 +27,13 @@ import { AiTwotoneStar } from "react-icons/ai";
 
 const UserManagement = (props) => {
   document.title = "MV-NMS | User Management";
+
   const dispatch = useDispatch();
   const [showPassword, setShowPassword] = useState(false);
   const [usersDataListSearch, setUsersDataListSearch] = useState([]);
   const [userDataList, setUserDataList] = useState([]);
-  const [modal_list, setmodal_list] = useState(false);
+  const [showModalList, setShowModalList] = useState(false);
   const [modal_edit, setmodal_edit] = useState(false);
-  const [modal_delete, setmodal_delete] = useState(false);
-  const [modal_update, setmodal_update] = useState(false);
   const [sortConfig, setSortConfig] = useState({
     key: null,
     direction: "ascending",
@@ -46,10 +43,14 @@ const UserManagement = (props) => {
   const usersDataList = useSelector((state) => state.Users.usersDataList);
   const editUserData = useSelector((state) => state.Users.editUserData);
 
+  const [admins, users] = [
+    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
+    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
+  ];
+
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
       if (!isEmpty(user)) {
         obj.data.username = user.username;
         sessionStorage.removeItem("authUser");
@@ -58,9 +59,15 @@ const UserManagement = (props) => {
     }
   }, [user]);
 
-  const tog_list = () => {
-    setmodal_list(!modal_list);
-  };
+  useEffect(() => {
+    setUsersDataListSearch(usersDataList);
+    setUserDataList(usersDataList);
+  }, [usersDataList]);
+
+  useEffect(() => {
+    dispatch(getUserData());
+  }, [dispatch]);
+
   const tog_edit = () => {
     editUserData.userId = "";
     editUserData.userName = "";
@@ -68,11 +75,9 @@ const UserManagement = (props) => {
     editUserData.phoneNumber = "";
     setmodal_edit(!modal_edit);
   };
+
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
-  };
-  const tog_delete = () => {
-    setmodal_delete(!modal_delete);
   };
 
   const userEdit = async (userId) => {
@@ -105,27 +110,9 @@ const UserManagement = (props) => {
       setTimeout(() => {
         dispatch(getUserData());
       }, 3000);
-      setmodal_list(false);
+      setShowModalList(false);
     },
   });
-
-  useEffect(() => {
-    setUsersDataListSearch(usersDataList);
-    setUserDataList(usersDataList);
-  }, [usersDataList]);
-
-  useEffect(() => {
-    dispatch(updateUserDataById());
-  }, [dispatch]);
-
-  useEffect(() => {
-    dispatch(getUserData());
-  }, [dispatch]);
-
-  const [admins, users] = [
-    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
-    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
-  ];
 
   const userUpdateData = useFormik({
     enableReinitialize: true,
@@ -263,7 +250,7 @@ const UserManagement = (props) => {
                         <button
                           type="button"
                           className="btn btn-success d-flex align-items-center gap-1"
-                          onClick={() => tog_list()}
+                          onClick={() => setShowModalList(!showModalList)}
                           id="addnewdevices"
                         >
                           <i className="ri-user-add-fill"></i> Add
@@ -410,16 +397,16 @@ const UserManagement = (props) => {
 
       {/* Add Modal */}
       <Modal
-        isOpen={modal_list}
+        isOpen={showModalList}
         toggle={() => {
-          tog_list();
+          setShowModalList(!showModalList);
         }}
         centered
       >
         <ModalHeader
           className="bg-light p-3"
           toggle={() => {
-            tog_list();
+            setShowModalList(!showModalList);
           }}
         >
           {" "}
@@ -555,7 +542,7 @@ const UserManagement = (props) => {
               <button
                 type="button"
                 className="btn btn-light"
-                onClick={() => setmodal_list(false)}
+                onClick={() => setShowModalList(false)}
               >
                 Close
               </button>
@@ -667,7 +654,7 @@ const UserManagement = (props) => {
                 className="form-control"
                 data-trigger
                 name="role"
-                // value={userUpdateData.values.roles}
+                value={userUpdateData.values.roles}
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
@@ -693,40 +680,6 @@ const UserManagement = (props) => {
             </div>
           </ModalFooter>
         </form>
-      </Modal>
-
-      <Modal
-        isOpen={modal_delete}
-        toggle={() => {
-          tog_delete();
-        }}
-        className="modal fade zoomIn"
-        id="deleteRecordModal"
-        centered
-      >
-        <ModalHeader
-          toggle={() => {
-            tog_delete();
-          }}
-        ></ModalHeader>
-        <ModalBody>
-          <div className="d-flex gap-2 justify-content-center mt-4 mb-2">
-            <button
-              type="button"
-              className="btn w-sm btn-light"
-              onClick={() => setmodal_delete(false)}
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              className="btn w-sm btn-danger "
-              id="delete-record"
-            >
-              Yes, Delete It!
-            </button>
-          </div>
-        </ModalBody>
       </Modal>
     </React.Fragment>
   );

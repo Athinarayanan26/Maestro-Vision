@@ -59,10 +59,10 @@ function* AddUser({ payload: user }) {
   try {
     const response = yield call(adduserData, user);
     yield put(addUserSuccessful(response));
-    toast("Added Successfully", { autoClose: 3000 });
+    toast.success("Added Successfully", { autoClose: 3000 });
   } catch (error) {
     yield put(addUserFail(error));
-    toast(" Add user Failed", { autoClose: 3000 });
+    toast.error(" Add user Failed", { autoClose: 3000 });
   }
 }
 function* onGetUser() {

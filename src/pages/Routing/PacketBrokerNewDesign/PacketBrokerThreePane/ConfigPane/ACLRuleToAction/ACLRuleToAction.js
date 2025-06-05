@@ -235,11 +235,11 @@ const ACLRuleToAction = () => {
         isNew: true,
       },
     }));
-
+    setModalType("Edit");
+    setIsNewRule(true);
     setCurrentRuleEditing(newRuleId);
     setConfigModalOpen(true);
     setNewRuleId("");
-    setIsNewRule(false);
     setShowNewRuleInput(false);
   };
 
@@ -354,6 +354,7 @@ const ACLRuleToAction = () => {
   const handleRuleAction = (ruleId, type) => {
     setCurrentRuleEditing(ruleId);
     setConfigModalOpen(true);
+    setIsNewRule(false);
     setModalType(type);
   };
 
@@ -411,7 +412,6 @@ const ACLRuleToAction = () => {
                 type="text"
                 value={newRuleId}
                 onChange={(e) => {
-                  setIsNewRule(true);
                   setNewRuleId(e.target.value);
                 }}
                 placeholder="Enter Rule ID"
@@ -532,22 +532,22 @@ const ACLRuleToAction = () => {
                 {paginatedRules.map(([ruleId, ruleData]) => (
                   <tr key={ruleId}>
                     {" "}
-                    <td>
+                    <td className="p-1">
                       <Input
                         type="checkbox"
                         checked={selectedRows.includes(ruleId)}
                         onChange={() => handleRowSelect(ruleId)}
                       />
                     </td>
-                    <td>{ruleId}</td>
-                    <td>
+                    <td className="p-1">{ruleId}</td>
+                    <td className="p-1">
                       {pro_getaclstatsdata?.[ruleId] ? (
                         pro_getaclstatsdata[ruleId]
                       ) : (
                         <>0</>
                       )}
                     </td>{" "}
-                    <td>
+                    <td className="p-1">
                       {" "}
                       <div className="d-flex gap-2">
                         <Input
@@ -570,7 +570,7 @@ const ACLRuleToAction = () => {
                         </Input>
                       </div>
                     </td>
-                    <td>
+                    <td className="p-1">
                       {" "}
                       <button
                         style={{
@@ -588,7 +588,7 @@ const ACLRuleToAction = () => {
                         <i className="ri-eye-line"></i>
                       </button>
                     </td>
-                    <td>
+                    <td className="p-1">
                       <div className="d-flex gap-2">
                         <button
                           style={{
@@ -644,7 +644,7 @@ const ACLRuleToAction = () => {
         isOpen={configModalOpen}
         toggle={toggleConfigModal}
         title={`${
-          modalType !== "View" && modalType
+          modalType !== "View" ? modalType : ""
         } Rule: ${currentRuleEditing}`}
       >
         {modalType === "View" ? (

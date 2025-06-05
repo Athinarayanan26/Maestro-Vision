@@ -498,6 +498,7 @@ function ExistingGroup({ data, isConnectable }) {
                       "deviceId",
                       "isCLI",
                       "pushVlan",
+                      "ruleIdList",
                     ].includes(key)
                 )
                 .map(([key, value]) => (
