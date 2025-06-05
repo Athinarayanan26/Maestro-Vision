@@ -20,16 +20,16 @@ import axios from "axios";
 import { toast } from "react-toastify";
 
 const ACLIngressViewer = () => {
-  const { EditMap, deviceId, isAdmin, setEditMap, MapIdList } =
+  const { EditMap, deviceId, selectedGroup, selectedAction, setEditMap } =
     useAdvancedPacketBroker();
   const dispatch = useDispatch();
 
   // Form data state
   const [createMapformData, setCreateMapFormData] = useState({
     deviceId: deviceId,
-    groupId: EditMap?.["Group ID"] || "",
-    from: EditMap?.from || "",
-    to: EditMap?.to || "",
+    groupId: EditMap?.["Group ID"] || selectedGroup?.split("_")?.[1],
+    from: EditMap?.from || selectedGroup?.split("_")?.[1],
+    to: EditMap?.to || selectedAction?.join(","),
     description: EditMap?.description || "",
     isUpdate: EditMap?.groupId ? true : false,
   });
@@ -43,7 +43,6 @@ const ACLIngressViewer = () => {
     description: "",
   });
 
-  const [isLoading, setIsLoading] = useState(false);
   const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
   // Sync form state when EditMap or deviceId changes
@@ -243,7 +242,6 @@ const ACLIngressViewer = () => {
     !createMapformData.groupId ||
     !createMapformData.from ||
     !createMapformData.to;
-  console.log("createMapformData", createMapformData);
 
   return (
     <Formik

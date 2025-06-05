@@ -454,43 +454,47 @@ const ACLRuleToAction = () => {
               </Button>
             </div>
           )}
-          <div className="d-flex flex-column flex-md-row align-items-center">
-            <Pagination className="mb-2 mb-md-0 me-md-2">
-              <Pagination.First
-                onClick={() => setCurrentPage(1)}
-                disabled={currentPage === 1}
-              />
-              <Pagination.Prev
-                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                disabled={currentPage === 1}
-              />
+          {totalPages > 0 && (
+            <div className="d-flex flex-column flex-md-row align-items-center">
+              <Pagination className="mb-2 mb-md-0 me-md-2">
+                <Pagination.First
+                  onClick={() => setCurrentPage(1)}
+                  disabled={currentPage === 1}
+                />
+                <Pagination.Prev
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.max(prev - 1, 1))
+                  }
+                  disabled={currentPage === 1}
+                />
 
-              {/* Dynamically generated page number buttons */}
-              {Array.from({ length: totalPages }, (_, idx) => {
-                const pageNum = idx + 1;
-                return (
-                  <Pagination.Item
-                    key={pageNum}
-                    active={currentPage === pageNum}
-                    onClick={() => setCurrentPage(pageNum)}
-                  >
-                    {pageNum}
-                  </Pagination.Item>
-                );
-              })}
+                {/* Dynamically generated page number buttons */}
+                {Array.from({ length: totalPages }, (_, idx) => {
+                  const pageNum = idx + 1;
+                  return (
+                    <Pagination.Item
+                      key={pageNum}
+                      active={currentPage === pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                    >
+                      {pageNum}
+                    </Pagination.Item>
+                  );
+                })}
 
-              <Pagination.Next
-                onClick={() =>
-                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                }
-                disabled={currentPage === totalPages}
-              />
-              <Pagination.Last
-                onClick={() => setCurrentPage(totalPages)}
-                disabled={currentPage === totalPages}
-              />
-            </Pagination>
-          </div>
+                <Pagination.Next
+                  onClick={() =>
+                    setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+                  }
+                  disabled={currentPage === totalPages}
+                />
+                <Pagination.Last
+                  onClick={() => setCurrentPage(totalPages)}
+                  disabled={currentPage === totalPages}
+                />
+              </Pagination>
+            </div>
+          )}
         </div>
       </div>
       <div>

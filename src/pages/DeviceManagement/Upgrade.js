@@ -16,7 +16,7 @@ import { Spinner } from "reactstrap";
 import { IoReloadCircleOutline } from "react-icons/io5";
 import { rebootDevice } from "../../store/actions";
 import { useParams } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Button from "react-bootstrap/Button";
 import Loader from "../../Components/Common/Loader";
@@ -720,7 +720,8 @@ const Upgrade = (props) => {
       },
       body: JSON.stringify(payload),
     };
-    api.create(DEVICE_CONFIG_DATA, payload)
+    api
+      .create(DEVICE_CONFIG_DATA, payload)
       .then((response) => {
         return response;
       })
@@ -973,7 +974,6 @@ const Upgrade = (props) => {
           </Card>
         </Col>
       </Row>
-      <ToastContainer />
 
       {/* Add Modal */}
       <Modal
@@ -1232,7 +1232,6 @@ const Upgrade = (props) => {
         )}
       </Modal>
 
-      <ToastContainer />
       {/* Edit Modal */}
       <Modal isOpen={modal_edit} id="imgVersioning">
         <ModalHeader

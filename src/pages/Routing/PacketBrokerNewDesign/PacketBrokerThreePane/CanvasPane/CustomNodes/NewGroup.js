@@ -43,7 +43,7 @@ function NewGroup({ data, isConnectable }) {
 
   useEffect(() => {
     if (incomerNode) {
-      setEditMap(data?.mapData);
+      setEditMap(() => data?.mapData);
       setConfTab("GroupMap");
       setConfigModal(true);
       setSelectedGroup(() => formattedGroupName);
