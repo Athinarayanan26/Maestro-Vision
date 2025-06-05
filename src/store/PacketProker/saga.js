@@ -250,7 +250,7 @@ function* fetchMapData() {
     yield put(getMapConfigInit());
     const response = yield call(getMapConfigData);
     yield put(getMapConfigSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 2000 });
     }
   } catch (error) {
@@ -263,7 +263,7 @@ function* onSetMapConfigData({ payload: data }) {
     yield put(setMapConfigInit());
     const response = yield call(setMapConfigData, data);
     yield put(setMapConfigSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 2000 });
     }
   } catch (error) {
@@ -318,7 +318,7 @@ function* onGetMap() {
     yield put(getMapInit());
     const response = yield call(getMapDataList);
     yield put(getMapSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 2000 });
     }
   } catch (error) {
@@ -361,7 +361,7 @@ function* onDeleteMap({ payload: data }) {
     yield put(deleteMapInit());
     const response = yield call(deleteMapData, data);
     yield put(deleteMapSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 2000 });
     }
   } catch (error) {
@@ -694,7 +694,7 @@ function* onCreateSNMPCOMM({ payload: data }) {
     yield put(createSNMPCOMMInit());
     const response = yield call(createsnmpcommdata, data);
     yield put(createSNMPCOMMSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
@@ -710,7 +710,7 @@ function* onDeleteSNMPCOMM({ payload: data }) {
   try {
     const response = yield call(deletesnmpcommdata, data);
     yield put(deleteSNMPCOMMSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
@@ -739,7 +739,7 @@ function* onPutSNMPTRAP({ payload: data }) {
     yield put(putSNMPTRAPInit());
     const response = yield call(putsnmptrapdata, data);
     yield put(putSNMPTRAPSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
@@ -756,7 +756,7 @@ function* onCreateSNMPTRAP({ payload: data }) {
     yield put(createSNMPTRAPInit());
     const response = yield call(createsnmptrapdata, data);
     yield put(createSNMPTRAPSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
@@ -773,7 +773,7 @@ function* onDeleteSNMPTRAP({ payload: data }) {
     yield put(deleteSNMPTRAPInit());
     const response = yield call(deletesnmptrapdata, data);
     yield put(deleteSNMPTRAPSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
@@ -924,7 +924,7 @@ function* onSetMapByDeviceID({ payload: { data } }) {
     yield put(getMapByDeviceIDInit());
     const response = yield call(getMapDataByDeviceID, data);
     yield put(getMapByDeviceIDSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
@@ -971,12 +971,12 @@ function* onGetOverviewData({ payload: data }) {
     yield put(getOverviewInit());
     const response = yield call(getOverviewData, data);
     yield put(getOverviewSuccess(response));
-    if (response.message != undefined) {
+    if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
     yield put(getOverviewFailure(error));
-    if (error != undefined) {
+    if (error) {
       toast.error("Status: " + error, { autoClose: 1000 });
     }
   }

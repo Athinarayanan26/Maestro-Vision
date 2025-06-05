@@ -6,7 +6,7 @@ const api = new APIClient();
 
 // Gets the logged in user data from local session
 export const getLoggedInUser = () => {
-  const user = localStorage.getItem("user");
+  const user = sessionStorage.getItem("authUser");
   if (user) return JSON.parse(user);
   return null;
 };
@@ -60,6 +60,9 @@ export const postJwtRegister = (url, data) => {
 
 // Login Method
 export const postJwtLogin = (data) => api.create(url.POST_FAKE_JWT_LOGIN, data);
+
+export const postJwtLogOut = (data) =>
+  api.create(url.POST_FAKE_JWT_LOGOUT, data);
 
 // postForgetPwd
 export const postJwtForgetPwd = (data) =>
@@ -497,9 +500,7 @@ export const getEdgesData = () => api.get(url.GET_EDGES_DATA);
 export const getDevicesData = () => api.get(url.GET_DEVICES_DATA);
 export const deleteDevicesData = (deviceIds) => {
   return api.delete(url.DELETE_DEVICES_DATA, {
-    data: {
-      deviceId: [deviceIds.payload],
-    },
+    deviceId: deviceIds.payload,
   });
 };
 export const getDeviceProcessInfo = (deviceid, filterby) =>
@@ -676,6 +677,15 @@ export const SyslogDeviceMgmtIPHelper = (server_ips) => {
 
 export const getAlarmsEventsDataHelper = (data) => {
   return api.get(url.ALARM_EVENTS_URL, data);
+};
+
+export const getEventsLogDataHelper = (params) => {
+  const queryString = new URLSearchParams(params).toString();
+  return api.get(`${url.EVENTS_LOG_URL}?${queryString}`);
+};
+
+export const clearEventsLogDataHelper = () => {
+   return api.delete(url.EVENTS_LOG_URL);
 };
 
 export const PostAlarmEventsHeper = (pageNo) => {

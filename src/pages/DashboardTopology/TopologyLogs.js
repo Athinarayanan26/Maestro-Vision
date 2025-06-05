@@ -1,162 +1,200 @@
-import { React, useEffect, useState } from "react";
-import Loader from "../../Components/Common/Loader";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col } from "react-bootstrap";
-import { getAlarmsData } from "../../store/TopologyLogs/action";
-const TopologyLogs = (props) => {
+import {
+  clearEventLog,
+  getEventLogData,
+} from "../../store/TopologyLogs/action";
+import CommonModal from "../../Components/Common/CommonModal";
+import Loader from "../../Components/Common/Loader";
+
+const TopologyLogs = () => {
   document.title =
-    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "MV-NMS"
-      : "MV-NMS" + " | Events";
+    process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS | Events";
+
   const dispatch = useDispatch();
-  const [loading, setLoading] = useState(true);
   const [popupVisible, setPopupVisible] = useState(false);
-  const [selectedDetails, setSelectedDetails] = useState([]);
-  const tableHeaders = ["Timestamp", "Device ", "Event Type", "Description"];
+  const [selectedDetails, setSelectedDetails] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [EventLogData, setEventLogData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const itemsPerPage = 15;
+
+  const EventLogList = useSelector(
+    (state) => state.TopologyLogsData?.eventLogList
+  );
 
   useEffect(() => {
-    dispatch(getAlarmsData());
-  }, []);
-
-  const AlarmsLogData = useSelector((state) => {
-    return state.TopologyLogsData?.getAlarmsData;
-  });
+    dispatch(getEventLogData({ page: currentPage, size: itemsPerPage }));
+  }, [dispatch, currentPage]);
 
   useEffect(() => {
-    if (AlarmsLogData?.length > 0) {
-      setLoading(false);
-    }
-  }, [AlarmsLogData]);
+    setEventLogData(EventLogList);
+  }, [EventLogList]);
 
-
-  if (!AlarmsLogData) return null;
-
-  const logstabledata = Object.values(AlarmsLogData).map((data, index) => {
-    const createddata = data.createdDate;
-    return (
-      <tr key={index} className="hover-effect">
-        <td align="left">{createddata}</td>
-        <td align="left">{data.deviceId}</td>
-        <td align="left" width="50px">{data.alarmType}</td>
-        <td align="left">
-          <i className={data?.description?.includes("successfully") ? "ri-check-fill success-icon fs-22" : "ri-close-fill failure-icon fs-22"}></i>
-          <p style={{ marginLeft: '20px' }}>{data?.description}</p>
-
-        </td>
-        <td align="left">{data?.result}</td>
-        <td align="left">
-          <button className="btn btn-sm btn-success edit-item-btn tooltipbutton">Details</button>
-          <div className="tooltip">
-            <p><b>Device: </b> {data.deviceId}</p>
-            <p><b>Date: </b> {data.createdDate}</p>
-            <p><b>Description: </b> {data.description}</p>
-            <p><b>Type: </b> {data.alarmType}   </p>
-            <p><b>Request: </b> {data.details}    </p>
-          </div>
-
-        </td>
-      </tr>
-    );
-  });
-
-
-
-  const showDetails = (deviceId,createdDate,description,alarmType,details) => {
-    setSelectedDetails((prevDetails) => [...prevDetails, {deviceId,createdDate,description,alarmType,details}]);
+  const showDetails = (item) => {
+    setSelectedDetails(item);
     setPopupVisible(true);
   };
 
   const closePopup = () => {
     setPopupVisible(false);
-    setSelectedDetails('');
+    setSelectedDetails(null);
   };
-  return (
-    <>
-        <Container fluid>
-        <Row>
-          <Col lg={12} style={{ paddingTop: '50px' }}>
-            <Card>
-              <div>
-                <table
-                  className="table align-left"
-                  id="customerTable"
-                >
-                  <thead>
-                    <tr>
-                      <th>Device ID</th>
-                      <th>Alarm Type</th>
-                      <th>Created Date</th>
-                      <th>Description</th>
-                      <th>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {Object.values(AlarmsLogData).map((item, index) => (
-                      <tr key={index}>
-                        <td>{item.deviceId}</td>
-                        <td>{item.alarmType}</td>
-                        <td>{new Date(item.createdDate).toLocaleString()}</td>
-                        <td align="left">
-                          <i className={item?.description?.includes("successfully") ? "ri-check-fill success-icon fs-22" : "ri-close-fill failure-icon fs-22"}></i>
-                          <p style={{ marginLeft: '20px' }}>{item?.description}</p>
 
+  const handleClear = async () => {
+    setLoading(true);
+    try {
+      await dispatch(clearEventLog());
+      setCurrentPage(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePageChange = (newPage) => {
+    if (newPage >= 0) {
+      setCurrentPage(newPage);
+    }
+  };
+
+  return (
+    <Container fluid>
+      <Row>
+        <Col lg={12} style={{ paddingTop: "50px" }}>
+          {" "}
+          <div className="d-flex justify-content-between p-2">
+            <h3>Events ({EventLogData?.totalElements})</h3>
+            <button
+              className="btn btn-sm btn-warning edit-item-btn"
+              onClick={() => handleClear()}
+            >
+              Clear
+            </button>
+          </div>
+          <Card>
+            <div style={{ padding: "10px" }}>
+              <table className="table align-left" id="customerTable">
+                <thead>
+                  <tr>
+                    <th>Device ID</th>
+                    <th>Event Type</th>
+                    <th>Event Date</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EventLogData?.logs?.length > 0 ? (
+                    EventLogData?.logs.map((item, index) => (
+                      <tr key={index}>
+                        <td>{item.DeviceId}</td>
+                        <td>{item.EventType}</td>
+                        <td>{new Date(item.EventTime).toLocaleString()}</td>
+                        <td>
+                          <p style={{ marginLeft: "20px" }}>
+                            {item?.Description}
+                          </p>
                         </td>
                         <td>
-                          <button className="btn btn-sm btn-success edit-item-btn" onClick={() => showDetails(item.deviceId,item.createdDate,item.description,item.alarmType,item.details)}>Show Details</button>
+                          <button
+                            className="btn btn-sm btn-success edit-item-btn"
+                            onClick={() => showDetails(item)}
+                          >
+                            Show Details
+                          </button>
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    ))
+                  ) : loading ? (
+                    <tr>
+                      <td colSpan="5" className="text-center p-5"></td>
+                      <Loader />
+                    </tr>
+                  ) : (
+                    <tr>
+                      <td colSpan="5" className="text-center p-5">
+                        No logs found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
 
-                {popupVisible && (
-                  <div style={overlayStyle} onClick={closePopup}>
-                    <div style={popupStyle} onClick={e => e.stopPropagation()}>
-                      
-                        {selectedDetails?.map((item, index) => (
-                        <table className=""  key={index}>    
-                        <h4>{item.alarmType.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, char => char.toUpperCase())}</h4>
-                        <tr><td><b>Device: </b>&nbsp; </td><td>{item.deviceId}</td></tr>
-                        <tr><td><b>Date: </b>&nbsp; </td><td> {item.createdDate}</td></tr>
-                        <tr><td><b>Description: </b>&nbsp; </td><td> {item.description}</td></tr>
-                        <tr><td><b>Type: </b>&nbsp;  </td><td>{item.alarmType}  </td> </tr>
-                        <tr><td><b>Request: </b>&nbsp; </td><td> {item.details}  </td>  </tr>
-                      </table>
-                    ))}
-                      <button className="btn btn-sm btn-info mt-1" onClick={closePopup}>Close</button>
-                    </div>
-                  </div>
-                )}
+              {/* Pagination */}
+              <div className="d-flex justify-content-end mt-3">
+                <div className="pagination-wrap hstack gap-2">
+                  <button
+                    className="page-item pagination-next"
+                    disabled={!EventLogData?.hasPrevious}
+                    onClick={() => handlePageChange(currentPage - 1)}
+                  >
+                    Previous
+                  </button>
+                  <span>
+                    Page {EventLogData?.currentPage + 1} of{" "}
+                    {EventLogData?.totalPages ? EventLogData?.totalPages : 1}
+                  </span>
+                  <button
+                    className="page-item pagination-next"
+                    disabled={!EventLogData?.hasNext}
+                    onClick={() => handlePageChange(currentPage + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
-    </>
+
+              {/* Details Popup */}
+              {selectedDetails && (
+                <CommonModal
+                  isOpen={popupVisible}
+                  toggle={closePopup}
+                  title={selectedDetails.EventType?.replace(/_/g, " ")
+                    .toLowerCase()
+                    .replace(/\b\w/g, (c) => c.toUpperCase())}
+                  size="lg"
+                  style={{ maxWidth: "500px" }}
+                >
+                  <div style={{ maxHeight: "500px", overflowY: "auto" }}>
+                    <table className="table table-bordered w-100">
+                      <tbody>
+                        {Object.entries(selectedDetails)
+                          .filter(
+                            ([_, value]) =>
+                              value !== null && value !== undefined
+                          )
+                          .map(([key, value]) => (
+                            <tr key={key}>
+                              <td>
+                                <b>{key}:</b>
+                              </td>
+                              <td
+                                style={{
+                                  whiteSpace: "pre-wrap",
+                                  wordBreak: "break-word",
+                                }}
+                              >
+                                {typeof value === "object"
+                                  ? JSON.stringify(value, null, 2)
+                                  : key.toLowerCase().includes("date") ||
+                                    key.toLowerCase().includes("time")
+                                  ? new Date(value).toLocaleString()
+                                  : value?.toString()}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CommonModal>
+              )}
+            </div>
+          </Card>
+        </Col>
+      </Row>
+    </Container>
   );
-};
-
-
-
-const overlayStyle = {
-  position: 'fixed',
-  top: 0,
-  left: 0,
-  width: '100%',
-  height: '100%',
-  backgroundColor: 'rgba(0, 0, 0, 0.5)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  zIndex: 1000
-};
-
-const popupStyle = {
-  backgroundColor: 'white',
-  padding: '20px',
-  borderRadius: '8px',
-  boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-  zIndex: 1001
 };
 
 export default TopologyLogs;

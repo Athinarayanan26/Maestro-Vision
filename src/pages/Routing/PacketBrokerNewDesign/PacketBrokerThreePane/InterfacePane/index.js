@@ -10,14 +10,17 @@ import {
 import ActionConfiguration from "../../../../DeviceManagement/Pro/LoadBalance/Action/ActionConfiguration";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
 import { Input, Card, CardBody, Label, Button, Spinner } from "reactstrap";
-import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
+import { PRO_DEVICE_LIST_URL } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from "../../../../../assets/images/packetbroker/por.svg";
 import { TabContent, TabPane } from "reactstrap";
 import { GoDotFill } from "react-icons/go";
 import "react-toastify/dist/ReactToastify.css";
 import { ModalHeader, Modal, UncontrolledTooltip } from "reactstrap";
 
-const InterfaceList = React.memo(function InterfaceList() {
+const InterfaceList = React.memo(function InterfaceList({
+  refreshDND,
+  onRefreshDND,
+}) {
   const {
     EditMap,
     setEditMap,
@@ -86,9 +89,19 @@ const InterfaceList = React.memo(function InterfaceList() {
   const tog_list = () => {
     setActionForm(!actionForm);
   };
+
   useEffect(() => {
     dispatch(getIngressConfigData({ deviceId: selectedDevice }));
   }, [selectedDevice]);
+
+  useEffect(() => {
+    if (refreshDND && selectedDevice) {
+      onRefreshDND?.();
+      dispatch(getActionData({ deviceId: selectedDevice }));
+      dispatch(getInterfaceData({ deviceId: selectedDevice }));
+      dispatch(getIngressConfigData({ deviceId: selectedDevice }));
+    }
+  }, [selectedDevice, refreshDND]);
 
   const actionLists = [];
   if (
@@ -111,10 +124,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         deviceId: deviceSearchId || null,
       };
 
-      const response = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
-        requestBody
-      );
+      const response = await axios.post(PRO_DEVICE_LIST_URL, requestBody);
 
       const devices = [
         ...(response?.deviceListResponseDTO || []),
@@ -210,7 +220,6 @@ const InterfaceList = React.memo(function InterfaceList() {
       setSelectedDevice(deviceId);
       setDeviceId(deviceId);
       setSelectedDeviceOSVersion(osVersion);
-
       if (deviceId) {
         if (osVersion === "OCTEONTX") {
           dispatch(getIngressConfigData(deviceId));
@@ -301,35 +310,6 @@ const InterfaceList = React.memo(function InterfaceList() {
     deviceList,
     pro_getrule2actiondata,
   ]);
-
-  const filteredActionList = () => {
-    actionLists.forEach((item) => {
-      const draggable = true;
-      const cursorStyle = draggable ? "move" : "not-allowed";
-      return (
-        <div
-          key={item}
-          draggable={draggable}
-          onDragStart={(event) => onDragStart(event, { item })}
-          style={{ cursor: cursorStyle, width: "auto" }}
-        >
-          <div className="row">
-            <div className="col d-flex p-2 ml-1">
-              <Por />
-              &nbsp;&nbsp;
-              <span
-                className="text-center pl-1"
-                htmlFor="text"
-                style={{ textDecoration: "underline " }}
-              >
-                {item}{" "}
-              </span>
-            </div>
-          </div>
-        </div>
-      );
-    });
-  };
 
   const renderInterface = useCallback(
     (iface) => {

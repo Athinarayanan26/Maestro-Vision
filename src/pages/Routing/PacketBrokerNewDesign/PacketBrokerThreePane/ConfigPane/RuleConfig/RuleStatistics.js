@@ -7,7 +7,8 @@ import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
 const HorizontalBarChart = () => {
-  const { EditMap, deviceId, ConfTab } = useAdvancedPacketBroker();
+  const { EditMap, deviceId, ConfTab, selectedDeviceOSVersion } =
+    useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [status, setStatus] = useState("select");
   const [statnumber, setStatnumber] = useState(5);
@@ -29,7 +30,8 @@ const HorizontalBarChart = () => {
         })
       );
     } else {
-      const ruleidlist = statid.trim() !== "" ? statid.split(",").map(Number) : [];
+      const ruleidlist =
+        statid.trim() !== "" ? statid.split(",").map(Number) : [];
       const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
       dispatch(
         getRuleStatData({
@@ -42,7 +44,7 @@ const HorizontalBarChart = () => {
   }, [ConfTab, status, statnumber, statid, deviceId, EditMap?.mapId, dispatch]);
 
   useEffect(() => {
-    if (ConfTab === "Statistics") {
+    if (ConfTab === "Statistics" && selectedDeviceOSVersion !== "OCTEONTX") {
       fetchData();
       const intervalId = setInterval(fetchData, 30000);
       return () => clearInterval(intervalId);
@@ -66,7 +68,6 @@ const HorizontalBarChart = () => {
     });
   }
 
-
   return (
     <React.Fragment>
       <Row>
@@ -87,7 +88,15 @@ const HorizontalBarChart = () => {
               id="toprules"
               autoComplete="off"
               type="number"
-              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+              onFocus={(e) =>
+                e.target.addEventListener(
+                  "wheel",
+                  function (e) {
+                    e.preventDefault();
+                  },
+                  { passive: false }
+                )
+              }
               value={statnumber}
               placeholder="Enter Count"
               min="1"
@@ -97,21 +106,38 @@ const HorizontalBarChart = () => {
             />
           </label>
         </Col>
-        <Col md={3} className="d-flex justify-content-center align-items-center">
+        <Col
+          md={3}
+          className="d-flex justify-content-center align-items-center"
+        >
           {status === "select" ? (
             <span className="radio-label w-100 text-center">
-                              <p style={{ fontSize: '14px', margin: 0 }}>
-                Map {EditMap?.mapId}: Top {isNaN(statnumber) ? "" : statnumber} Active Flows ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})
+              <p style={{ fontSize: "14px", margin: 0 }}>
+                Map {EditMap?.mapId}: Top {isNaN(statnumber) ? "" : statnumber}{" "}
+                Active Flows (
+                {statLabel
+                  .map((label) => label.replace("Rule ", ""))
+                  .join(", ")}
+                )
               </p>
-                </span>
+            </span>
           ) : (
             <span className="radio-label w-100 text-center">
-               <p style={{ fontSize: '14px', margin: 0 }}>Stats of Specified Rules ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})</p>
-              </span>
+              <p style={{ fontSize: "14px", margin: 0 }}>
+                Stats of Specified Rules (
+                {statLabel
+                  .map((label) => label.replace("Rule ", ""))
+                  .join(", ")}
+                )
+              </p>
+            </span>
           )}
         </Col>
         <Col md={6} className="d-flex justify-content-center">
-          <label htmlFor="ruleidsepbycomma" className="radio-label w-100 d-flex align-items-center">
+          <label
+            htmlFor="ruleidsepbycomma"
+            className="radio-label w-100 d-flex align-items-center"
+          >
             <input
               autoComplete="off"
               id="ruleidsepbycomma"
@@ -144,9 +170,12 @@ const HorizontalBarChart = () => {
       </Row>
       <Row>
         <Col md={12}>
-          <div className="chart-container" style={{ width: '100%' }}>
-            <BasicColumn2 data={statData}
-              label={statLabel} dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]' />
+          <div className="chart-container" style={{ width: "100%" }}>
+            <BasicColumn2
+              data={statData}
+              label={statLabel}
+              dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+            />
           </div>
         </Col>
       </Row>

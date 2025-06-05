@@ -1,12 +1,5 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
-import {
-  GET_OPTICAL_MONITOR_DATA_FAIL,
-  GET_OPTICAL_MONITOR_DATA_SUCCESS,
-  GET_OPTICAL_MONITOR_DATA,
-} from "./actionTypes";
-
+import { GET_OPTICAL_MONITOR_DATA } from "./actionTypes";
 import {
   getOpticalMonitorDataFail,
   getOpticalMonitorDataSuccess,

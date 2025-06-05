@@ -1,11 +1,60 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import { DELETE_ALL_DEVICES_ALARMS_EVENTS, GET_ALARMS_DATA, GET_SYSLOG_DATA, POST_ALARM_EVENTS_DATA, POST_ALARM_EVENTS_DEVICE_DATA, POST_ALARM_EVENTS_LATEST5_DATA, POST_LOGS_DATA_ACTION_TYPE, GET_ALARMS_EVENT_DATA_ACTION, DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS, DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS } from "./actionTypes";
-import { getAlarmsDataSuccess, getAlarmsDataFail, getsyslogdatasuccess, getsyslogdatafail, deletealldevicesalarmseventsfail, deletealldevicesalarmseventssuccess, postalarmeventdatafail, postalarmeventdatasuccess, postdevicealarmeventdatafail, postdevicealarmeventdatasuccess, getAlarmsEventDataSuccess, getAlarmsEventDataFail, postlatestalarmeventdatasuccess, postlatestalarmeventdatafail, deleteparticulardevicesalarmseventssuccess, deleteparticulardevicesalarmseventsfail, deleteparticulardeviceallalarmseventsfail, deleteparticulardeviceallalarmseventssuccess, postLogsDataSuccess, postLogsDataFail } from "./action";
+import {
+  DELETE_ALL_DEVICES_ALARMS_EVENTS,
+  GET_ALARMS_DATA,
+  GET_SYSLOG_DATA,
+  POST_ALARM_EVENTS_DATA,
+  POST_ALARM_EVENTS_DEVICE_DATA,
+  POST_ALARM_EVENTS_LATEST5_DATA,
+  POST_LOGS_DATA_ACTION_TYPE,
+  GET_ALARMS_EVENT_DATA_ACTION,
+  DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
+  DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
+  GET_EVENT_LOG_LIST,
+  CLEAR_EVENT_LOG_LIST,
+} from "./actionTypes";
+import {
+  getAlarmsDataSuccess,
+  getAlarmsDataFail,
+  getsyslogdatasuccess,
+  getsyslogdatafail,
+  deletealldevicesalarmseventsfail,
+  deletealldevicesalarmseventssuccess,
+  postalarmeventdatafail,
+  postalarmeventdatasuccess,
+  postdevicealarmeventdatafail,
+  postdevicealarmeventdatasuccess,
+  getAlarmsEventDataSuccess,
+  getAlarmsEventDataFail,
+  postlatestalarmeventdatasuccess,
+  postlatestalarmeventdatafail,
+  deleteparticulardevicesalarmseventssuccess,
+  deleteparticulardevicesalarmseventsfail,
+  deleteparticulardeviceallalarmseventsfail,
+  deleteparticulardeviceallalarmseventssuccess,
+  postLogsDataSuccess,
+  postLogsDataFail,
+  getEventLogDataSuccess,
+  getEventLogDataFail,
+  clearEventLogSuccess,
+} from "./action";
 
-import { getAlarmsData, getSysLogData, PostAlarmEventsHeper, DeleteAllDeviceAlarmsHelper, PostDeviceAlarmEventsHeper, getAlarmsEventsDataHelper, PostLatestAlarmEventsHeper, DeleteParticularAlarmsHelper, DeleteParticularDeviceAllAlarmsHelper, PostDeviceLogsHeper } from "../../helpers/backend_helper";
+import {
+  getAlarmsData,
+  getSysLogData,
+  PostAlarmEventsHeper,
+  DeleteAllDeviceAlarmsHelper,
+  PostDeviceAlarmEventsHeper,
+  getAlarmsEventsDataHelper,
+  PostLatestAlarmEventsHeper,
+  DeleteParticularAlarmsHelper,
+  DeleteParticularDeviceAllAlarmsHelper,
+  PostDeviceLogsHeper,
+  getEventsLogDataHelper,
+  clearEventsLogDataHelper,
+} from "../../helpers/backend_helper";
 
 // TOPOLOGY LOGS CONFIGURATION
 
@@ -28,7 +77,6 @@ function* fetchSysLogData() {
   }
 }
 
-
 function* getalarmeventData() {
   try {
     const response = yield call(getAlarmsEventsDataHelper);
@@ -39,6 +87,25 @@ function* getalarmeventData() {
   }
 }
 
+function* getEventLogData(quary) {
+  try {
+    const response = yield call(getEventsLogDataHelper, quary.payload);
+    yield put(getEventLogDataSuccess(response));
+  } catch (error) {
+    yield put(getEventLogDataFail(error));
+  }
+}
+
+function* clearEventLogData() {
+  try {
+    const response = yield call(clearEventsLogDataHelper);
+    // yield put(clearEventLogSuccess([]));
+    const evens = yield call(getEventsLogDataHelper, { page: 0, size: 15 });
+    yield put(getEventLogDataSuccess(evens));
+  } catch (error) {
+    yield put(getEventLogDataFail(error));
+  }
+}
 
 function* PostAlarmSaga(pageNo) {
   try {
@@ -115,41 +182,60 @@ export function* watchSysLogData() {
   yield takeEvery(GET_SYSLOG_DATA, fetchSysLogData);
 }
 
+export function* watchEventLogData() {
+  yield takeEvery(GET_EVENT_LOG_LIST, getEventLogData);
+}
+
+export function* watchClearEventLogData() {
+  yield takeEvery(CLEAR_EVENT_LOG_LIST, clearEventLogData);
+}
+
 export function* watchalarmeventData() {
   yield takeEvery(GET_ALARMS_EVENT_DATA_ACTION, getalarmeventData);
 }
 
 export function* watchpostalarmseventdata() {
-  yield takeEvery(POST_ALARM_EVENTS_DATA, PostAlarmSaga)
+  yield takeEvery(POST_ALARM_EVENTS_DATA, PostAlarmSaga);
 }
 
 export function* watchpostdevicealarmseventdata() {
-  yield takeEvery(POST_ALARM_EVENTS_DEVICE_DATA, PostDeviceAlarmSaga)
+  yield takeEvery(POST_ALARM_EVENTS_DEVICE_DATA, PostDeviceAlarmSaga);
 }
 
 export function* watchpostdeviceLogsdata() {
-  yield takeEvery(POST_LOGS_DATA_ACTION_TYPE, PostDeviceLogsSaga)
+  yield takeEvery(POST_LOGS_DATA_ACTION_TYPE, PostDeviceLogsSaga);
 }
 
 export function* watchpostlatestalarmseventdata() {
-  yield takeEvery(POST_ALARM_EVENTS_LATEST5_DATA, PostLatestAlarmSaga)
+  yield takeEvery(POST_ALARM_EVENTS_LATEST5_DATA, PostLatestAlarmSaga);
 }
 
 export function* watchdeleteAllDevicesAllAlarmsEvents() {
-  yield takeEvery(DELETE_ALL_DEVICES_ALARMS_EVENTS, DeleteAllDevicesAlarmsEventsSaga);
+  yield takeEvery(
+    DELETE_ALL_DEVICES_ALARMS_EVENTS,
+    DeleteAllDevicesAlarmsEventsSaga
+  );
 }
 
 export function* watchdeleteParticularAlarmsEvents() {
-  yield takeEvery(DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS, DeleteParticularAlarmsEventsSaga);
+  yield takeEvery(
+    DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
+    DeleteParticularAlarmsEventsSaga
+  );
 }
 
 export function* watchdeleteAllDevicesParticularAlarmsEvents() {
-  yield takeEvery(DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS, DeleteParticularDeviceAllAlarmsEventsSaga);
+  yield takeEvery(
+    DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
+    DeleteParticularDeviceAllAlarmsEventsSaga
+  );
 }
 
 function* getAlarmSaga() {
   yield all([fork(watchAlarmsData)]);
   yield all([fork(watchSysLogData)]);
+  yield all([fork(watchEventLogData)]);
+  yield all([fork(watchClearEventLogData)]);
   yield all([fork(watchpostdevicealarmseventdata)]);
   yield all([fork(watchpostalarmseventdata)]);
   yield all([fork(watchpostdeviceLogsdata)]);

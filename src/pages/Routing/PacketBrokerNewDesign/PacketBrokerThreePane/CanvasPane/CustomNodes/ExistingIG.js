@@ -41,10 +41,6 @@ export function ExistingIG({
       EMPTY_ARRAY
   );
 
-  const pro_getActionLoading = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getActionLoading
-  );
-
   const edges = useStore((store) => store.edges);
 
   const connectedToSource = useMemo(
@@ -141,40 +137,42 @@ export function ExistingIG({
         >
           <InterfaceSVG />
         </div>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginTop: "-25px",
-          }}
-        >
-          ({getSpeed()}{" "}
-          {getStatus() === "up" ? (
-            <span
-              style={{
-                display: "inline-block",
-                width: "10px",
-                height: "10px",
-                borderRadius: "50%",
-                backgroundColor: "green",
-                marginLeft: "5px",
-              }}
-            />
-          ) : (
-            <span
-              style={{
-                display: "inline-block",
-                width: "10px",
-                height: "10px",
-                borderRadius: "50%",
-                backgroundColor: "orange",
-                marginLeft: "5px",
-              }}
-            />
-          )}
-          )
-        </div>
+        {matchingInterface?.Speed && (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              marginTop: "-25px",
+            }}
+          >
+            ({getSpeed()}{" "}
+            {getStatus() === "up" ? (
+              <span
+                style={{
+                  display: "inline-block",
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "50%",
+                  backgroundColor: "green",
+                  marginLeft: "5px",
+                }}
+              />
+            ) : (
+              <span
+                style={{
+                  display: "inline-block",
+                  width: "10px",
+                  height: "10px",
+                  borderRadius: "50%",
+                  backgroundColor: "orange",
+                  marginLeft: "5px",
+                }}
+              />
+            )}
+            )
+          </div>
+        )}
         <div style={{ marginBottom: "5px", textAlign: "center" }}>
           <strong>{data.label}</strong>
         </div>

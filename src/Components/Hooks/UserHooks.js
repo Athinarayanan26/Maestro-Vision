@@ -1,27 +1,32 @@
 import { useEffect, useState } from "react";
-import { getLoggedinUser } from "../../helpers/api_helper";
+import { getLoggedInUser } from "../../helpers/backend_helper";
 
 const useProfile = () => {
-  const userProfileSession = getLoggedinUser();
-  var token =
-  userProfileSession &&
-  userProfileSession["token"];
-  const [loading, setLoading] = useState(userProfileSession ? false : true);
-  const [userProfile, setUserProfile] = useState(
-    userProfileSession ? userProfileSession : null
-  );
+  const [loading, setLoading] = useState(true);
+  const [userProfile, setUserProfile] = useState(null);
+  const [token, setToken] = useState(null);
 
   useEffect(() => {
-    const userProfileSession = getLoggedinUser();
-    var token =
-      userProfileSession &&
-      userProfileSession["token"];
-    setUserProfile(userProfileSession ? userProfileSession : null);
-    setLoading(token ? false : true);
+    const session = getLoggedInUser();
+    if (session) {
+      setUserProfile(session);
+      setToken(session.token || null);
+    } else {
+      setUserProfile(null);
+      setToken(null);
+    }
+    setLoading(false); // ✅ Always stop loading after session check
   }, []);
 
+  const userRole = Array.isArray(userProfile?.roles)
+    ? userProfile.roles
+    : userProfile?.roles
+    ? [userProfile.roles]
+    : [];
 
-  return { userProfile, loading,token };
+  const isAdmin = userRole.includes("ROLE_ADMIN");
+
+  return { userProfile, isAdmin, userRole, loading, token };
 };
 
 export { useProfile };

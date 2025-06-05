@@ -26,7 +26,7 @@ import GRE from "./Pro/Interfaces/GRE/GRE";
 import { isEmpty } from "lodash";
 import { useSelector, useDispatch } from "react-redux";
 import { getUserData } from "../../store/user/action";
-import SyslogyLogs_logs from "./Pro/syslog_logs";
+import SyslogyLogs from "./Pro/syslog_logs";
 import SyslogyLogs_alarms from "./Pro/syslogs_alarms";
 import AlarmsCongifTab from "./Pro/Alarmsconfig/Alarm_Form_Table";
 import ElagIndex from "./Pro/Interfaces/Elag/Elagindex";
@@ -59,10 +59,8 @@ import HTTPIndex from "./Pro/Interfaces/HTTP/HTTPIndex";
 import PacketBroker from "../DeviceManagement/Pro/PacketProker";
 import SysDebug from "./Pro/Interfaces/MemCheck/sysdebug";
 import {
-  DOMAIN,
-  PORT_8081,
-  PROTOCOL,
   CLEAR_ALL_SYSTEM_CONFIG,
+  PRO_DEVICE_LIST_URL,
 } from "../../helpers/url_helper";
 import axios from "axios";
 import {
@@ -83,7 +81,7 @@ import { useDeviceManagement } from "./Context/DeviceManagementContext";
 import SftmIndex from "./Pro/SF_TM/SftmIndex";
 import LoadBalance from "./Pro/LoadBalance/Action";
 
-const DeviceComponents_pro = (props) => {
+const DeviceComponentsPro = (props) => {
   const {
     arrowNavTab,
     setarrowNavTab,
@@ -341,10 +339,7 @@ const DeviceComponents_pro = (props) => {
           deviceId: deviceId,
         };
 
-        const response = await axios.post(
-          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
-          requestBody
-        );
+        const response = await axios.post(PRO_DEVICE_LIST_URL, requestBody);
 
         // Find the device in the response
         const device = response?.deviceListResponseDTO?.find(
@@ -376,7 +371,6 @@ const DeviceComponents_pro = (props) => {
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
-
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
@@ -825,7 +819,7 @@ const DeviceComponents_pro = (props) => {
                     {systemSubTab === "slot" && <SystemSlot />}
                     {systemSubTab === "mode" && <SystemMode />}
                     {systemSubTab === "sfcfg" && <Sfcfg />}
-                    {systemSubTab === "syslog" && <SyslogyLogs_logs />}
+                    {systemSubTab === "syslog" && <SyslogyLogs />}
                     {systemSubTab === "snmp" && <SNMPCommunity />}
                     {systemSubTab === "sysdebug" && <SysDebug />}
                     {systemSubTab === "sfrestmen" && <Sfrestmen />}
@@ -1179,7 +1173,7 @@ const DeviceComponents_pro = (props) => {
                       {trafficSubTab === "flow" && <Flow />}
                       {trafficSubTab === "packetBroker" && <PacketBroker />}
                       {trafficSubTab === "loadbalance" && <LoadBalance />}
-                      {/* {trafficSubTab == "acl" && <A />} */}
+                      {/* {trafficSubTab === "acl" && <A />} */}
                     </div>
                   </TabPane>
 
@@ -1256,7 +1250,7 @@ const DeviceComponents_pro = (props) => {
                           </NavLink>
                         </NavItem>
                       </Nav>
-                      {troubleshootSubTab === "logs" && <SyslogyLogs_logs />}
+                      {troubleshootSubTab === "logs" && <SyslogyLogs />}
                       {troubleshootSubTab === "alarms" && (
                         <SyslogyLogs_alarms />
                       )}
@@ -1390,21 +1384,25 @@ const DeviceComponents_pro = (props) => {
                   </TabPane>
 
                   <TabPane tabId="ELAG" id="arrow-contact">
-                    {arrowNavTab == "ELAG" ? <ElagIndex /> : ""}
+                    {arrowNavTab === "ELAG" ? <ElagIndex /> : ""}
                   </TabPane>
 
                   <TabPane tabId="snmp" id="arrow-contact">
-                    {arrowNavTab == "snmp" ? <SNMPCommunity /> : ""}
+                    {arrowNavTab === "snmp" ? <SNMPCommunity /> : ""}
                   </TabPane>
 
                   <TabPane tabId="flowregex" id="arrow-contact">
-                    {arrowNavTab == "flowregex" ? <Flowregex /> : ""}
+                    {arrowNavTab === "flowregex" ? <Flowregex /> : ""}
                   </TabPane>
                   <TabPane tabId="config" id="arrow-contact">
-                    {arrowNavTab == "config" ? <Interfaces /> : ""}
+                    {arrowNavTab === "config" ? <Interfaces /> : ""}
                   </TabPane>
                   <TabPane tabId="interfaceconfig" id="arrow-contact">
-                    {arrowNavTab == "interfaceconfig" ? <InterfaceIndex /> : ""}
+                    {arrowNavTab === "interfaceconfig" ? (
+                      <InterfaceIndex />
+                    ) : (
+                      ""
+                    )}
                   </TabPane>
                 </TabContent>
               </CardBody>
@@ -1484,4 +1482,4 @@ const DeviceComponents_pro = (props) => {
   );
 };
 
-export default DeviceComponents_pro;
+export default DeviceComponentsPro;

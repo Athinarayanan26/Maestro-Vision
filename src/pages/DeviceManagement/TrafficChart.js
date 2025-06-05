@@ -1,73 +1,75 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import ReactApexChart from 'react-apexcharts';
-import moment from 'moment';
-import Select from 'react-select';
-import { UncontrolledTooltip, Card, CardBody, CardTitle, Row, Col } from 'reactstrap';
-import { useSelector, useDispatch } from 'react-redux';
-import axios from 'axios';
-import { toast } from 'react-toastify';
-import { DOMAIN, PORT_8081, PROTOCOL } from '../../helpers/url_helper';
-import { getDeviceStatsInfoAction } from '../../store/DevicesList/action';
-import Loadersm from '../../Components/Common/Loadersm';
+import React, { useEffect, useState, useMemo } from "react";
+import ReactApexChart from "react-apexcharts";
+import moment from "moment";
+import Select from "react-select";
+import { Card, CardBody, CardTitle, Row, Col } from "reactstrap";
+import { useSelector, useDispatch } from "react-redux";
+import axios from "axios";
+import { toast } from "react-toastify";
+import { DOMAIN, PORT_8081, PROTOCOL } from "../../helpers/url_helper";
+import { getDeviceStatsInfoAction } from "../../store/DevicesList/action";
+import Loadersm from "../../Components/Common/Loadersm";
 
 const baseChartOptions = {
   chart: {
     height: 250,
     toolbar: { show: false },
-    zoom: { enabled: false }
+    zoom: { enabled: false },
   },
   dataLabels: { enabled: false },
   stroke: {
-    curve: 'smooth',
-    width: 2
+    curve: "smooth",
+    width: 2,
   },
   xaxis: {
-    type: 'datetime',
+    type: "datetime",
     labels: {
-      formatter: (value) => moment(value).format('HH:mm:ss'),
+      formatter: (value) => moment(value).format("HH:mm:ss"),
       datetimeUTC: false,
-      style: { fontSize: '10px' }
+      style: { fontSize: "10px" },
     },
-    title: { text: 'Time' }
+    title: { text: "Time" },
   },
   yaxis: {
     labels: {
-      formatter: (value) => value?.toFixed(0) || '0',
-      style: { fontSize: '10px' }
-    }
+      formatter: (value) => value?.toFixed(0) || "0",
+      style: { fontSize: "10px" },
+    },
   },
   tooltip: {
     x: {
-      formatter: (value) => moment(new Date(value)).format('HH:mm:ss')
-    }
+      formatter: (value) => moment(new Date(value)).format("HH:mm:ss"),
+    },
   },
   legend: {
-    position: 'top',
-    horizontalAlign: 'right',
-    fontSize: '11px',
-    offsetY: -5
+    position: "top",
+    horizontalAlign: "right",
+    fontSize: "11px",
+    offsetY: -5,
   },
   noData: {
-    text: 'No Data Found',
-    align: 'center',
-    verticalAlign: 'middle',
+    text: "No Data Found",
+    align: "center",
+    verticalAlign: "middle",
     style: {
-      fontSize: '12px',
-      color: '#666'
-    }
-  }
+      fontSize: "12px",
+      color: "#666",
+    },
+  },
 };
 
 const IndividualGraph = ({ title, renderChart, deviceId }) => {
   const dispatch = useDispatch();
-  const [timeRange, setTimeRange] = useState('60');
+  const [timeRange, setTimeRange] = useState("60");
   const [historicalData, setHistoricalData] = useState(null);
   const [selectedInterface, setSelectedInterface] = useState(null);
 
-  const devicestatsdata = useSelector((state) => state.DevicesListData.devicestatsdata);
-  const { systemtrafficLoading } = useSelector((state) => ({
-    systemtrafficLoading: state?.DevicesListData?.systemtrafficLoading,
-  }));
+  const devicestatsdata = useSelector(
+    (state) => state.DevicesListData.devicestatsdata
+  );
+  const systemtrafficLoading = useSelector(
+    (state) => state?.DevicesListData?.systemtrafficLoading
+  );
 
   const interfaceOptions = useMemo(() => {
     const info = [];
@@ -76,7 +78,7 @@ const IndividualGraph = ({ title, renderChart, deviceId }) => {
         if (devicestatsdata.interfaceStatistics[key].isLicensed) {
           info.push({
             value: devicestatsdata.interfaceStatistics[key].interfaceName,
-            label: devicestatsdata.interfaceStatistics[key].interfaceName
+            label: devicestatsdata.interfaceStatistics[key].interfaceName,
           });
         }
       }
@@ -101,14 +103,14 @@ const IndividualGraph = ({ title, renderChart, deviceId }) => {
   useEffect(() => {
     const fetchHistoricalData = async () => {
       if (!selectedInterface) return;
-      
+
       try {
         const response = await axios.post(
           `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/historicaldata`,
           {
             deviceId: deviceId,
-            filterBy: timeRange === 'all' ? null : timeRange,
-            name: selectedInterface
+            filterBy: timeRange === "all" ? null : timeRange,
+            name: selectedInterface,
           }
         );
         setHistoricalData(response);
@@ -125,17 +127,17 @@ const IndividualGraph = ({ title, renderChart, deviceId }) => {
 
   const processedData = useMemo(() => {
     if (!historicalData?.interfaceStatistics) return [];
-    
+
     return historicalData.interfaceStatistics
-      .filter(stat => stat.interfaceName === selectedInterface)
-      .map(stat => ({
+      .filter((stat) => stat.interfaceName === selectedInterface)
+      .map((stat) => ({
         timestamp: stat.timestamp * 1000,
         packetIn: stat.counter.packetIn || 0,
         packetOut: stat.counter.packetOut || 0,
         packetInError: stat.counter.packetInError || 0,
         packetOutError: stat.counter.packetOutError || 0,
         packetInDiscard: stat.counter.packetInDiscard || 0,
-        packetOutDiscard: stat.counter.packetOutDiscard || 0
+        packetOutDiscard: stat.counter.packetOutDiscard || 0,
       }))
       .sort((a, b) => a.timestamp - b.timestamp);
   }, [historicalData, selectedInterface]);
@@ -147,8 +149,8 @@ const IndividualGraph = ({ title, renderChart, deviceId }) => {
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/historicaldata`,
         {
           deviceId,
-          filterBy: timeRange === 'all' ? null : timeRange,
-          name: selectedInterface
+          filterBy: timeRange === "all" ? null : timeRange,
+          name: selectedInterface,
         }
       );
       setHistoricalData(response);
@@ -166,93 +168,95 @@ const IndividualGraph = ({ title, renderChart, deviceId }) => {
             {systemtrafficLoading && <Loadersm />}
           </CardTitle>
           <div className="d-flex gap-2 align-items-center">
-  <Select
-    options={interfaceOptions}
-    value={interfaceOptions.find(opt => opt.value === selectedInterface)}
-    onChange={(option) => setSelectedInterface(option.value)}
-    placeholder="Select"
-    styles={{
-      container: (base) => ({
-        ...base,
-        width: '120px',
-      }),
-      control: (base) => ({
-        ...base,
-        minHeight: '30px',
-        height: '30px',
-        fontSize: '11px',
-        borderRadius: '0.25rem',
-      }),
-      valueContainer: (base) => ({
-        ...base,
-        height: '30px',
-        padding: '0 6px',
-      }),
-      input: (base) => ({
-        ...base,
-        margin: '0',
-        padding: '0',
-      }),
-      singleValue: (base) => ({
-        ...base,
-        margin: '0',
-        padding: '0',
-        lineHeight: '28px',
-      }),
-      indicatorsContainer: (base) => ({
-        ...base,
-        height: '28px',
-      }),
-      dropdownIndicator: (base) => ({
-        ...base,
-        padding: '4px',
-      }),
-      menu: (base) => ({
-        ...base,
-        fontSize: '11px',
-      }),
-      option: (base) => ({
-        ...base,
-        fontSize: '11px',
-        padding: '4px 8px',
-      }),
-    }}
-  />
-  <select
-    className="form-select form-select-sm"
-    value={timeRange}
-    onChange={(e) => setTimeRange(e.target.value)}
-    style={{ 
-      width: '110px', 
-      height: '30px',
-      fontSize: '11px',
-      padding: '0 24px 0 6px', // Adjusted padding for the dropdown arrow
-      lineHeight: '28px',
-    }}
-  >
-    <option value="all">All time</option>
-    <option value="1">1 min</option>
-    <option value="5">5 mins</option>
-    <option value="15">15 mins</option>
-    <option value="30">30 mins</option>
-    <option value="60">60 mins</option>
-  </select>
-  <button
-    type="button"
-    className="btn btn-soft-primary btn-icon waves-effect waves-light p-0"
-    onClick={refreshData}
-    disabled={!selectedInterface}
-    style={{
-      width: '30px',
-      height: '30px',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-    }}
-  >
-    <i className="ri-refresh-line" style={{ fontSize: '14px' }}></i>
-  </button>
-</div>
+            <Select
+              options={interfaceOptions}
+              value={interfaceOptions.find(
+                (opt) => opt.value === selectedInterface
+              )}
+              onChange={(option) => setSelectedInterface(option.value)}
+              placeholder="Select"
+              styles={{
+                container: (base) => ({
+                  ...base,
+                  width: "120px",
+                }),
+                control: (base) => ({
+                  ...base,
+                  minHeight: "30px",
+                  height: "30px",
+                  fontSize: "11px",
+                  borderRadius: "0.25rem",
+                }),
+                valueContainer: (base) => ({
+                  ...base,
+                  height: "30px",
+                  padding: "0 6px",
+                }),
+                input: (base) => ({
+                  ...base,
+                  margin: "0",
+                  padding: "0",
+                }),
+                singleValue: (base) => ({
+                  ...base,
+                  margin: "0",
+                  padding: "0",
+                  lineHeight: "28px",
+                }),
+                indicatorsContainer: (base) => ({
+                  ...base,
+                  height: "28px",
+                }),
+                dropdownIndicator: (base) => ({
+                  ...base,
+                  padding: "4px",
+                }),
+                menu: (base) => ({
+                  ...base,
+                  fontSize: "11px",
+                }),
+                option: (base) => ({
+                  ...base,
+                  fontSize: "11px",
+                  padding: "4px 8px",
+                }),
+              }}
+            />
+            <select
+              className="form-select form-select-sm"
+              value={timeRange}
+              onChange={(e) => setTimeRange(e.target.value)}
+              style={{
+                width: "110px",
+                height: "30px",
+                fontSize: "11px",
+                padding: "0 24px 0 6px", // Adjusted padding for the dropdown arrow
+                lineHeight: "28px",
+              }}
+            >
+              <option value="all">All time</option>
+              <option value="1">1 min</option>
+              <option value="5">5 mins</option>
+              <option value="15">15 mins</option>
+              <option value="30">30 mins</option>
+              <option value="60">60 mins</option>
+            </select>
+            <button
+              type="button"
+              className="btn btn-soft-primary btn-icon waves-effect waves-light p-0"
+              onClick={refreshData}
+              disabled={!selectedInterface}
+              style={{
+                width: "30px",
+                height: "30px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <i className="ri-refresh-line" style={{ fontSize: "14px" }}></i>
+            </button>
+          </div>
         </div>
         {renderChart(processedData)}
       </CardBody>
@@ -284,32 +288,32 @@ const TrafficChart = ({ deviceId }) => {
                     ...baseChartOptions,
                     chart: {
                       ...baseChartOptions.chart,
-                      type: 'area',
-                      stacked: true
+                      type: "area",
+                      stacked: true,
                     },
                     fill: {
-                      type: 'gradient',
+                      type: "gradient",
                       gradient: {
                         opacityFrom: 0.6,
                         opacityTo: 0.8,
-                      }
-                    }
+                      },
+                    },
                   }}
                   series={[
                     {
-                      name: 'Packets In',
-                      data: data.map(point => ({
+                      name: "Packets In",
+                      data: data.map((point) => ({
                         x: point.timestamp,
-                        y: point.packetIn
-                      }))
+                        y: point.packetIn,
+                      })),
                     },
                     {
-                      name: 'Packets Out',
-                      data: data.map(point => ({
+                      name: "Packets Out",
+                      data: data.map((point) => ({
                         x: point.timestamp,
-                        y: point.packetOut
-                      }))
-                    }
+                        y: point.packetOut,
+                      })),
+                    },
                   ]}
                   type="area"
                   height={250}
@@ -329,32 +333,32 @@ const TrafficChart = ({ deviceId }) => {
                     ...baseChartOptions,
                     chart: {
                       ...baseChartOptions.chart,
-                      type: 'bar',
-                      stacked: true
+                      type: "bar",
+                      stacked: true,
                     },
                     plotOptions: {
                       bar: {
                         horizontal: false,
-                        columnWidth: '55%',
-                        endingShape: 'rounded'
+                        columnWidth: "55%",
+                        endingShape: "rounded",
                       },
-                    }
+                    },
                   }}
                   series={[
                     {
-                      name: 'Packets In Error',
-                      data: data.map(point => ({
+                      name: "Packets In Error",
+                      data: data.map((point) => ({
                         x: point.timestamp,
-                        y: point.packetInError
-                      }))
+                        y: point.packetInError,
+                      })),
                     },
                     {
-                      name: 'Packets Out Error',
-                      data: data.map(point => ({
+                      name: "Packets Out Error",
+                      data: data.map((point) => ({
                         x: point.timestamp,
-                        y: point.packetOutError
-                      }))
-                    }
+                        y: point.packetOutError,
+                      })),
+                    },
                   ]}
                   type="bar"
                   height={250}
@@ -374,24 +378,24 @@ const TrafficChart = ({ deviceId }) => {
                     ...baseChartOptions,
                     chart: {
                       ...baseChartOptions.chart,
-                      type: 'line'
-                    }
+                      type: "line",
+                    },
                   }}
                   series={[
                     {
-                      name: 'Packets In Discard',
-                      data: data.map(point => ({
+                      name: "Packets In Discard",
+                      data: data.map((point) => ({
                         x: point.timestamp,
-                        y: point.packetInDiscard
-                      }))
+                        y: point.packetInDiscard,
+                      })),
                     },
                     {
-                      name: 'Packets Out Discard',
-                      data: data.map(point => ({
+                      name: "Packets Out Discard",
+                      data: data.map((point) => ({
                         x: point.timestamp,
-                        y: point.packetOutDiscard
-                      }))
-                    }
+                        y: point.packetOutDiscard,
+                      })),
+                    },
                   ]}
                   type="line"
                   height={250}
@@ -411,26 +415,31 @@ const TrafficChart = ({ deviceId }) => {
                     ...baseChartOptions,
                     chart: {
                       ...baseChartOptions.chart,
-                      type: 'line'
+                      type: "line",
                     },
                     yaxis: {
                       ...baseChartOptions.yaxis,
                       max: 100,
                       labels: {
-                        formatter: (value) => `${value.toFixed(2)}%`
-                      }
-                    }
+                        formatter: (value) => `${value.toFixed(2)}%`,
+                      },
+                    },
                   }}
                   series={[
                     {
-                      name: 'Success Rate',
-                      data: data.map(point => ({
+                      name: "Success Rate",
+                      data: data.map((point) => ({
                         x: point.timestamp,
-                        y: point.packetIn > 0 
-                          ? ((point.packetIn - point.packetInError - point.packetInDiscard) / point.packetIn * 100)
-                          : 0
-                      }))
-                    }
+                        y:
+                          point.packetIn > 0
+                            ? ((point.packetIn -
+                                point.packetInError -
+                                point.packetInDiscard) /
+                                point.packetIn) *
+                              100
+                            : 0,
+                      })),
+                    },
                   ]}
                   type="line"
                   height={250}
@@ -438,7 +447,6 @@ const TrafficChart = ({ deviceId }) => {
               )}
             />
           </Col>
-          
         </Row>
       </CardBody>
     </Card>

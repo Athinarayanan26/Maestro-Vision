@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
-  Badge,
   Card,
   CardBody,
   Col,
@@ -20,87 +19,71 @@ import {
   DropdownItem,
   DropdownMenu,
 } from "reactstrap";
-
 import add_device from "../../assets/images/docs/add_device.PNG";
 import manage_devices from "../../assets/images/docs/manage_devices.PNG";
 import device_terminal from "../../assets/images/docs/device_terminal.PNG";
-import device_status from "../../assets/images/docs/device_status.PNG";
-import single_device_delete from "../../assets/images/docs/Single_Device_Delete_Button.png";
-import multiple_device_delete from "../../assets/images/docs/selected_devices_delete_button.png";
-import { MdOutlineSettings } from "react-icons/md";
-import { ToastContainer, toast } from "react-toastify";
-import { verifyLicenseKeyAction } from "../../store/actions";
+import { toast } from "react-toastify";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
-import {
-  RiDeleteBin5Fill,
-  RiRestartLine,
-  RiInformationFill,
-  RiSettings2Fill,
-} from "react-icons/ri";
-import * as Yup from "yup";
-import { useFormik } from "formik";
-import { Link, useParams } from "react-router-dom";
+import { RiDeleteBin5Fill, RiRestartLine } from "react-icons/ri";
+import { Link } from "react-router-dom";
 import List from "list.js";
-//Import Flatepicker
-import RebootModal from "./sonicRebootModal";
-//redux
 import { useSelector, useDispatch } from "react-redux";
-
 import { useNavigate } from "react-router-dom";
 import {
   deleteDevicesData,
-  getDevicesData,
   getDevicePolling,
-  registerDeviceaction,
 } from "../../store/DevicesList/action";
-import { Form } from "react-bootstrap";
-
 import Table from "react-bootstrap/Table";
 import { getUserData } from "../../store/user/action";
-import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
+import {
+  GET_DEVICES_DATA,
+  PRO_ADD_DEVICE_URL,
+  PRO_DEVICE_LIST_URL,
+} from "../../helpers/url_helper";
 import axios from "axios";
 import Pagination from "react-bootstrap/Pagination";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import Loader from "../../Components/Common/Loader";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import NoDataFound from "../DeviceManagement/Pro/NoData";
+import CommonModal from "../../Components/Common/CommonModal";
+import { APIClient } from "../../helpers/api_helper";
+
+const api = new APIClient();
 
 const InventoryManagementList = (props) => {
+  const dispatch = useDispatch();
+  const history = useNavigate();
+
   const [modal_list, setmodal_list] = useState(false);
   const [showBtn, setShowBtn] = useState(true);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
-  const [unknownDeviceList, setUnknownDeviceList] = useState([]);
   const [pollingData, setPollingData] = useState([]);
-  const [knownupsDowns, setknownupsDowns] = useState([]);
-  const [unknownupsDowns, setunknownupsDowns] = useState([]);
-  const [userId, setUserId] = useState("");
-  const [userName, setUserName] = useState("");
-  const [role, setRole] = useState("");
-  const [licenseKey, setLicenseKey] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
-  const [UnknowntotalCount, setUnknownTotalCount] = useState(0);
-  const [unknownSearchQuery, setUnknownSearchQuery] = useState("");
-  const [knownSearchQuery, setknownSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [totalKnownUpCount, setTotalKnownUpCount] = useState(0);
   const [totalKnownDownCount, setTotalKnownDownCount] = useState(0);
-  const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
-  const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
   const [devicName, setDeviceName] = useState("SONIC");
-  const dispatch = useDispatch();
-  const history = useNavigate();
-  const tog_list = () => {
-    setmodal_list(!modal_list);
-    setDeviceName("SONIC");
-  };
-  const tableRef = useRef(null);
-  useEffect(() => {
-    dispatch(getUserData());
-  }, []);
+  const [openPopover, setOpenPopover] = useState("");
+  const filterRefs = useRef({});
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [hoveredRow, setHoveredRow] = useState(null);
+  const [selectAll, setSelectAll] = useState(false);
+  const [showActionMenu, setShowActionMenu] = useState(false);
+  const [deleteWarningModal, setDeleteWarningModal] = useState(false);
+  const [devicesToDelete, setDevicesToDelete] = useState([]);
+  const [sortConfig, setSortConfig] = useState({
+    key: "deviceId",
+    direction: "asc",
+  });
+  const [rebootModalOpen, setrebootModalOpen] = useState(false);
+  const [rebootingDeviceId, setRebootingDeviceId] = useState(null);
+  const [modalINS, setModalINS] = useState(false);
+  const [modal_delete, setmodal_delete] = useState(false);
   const [filters, setFilters] = useState({
     deviceId: "",
     hostname: "",
@@ -109,28 +92,23 @@ const InventoryManagementList = (props) => {
     macAddress: "",
     model: "",
   });
-  const [openPopover, setOpenPopover] = useState("");
-  const filterRefs = useRef({});
-  const [selectedRows, setSelectedRows] = useState([]);
-  const [hoveredRow, setHoveredRow] = useState(null);
-  const [selectAll, setSelectAll] = useState(false);
-  const [showActionMenu, setShowActionMenu] = useState(false);
-  const [actionMenuPosition, setActionMenuPosition] = useState({
-    top: 0,
-    left: 0,
-  });
-  const [sonicTotalCount, setSonicTotalCount] = useState(0);
-  const [sonicUpCount, setSonicUpCount] = useState(0);
-  const [sonicDownCount, setSonicDownCount] = useState(0);
-  const [octeontxTotalCount, setOcteontxTotalCount] = useState(0);
-  const [octeontxUpCount, setOcteontxUpCount] = useState(0);
-  const [octeontxDownCount, setOcteontxDownCount] = useState(0);
-  const [deleteWarningModal, setDeleteWarningModal] = useState(false);
-  const [devicesToDelete, setDevicesToDelete] = useState([]);
-  const [sortConfig, setSortConfig] = useState({
-    key: "deviceId",
-    direction: "asc",
-  });
+  const tableRef = useRef(null);
+
+  const filteredDevicesList = useSelector(
+    (state) => state.DevicesListData.getDevicesData
+  );
+  const pollingValue = useSelector(
+    (state) => state.DevicesListData.devicePolling
+  );
+
+  const tog_list = () => {
+    setmodal_list(!modal_list);
+    setDeviceName("SONIC");
+  };
+
+  useEffect(() => {
+    dispatch(getUserData());
+  }, []);
 
   // Add this sorting function before the return statement
   const handleSort = (key) => {
@@ -223,50 +201,16 @@ const InventoryManagementList = (props) => {
     }
   }, [deviceList]);
 
-  const [showUnknownTable, setShowUnknownTable] = useState(false);
-  const [rebootModalOpen, setrebootModalOpen] = useState(false);
-  const [rebootingDeviceId, setRebootingDeviceId] = useState(null);
-  const [modalINS, setModalINS] = useState(false);
-  const [validIp, setValidIp] = useState(false);
   const toggle = () => setModalINS(!modalINS);
 
   const handleRebootButton = (deviceId) => {
     setRebootingDeviceId(deviceId);
     setrebootModalOpen(true);
   };
-  const handleRebootOpenModal = (deviceId) => {
-    setRebootingDeviceId(deviceId);
-    setrebootModalOpen(true);
-  };
-  const handleRebootCloseModal = () => {
-    setRebootingDeviceId(null);
-    setrebootModalOpen(false);
-  };
 
-  const [modal_delete, setmodal_delete] = useState(false);
   const tog_delete = () => {
     setmodal_delete(!modal_delete);
   };
-
-  const deviceManagementForm = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
-    enableReinitialize: true,
-
-    initialValues: {
-      ipAddress: "",
-      startIpAddress: "",
-      endIpAddress: "",
-      username: "",
-      password: "",
-      endIpAddress: "",
-    },
-    validationSchema: Yup.object({
-      ipAddress: Yup.string().required("Please Enter IP Address"),
-    }),
-    onSubmit: (values) => {
-      // dispatch(userForgetPassword(values, props.history));
-    },
-  });
 
   const handleChange = (event) => {
     setDeviceType(event.target.value);
@@ -281,7 +225,6 @@ const InventoryManagementList = (props) => {
     let formData;
 
     setShowBtn(false);
-    setValidIp(true);
 
     const ipAddress = event.target.elements["ip-address-field"].value;
 
@@ -311,9 +254,6 @@ const InventoryManagementList = (props) => {
         } else {
           formData = {
             ipAddress: event.target.elements["ip-address-field"].value,
-            // username: event.target.elements["username"].value,
-            // password: event.target.elements["password"].value,
-            // licenseKey: event.target.elements["License Key"].value,
           };
         }
 
@@ -332,14 +272,6 @@ const InventoryManagementList = (props) => {
           event.target.elements["end-ip-field"].value
         )
       ) {
-        // formData = {
-        //   startIp: event.target.elements["start-ip-field"].value,
-        //   endIp: event.target.elements["end-ip-field"].value,
-        //   username: event.target.elements["username"].value,
-        //   password: event.target.elements["password"].value,
-        //   licenseKey: event.target.elements["License Key"].value,
-        // };
-
         if (devicName === "OCTEONTX") {
           formData = {
             ipAddress: event.target.elements["ip-address-field"].value,
@@ -350,9 +282,6 @@ const InventoryManagementList = (props) => {
         } else {
           formData = {
             ipAddress: event.target.elements["ip-address-field"].value,
-            // username: event.target.elements["username"].value,
-            // password: event.target.elements["password"].value,
-            // licenseKey: event.target.elements["License Key"].value,
           };
         }
         setShowBtn(false);
@@ -367,80 +296,25 @@ const InventoryManagementList = (props) => {
     setDeviceList([]);
     var addDeviceUrl = "";
     if (event.target.elements["device-os-field"].value === "SONIC") {
-      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`;
+      addDeviceUrl = GET_DEVICES_DATA;
     } else {
-      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`;
+      addDeviceUrl = PRO_ADD_DEVICE_URL;
     }
-
-    fetch(addDeviceUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(formData),
-    }).then(() => {
+    api.create(addDeviceUrl, formData).then((res) => {
+      console.log("res", res);
+      if (res.statusCode === 400) {
+        toast.error(res.message);
+      } else if (res.statusCode === 200) {
+        toast.success(res.message);
+      }
       setmodal_list(false);
       setTimeout(() => {
         setIsLoading(true);
         fetchDevices_pro();
-        fetchUnknownDevices();
         setIsLoading(false);
       }, 3000);
     });
   };
-
-  // const fetchDevices_pro = async () => {
-  //   setIsLoading(true);
-  //   try {
-  //     const requestBodyPro = {
-  //       pageNo: currentPage,
-  //       pageSize: 10,
-  //       sortOrder: "ASC",
-  //     };
-
-  //     const response = await axios.post(
-  //       `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
-  //       requestBodyPro
-  //     );
-
-  //     const allDevices = [
-  //       ...(response.deviceListResponseDTO || []),
-  //       ...(response.deviceResponseDTO || [])
-  //     ];
-
-  //     setDeviceList(allDevices);
-
-  //     setTotalCount(response.totalSize || 0);
-
-  //     const reachableDevices = allDevices.filter(device => device.status === "Reachable").length;
-  //     const unreachableDevices = allDevices.filter(device => device.status === "Not Reachable").length;
-
-  //     setTotalKnownUpCount(reachableDevices);
-  //     setTotalKnownDownCount(unreachableDevices);
-
-  //     const octeontxDevices = response.deviceListResponseDTO || [];
-  //     const sonicDevices = response.deviceResponseDTO || [];
-
-  //     setOcteontxTotalCount(response.octeontxTotalSize || octeontxDevices.length);
-  //     const octeontxReachable = octeontxDevices.filter(device => device.status === "Reachable").length;
-  //     const octeontxUnreachable = octeontxDevices.filter(device => device.status === "Not Reachable").length;
-  //     setOcteontxUpCount(octeontxReachable);
-  //     setOcteontxDownCount(octeontxUnreachable);
-
-  //     setSonicTotalCount(response.sonicTotalSize || sonicDevices.length);
-  //     const sonicReachable = sonicDevices.filter(device => device.status === "Reachable").length;
-  //     const sonicUnreachable = sonicDevices.filter(device => device.status === "Not Reachable").length;
-  //     setSonicUpCount(sonicReachable);
-  //     setSonicDownCount(sonicUnreachable);
-
-  //   } catch (error) {
-  //     console.error("Error fetching device data:", error);
-  //     toast.error("Error fetching devices");
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // };
 
   const fetchDevices_pro = async () => {
     setIsLoading(true);
@@ -452,8 +326,8 @@ const InventoryManagementList = (props) => {
         sortOrder: "ASC",
       };
 
-      const allDevicesResponse = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
+      const allDevicesResponse = await api.create(
+        PRO_DEVICE_LIST_URL,
         allDevicesRequest
       );
 
@@ -471,24 +345,6 @@ const InventoryManagementList = (props) => {
         (device) => device.status === "Not Reachable"
       ).length;
 
-      // Calculate OCTEONTX counts
-      const octeontxDevices = allDevicesResponse.deviceListResponseDTO || [];
-      const octeontxReachable = octeontxDevices.filter(
-        (device) => device.status === "Reachable"
-      ).length;
-      const octeontxUnreachable = octeontxDevices.filter(
-        (device) => device.status === "Not Reachable"
-      ).length;
-
-      // Calculate SONIC counts
-      const sonicDevices = allDevicesResponse.deviceResponseDTO || [];
-      const sonicReachable = sonicDevices.filter(
-        (device) => device.status === "Reachable"
-      ).length;
-      const sonicUnreachable = sonicDevices.filter(
-        (device) => device.status === "Not Reachable"
-      ).length;
-
       // Now fetch paginated data for display
       const paginatedRequest = {
         pageNo: currentPage,
@@ -497,7 +353,7 @@ const InventoryManagementList = (props) => {
       };
 
       const paginatedResponse = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
+        PRO_DEVICE_LIST_URL,
         paginatedRequest
       );
 
@@ -512,45 +368,12 @@ const InventoryManagementList = (props) => {
       setTotalCount(totalDevices.length);
       setTotalKnownUpCount(totalReachable);
       setTotalKnownDownCount(totalUnreachable);
-
-      setOcteontxTotalCount(octeontxDevices.length);
-      setOcteontxUpCount(octeontxReachable);
-      setOcteontxDownCount(octeontxUnreachable);
-
-      setSonicTotalCount(sonicDevices.length);
-      setSonicUpCount(sonicReachable);
-      setSonicDownCount(sonicUnreachable);
     } catch (error) {
       console.error("Error fetching device data:", error);
       toast.error("Error fetching devices");
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const fetchUnknownDevices = async () => {
-    setIsLoading(true);
-    try {
-      const requestBody = {
-        pageNo: UnknowncurrentPage,
-        pageSize: 10,
-        sortBy: "deviceId",
-        sortOrder: "ASC",
-        deviceId: unknownSearchQuery === "" ? null : unknownSearchQuery,
-      };
-      setUnknownDeviceList([]);
-      const response = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/unknown/list`,
-        requestBody
-      );
-      setUnknownDeviceList(response?.deviceListResponseDTO);
-      setUnknownTotalCount(response?.totalSize);
-      setTotalUNKnownUpCount(response?.reachableCount);
-      setTotalUNKnownDownCount(response?.unreachableCount);
-    } catch (error) {
-      console.error("Error fetching device data:", error);
-    }
-    setIsLoading(false);
   };
 
   const handlePagination = (pageNumber) => {
@@ -573,11 +396,8 @@ const InventoryManagementList = (props) => {
 
   const totalPages = Math.ceil(totalCount / 10);
 
-  const UnknownTotalPages = Math.ceil(UnknowntotalCount / 10);
-
   useEffect(() => {
     fetchDevices_pro();
-    fetchUnknownDevices();
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
 
@@ -596,9 +416,6 @@ const InventoryManagementList = (props) => {
   const deleteDevices = async (deviceId) => {
     setTotalCount(0);
     setIsLoading(true);
-
-    setUnknownDeviceList([]);
-
     await dispatch(deleteDevicesData(deviceId));
 
     const fetchAndReset = async () => {
@@ -607,30 +424,8 @@ const InventoryManagementList = (props) => {
 
       await fetchDevices_pro();
       setIsLoading(false);
-      setUnknownDeviceList([]);
-      await fetchUnknownDevices();
     };
 
-    setTimeout(fetchAndReset, 4000);
-  };
-
-  const RegisterDevices = async (deviceId) => {
-    setUnknownTotalCount(10);
-    // Clear the list immediately
-    setUnknownDeviceList([]);
-
-    // Dispatch actions synchronously
-    await dispatch(registerDeviceaction(deviceId));
-    dispatch(getDevicesData());
-
-    // Use local variables to manage async tasks
-    const fetchAndReset = async () => {
-      // await fetchDevices();
-      await fetchDevices_pro();
-      await fetchUnknownDevices();
-    };
-
-    // Perform async tasks after dispatches
     setTimeout(fetchAndReset, 4000);
   };
 
@@ -652,9 +447,7 @@ const InventoryManagementList = (props) => {
 
   const handleConfirmDelete = async () => {
     try {
-      await Promise.all(
-        devicesToDelete.map((deviceId) => deleteDevices(deviceId))
-      );
+      deleteDevices(devicesToDelete);
       if (devicesToDelete.length === 1) {
         toast.success("Device deleted successfully");
       } else {
@@ -674,14 +467,6 @@ const InventoryManagementList = (props) => {
       setDevicesToDelete([]);
     }
   };
-
-  const filteredDevicesList = useSelector(
-    (state) => state.DevicesListData.getDevicesData
-  );
-
-  const pollingValue = useSelector(
-    (state) => state.DevicesListData.devicePolling
-  );
 
   useEffect(() => {
     let key = "statusCode";
@@ -737,85 +522,11 @@ const InventoryManagementList = (props) => {
     };
   }, [dispatch]);
 
-  useEffect(() => {
-    let key = "status";
-    if (
-      Object.prototype.hasOwnProperty.call(deviceList, key) &&
-      deviceList.status === 500
-    ) {
-      setknownupsDowns([[0], [0]]);
-    } else {
-      setknownupsDowns([
-        deviceList?.filter(
-          (device) =>
-            device?.status == "Reachable" &&
-            device?.osVersion.toLowerCase() !== "unknown" &&
-            device?.osVersion !== null &&
-            device?.osVersion !== ""
-        ),
-        deviceList?.filter(
-          (device) =>
-            device?.status != "Reachable" &&
-            device?.osVersion.toLowerCase() !== "unknown" &&
-            device?.osVersion !== null &&
-            device?.osVersion !== ""
-        ),
-      ]);
-    }
-  }, [deviceList]);
-
-  useEffect(() => {
-    let key = "status";
-    if (
-      Object.prototype.hasOwnProperty.call(deviceList, key) &&
-      deviceList.status === 500
-    ) {
-      setunknownupsDowns([[0], [0]]);
-    } else {
-      setunknownupsDowns([
-        unknownDeviceList?.filter(
-          (device) =>
-            device?.status == "Reachable" &&
-            (device?.osVersion.toLowerCase() === "unknown" ||
-              device?.osVersion === null ||
-              device?.osVersion === "")
-        ),
-        unknownDeviceList?.filter(
-          (device) =>
-            device?.status != "Reachable" &&
-            (device?.osVersion.toLowerCase() === "unknown" ||
-              device?.osVersion === null ||
-              device?.osVersion === "")
-        ),
-      ]);
-    }
-  }, [deviceList]);
-
   var consoleurl = "http://" + process.env.REACT_APP_IP + ":2222/ssh/host/";
-
-  const { user } = useSelector((state) => ({
-    user: state?.Profile?.user,
-  }));
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
 
   const isAdmin = sessionstoragedata?.roles?.includes("ROLE_ADMIN");
-
-  useEffect(() => {
-    if (sessionStorage.getItem("authUser")) {
-      const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-      if (user && !isEmpty(user)) {
-        obj.data.username = user.username;
-        sessionStorage.removeItem("authUser");
-        sessionStorage.setItem("authUser", JSON.stringify(obj));
-
-        setUserId(obj.id);
-        setUserName(obj.username);
-        setRole(obj.roles);
-      }
-    }
-  }, [user]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -836,151 +547,11 @@ const InventoryManagementList = (props) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [showActionMenu]);
 
-  function isEmpty(obj) {
-    return obj == null || Object.keys(obj).length === 0;
-  }
-
-  const handleknownInputChange = (e) => {
-    setknownSearchQuery(e.target.value);
-  };
-  //knownSearchQuery
-  const handleSearchClick = () => {
-    fetchUnknownDevices();
-  };
-
-  const handleKnownSearchClick = () => {
-    // fetchDevices();
-    fetchDevices_pro();
-  };
-
-  const handleEnterKey = (e) => {
-    if (e.keyCode === 13) {
-      handleSearchClick();
-    }
-  };
-  const handleKnownEnterKey = (e) => {
-    if (e.keyCode === 13) {
-      handleKnownSearchClick();
-    }
-  };
-
-  const maxVisiblePages = 5;
-  const getPageNumbers = () => {
-    const pageNumbers = [];
-    let startPage = Math.max(
-      1,
-      UnknowncurrentPage - Math.floor(maxVisiblePages / 2)
-    );
-    let endPage = Math.min(UnknownTotalPages, startPage + maxVisiblePages - 1);
-
-    if (endPage - startPage < maxVisiblePages - 1) {
-      startPage = Math.max(1, endPage - maxVisiblePages + 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pageNumbers.push(i);
-    }
-
-    return pageNumbers;
-  };
-
   const pageNumbers = [];
 
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
   }
-
-  const renderPageNumbers = () => {
-    if (pageNumbers.length <= maxVisiblePages) {
-      return pageNumbers.map((page) => (
-        <Pagination.Item
-          key={page}
-          active={currentPage === page}
-          onClick={() => handlePagination(page)}
-        >
-          {page}
-        </Pagination.Item>
-      ));
-    } else {
-      const leftEllipsis = currentPage > maxVisiblePages / 2 + 1;
-      const rightEllipsis =
-        currentPage < pageNumbers.length - maxVisiblePages / 2;
-
-      if (!leftEllipsis) {
-        const visiblePages = pageNumbers.slice(0, maxVisiblePages - 1);
-        return (
-          <>
-            {visiblePages.map((page) => (
-              <Pagination.Item
-                key={page}
-                active={currentPage === page}
-                onClick={() => handlePagination(page)}
-              >
-                {page}
-              </Pagination.Item>
-            ))}
-            <Pagination.Ellipsis disabled />
-            <Pagination.Item
-              onClick={() => handlePagination(pageNumbers.length)}
-            >
-              {pageNumbers.length}
-            </Pagination.Item>
-          </>
-        );
-      } else if (!rightEllipsis) {
-        const visiblePages = pageNumbers.slice(-maxVisiblePages + 1);
-        return (
-          <>
-            <Pagination.Item onClick={() => handlePagination(1)}>
-              1
-            </Pagination.Item>
-            <Pagination.Ellipsis disabled />
-            {visiblePages.map((page) => (
-              <Pagination.Item
-                key={page}
-                active={currentPage === page}
-                onClick={() => handlePagination(page)}
-              >
-                {page}
-              </Pagination.Item>
-            ))}
-          </>
-        );
-      } else {
-        const startPage = Math.max(
-          1,
-          currentPage - Math.floor(maxVisiblePages / 2)
-        );
-        const endPage = Math.min(
-          pageNumbers.length,
-          startPage + maxVisiblePages - 1
-        );
-        return (
-          <>
-            <Pagination.Item onClick={() => handlePagination(1)}>
-              1
-            </Pagination.Item>
-            <Pagination.Ellipsis disabled />
-            {pageNumbers.slice(startPage - 1, endPage).map((page) => (
-              <Pagination.Item
-                key={page}
-                active={currentPage === page}
-                onClick={() => handlePagination(page)}
-              >
-                {page}
-              </Pagination.Item>
-            ))}
-            <Pagination.Ellipsis disabled />
-            <Pagination.Item
-              onClick={() => handlePagination(pageNumbers.length)}
-            >
-              {pageNumbers.length}
-            </Pagination.Item>
-          </>
-        );
-      }
-    }
-  };
 
   const removeDuplicates = (devices) => {
     const uniqueDevices = devices.reduce(
@@ -1942,13 +1513,13 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
 
-      <ToastContainer />
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
         toggle={() => {
           tog_list();
         }}
+        backdrop={"static"}
         centered
       >
         <ModalHeader
@@ -2119,7 +1690,18 @@ const InventoryManagementList = (props) => {
                 className="btn btn-success"
                 id="add-btn"
               >
-                Add Devices
+                {!showBtn ? (
+                  <>
+                    <span
+                      className="spinner-border spinner-border-sm me-2"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                    Adding...
+                  </>
+                ) : (
+                  "Add Devices"
+                )}
               </button>
             </div>
           </ModalFooter>
@@ -2174,24 +1756,24 @@ const InventoryManagementList = (props) => {
           </div>
         </ModalBody>
       </Modal>
-
       {/* instructions */}
-      <Modal isOpen={modalINS} toggle={toggle}>
-        <ModalBody>
-          <h2>Devices</h2>
+
+      <CommonModal isOpen={modalINS} toggle={toggle} title={"Devices"}>
+        <div>
           <b>1.</b> Network Devices running <b>Maestro Vision</b>.<br></br>
-          <b>2.</b> click on <img src={add_device} height={40} /> button to add
-          new device into NMS.
+          <b>2.</b> click on <img alt="add" src={add_device} height={40} />{" "}
+          button to add new device into NMS.
           <br></br>
           <b>3.</b>To delete devices: Select device(s) with checkboxes → Click
           3-dot menu ( ⋮ ) → Choose Delete → Confirm removal.
           <br></br>
           <b>4.</b> Click on manage button{" "}
-          <img src={manage_devices} height={40} /> to edit device
+          <img alt="device" src={manage_devices} height={40} /> to edit device
           configurations.
           <br></br>
           <b>5.</b> Click on open console button{" "}
-          <img src={device_terminal} height={40} /> to open device console.
+          <img alt="terminal" src={device_terminal} height={40} /> to open
+          device console.
           <br></br>
           <b>6.</b> State{" "}
           <span
@@ -2206,48 +1788,31 @@ const InventoryManagementList = (props) => {
           />{" "}
           shows the current state of device.
           <br></br>
-          {/* <b>7.</b> Click on delete{" "}
-          <img src={single_device_delete} height={40} /> in device tray to
-          delete that device from NMS
-          <br></br> */}
-        </ModalBody>
-      </Modal>
+        </div>
+      </CommonModal>
+
       {/* Delete Warning Modal */}
-      {/* Delete Warning Modal */}
-      <Modal
+      <CommonModal
         isOpen={deleteWarningModal}
         toggle={() => setDeleteWarningModal(false)}
-        style={{ maxWidth: "500px" }} // Add specific width
+        title="Delete Confirmation"
+        footer
+        footerButtons={[
+          {
+            label: "Yes, Delete",
+            color: "danger",
+            onClick: handleConfirmDelete,
+          },
+        ]}
+        size="sm"
+        style={{ maxWidth: "500px" }}
       >
-        <ModalBody className="text-center">
-          <div className="mt-2">
-            <lord-icon
-              src="https://cdn.lordicon.com/gsqxdxog.json"
-              trigger="loop"
-              colors="primary:#f7b84b,secondary:#f06548"
-              style={{ width: "100px", height: "100px" }}
-            ></lord-icon>
-            <div className="mt-4 pt-2 fs-15">
-              <p className="text-muted mb-4">
-                {devicesToDelete.length === 1
-                  ? "Are you sure you want to delete this device?"
-                  : `Are you sure you want to delete these ${devicesToDelete.length} devices?`}
-              </p>
-              <div className="hstack gap-2 justify-content-center">
-                <Button
-                  className="btn-light"
-                  onClick={() => setDeleteWarningModal(false)}
-                >
-                  Cancel
-                </Button>
-                <Button className="btn-danger" onClick={handleConfirmDelete}>
-                  Yes, Delete
-                </Button>
-              </div>
-            </div>
-          </div>
-        </ModalBody>
-      </Modal>
+        <p className="text-muted mb-4">
+          {devicesToDelete.length === 1
+            ? "Are you sure you want to delete this device?"
+            : `Are you sure you want to delete these ${devicesToDelete.length} devices?`}
+        </p>
+      </CommonModal>
     </React.Fragment>
   );
 };

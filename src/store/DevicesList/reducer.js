@@ -91,7 +91,6 @@ const INIT_STATE = {
   createCustumField: [],
   OidList: [],
   deleteOidList: [],
-  DeviceCustumList: [],
   devicePollingInterval: 0,
   deviceProcessInterval: 0,
   deviceSettingInfo: {},

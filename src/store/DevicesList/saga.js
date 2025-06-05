@@ -26,7 +26,6 @@ import {
   REGISTER_DEVICE_ACTION_TYPE,
   SYSLOG_DEVICE_ACTION_TYPE,
   SET_LICENSE,
-  
   DELETE_LICENSE,
   DELETE_ADDONLICENSE,
   ADDON_LICENSE,
@@ -58,7 +57,6 @@ import {
   deleteOidListDataInit,
   deleteOidListDataSuccess,
   deleteOidListDataFail,
-
   setDevicePollingIntervalSuccess,
   setDevicePollingIntervalFail,
   setDeviceProcessIntervalFail,
@@ -82,7 +80,6 @@ import {
   setLicenseKeyAction,
   setLicenseKeySuccess,
   setLicenseKeyFail,
-  
   deleteLicenseKeySuccess,
   deleteLicenseKeyFail,
   deleteAddonLicenseKeySuccess,
@@ -90,7 +87,7 @@ import {
   addonLicenseKeyFail,
   addonLicenseKeySuccess,
   getLicenseListSuccess,
-  getLicenseListFail
+  getLicenseListFail,
 } from "./action";
 
 import {
@@ -155,13 +152,19 @@ function* updateDeviceSettingInfo(deviceInfo) {
     const response = yield call(updateDeviceSetting, deviceInfo?.payload);
     if (response.statusCode === 200) {
       yield put(updateDeviceSettingSuccess(response));
-      toast.success(response.message, { id: "update-device-setting-success", pauseOnFocusLoss: false });
+      toast.success(response.message, {
+        id: "update-device-setting-success",
+        pauseOnFocusLoss: false,
+      });
     } else {
-      toast.error(response.message, { id: "update-device-setting-error", pauseOnFocusLoss: false });
+      toast.error(response.message, {
+        id: "update-device-setting-error",
+        pauseOnFocusLoss: false,
+      });
     }
   } catch (error) {
-    console.error('Error updating device setting:', error);
-    yield put(updateDeviceSettingFail(error.message || 'An error occurred'));
+    console.error("Error updating device setting:", error);
+    yield put(updateDeviceSettingFail(error.message || "An error occurred"));
   }
 }
 
@@ -209,10 +212,10 @@ function* deleteDeviceStats({ payload: deviceid }) {
     yield put(deleteDeviceStatsInfoInit());
     const response = yield call(deleteDeviceStatsInfo, deviceid);
     yield put(deleteDeviceStatsInfoSuccess(response));
-    toast.success("Status: "+response.message)
+    toast.success("Status: " + response.message);
   } catch (error) {
     yield put(deleteDeviceStatsInfoFail(error));
-    toast.error("Status: "+error)
+    toast.error("Status: " + error);
   }
 }
 
@@ -223,7 +226,6 @@ export function* watchdeleteDeviceStats() {
 export function* watchgetDeviceStats() {
   yield takeEvery(GET_DEVICE_STATS_INFO, getDeviceStats);
 }
-
 
 function* setDeviceHistorical({ payload: data }) {
   try {
@@ -238,7 +240,6 @@ export function* watchsetDeviceHistoricalInfo() {
   yield takeEvery(SET_DEVICE_HISTORICAL_INFO, setDeviceHistorical);
 }
 
-
 function* getDeviceCustumGraphData({ payload: deviceid }) {
   try {
     const response = yield call(getDeviceCustumGraphList, deviceid);
@@ -252,19 +253,18 @@ export function* watchgetDeviceCustumGraphList() {
   yield takeEvery(GET_DEVICE_CUSTUM_GRAPH_LIST, getDeviceCustumGraphData);
 }
 
-
 function* createCustumFieldByOID({ payload: data }) {
   try {
     yield put(createCustumFieldInit());
     const response = yield call(CreateCustumField, data);
     yield put(createCustumFieldSuccess(response));
-    if (response.message != undefined) {
-      toast.success("Status: " + response.message,{autoClose: 1000});
+    if (response.message) {
+      toast.success("Status: " + response.message, { autoClose: 1000 });
     }
   } catch (error) {
     yield put(createCustumFieldFail(error));
-    if (error != undefined) {
-      toast.error("Status: " + error,{autoClose: 1000});
+    if (error) {
+      toast.error("Status: " + error, { autoClose: 1000 });
     }
   }
 }
@@ -290,16 +290,26 @@ function* removeOidData(data) {
     const response = yield call(deleteOidList, data.payload);
     if (response?.statusCode === 200) {
       yield put(deleteOidListDataSuccess(response));
-      toast.success(response.message, { id: "delete-oid-success", pauseOnFocusLoss: false });
+      toast.success(response.message, {
+        id: "delete-oid-success",
+        pauseOnFocusLoss: false,
+      });
     } else {
-      toast.error(response.message, { id: "delete-oid-error", pauseOnFocusLoss: false });
+      toast.error(response.message, {
+        id: "delete-oid-error",
+        pauseOnFocusLoss: false,
+      });
     }
   } catch (error) {
     yield put(deleteOidListDataFail(error));
-    const errorMessage = error.message && error.message.startsWith("{") 
-      ? JSON.parse(error.message).errval 
-      : error.message;
-    toast.error(`Status: ${errorMessage}`, { id: "delete-oid-error", pauseOnFocusLoss: false });
+    const errorMessage =
+      error.message && error.message.startsWith("{")
+        ? JSON.parse(error.message).errval
+        : error.message;
+    toast.error(`Status: ${errorMessage}`, {
+      id: "delete-oid-error",
+      pauseOnFocusLoss: false,
+    });
   }
 }
 
@@ -307,8 +317,7 @@ export function* watchDeleteOidData() {
   yield takeEvery(DELETE_OID_LIST, removeOidData);
 }
 
-
-// set polling interval 
+// set polling interval
 
 function* setDevicePollingIntervalData({ payload: data }) {
   try {
@@ -323,7 +332,7 @@ export function* watchSetDevicePollingInterval() {
   yield takeEvery(SET_DEVICE_POLLING_INTERVAL, setDevicePollingIntervalData);
 }
 
-// set process interval 
+// set process interval
 
 function* setDeviceProcessIntervalData({ payload: data }) {
   try {
@@ -338,7 +347,7 @@ export function* watchSetDeviceProcessInterval() {
   yield takeEvery(SET_DEVICE_PROCESS_INTERVAL, setDeviceProcessIntervalData);
 }
 
-// SET Device Polling 
+// SET Device Polling
 
 function* setDevicePollingData({ payload: data }) {
   try {
@@ -353,7 +362,7 @@ export function* watchSetDevicePolling() {
   yield takeEvery(SET_DEVICE_POLLING, setDevicePollingData);
 }
 
-// GET Device Polling 
+// GET Device Polling
 
 function* getDevicePollingData({ payload: data }) {
   try {
@@ -368,7 +377,7 @@ export function* watchGetDevicePolling() {
   yield takeEvery(GET_DEVICE_POLLING, getDevicePollingData);
 }
 
-// GET Device Credentials 
+// GET Device Credentials
 
 function* getDeviceCredentialsData({ payload: data }) {
   try {
@@ -383,10 +392,7 @@ export function* watchGetDeviceCredentials() {
   yield takeEvery(GET_DEVICE_CREDENTIALS, getDeviceCredentialsData);
 }
 
-
-
 // Get License
-
 
 function* getLicenseListfun({ payload: data }) {
   try {
@@ -400,8 +406,6 @@ function* getLicenseListfun({ payload: data }) {
 export function* watchGetLicenseListfun() {
   yield takeEvery(GET_LICENSE_LIST, getLicenseListfun);
 }
-
-
 
 function* verifyDeviceLicenseKey({ payload: data }) {
   try {
@@ -417,7 +421,6 @@ export function* watchverifyLicenseKey() {
 }
 // Set license key
 
-
 function* setDeviceLicenseKey({ payload: data }) {
   try {
     const response = yield call(setLicenseKey, data);
@@ -431,7 +434,6 @@ export function* watchsetLicenseKey() {
 }
 // Delete license key
 
-
 function* deleteDeviceLicenseKey({ payload: data }) {
   try {
     const response = yield call(deleteLicenseKey, data);
@@ -444,7 +446,6 @@ export function* watchdeleteLicenseKey() {
   yield takeEvery(DELETE_LICENSE, deleteDeviceLicenseKey);
 }
 // Delete addonlicense key
-
 
 function* deleteDeviceAddonLicenseKey({ payload: data }) {
   try {
@@ -469,7 +470,6 @@ function* addonDeviceLicenseKey({ payload: data }) {
 export function* watchaddonLicenseKey() {
   yield takeEvery(ADDON_LICENSE, addonDeviceLicenseKey);
 }
-
 
 function* rebootDeviceData({ payload: data }) {
   try {
@@ -496,7 +496,6 @@ export function* watchDeviceReboot() {
 // export function* watchDeviceRegisterDevice() {
 //   yield takeEvery(REGISTER_DEVICE_ACTION_TYPE, RegisterDeviceSaga);
 // }
-
 
 function* RegisterDeviceSaga(deviceIds) {
   try {

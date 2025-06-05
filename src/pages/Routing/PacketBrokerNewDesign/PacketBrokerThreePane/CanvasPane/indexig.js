@@ -826,7 +826,9 @@ const DeviceManagentSetupFlow = ({
         dispatch(getDeviceStatsInfoAction(deviceId));
       }
     };
-    fetchData();
+    if (selectedDeviceOSVersion !== "OCTEONTX") {
+      fetchData();
+    }
   }, [dispatch, deviceId]);
 
   useEffect(() => {
