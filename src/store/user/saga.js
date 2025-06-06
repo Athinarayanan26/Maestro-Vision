@@ -121,8 +121,10 @@ function* onUpdateUser({ payload: userdata }) {
 function* onChangePassword({ payload: userdata }) {
   try {
     const response = yield call(changePassword, userdata);
+    toast.success(response?.message || "Password updated successfully");
     yield put(changePasswordSuccess(response));
   } catch (error) {
+    toast.error(error?.message || "Failed to update password");
     yield put(changePasswordFail(error));
   }
 }
