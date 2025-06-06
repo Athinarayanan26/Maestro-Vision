@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { Button, Input, Table } from "reactstrap";
+import { Button, Input, Spinner, Table } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import {
   GET_ACL_GROUP_RULE_LIST,
+  PRO_DELETE_ACL_RULE_URL,
   UPDATE_INGRESS_GROUP_CONFIG_DATA,
 } from "../../../../../../helpers/url_helper";
 import { toast } from "react-toastify";
@@ -42,11 +43,14 @@ const ACLRuleToAction = () => {
   const [formData, setFormData] = useState({});
   const [newRuleId, setNewRuleId] = useState("");
   const [isNewRule, setIsNewRule] = useState(false);
+  const [isLoader, setIsLoader] = useState(false);
   const [showNewRuleInput, setShowNewRuleInput] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [currentRuleEditing, setCurrentRuleEditing] = useState(null);
   const [modalType, setModalType] = useState("View");
   const [currentPage, setCurrentPage] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const itemsPerPage = 5;
 
   const pro_getactiondata = useSelector(
@@ -287,7 +291,34 @@ const ACLRuleToAction = () => {
       });
   };
 
+  const handleDelete = async (index) => {
+    const data = {
+      deviceId: selectedDevice,
+      group: selectedGroup,
+      index,
+    };
+    setIsLoader(true);
+    console.log("data", data);
+
+    try {
+      const response = await axios.delete(PRO_DELETE_ACL_RULE_URL, {
+        data,
+      });
+      if (response?.statusCode === 200) {
+        toast.success(response?.message || "Rule deleted successfully");
+        fetchGroupRule();
+        setIsLoader(false);
+      } else {
+        toast.error(response?.message || "Failed to delete rule");
+      }
+    } catch (error) {
+      toast.error("Failed to delete rule");
+    }
+  };
+
   const handleSubmit = async () => {
+    setIsSubmitting(true); // start loader
+
     const transformedData = Object.entries(formData).reduce(
       (acc, [ruleId, data]) => {
         if (data?.action) {
@@ -332,6 +363,8 @@ const ACLRuleToAction = () => {
       }
     } catch {
       toast.error("An error occurred while updating configuration");
+    } finally {
+      setIsSubmitting(false); // stop loader
     }
   };
 
@@ -536,22 +569,22 @@ const ACLRuleToAction = () => {
                 {paginatedRules.map(([ruleId, ruleData]) => (
                   <tr key={ruleId}>
                     {" "}
-                    <td className="p-1">
+                    <td>
                       <Input
                         type="checkbox"
                         checked={selectedRows.includes(ruleId)}
                         onChange={() => handleRowSelect(ruleId)}
                       />
                     </td>
-                    <td className="p-1">{ruleId}</td>
-                    <td className="p-1">
+                    <td>{ruleId}</td>
+                    <td>
                       {pro_getaclstatsdata?.[ruleId] ? (
                         pro_getaclstatsdata[ruleId]
                       ) : (
                         <>0</>
                       )}
                     </td>{" "}
-                    <td className="p-1">
+                    <td>
                       {" "}
                       <div className="d-flex gap-2">
                         <Input
@@ -574,7 +607,7 @@ const ACLRuleToAction = () => {
                         </Input>
                       </div>
                     </td>
-                    <td className="p-1">
+                    <td>
                       {" "}
                       <button
                         style={{
@@ -592,7 +625,7 @@ const ACLRuleToAction = () => {
                         <i className="ri-eye-line"></i>
                       </button>
                     </td>
-                    <td className="p-1">
+                    <td>
                       <div className="d-flex gap-2">
                         <button
                           style={{
@@ -610,7 +643,6 @@ const ACLRuleToAction = () => {
                           <i className="ri-edit-line"></i>
                         </button>
                         <button
-                          disabled={selectedRows.length === 0 || loading}
                           style={{
                             ...DeleteButton,
                             padding: 0,
@@ -620,13 +652,17 @@ const ACLRuleToAction = () => {
                           }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleDeleteRule(ruleId);
+                            handleDelete(ruleId);
                           }}
                           data-toggle="tooltip"
                           data-placement="top"
                           title="Delete Rule"
                         >
-                          <i className="ri-delete-bin-line" />
+                          {isLoader ? (
+                            <Spinner size="sm" />
+                          ) : (
+                            <i className="ri-delete-bin-line" />
+                          )}
                         </button>
                       </div>
                     </td>
@@ -636,8 +672,17 @@ const ACLRuleToAction = () => {
             </Table>
 
             <div className="d-flex justify-content-center mt-2">
-              <Button onClick={handleSubmit} color="primary">
-                <i className="ri-links-line"></i> update
+              <Button
+                onClick={handleSubmit}
+                color="primary"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <Spinner size="sm" className="me-2" />
+                ) : (
+                  <i className="ri-links-line me-2"></i>
+                )}
+                Update
               </Button>
             </div>
           </>
