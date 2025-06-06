@@ -15,6 +15,7 @@ import {
   postJwtLogin,
   postJwtLogOut,
 } from "../../../helpers/backend_helper";
+import { toast } from "react-toastify";
 
 function* loginUser({ payload: { user, history } }) {
   try {
@@ -26,6 +27,7 @@ function* loginUser({ payload: { user, history } }) {
       });
       sessionStorage.setItem("authUser", JSON.stringify(response));
       if (response) {
+        toast.success("User logined in successfully");
         yield put(loginSuccess(response));
         history("/dashboard");
       } else {
@@ -65,6 +67,7 @@ function* logoutUser(action) {
     }
 
     navigate("/login");
+    toast.success("User logout successfully");
   } catch (error) {
     yield put(apiError(LOGOUT_USER, error));
   }

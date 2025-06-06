@@ -60,15 +60,6 @@ const UserProfile = () => {
       setIsLoading(true);
       try {
         await dispatch(changePassword(values));
-        if (success) {
-          toast.success("Password updated successfully", {
-            toastId: "password-update-success",
-          });
-        } else {
-          toast.error(error || "Failed to update password", {
-            toastId: "password-update-error",
-          });
-        }
       } catch (err) {
         toast.error("An error occurred", { toastId: "password-update-error" });
       } finally {

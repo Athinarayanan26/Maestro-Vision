@@ -723,13 +723,10 @@ const Upgrade = (props) => {
     api
       .create(DEVICE_CONFIG_DATA, payload)
       .then((response) => {
-        return response;
-      })
-      .then((data) => {
-        if (data.status == 200) {
-          toast.success("Configuration saved successfully");
+        if (response?.status === 200 || response?.statusCode === 200) {
+          toast.success(response?.message);
         } else {
-          toast.error("Configuration Failed.");
+          toast.error(response?.message);
         }
       })
       .catch((error) => toast.error("Something went wrong."));

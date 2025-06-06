@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   CardBody,
   Nav,
@@ -9,6 +9,7 @@ import {
   Modal,
   ModalBody,
   ModalHeader,
+  Button,
 } from "reactstrap";
 import classnames from "classnames";
 import { useAdvancedPacketBroker } from "../../Context/Context";
@@ -16,10 +17,15 @@ import Mapconfig from "./mapConfig";
 import RuleList from "../RuleConfig/RuleList";
 import RuleStats from "../RuleConfig/RuleStatistics";
 import RuleConfig from "../RuleConfig/RuleConfig";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { getOverviewData } from "../../../../../../store/actions";
 import ACLRuleToAction from "../ACLRuleToAction/ACLRuleToAction";
 import ACLIngressViewer from "../ACLRuleToAction/ACLIngressViewer";
+import ACLStats from "../../../../../DeviceManagement/Pro/PacketProker/ACLStats";
+import {
+  iconStyles,
+  interfaceIndexStyles,
+} from "../../../../../DeviceManagement/Pro/CommonStyle";
 
 const MapConfiguration = () => {
   const {
@@ -34,7 +40,10 @@ const MapConfiguration = () => {
   const [editingRuleId, setEditingRuleId] = useState(null);
   const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
   const dispatch = useDispatch();
-
+  const statsRef = useRef();
+  const pro_groupLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_groupLoading
+  );
   useEffect(() => {
     if (ConfTab === "RuleConf") {
       setIsRuleModalOpen(true);
@@ -70,13 +79,8 @@ const MapConfiguration = () => {
     }
   };
 
-  // const MapID = selectedGroup.replace("group_", "");
-
   return (
     <div>
-      {/* {selectedDeviceOSVersion === "OCTEONTX" && (
-        <h2>&nbsp; &nbsp; Map {MapID}</h2>
-      )} */}
       <div className="card-header align-items-center d-flex w-100 h-10">
         <div className="flex-shrink-0 ms-2 ">
           <Nav
@@ -153,6 +157,19 @@ const MapConfiguration = () => {
                   >
                     Filter Criteria
                   </NavLink>
+                </NavItem>{" "}
+                <NavItem>
+                  <NavLink
+                    style={{ cursor: "pointer" }}
+                    className={classnames({
+                      active: ConfTab === "GroupStatistics",
+                    })}
+                    onClick={() => {
+                      cardHeaderToggle("GroupStatistics");
+                    }}
+                  >
+                    Stats
+                  </NavLink>
                 </NavItem>
               </>
             )}
@@ -191,6 +208,30 @@ const MapConfiguration = () => {
               </TabPane>
               <TabPane tabId="GroupConfig" id="GroupConfig">
                 <ACLRuleToAction />
+              </TabPane>
+              <TabPane tabId="GroupStatistics" id="GroupStatistics">
+                <div className="d-flex flex-column">
+                  <div className="d-flex justify-content-end gap-2 p-2">
+                    <Button
+                      id="resetButton"
+                      type="button"
+                      onClick={() => {
+                        statsRef.current?.handleClear();
+                      }}
+                      style={interfaceIndexStyles.resetButton}
+                      title="Clear Stats"
+                      aria-label="Clear Stats"
+                    >
+                      <i className="ri-eraser-line" style={iconStyles.base} />
+                    </Button>
+                  </div>
+
+                  <ACLStats
+                    ref={statsRef}
+                    groupId={selectedGroup}
+                    isReloading={pro_groupLoading}
+                  />
+                </div>
               </TabPane>
             </>
           )}
