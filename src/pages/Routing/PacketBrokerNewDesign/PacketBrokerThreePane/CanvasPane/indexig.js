@@ -274,7 +274,7 @@ const DeviceManagentSetupFlow = ({
     (params) => {
       const sourceNode = nodes.find((node) => node.id === params.source);
       const targetNode = nodes.find((node) => node.id === params.target);
-      if (sourceNode.data.label === targetNode.data.label) {
+      if (sourceNode?.data?.label === targetNode?.data?.label) {
         toast.error("Cannot connect nodes with same nodes.", {
           toastId: "same-label-connection-error",
           position: "top-right",
