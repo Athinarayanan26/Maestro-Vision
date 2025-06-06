@@ -279,6 +279,7 @@ const ACLRuleToAction = () => {
           setAllNodes([]);
           setAllEdges([]);
           fetchGroupRule();
+          setConfigModal(false);
           setSelectedRows([]);
         } else {
           toast.error(
