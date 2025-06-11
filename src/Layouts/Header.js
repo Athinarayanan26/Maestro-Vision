@@ -22,7 +22,6 @@ import ROUTES from "../Routes/routePaths";
 import { useProfile } from "../Components/Hooks/UserHooks";
 
 const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
-  const [search, setSearch] = useState(false);
   const location = useLocation();
   const dispatch = useDispatch();
 
@@ -30,14 +29,6 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
     (state) => state.Layout.sidebarVisibilitytype
   );
   const { isAdmin } = useProfile();
-
-  const toogleSearch = () => setSearch(!search);
-
-  const isDeviceDetailsPage = location.pathname.includes("/device/");
-  const deviceId = isDeviceDetailsPage ? location.pathname.split("/")[2] : null;
-  const vendorType = isDeviceDetailsPage
-    ? location.pathname.split("/")[3]
-    : null;
 
   useEffect(() => {
     dispatch(
@@ -173,36 +164,6 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
 
           {/* Right Side Header */}
           <div className="d-flex align-items-center">
-            <Dropdown
-              isOpen={search}
-              toggle={toogleSearch}
-              className="d-md-none topbar-head-dropdown header-item"
-            >
-              <DropdownToggle
-                type="button"
-                tag="button"
-                className="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
-              >
-                <i className="bx bx-search fs-22"></i>
-              </DropdownToggle>
-              <DropdownMenu className="dropdown-menu-lg dropdown-menu-end p-0">
-                <Form className="p-3">
-                  <div className="form-group m-0">
-                    <div className="input-group">
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="Search ..."
-                      />
-                      <button className="btn btn-primary" type="submit">
-                        <i className="mdi mdi-magnify"></i>
-                      </button>
-                    </div>
-                  </div>
-                </Form>
-              </DropdownMenu>
-            </Dropdown>
-
             <SettingModel />
             {isAdmin && <MyCartDropdown />}
             <FullScreenDropdown />

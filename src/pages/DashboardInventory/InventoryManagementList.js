@@ -101,14 +101,67 @@ const InventoryManagementList = (props) => {
     (state) => state.DevicesListData.devicePolling
   );
 
-  const tog_list = () => {
-    setmodal_list(!modal_list);
-    setDeviceName("SONIC");
-  };
+  useEffect(() => {
+    fetchDevices_pro();
+    dispatch(getDevicePolling());
+  }, [UnknowncurrentPage, currentPage]);
 
   useEffect(() => {
     dispatch(getUserData());
   }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        openPopover &&
+        !event.target.closest(".popover") &&
+        !event.target.closest("button")
+      ) {
+        setOpenPopover("");
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [openPopover]);
+
+  useEffect(() => {
+    if (tableRef.current) {
+      const options = {
+        valueNames: [
+          "device_ip",
+          "hostname",
+          "vendor",
+          "os_version",
+          "mac_address",
+          "model",
+          "state",
+        ],
+        item: '<tr class="list-item"><td></td></tr>',
+      };
+
+      new List(tableRef.current, options);
+    }
+  }, [deviceList]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      const isDeleteAction =
+        event.target.closest(".dropdown-item") ||
+        event.target.closest(".dropdown-menu");
+
+      if (isDeleteAction) {
+        return;
+      }
+
+      if (showActionMenu && !event.target.closest(".position-relative")) {
+        setShowActionMenu(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [showActionMenu]);
 
   // Add this sorting function before the return statement
   const handleSort = (key) => {
@@ -167,40 +220,10 @@ const InventoryManagementList = (props) => {
     setOpenPopover(openPopover === field ? "" : field);
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        openPopover &&
-        !event.target.closest(".popover") &&
-        !event.target.closest("button")
-      ) {
-        setOpenPopover("");
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [openPopover]);
-
-  useEffect(() => {
-    if (tableRef.current) {
-      const options = {
-        valueNames: [
-          "device_ip",
-          "hostname",
-          "vendor",
-          "os_version",
-          "mac_address",
-          "model",
-          "state",
-        ],
-        item: '<tr class="list-item"><td></td></tr>',
-      };
-
-      new List(tableRef.current, options);
-    }
-  }, [deviceList]);
-
+  const tog_list = () => {
+    setmodal_list(!modal_list);
+    setDeviceName("SONIC");
+  };
   const toggle = () => setModalINS(!modalINS);
 
   const handleRebootButton = (deviceId) => {
@@ -215,9 +238,6 @@ const InventoryManagementList = (props) => {
   const handleChange = (event) => {
     setDeviceType(event.target.value);
   };
-  const token = JSON.parse(sessionStorage.getItem("authUser"))
-    ? JSON.parse(sessionStorage.getItem("authUser")).token
-    : null;
 
   const handleSubmit = (event) => {
     setShowBtn(false);
@@ -396,11 +416,6 @@ const InventoryManagementList = (props) => {
 
   const totalPages = Math.ceil(totalCount / 10);
 
-  useEffect(() => {
-    fetchDevices_pro();
-    dispatch(getDevicePolling());
-  }, [UnknowncurrentPage, currentPage]);
-
   const handleRefresh = async () => {
     setIsLoading(true);
     try {
@@ -527,25 +542,6 @@ const InventoryManagementList = (props) => {
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
 
   const isAdmin = sessionstoragedata?.roles?.includes("ROLE_ADMIN");
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      const isDeleteAction =
-        event.target.closest(".dropdown-item") ||
-        event.target.closest(".dropdown-menu");
-
-      if (isDeleteAction) {
-        return;
-      }
-
-      if (showActionMenu && !event.target.closest(".position-relative")) {
-        setShowActionMenu(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [showActionMenu]);
 
   const pageNumbers = [];
 
@@ -725,7 +721,7 @@ const InventoryManagementList = (props) => {
           <Card>
             <CardBody>
               <div id="deviceList">
-                <div className="table-responsive table-card p-2 mb-1">
+                <div className="table-responsive table-card mb-1">
                   <Table hover className="align-middle table-nowrap mb-4">
                     <thead className="table-light">
                       <tr
