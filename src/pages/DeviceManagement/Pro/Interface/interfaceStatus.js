@@ -33,16 +33,15 @@ const InterfaceStatus = forwardRef((props, ref) => {
   });
   const [activeFilter, setActiveFilter] = useState(null);
 
-  const { pro_getinterfaceinitinfo, pro_getinterfaceinitinfoLoading } =
-    useSelector((state) => {
-      const reducer = state?.AdvancedPP_reducer || {};
-      return {
-        pro_getinterfaceinitinfoLoading:
-          reducer.pro_getinterfaceinitinfoLoading,
-        pro_getinterfaceinitinfo:
-          reducer.pro_getinterfaceinitinfo?.["Interface Id"] || {},
-      };
-    });
+  const pro_getinterfaceinitinfoLoading = useSelector(
+    (state) => state?.AdvancedPP_reducer?.pro_getinterfaceinitinfoLoading
+  );
+
+  const pro_getinterfaceinitinfo = useSelector(
+    (state) =>
+      state?.AdvancedPP_reducer?.pro_getinterfaceinitinfo?.["Interface Id"] ||
+      {}
+  );
 
   const fetchInterfaceInfo = async () => {
     dispatch(getInterfacesInitInfoData({ deviceId }));

@@ -12,14 +12,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { Modals } from "../../../Layer/XConnect/Modal";
 import "react-toastify/dist/ReactToastify.css";
-// import "../XConnect/App.css";
 import PortRED from "../../../../assets/images/device/image (7).png";
 import PortUP from "../../../../assets/images/device/image (8).png";
-// import PortDOWN from "../../../../assets/images/device/image (9).png";
 import QSPF from "../../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
-// import HistoricalGraph from "./interfaceTrafficChartPro";
-// import NoDataFound from "../NoData";
 import {
   GET_INTERFACE_STATUS,
   GET_INTERFACE_INTFCONFIG,
@@ -33,6 +29,7 @@ import { PORT_LIST } from "../../../../common/locale";
 const Interface = (props) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
+
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
   const [modalProps, setModalProps] = useState({ section: "" });
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
@@ -51,6 +48,10 @@ const Interface = (props) => {
   const [showLegend, setShowLegend] = useState(false);
 
   const elagRef = useRef(null);
+
+  const interfaceDataSet = useSelector(
+    (state) => state.AdvancedPP_reducer?.pro_getinterfaceconfig
+  );
 
   const deviceVersion = "OCTEONTX";
 
@@ -87,7 +88,6 @@ const Interface = (props) => {
       };
 
       const response = await axios.post(GET_INTERFACE_INTFINFO, requestBody);
-      console.log("Response", response);
       if (response) {
         setInterfaceConfigData(response);
       }
@@ -123,12 +123,6 @@ const Interface = (props) => {
     }
   };
 
-  // useEffect(() => {
-  //   if (deviceIpAddress) {
-  //     fetchInterfaceData();
-  //   }
-  // }, [deviceIpAddress, showModal]);
-
   const fetchInterfaceInfo = async () => {
     setIsLoading(true);
     try {
@@ -154,31 +148,19 @@ const Interface = (props) => {
     }
   }, [deviceIpAddress]);
 
-  const interfaceDataSet = useSelector(
-    (state) => state.AdvancedPP_reducer?.pro_getinterfaceconfig
-  );
-
-  const upCount = interfaceDataSet?.interfaceList?.filter(
-    (interfaces) => interfaces?.operationStatus?.toLowerCase() === "up"
-  )?.length;
-
-  const downCount = interfaceDataSet?.interfaceList?.filter(
-    (interfaces) => interfaces?.operationStatus?.toLowerCase() === "down"
-  )?.length;
-
   //(getInterfacesConfigData !== undefined && getInterfacesConfigData.length >= 0)
   const interfaceDataAdvance =
-    interfaceDataSet !== undefined || interfaceDataSet.length >= 0
+    interfaceDataSet || interfaceDataSet.length >= 0
       ? interfaceDataSet["Interface Id"]
       : [];
 
   var total_interface = 0;
-  if (interfaceDataAdvance != undefined) {
+  if (interfaceDataAdvance) {
     total_interface = Object.values(interfaceDataAdvance).length;
   }
 
   const interfaceStatus = Object.entries(
-    interfaceDataAdvance != undefined ? interfaceDataAdvance : [{}]
+    interfaceDataAdvance ? interfaceDataAdvance : [{}]
   ).map(([name, details]) => ({
     name,
     alias: details["Alias"],
@@ -270,7 +252,6 @@ const Interface = (props) => {
       const response = await axios.post(GET_ELAG_CONFIG, {
         deviceId: deviceIpAddress,
       });
-      console.log("Refreshed ELAG config data:", response); // Add log here
 
       if (response) {
         setElagConfigData(response);
@@ -478,7 +459,7 @@ const Interface = (props) => {
     );
 
     return (
-      <div style={{ position: "relative" }}>
+      <div style={{ position: "relative", padding: "20px 0px" }}>
         {/* Top right icons */}
         <div
           style={{
@@ -541,6 +522,8 @@ const Interface = (props) => {
             gap: "20px",
             marginBottom: "40px",
             paddingLeft: "25px",
+            overflowY: "auto",
+            maxWidth: "100%",
           }}
         >
           {/* Static port block */}
@@ -660,47 +643,51 @@ const Interface = (props) => {
       }))
       .sort((a, b) => Number(a.elagId) - Number(b.elagId));
 
-    return (
-      <div className="mt-5 mb-5">
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "20px",
-            paddingLeft: "25px",
-          }}
-        >
-          {elagPorts.map((elag) => (
-            <div
-              key={elag.elagId}
-              onClick={() => {
-                setSelectedElag(elag);
-                setShowElagModal(true);
-              }}
-              style={{
-                cursor: "pointer",
-                width: "45px",
-              }}
-            >
-              <div className="d-flex flex-column justify-content-between">
-                <img
-                  src={elag["Admin Status"] >= "1" ? PortUP : PortRED}
-                  width={45}
-                  height={45}
-                  alt={`ELAG Port ${elag.elagId}`}
-                />
-                <div
-                  className="text-center"
-                  style={{ color: "initial", fontSize: "10px" }}
-                >
-                  <p className="mb-0">ELAG {elag.elagId}</p>
+    if (elagPorts.length > 0) {
+      return (
+        <div className="mt-5 mb-5">
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "20px",
+              paddingLeft: "25px",
+            }}
+          >
+            {elagPorts.map((elag) => (
+              <div
+                key={elag.elagId}
+                onClick={() => {
+                  setSelectedElag(elag);
+                  setShowElagModal(true);
+                }}
+                style={{
+                  cursor: "pointer",
+                  width: "45px",
+                }}
+              >
+                <div className="d-flex flex-column justify-content-between">
+                  <img
+                    src={elag["Admin Status"] >= "1" ? PortUP : PortRED}
+                    width={45}
+                    height={45}
+                    alt={`ELAG Port ${elag.elagId}`}
+                  />
+                  <div
+                    className="text-center"
+                    style={{ color: "initial", fontSize: "10px" }}
+                  >
+                    <p className="mb-0">ELAG {elag.elagId}</p>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
-    );
+      );
+    }
+
+    return null;
   };
 
   const handleRefreshAll = async () => {
