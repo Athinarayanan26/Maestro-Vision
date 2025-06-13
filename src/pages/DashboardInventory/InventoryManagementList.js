@@ -1801,7 +1801,7 @@ const InventoryManagementList = (props) => {
           },
         ]}
         size="sm"
-        style={{ maxWidth: "500px" }}
+        style={{ maxWidth: "350px" }}
       >
         <p className="text-muted mb-4">
           {devicesToDelete.length === 1

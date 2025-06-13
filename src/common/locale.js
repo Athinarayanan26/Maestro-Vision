@@ -615,3 +615,15 @@ export const SNMP_INPUT_FIELDS = [
   { name: "port_threshold", label: "Port Threshold" },
   { name: "ram_threshold", label: "RAM Threshold" },
 ];
+
+ export const ALARM_TABLE_HEADER = [
+    "#",
+    "COMPONENT",
+    "DEVICEIP",
+    "STATUS",
+    "SEVERITY",
+    "FIRSTEVENT",
+    "LASTEVENT",
+    "VALUE",
+    "ACTION",
+  ];

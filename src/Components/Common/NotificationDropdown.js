@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Col,
   Dropdown,
@@ -9,42 +9,45 @@ import {
 } from "reactstrap";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
-
-//SimpleBar
 import SimpleBar from "simplebar-react";
-import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
+
 import { getUserData } from "../../store/user/action";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
-import axios from "axios";
+
 import ICON from "../../assets/images/device/ICON.png";
+import ROUTES from "../../Routes/routePaths";
+
 const NotificationDropdown = () => {
   const dispatch = useDispatch();
-  const cardItemTotal = useRef(null);
-  const deviceId = useParams().id;
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-
+  const [currentPage] = useState(1);
   const [isCartDropdown, setIsCartDropdown] = useState(false);
-  const AlarmsEventsData = useSelector((state) => {
-    return state.TopologyLogsData?.postlatestalarmsdata;
-  });
 
-  const SysLogData = AlarmsEventsData;
-  useEffect(() => {
-    dispatch(postlatestalarmeventdata({
-      pageNo: currentPage,
-      pageSize: 10,
-      isLatest: true
-    }));
-  }, [dispatch]);
+  const AlarmsEventsData = useSelector(
+    (state) => state.TopologyLogsData?.postlatestalarmsdata
+  );
 
   useEffect(() => {
+    dispatch(
+      postlatestalarmeventdata({
+        pageNo: currentPage,
+        pageSize: 10,
+        isLatest: true,
+      })
+    );
     dispatch(getUserData());
-  }, [dispatch]);
+  }, [dispatch, currentPage]);
 
   const toggleCartDropdown = () => {
-    setIsCartDropdown(!isCartDropdown);
+    setIsCartDropdown((prev) => !prev);
+    if (!isCartDropdown) {
+      dispatch(
+        postlatestalarmeventdata({
+          pageNo: currentPage,
+          pageSize: 10,
+          isLatest: true,
+        })
+      );
+    }
   };
 
   const handleViewAllClick = () => {
@@ -52,8 +55,8 @@ const NotificationDropdown = () => {
   };
 
   const latestFiveLogs = AlarmsEventsData?.alarmEventEntityList;
-  const currentLogs = AlarmsEventsData?.statusCount
-  const totalAlarmSize = AlarmsEventsData?.totalSize
+  const currentLogs = AlarmsEventsData?.statusCount;
+  const totalAlarmSize = AlarmsEventsData?.totalSize;
   return (
     <React.Fragment>
       <Dropdown
@@ -67,11 +70,13 @@ const NotificationDropdown = () => {
           className="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
           id="listofalarms43"
           onClick={() =>
-            dispatch(postlatestalarmeventdata({
-              pageNo: currentPage,
-              pageSize: 10,
-              isLatest: true
-            }))
+            dispatch(
+              postlatestalarmeventdata({
+                pageNo: currentPage,
+                pageSize: 10,
+                isLatest: true,
+              })
+            )
           }
         >
           <i className="bx bx-bell fs-22"></i>
@@ -94,7 +99,8 @@ const NotificationDropdown = () => {
               </Col>
               <div className="col-auto">
                 <span className="badge badge-soft-warning fs-13">
-                  <span className="cartitem-badge"> {currentLogs} </span> Active Alarms
+                  <span className="cartitem-badge"> {currentLogs} </span> Active
+                  Alarms
                 </span>
               </div>
             </Row>
@@ -103,7 +109,6 @@ const NotificationDropdown = () => {
             <div className="p-2">
               {Array.isArray(latestFiveLogs) && latestFiveLogs.length > 0 ? (
                 latestFiveLogs.map((item, index) => (
-
                   <div
                     className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
                     key={index}
@@ -112,11 +117,14 @@ const NotificationDropdown = () => {
                       <div className="flex-1">
                         <h6 className="mt-0 mb-1 fs-12">
                           <Link className="text-reset">
-
-                            {item.deviceId && <>  {item.deviceId}</>} {" "}
+                            {item.deviceId && <> {item.deviceId}</>}{" "}
                           </Link>
                           <span
-                            className={`badge ${item.name.toLowerCase() === "on" ? "bg-success" : "bg-primary"}`}
+                            className={`badge ${
+                              item.name.toLowerCase() === "on"
+                                ? "bg-success"
+                                : "bg-primary"
+                            }`}
                           >
                             {item.name}
                           </span>
@@ -149,7 +157,9 @@ const NotificationDropdown = () => {
                   <p></p>
                   <div className="mt-2 text-center">
                     <div className="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
-                      <h4>                    <img src={ICON} height={'100'} />
+                      <h4>
+                        {" "}
+                        <img src={ICON} height={"100"} />
                       </h4>
                       <p className="text-muted mx-4 mb-0">
                         No alarms available!.
@@ -157,7 +167,6 @@ const NotificationDropdown = () => {
                     </div>
                   </div>
                 </>
-
               )}
             </div>
           </SimpleBar>
@@ -166,7 +175,7 @@ const NotificationDropdown = () => {
             id="checkout-elem"
           >
             <Link
-              to="/All_alarms"
+              to={ROUTES.ALL_ALARMS}
               className="btn btn-success text-center w-100"
               onClick={handleViewAllClick}
             >
@@ -175,7 +184,7 @@ const NotificationDropdown = () => {
           </div>
         </DropdownMenu>
       </Dropdown>
-    </React.Fragment >
+    </React.Fragment>
   );
 };
 
