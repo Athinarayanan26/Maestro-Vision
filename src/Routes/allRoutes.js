@@ -16,7 +16,7 @@ import UserProfile from "../pages/Authentication/user-profile";
 import TopologyLogs from "../pages/DashboardTopology/TopologyLogs";
 import SyslogyLogs_alarms from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
-import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification";
+import SyslogsAlarmsNotification from "../pages/DeviceManagement/SyslogsAlarmsNotification";
 import PacketBrokerNewDesign from "../pages/Routing/PacketBrokerNewDesign/PacketBrokerIndex";
 import ROUTES from "./routePaths";
 
@@ -38,7 +38,7 @@ const authProtectedRoutes = [
   { path: ROUTES.DEVICE_ELAG, component: <ElagIndex /> },
   { path: ROUTES.LOGS, component: <SyslogyLogs_logs /> },
   { path: ROUTES.ALARMS, component: <SyslogyLogs_alarms /> },
-  { path: ROUTES.ALL_ALARMS, component: <SyslogyLogs_alarms_notification /> },
+  { path: ROUTES.ALL_ALARMS, component: <SyslogsAlarmsNotification /> },
   { path: ROUTES.PROFILE, component: <UserProfile /> },
   {
     path: ROUTES.HOME,

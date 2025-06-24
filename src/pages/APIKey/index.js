@@ -44,9 +44,7 @@ const APIKey = () => {
   const onClickDelete = (order) => {
     setDeleteModal(true);
   };
-  const { APIKey } = useSelector((state) => ({
-    APIKey: state.APIKey.apiKey,
-  }));
+  const APIKey = useSelector((state) => state.APIKey.apiKey);
 
   useEffect(() => {
     dispatch(getAPIKey());
