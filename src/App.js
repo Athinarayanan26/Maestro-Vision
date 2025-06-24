@@ -20,6 +20,7 @@ function App() {
         draggable
         pauseOnHover
         theme="light"
+        stacked
       />
 
       <ErrorBoundary fallback={route}>

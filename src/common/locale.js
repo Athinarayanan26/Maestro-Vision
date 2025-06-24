@@ -558,9 +558,72 @@ export const COLORS = [
   "#da70d6",
 ];
 
-export const HEADER_CONFIG  = [
+export const HEADER_CONFIG = [
   { label: "Name", key: "username" },
   { label: "Email", key: "email" },
   { label: "Phone", key: "phoneNumber" },
   { label: "Role", key: "roles" },
 ];
+
+export const SYSTEM_MAP = {
+  overview: "Information",
+  peripherals: "Peripherals",
+  license: "License",
+  basic: "Basic CFG",
+  sfcfg: "SFCFG",
+  syslog: "SysLogs",
+  snmp: "SNMP",
+  sysdebug: "System Debug",
+  sfrestmen: "SF Rest Memory",
+  settings: "Settings",
+  nosinformation: "NOS Information",
+};
+
+export const NETWORK_MAP = {
+  interfaceconfig: "Interface",
+  elag: "ELAG",
+  tcpipstack: "TCP/IP Stack",
+  ipreassembly: "IP Reassembly",
+  ingressgroup: "Ingress Group",
+  gtp: "GTP",
+  sip: "SIP",
+  gre: "GRE",
+  sf_tm: "SF TM",
+};
+
+export const SECURITY_MAP = {
+  tcpencap: "TCP Encapsulation",
+};
+
+export const TRAFFIC_MAP = {
+  netflow: "NetFlow",
+  sflow: "SFlow",
+  flow: "Flow",
+  tcpreass: "TCP Reassembly",
+  flowregex: "Flow Regex",
+  packetBroker: "ACL",
+  loadbalance: "Action",
+};
+
+export const DIAGNOSTIC_MAP = {
+  hwdpsk: "HW-DPDK",
+};
+
+export const SNMP_INPUT_FIELDS = [
+  { name: "snmp_open", label: "SNMP Open" },
+  { name: "cpu_threshold", label: "CPU Threshold" },
+  { name: "port_threshold", label: "Port Threshold" },
+  { name: "ram_threshold", label: "RAM Threshold" },
+];
+
+ export const ALARM_TABLE_HEADER = [
+    "#",
+    "COMPONENT",
+    "DEVICEIP",
+    "STATUS",
+    "SEVERITY",
+    "FIRSTEVENT",
+    "LASTEVENT",
+    "VALUE",
+    "ACTION",
+  ];

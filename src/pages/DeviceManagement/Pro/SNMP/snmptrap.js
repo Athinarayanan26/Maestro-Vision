@@ -1,5 +1,9 @@
-import React, { useEffect, useState, forwardRef, useImperativeHandle } from "react";
-import Loader from "../../../../Components/Common/Loader";
+import React, {
+  useEffect,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -9,33 +13,48 @@ import {
   Input,
   Button,
   Spinner,
-  FormFeedback
+  FormFeedback,
 } from "reactstrap";
-import { GET_SNMP_TRAPS, CREATE_SNMP_TRAPS_DATA, DELETE_ONE_SNMP_TRAP, DELETE_ALL_SNMP_TRAPS } from "../../../../helpers/url_helper";
+import {
+  GET_SNMP_TRAPS,
+  CREATE_SNMP_TRAPS_DATA,
+  DELETE_ONE_SNMP_TRAP,
+  DELETE_ALL_SNMP_TRAPS,
+} from "../../../../helpers/url_helper";
 import { buttonStyles, tableStyles } from "../CommonStyle";
 import { iconStyles, snmpInformsStyles } from "../CommonStyle";
-import { useDeviceManagement } from '../../Context/DeviceManagementContext';
+import { useDeviceManagement } from "../../Context/DeviceManagementContext";
 import NoDataFound from "../NoData";
 
 // Reusable Input Component
-const SNMPTrapInput = ({ type, value, onChange, placeholder, field, min, max, pattern, disabled }) => {
+const SNMPTrapInput = ({
+  type,
+  value,
+  onChange,
+  placeholder,
+  field,
+  min,
+  max,
+  pattern,
+  disabled,
+}) => {
   if (type === "select") {
     let options = [];
     if (field === "Version") {
       options = [
         { value: "v1", label: "v1" },
         { value: "v2c", label: "v2c" },
-        { value: "v3", label: "v3" }
+        { value: "v3", label: "v3" },
       ];
     } else if (field === "Auth Mode") {
       options = [
         { value: "MD5", label: "MD5" },
-        { value: "SHA", label: "SHA" }
+        { value: "SHA", label: "SHA" },
       ];
     } else if (field === "Priv Auth Mode") {
       options = [
         { value: "DES", label: "DES" },
-        { value: "AES", label: "AES" }
+        { value: "AES", label: "AES" },
       ];
     }
 
@@ -47,8 +66,10 @@ const SNMPTrapInput = ({ type, value, onChange, placeholder, field, min, max, pa
         disabled={disabled}
       >
         <option value="">Select {field}</option>
-        {options.map(opt => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
+        {options.map((opt) => (
+          <option key={opt.value} value={opt.value}>
+            {opt.label}
+          </option>
         ))}
       </Input>
     );
@@ -61,15 +82,32 @@ const SNMPTrapInput = ({ type, value, onChange, placeholder, field, min, max, pa
         value={value}
         onChange={(e) => onChange(e, field)}
         placeholder={placeholder}
-        onFocus={type === "number" ? (e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false }) : undefined}
+        onFocus={
+          type === "number"
+            ? (e) =>
+                e.target.addEventListener(
+                  "wheel",
+                  function (e) {
+                    e.preventDefault();
+                  },
+                  { passive: false }
+                )
+            : undefined
+        }
         min={min}
         max={max}
         pattern={pattern}
         disabled={disabled}
       />
-      {field === "Port" && <FormFeedback>Port must be between 0 and 65535</FormFeedback>}
-      {field === "Address" && <FormFeedback>Must be a valid IPv4 address</FormFeedback>}
-      {field === "Engine ID" && <FormFeedback>Must start with 0x and be at least 10 bits</FormFeedback>}
+      {field === "Port" && (
+        <FormFeedback>Port must be between 0 and 65535</FormFeedback>
+      )}
+      {field === "Address" && (
+        <FormFeedback>Must be a valid IPv4 address</FormFeedback>
+      )}
+      {field === "Engine ID" && (
+        <FormFeedback>Must start with 0x and be at least 10 bits</FormFeedback>
+      )}
     </>
   );
 };
@@ -80,8 +118,17 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
   const [traps, setTraps] = useState([]);
   const { isAdmin } = useDeviceManagement();
   const [columns] = useState([
-    "Trap ID", "Address", "Port", "Version", "Community", "Engine ID",
-    "User Name", "Auth Mode", "Password", "Priv Auth Mode", "Priv Password"
+    "Trap ID",
+    "Address",
+    "Port",
+    "Version",
+    "Community",
+    "Engine ID",
+    "User Name",
+    "Auth Mode",
+    "Password",
+    "Priv Auth Mode",
+    "Priv Password",
   ]);
   const [isAdding, setIsAdding] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -98,7 +145,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
     "Auth Mode": "",
     Password: "",
     "Priv Auth Mode": "",
-    "Priv Password": ""
+    "Priv Password": "",
   });
 
   const handleAddCancel = () => {
@@ -114,7 +161,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
       "Auth Mode": "",
       Password: "",
       "Priv Auth Mode": "",
-      "Priv Password": ""
+      "Priv Password": "",
     });
   };
 
@@ -123,7 +170,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
     handleAddCancel,
     handleAddTrap,
     handleDeleteAll,
-    fetchTraps
+    fetchTraps,
   }));
 
   const fetchTraps = async () => {
@@ -134,7 +181,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
         const trapsArray = Object.entries(response).map(([id, trap]) => ({
           id,
           "Trap ID": id,
-          ...trap
+          ...trap,
         }));
         setTraps(trapsArray);
       } else {
@@ -163,9 +210,9 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
       value = "0x" + value;
     }
 
-    setNewTrap(prev => ({
+    setNewTrap((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
   };
 
@@ -185,61 +232,43 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
         traps: {
           [trapId]: {
             ...filteredTrap,
-            Port: filteredTrap.Port.toString() // Ensure Port is string
-          }
-        }
+            Port: filteredTrap.Port.toString(), // Ensure Port is string
+          },
+        },
       };
 
       const response = await axios.post(CREATE_SNMP_TRAPS_DATA, payload);
       if (response?.statusCode === 200) {
-        toast.success("SNMP Trap added successfully", {
-          toastId: "add-success",
-          pauseOnFocusLoss: false
-        });
+        toast.success("SNMP Trap added successfully");
         setIsAdding(false);
         handleAddCancel();
         fetchTraps();
       } else {
-        toast.error(response?.message || "Failed to add SNMP Trap", {
-          toastId: "add-error",
-          pauseOnFocusLoss: false
-        });
+        toast.error(response?.message || "Failed to add SNMP Trap");
       }
     } catch (error) {
-      toast.error("Failed to add SNMP Trap", {
-        toastId: "add-error",
-        pauseOnFocusLoss: false
-      });
+      toast.error("Failed to add SNMP Trap");
     }
     setSaving(false);
   };
 
   const handleDelete = async (id) => {
-    setDeleting(prev => ({ ...prev, [id]: true }));
+    setDeleting((prev) => ({ ...prev, [id]: true }));
     try {
       const response = await axios.post(DELETE_ONE_SNMP_TRAP, {
         deviceId,
-        id: id.toString()
+        id: id.toString(),
       });
       if (response?.statusCode === 200) {
-        toast.success("SNMP Trap deleted successfully", {
-          toastId: "delete-success",
-          pauseOnFocusLoss: false
-        });
+        toast.success("SNMP Trap deleted successfully");
         fetchTraps();
       } else {
-        toast.error(response?.message || "Failed to delete SNMP Trap", {
-          toastId: "delete-error",
-          pauseOnFocusLoss: false
-        });
+        toast.error(response?.message || "Failed to delete SNMP Trap");
       }
     } catch (error) {
-      toast.error("Failed to delete SNMP Trap", {
-        toastId: "delete-error",
-        pauseOnFocusLoss: false
-      });
+      toast.error("Failed to delete SNMP Trap");
     }
-    setDeleting(prev => ({ ...prev, [id]: false }));
+    setDeleting((prev) => ({ ...prev, [id]: false }));
   };
 
   const handleDeleteAll = async () => {
@@ -247,37 +276,35 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
     try {
       const response = await axios.post(DELETE_ALL_SNMP_TRAPS, { deviceId });
       if (response?.statusCode === 200) {
-        toast.success("All SNMP Traps deleted successfully", {
-          toastId: "delete-all-success",
-          pauseOnFocusLoss: false
-        });
+        toast.success("All SNMP Traps deleted successfully");
         fetchTraps();
       } else {
-        toast.error(response?.message || "Failed to delete all SNMP Traps", {
-          toastId: "delete-all-error",
-          pauseOnFocusLoss: false
-        });
+        toast.error(response?.message || "Failed to delete all SNMP Traps");
       }
     } catch (error) {
-      toast.error("Failed to delete all SNMP Traps", {
-        toastId: "delete-all-error",
-        pauseOnFocusLoss: false
-      });
+      toast.error("Failed to delete all SNMP Traps");
     }
     setDeletingAll(false);
   };
 
   const isFieldDisabled = (field) => {
     const version = newTrap.Version;
-    
+
     if (version === "v1" || version === "v2c") {
-      return ["Engine ID", "User Name", "Auth Mode", "Password", "Priv Auth Mode", "Priv Password"].includes(field);
+      return [
+        "Engine ID",
+        "User Name",
+        "Auth Mode",
+        "Password",
+        "Priv Auth Mode",
+        "Priv Password",
+      ].includes(field);
     }
-    
+
     if (version === "v3") {
       return field === "Community";
     }
-    
+
     return false;
   };
 
@@ -287,14 +314,21 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
     }
     const version = newTrap.Version;
     const commonRequired = ["Trap ID", "Address", "Port", "Version"];
-    
+
     if (version === "v1" || version === "v2c") {
       return [...commonRequired, "Community"].includes(column);
     }
-    
+
     if (version === "v3") {
-      return [...commonRequired, "Engine ID", "User Name", "Auth Mode", 
-        "Password", "Priv Auth Mode", "Priv Password"].includes(column);
+      return [
+        ...commonRequired,
+        "Engine ID",
+        "User Name",
+        "Auth Mode",
+        "Password",
+        "Priv Auth Mode",
+        "Priv Password",
+      ].includes(column);
     }
 
     return commonRequired.includes(column);
@@ -302,25 +336,35 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
 
   const isTrapFormValid = () => {
     const version = newTrap.Version;
-    
+
     // Basic validation
     const basicFields = ["Trap ID", "Address", "Port", "Version"];
-    const basicValid = basicFields.every(field => newTrap[field] !== "" && newTrap[field] !== undefined);
-  
+    const basicValid = basicFields.every(
+      (field) => newTrap[field] !== "" && newTrap[field] !== undefined
+    );
+
     // IP validation
     const ipValid = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(newTrap.Address);
-  
+
     // Port validation
     const portValid = newTrap.Port >= 0 && newTrap.Port <= 65535;
-  
+
     let versionSpecificValid = false;
-  
+
     if (version === "v1" || version === "v2c") {
       versionSpecificValid = !!newTrap.Community;
-    } 
-    else if (version === "v3") {
-      const requiredFields = ["Engine ID", "User Name", "Auth Mode", "Password", "Priv Auth Mode", "Priv Password"];
-      versionSpecificValid = requiredFields.every(field => newTrap[field] !== "" && newTrap[field] !== undefined);
+    } else if (version === "v3") {
+      const requiredFields = [
+        "Engine ID",
+        "User Name",
+        "Auth Mode",
+        "Password",
+        "Priv Auth Mode",
+        "Priv Password",
+      ];
+      versionSpecificValid = requiredFields.every(
+        (field) => newTrap[field] !== "" && newTrap[field] !== undefined
+      );
     }
 
     return basicValid && ipValid && portValid && versionSpecificValid;
@@ -340,9 +384,16 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
               </th>
             ))}
             {isAdmin && (
-            <th style={{ width: "150px", position: 'sticky', right: 0, background: 'white' }}>
-              Actions
-            </th>
+              <th
+                style={{
+                  width: "150px",
+                  position: "sticky",
+                  right: 0,
+                  background: "white",
+                }}
+              >
+                Actions
+              </th>
             )}
           </tr>
         </thead>
@@ -361,9 +412,15 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                     <td key={index}>
                       <SNMPTrapInput
                         type={
-                          column === "Trap ID" || column === "Port" ? "number" :
-                            column === "Version" || column === "Auth Mode" || column === "Priv Auth Mode" ? "select" :
-                              column.includes("Password") ? "password" : "text"
+                          column === "Trap ID" || column === "Port"
+                            ? "number"
+                            : column === "Version" ||
+                              column === "Auth Mode" ||
+                              column === "Priv Auth Mode"
+                            ? "select"
+                            : column.includes("Password")
+                            ? "password"
+                            : "text"
                         }
                         value={newTrap[column] || ""}
                         onChange={handleInputChange}
@@ -371,44 +428,48 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                         field={column}
                         min={column === "Port" ? 0 : undefined}
                         max={column === "Port" ? 65535 : undefined}
-                        pattern={column === "Address" ? "^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$" : undefined}
+                        pattern={
+                          column === "Address"
+                            ? "^(?:[0-9]{1,3}.){3}[0-9]{1,3}$"
+                            : undefined
+                        }
                         disabled={isFieldDisabled(column)}
                       />
                     </td>
                   ))}
                   {isAdmin && (
-                  <td style={tableStyles.stickyLeftCell}>
-                   
-                    <div style={{ display: 'flex', gap: '8px' }}>
-
-                      <Button
-                        style={{
-                          ...buttonStyles.iconButton,
-                          ...buttonStyles.saveButton
-                        }}
-                        onClick={handleAddTrap}
-                        disabled={saving || !isTrapFormValid()}
-                        id="saveBtn"
-                      >
-                        {saving ? (
-                          <Spinner size="sm" style={iconStyles.spinner} />
-                        ) : (
-                          <i className="ri-save-line" style={iconStyles.base} />
-                        )}
-                      </Button>
-                      <UncontrolledTooltip target="saveBtn">
-                        Save Trap
-                      </UncontrolledTooltip>
+                    <td style={tableStyles.stickyLeftCell}>
+                      <div style={{ display: "flex", gap: "8px" }}>
+                        <Button
+                          style={{
+                            ...buttonStyles.iconButton,
+                            ...buttonStyles.saveButton,
+                          }}
+                          onClick={handleAddTrap}
+                          disabled={saving || !isTrapFormValid()}
+                          id="saveBtn"
+                        >
+                          {saving ? (
+                            <Spinner size="sm" style={iconStyles.spinner} />
+                          ) : (
+                            <i
+                              className="ri-save-line"
+                              style={iconStyles.base}
+                            />
+                          )}
+                        </Button>
+                        <UncontrolledTooltip target="saveBtn">
+                          Save Trap
+                        </UncontrolledTooltip>
                       </div>
-                    
-                  </td>
+                    </td>
                   )}
                 </tr>
               )}
               {traps.length === 0 ? (
                 <tr>
                   <td colSpan={columns.length + 1} className="text-center">
-                   <NoDataFound />
+                    <NoDataFound />
                   </td>
                 </tr>
               ) : (
@@ -418,30 +479,31 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
                       <td key={colIndex}>{trap[column]}</td>
                     ))}
                     {isAdmin && (
-                    <td style={tableStyles.stickyLeftCell}>
-                     
+                      <td style={tableStyles.stickyLeftCell}>
                         <div>
                           <Button
                             style={{
-                          ...buttonStyles.iconButton,
-                          ...snmpInformsStyles.deleteButton
-                        }}
-                        onClick={() => handleDelete(trap.id)}
-                        disabled={deleting[trap.id]}
-                        id={`deleteBtn-${index}`}
-                      >
-                        {deleting[trap.id] ? (
-                          <Spinner size="sm" style={iconStyles.spinner} />
-                        ) : (
-                          <i className="ri-delete-bin-line" style={iconStyles.base} />
-                        )}
-                      </Button>
-                      <UncontrolledTooltip target={`deleteBtn-${index}`}>
-                        Delete Trap
-                        </UncontrolledTooltip>
-                      </div>
-                        
-                    </td>
+                              ...buttonStyles.iconButton,
+                              ...snmpInformsStyles.deleteButton,
+                            }}
+                            onClick={() => handleDelete(trap.id)}
+                            disabled={deleting[trap.id]}
+                            id={`deleteBtn-${index}`}
+                          >
+                            {deleting[trap.id] ? (
+                              <Spinner size="sm" style={iconStyles.spinner} />
+                            ) : (
+                              <i
+                                className="ri-delete-bin-line"
+                                style={iconStyles.base}
+                              />
+                            )}
+                          </Button>
+                          <UncontrolledTooltip target={`deleteBtn-${index}`}>
+                            Delete Trap
+                          </UncontrolledTooltip>
+                        </div>
+                      </td>
                     )}
                   </tr>
                 ))
@@ -454,5 +516,5 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
   );
 });
 
-SNMPTrap.displayName = 'SNMPTrap';
+SNMPTrap.displayName = "SNMPTrap";
 export default SNMPTrap;

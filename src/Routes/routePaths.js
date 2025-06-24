@@ -11,8 +11,8 @@ const ROUTES = {
   DEVICE_DETAIL: "/device/:id/:osVersion",
   DEVICE_ELAG: "/device/:id/:osVersion/network/elag",
   LOGS: "/logs",
-  ALARMS: "/alarms",
-  ALL_ALARMS: "/All_alarms",
+  ALARMS: "/alarm",
+  ALL_ALARMS: "/alarms",
   PROFILE: "/profile",
 
   // Auth

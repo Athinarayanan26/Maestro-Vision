@@ -1,33 +1,15 @@
-import React, { useState } from "react";
-import { Col, Container, Row } from "reactstrap";
+import React from "react";
+import { Container } from "reactstrap";
 import InventoryManagementList from "../DashboardInventory/InventoryManagementList";
-import BreadCrumb from "../../Components/Common/BreadCrumb";
 
 const Inventory = (props) => {
-  document.title ="MV-NMS" + " | Inventory";
-
-  const [rightColumn, setRightColumn] = useState(true);
-  const toggleRightColumn = () => {
-    setRightColumn(!rightColumn);
-  };
+  document.title = "MV-NMS" + " | Inventory";
 
   return (
     <React.Fragment>
       <div className="page-content">
         <Container fluid>
-          {/* <BreadCrumb title="Inventory" pageTitle="Dashboards" /> */}
-
-          <Row>
-            <Col>
-              <div className="h-100">
-                <Row>
-                  <Col xl={12}>
-                    <InventoryManagementList />
-                  </Col>
-                </Row>
-              </div>
-            </Col>
-          </Row>
+          <InventoryManagementList />
         </Container>
       </div>
     </React.Fragment>

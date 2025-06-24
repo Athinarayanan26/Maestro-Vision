@@ -7,6 +7,7 @@ import {
 } from "../../store/TopologyLogs/action";
 import CommonModal from "../../Components/Common/CommonModal";
 import Loader from "../../Components/Common/Loader";
+import NoDataFound from "../DeviceManagement/Pro/NoData";
 
 const TopologyLogs = () => {
   document.title =
@@ -73,7 +74,7 @@ const TopologyLogs = () => {
             </button>
           </div>
           <Card>
-            <div style={{ padding: "10px" }}>
+            <div style={{ padding: "10px" }} className="table-responsive">
               <table className="table align-left" id="customerTable">
                 <thead>
                   <tr>
@@ -114,7 +115,7 @@ const TopologyLogs = () => {
                   ) : (
                     <tr>
                       <td colSpan="5" className="text-center p-5">
-                        No logs found.
+                        <NoDataFound />
                       </td>
                     </tr>
                   )}
@@ -153,8 +154,7 @@ const TopologyLogs = () => {
                   title={selectedDetails.EventType?.replace(/_/g, " ")
                     .toLowerCase()
                     .replace(/\b\w/g, (c) => c.toUpperCase())}
-                  size="lg"
-                  style={{ maxWidth: "500px" }}
+                  size="md"
                 >
                   <div style={{ maxHeight: "500px", overflowY: "auto" }}>
                     <table className="table table-bordered w-100">

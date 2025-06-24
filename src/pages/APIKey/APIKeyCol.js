@@ -1,5 +1,3 @@
-import React from "react";
-
 const Name = (cell) => {
   return cell.value ? cell.value : "";
 };

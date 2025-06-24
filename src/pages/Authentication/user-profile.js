@@ -12,7 +12,6 @@ import {
   Input,
   FormFeedback,
   Form,
-  UncontrolledTooltip,
 } from "reactstrap";
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -33,11 +32,9 @@ const UserProfile = () => {
   const [roles, setRoles] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { user, success, error } = useSelector((state) => ({
-    user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
-  }));
+  const user = useSelector((state) => state.Profile.user);
+  const success = useSelector((state) => state.Profile.success);
+  const error = useSelector((state) => state.Profile.error);
 
   const validationSchema = Yup.object().shape({
     newPassword: Yup.string()
@@ -96,9 +93,8 @@ const UserProfile = () => {
       : "";
   }, [roles]);
 
-  document.title = `${
-    process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS"
-  } | Profile`;
+  document.title =  
+    process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS | Profile"
 
   return (
     <React.Fragment>

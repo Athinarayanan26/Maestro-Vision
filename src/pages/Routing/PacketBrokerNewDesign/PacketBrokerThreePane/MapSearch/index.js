@@ -107,7 +107,6 @@ const MapSearch = () => {
             ruleCount += device.ruleList?.length || 0;
           });
         } else {
-          console.error("overviewData or overviewData.devices is undefined");
           setSearchResults([]);
           setTotalPages(1);
           setCurrentPage(1);

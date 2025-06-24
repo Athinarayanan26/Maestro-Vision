@@ -16,10 +16,9 @@ import {
   ModalHeader,
   Button,
 } from "reactstrap";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import classnames from "classnames";
 import Peripherals from "./Pro/Peripherals/Peripherals";
-import OpticalMonitoring from "./Pro/opticalMonitoring";
 import { useParams } from "react-router-dom";
 import DeviceSetting from "./DeviceSetting";
 import GRE from "./Pro/Interfaces/GRE/GRE";
@@ -63,11 +62,7 @@ import {
   PRO_DEVICE_LIST_URL,
 } from "../../helpers/url_helper";
 import axios from "axios";
-import {
-  deviceComponentStyles,
-  buttonStyles,
-  modalStyles,
-} from "./Pro/CommonStyle";
+import { deviceComponentStyles, modalStyles } from "./Pro/CommonStyle";
 import SystemLogs from "./Pro/Overview/SystemLogs";
 import DNSIndex from "./Pro/DNS/DNSIndex";
 import SystemSlot from "./Pro/Overview/SystemSlot";
@@ -80,6 +75,13 @@ import VppBasetime from "./Pro/Overview/Vppbasetime";
 import { useDeviceManagement } from "./Context/DeviceManagementContext";
 import SftmIndex from "./Pro/SF_TM/SftmIndex";
 import LoadBalance from "./Pro/LoadBalance/Action";
+import {
+  DIAGNOSTIC_MAP,
+  NETWORK_MAP,
+  SECURITY_MAP,
+  SYSTEM_MAP,
+  TRAFFIC_MAP,
+} from "../../common/locale";
 
 const DeviceComponentsPro = (props) => {
   const {
@@ -90,7 +92,6 @@ const DeviceComponentsPro = (props) => {
     clearConfigModal,
     setClearConfigModal,
     devices,
-    setDevices,
     systemSubTab,
     setSystemSubTab,
     networkSubTab,
@@ -161,163 +162,30 @@ const DeviceComponentsPro = (props) => {
   };
 
   useEffect(() => {
-    let title = "MV-NMS";
+    const baseTitle = "MV-NMS";
 
-    // Main tab titles
-    switch (arrowNavTab) {
-      case "overview":
-        title += " | Overview";
-        break;
+    const applicationMap = {
+      dns: "DNS",
+      http: "HTTP",
+    };
 
-      case "system":
-        switch (systemSubTab) {
-          case "overview":
-            title += " |  Information";
-            break;
-          case "peripherals":
-            title += " | Peripherals";
-            break;
-          case "license":
-            title += " | License";
-            break;
-          case "basic":
-            title += " | Basic CFG";
-            break;
-          case "sfcfg":
-            title += " | SFCFG";
-            break;
-          case "syslog":
-            title += " | SysLogs";
-            break;
-          case "snmp":
-            title += " | SNMP";
-            break;
-          case "sysdebug":
-            title += " | System Debug";
-            break;
-          case "sfrestmen":
-            title += " | SF Rest Memory";
-            break;
-          case "settings":
-            title += " | Settings";
-            break;
-          case "nosinformation":
-            title += " | NOS Information";
-            break;
-          default:
-            title += " | System";
-            break;
-        }
-        break;
+    const titleMap = {
+      overview: `${baseTitle} | Overview`,
+      system: `${baseTitle} | ${SYSTEM_MAP[systemSubTab] || "System"}`,
+      network: `${baseTitle} | ${NETWORK_MAP[networkSubTab] || "Network"}`,
+      traffic: `${baseTitle} | ${TRAFFIC_MAP[trafficSubTab] || "Traffic"}`,
+      security: `${baseTitle} | ${SECURITY_MAP[securitySubTab] || "Security"}`,
+      diagnostics: `${baseTitle} | ${
+        DIAGNOSTIC_MAP[diagnosticsSubTab] || "Diagnostics"
+      }`,
+      application: `${baseTitle} | ${
+        applicationMap[applicationSubTab] || "Application"
+      }`,
+      2: `${baseTitle} | Optical Monitor`,
+    };
 
-      case "network":
-        switch (networkSubTab) {
-          case "interfaceconfig":
-            title += " | Interface";
-            break;
-          case "elag":
-            title += " | ELAG";
-            break;
-          case "tcpipstack":
-            title += " | TCP/IP Stack";
-            break;
-          case "ipreassembly":
-            title += " | IP Reassembly";
-            break;
-          case "ingressgroup":
-            title += " | Ingress Group";
-            break;
-          case "gtp":
-            title += " | GTP";
-            break;
-          case "sip":
-            title += " | SIP";
-            break;
-          case "gre":
-            title += " | GRE";
-            break;
-          case "sf_tm":
-            title += " | SF TM";
-            break;
-          default:
-            title += " | Network";
-            break;
-        }
-        break;
-
-      case "traffic":
-        switch (trafficSubTab) {
-          case "netflow":
-            title += " | NetFlow";
-            break;
-          case "sflow":
-            title += " | SFlow";
-            break;
-          case "flow":
-            title += " | Flow";
-            break;
-          case "tcpreass":
-            title += " | TCP Reassembly";
-            break;
-          case "flowregex":
-            title += " | Flow Regex";
-            break;
-          case "packetBroker":
-            title += " | ACL";
-            break;
-          case "loadbalance":
-            title += " | Action";
-            break;
-          default:
-            title += " | Traffic";
-            break;
-        }
-        break;
-
-      case "security":
-        switch (securitySubTab) {
-          case "tcpencap":
-            title += " | TCP Encapsulation";
-            break;
-          default:
-            title += " | Security";
-            break;
-        }
-        break;
-
-      case "diagnostics":
-        switch (diagnosticsSubTab) {
-          case "hwdpsk":
-            title += " | HW-DPDK";
-            break;
-          default:
-            title += " | Diagnostics";
-            break;
-        }
-        break;
-
-      case "application":
-        switch (applicationSubTab) {
-          case "dns":
-            title += " | DNS";
-            break;
-          case "http":
-            title += " | HTTP";
-            break;
-          default:
-            title += " | Application";
-            break;
-        }
-        break;
-
-      case "2": // Optical Monitor tab
-        title += " | Optical Monitor";
-        break;
-
-      default:
-        title += " | Device Management";
-    }
-    document.title = title;
+    document.title =
+      titleMap[arrowNavTab] || `${baseTitle} | Device Management`;
   }, [
     arrowNavTab,
     systemSubTab,
@@ -384,18 +252,8 @@ const DeviceComponentsPro = (props) => {
     }
   }, [user]);
 
-  const currentDevice = devices.find((device) => device.deviceId === deviceId);
-  const hidePacketBroker =
-    currentDevice && currentDevice.osVersion === "goldstone";
   return (
     <>
-      <ToastContainer
-        autoClose={3000}
-        pauseOnFocusLoss={false}
-        pauseOnHover={true}
-        position="top-right"
-        stacked
-      />
       <Container fluid style={deviceComponentStyles.container}>
         <div style={deviceComponentStyles.tabContainer}>
           <div style={deviceComponentStyles.tabWrapper}>
@@ -554,9 +412,7 @@ const DeviceComponentsPro = (props) => {
                   {/* Overview content */}
                   <TabPane tabId="overview">
                     <div style={{ marginTop: "-16px" }} className="mb-3">
-                      <>
-                        <Interface deviceId={deviceId} />
-                      </>
+                      <Interface deviceId={deviceId} />
                     </div>
                   </TabPane>
                   {/* System content */}

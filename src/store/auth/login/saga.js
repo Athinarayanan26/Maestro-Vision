@@ -1,6 +1,4 @@
 import { call, put, takeEvery } from "redux-saga/effects";
-
-// Login Redux States
 import { LOGIN_USER, LOGOUT_USER } from "./actionTypes";
 import {
   apiError,
@@ -8,8 +6,6 @@ import {
   loginSuccess,
   logoutUserSuccess,
 } from "./actions";
-
-//Include Both Helper File with needed methods
 import {
   postFakeLogin,
   postJwtLogin,
@@ -27,7 +23,7 @@ function* loginUser({ payload: { user, history } }) {
       });
       sessionStorage.setItem("authUser", JSON.stringify(response));
       if (response) {
-        toast.success("User logined in successfully");
+        toast.success("User logged in successfully");
         yield put(loginSuccess(response));
         history("/dashboard");
       } else {

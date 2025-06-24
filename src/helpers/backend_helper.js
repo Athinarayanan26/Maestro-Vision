@@ -474,7 +474,7 @@ export const deletePortchannelData = (portid) =>
 export const deletePortchannelallmembers = (pid) =>
   api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS, pid);
 export const deletePortchannelParticularMembersData = (pid, ports) =>
-  api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "/" + "ports");
+  api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "/ports");
 
 // Interface counter
 // // Portchannel
@@ -685,7 +685,7 @@ export const getEventsLogDataHelper = (params) => {
 };
 
 export const clearEventsLogDataHelper = () => {
-   return api.delete(url.EVENTS_LOG_URL);
+  return api.delete(url.EVENTS_LOG_URL);
 };
 
 export const PostAlarmEventsHeper = (pageNo) => {
@@ -733,36 +733,6 @@ export const addcliuser = (data) => {
 };
 export const deletecliuser = (data) => {
   return api.delete(url.DELETE_CLI_USER, data);
-};
-
-// snmp community
-
-export const getsnmpcommdata = (data) => {
-  return api.create(url.GET_SNMP_COMM_URL, data);
-};
-
-export const createsnmpcommdata = (data) => {
-  return api.create(url.CREATE_SNMP_COMM_URL, data);
-};
-
-export const deletesnmpcommdata = (data) => {
-  return api.delete(url.DELETE_SNMP_COMM_URL, data);
-};
-
-// snmp trap getsnmptrapdata
-
-export const getsnmptrapdata = (data) => {
-  return api.create(url.GET_SNMP_TRAP_URL, data);
-};
-export const putsnmptrapdata = (data) => {
-  return api.create(url.PUT_SNMP_TRAP_URL, data);
-};
-export const createsnmptrapdata = (data) => {
-  return api.create(url.CREATE_SNMP_TRAP_URL, data);
-};
-
-export const deletesnmptrapdata = (data) => {
-  return api.delete(url.DELETE_SNMP_TRAP_URL, data);
 };
 
 // image versioning and upgrade
@@ -880,14 +850,6 @@ export const pro_get_interface_phy = (data) => {
   return api.create(url.PRO_GET_INTERFACE_PHY_URL, data);
 };
 
-// GET SNMP CONFIGURATION DATA
-export const SNMP_get_Conf = (data) => {
-  return api.create(url.SNMP_GET_CONFIG, data);
-};
-export const SNMP_get_Informs = (data) => {
-  return api.create(url.SNMP_GET_INFORMS, data);
-};
-
 // Get flowregex config
 export const pro_get_flowregex_config = (data) => {
   return api.create(url.PRO_GET_FLOWREGEX_CONFIG_URL, data);
@@ -895,26 +857,6 @@ export const pro_get_flowregex_config = (data) => {
 // Get flowregex stat
 export const pro_get_flowregex_stat = (data) => {
   return api.create(url.PRO_GET_FLOWREGEX_STAT_URL, data);
-};
-
-//SNMP GET USERS
-export const SNMP_get_users = (data) => {
-  return api.create(url.SNMP_GET_USERS, data);
-};
-
-//SNMP GET COMMUNITY
-export const SNMP_get_community = (data) => {
-  return api.create(url.SNMP_GET_COMMUNITY, data);
-};
-
-//SNMP GET INFORMS
-export const SNMP_get_informs = (data) => {
-  return api.create(url.SNMP_GET_INFORMS, data);
-};
-
-//SNMP GET CONFIG
-export const SNMP_get_config = (data) => {
-  return api.create(url.SNMP_GET_CONFIG, data);
 };
 
 //GET ELAG STATS
@@ -1033,6 +975,76 @@ export const getOverviewData = (deviceId) => {
 };
 
 //====================================================
+//==================== SNMP ===========================
+//====================================================
+
+export const getSnmpConfig = (deviceId) => {
+  return api.create(url.GET_SNMP_CONFIG, deviceId);
+};
+
+export const updateSnmpConfig = (payload) => {
+  return api.create(url.UPDATE_SNMP_CONFIG, payload);
+};
+
+// snmp community
+
+export const getsnmpcommdata = (data) => {
+  return api.create(url.GET_SNMP_COMM_URL, data);
+};
+
+export const createsnmpcommdata = (data) => {
+  return api.create(url.CREATE_SNMP_COMM_URL, data);
+};
+
+export const deletesnmpcommdata = (data) => {
+  return api.delete(url.DELETE_SNMP_COMM_URL, data);
+};
+
+// snmp trap getsnmptrapdata
+
+export const getsnmptrapdata = (data) => {
+  return api.create(url.GET_SNMP_TRAP_URL, data);
+};
+export const putsnmptrapdata = (data) => {
+  return api.create(url.PUT_SNMP_TRAP_URL, data);
+};
+export const createsnmptrapdata = (data) => {
+  return api.create(url.CREATE_SNMP_TRAP_URL, data);
+};
+
+export const deletesnmptrapdata = (data) => {
+  return api.delete(url.DELETE_SNMP_TRAP_URL, data);
+};
+
+//SNMP GET USERS
+export const SNMP_get_users = (data) => {
+  return api.create(url.SNMP_GET_USERS, data);
+};
+
+//SNMP GET COMMUNITY
+export const SNMP_get_community = (data) => {
+  return api.create(url.SNMP_GET_COMMUNITY, data);
+};
+
+//SNMP GET INFORMS
+export const SNMP_get_informs = (data) => {
+  return api.create(url.SNMP_GET_INFORMS, data);
+};
+
+//SNMP GET CONFIG
+export const SNMP_get_config = (data) => {
+  return api.create(url.SNMP_GET_CONFIG, data);
+};
+
+// GET SNMP CONFIGURATION DATA
+export const SNMP_get_Conf = (data) => {
+  return api.create(url.SNMP_GET_CONFIG, data);
+};
+export const SNMP_get_Informs = (data) => {
+  return api.create(url.SNMP_GET_INFORMS, data);
+};
+
+//====================================================
 //==================== ACL ===========================
 //====================================================
 
@@ -1055,6 +1067,7 @@ export const pro_delete_acl_rule = (data) => {
 export const pro_update_acl_rule = (data) => {
   return api.create(url.PRO_UPDATE_ACL_RULE_URL, data);
 };
+
 //====================================================
 //==================== Action ===========================
 //====================================================
