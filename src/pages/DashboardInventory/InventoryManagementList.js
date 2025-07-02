@@ -244,8 +244,6 @@ const InventoryManagementList = (props) => {
     event.preventDefault();
     let formData;
 
-    setShowBtn(false);
-
     const ipAddress = event.target.elements["ip-address-field"].value;
 
     const deviceExists = uniqueDeviceList.some(
@@ -320,20 +318,22 @@ const InventoryManagementList = (props) => {
     } else {
       addDeviceUrl = PRO_ADD_DEVICE_URL;
     }
-    api.create(addDeviceUrl, formData).then((res) => {
-      console.log("res", res);
-      if (res.statusCode === 400) {
-        toast.error(res.message);
-      } else if (res.statusCode === 200) {
-        toast.success(res.message);
-      }
-      setmodal_list(false);
-      setTimeout(() => {
-        setIsLoading(true);
+    api
+      .create(addDeviceUrl, formData)
+      .then((res) => {
+        if (res.statusCode === 200) {
+          toast.success(res.message);
+        }
+        setmodal_list(false);
         fetchDevices_pro();
-        setIsLoading(false);
-      }, 3000);
-    });
+      })
+      .catch((error) => {
+        setShowBtn(true);
+        fetchDevices_pro();
+
+        console.error(error);
+        toast.error(error.message);
+      });
   };
 
   const fetchDevices_pro = async () => {
@@ -417,15 +417,7 @@ const InventoryManagementList = (props) => {
   const totalPages = Math.ceil(totalCount / 10);
 
   const handleRefresh = async () => {
-    setIsLoading(true);
-    try {
-      await fetchDevices_pro(); // Fetch OCTEONTX devices
-    } catch (error) {
-      console.error("Error refreshing devices:", error);
-      toast.error("Error refreshing devices");
-    } finally {
-      setIsLoading(false);
-    }
+    fetchDevices_pro(); // Fetch OCTEONTX devices
   };
 
   const deleteDevices = async (deviceId) => {
