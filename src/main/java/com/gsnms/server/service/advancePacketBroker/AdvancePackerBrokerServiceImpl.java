@@ -189,7 +189,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (HttpClientErrorException.Unauthorized e) {
             LOGGER.error("Authentication error for device: " + advanceDeviceDTO.getIpAddress(), e);
             return ResponseEntity
-                    .status(HttpStatus.UNAUTHORIZED)
+                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new BaseResponseDTO("Authentication error: Invalid credentials", 401));
         } catch (Exception e) {
             LOGGER.error("Device unreachable: " + advanceDeviceDTO.getIpAddress(), e);
