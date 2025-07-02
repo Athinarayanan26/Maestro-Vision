@@ -3,6 +3,7 @@ import { api } from "../config";
 
 // Base configuration
 axios.defaults.baseURL = api.API_URL;
+axios.defaults.timeout = 30000; // ⏱️ 30 seconds
 axios.defaults.headers.post["Content-Type"] = "application/json";
 axios.defaults.headers.post["Accept"] = "*/*";
 axios.defaults.headers.post["maxBodyLength"] = Infinity;
