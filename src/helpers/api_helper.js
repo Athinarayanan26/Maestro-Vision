@@ -3,6 +3,7 @@ import { api } from "../config";
 
 // Base configuration
 axios.defaults.baseURL = api.API_URL;
+axios.defaults.timeout = 30000; // ⏱️ 30 seconds
 axios.defaults.headers.post["Content-Type"] = "application/json";
 axios.defaults.headers.post["Accept"] = "*/*";
 axios.defaults.headers.post["maxBodyLength"] = Infinity;
@@ -21,14 +22,14 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
-// Request interceptor to attach access token
+// Request Interceptor: attach token
 axios.interceptors.request.use(
   (config) => {
     const user = JSON.parse(sessionStorage.getItem("authUser"));
     const token = user?.token;
 
     if (token) {
-      config.headers["Authorization"] = "Bearer " + token;
+      config.headers["Authorization"] = `Bearer ${token}`;
     }
 
     return config;
@@ -36,18 +37,23 @@ axios.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor for error handling and token refresh
+// ✅ Response Interceptor: handle 401, 404, timeout
 axios.interceptors.response.use(
   (response) => (response.data ? response.data : response),
   async (error) => {
     const originalRequest = error.config;
-    const user = JSON.parse(sessionStorage.getItem("authUser"));
-
     const status = error?.response?.status;
-    const requestUrl = originalRequest?.url;
-    const serverMessage = error?.response?.data?.message;
 
-    // Token refresh logic for 401
+    // ✅ Robust request URL extraction
+    const requestUrl = (() => {
+      if (!originalRequest) return "";
+      const { baseURL, url } = originalRequest;
+
+      if (url?.startsWith("http")) return url; // already full
+      return baseURL ? `${baseURL}${url}` : url || "";
+    })();
+
+    // ✅ Token refresh flow
     if (status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
 
@@ -55,7 +61,7 @@ axios.interceptors.response.use(
         return new Promise((resolve, reject) => {
           failedQueue.push({
             resolve: (token) => {
-              originalRequest.headers["Authorization"] = "Bearer " + token;
+              originalRequest.headers["Authorization"] = `Bearer ${token}`;
               resolve(axios(originalRequest));
             },
             reject: (err) => reject(err),
@@ -66,26 +72,27 @@ axios.interceptors.response.use(
       isRefreshing = true;
 
       try {
+        const user = JSON.parse(sessionStorage.getItem("authUser"));
         const refreshToken = user?.refreshToken;
 
         const response = await axios.post("/api/auth/refreshtoken", {
           refreshToken,
         });
-        console.log("response", response);
+
         const newToken = response.accessToken;
-        const newrefreshToken = response.refreshToken;
-        console.log("user", user);
+        const newRefreshToken = response.refreshToken;
+
         const newUser = {
           ...user,
           token: newToken,
-          refreshToken: newrefreshToken,
+          refreshToken: newRefreshToken,
         };
-        console.log("newUser", newUser);
         sessionStorage.setItem("authUser", JSON.stringify(newUser));
 
-        axios.defaults.headers.common["Authorization"] = "Bearer " + newToken;
+        axios.defaults.headers.common["Authorization"] = `Bearer ${newToken}`;
         processQueue(null, newToken);
 
+        originalRequest.headers["Authorization"] = `Bearer ${newToken}`;
         return axios(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
@@ -98,15 +105,23 @@ axios.interceptors.response.use(
       }
     }
 
-    // 404 redirection logic for device-related routes
+    // ✅ 404: Redirect for device routes
     if (status === 404 && requestUrl?.includes("/device")) {
       window.dispatchEvent(new CustomEvent("redirect-to-devices"));
       window.dispatchEvent(
-        new CustomEvent("show-redirect-message", { detail: serverMessage })
+        new CustomEvent("show-redirect-message", {
+          detail: error?.response?.data?.message,
+        })
       );
     }
 
-    // Return simplified error object
+    // ✅ Timeout handling (optional)
+    if (error.code === "ECONNABORTED") {
+      console.warn("⚠️ Request timed out:", requestUrl);
+    }
+
+    // ✅ Return a simplified error
+    const serverMessage = error?.response?.data?.message;
     return Promise.reject(
       new Error(serverMessage || error.message || "Something went wrong")
     );

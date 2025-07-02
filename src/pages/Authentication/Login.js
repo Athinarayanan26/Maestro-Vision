@@ -130,7 +130,11 @@ const Login = (props) => {
                         className="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted"
                         onClick={() => setPasswordShow((prev) => !prev)}
                       >
-                        <i className="ri-eye-fill align-middle" />
+                        {passwordShow ? (
+                          <i className="ri-eye-fill align-middle"></i>
+                        ) : (
+                          <i className="ri-eye-off-fill align-middle"></i>
+                        )}{" "}
                       </button>
                     </div>
                   </div>

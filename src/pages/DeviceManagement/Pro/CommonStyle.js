@@ -631,9 +631,12 @@ export const tabStyles = {
     padding: "0 4px",
     flexWrap: "nowrap",
   },
-  navItem: {
+   navItem: {
     marginBottom: "-1px",
     position: "relative",
+    "&:hover .closeButton": {
+      opacity: 1,
+    },
   },
   navLink: {
     position: "relative",
@@ -685,11 +688,6 @@ export const tabStyles = {
     cursor: "pointer",
     "&:hover": {
       color: "#dc3545",
-    },
-  },
-  navItem: {
-    "&:hover .closeButton": {
-      opacity: 1,
     },
   },
   addButton: {
