@@ -77,7 +77,7 @@ const Graph = () => {
       const graph = graphRef.current;
       const nodes = graph.getNodes();
 
-      nodes.forEach((node) => {
+      nodes?.forEach((node) => {
         graph.updateItem(node, {
           labelCfg: {
             style: {
@@ -197,7 +197,7 @@ const Graph = () => {
       });
       const connectedNodes = [];
       const disconnectedNodes = [];
-      nodes.forEach((node) => {
+      nodes?.forEach((node) => {
         if (connectedNodeIds.has(node.id)) {
           connectedNodes.push({ ...node });
         } else {
@@ -254,8 +254,10 @@ const Graph = () => {
           // Optional: center the main nodes
           onTick: () => {
             const nodes = graphRef.current.getNodes();
-            nodes.forEach((node) => {
-              const model = node.getModel();
+            console.log(nodes);
+
+            nodes?.forEach((node) => {
+              const model = node?.getModel();
               if (lldpData.some((device) => device.deviceId === model.id)) {
                 // Apply slight centering force to main nodes
                 const dx = width / 2 - model.x;
@@ -628,7 +630,7 @@ const Graph = () => {
 
     // If "All" is selected, show everything
     if (nodeId === "all") {
-      nodes.forEach((node) => {
+      nodes?.forEach((node) => {
         graph.updateItem(node, {
           visible: true,
           img: Router,
@@ -655,7 +657,7 @@ const Graph = () => {
     }
 
     // Hide all nodes and edges first
-    nodes.forEach((node) => {
+    nodes?.forEach((node) => {
       graph.updateItem(node, {
         visible: false,
       });
@@ -744,7 +746,7 @@ const Graph = () => {
         }
       });
 
-      nodes.forEach((node) => {
+      nodes?.forEach((node) => {
         const nodeId = node.getModel().id;
         const isNeighbor = connectedNodeIds.has(nodeId);
         const isSelected = nodeId === selectedDevice;
@@ -773,7 +775,7 @@ const Graph = () => {
       });
     } else {
       // If no device is selected or "all" is selected
-      nodes.forEach((node) => {
+      nodes?.forEach((node) => {
         const nodeId = node.getModel().id;
         const isMainDevice = !isNeighborOnlyNode(nodeId);
 

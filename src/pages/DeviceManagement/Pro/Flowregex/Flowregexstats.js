@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { Table, Input, Button, Spinner, UncontrolledTooltip } from "reactstrap";
+import { Table, Spinner } from "reactstrap";
 import { getFlowregexStatData } from "../../../../store/AdvancedPacketBroker/action";
 import {
   CLEAR_FLOWREGEX_STATS,
@@ -12,7 +12,6 @@ import axios from "axios";
 
 function Flowregexstats({ handleClearStats }) {
   const [selectedRows, setSelectedRows] = useState({});
-  const [hoveredRow, setHoveredRow] = useState(null);
   const [isClearing, setIsClearing] = useState(false);
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
@@ -66,21 +65,21 @@ function Flowregexstats({ handleClearStats }) {
         staticFields.length > 0 &&
         staticFields.every((key) => selectedRows[key]);
 
-    //   if (allFieldsSelected) {
-        payload = { deviceId: deviceIpAddress };
-        url = CLEAR_FLOWREGEX_STATS;
-    //   } else {
-    //     payload = {
-    //       deviceId: deviceIpAddress,
-    //       isUpdate: true,
-    //     };
-    //     Object.keys(selectedRows).forEach((field) => {
-    //       if (selectedRows[field]) {
-    //         payload[field] = 0;
-    //       }
-    //     });
-    //     url = UPDATE_FLOWREGEX_STATS;
-    //   }
+      //   if (allFieldsSelected) {
+      payload = { deviceId: deviceIpAddress };
+      url = CLEAR_FLOWREGEX_STATS;
+      //   } else {
+      //     payload = {
+      //       deviceId: deviceIpAddress,
+      //       isUpdate: true,
+      //     };
+      //     Object.keys(selectedRows).forEach((field) => {
+      //       if (selectedRows[field]) {
+      //         payload[field] = 0;
+      //       }
+      //     });
+      //     url = UPDATE_FLOWREGEX_STATS;
+      //   }
 
       const response = await axios.post(url, payload);
 
@@ -123,10 +122,7 @@ function Flowregexstats({ handleClearStats }) {
   return (
     <Table hover bordered striped>
       <thead>
-        <tr
-          onMouseEnter={() => setHoveredRow("header")}
-          onMouseLeave={() => setHoveredRow(null)}
-        >
+        <tr>
           {/* <th
             className="align-middle text-center"
             style={{ width: "50px", padding: "8px" }}
@@ -166,11 +162,7 @@ function Flowregexstats({ handleClearStats }) {
       </thead>
       <tbody>
         {staticFields.map((field, index) => (
-          <tr
-            key={index}
-            onMouseEnter={() => setHoveredRow(index)}
-            onMouseLeave={() => setHoveredRow(null)}
-          >
+          <tr key={index}>
             {/* <td
               className="align-middle text-center"
               style={{ width: "50px", padding: "8px" }}
