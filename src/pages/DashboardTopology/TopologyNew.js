@@ -98,7 +98,12 @@ const Graph = () => {
   };
 
   useEffect(() => {
-    if (!graphRef.current && !graphInitialized.current) {
+    if (
+      lldpData &&
+      lldpData.length > 0 &&
+      !graphRef.current &&
+      !graphInitialized.current
+    ) {
       graphInitialized.current = true;
       const nodes = new Set();
       const edges = [];
@@ -795,7 +800,26 @@ const Graph = () => {
       });
     }
   }, [showNeighborOnlyNodes, selectedDevice]);
-
+  
+  // Show message if no data is available
+  if (!lldpData || !Array.isArray(lldpData) || lldpData.length === 0) {
+    return (
+      <div ref={containerRef} className="containers kkk">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            height: "100%",
+            fontSize: "18px",
+            color: "#595959",
+          }}
+        >
+          No topology data available
+        </div>
+      </div>
+    );
+  }
   return (
     <div ref={containerRef} className="containers kkk">
       <div className="controls-container">
