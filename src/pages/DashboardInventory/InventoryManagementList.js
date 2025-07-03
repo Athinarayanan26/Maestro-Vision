@@ -338,52 +338,41 @@ const InventoryManagementList = (props) => {
 
   const fetchDevices_pro = async () => {
     setIsLoading(true);
+
     try {
-      // First, get total counts by fetching all devices
-      const allDevicesRequest = {
-        pageNo: 1,
-        pageSize: 1000, // Large enough to get all devices
+      // 1️⃣ Get all devices to calculate counts
+      const paginatedRequest = {
+        pageNo: currentPage,
+        pageSize: 1000,
         sortOrder: "ASC",
       };
 
       const allDevicesResponse = await api.create(
         PRO_DEVICE_LIST_URL,
-        allDevicesRequest
+        paginatedRequest
       );
 
-      // Get all devices for counting
       const totalDevices = [
         ...(allDevicesResponse.deviceListResponseDTO || []),
         ...(allDevicesResponse.deviceResponseDTO || []),
       ];
 
-      // Calculate total counts
       const totalReachable = totalDevices.filter(
         (device) => device.status === "Reachable"
       ).length;
+
       const totalUnreachable = totalDevices.filter(
         (device) => device.status === "Not Reachable"
       ).length;
 
-      // Now fetch paginated data for display
-      const paginatedRequest = {
-        pageNo: currentPage,
-        pageSize: 10,
-        sortOrder: "ASC",
-      };
+      // 2️⃣ Fetch paginated devices for current page
 
-      const paginatedResponse = await axios.post(
-        PRO_DEVICE_LIST_URL,
-        paginatedRequest
-      );
-
-      // Set paginated data for display
       const currentPageDevices = [
-        ...(paginatedResponse.deviceListResponseDTO || []),
-        ...(paginatedResponse.deviceResponseDTO || []),
+        ...(allDevicesResponse.deviceListResponseDTO || []),
+        ...(allDevicesResponse.deviceResponseDTO || []),
       ];
 
-      // Update all states
+      // 3️⃣ Update state
       setDeviceList(currentPageDevices);
       setTotalCount(totalDevices.length);
       setTotalKnownUpCount(totalReachable);
@@ -1315,9 +1304,11 @@ const InventoryManagementList = (props) => {
                                       data-bs-target="#showModal"
                                       id={`viewdeviceinfo_${index}`}
                                       onClick={() => {
-                                        history(
-                                          `/device/${item?.deviceId}/${item?.osVersion}`
-                                        );
+                                        item?.status.toLowerCase() ===
+                                          "reachable" &&
+                                          history(
+                                            `/device/${item?.deviceId}/${item?.osVersion}`
+                                          );
                                       }}
                                       style={{
                                         fontSize: "10px",
