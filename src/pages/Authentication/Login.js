@@ -12,9 +12,7 @@ import {
   Spinner,
 } from "reactstrap";
 import ParticlesAuth from "../AuthenticationInner/ParticlesAuth";
-import { toast } from "react-toastify";
 import { useSelector, useDispatch } from "react-redux";
-import { Link } from "react-router-dom";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 
@@ -25,12 +23,12 @@ import withRouter from "../../Components/Common/withRouter";
 const Login = (props) => {
   const dispatch = useDispatch();
 
+  const [passwordShow, setPasswordShow] = useState(false);
+
   const user = useSelector((state) => state.Account.user);
   const errorMsg = useSelector((state) => state.Login.errorMsg);
   const loading = useSelector((state) => state.Login.loading);
   const error = useSelector((state) => state.Login.error);
-
-  const [passwordShow, setPasswordShow] = useState(false);
 
   const initialEmail = user?.user?.email || "";
   const initialPassword = user?.user?.confirm_password || "";
@@ -42,24 +40,13 @@ const Login = (props) => {
       password: initialPassword,
     },
     validationSchema: Yup.object({
-      email: Yup.string().required("Please Enter Your Username"),
+      email: Yup.string().required("Please Enter Your User name or Email"),
       password: Yup.string().required("Please Enter Your Password"),
     }),
     onSubmit: (values) => {
       dispatch(loginUser(values, props.router.navigate));
     },
   });
-
-  // Show error toast once
-  useEffect(() => {
-    if (loading && error) {
-      toast.error("Invalid username and password, SSH connection failed!", {
-        position: toast.POSITION.TOP_RIGHT,
-        toastId: "loginError",
-        autoClose: 3000,
-      });
-    }
-  }, [loading, error]);
 
   useEffect(() => {
     if (error) {
@@ -84,9 +71,7 @@ const Login = (props) => {
                 <Form onSubmit={validation.handleSubmit}>
                   <Col lg={12}>
                     <div className="text-center mb-4">
-                      <Link to="/" className="d-inline-block auth-logo">
-                        <img src={logoLight} alt="ECI Logo" height="120" />
-                      </Link>
+                      <img src={logoLight} alt="ECI Logo" height="120" />
                     </div>
                   </Col>
 

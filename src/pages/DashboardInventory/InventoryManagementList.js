@@ -92,6 +92,8 @@ const InventoryManagementList = (props) => {
     macAddress: "",
     model: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+
   const tableRef = useRef(null);
 
   const filteredDevicesList = useSelector(
@@ -105,10 +107,6 @@ const InventoryManagementList = (props) => {
     fetchDevices_pro();
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
-
-  useEffect(() => {
-    dispatch(getUserData());
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -1642,12 +1640,26 @@ const InventoryManagementList = (props) => {
                   >
                     <AiTwotoneStar />
                   </span>
-                  <Input
-                    id="password"
-                    placeholder="password"
-                    type="password"
-                    required
-                  />
+                  <div className="position-relative">
+                    <Input
+                      id="password"
+                      placeholder="password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="btn btn-link position-absolute end-0 top-0 text-decoration-none text-muted"
+                      style={{ padding: "0.5rem" }}
+                    >
+                      {showPassword ? (
+                        <i className="ri-eye-fill align-middle"></i>
+                      ) : (
+                        <i className="ri-eye-off-fill align-middle"></i>
+                      )}
+                    </button>
+                  </div>
                 </FormGroup>
               </>
             ) : (

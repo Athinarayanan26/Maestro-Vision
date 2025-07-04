@@ -55,6 +55,7 @@ import {
   getEventsLogDataHelper,
   clearEventsLogDataHelper,
 } from "../../helpers/backend_helper";
+import { toast } from "react-toastify";
 
 // TOPOLOGY LOGS CONFIGURATION
 
@@ -101,6 +102,7 @@ function* clearEventLogData() {
     const response = yield call(clearEventsLogDataHelper);
     // yield put(clearEventLogSuccess([]));
     const evens = yield call(getEventsLogDataHelper, { page: 0, size: 15 });
+    response && toast.success(response?.message);
     yield put(getEventLogDataSuccess(evens));
   } catch (error) {
     yield put(getEventLogDataFail(error));
