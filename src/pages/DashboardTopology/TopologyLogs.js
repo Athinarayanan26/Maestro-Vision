@@ -5,6 +5,7 @@ import {
   clearEventLog,
   getEventLogData,
 } from "../../store/TopologyLogs/action";
+import { Button } from "reactstrap";
 import CommonModal from "../../Components/Common/CommonModal";
 import Loader from "../../Components/Common/Loader";
 import NoDataFound from "../DeviceManagement/Pro/NoData";
@@ -17,21 +18,14 @@ const TopologyLogs = () => {
   const [popupVisible, setPopupVisible] = useState(false);
   const [selectedDetails, setSelectedDetails] = useState(null);
   const [currentPage, setCurrentPage] = useState(0);
-  const [EventLogData, setEventLogData] = useState([]);
   const [loading, setLoading] = useState(false);
   const itemsPerPage = 15;
 
-  const EventLogList = useSelector(
-    (state) => state.TopologyLogsData?.eventLogList
-  );
+  const { eventLogList } = useSelector((state) => state.TopologyLogsData);
 
   useEffect(() => {
     dispatch(getEventLogData({ page: currentPage, size: itemsPerPage }));
   }, [dispatch, currentPage]);
-
-  useEffect(() => {
-    setEventLogData(EventLogList);
-  }, [EventLogList]);
 
   const showDetails = (item) => {
     setSelectedDetails(item);
@@ -65,13 +59,10 @@ const TopologyLogs = () => {
         <Col lg={12} style={{ paddingTop: "50px" }}>
           {" "}
           <div className="d-flex justify-content-between p-2">
-            <h3>Events ({EventLogData?.totalElements})</h3>
-            <button
-              className="btn btn-sm btn-warning edit-item-btn"
-              onClick={() => handleClear()}
-            >
+            <h3>Events ({eventLogList?.totalElements})</h3>
+            <Button color="danger" onClick={() => handleClear()}>
               Clear
-            </button>
+            </Button>
           </div>
           <Card>
             <div style={{ padding: "10px" }} className="table-responsive">
@@ -86,8 +77,8 @@ const TopologyLogs = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {EventLogData?.logs?.length > 0 ? (
-                    EventLogData?.logs.map((item, index) => (
+                  {eventLogList?.logs?.length > 0 ? (
+                    eventLogList?.logs.map((item, index) => (
                       <tr key={index}>
                         <td>{item.DeviceId}</td>
                         <td>{item.EventType}</td>
@@ -127,18 +118,18 @@ const TopologyLogs = () => {
                 <div className="pagination-wrap hstack gap-2">
                   <button
                     className="page-item pagination-next"
-                    disabled={!EventLogData?.hasPrevious}
+                    disabled={!eventLogList?.hasPrevious}
                     onClick={() => handlePageChange(currentPage - 1)}
                   >
                     Previous
                   </button>
                   <span>
-                    Page {EventLogData?.currentPage + 1} of{" "}
-                    {EventLogData?.totalPages ? EventLogData?.totalPages : 1}
+                    Page {eventLogList?.currentPage + 1} of{" "}
+                    {eventLogList?.totalPages ? eventLogList?.totalPages : 1}
                   </span>
                   <button
                     className="page-item pagination-next"
-                    disabled={!EventLogData?.hasNext}
+                    disabled={!eventLogList?.hasNext}
                     onClick={() => handlePageChange(currentPage + 1)}
                   >
                     Next

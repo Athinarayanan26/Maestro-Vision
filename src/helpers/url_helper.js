@@ -551,7 +551,6 @@ export const CLEAR_RULE_COUNTERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-
 
 export const GET_MAP_RULE_PAGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
 export const OVERVIEW_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`;
-export const OVERVIEW_DATA_NMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
 export const DELETE_ALL_MEMBERPORTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel/members`;
 export const DELETE_PARTICULAR_PORT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces/update`;
 export const GET_OID_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/oid/list`;

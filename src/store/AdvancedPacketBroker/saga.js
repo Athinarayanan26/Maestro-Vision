@@ -716,7 +716,7 @@ export function* watchProGetIngressStatsData() {
 }
 
 function* AdvancedPacketBrokerSaga() {
-  yield all([fork(fetchDeviceList)]);
+  // yield all([fork(fetchDeviceList)]);
   yield all([fork(watchProSystemInfo)]);
   yield all([fork(watchProSflowConfig)]);
   yield all([fork(watchProSflowStat)]);

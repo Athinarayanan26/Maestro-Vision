@@ -43,7 +43,9 @@ function* loginUser({ payload: { user, history } }) {
       }
     }
   } catch (error) {
-    yield put(apiError(error));
+    let message = error?.message.split(":")[1];
+    toast.error(message || "Invalid username and password!");
+    yield put(apiError(message));
   }
 }
 

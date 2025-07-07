@@ -879,11 +879,6 @@ export const GET_TCP_REASSEMBLY_CONFIG = (data) => {
   return api.create(url.GET_TCP_REASSEMBLY_CONFIG, data);
 };
 
-//MAP RULE PAGE
-export const GET_MAP_RULE_PAGE = (data) => {
-  return api.create(url.GET_MAP_RULE_PAGE, data);
-};
-
 //TCP ENCAP COMMON
 export const GET_TCP_ENCAP_COMMON = (data) => {
   return api.create(url.GET_TCP_ENCAP_COMMON, data);
@@ -971,7 +966,7 @@ export const deleteParticularPort = (portid) =>
   api.create(url.DELETE_PARTICULAR_PORT, portid);
 //Getting Data for Overview page in Configuration Page and Third Pane
 export const getOverviewData = (deviceId) => {
-  return api.create(url.OVERVIEW_DATA_NMS, deviceId);
+  return api.create(url.GET_MAP_RULE_PAGE, deviceId);
 };
 
 //====================================================
