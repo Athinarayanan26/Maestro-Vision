@@ -59,7 +59,7 @@ public class AdvancePacketBrokerController {
         return advanceService.saveAdvanceDevices(advanceDeviceDTO);
     }
 
-    @PostMapping("/list") //Checked
+    @PostMapping("/list") //unused
     public ResponseEntity<AdvanceDevicePagingResponseDTO> listDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
         return advanceService.fetchDevicesWithPagination(paginationDTO, true);
     }
