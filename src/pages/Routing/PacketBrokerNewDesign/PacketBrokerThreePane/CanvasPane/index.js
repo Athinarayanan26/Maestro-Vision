@@ -161,15 +161,7 @@ const DeviceManagentSetupFlow = ({
       const targetNode = nodes.find((node) => node.id === params.target);
 
       if (sourceNode.data.label === targetNode.data.label) {
-        toast.error("Cannot connect nodes with same nodes.", {
-          toastId: "same-label-connection-error",
-          position: "top-right",
-          autoClose: 3000,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: false,
-          draggable: false,
-        });
+        toast.error("Cannot connect nodes with same nodes.");
         return;
       }
       const isRestricted = (node, otherNodeLabel) => {
@@ -198,16 +190,7 @@ const DeviceManagentSetupFlow = ({
         isRestricted(targetNode, sourceNode.data.label)
       ) {
         toast.error(
-          "This connection is not allowed as it already exists in the filter.",
-          {
-            toastId: "filter-connection-error",
-            position: "top-right",
-            autoClose: 3000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: false,
-            draggable: false,
-          }
+          "This connection is not allowed as it already exists in the filter."
         );
         return; // Prevent the connection
       }

@@ -6,9 +6,12 @@ import { AiOutlineFullscreenExit } from "react-icons/ai";
 import { BiSolidToggleLeft, BiSolidToggleRight } from "react-icons/bi";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { GET_TOPOLOGY } from "../../helpers/url_helper";
+import { GET_TOPOLOGY, PRO_DEVICE_LIST_URL } from "../../helpers/url_helper";
 import "./TopologyViewer.css";
 import { getRandomColor } from "../../helpers/function";
+import { APIClient } from "../../helpers/api_helper";
+
+const api = new APIClient();
 
 const Graph = () => {
   const navigate = useNavigate();
@@ -16,24 +19,70 @@ const Graph = () => {
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [showNeighborOnlyNodes, setShowNeighborOnlyNodes] = useState(true);
   const [lldpData, setLldpData] = useState([]); // New state for LLDP data
+  const [lldpList, setLldpList] = useState([]); // New state for LLDP data
+  const [devicesList, setDeviceList] = useState([]);
   const ref = useRef(null);
   const graphRef = useRef(null);
   const graphInitialized = useRef(false);
   const containerRef = useRef(null);
   const showLabelsRef = useRef(showLabels);
   const hasFetched = useRef(false);
+  const hasFetchedLLDP = useRef(false);
 
   useEffect(() => {
     if (!hasFetched.current) {
       hasFetched.current = true;
+      fetchDevicesData();
       fetchLLDPData();
     }
   }, []);
 
+  useEffect(() => {
+    if (Array.isArray(devicesList) && Array.isArray(lldpList)) {
+      const temp = lldpList.map((item) => {
+        const match = devicesList.find(
+          (device) => device.deviceId === item.deviceId
+        );
+        return {
+          ...item,
+          osVersion: match ? match.osVersion : null,
+        };
+      });
+
+      setLldpData(temp);
+    }
+  }, [devicesList, lldpList]);
+
+  const fetchDevicesData = async () => {
+    try {
+      const paginatedRequest = {
+        pageNo: 1,
+        pageSize: 1000,
+        sortOrder: "ASC",
+      };
+
+      const allDevicesResponse = await api.create(
+        PRO_DEVICE_LIST_URL,
+        paginatedRequest
+      );
+
+      let temp = [
+        ...allDevicesResponse.deviceListResponseDTO,
+        ...allDevicesResponse.deviceResponseDTO,
+      ];
+
+      setDeviceList(() => temp);
+    } catch (error) {
+      console.error(error);
+      // Optionally: set an error state
+    }
+  };
+
   const fetchLLDPData = async () => {
     try {
       const response = await axios.get(GET_TOPOLOGY);
-      setLldpData(response);
+
+      setLldpList(() => response);
     } catch (error) {
       console.error("Error fetching LLDP data:", error);
     }
@@ -72,27 +121,7 @@ const Graph = () => {
     }
   };
 
-  useEffect(() => {
-    if (graphRef.current) {
-      const graph = graphRef.current;
-      const nodes = graph.getNodes();
-
-      nodes?.forEach((node) => {
-        graph.updateItem(node, {
-          labelCfg: {
-            style: {
-              opacity: showLabels ? 1 : 0,
-            },
-          },
-        });
-      });
-    }
-  }, [showLabels]);
-
-  useEffect(() => {
-    showLabelsRef.current = showLabels;
-  }, [showLabels]);
-
+  
   const isMainDevice = (nodeId) => {
     return lldpData.some((device) => device.deviceId === nodeId);
   };
@@ -110,7 +139,7 @@ const Graph = () => {
       const connectionMap = new Map();
 
       // Process LLDP data to extract nodes and edges
-      lldpData.forEach((device) => {
+      lldpData?.forEach((device) => {
         const nodeLabel = `${device.deviceId} (${device.systemName})`;
         nodes.add({
           id: device.deviceId,
@@ -118,6 +147,7 @@ const Graph = () => {
           isMainDevice: true,
           systemName: device.systemName,
           deviceId: device.deviceId,
+          osVersion: device.osVersion,
         });
         device?.lldp.forEach((interfaceitem) => {
           interfaceitem.neighborsList.forEach((neighbor) => {
@@ -128,6 +158,7 @@ const Graph = () => {
               isMainDevice: false,
               systemName: neighbor?.state?.systemName,
               deviceId: neighbor?.state?.managementAddress,
+              osVersion: device.osVersion,
             });
 
             // Create a unique key for this connection
@@ -156,7 +187,7 @@ const Graph = () => {
       });
 
       // Process connections to create edges
-      connectionMap.forEach(({ connections }, key) => {
+      connectionMap?.forEach(({ connections }, key) => {
         const normalizedPaths = connections.map((conn) => {
           const [intf1, intf2] = conn.label.split("-");
           return [intf1, intf2].sort().join("-");
@@ -259,8 +290,6 @@ const Graph = () => {
           // Optional: center the main nodes
           onTick: () => {
             const nodes = graphRef.current.getNodes();
-            console.log(nodes);
-
             nodes?.forEach((node) => {
               const model = node?.getModel();
               if (lldpData.some((device) => device.deviceId === model.id)) {
@@ -599,7 +628,7 @@ const Graph = () => {
         }
 
         if (isMainDevice(model.id)) {
-          navigate(`/device/${model.id}/sonic`);
+          navigate(`/device/${model.id}/${model.osVersion}`);
         }
       });
 
