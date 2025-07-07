@@ -34,10 +34,22 @@ public class SchedulerController {
 
     @PostMapping("/device/start")
     public ResponseEntity<String> startDeviceScheduler(@RequestParam("expression") String expression) {
-        expression = "*/" + expression + " * * * * *";
+
+        int intervalSeconds = Integer.parseInt(expression);
+        String cronExpression;
+
+        if (intervalSeconds < 60) {
+            // Use seconds field
+            cronExpression = "*/" + intervalSeconds + " * * * * *";
+        } else {
+            // Convert to minutes (rounded)
+            int minutes = intervalSeconds / 60;
+            cronExpression = "0 */" + minutes + " * * * *";
+        }
+
         scheduledTaskForDeviceEntity.disableScheduling();
-        cronConfig.setCronExpression(expression);
-        scheduledTaskForDeviceEntity.enableScheduling(expression);
+        cronConfig.setCronExpression(cronExpression);
+        scheduledTaskForDeviceEntity.enableScheduling(cronExpression);
         return ResponseEntity.ok(Constants.SCHEDULER_STARTED);
     }
 
@@ -49,10 +61,22 @@ public class SchedulerController {
 
     @PostMapping("/process/start")
     public ResponseEntity<String> startDeviceProcessScheduler(@RequestParam("expression") String expression) {
-        expression = "*/" + expression + " * * * * *";
+
+        int intervalSeconds = Integer.parseInt(expression);
+        String cronExpression;
+
+        if (intervalSeconds < 60) {
+            // Use seconds field
+            cronExpression = "*/" + intervalSeconds + " * * * * *";
+        } else {
+            // Convert to minutes (rounded)
+            int minutes = intervalSeconds / 60;
+            cronExpression = "0 */" + minutes + " * * * *";
+        }
+
         scheduledTaskForDeviceProcessEntity.disableScheduling();
-        cronConfig.setCronExpression(expression);
-        scheduledTaskForDeviceProcessEntity.enableScheduling(expression);
+        cronConfig.setCronExpression(cronExpression);
+        scheduledTaskForDeviceProcessEntity.enableScheduling(cronExpression);
         return ResponseEntity.ok(Constants.SCHEDULER_STARTED);
     }
 
