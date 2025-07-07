@@ -66,6 +66,10 @@ public class ActionConfigAdditionalListDTO {
     @JsonProperty(value = "Edit Destination Ip")
     private ActionConfigEditDipDTO edit_dip;
 
+    @JsonProperty(value = "Copy Edit Destination Ip")
+    private ActionConfigCopyEditDipDTO copy_edit_dip;
+
+
     /* Unsupported actions
     @JsonProperty(value = "Refill DMAC Hash")
     private ActionConfigDmacDTO refill_dmac_hash;
@@ -160,6 +164,10 @@ public class ActionConfigAdditionalListDTO {
         this.edit_dip = mapServerObj.containsKey("edit_dip")
                 ? new ActionConfigEditDipDTO((Map<String, Object>) mapServerObj.get("edit_dip"))
                 : new ActionConfigEditDipDTO(new HashMap<>());
+
+        this.copy_edit_dip = mapServerObj.containsKey("copy_edit_dip")
+                ? new ActionConfigCopyEditDipDTO((Map<String, Object>) mapServerObj.get("copy_edit_dip"))
+                : new ActionConfigCopyEditDipDTO(new HashMap<>());
     }
 
 
@@ -494,6 +502,7 @@ public class ActionConfigAdditionalListDTO {
         if (sample_output != null) map.put("sample_output", sample_output.toPutMap());
 
         if (edit_dip != null) map.put("edit_dip", edit_dip.toPutMap());
+        if (copy_edit_dip != null) map.put("copy_edit_dip", copy_edit_dip.toPutMap());
         return map;
     }
 }

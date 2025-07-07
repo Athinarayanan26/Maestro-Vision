@@ -1,0 +1,60 @@
+package com.gsnms.server.dto.advanceResponse.actions;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class ActionConfigCopyEditDipDTO {
+
+    @JsonProperty(value = "Edit Destination IpV4")
+    private Object copy_edit_ipv4_dip;
+
+    @JsonProperty(value = "Edit Destination IpV6")
+    private Object copy_edit_ipv6_dip;
+
+    @JsonProperty(value = "Edit Destination Ip Type")
+    private Object copy_edit_dip_type;
+
+    public ActionConfigCopyEditDipDTO(Map<String, Object> obj) {
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        this.copy_edit_ipv4_dip = obj.getOrDefault("copy_edit_ipv4_dip", "");
+        this.copy_edit_ipv6_dip = obj.getOrDefault("copy_edit_ipv6_dip", "");
+        this.copy_edit_dip_type = obj.getOrDefault("copy_edit_dip_type", "");
+    }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+
+            // Split the key if necessary and map the corresponding value
+            if (key.equals("Edit Destination IpV4")) {
+                resultMap.put("copy_edit_ipv4_dip", value);
+            }else if (key.equals("Edit Destination IpV6")) {
+                resultMap.put("copy_edit_ipv6_dip", value);
+            }else if (key.equals("Edit Destination Ip Type")) {
+                resultMap.put("copy_edit_dip_type", value);
+            }
+        }
+        return resultMap;
+    }
+    // toMap function to convert DTO fields back to a Map
+    public Map<String, Object> toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.copy_edit_ipv4_dip != null) map.put("copy_edit_ipv4_dip", this.copy_edit_ipv4_dip);
+        if (this.copy_edit_ipv6_dip != null) map.put("copy_edit_ipv6_dip", this.copy_edit_ipv6_dip);
+        if (this.copy_edit_dip_type != null) map.put("copy_edit_dip_type", this.copy_edit_dip_type);
+        return map;
+    }
+}
+
