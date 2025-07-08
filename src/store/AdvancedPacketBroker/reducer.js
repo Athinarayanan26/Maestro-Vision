@@ -29,9 +29,6 @@ import {
   // Get INTERFACE STAT
   PRO_GET_INTERFACE_STAT_SUCCESS,
   PRO_GET_INTERFACE_STAT_FAIL,
-  // Get INTERFACE STATUS
-  PRO_GET_INTERFACE_STATUS_SUCCESS,
-  PRO_GET_INTERFACE_STATUS_FAIL,
 
   // Get INTERFACE PHY
   PRO_GET_INTERFACE_PHY_DATA,
@@ -299,19 +296,6 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       };
 
     case PRO_GET_INTERFACE_STAT_FAIL:
-      return {
-        ...state,
-        error: action.payload,
-      };
-
-    // interface status
-    case PRO_GET_INTERFACE_STATUS_SUCCESS:
-      return {
-        ...state,
-        pro_getinterfacestatus: action.payload,
-      };
-
-    case PRO_GET_INTERFACE_STATUS_FAIL:
       return {
         ...state,
         error: action.payload,

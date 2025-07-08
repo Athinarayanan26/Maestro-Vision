@@ -39,10 +39,6 @@ import {
   PRO_GET_INTERFACE_STAT_DATA,
   PRO_GET_INTERFACE_STAT_SUCCESS,
   PRO_GET_INTERFACE_STAT_FAIL,
-  // Get INTERFACES status
-  PRO_GET_INTERFACE_STATUS_DATA,
-  PRO_GET_INTERFACE_STATUS_SUCCESS,
-  PRO_GET_INTERFACE_STATUS_FAIL,
   // Get INTERFACES phy
   PRO_GET_INTERFACE_PHY_DATA,
   PRO_GET_INTERFACE_PHY_SUCCESS,
@@ -336,22 +332,6 @@ export const getInterfacesStatFail = (error) => ({
 
 export const getInterfacesStatData = (deviceId) => ({
   type: PRO_GET_INTERFACE_STAT_DATA,
-  payload: deviceId,
-});
-
-// get INTERFACES status
-export const getInterfacesStatusSuccess = (data) => ({
-  type: PRO_GET_INTERFACE_STATUS_SUCCESS,
-  payload: data,
-});
-
-export const getInterfacesStatusFail = (error) => ({
-  type: PRO_GET_INTERFACE_STATUS_FAIL,
-  payload: error,
-});
-
-export const getInterfacesStatusData = (deviceId) => ({
-  type: PRO_GET_INTERFACE_STATUS_DATA,
   payload: deviceId,
 });
 
@@ -735,7 +715,7 @@ export const getGroupRuleData = (data) => ({
   payload: data,
 });
 
-// Group Priority 
+// Group Priority
 export const getGroupPriorityInit = () => ({
   type: PRO_GET_GROUP_PRIORITY_INIT,
 });

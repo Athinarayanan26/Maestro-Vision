@@ -833,10 +833,6 @@ export const pro_set_interface_config = (data) => {
 export const pro_get_interface_stat = (data) => {
   return api.create(url.PRO_GET_INTERFACE_STAT_URL, data);
 };
-// Get interface status
-export const pro_get_interface_status = (data) => {
-  return api.create(url.PRO_GET_INTERFACE_STATUS_URL, data);
-};
 
 // Get interface status
 export const pro_get_interface_initinfo = (data) => {

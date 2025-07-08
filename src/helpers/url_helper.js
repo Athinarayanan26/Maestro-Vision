@@ -451,7 +451,6 @@ export const PRO_GET_NETFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/ad
 export const PRO_GET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
 export const PRO_SET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setConfig`;
 export const PRO_GET_INTERFACE_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
-export const PRO_GET_INTERFACE_STATUS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
 export const PRO_GET_INTERFACE_PHY_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`;
 
 //SNMP
@@ -639,7 +638,6 @@ export const UPDATE_INTERFACE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 export const GET_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phystat`;
 export const CLEAR_ALL_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearAllStat`;
 export const CLEAR_ONE_INTERFACE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/clearOneStat`;
-export const GET_INTERFACE_STATUS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
 export const GET_INTERFACE_PHY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`;
 export const GET_INTERFACE_INTFCONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfconfig`;
 export const GET_INTERFACE_INTFINFO = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/intfinfo`;
