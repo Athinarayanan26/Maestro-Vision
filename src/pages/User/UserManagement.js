@@ -40,8 +40,7 @@ const UserManagement = (props) => {
   });
 
   const user = useSelector((state) => state.Profile.user);
-  const usersDataList = useSelector((state) => state.Users.usersDataList);
-  const editUserData = useSelector((state) => state.Users.editUserData);
+  const { usersDataList, editUserData } = useSelector((state) => state.Users);
 
   const [admins, users] = [
     usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
@@ -65,6 +64,7 @@ const UserManagement = (props) => {
   }, [usersDataList]);
 
   useEffect(() => {
+    console.log("user");
     dispatch(getUserData());
   }, [dispatch]);
 
