@@ -100,17 +100,14 @@ const DeviceManagentSetupFlow = ({
 
   const [initialized, setInitialized] = useState(false);
 
-  const pro_getacldata = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getacldata
+  const { pro_getacldata, pro_getrule2actiondata } = useSelector(
+    (state) => state?.AdvancedPP_reducer || {}
   );
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
   );
   const loading = useSelector(
     (state) => state.PacketProker_reducer.mapListLoading
-  );
-  const pro_getrule2actiondata = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getrule2actiondata
   );
 
   const findRuleList = (groupid) => {
@@ -120,11 +117,11 @@ const DeviceManagentSetupFlow = ({
   };
 
   useEffect(() => {
-    dispatch(getGroupData({ deviceId: deviceId }));
-    dispatch(getRule2actionData({ deviceId: deviceId }));
-    dispatch(getIngressConfigData({ deviceId: deviceId }));
-    dispatch(getActionData({ deviceId: deviceId }));
-    dispatch(getIngressStatsData({ deviceId: deviceId }));
+    dispatch(getGroupData({ deviceId }));
+    dispatch(getRule2actionData({ deviceId }));
+    dispatch(getIngressConfigData({ deviceId }));
+    dispatch(getActionData({ deviceId }));
+    dispatch(getIngressStatsData({ deviceId }));
   }, [dispatch, deviceId]);
 
   const inputData = useMemo(() => {

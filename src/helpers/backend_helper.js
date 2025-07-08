@@ -526,8 +526,11 @@ export const updateDeviceSetting = (deviceInfo) =>
   api.put(url.UPDATE_DEVICE_SETTING, deviceInfo);
 
 // Interfaces List
-export const getInterfacesData = (deviceId) =>
-  api.create(url.GET_INTERFACES_DATA, { deviceId: deviceId });
+export const getInterfacesData = (deviceId) => {
+  const payload =
+    typeof deviceId === "object" && deviceId !== null ? deviceId : { deviceId };
+  return api.create(url.GET_INTERFACES_DATA, payload);
+};
 export const getInterfaceConfigData = (interfaceConfigData) =>
   api.create(url.GET_INTERFACE_DATA, interfaceConfigData);
 export const updateInteterfacesData = (interfaceConfigData) =>

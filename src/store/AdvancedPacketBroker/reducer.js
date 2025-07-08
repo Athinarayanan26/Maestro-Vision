@@ -712,6 +712,7 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_rule2actioinLoading: true,
+        pro_getrule2actiondata: [],
       };
 
     case PRO_GET_RULE2ACTION_SUCCESS:
