@@ -693,6 +693,7 @@ function* onCreateSNMPCOMM({ payload: data }) {
   try {
     yield put(createSNMPCOMMInit());
     const response = yield call(createsnmpcommdata, data);
+    yield put({ type: GET_SNMP_COMM, payload: data.deviceId });
     yield put(createSNMPCOMMSuccess(response));
     if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
@@ -709,6 +710,7 @@ export function* watchonCreateSNMPCOMM() {
 function* onDeleteSNMPCOMM({ payload: data }) {
   try {
     const response = yield call(deletesnmpcommdata, data);
+    yield put({ type: GET_SNMP_COMM, payload: data.deviceId });
     yield put(deleteSNMPCOMMSuccess(response));
     if (response.message) {
       toast.success("Status: " + response.message, { autoClose: 1000 });

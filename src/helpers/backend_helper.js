@@ -983,31 +983,31 @@ export const updateSnmpConfig = (payload) => {
 // snmp community
 
 export const getsnmpcommdata = (data) => {
-  return api.create(url.GET_SNMP_COMM_URL, data);
+  return api.create(url.SNMP_COMM_LIST_URL, data);
 };
 
 export const createsnmpcommdata = (data) => {
-  return api.create(url.CREATE_SNMP_COMM_URL, data);
+  return api.create(url.SNMP_COMM_URL, data);
 };
 
 export const deletesnmpcommdata = (data) => {
-  return api.delete(url.DELETE_SNMP_COMM_URL, data);
+  return api.delete(url.SNMP_COMM_URL, data);
 };
 
 // snmp trap getsnmptrapdata
 
 export const getsnmptrapdata = (data) => {
-  return api.create(url.GET_SNMP_TRAP_URL, data);
+  return api.create(url.SNMP_TRAP_LIST_URL, data);
 };
 export const putsnmptrapdata = (data) => {
-  return api.create(url.PUT_SNMP_TRAP_URL, data);
+  return api.create(url.SNMP_TRAP_URL, data);
 };
 export const createsnmptrapdata = (data) => {
-  return api.create(url.CREATE_SNMP_TRAP_URL, data);
+  return api.create(url.SNMP_TRAP_URL, data);
 };
 
 export const deletesnmptrapdata = (data) => {
-  return api.delete(url.DELETE_SNMP_TRAP_URL, data);
+  return api.delete(url.SNMP_TRAP_URL, data);
 };
 
 //SNMP GET USERS

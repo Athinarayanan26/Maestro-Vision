@@ -192,7 +192,6 @@ import {
   GET_MAP_DATA_BY_DEVICEID_SUCCESS,
   GET_MAP_DATA_BY_DEVICEID_FAIL,
   GET_MAP_DATABY_DEVICEID,
-
   DELETE_ALL_MEMBERPORTS_SUCCESS,
   DELETE_ALL_MEMBERPORTS_FAIL,
   DELETE_ALL_MEMBERPORTS,
@@ -210,7 +209,7 @@ import {
 } from "./actionTypes";
 
 export const getMapConfigInit = () => ({
-  type: GET_MAP_CONFIG_DATA_SUCCESS
+  type: GET_MAP_CONFIG_DATA_SUCCESS,
 });
 export const getMapConfigSuccess = (data) => ({
   type: GET_MAP_CONFIG_DATA_SUCCESS,
@@ -228,7 +227,7 @@ export const getMapConfigData = () => ({
 
 // Set Map configuration into database
 export const setMapConfigInit = (data) => ({
-  type: SET_MAP_CONFIG_DATA_INIT
+  type: SET_MAP_CONFIG_DATA_INIT,
 });
 export const setMapConfigSuccess = (data) => ({
   type: SET_MAP_CONFIG_DATA_SUCCESS,
@@ -286,7 +285,7 @@ export const setInterfacesData = (interfaceData) => {
 // Map
 //Get
 export const getMapInit = () => ({
-  type: GET_MAP_DATA_INIT
+  type: GET_MAP_DATA_INIT,
 });
 export const getMapSuccess = (data) => ({
   type: GET_MAP_DATA_SUCCESS,
@@ -319,7 +318,7 @@ export const setMapData = (data) => ({
 
 //PUT
 export const putMapInit = () => ({
-  type: UPDATE_MAP_DATA_INIT
+  type: UPDATE_MAP_DATA_INIT,
 });
 export const putMapSuccess = (data) => ({
   type: UPDATE_MAP_DATA_SUCCESS,
@@ -336,7 +335,7 @@ export const putMapData = (mapdata) => ({
 
 //DELETE
 export const deleteMapInit = () => ({
-  type: DELETE_MAP_DATA_INIT
+  type: DELETE_MAP_DATA_INIT,
 });
 export const deleteMapSuccess = (data) => ({
   type: DELETE_MAP_DATA_SUCCESS,
@@ -354,7 +353,7 @@ export const deleteMapData = (data) => ({
 // RULES
 //Get
 export const getRuleInit = () => ({
-  type: GET_RULE_DATA_INIT
+  type: GET_RULE_DATA_INIT,
 });
 export const getRuleSuccess = (data) => ({
   type: GET_RULE_DATA_SUCCESS,
@@ -373,7 +372,7 @@ export const getRuleData = (mid) => ({
 
 // Get one rule
 export const getOneRuleInit = () => ({
-  type: GET_ONE_RULE_DATA_INIT
+  type: GET_ONE_RULE_DATA_INIT,
 });
 export const getOneRuleSuccess = (data) => ({
   type: GET_ONE_RULE_DATA_SUCCESS,
@@ -392,7 +391,7 @@ export const getOneRuleData = (data) => ({
 
 //POST
 export const setRuleInit = () => ({
-  type: SET_RULE_DATA_INIT
+  type: SET_RULE_DATA_INIT,
 });
 export const setRuleSuccess = (data) => ({
   type: SET_RULE_DATA_SUCCESS,
@@ -410,7 +409,7 @@ export const setRuleData = (data) => ({
 });
 //PUT
 export const putRuleInit = () => ({
-  type: UPDATE_RULE_DATA_INIT
+  type: UPDATE_RULE_DATA_INIT,
 });
 export const putRuleSuccess = (data) => ({
   type: UPDATE_RULE_DATA_SUCCESS,
@@ -428,7 +427,7 @@ export const putRuleData = (mapdata) => ({
 });
 //DELETE
 export const deleteRuleInit = () => ({
-  type: DELETE_RULE_DATA_INIT
+  type: DELETE_RULE_DATA_INIT,
 });
 
 export const deleteRuleSuccess = (data) => ({
@@ -447,7 +446,7 @@ export const deleteRuleData = (data, callback) => ({
 });
 // clear rules stats
 export const clearRuleStatsInit = () => ({
-  type: CLEAR_RULE_STATS_INIT
+  type: CLEAR_RULE_STATS_INIT,
 });
 
 export const clearRuleStatsSuccess = (data) => ({
@@ -462,11 +461,11 @@ export const clearRuleStatsFail = (error) => ({
 
 export const clearRuleStatsData = (data) => ({
   type: CLEAR_RULE_STATS,
-  payload: data
+  payload: data,
 });
 // clear one rules stats
 export const clearOneRuleStatsInit = () => ({
-  type: CLEAR_ONE_RULE_STATS_INIT
+  type: CLEAR_ONE_RULE_STATS_INIT,
 });
 
 export const clearOneRuleStatsSuccess = (data) => ({
@@ -481,9 +480,8 @@ export const clearOneRuleStatsFail = (error) => ({
 
 export const clearOneRuleStatsData = (data) => ({
   type: CLEAR_ONE_RULE_STATS,
-  payload: data
+  payload: data,
 });
-
 
 // PORTCHANNEL
 //Get
@@ -619,7 +617,7 @@ export const getDPBSTATData = () => ({
 // RULE STATS
 
 export const getRuleStatInit = () => ({
-  type: GET_RULE_STATS_INIT
+  type: GET_RULE_STATS_INIT,
 });
 
 export const getRuleStatSuccess = (data) => ({
@@ -640,7 +638,7 @@ export const getRuleStatData = (data) => ({
 // SNMP COMM
 
 export const getSNMPCOMMInit = () => ({
-  type: GET_SNMP_COMM_INIT
+  type: GET_SNMP_COMM_INIT,
 });
 export const getSNMPCOMMSuccess = (data) => ({
   type: GET_SNMP_COMM_SUCCESS,
@@ -658,7 +656,7 @@ export const getSNMPCOMMData = (data) => ({
 });
 
 export const createSNMPCOMMInit = () => ({
-  type: CREATE_SNMP_COMM_INIT
+  type: CREATE_SNMP_COMM_INIT,
 });
 export const createSNMPCOMMSuccess = (data) => ({
   type: CREATE_SNMP_COMM_SUCCESS,
@@ -676,7 +674,7 @@ export const createSNMPCOMMData = (data) => ({
 });
 
 export const deleteSNMPCOMMInit = () => ({
-  type: DELETE_SNMP_COMM_INIT
+  type: DELETE_SNMP_COMM_INIT,
 });
 export const deleteSNMPCOMMSuccess = (data) => ({
   type: DELETE_SNMP_COMM_SUCCESS,
@@ -688,7 +686,7 @@ export const deleteSNMPCOMMFail = (error) => ({
 });
 export const deleteSNMPCOMM = (data) => ({
   type: DELETE_SNMP_COMM,
-  payload: { data },
+  payload: data,
 });
 
 // SNMP TRAP
@@ -726,7 +724,7 @@ export const putSNMPTRAPData = (data) => ({
 });
 
 export const createSNMPTRAPInit = () => ({
-  type: CREATE_SNMP_TRAP_INIT
+  type: CREATE_SNMP_TRAP_INIT,
 });
 export const createSNMPTRAPSuccess = (data) => ({
   type: CREATE_SNMP_TRAP_SUCCESS,
@@ -754,7 +752,7 @@ export const deleteSNMPTRAPFail = (error) => ({
 });
 export const deleteSNMPTRAP = (data) => ({
   type: DELETE_SNMP_TRAP,
-  payload: { data },
+  payload: data,
 });
 
 // image versioning
@@ -861,7 +859,7 @@ export const deleteROUTEIP = (data) => ({
   payload: { data },
 });
 
-// MGMT IP 
+// MGMT IP
 
 export const getMGMTIPSuccess = (data) => ({
   type: GET_MGMT_IP_SUCCESS,
@@ -926,7 +924,7 @@ export const deleteMGMTIP = (data) => ({
 //POST
 
 export const getMapByDeviceIDInit = () => ({
-  type: GET_MAP_DATA_BY_DEVICEID_INIT
+  type: GET_MAP_DATA_BY_DEVICEID_INIT,
 });
 export const getMapByDeviceIDSuccess = (data) => ({
   type: GET_MAP_DATA_BY_DEVICEID_SUCCESS,
@@ -982,7 +980,7 @@ export const deleteParticularPort = (mid) => ({
 //OVERVIEW DATA
 
 export const getOverviewInit = () => ({
-  type: GET_OVERVIEW_DATA_INIT
+  type: GET_OVERVIEW_DATA_INIT,
 });
 export const getOverviewSuccess = (data) => ({
   type: GET_OVERVIEW_DATA_SUCCESS,
