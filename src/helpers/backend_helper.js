@@ -1072,10 +1072,10 @@ export const pro_get_action_by_id = (data) => {
   return api.create(url.PRO_GET_ACTION_BY_ID_URL, data);
 };
 export const pro_create_action_list = (data) => {
-  return api.create(url.PRO_CREATE_ACTION_URL, data);
+  return api.create(url.PRO_POST_ACTION_URL, data);
 };
 export const pro_update_action_list = (data) => {
-  return api.create(url.PRO_UPDATE_ACTION_URL, data);
+  return api.create(url.PRO_POST_ACTION_URL, data);
 };
 export const pro_delete_action_list = (data) => {
   return api.delete(url.PRO_DELETE_ACTION_URL, data);

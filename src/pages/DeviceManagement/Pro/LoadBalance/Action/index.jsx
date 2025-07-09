@@ -21,29 +21,14 @@ const LoadBalance = () => {
       (state) => state?.AdvancedPP_reducer?.pro_getactiondata?.ActionList
     ) || {};
 
-  const pro_actionLoading = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_actionLoading
-  );
-
-  const pro_getactiondatabyid = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getactiondatabyid
-  );
-
-  const pro_getActionLoading = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getActionLoading
-  );
-
-  const pro_deleteactiondata = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_deleteactiondata
-  );
-
-  const pro_createactiondata = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_createactiondata
-  );
-
-  const pro_updateactiondata = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_updateactiondata
-  );
+  const {
+    pro_actionLoading,
+    pro_getactiondatabyid,
+    pro_getActionLoading,
+    pro_updateactiondata,
+    pro_deleteactiondata,
+    pro_createactiondata,
+  } = useSelector((state) => state?.AdvancedPP_reducer);
 
   useEffect(() => {
     if (deviceId && pro_actionLoading) {

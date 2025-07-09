@@ -408,10 +408,10 @@ export const DELETE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/delete
 export const SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community`;
 export const SNMP_COMM_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community-list`;
 
-// SNMP TRAP 
+// SNMP TRAP
 export const SNMP_TRAP_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap-list`;
 export const SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap`;
- 
+
 // Image management
 export const GET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image-list`;
 export const SET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image`;
@@ -676,8 +676,7 @@ export const PRO_DELETE_ACL_RULE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adv
 // export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/config`;
 export const PRO_GET_ACTION_BY_ID_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/id`;
 export const PRO_GET_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/list`;
-export const PRO_CREATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig`;
-export const PRO_UPDATE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig`;
+export const PRO_POST_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/addconfig`;
 export const PRO_DELETE_ACTION_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/actions/deleteconfig`;
 
 //GROUP

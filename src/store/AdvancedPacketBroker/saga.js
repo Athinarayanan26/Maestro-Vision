@@ -530,6 +530,10 @@ function* onProCreateActionList({ payload: data }) {
   try {
     yield put(createActionInit());
     const response = yield call(pro_create_action_list, data);
+    yield put({
+      type: PRO_GET_ACTION_DATA,
+      payload: { deviceId: data.deviceId },
+    });
     yield put(createActionSuccess(response));
     if (response.message !== undefined) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
@@ -568,7 +572,7 @@ export function* watchProUpdateActionData() {
 function* onProDeleteActionList({ payload: data }) {
   try {
     yield put(deleteActionInit());
-    const response = yield call(pro_delete_action_list, { data });
+    const response = yield call(pro_delete_action_list, data);
     yield put(deleteActionSuccess(response));
     if (response.message !== undefined) {
       toast.success("Status: " + response.message, { autoClose: 1000 });

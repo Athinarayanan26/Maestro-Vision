@@ -183,6 +183,7 @@ import {
   PRO_GET_GROUP_PRIORITY_SUCCESS,
   PRO_GET_GROUP_PRIORITY_FAIL,
   PRO_GET_GROUP_PRIORITY_DATA,
+  PRO_RESET_CREATE_ACTION,
 } from "./actionTypes";
 
 // Get device list
@@ -634,6 +635,9 @@ export const createActionFail = (error) => ({
 export const createActionData = (data) => ({
   type: PRO_CREATE_ACTION_DATA,
   payload: data,
+});
+export const createActionReset = () => ({
+  type: PRO_RESET_CREATE_ACTION,
 });
 
 // update actions
