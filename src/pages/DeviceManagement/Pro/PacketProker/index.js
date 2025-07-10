@@ -3,14 +3,21 @@ import { Col, Button, UncontrolledTooltip, Input, Spinner } from "reactstrap";
 import ACLConfiguration from "./ACLConfiguration";
 import ACLStats from "./ACLStats";
 import { buttonStyles, iconStyles, interfaceIndexStyles } from "../CommonStyle";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useParams } from "react-router-dom";
+import { clearAclStatsData } from "../../../../store/actions";
 
 const PacketBroker = () => {
+  const { id: deviceId } = useParams();
+  const dispatch = useDispatch();
+
   const [activeTab, setActiveTab] = useState("config");
-  const [selectedGroup, setSelectedGroup] = useState();
-  const pro_groupLoading = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_groupLoading
+  const [selectedGroup, setSelectedGroup] = useState("");
+
+  const { pro_groupLoading, pro_aclClearStatsLoading } = useSelector(
+    (state) => state?.AdvancedPP_reducer
   );
+
   const configRef = useRef();
   const statsRef = useRef();
 
@@ -19,18 +26,17 @@ const PacketBroker = () => {
     (_, i) => `Group ${i + 1}`
   );
 
-  const handleSelectACL = (label) => {
-    setSelectedGroup(() => label);
-  };
-
   useEffect(() => {
     if (selectedGroup) {
       handleReload();
     }
-  }, [selectedGroup]);
+  }, [selectedGroup, handleReload]);
+
+  const handleSelectACL = (label) => {
+    setSelectedGroup(() => label);
+  };
 
   const handleReload = () => {
-    // Optional: trigger any imperative reload if needed via ref
     if (activeTab === "config" && configRef.current?.reloadConfig) {
       configRef.current.reloadConfig(selectedGroup);
     } else if (activeTab === "stats" && statsRef.current?.reloadStats) {
@@ -69,11 +75,11 @@ const PacketBroker = () => {
             height: "40px",
           }}
         >
-          {/* ACL Group Selector and Reload */}
+          {/* ACL Group Selector */}
           <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             <Input
               type="select"
-              value={selectedGroup || ""}
+              value={selectedGroup}
               disabled={pro_groupLoading}
               onChange={(e) => handleSelectACL(e.target.value)}
             >
@@ -88,7 +94,7 @@ const PacketBroker = () => {
             </Input>
           </div>
 
-          {/* Tab Buttons */}
+          {/* Tab Buttons and Actions */}
           <div
             style={{
               display: "flex",
@@ -129,6 +135,7 @@ const PacketBroker = () => {
             <UncontrolledTooltip placement="bottom" target="statsTab">
               ACL Statistics
             </UncontrolledTooltip>
+
             {/* Divider */}
             <div
               style={{
@@ -138,6 +145,7 @@ const PacketBroker = () => {
                 margin: "0 4px",
               }}
             ></div>
+
             <Button
               id="reloadBtn"
               style={{
@@ -162,12 +170,20 @@ const PacketBroker = () => {
                 <Button
                   id="resetButton"
                   onClick={() => {
-                    statsRef.current?.handleClear();
+                    const payload = { deviceId, "/": 0 };
+                    dispatch(clearAclStatsData(payload));
                   }}
-                  // disabled={refreshing}
+                  disabled={pro_aclClearStatsLoading}
                   style={interfaceIndexStyles.resetButton}
                 >
-                  <i className="ri-eraser-line" style={iconStyles.base} />
+                  {pro_aclClearStatsLoading ? (
+                    <Spinner
+                      size="sm"
+                      style={{ width: "14px", height: "14px" }}
+                    />
+                  ) : (
+                    <i className="ri-eraser-line" style={iconStyles.base} />
+                  )}
                 </Button>
                 <UncontrolledTooltip placement="bottom" target="resetButton">
                   Clear Stats
@@ -176,6 +192,7 @@ const PacketBroker = () => {
             )}
           </div>
         </div>
+
         {/* Tab Content */}
         {selectedGroup ? (
           <div style={{ marginTop: "12px" }}>
