@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Col, Input, Row } from "reactstrap";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getActionData,
   getActionDataById,
+  getSflowConfigData,
 } from "../../../../../store/AdvancedPacketBroker/action";
 import ActionConfiguration from "./ActionConfiguration";
 import Loader from "../../../../../Components/Common/Loader";
@@ -21,29 +22,20 @@ const LoadBalance = () => {
       (state) => state?.AdvancedPP_reducer?.pro_getactiondata?.ActionList
     ) || {};
 
-  const {
-    pro_actionLoading,
-    pro_getactiondatabyid,
-    pro_getActionLoading,
-    pro_updateactiondata,
-    pro_deleteactiondata,
-    pro_createactiondata,
-  } = useSelector((state) => state?.AdvancedPP_reducer);
+  const { pro_actionLoading, pro_getactiondatabyid, pro_updateactiondata } =
+    useSelector((state) => state?.AdvancedPP_reducer);
 
+  // Load all actions on mount or when deviceId changes
   useEffect(() => {
-    if (deviceId && pro_actionLoading) {
-      setActiveTab("");
+    if (deviceId) {
       dispatch(getActionData({ deviceId }));
+      dispatch(getSflowConfigData(deviceId));
     }
-  }, [deviceId, pro_deleteactiondata, pro_createactiondata, dispatch]);
+  }, [dispatch, deviceId]);
 
+  // Load selected action when activeTab changes
   useEffect(() => {
-    if (
-      deviceId &&
-      !pro_getActionLoading &&
-      activeTab &&
-      activeTab !== "New Action"
-    ) {
+    if (deviceId && activeTab && activeTab !== "New Action") {
       dispatch(getActionDataById({ deviceId, id: activeTab }));
     }
   }, [deviceId, pro_updateactiondata, activeTab, dispatch]);
@@ -51,28 +43,21 @@ const LoadBalance = () => {
   const handleSelectAction = (key) => {
     if (key === "New Action") {
       setIsNewAction(true);
-      setActiveTab(key);
     } else {
-      setActiveTab(key);
       setIsNewAction(false);
-      !pro_getActionLoading &&
-        key &&
-        dispatch(getActionDataById({ deviceId, id: key }));
     }
+    setActiveTab(key);
   };
 
-  const handleRefresh = useCallback(
-    (type) => {
-      if (deviceId) {
-        if (type === "hard") {
-          setActiveTab("");
-          setIsNewAction(false);
-        }
-        dispatch(getActionData({ deviceId }));
+  const handleRefresh = (type) => {
+    if (deviceId) {
+      if (type === "hard") {
+        setActiveTab("");
+        setIsNewAction(false);
       }
-    },
-    [deviceId, dispatch]
-  );
+      dispatch(getActionData({ deviceId }));
+    }
+  };
 
   if (pro_actionLoading) {
     return <LoadingState />;
@@ -80,8 +65,8 @@ const LoadBalance = () => {
 
   return (
     <div className="position-relative">
-      {/* Refresh & Create Buttons */}
-      <Row className="d-flex align-items-center   gap-2 p-2 bg-white rounded">
+      {/* Action Selector */}
+      <Row className="d-flex align-items-center gap-2 p-2 bg-white rounded">
         <Col md={2} className="mb-1">
           <Input
             type="select"
@@ -99,8 +84,10 @@ const LoadBalance = () => {
             ))}
           </Input>
         </Col>
-      </Row>{" "}
-      {pro_getactiondatabyid.loader ? (
+      </Row>
+
+      {/* Content: Loader / ActionConfiguration / Placeholder */}
+      {pro_getactiondatabyid?.loader ? (
         <Loader />
       ) : activeTab ? (
         <ActionConfiguration

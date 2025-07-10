@@ -19,8 +19,8 @@ import { useParams } from "react-router-dom";
 import {
   deleteActionData,
   updateActionData,
-  getSflowConfigData,
   createActionData,
+  getActionDataById,
 } from "../../../../../store/AdvancedPacketBroker/action";
 import { AddButton, DeleteButton } from "../../CommonStyle";
 import { Loading } from "../../Interfaces/IngressGroup/IngressCommon.jsx";
@@ -87,10 +87,6 @@ const ActionConfiguration = ({
     pro_getActionLoading,
     pro_createactiondata,
   } = useSelector((state) => state?.AdvancedPP_reducer);
-
-  useEffect(() => {
-    dispatch(getSflowConfigData(deviceId));
-  }, [dispatch, deviceId]);
 
   useEffect(() => {
     if (!pro_actionLoading && pro_createactiondata) {
@@ -538,15 +534,11 @@ const ActionConfiguration = ({
         delete requestParams["Id"][values.actionid]["Basis Action"];
       }
 
-      dispatch(createActionData(requestParams))
-        .then((re) => {
-          handleRefresh("hard");
-          resetForm(); // Make sure resetForm is called after successful creation
-          setmodal_list(false); // Close the modal after submission
-        })
-        .catch((error) => {
-          console.error("Error creating action:", error);
-        });
+      dispatch(createActionData(requestParams)).then((re) => {
+        handleRefresh("hard");
+        resetForm(); // Make sure resetForm is called after successful creation
+        setmodal_list(false); // Close the modal after submission
+      });
     },
   });
 
@@ -1394,14 +1386,16 @@ const ActionConfiguration = ({
             {/*           <div className="d-flex justify-content-between align-items-center gap-2 mb-2"> */}
             <Button
               id="refreshButton"
-              onClick={handleRefresh}
+              onClick={() => {
+                actionId !== "New Action"
+                  ? dispatch(getActionDataById({ deviceId, id: actionId }))
+                  : resetForm();
+              }}
+              className="d-flex justify-content-center align-items-center "
               style={{
                 width: "28px",
                 height: "28px",
                 padding: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
                 borderRadius: "4px",
                 background: "#e6f3ff",
                 border: "1px solid #0d6efd",
