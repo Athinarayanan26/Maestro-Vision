@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAclStatsData, resetAclStats } from "../../../../store/actions";
 import axios from "axios";
 import { PRO_CLEAR_ACL_STATS_URL } from "../../../../helpers/url_helper.js";
+import { toast } from "react-toastify";
 
 const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
   const dispatch = useDispatch();
@@ -53,9 +54,10 @@ const ACLStats = forwardRef(function ACLStats({ groupId }, ref) {
       deviceId: deviceIpFromContext || deviceIdFromParams,
       "/": 0,
     };
-    axios.post(PRO_CLEAR_ACL_STATS_URL, payload).then(()=>{
-      fetchACLStats()
-    })
+    axios.post(PRO_CLEAR_ACL_STATS_URL, payload).then((res) => {
+      toast.success(res.message);
+      fetchACLStats();
+    });
   };
 
   const filteredData = Object.entries(pro_getaclstatsdata || {});

@@ -82,9 +82,7 @@ function ExistingGroup({ data, isConnectable }) {
   useEffect(() => {
     if (deviceId) {
       dispatch(getGroupData({ deviceId: deviceId }));
-      dispatch(getRule2actionData({ deviceId: deviceId }));
       dispatch(getIngressConfigData({ deviceId: deviceId }));
-      dispatch(getIngressStatsData({ deviceId: deviceId }));
     }
   }, [dispatch, deviceId]);
 
@@ -309,24 +307,20 @@ function ExistingGroup({ data, isConnectable }) {
         const response = await axios.post(apiUrl, createMapDragDrop);
         if (response.statusCode === 200) {
           setLoading(false);
-          toast.success(`Group ${data?.mapData?.mapId} updated successfully`, {
-            autoClose: 3000,
-          });
+          toast.success(`Group ${data?.mapData?.mapId} updated successfully`);
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
           setShowEditIcon(false);
         } else {
           setLoading(false);
           const errorMessage = JSON.parse(response.message).errval;
           toast.error(
-            `Failed to update group ${data?.mapData?.mapId}: ${errorMessage}`,
-            { autoClose: 3000 }
+            `Failed to update group ${data?.mapData?.mapId}: ${errorMessage}`
           );
         }
       } catch (error) {
         setLoading(false);
         toast.error(
-          `Failed to update group ${data?.mapData?.mapId} ${error.message}`,
-          { autoClose: 3000 }
+          `Failed to update group ${data?.mapData?.mapId} ${error.message}`
         );
       }
     }

@@ -75,6 +75,8 @@ const SNMPIndex = () => {
       case "5":
         trapRef.current?.fetchTraps().finally(() => setLoading(false));
         break;
+      default:
+        break;
     }
   }, [activeTab]);
 

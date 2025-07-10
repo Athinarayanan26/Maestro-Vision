@@ -7,7 +7,8 @@ import { useAdvancedPacketBroker } from "../PacketBrokerNewDesign/PacketBrokerTh
 const HorizontalBarChart = (props) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-  const { selectedDeviceOSVersion } = useAdvancedPacketBroker();
+  const osVersion = useParams().osVersion;
+  // const { selectedDeviceOSVersion } = useAdvancedPacketBroker();
   const [mode, setMode] = useState("select");
 
   // set rule id
@@ -19,8 +20,9 @@ const HorizontalBarChart = (props) => {
   const maprulestats = useSelector(
     (state) => state.PacketProker_reducer.maprulestats
   );
+
   useEffect(() => {
-    if (selectedDeviceOSVersion !== "OCTEONTX") {
+    if (osVersion !== "OCTEONTX") {
       dispatch(
         getRuleStatData({
           deviceId: deviceIpAddress,

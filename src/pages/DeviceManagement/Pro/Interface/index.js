@@ -14,11 +14,8 @@ import { Modals } from "../../../Layer/XConnect/Modal";
 import "react-toastify/dist/ReactToastify.css";
 import PortRED from "../../../../assets/images/device/image (7).png";
 import PortUP from "../../../../assets/images/device/image (8).png";
-import QSPF from "../../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
 import {
-  GET_INTERFACE_STATUS,
-  GET_INTERFACE_INTFCONFIG,
   GET_INTERFACE_INTFINFO,
   GET_ELAG_CONFIG,
 } from "../../../../helpers/url_helper";
@@ -32,15 +29,10 @@ const Interface = (props) => {
 
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
   const [modalProps, setModalProps] = useState({ section: "" });
-  const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [deviceID, setDeviceID] = useState(deviceIpAddress);
   const [searchTerm, setSearchTerm] = useState("");
-  const [tooltipContent, setTooltipContent] = useState(null);
-  const [tooltipPosition, setTooltipPosition] = useState(null);
   const [interfaceStatusData, setInterfaceStatusData] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
-  const [interfaceConfigData, setInterfaceConfigData] = useState({});
   const [interfaceInfoData, setInterfaceInfoData] = useState({});
   const [elagConfigData, setElagConfigData] = useState({});
   const [showElagModal, setShowElagModal] = useState(false);
@@ -56,20 +48,20 @@ const Interface = (props) => {
   const deviceVersion = "OCTEONTX";
 
   const fetchElagConfig = async () => {
-    setIsLoading(true);
     try {
-      const requestBody = {
+      const response = await axios.post(GET_ELAG_CONFIG, {
         deviceId: deviceIpAddress,
-      };
+      });
 
-      const response = await axios.post(GET_ELAG_CONFIG, requestBody);
       if (response) {
         setElagConfigData(response);
+        // Also refresh the ELAG table if needed
+        if (elagRef.current) {
+          elagRef.current.fetchElagConfig();
+        }
       }
     } catch (error) {
       console.error("Error fetching ELAG config:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -77,54 +69,11 @@ const Interface = (props) => {
   useEffect(() => {
     if (deviceIpAddress) {
       fetchElagConfig();
+      fetchInterfaceInfo();
     }
   }, [deviceIpAddress]);
-
-  const fetchInterfaceConfig = async () => {
-    setIsLoading(true);
-    try {
-      const requestBody = {
-        deviceId: deviceIpAddress,
-      };
-
-      const response = await axios.post(GET_INTERFACE_INTFINFO, requestBody);
-      if (response) {
-        setInterfaceConfigData(response);
-      }
-    } catch (error) {
-      console.error("Error fetching interface config:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (deviceIpAddress) {
-      fetchInterfaceConfig();
-    }
-  }, [deviceIpAddress]);
-
-  const fetchInterfaceData = async () => {
-    setIsLoading(true);
-    try {
-      const requestBody = {
-        deviceId: deviceIpAddress,
-      };
-
-      const response = await axios.post(GET_INTERFACE_STATUS, requestBody);
-
-      if (response) {
-        setInterfaceStatusData(response);
-      }
-    } catch (error) {
-      console.error("Error fetching interface data:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const fetchInterfaceInfo = async () => {
-    setIsLoading(true);
     try {
       const requestBody = {
         deviceId: deviceIpAddress,
@@ -137,18 +86,9 @@ const Interface = (props) => {
       }
     } catch (error) {
       console.error("Error fetching interface info:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
-  useEffect(() => {
-    if (deviceIpAddress) {
-      fetchInterfaceInfo();
-    }
-  }, [deviceIpAddress]);
-
-  //(getInterfacesConfigData !== undefined && getInterfacesConfigData.length >= 0)
   const interfaceDataAdvance =
     interfaceDataSet || interfaceDataSet.length >= 0
       ? interfaceDataSet["Interface Id"]
@@ -210,7 +150,7 @@ const Interface = (props) => {
     Add_Vlan_Id: details?.["Egress Config"]?.["Add Vlan Id"] || null,
   }));
 
-  const speeds = Object.values(interfaceConfigData?.["Interface Id"] || {}).map(
+  const speeds = Object.values(interfaceInfoData?.["Interface Id"] || {}).map(
     (interfaceItem) => {
       const speed = interfaceItem?.Speed;
       if (speed) {
@@ -247,100 +187,18 @@ const Interface = (props) => {
     return result;
   };
 
-  const refreshElagData = async () => {
-    try {
-      const response = await axios.post(GET_ELAG_CONFIG, {
-        deviceId: deviceIpAddress,
-      });
-
-      if (response) {
-        setElagConfigData(response);
-        // Also refresh the ELAG table if needed
-        if (elagRef.current) {
-          elagRef.current.refreshElagData();
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching ELAG config:", error);
-    }
-  };
-
-  // Update ElagConfigModal to include the refresh callback
-  const handleElagConfigUpdate = async () => {
-    await refreshElagData();
-  };
-
   useEffect(() => {
     if (!showElagModal) {
       // Refresh ELAG data when modal closes
-      handleElagConfigUpdate();
+      fetchElagConfig();
     }
   }, [showElagModal]);
 
   // Destructure with the correct property names
   const { upCount: linkUpCount, downCount: linkDownCount } =
     calculateLinkStatus();
-  // useEffect(() => {
-  //   dispatch(getInterfacesConfigData(deviceIpAddress));
-  // }, [deviceIpAddress, showModal]);
 
   const NoInterface = !interfaceStatus || interfaceStatus.length === 0;
-
-  const StatusLED = ({ status, label }) => {
-    const isUp = status?.toLowerCase() === "up";
-    return (
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "4px",
-        }}
-      >
-        <div
-          style={{
-            width: "8px",
-            height: "8px",
-            borderRadius: "50%",
-            backgroundColor: isUp ? "#22c55e" : "#ef4444",
-            boxShadow: `0 0 4px ${isUp ? "#22c55e80" : "#ef444480"}`,
-            border: `1px solid ${isUp ? "#16a34a" : "#dc2626"}`,
-            flexShrink: 0,
-          }}
-        ></div>
-        <span style={{ fontSize: "11px", lineHeight: "1" }}>{label}</span>
-      </div>
-    );
-  };
-
-  // Add this CustomTooltip component
-  const CustomTooltip = ({ content, position }) => {
-    if (!position) return null;
-
-    return (
-      <div
-        style={{
-          position: "fixed",
-          left: position.x + "px",
-          top: position.y - 10 + "px",
-          transform: "translate(-50%, -100%)",
-          background: "#d9d9d9",
-          color: "#000000",
-          padding: "8px 12px",
-          borderRadius: "6px",
-          fontSize: "12px",
-          zIndex: 9999,
-          pointerEvents: "none",
-          whiteSpace: "nowrap",
-          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
-          maxWidth: "180px",
-          border: "1px solid rgba(255, 255, 255, 0.1)",
-          backdropFilter: "blur(8px)",
-        }}
-      >
-        {content}
-      </div>
-    );
-  };
 
   const PortLegend = ({ isOpen, toggle }) => {
     return (
@@ -361,19 +219,13 @@ const Interface = (props) => {
         }}
       >
         <div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              marginBottom: "10px",
-            }}
-          >
+          <div className="d-flex align-items-center mb-2">
             <img src={PortUP} width={25} height={25} alt="Port Up" />
             <span style={{ marginLeft: "10px", fontSize: "11px" }}>
               Link Status: Up
             </span>
           </div>
-          <div style={{ display: "flex", alignItems: "center" }}>
+          <div className="d-flex align-items-center">
             <img src={PortRED} width={25} height={25} alt="Port Down" />
             <span style={{ marginLeft: "10px", fontSize: "11px" }}>
               Link Status: Down
@@ -386,8 +238,8 @@ const Interface = (props) => {
 
   const renderPortLayout = () => {
     const updatedPorts = PORT_LIST.map((port) => {
-      const match = interfaceConfigData?.["Interface Id"]
-        ? interfaceConfigData["Interface Id"][port.name]
+      const match = interfaceInfoData?.["Interface Id"]
+        ? interfaceInfoData["Interface Id"][port.name]
         : null;
       return match
         ? {
@@ -400,8 +252,8 @@ const Interface = (props) => {
 
     const newPorts = [];
 
-    if (interfaceConfigData?.["Interface Id"]) {
-      const interfaces = Object.entries(interfaceConfigData["Interface Id"])
+    if (interfaceInfoData?.["Interface Id"]) {
+      const interfaces = Object.entries(interfaceInfoData["Interface Id"])
         .map(([name, details]) => ({
           name,
           ...details,
@@ -516,21 +368,15 @@ const Interface = (props) => {
         />
 
         <div
+          className="d-flex flex-row gap-3 mb-4 ps-3 overflow-auto  "
           style={{
-            display: "flex",
-            flexDirection: "row",
-            gap: "20px",
-            marginBottom: "40px",
-            paddingLeft: "25px",
-            overflowY: "auto",
             maxWidth: "100%",
           }}
         >
           {/* Static port block */}
           <div
+            className="d-flex flex-column"
             style={{
-              display: "flex",
-              flexDirection: "column",
               paddingLeft: "25px",
             }}
           >
@@ -541,9 +387,8 @@ const Interface = (props) => {
           {/* New ports from API block */}
           {newPorts.length > 0 && (
             <div
+              className="d-flex flex-column"
               style={{
-                display: "flex",
-                flexDirection: "column",
                 paddingLeft: "25px",
               }}
             >
@@ -558,12 +403,12 @@ const Interface = (props) => {
 
   const renderPort = (port, isTopRow) => {
     const interfaceStatus = interfaceStatusData?.["Interface Id"]?.[port.name];
+
     const interfaceInfo = interfaceInfoData?.["Interface Id"]?.[port.name];
 
     const adminStatus = String(interfaceStatus?.["Admin Status"]) === "1";
     const linkStatus =
       interfaceInfo?.["Port Info"]?.["Link Status"]?.toLowerCase() === "up";
-    const speed = interfaceStatus?.Speed;
 
     const portImage = linkStatus ? PortUP : PortRED;
 
@@ -647,8 +492,8 @@ const Interface = (props) => {
       return (
         <div className="mt-5 mb-5">
           <div
+            className="d-flex flex-column justify-content-between"
             style={{
-              display: "flex",
               flexWrap: "wrap",
               gap: "20px",
               paddingLeft: "25px",
@@ -693,12 +538,7 @@ const Interface = (props) => {
   const handleRefreshAll = async () => {
     try {
       // Refresh both interface and ELAG data
-      await Promise.all([
-        fetchElagConfig(),
-        fetchInterfaceConfig(),
-        fetchInterfaceData(),
-        fetchInterfaceInfo(),
-      ]);
+      await Promise.all([fetchElagConfig(), fetchInterfaceInfo()]);
     } catch (error) {
       console.error("Error refreshing data:", error);
     }
@@ -707,224 +547,168 @@ const Interface = (props) => {
   return (
     <React.Fragment>
       <div style={{ marginTop: "50px" }}>
-        <>
-          {deviceVersion === "goldstone" && (
-            <>
-              {piuInterfaceData && piuInterfaceData?.length !== 0 && (
-                <div className="mb-5">
-                  <h1 style={{ paddingLeft: "15px" }}>
-                    <b>Transponder</b>
-                  </h1>
-                  {/* Other transponder content */}
-                </div>
-              )}
-              <div
-                className="d-flex flex-wrap gap-3 justify-content-around px-2"
-                style={{ minWidth: "218px !important" }}
-              >
-                {(piuInterfaceData || []).map((piu) => {
-                  return (
-                    <div
-                      key={piu?.name}
-                      className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
-                      onClick={() => {
-                        setGoldstoneModalProps(piu);
-                        setModalProps({ section: deviceVersion });
-                        setDeviceID(deviceIpAddress);
-                        setShowModal(true);
-                      }}
-                    >
-                      <span className="ps-2">
-                        <b>{/* <h5>{piu?.name}</h5> */}</b>
+        <div>{renderPortLayout()}</div>
+        <div>{renderElagPorts()}</div>
+        {/* <HistoricalGraph deviceId={deviceIpAddress} /> */}
+        <div className="mb-12">
+          {!NoInterface && (
+            <Row>
+              <Col lg={6}>
+                <Card className="border border-3 rounded-3">
+                  <CardHeader>
+                    <div className="d-flex justify-content-between">
+                      <span className="card-title mb-0">
+                        Interface Link Status{" "}
+                        <i
+                          className="ri-information-line"
+                          id="hardwareDistribution"
+                        ></i>
                       </span>
-                      <div className="d-flex align-items-center flex-column justify-content-between">
-                        <img
-                          src={QSPF}
-                          width={110}
-                          height={70}
-                          style={{ cursor: "pointer" }}
-                        />
-                        <div className="text-center">
-                          <h5>{piu?.name}</h5>
-                          {/* <p className="mb-0">&nbsp;</p> */}
-                        </div>
-                      </div>
                     </div>
-                  );
-                })}
-                <hr />
-              </div>
-            </>
+                  </CardHeader>
+                  <CardBody>
+                    <ReactApexChart
+                      options={{
+                        chart: {
+                          height: 250,
+                          type: "pie",
+                          toolbar: {
+                            show: false,
+                          },
+                        },
+                        labels: ["Up", "Down"],
+                        colors: ["#00E396", "#FF4560"],
+                        legend: {
+                          position: "top",
+                          horizontalAlign: "right",
+                          fontSize: "14px",
+                          markers: {
+                            width: 12,
+                            height: 12,
+                            radius: 6,
+                          },
+                        },
+                        dataLabels: {
+                          enabled: false,
+                        },
+                        stroke: {
+                          width: 0,
+                        },
+                        tooltip: {
+                          y: {
+                            formatter: function (value) {
+                              return value;
+                            },
+                          },
+                        },
+                      }}
+                      series={[linkUpCount, linkDownCount]}
+                      type="pie"
+                      height={250}
+                    />
+                  </CardBody>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="hardwareDistribution"
+                    innerClassName="tooltip-style"
+                  >
+                    Interface Link Status Distribution
+                  </UncontrolledTooltip>
+                </Card>
+              </Col>
+
+              <Col lg={6}>
+                <Card className="border border-3 rounded-3">
+                  <CardHeader>
+                    <div className="d-flex justify-content-between">
+                      <span className="card-title mb-0">
+                        Speed Distribution{" "}
+                        <i
+                          className="ri-information-line"
+                          id="speedDistribution"
+                        ></i>
+                      </span>
+                    </div>
+                  </CardHeader>
+                  <CardBody>
+                    <ReactApexChart
+                      options={{
+                        chart: {
+                          height: 250,
+                          type: "pie",
+                          toolbar: {
+                            show: false,
+                          },
+                        },
+                        labels: Object.keys(speedCounts),
+                        colors: [
+                          "#008FFB",
+                          "#00E396",
+                          "#FEB019",
+                          "#FF4560",
+                          "#775DD0",
+                        ],
+                        legend: {
+                          position: "top",
+                          horizontalAlign: "right",
+                          fontSize: "14px",
+                          markers: {
+                            width: 12,
+                            height: 12,
+                            radius: 6,
+                          },
+                        },
+                        dataLabels: {
+                          enabled: false,
+                        },
+                        stroke: {
+                          width: 0,
+                        },
+                        tooltip: {
+                          y: {
+                            formatter: function (value) {
+                              return value;
+                            },
+                          },
+                        },
+                      }}
+                      series={Object.values(speedCounts)}
+                      type="pie"
+                      height={250}
+                    />
+                  </CardBody>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="speedDistribution"
+                    innerClassName="tooltip-style"
+                  >
+                    Distribution of hardware speeds
+                  </UncontrolledTooltip>
+                </Card>
+              </Col>
+            </Row>
           )}
-
-          <div>{renderPortLayout()}</div>
-          <div>{renderElagPorts()}</div>
-          {/* <HistoricalGraph deviceId={deviceIpAddress} /> */}
-          <div className="mb-12">
-            <>
-              {!NoInterface && (
-                <Row>
-                  <Col lg={6}>
-                    <Card className="border border-3 rounded-3">
-                      <CardHeader>
-                        <div className="d-flex justify-content-between">
-                          <span className="card-title mb-0">
-                            Interface Link Status{" "}
-                            <i
-                              className="ri-information-line"
-                              id="hardwareDistribution"
-                            ></i>
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardBody>
-                        <ReactApexChart
-                          options={{
-                            chart: {
-                              height: 250,
-                              type: "pie",
-                              toolbar: {
-                                show: false,
-                              },
-                            },
-                            labels: ["Up", "Down"],
-                            colors: ["#00E396", "#FF4560"],
-                            legend: {
-                              position: "top",
-                              horizontalAlign: "right",
-                              fontSize: "14px",
-                              markers: {
-                                width: 12,
-                                height: 12,
-                                radius: 6,
-                              },
-                            },
-                            dataLabels: {
-                              enabled: false,
-                            },
-                            stroke: {
-                              width: 0,
-                            },
-                            tooltip: {
-                              y: {
-                                formatter: function (value) {
-                                  return value;
-                                },
-                              },
-                            },
-                          }}
-                          series={[linkUpCount, linkDownCount]}
-                          type="pie"
-                          height={250}
-                        />
-                      </CardBody>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="hardwareDistribution"
-                        innerClassName="tooltip-style"
-                      >
-                        Interface Link Status Distribution
-                      </UncontrolledTooltip>
-                    </Card>
-                  </Col>
-
-                  <Col lg={6}>
-                    <Card className="border border-3 rounded-3">
-                      <CardHeader>
-                        <div className="d-flex justify-content-between">
-                          <span className="card-title mb-0">
-                            Speed Distribution{" "}
-                            <i
-                              className="ri-information-line"
-                              id="speedDistribution"
-                            ></i>
-                          </span>
-                        </div>
-                      </CardHeader>
-                      <CardBody>
-                        <ReactApexChart
-                          options={{
-                            chart: {
-                              height: 250,
-                              type: "pie",
-                              toolbar: {
-                                show: false,
-                              },
-                            },
-                            labels: Object.keys(speedCounts),
-                            colors: [
-                              "#008FFB",
-                              "#00E396",
-                              "#FEB019",
-                              "#FF4560",
-                              "#775DD0",
-                            ],
-                            legend: {
-                              position: "top",
-                              horizontalAlign: "right",
-                              fontSize: "14px",
-                              markers: {
-                                width: 12,
-                                height: 12,
-                                radius: 6,
-                              },
-                            },
-                            dataLabels: {
-                              enabled: false,
-                            },
-                            stroke: {
-                              width: 0,
-                            },
-                            tooltip: {
-                              y: {
-                                formatter: function (value) {
-                                  return value;
-                                },
-                              },
-                            },
-                          }}
-                          series={Object.values(speedCounts)}
-                          type="pie"
-                          height={250}
-                        />
-                      </CardBody>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="speedDistribution"
-                        innerClassName="tooltip-style"
-                      >
-                        Distribution of hardware speeds
-                      </UncontrolledTooltip>
-                    </Card>
-                  </Col>
-                </Row>
-              )}
-            </>
-          </div>
-          <ElagConfigModal
-            isOpen={showElagModal}
-            toggle={() => {
-              setShowElagModal(false);
-              setSelectedElag(null); // Reset selected ELAG when closing
-            }}
-            elagData={selectedElag}
-            deviceID={deviceIpAddress}
-            onConfigUpdate={() => {
-              fetchElagConfig();
-            }}
-          />
-          <Modals
-            showModal={showModal}
-            setShowModal={setShowModal}
-            modalProps={modalProps}
-            goldstonemodalProps={goldstonemodalProps}
-            deviceID={deviceID}
-          />
-        </>
+        </div>
+        <ElagConfigModal
+          isOpen={showElagModal}
+          toggle={() => {
+            setShowElagModal(false);
+            setSelectedElag(null); // Reset selected ELAG when closing
+          }}
+          elagData={selectedElag}
+          deviceID={deviceIpAddress}
+          onConfigUpdate={() => {
+            fetchElagConfig();
+          }}
+        />
+        <Modals
+          showModal={showModal}
+          setShowModal={setShowModal}
+          modalProps={modalProps}
+          goldstonemodalProps={goldstonemodalProps}
+          deviceID={deviceID}
+        />
       </div>
-      {tooltipContent && tooltipPosition && (
-        <CustomTooltip content={tooltipContent} position={tooltipPosition} />
-      )}
     </React.Fragment>
   );
 };

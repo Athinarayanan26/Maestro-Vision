@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { Modal, Tabs, Tab } from "react-bootstrap";
 import GeneralTab from "./modelGentalTab";
 import FilterCriteriaTab from "./modelFilterCriteriaTab";
@@ -7,13 +7,9 @@ import HorizontalBarChart from "./rulesStatisticsView";
 import { isEmpty } from "lodash";
 
 const DynamicFilterModal = (props) => {
-  const dispatch = useDispatch();
-  const { user } = useSelector((state) => ({
-    user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
-  }));
-  useEffect(() => {}, [dispatch]);
+  const user = useSelector((state) => state.Profile.user);
+  const usersDataList = useSelector((state) => state.Users.usersDataList);
+
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
@@ -25,9 +21,6 @@ const DynamicFilterModal = (props) => {
       }
     }
   }, [user]);
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state.Users.usersDataList,
-  }));
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUsername = sessionstoragedata.username;

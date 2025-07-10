@@ -39,10 +39,6 @@ import {
   PRO_GET_INTERFACE_STAT_DATA,
   PRO_GET_INTERFACE_STAT_SUCCESS,
   PRO_GET_INTERFACE_STAT_FAIL,
-  // Get INTERFACES status
-  PRO_GET_INTERFACE_STATUS_DATA,
-  PRO_GET_INTERFACE_STATUS_SUCCESS,
-  PRO_GET_INTERFACE_STATUS_FAIL,
   // Get INTERFACES phy
   PRO_GET_INTERFACE_PHY_DATA,
   PRO_GET_INTERFACE_PHY_SUCCESS,
@@ -187,6 +183,7 @@ import {
   PRO_GET_GROUP_PRIORITY_SUCCESS,
   PRO_GET_GROUP_PRIORITY_FAIL,
   PRO_GET_GROUP_PRIORITY_DATA,
+  PRO_RESET_CREATE_ACTION,
 } from "./actionTypes";
 
 // Get device list
@@ -336,22 +333,6 @@ export const getInterfacesStatFail = (error) => ({
 
 export const getInterfacesStatData = (deviceId) => ({
   type: PRO_GET_INTERFACE_STAT_DATA,
-  payload: deviceId,
-});
-
-// get INTERFACES status
-export const getInterfacesStatusSuccess = (data) => ({
-  type: PRO_GET_INTERFACE_STATUS_SUCCESS,
-  payload: data,
-});
-
-export const getInterfacesStatusFail = (error) => ({
-  type: PRO_GET_INTERFACE_STATUS_FAIL,
-  payload: error,
-});
-
-export const getInterfacesStatusData = (deviceId) => ({
-  type: PRO_GET_INTERFACE_STATUS_DATA,
   payload: deviceId,
 });
 
@@ -655,6 +636,9 @@ export const createActionData = (data) => ({
   type: PRO_CREATE_ACTION_DATA,
   payload: data,
 });
+export const createActionReset = () => ({
+  type: PRO_RESET_CREATE_ACTION,
+});
 
 // update actions
 export const updateActionInit = () => ({
@@ -735,7 +719,7 @@ export const getGroupRuleData = (data) => ({
   payload: data,
 });
 
-// Group Priority 
+// Group Priority
 export const getGroupPriorityInit = () => ({
   type: PRO_GET_GROUP_PRIORITY_INIT,
 });

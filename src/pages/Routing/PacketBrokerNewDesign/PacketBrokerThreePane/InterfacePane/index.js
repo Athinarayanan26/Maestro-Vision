@@ -4,6 +4,7 @@ import SimpleBar from "simplebar-react";
 import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import {
+  createActionReset,
   getActionData,
   getIngressConfigData,
 } from "../../../../../store/AdvancedPacketBroker/action";
@@ -638,7 +639,10 @@ const InterfaceList = React.memo(function InterfaceList({
                                       Egress
                                     </UncontrolledTooltip>
                                     <button
-                                      onClick={tog_list}
+                                      onClick={() => {
+                                        dispatch(createActionReset());
+                                        tog_list();
+                                      }}
                                       className="btn btn-success mb-2 btn-sm"
                                       style={{
                                         width: "28px",
@@ -687,6 +691,7 @@ const InterfaceList = React.memo(function InterfaceList({
                                           <ActionConfiguration
                                             actionId={"New Action"}
                                             isNewAction={true}
+                                            toggle={tog_list}
                                             handleRefresh={() => {}}
                                           />
                                         </Modal>

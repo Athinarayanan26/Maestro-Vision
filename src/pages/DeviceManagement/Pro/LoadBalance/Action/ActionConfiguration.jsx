@@ -13,10 +13,8 @@ import {
   Gloabl_sample_output_layer_type,
   Global_load_balance_mode,
 } from "../../../../../common/globalfields";
-import { GET_ELAG_STATS } from "../../../../../helpers/url_helper";
-import axios from "axios";
 import ToggleSwitch from "../ToggleSwitch";
-import { Row, Col, Button } from "reactstrap";
+import { Row, Col, Button, Spinner } from "reactstrap";
 import { useParams } from "react-router-dom";
 import {
   deleteActionData,
@@ -45,15 +43,16 @@ import {
   VXLA_ENCAPSULATION_PARAMS,
 } from "../../../../../common/locale.js";
 
-const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
+const ActionConfiguration = ({
+  actionId,
+  isNewAction,
+  toggle = () => {},
+  handleRefresh,
+}) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const contextData = useAdvancedPacketBroker() || {};
   const deviceId = deviceIpAddress || contextData.deviceId;
-  const [deletedActionId, setDeletedActionId] = useState(null);
-
-  const [selectedEditCpuVlanInterfaces, setSelectedEditCpuVlanInterfaces] =
-    useState([]);
   const [editActionData, setEditActionData] = useState({});
   const [modal_list, setmodal_list] = useState(true);
   const tog_list = () => {
@@ -81,21 +80,23 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
   const [sampleOutputSwitchValue, setSampleOutputSwitchValue] = useState(0);
   const [selected, setSelected] = useState([]);
 
-  const pro_getactiondatabyid = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getactiondatabyid
-  );
-
-  const pro_getActionLoading = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getActionLoading
-  );
-
-  const pro_getsflowconfig = useSelector(
-    (state) => state?.AdvancedPP_reducer?.pro_getsflowconfig
-  );
+  const {
+    pro_getactiondatabyid,
+    pro_actionLoading,
+    pro_getsflowconfig,
+    pro_getActionLoading,
+    pro_createactiondata,
+  } = useSelector((state) => state?.AdvancedPP_reducer);
 
   useEffect(() => {
     dispatch(getSflowConfigData(deviceId));
   }, [dispatch, deviceId]);
+
+  useEffect(() => {
+    if (!pro_actionLoading && pro_createactiondata) {
+      toggle();
+    }
+  }, [pro_actionLoading]);
 
   useEffect(() => {
     if (isNewAction) {
@@ -130,7 +131,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
 
   // 3. Update the delete handler
   const handleDelete = (groupid) => {
-    setDeletedActionId(groupid);
     dispatch(
       deleteActionData({
         deviceId: deviceId,
@@ -541,7 +541,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       dispatch(createActionData(requestParams))
         .then((re) => {
           handleRefresh("hard");
-
           resetForm(); // Make sure resetForm is called after successful creation
           setmodal_list(false); // Close the modal after submission
         })
@@ -572,8 +571,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
     // Reset selected interfaces
     setSelected(() => []);
 
-    setSelectedEditCpuVlanInterfaces([]);
-
     // Clear the editActionData and actionId
     setEditActionData({});
 
@@ -602,24 +599,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       ? editActionData[key][value][result]
       : "";
   };
-
-  useEffect(() => {
-    if (
-      editActionData?.["Additional Action"]?.["Add CPU VLAN"]?.[
-        "Cpu Vlan Interfaces"
-      ]
-    ) {
-      const initialCpuVlanInterfaces = editActionData["Additional Action"][
-        "Add CPU VLAN"
-      ]["Cpu Vlan Interfaces"].map((interfaceItem) => ({
-        label: interfaceItem,
-        value: interfaceItem,
-      }));
-      setSelectedEditCpuVlanInterfaces(initialCpuVlanInterfaces);
-    } else {
-      setSelectedEditCpuVlanInterfaces([]);
-    }
-  }, [editActionData]);
 
   // Update the useEffect to handle initial value
   useEffect(() => {
@@ -1397,21 +1376,6 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
       }
 
       // Initialize CPU VLAN interfaces
-      if (
-        pro_getactiondatabyid["Id"][key]?.["Additional Action"]?.[
-          "Add CPU VLAN"
-        ]?.["Cpu Vlan Interfaces"]
-      ) {
-        const initialCpuVlanInterfaces = pro_getactiondatabyid["Id"][key][
-          "Additional Action"
-        ]["Add CPU VLAN"]["Cpu Vlan Interfaces"].map((interfaceitem) => ({
-          label: interfaceitem,
-          value: interfaceitem,
-        }));
-        setSelectedEditCpuVlanInterfaces(initialCpuVlanInterfaces);
-      } else {
-        setSelectedEditCpuVlanInterfaces([]);
-      }
     }
     setmodal_list2(true);
   };
@@ -1469,7 +1433,11 @@ const ActionConfiguration = ({ actionId, isNewAction, handleRefresh }) => {
                   : updateAction.handleSubmit();
               }}
             >
-              <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
+              {!pro_actionLoading ? (
+                <i className="ri-save-line" style={{ fontSize: "14px" }}></i>
+              ) : (
+                <Spinner size="sm" style={{ width: "14px", height: "14px" }} />
+              )}
             </Button>
           </div>
         </div>

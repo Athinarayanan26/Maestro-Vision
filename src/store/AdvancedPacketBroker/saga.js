@@ -19,7 +19,6 @@ import {
   PRO_GET_INTERFACE_CONFIG_DATA,
   PRO_SET_INTERFACE_CONFIG_DATA,
   PRO_GET_INTERFACE_STAT_DATA,
-  PRO_GET_INTERFACE_STATUS_DATA,
   PRO_GET_INTERFACE_PHY_DATA,
   PRO_GET_FLOWREGEX_CONFIG_DATA,
   PRO_GET_FLOWREGEX_STAT_DATA,
@@ -77,7 +76,6 @@ import {
   getInterfacesStatFail,
   // INTERFACE STATUS
   getInterfacesStatusSuccess,
-  getInterfacesStatusFail,
   // INTERFACE PHY
   getInterfacesPhySuccess,
   getInterfacesPhyFail,
@@ -174,7 +172,6 @@ import {
   pro_get_interface_config,
   pro_set_interface_config,
   pro_get_interface_stat,
-  pro_get_interface_status,
   pro_get_flowregex_config,
   pro_get_flowregex_stat,
   pro_get_interface_phy,
@@ -315,18 +312,6 @@ function* onProGetInterfaceStat({ payload: data }) {
 }
 export function* watchProInterfaceStat() {
   yield takeEvery(PRO_GET_INTERFACE_STAT_DATA, onProGetInterfaceStat);
-}
-// interface status
-function* onProGetInterfaceStatus({ payload: data }) {
-  try {
-    const response = yield call(pro_get_interface_status, { deviceId: data });
-    yield put(getInterfacesStatusSuccess(response));
-  } catch (error) {
-    yield put(getInterfacesStatusFail(error));
-  }
-}
-export function* watchProInterfaceStatus() {
-  yield takeEvery(PRO_GET_INTERFACE_STATUS_DATA, onProGetInterfaceStatus);
 }
 
 // interface init info
@@ -545,6 +530,10 @@ function* onProCreateActionList({ payload: data }) {
   try {
     yield put(createActionInit());
     const response = yield call(pro_create_action_list, data);
+    yield put({
+      type: PRO_GET_ACTION_DATA,
+      payload: { deviceId: data.deviceId },
+    });
     yield put(createActionSuccess(response));
     if (response.message !== undefined) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
@@ -583,7 +572,7 @@ export function* watchProUpdateActionData() {
 function* onProDeleteActionList({ payload: data }) {
   try {
     yield put(deleteActionInit());
-    const response = yield call(pro_delete_action_list, { data });
+    const response = yield call(pro_delete_action_list, data);
     yield put(deleteActionSuccess(response));
     if (response.message !== undefined) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
@@ -725,7 +714,6 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProInterfaceConfig)]);
   yield all([fork(watchProSetInterfaceConfig)]);
   yield all([fork(watchProInterfaceStat)]);
-  yield all([fork(watchProInterfaceStatus)]);
   yield all([fork(watchProInterfaceInitConfig)]);
   yield all([fork(watchProFlowregexConfig)]);
   yield all([fork(watchProFlowregexStat)]);

@@ -526,8 +526,11 @@ export const updateDeviceSetting = (deviceInfo) =>
   api.put(url.UPDATE_DEVICE_SETTING, deviceInfo);
 
 // Interfaces List
-export const getInterfacesData = (deviceId) =>
-  api.create(url.GET_INTERFACES_DATA, { deviceId: deviceId });
+export const getInterfacesData = (deviceId) => {
+  const payload =
+    typeof deviceId === "object" && deviceId !== null ? deviceId : { deviceId };
+  return api.create(url.GET_INTERFACES_DATA, payload);
+};
 export const getInterfaceConfigData = (interfaceConfigData) =>
   api.create(url.GET_INTERFACE_DATA, interfaceConfigData);
 export const updateInteterfacesData = (interfaceConfigData) =>
@@ -830,10 +833,6 @@ export const pro_set_interface_config = (data) => {
 export const pro_get_interface_stat = (data) => {
   return api.create(url.PRO_GET_INTERFACE_STAT_URL, data);
 };
-// Get interface status
-export const pro_get_interface_status = (data) => {
-  return api.create(url.PRO_GET_INTERFACE_STATUS_URL, data);
-};
 
 // Get interface status
 export const pro_get_interface_initinfo = (data) => {
@@ -984,31 +983,31 @@ export const updateSnmpConfig = (payload) => {
 // snmp community
 
 export const getsnmpcommdata = (data) => {
-  return api.create(url.GET_SNMP_COMM_URL, data);
+  return api.create(url.SNMP_COMM_LIST_URL, data);
 };
 
 export const createsnmpcommdata = (data) => {
-  return api.create(url.CREATE_SNMP_COMM_URL, data);
+  return api.create(url.SNMP_COMM_URL, data);
 };
 
 export const deletesnmpcommdata = (data) => {
-  return api.delete(url.DELETE_SNMP_COMM_URL, data);
+  return api.delete(url.SNMP_COMM_URL, data);
 };
 
 // snmp trap getsnmptrapdata
 
 export const getsnmptrapdata = (data) => {
-  return api.create(url.GET_SNMP_TRAP_URL, data);
+  return api.create(url.SNMP_TRAP_LIST_URL, data);
 };
 export const putsnmptrapdata = (data) => {
-  return api.create(url.PUT_SNMP_TRAP_URL, data);
+  return api.create(url.SNMP_TRAP_URL, data);
 };
 export const createsnmptrapdata = (data) => {
-  return api.create(url.CREATE_SNMP_TRAP_URL, data);
+  return api.create(url.SNMP_TRAP_URL, data);
 };
 
 export const deletesnmptrapdata = (data) => {
-  return api.delete(url.DELETE_SNMP_TRAP_URL, data);
+  return api.delete(url.SNMP_TRAP_URL, data);
 };
 
 //SNMP GET USERS
@@ -1073,10 +1072,10 @@ export const pro_get_action_by_id = (data) => {
   return api.create(url.PRO_GET_ACTION_BY_ID_URL, data);
 };
 export const pro_create_action_list = (data) => {
-  return api.create(url.PRO_CREATE_ACTION_URL, data);
+  return api.create(url.PRO_POST_ACTION_URL, data);
 };
 export const pro_update_action_list = (data) => {
-  return api.create(url.PRO_UPDATE_ACTION_URL, data);
+  return api.create(url.PRO_POST_ACTION_URL, data);
 };
 export const pro_delete_action_list = (data) => {
   return api.delete(url.PRO_DELETE_ACTION_URL, data);

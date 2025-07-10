@@ -29,9 +29,6 @@ import {
   // Get INTERFACE STAT
   PRO_GET_INTERFACE_STAT_SUCCESS,
   PRO_GET_INTERFACE_STAT_FAIL,
-  // Get INTERFACE STATUS
-  PRO_GET_INTERFACE_STATUS_SUCCESS,
-  PRO_GET_INTERFACE_STATUS_FAIL,
 
   // Get INTERFACE PHY
   PRO_GET_INTERFACE_PHY_DATA,
@@ -121,6 +118,7 @@ import {
   PRO_GET_GROUP_PRIORITY_INIT,
   PRO_GET_GROUP_PRIORITY_SUCCESS,
   PRO_GET_GROUP_PRIORITY_FAIL,
+  PRO_RESET_CREATE_ACTION,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -299,19 +297,6 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       };
 
     case PRO_GET_INTERFACE_STAT_FAIL:
-      return {
-        ...state,
-        error: action.payload,
-      };
-
-    // interface status
-    case PRO_GET_INTERFACE_STATUS_SUCCESS:
-      return {
-        ...state,
-        pro_getinterfacestatus: action.payload,
-      };
-
-    case PRO_GET_INTERFACE_STATUS_FAIL:
       return {
         ...state,
         error: action.payload,
@@ -573,8 +558,13 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_actionLoading: true,
+        pro_createactiondata: undefined,
       };
-
+    case PRO_RESET_CREATE_ACTION:
+      return {
+        ...state,
+        pro_createactiondata: undefined,
+      };
     case PRO_CREATE_ACTION_SUCCESS:
       return {
         ...state,
@@ -585,6 +575,7 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_actionLoading: false,
+        pro_createactiondata: undefined,
         error: action.payload,
       };
     // update action
@@ -712,6 +703,7 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_rule2actioinLoading: true,
+        pro_getrule2actiondata: [],
       };
 
     case PRO_GET_RULE2ACTION_SUCCESS:
