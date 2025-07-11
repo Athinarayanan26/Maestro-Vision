@@ -627,3 +627,22 @@ export const SNMP_INPUT_FIELDS = [
     "VALUE",
     "ACTION",
   ];
+
+  export const ACTION_CONFIG_INITIAL_VALUES = {
+  actionId: "",
+  type: "",
+  interfaces: [],
+  flags: "",
+
+  erspanEncapsulation: {
+    enable: false,
+    destMac: "",
+    destIp: "",
+  },
+
+  editMac: {
+    enable: false,
+    source: "",
+    destination: "",
+  },
+};

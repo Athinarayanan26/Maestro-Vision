@@ -30,7 +30,7 @@ const PacketBroker = () => {
     if (selectedGroup) {
       handleReload();
     }
-  }, [selectedGroup, handleReload]);
+  }, [selectedGroup]);
 
   const handleSelectACL = (label) => {
     setSelectedGroup(() => label);
