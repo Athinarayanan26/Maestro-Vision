@@ -349,36 +349,26 @@ const Upgrade = (props) => {
       mgmtGatewayIp: "",
     },
     onSubmit: async (values) => {
-      // dispatch(createMGMTIPData(values));
-      // toast.success("Management IP created successfully!");
-      // dispatch(getMGMTIPData(deviceIpAddress));
-      // setmodal_list_mgmt(false);
-      // navigate(process.env.PUBLIC_URL + "/devices");
+    try {
+      const response = await api.create(
+        process.env.REACT_APP_API_URL + "/device/set-mgmt-ip",
+        values
+      );
 
-      const options = {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(values),
-      };
-      fetch(process.env.REACT_APP_API_URL + "/device/set-mgmt-ip", options)
-        .then((response) => {
-          return response.json();
-        })
-        .then((data) => {
-          if (data.statusCode == 200) {
-            //history(`/device/${currentDevice}/${currentOsVersion}`);
+      if (response?.data?.statusCode == 200) {
+        // Handle success case
             setmodal_list_mgmt(false);
-            toast.success(data.message);
+            toast.success(response?.data?.message);
             navigate(process.env.PUBLIC_URL + "/devices");
-          } else {
-            setmodal_list_mgmt(true);
-            toast.error(JSON.parse(data.message).errval);
-          }
-        })
-        .catch((error) => toast.error("Something went wrong."));
-    },
+      } else {
+        setmodal_list_mgmt(true); 
+        toast.error(JSON.parse(response.data.message).errval);
+      }
+    } catch (error) {
+      toast.error("Something went wrong.");
+      console.error("Error in mgmtIPAddData:", error);
+    }
+  },
   });
 
   // License settings
@@ -1411,7 +1401,7 @@ const Upgrade = (props) => {
             tog_list_mgmt();
           }}
         >
-          Add Management IP
+          Add Management IP - 33333333333
         </ModalHeader>
         <form
           className="tablelist-form"
