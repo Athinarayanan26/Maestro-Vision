@@ -238,6 +238,7 @@ const InterfaceAdvancedConfig = forwardRef(({ port }, ref) => {
           toast.error(res?.message || "Physical config update failed");
         }
       }
+      fetchInterfaceConfig();
     } catch (err) {
       console.error("Save error:", err);
       toast.error("Failed to update configuration");
