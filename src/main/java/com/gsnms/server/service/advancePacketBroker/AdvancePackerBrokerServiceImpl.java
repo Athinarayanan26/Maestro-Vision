@@ -463,14 +463,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = actionsConfigDTO.toPutMap();
-            ////System.out.println("mapRequest" + mapRequest);
             String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/ingress_group/config";
             response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
             String status = response.getBody();
 
             // Check response status to proceed with database update
             if (response != null && response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-                /* Since we moved to ondemand this DB mapping is commented out
+                // Since we moved to ondemand this DB mapping is commented out
                 Optional<IngressEntity> existingIngressOpt = ingressRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
                 IngressEntity ingress;
 
@@ -487,7 +486,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 if (mapFromDb == null) {
                     mapFromDb = new HashMap<>();
                 }
-                */
+                //
                 // Since rule to action is from DB retaining that part alone
                 Map<String, Object> ruleToActionValues = extractRuleToAction(mapRequest);
 
@@ -513,13 +512,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     ruleToActionRepository.save(ruleToAction);
                 }
 
-                /* Merge or update mapFromDb with mapRequest values
+                // Merge or update mapFromDb with mapRequest values
                 mapFromDb = dbMapping(mapRequest, mapFromDb);
 
                 // Save the updated config to the database
                 ingress.setConfig(mapFromDb);
                 ingressRepository.save(ingress);
-                 */
+                 //
                 return ResponseEntity
                         .status(200)
                         .body(new BaseResponseDTO("Update successful", 200));
@@ -1285,7 +1284,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     System.err.println("JSON serialization error: " + e.getMessage());
                     throw new RuntimeException("Failed to serialize payload", e);
                 }
-                /* Since we moved to ondemand this DB mapping is commented out
+                // Since we moved to ondemand this DB mapping is commented out
 
                 // Update database with new config
                 Optional<ActionsEntity> existingActionsOpt = actionsRepository.findByDeviceId(actionsConfigDTO.getDeviceId());
@@ -1303,7 +1302,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 // Save updated config to database
                 actionsRepository.save(actions);
 
-                */
+                //
                 return ResponseEntity
                         .status(200)
                         .body(new BaseResponseDTO("Update successful", 200));
@@ -1872,7 +1871,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                         response.getStatusCode() == HttpStatus.NO_CONTENT ||
                         response.getStatusCode() == HttpStatus.CREATED) {
 
-                /* Since we moved to ondemand this DB mapping is commented out
+                // Since we moved to ondemand this DB mapping is commented out
 
                 Optional<AclConfigEntity> existingAclOpt = aclConfigRepository.findByDeviceId(configDTO.getDeviceId());
                 AclConfigEntity acl = existingAclOpt.orElseGet(() -> {
@@ -1904,7 +1903,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 // Save updated configuration to the database
                 acl.setConfig(mapFromDb);
                 aclConfigRepository.save(acl);
-                */
+                //
 
                     return ResponseEntity
                             .status(200)

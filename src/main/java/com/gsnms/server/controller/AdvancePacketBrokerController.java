@@ -1026,4 +1026,18 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfacePhyConfig(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/updateconfig")    // Trigger to update device config
+    public ResponseEntity<String> updateDeviceConfig() {
+        return advanceResponseService.UpdateDeviceConfigurations();
+    }
+
+    @GetMapping ("/get/search")    // searching APB feature
+    public ResponseEntity<Object> getSearch() {
+        return advanceResponseService.getSearch();
+    }
+
+    @GetMapping ("/aclstat/action")    // specific acl stats for an action
+    public ResponseEntity<Object> getAclStatByAction(@RequestParam String deviceId, @RequestParam String groupId, @RequestParam String actionId) {
+        return advanceResponseService.getAclStatByAction(deviceId, groupId, actionId);
+    }
 }

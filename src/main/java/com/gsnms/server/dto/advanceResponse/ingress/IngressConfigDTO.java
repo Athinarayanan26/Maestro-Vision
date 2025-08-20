@@ -33,8 +33,8 @@ public class IngressConfigDTO {
     @JsonProperty("Ingress Id")
     private Map<String, IngressConfigListDTO> ingressId = new HashMap<>();
 
-    public IngressConfigDTO(Map<String, Object> sflowMap) {
-        for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
+    public IngressConfigDTO(Map<String, Object> ingressMap) {
+        for (Map.Entry<String, Object> entry : ingressMap.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
             if (value instanceof Map) {

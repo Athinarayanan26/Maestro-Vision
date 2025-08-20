@@ -168,5 +168,9 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getAclConfigRuleMapByGroupId(String deviceId, String id);
 
+    ResponseEntity<String> UpdateDeviceConfigurations();
 
+    ResponseEntity<Object> getSearch();
+
+    ResponseEntity<Object> getAclStatByAction(String deviceId, String groupId, String actionId);
 }
