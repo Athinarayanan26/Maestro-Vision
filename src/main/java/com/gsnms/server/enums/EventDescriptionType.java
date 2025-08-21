@@ -10,6 +10,7 @@ public enum EventDescriptionType {
     USER_LOGGED_OUT("User logged out", true),
     USER_ADDED("User added", true),
     USER_DELETED("User deleted", true),
+    USER_UPDATED("User Updated", true),
 
     // Inventory events
     DEVICE_ADDED("Device added to inventory", false),

@@ -3,11 +3,15 @@ package com.gsnms.server.service.user;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UsersEntity;
+import com.gsnms.server.enums.EventDescriptionType;
+import com.gsnms.server.enums.EventType;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UsersRepository;
+import com.gsnms.server.security.AuthUtil;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.CommonUtils;
+import com.gsnms.server.utils.EventLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
+
+import static com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerServiceImpl.toJsonString;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -40,6 +46,9 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private EventLogger eventLogger;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
@@ -63,6 +72,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseEntity<Object> updateUser(UserRequestDTO userRequestDTO) {
         UsersEntity userEntity;
+        Map<String, Object> modifiedFields = new HashMap<>();
+
         Optional<UsersEntity> userEntityOptional = findUserById(userRequestDTO.getUserId());
 
         if (userEntityOptional.isEmpty()) {
@@ -74,13 +85,16 @@ public class UserServiceImpl implements UserService {
                 return ResponseEntity.ok(new BaseResponseDTO("Given mail id already registered", 400));
             } else {
                 userEntity.setEmail(userRequestDTO.getEmail());
+                modifiedFields.put("email", userRequestDTO.getEmail());
             }
         }
         if (userRequestDTO.getPhoneNumber() != null) {
             userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
+            modifiedFields.put("phoneNumber", userRequestDTO.getPhoneNumber());
         }
         if (userRequestDTO.getNewPassword() != null) {
             userEntity.setPassword(encoder.encode(userRequestDTO.getNewPassword()));
+            modifiedFields.put("password", "********");
         }
         if (userRequestDTO.getRole() != null && !userRequestDTO.getRole().isBlank()) {
             if (userEntity.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
@@ -90,8 +104,12 @@ public class UserServiceImpl implements UserService {
                 }
             }
             userEntity.setRoles(Arrays.asList(userRequestDTO.getRole().equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
+            modifiedFields.put("role", userRequestDTO.getRole());
         }
         userRepository.save(userEntity);
+        eventLogger.logEvent(null, EventType.USER_MANAGEMENT, toJsonString(modifiedFields), null, 200, AuthUtil.getCurrentUsername(),
+                EventDescriptionType.USER_UPDATED.format(userEntity.getUsername()));
+
         return ResponseEntity.ok(new BaseResponseDTO("Given user details updated successfully", 200));
     }
 
@@ -108,10 +126,13 @@ public class UserServiceImpl implements UserService {
                 }
             }
             userRepository.deleteById(userId);
+            // Capture events
+            eventLogger.logEvent(null, EventType.USER_MANAGEMENT, null, null, 200, AuthUtil.getCurrentUsername(),
+                    EventDescriptionType.USER_DELETED.format(user.getUsername()));
 
             // capture Alarm
 
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200", String.valueOf(usersEntities));
+            //commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200", String.valueOf(usersEntities));
         } else {
             return ResponseEntity.ok(new BaseResponseDTO("User not found", 400));
         }

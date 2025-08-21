@@ -5,6 +5,7 @@ import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -31,5 +32,8 @@ public interface AdvanceDeviceRepository extends ArangoRepository<AdvanceDeviceE
 
     @Query("FOR d IN apbdevices RETURN d.deviceId")
     List<String> findAllDeviceIds();
+
+    @Query("RETURN LENGTH(FOR d IN apbdevices FILTER d.deviceId == @deviceId RETURN d) > 0")
+    boolean existsById(@Param("deviceId") String deviceId);
 }
 
