@@ -175,5 +175,5 @@ export const clideleteuserFail = (error) => ({
 });
 export const clideleteuser = (data) => ({
   type: CLI_DELETE_USER_DATA,
-  payload: { data },
+  payload: data ,
 });

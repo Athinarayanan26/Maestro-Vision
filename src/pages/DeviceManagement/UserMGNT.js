@@ -104,6 +104,7 @@ const UserMGNT = (props) => {
       }, 1000);
       toggleDeleteModal();
     }
+    toast.success("User Deleted Successfully!");
   };
 
   const deleteUser = (username) => {
