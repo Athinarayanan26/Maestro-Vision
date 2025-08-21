@@ -1,11 +1,11 @@
-import React from 'react';
+import React from "react";
 import {
   BaseEdge,
   EdgeLabelRenderer,
   getBezierPath,
   useReactFlow,
-} from '@xyflow/react';
-import CounterDataPopover from '../utils/customPopover';
+} from "@xyflow/react";
+import CounterDataPopover from "../utils/customPopover";
 
 export default function ExistingbezierEdge({
   id,
@@ -36,15 +36,15 @@ export default function ExistingbezierEdge({
   return (
     <>
       <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
-      {data?.data?.label && data.data.label.toLowerCase().startsWith('eth') && (
+      {data?.data?.label && data.data.label.toLowerCase().startsWith("eth") && (
         <EdgeLabelRenderer>
           <div
             style={{
-              position: 'absolute',
+              position: "absolute",
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               fontSize: 12,
-              pointerEvents: 'all',
-              zIndex:1099,
+              pointerEvents: "all",
+              zIndex: 1099,
             }}
             className="nodrag nopan"
           >

@@ -119,6 +119,9 @@ import {
   PRO_GET_GROUP_PRIORITY_SUCCESS,
   PRO_GET_GROUP_PRIORITY_FAIL,
   PRO_RESET_CREATE_ACTION,
+  PRO_CLEAR_ACL_STATS_INIT,
+  PRO_CLEAR_ACL_STATS_FAIL,
+  PRO_CLEAR_ACL_STATS_SUCCESS,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -146,6 +149,7 @@ const INIT_STATE = {
   pro_addaclruledata: [],
   pro_getaclruledata: [],
   pro_aclStatsLoading: false,
+  pro_aclClearStatsLoading: false,
   pro_getaclstatsdata: [],
   pro_getactiondata: [],
   pro_getActionLoading: false,
@@ -467,6 +471,23 @@ const AdvancedPP_reducer = (state = INIT_STATE, action) => {
       return {
         ...state,
         pro_aclStatsLoading: false,
+        error: action.payload,
+      };
+
+    case PRO_CLEAR_ACL_STATS_INIT:
+      return {
+        ...state,
+        pro_aclClearStatsLoading: true,
+      };
+    case PRO_CLEAR_ACL_STATS_FAIL:
+      return {
+        ...state,
+        pro_aclClearStatsLoading: false,
+      };
+    case PRO_CLEAR_ACL_STATS_SUCCESS:
+      return {
+        ...state,
+        pro_aclClearStatsLoading: false,
         error: action.payload,
       };
 

@@ -42,6 +42,7 @@ import {
   PRO_GET_INTERFACE_INTFINFO_DATA,
   PRO_GET_ACL_STATS_DATA,
   PRO_GET_GROUP_PRIORITY_DATA,
+  PRO_CLEAR_ACL_STATS_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -160,6 +161,9 @@ import {
   getGroupPriorityInit,
   getGroupPrioritySuccess,
   getGroupPriorityFail,
+  clearAclStatsInit,
+  clearAclStatsFail,
+  clearAclStatsSuccess,
 } from "./action";
 
 import {
@@ -195,6 +199,7 @@ import {
   pro_get_interface_initinfo,
   pro_get_acl_stats,
   pro_get_group_priority_lists,
+  pro_clearAclStats,
 } from "../../helpers/backend_helper";
 
 // Device list
@@ -457,6 +462,20 @@ export function* watchProGetAclStatsData() {
   yield takeLatest(PRO_GET_ACL_STATS_DATA, onProGetACLStats);
 }
 
+// CLEAR ACL STATS
+function* onProClearACLStats({ payload: data }) {
+  try {
+    yield put(clearAclStatsInit());
+    const response = yield call(pro_clearAclStats, data);
+    toast.success(response.message);
+    yield put(clearAclStatsSuccess(response));
+  } catch (error) {
+    yield put(clearAclStatsFail(error));
+  }
+}
+export function* watchProClearAclStatsData() {
+  yield takeLatest(PRO_CLEAR_ACL_STATS_DATA, onProClearACLStats);
+}
 // DELETE ACL RULE
 function* onProDeleteACLRule({ payload: data }) {
   try {
@@ -573,6 +592,10 @@ function* onProDeleteActionList({ payload: data }) {
   try {
     yield put(deleteActionInit());
     const response = yield call(pro_delete_action_list, data);
+    yield put({
+      type: PRO_GET_ACTION_DATA,
+      payload: { deviceId: data.deviceId },
+    });
     yield put(deleteActionSuccess(response));
     if (response.message !== undefined) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
@@ -730,6 +753,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProDeleteActionData)]);
   yield all([fork(watchProGetActionById)]);
   yield all([fork(watchProGetAclStatsData)]);
+  yield all([fork(watchProClearAclStatsData)]);
   yield all([fork(watchProInterfaceInitInfo)]);
   // yield all([fork(watchProGetGroupData)]);
   yield all([fork(watchProGetGroupRule)]);
