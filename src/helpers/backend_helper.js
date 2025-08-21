@@ -444,8 +444,12 @@ export const getMapDataList = () => api.get(url.GET_MAP_DATA);
 export const setMapData = (data) => api.create(url.SET_MAP_DATA, data);
 export const putMapData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
-export const deleteMapData = (mapid) =>
-  api.delete(url.DELETE_MAP_DATA, { data: mapid });
+// export const deleteMapData = (mapid) =>
+//   api.delete(url.DELETE_MAP_DATA, { data: mapid });
+
+export const deleteMapData = (data) =>
+  api.delete(url.DELETE_MAP_DATA, data );
+
 // Rules
 export const getRuleData = (data) => api.create(url.GET_RULE_DATA, data);
 export const getOneRuleData = (data) =>
@@ -1051,9 +1055,6 @@ export const PRO_ADD_ACL = (data) => {
 export const pro_get_acl_rule = (data) => {
   return api.create(url.PRO_GET_ACL_RULE_URL, data);
 };
-export const pro_clearAclStats = (data) => {
-  return api.create(url.PRO_CLEAR_ACL_STATS_URL, data);
-};
 export const pro_get_acl_stats = (data) => {
   return api.create(url.PRO_GET_ACL_STATS_URL, data);
 };
@@ -1115,4 +1116,8 @@ export const pro_get_ingress_config_id = (data) => {
 };
 export const pro_get_ingress_stats_list = (data) => {
   return api.create(url.GET_INGRESS_GROUP_STATS_DATA, data);
+};
+
+export const pro_clearAclStats = (data) => {
+  return api.create(url.PRO_CLEAR_ACL_STATS_URL, data);
 };

@@ -137,6 +137,7 @@ const ActionConfiguration = ({
         id: parseInt(groupid),
       })
     );
+    handleRefresh("hard");
   };
 
   const createNewAction = useFormik({
