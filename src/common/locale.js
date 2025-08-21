@@ -319,6 +319,13 @@ export const SAMPLE_OUT_PARAMS = [
   "Sample Output Layer Type",
 ];
 
+export const EDIT_DESTINATION_IP_PARAMS = [
+  "Edit Destination Ip Switch",
+  "Edit Destination IpV4",
+  "Edit Destination IpV6",
+  "Edit Destination Ip Type",
+];
+
 export const REFILL_DMAC_HASH_PARAMS = [
   "Hash Modulus",
   "Ip Length",
@@ -616,19 +623,19 @@ export const SNMP_INPUT_FIELDS = [
   { name: "ram_threshold", label: "RAM Threshold" },
 ];
 
- export const ALARM_TABLE_HEADER = [
-    "#",
-    "COMPONENT",
-    "DEVICEIP",
-    "STATUS",
-    "SEVERITY",
-    "FIRSTEVENT",
-    "LASTEVENT",
-    "VALUE",
-    "ACTION",
-  ];
+export const ALARM_TABLE_HEADER = [
+  "#",
+  "COMPONENT",
+  "DEVICEIP",
+  "STATUS",
+  "SEVERITY",
+  "FIRSTEVENT",
+  "LASTEVENT",
+  "VALUE",
+  "ACTION",
+];
 
-  export const ACTION_CONFIG_INITIAL_VALUES = {
+export const ACTION_CONFIG_INITIAL_VALUES = {
   actionId: "",
   type: "",
   interfaces: [],
