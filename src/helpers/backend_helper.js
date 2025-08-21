@@ -1051,6 +1051,9 @@ export const PRO_ADD_ACL = (data) => {
 export const pro_get_acl_rule = (data) => {
   return api.create(url.PRO_GET_ACL_RULE_URL, data);
 };
+export const pro_clearAclStats = (data) => {
+  return api.create(url.PRO_CLEAR_ACL_STATS_URL, data);
+};
 export const pro_get_acl_stats = (data) => {
   return api.create(url.PRO_GET_ACL_STATS_URL, data);
 };

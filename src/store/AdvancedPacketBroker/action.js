@@ -184,6 +184,10 @@ import {
   PRO_GET_GROUP_PRIORITY_FAIL,
   PRO_GET_GROUP_PRIORITY_DATA,
   PRO_RESET_CREATE_ACTION,
+  PRO_CLEAR_ACL_STATS_DATA,
+  PRO_CLEAR_ACL_STATS_SUCCESS,
+  PRO_CLEAR_ACL_STATS_FAIL,
+  PRO_CLEAR_ACL_STATS_INIT,
 } from "./actionTypes";
 
 // Get device list
@@ -528,6 +532,26 @@ export const resetAclStats = (data) => ({
 export const getAclStatsFail = (error) => ({
   type: PRO_GET_ACL_STATS_FAIL,
   payload: error,
+});
+
+export const clearAclStatsInit = (payload) => ({
+  type: PRO_CLEAR_ACL_STATS_INIT,
+  payload: payload,
+});
+
+export const clearAclStatsFail = (payload) => ({
+  type: PRO_CLEAR_ACL_STATS_FAIL,
+  payload: payload,
+});
+
+export const clearAclStatsData = (payload) => ({
+  type: PRO_CLEAR_ACL_STATS_DATA,
+  payload: payload,
+});
+
+export const clearAclStatsSuccess = (payload) => ({
+  type: PRO_CLEAR_ACL_STATS_SUCCESS,
+  payload: payload,
 });
 
 export const getAclStatsData = (StatsParams) => ({

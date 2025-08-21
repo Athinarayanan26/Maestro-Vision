@@ -12,6 +12,7 @@ import {
   Global_sample_output_mode,
   Gloabl_sample_output_layer_type,
   Global_load_balance_mode,
+  Gloabl_edit_destination_ip_type,
 } from "../../../../../common/globalfields";
 import ToggleSwitch from "../ToggleSwitch";
 import { Row, Col, Button, Spinner } from "reactstrap";
@@ -19,8 +20,8 @@ import { useParams } from "react-router-dom";
 import {
   deleteActionData,
   updateActionData,
-  getSflowConfigData,
   createActionData,
+  getActionDataById,
 } from "../../../../../store/AdvancedPacketBroker/action";
 import { AddButton, DeleteButton } from "../../CommonStyle";
 import { Loading } from "../../Interfaces/IngressGroup/IngressCommon.jsx";
@@ -38,6 +39,7 @@ import {
   REMOVE_VLAN_PARAMS,
   REMOVE_VXLAN_PARAMS,
   SAMPLE_OUT_PARAMS,
+  EDIT_DESTINATION_IP_PARAMS,
   SLICE_PARAMS,
   TIME_STAMPING_PARAMS,
   VXLA_ENCAPSULATION_PARAMS,
@@ -78,6 +80,8 @@ const ActionConfiguration = ({
   const [desensitizationSwitchValue, setDesensitizationSwitchValue] =
     useState(0);
   const [sampleOutputSwitchValue, setSampleOutputSwitchValue] = useState(0);
+  const [editDestinationIpSwitchValue, setEditDestinationIpSwitchValue] =
+    useState(0);
   const [selected, setSelected] = useState([]);
 
   const {
@@ -87,10 +91,6 @@ const ActionConfiguration = ({
     pro_getActionLoading,
     pro_createactiondata,
   } = useSelector((state) => state?.AdvancedPP_reducer);
-
-  useEffect(() => {
-    dispatch(getSflowConfigData(deviceId));
-  }, [dispatch, deviceId]);
 
   useEffect(() => {
     if (!pro_actionLoading && pro_createactiondata) {
@@ -175,6 +175,36 @@ const ActionConfiguration = ({
             : (sample_output[param] = values[param]);
         }
       });
+
+      const edit_destination_ip = EDIT_DESTINATION_IP_PARAMS.reduce(
+        (acc, param) => {
+          if (!(param in values) || !values[param]) return acc;
+
+          if (param === "Edit Destination Ip Switch") {
+            acc["Switch"] = values[param];
+          } else if (param === "Edit Destination IpV4") {
+            acc[param] = values[param];
+            acc._types.push("ipv4_only");
+          } else if (param === "Edit Destination IpV6") {
+            acc[param] = values[param];
+            acc._types.push("ipv6_only");
+          } else if (param !== "Edit Destination Ip Type") {
+            acc[param] = values[param];
+          }
+
+          return acc;
+        },
+        { _types: [] }
+      );
+
+      if (edit_destination_ip._types.length > 1) {
+        edit_destination_ip["Edit Destination Ip Type"] = "both";
+      } else if (edit_destination_ip._types.length === 1) {
+        edit_destination_ip["Edit Destination Ip Type"] =
+          edit_destination_ip._types[0];
+      }
+
+      delete edit_destination_ip._types;
 
       const desensitization = {};
       DESENSITIZATION_PARAMS.forEach((param) => {
@@ -388,6 +418,9 @@ const ActionConfiguration = ({
       if (sampleOutputSwitchValue !== undefined) {
         sample_output["Switch"] = sampleOutputSwitchValue;
       }
+      if (editDestinationIpSwitchValue !== undefined) {
+        edit_destination_ip["Switch"] = editDestinationIpSwitchValue;
+      }
 
       const createbasicaction = (requestParams, actionid, basic_action) => {
         if (Object.keys(basic_action).length > 0) {
@@ -437,6 +470,14 @@ const ActionConfiguration = ({
         "Additional Action",
         "Sample Output",
         sample_output
+      );
+
+      createadvancedaction(
+        requestParams,
+        values.actionid,
+        "Additional Action",
+        "Edit Destination Ip",
+        edit_destination_ip
       );
 
       createadvancedaction(
@@ -538,15 +579,11 @@ const ActionConfiguration = ({
         delete requestParams["Id"][values.actionid]["Basis Action"];
       }
 
-      dispatch(createActionData(requestParams))
-        .then((re) => {
-          handleRefresh("hard");
-          resetForm(); // Make sure resetForm is called after successful creation
-          setmodal_list(false); // Close the modal after submission
-        })
-        .catch((error) => {
-          console.error("Error creating action:", error);
-        });
+      dispatch(createActionData(requestParams)).then((re) => {
+        handleRefresh("hard");
+        resetForm(); // Make sure resetForm is called after successful creation
+        setmodal_list(false); // Close the modal after submission
+      });
     },
   });
 
@@ -567,7 +604,7 @@ const ActionConfiguration = ({
     setGreEncapSwitchValue(0);
     setDesensitizationSwitchValue(0);
     setSampleOutputSwitchValue(0);
-
+    setEditDestinationIpSwitchValue(0);
     // Reset selected interfaces
     setSelected(() => []);
 
@@ -692,6 +729,16 @@ const ActionConfiguration = ({
         checkaditionalaction("Additional Action", "Sample Output", "Switch")
       ) || 0
     );
+
+    setEditDestinationIpSwitchValue(
+      Number(
+        checkaditionalaction(
+          "Additional Action",
+          "Edit Destination Ip",
+          "Switch"
+        )
+      ) || 0
+    );
   }, [editActionData]);
 
   const updateAction = useFormik({
@@ -752,6 +799,36 @@ const ActionConfiguration = ({
             : editActionData["Additional Action"]["Sample Output"][param];
         }
       });
+
+      const edit_destination_ip = EDIT_DESTINATION_IP_PARAMS.reduce(
+        (acc, param) => {
+          if (!(param in values) || !values[param]) return acc;
+
+          if (param === "Edit Destination Ip Switch") {
+            acc["Switch"] = values[param];
+          } else if (param === "Edit Destination IpV4") {
+            acc[param] = values[param];
+            acc._types.push("ipv4_only");
+          } else if (param === "Edit Destination IpV6") {
+            acc[param] = values[param];
+            acc._types.push("ipv6_only");
+          } else if (param !== "Edit Destination Ip Type") {
+            acc[param] = values[param];
+          }
+
+          return acc;
+        },
+        { _types: [] }
+      );
+
+      if (edit_destination_ip._types.length > 1) {
+        edit_destination_ip["Edit Destination Ip Type"] = "both";
+      } else if (edit_destination_ip._types.length === 1) {
+        edit_destination_ip["Edit Destination Ip Type"] =
+          edit_destination_ip._types[0];
+      }
+
+      delete edit_destination_ip._types;
 
       let desensitization = {};
 
@@ -1024,6 +1101,9 @@ const ActionConfiguration = ({
       if (sampleOutputSwitchValue !== undefined) {
         sample_output["Switch"] = sampleOutputSwitchValue;
       }
+      if (editDestinationIpSwitchValue !== undefined) {
+        edit_destination_ip["Switch"] = editDestinationIpSwitchValue;
+      }
 
       const requestParams = {
         deviceId: deviceId,
@@ -1052,6 +1132,12 @@ const ActionConfiguration = ({
       if (sample_output && Object.keys(sample_output).length > 0) {
         requestParams["Id"][actionId]["Additional Action"]["Sample Output"] =
           sample_output;
+      }
+
+      if (edit_destination_ip && Object.keys(edit_destination_ip).length > 0) {
+        requestParams["Id"][actionId]["Additional Action"][
+          "Edit Destination Ip"
+        ] = edit_destination_ip;
       }
 
       if (desensitization && Object.keys(desensitization).length > 0) {
@@ -1341,6 +1427,20 @@ const ActionConfiguration = ({
             });
             break;
           }
+
+          case "Edit Destination Ip": {
+            updateAction.setValues({
+              ...updateAction.values,
+              ...Object.fromEntries(
+                EDIT_DESTINATION_IP_PARAMS.map((field) => [field, ""])
+              ),
+            });
+            EDIT_DESTINATION_IP_PARAMS.forEach((field) => {
+              const element = document.getElementById(field);
+              if (element) element.value = "";
+            });
+            break;
+          }
         }
       }
 
@@ -1394,14 +1494,16 @@ const ActionConfiguration = ({
             {/*           <div className="d-flex justify-content-between align-items-center gap-2 mb-2"> */}
             <Button
               id="refreshButton"
-              onClick={handleRefresh}
+              onClick={() => {
+                actionId !== "New Action"
+                  ? dispatch(getActionDataById({ deviceId, id: actionId }))
+                  : resetForm();
+              }}
+              className="d-flex justify-content-center align-items-center "
               style={{
                 width: "28px",
                 height: "28px",
                 padding: 0,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
                 borderRadius: "4px",
                 background: "#e6f3ff",
                 border: "1px solid #0d6efd",
@@ -2861,6 +2963,106 @@ const ActionConfiguration = ({
               <Col md="12 p-3 mb-2">
                 <div className="row">
                   <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Edit Destination Ip</h5>
+                    <ToggleSwitch
+                      id="Edit Destination Ip Switch" // Use the exact same ID as the original input for form compatibility
+                      name="Edit Destination Ip Switch" // Optional - can be used if name differs from id
+                      isEnabled={editDestinationIpSwitchValue}
+                      onToggle={(value) => {
+                        setEditDestinationIpSwitchValue(value);
+
+                        handleSwitchChange(
+                          value,
+                          setEditDestinationIpSwitchValue,
+                          "Edit Destination Ip"
+                        );
+                      }}
+                      onChange={createNewAction.handleChange} // Formik's handleChange
+                      onBlur={createNewAction.handleBlur} // Formik's handleBlur
+                      isDisabled={false}
+                    />
+                  </div>
+                  <div className="col-md-2 mb-2">
+                    <label
+                      htmlFor="Edit Destination IpV4"
+                      className="form-label"
+                      style={{
+                        marginBottom: "0px",
+                        height: "40px", // Fixed height for labels
+                        display: "flex",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      Edit Destination IpV4
+                    </label>
+                    <input
+                      type="text"
+                      id="Edit Destination IpV4"
+                      className="form-control  form-control-sm"
+                      onChange={createNewAction.handleChange}
+                      onBlur={createNewAction.handleBlur}
+                      placeholder="Ex: 192.168.1.100"
+                      disabled={editDestinationIpSwitchValue !== 1}
+                    />
+                  </div>
+                  <div className="col-md-2 mb-2">
+                    <label
+                      htmlFor="Edit Destination IpV6"
+                      className="form-label"
+                      style={{
+                        marginBottom: "0px",
+                        height: "40px", // Fixed height for labels
+                        display: "flex",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      Edit Destination IpV6
+                    </label>
+                    <input
+                      type="text"
+                      id="Edit Destination IpV6"
+                      className="form-control  form-control-sm"
+                      onChange={createNewAction.handleChange}
+                      onBlur={createNewAction.handleBlur}
+                      placeholder=" Ex: 00:1A:37:88:99:AB"
+                      disabled={editDestinationIpSwitchValue !== 1}
+                    />
+                  </div>
+
+                  <div className="col-md-2 mb-2">
+                    <label
+                      htmlFor="Edit Destination Ip Type"
+                      className="form-label"
+                      style={{
+                        marginBottom: "0px",
+                        height: "40px", // Fixed height for labels
+                        display: "flex",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      Edit Destination Ip Type
+                    </label>
+                    <select
+                      id="Edit Destination Ip Type"
+                      className="form-select form-select-sm"
+                      onChange={createNewAction.handleChange}
+                      onBlur={createNewAction.handleBlur}
+                      name="Edit Destination Ip Type"
+                      disabled={true}
+                    >
+                      <option value="">Select Type</option>
+                      {Gloabl_edit_destination_ip_type.map((mode, index) => (
+                        <option key={index} value={mode}>
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </Col>
+              <Col md="12 p-3 mb-2">
+                <div className="row">
+                  <div className="d-flex align-items-center me-3 mb-2">
                     <h5 className="mb-0 me-4">Sample Output</h5>
                     <ToggleSwitch
                       id="Sample Output Switch" // Use the exact same ID as the original input for form compatibility
@@ -3175,7 +3377,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Erspan Destination Mac"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dmac'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Erspan Encapsulation",
@@ -3199,7 +3400,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Erspan Destination Ip"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dip'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Erspan Encapsulation",
@@ -3260,7 +3460,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Erspan Dscp"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Erspan Encapsulation"] !== null && editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dscp'] !== null ? editActionData['Additional Action']["Erspan Encapsulation"]['Erspan Dscp'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Erspan Encapsulation",
@@ -3462,7 +3661,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Load Balance Weight"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Load Balance Weight'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Add VLAN",
@@ -3486,7 +3684,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Vlans"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Add VLAN"] !== null ? editActionData['Additional Action']["Add VLAN"]['Vlans'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Add VLAN",
@@ -3563,7 +3760,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Strip Offset"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['Strip Offset'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Designated Strip",
@@ -3587,7 +3783,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Strip Length"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Designated Strip"] !== null ? editActionData['Additional Action']["Designated Strip"]['Strip Length'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Designated Strip",
@@ -3656,7 +3851,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Slice Bytes"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['Slice Bytes'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Slice",
@@ -3718,7 +3912,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Slice Flag Update"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Slice"] !== null ? editActionData['Additional Action']["Slice"]['Slice Flag Update'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Slice",
@@ -3767,7 +3960,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Vxlan Destination Mac"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dmac'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "VXLAN Encapsulation",
@@ -3792,7 +3984,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Vxlan Destination Ip"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dip'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "VXLAN Encapsulation",
@@ -3817,7 +4008,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Vxlan Destination Port"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dport'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "VXLAN Encapsulation",
@@ -3842,7 +4032,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Vxlan Vni"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Vni'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "VXLAN Encapsulation",
@@ -3866,7 +4055,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Vxlan Dscp"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["VXLAN Encapsulation"] !== null ? editActionData['Additional Action']["VXLAN Encapsulation"]['Vxlan Dscp'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "VXLAN Encapsulation",
@@ -3914,7 +4102,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Mpls Layers"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header MPLS"] !== null ? editActionData['Additional Action']["Remove Tunnel Header MPLS"]['Mpls Layers'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Remove Tunnel Header MPLS",
@@ -3962,7 +4149,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Vxlan Layers"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VXLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VXLAN"]['Vxlan Layers'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Remove Tunnel Header VXLAN",
@@ -4010,7 +4196,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Vlan Layers"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header VLAN"] !== null ? editActionData['Additional Action']["Remove Tunnel Header VLAN"]['Vlan Layers'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Remove Tunnel Header VLAN",
@@ -4058,7 +4243,6 @@ const ActionConfiguration = ({
                     type="number"
                     id="Remove Tunnel Header Gre Update Crc"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["Remove Tunnel Header GRE"] !== null ? editActionData['Additional Action']["Remove Tunnel Header GRE"]['Remove Tunnel Header Gre Update Crc'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "Remove Tunnel Header GRE",
@@ -4128,7 +4312,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Gre Destination Mac"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Gre Dmac'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "GRE Encapsulation",
@@ -4152,7 +4335,6 @@ const ActionConfiguration = ({
                     type="text"
                     id="Gre Destination Ip"
                     className="form-control  form-control-sm"
-                    //defaultValue={editActionData['Additional Action'] !== undefined && editActionData['Additional Action']["GRE Encapsulation"] !== null ? editActionData['Additional Action']["GRE Encapsulation"]['Gre Dip'] : ""}
                     defaultValue={checkaditionalaction(
                       "Additional Action",
                       "GRE Encapsulation",
@@ -4670,27 +4852,140 @@ const ActionConfiguration = ({
                   </div>
                 </div>
               </Col>
+
+              <Col md="12 p-3 mb-2">
+                <div className="row">
+                  <div className="d-flex align-items-center me-3 mb-2">
+                    <h5 className="mb-0 me-4">Edit Destination Ip</h5>
+                    <ToggleSwitch
+                      id="Edit Destination Ip Switch"
+                      name="Edit Destination Ip Switch"
+                      isEnabled={editDestinationIpSwitchValue}
+                      onToggle={(value) => {
+                        setEditDestinationIpSwitchValue(value);
+
+                        handleSwitchChange(
+                          value,
+                          setEditDestinationIpSwitchValue,
+                          "Edit Destination Ip"
+                        );
+                      }}
+                      onChange={updateAction.handleChange}
+                      onBlur={updateAction.handleBlur}
+                      isDisabled={false}
+                    />
+                  </div>
+                  <div className="col-md-2 mb-2">
+                    <label
+                      htmlFor="Edit Destination IpV4"
+                      className="form-label"
+                      style={{
+                        marginBottom: "0px",
+                        height: "40px",
+                        display: "flex",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      Edit Destination IpV4
+                    </label>
+                    <input
+                      type="text"
+                      id="Edit Destination IpV4"
+                      className="form-control  form-control-sm"
+                      onChange={updateAction.handleChange}
+                      onBlur={updateAction.handleBlur}
+                      placeholder="Ex: 192.168.1.100"
+                      disabled={editDestinationIpSwitchValue !== 1}
+                      defaultValue={checkaditionalaction(
+                        "Additional Action",
+                        "Edit Destination Ip",
+                        "Edit Destination IpV4"
+                      )}
+                    />
+                  </div>
+                  <div className="col-md-2 mb-2">
+                    <label
+                      htmlFor="Edit Destination IpV6"
+                      className="form-label"
+                      style={{
+                        marginBottom: "0px",
+                        height: "40px",
+                        display: "flex",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      Edit Destination IpV6
+                    </label>
+                    <input
+                      type="text"
+                      id="Edit Destination IpV6"
+                      className="form-control  form-control-sm"
+                      onChange={updateAction.handleChange}
+                      onBlur={updateAction.handleBlur}
+                      placeholder=" Ex: 00:1A:37:88:99:AB"
+                      disabled={editDestinationIpSwitchValue !== 1} defaultValue={checkaditionalaction(
+                        "Additional Action",
+                        "Edit Destination Ip",
+                        "Edit Destination IpV6"
+                      )}
+                    />
+                  </div>
+
+                  <div className="col-md-2 mb-2">
+                    <label
+                      htmlFor="Edit Destination Ip Type"
+                      className="form-label"
+                      style={{
+                        marginBottom: "0px",
+                        height: "40px",
+                        display: "flex",
+                        alignItems: "flex-start",
+                      }}
+                    >
+                      Edit Destination Ip Type
+                    </label>
+                    <select
+                      id="Edit Destination Ip Type"
+                      className="form-select form-select-sm"
+                      onChange={updateAction.handleChange}
+                      onBlur={updateAction.handleBlur}
+                      name="Edit Destination Ip Type"
+                      disabled={true} defaultValue={checkaditionalaction(
+                        "Additional Action",
+                        "Edit Destination Ip",
+                        "Edit Destination Ip Type"
+                      )}
+                    >
+                      <option value="">Select Type</option>
+                      {Gloabl_edit_destination_ip_type.map((mode, index) => (
+                        <option key={index} value={mode}>
+                          {mode}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </Col>
+
               <Col md="12 p-3 mb-2">
                 <div className="row">
                   <div className="d-flex align-items-center me-3 mb-2">
                     <h5 className="mb-0 me-4">Sample Output</h5>
                     <ToggleSwitch
-                      id="Sample Output Switch" // Use the exact same ID as the original input for form compatibility
-                      name="Sample Output Switch" // Optional - can be used if name differs from id
+                      id="Sample Output Switch"
+                      name="Sample Output Switch"
                       isEnabled={sampleOutputSwitchValue}
                       onToggle={(value) => {
-                        // Update local state
                         setSampleOutputSwitchValue(value);
 
-                        // Use your existing handler
                         handleSwitchChange(
                           value,
                           setSampleOutputSwitchValue,
                           "Sample Output"
                         );
                       }}
-                      onChange={updateAction.handleChange} // Formik's handleChange
-                      onBlur={updateAction.handleBlur} // Formik's handleBlur
+                      onChange={updateAction.handleChange}
+                      onBlur={updateAction.handleBlur}
                       isDisabled={false}
                     />
                   </div>
@@ -4701,7 +4996,7 @@ const ActionConfiguration = ({
                       className="form-label"
                       style={{
                         marginBottom: "0px",
-                        height: "40px", // Fixed height for labels
+                        height: "40px",
                         display: "flex",
                         alignItems: "flex-start",
                       }}

@@ -30,6 +30,11 @@ export const Gloabl_sample_output_layer_type = [
   "sub_inner",
   "most_inner",
 ];
+export const Gloabl_edit_destination_ip_type = [
+  "ipv4_only",
+  "ipv6_only",
+  "both",
+];
 export const Global_Designated_Strip = [
   "mac_hdr_start",
   "mac_data_start",
