@@ -1,5 +1,5 @@
 export const Global_Interface_Type = [
-  "forward",
+  // "forward",
   "load_balance",
   "copy",
   "drop",

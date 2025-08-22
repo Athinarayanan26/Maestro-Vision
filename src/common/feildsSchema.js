@@ -11,7 +11,7 @@ export const ACTION_CONFIG_FIELD_SCHEMA = [
     label: "Type",
     type: "select",
     options: [
-      { label: "forward", value: "forward" },
+      // { label: "forward", value: "forward" },
       { label: "load_balance", value: "load_balance" },
       { label: "copy", value: "copy" },
       { label: "drop", value: "drop" },

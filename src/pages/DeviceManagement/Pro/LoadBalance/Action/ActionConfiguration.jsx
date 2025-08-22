@@ -744,7 +744,7 @@ const ActionConfiguration = ({
 
   const updateAction = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
-    enableReinitialize: true,
+    enableReinitialize: false,
     initialValues: {},
     onSubmit: async (values) => {
       if (!values.actionId) {
@@ -1680,6 +1680,8 @@ const ActionConfiguration = ({
                     onChange={setSelected}
                     labelledBy="Select"
                     isCreatable={true}
+                    disabled={createNewAction.values.Elags && createNewAction.values.Elags.trim() !== ''}
+                    
                   />
                 </div>
 
@@ -1698,6 +1700,7 @@ const ActionConfiguration = ({
                     onChange={createNewAction.handleChange}
                     onBlur={createNewAction.handleBlur}
                     placeholder="Ex: 2,1"
+                    disabled={selected.length > 0}
                   />
                 </div>
               </Col>
@@ -3318,6 +3321,7 @@ const ActionConfiguration = ({
                     }}
                     labelledBy="Select Interfaces"
                     isCreatable={true}
+                    disabled={updateAction.values.Elags && updateAction.values.Elags.trim() !== ''}
                   />
                 </div>
 
@@ -3337,6 +3341,7 @@ const ActionConfiguration = ({
                     onChange={updateAction.handleChange}
                     onBlur={updateAction.handleBlur}
                     placeholder="Ex: 2,1"
+                    disabled={selected.length > 0}
                   />
                 </div>
               </Col>
