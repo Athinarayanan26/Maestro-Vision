@@ -546,6 +546,7 @@ export function* watchProGetActionById() {
 
 // CREATE ACTION
 function* onProCreateActionList({ payload: data }) {
+   const id = Object.keys(data.Id)[0];
   try {
     yield put(createActionInit());
     const response = yield call(pro_create_action_list, data);
@@ -554,6 +555,14 @@ function* onProCreateActionList({ payload: data }) {
       payload: { deviceId: data.deviceId },
     });
     yield put(createActionSuccess(response));
+
+    yield put({
+      type: PRO_GET_ACTION_DATA_ID,
+      payload: { deviceId: data.deviceId, id:id },
+    });
+
+    yield put(getActionSuccessById(response));
+
     if (response.message !== undefined) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
@@ -569,10 +578,22 @@ export function* watchProCreateActionData() {
 }
 // UPDATE ACTION
 function* onProUpdateActionList({ payload: data }) {
+
+  const id = Object.keys(data.Id)[0];
+
   try {
     yield put(updateActionInit());
     const response = yield call(pro_update_action_list, data);
+
     yield put(updateActionSuccess(response));
+
+    yield put({
+      type: PRO_GET_ACTION_DATA_ID,
+      payload: { deviceId: data.deviceId, id:id },
+    });
+
+    yield put(getActionSuccessById(response));
+
     if (response.message !== undefined) {
       toast.success("Status: " + response.message, { autoClose: 1000 });
     }
