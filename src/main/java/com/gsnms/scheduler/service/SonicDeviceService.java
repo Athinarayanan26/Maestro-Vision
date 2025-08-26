@@ -152,87 +152,111 @@ public class SonicDeviceService {
     @Async
     public void updateSonicDevice(DevicesEntity device) {
         try {
-            List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
-            List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceListList = new ArrayList<>();
-            List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
-            PlatformDTO platformDTO = new PlatformDTO();
-            JSONArray lldpList = new JSONArray();
+            // Initialize all as null
+            List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = null;
+            List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceListList = null;
+            List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = null;
+            PlatformDTO platformDTO = null;
+            JSONArray lldpList = null;
 
+            // Fetch data from device
             String interfaceStr = getInterfaceData(device.getDeviceId());
             String lldpStr = getLldpData(device.getDeviceId());
             String platformStr = getPlatformData(device.getDeviceId());
             String versionStr = getVersionData(device.getDeviceId());
 
-            if (interfaceStr != null && !interfaceStr.isBlank()) {
-                //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
-                JSONObject interfaceObj = new JSONObject(interfaceStr);
-                sonicInterfaceDTOList = convertJsonObjToDTOList(interfaceObj);
-                sonicPortChannelInterfaceListList = convertJsonObjToPortChannelDTOList(interfaceObj);
+
+            // Parse Interfaces if data exists
+            if (interfaceStr != null) {
+                JSONObject interfaceObj = interfaceStr.isBlank() ? null : new JSONObject(interfaceStr);
+                sonicInterfaceDTOList = interfaceObj == null ? new ArrayList<>() : convertJsonObjToDTOList(interfaceObj);
+                sonicPortChannelInterfaceListList = interfaceObj == null ? new ArrayList<>() : convertJsonObjToPortChannelDTOList(interfaceObj);
             }
 
-            if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
-                lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+            // Parse LLDP if data exists
+            if (lldpStr != null) { // skip only if null
+                boolean isValueChanged = false;
+                if (!lldpStr.isBlank() && lldpStr.contains("lldp")) {
+                    JSONObject lldpJson = new JSONObject(lldpStr);
 
-                JSONObject lldpJson = new JSONObject(lldpStr);
-                String systemName = lldpJson.optJSONObject("lldp")
-                        .optJSONObject("state")
-                        .optString("system-name", "unknown");
+                    lldpList = lldpJson.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+                    sonicLLDPResponseDTOList = new ArrayList<>();
+                    for (int i = 0; i < lldpList.length(); i++) {
+                        sonicLLDPResponseDTOList.add(new SonicLLDPResponseDTO(lldpList.getJSONObject(i)));
+                    }
 
-                String systemDescription = lldpJson.optJSONObject("lldp")
-                        .optJSONObject("state")
-                        .optString("system-description", "unknown");
+                    String systemName = lldpJson.optJSONObject("lldp")
+                            .optJSONObject("state")
+                            .optString("system-name", "unknown");
+                    String systemDescription = lldpJson.optJSONObject("lldp")
+                            .optJSONObject("state")
+                            .optString("system-description", "unknown");
 
-                device.setSystemName(systemName);
-                device.setSystemDescription(systemDescription);
+                    device.setSystemName(systemName);
+                    device.setSystemDescription(systemDescription);
 
-                extractVersionAndModel(systemDescription, device); //Set version and systemModel
+                    extractVersionAndModel(systemDescription, device);
+                } else {
+                    // Empty LLDP data → store empty list
+                    sonicLLDPResponseDTOList = new ArrayList<>();
+                    device.setLldp(sonicLLDPResponseDTOList);
+                    isValueChanged = true;
+                }
+            }
+            // Parse Platform if data exists
+            if (platformStr != null) { // skip only if null
+                if (!platformStr.isBlank()) {
+                    JSONObject platformObj = new JSONObject(platformStr);
+                    platformDTO = new PlatformDTO(platformObj);
 
-                for (int i = 0; i < lldpList.length(); i++) {
-                    JSONObject lldpObj = lldpList.getJSONObject(i);
-                    sonicLLDPResponseDTOList.add(new SonicLLDPResponseDTO(lldpObj));
+                    // Handle Thermal Info
+                    if (platformDTO.getThermalInfo() != null && !platformDTO.getThermalInfo().isEmpty()) {
+                        DevicesEntity finalDevice = device;
+                        platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
+                            String result = "Temperature: " + sonicThermalDTO.getTemperature();
+                            if (sonicThermalDTO.getWarningStatus().equalsIgnoreCase("true")) {
+                                alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC, result);
+                            } else {
+                                alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC_NORMAL, result);
+                            }
+                        });
+                    }
+
+                    // Handle Fan Info
+                    if (platformDTO.getFanInfo() != null && !platformDTO.getFanInfo().isEmpty()) {
+                        DevicesEntity finalDevice = device;
+                        platformDTO.getFanInfo().forEach(fanDTO -> {
+                            String result = "Led Status: " + fanDTO.getLedStatus();
+                            if ("red".equalsIgnoreCase(fanDTO.getLedStatus())) {
+                                alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, result);
+                            } else {
+                                alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC_NORMAL, result);
+                            }
+                        });
+                    }
+
+                    // Handle PSU Info
+                    if (platformDTO.getPsuInfo() != null && !platformDTO.getPsuInfo().isEmpty()) {
+                        DevicesEntity finalDevice = device;
+                        platformDTO.getPsuInfo().forEach(psudto -> {
+                            String result = "Led Status: " + psudto.getLedStatus();
+                            if ("red".equalsIgnoreCase(psudto.getLedStatus())) {
+                                alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, result);
+                            } else {
+                                alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC_NORMAL, result);
+                            }
+                        });
+                    }
+                }
+                else {
+                    // Empty platform data → store empty PlatformDTO
+                    platformDTO = new PlatformDTO();
                 }
             }
 
-            if (platformStr != null && !platformStr.isBlank()) {
-                JSONObject platformObj = new JSONObject(platformStr);
-                platformDTO = new PlatformDTO(platformObj);
-            }
 
-            if (!platformDTO.getThermalInfo().isEmpty()) {
-                DevicesEntity finalDevice = device;
-                platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
-                    String result = "Temperature: " + sonicThermalDTO.getTemperature();
-                    if (sonicThermalDTO.getWarningStatus().equalsIgnoreCase("true")) {
-                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC, result);
-                    } else {
-                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC_NORMAL, result);
-                    }
-                });
-            }
-            if (!platformDTO.getFanInfo().isEmpty()) {
-                DevicesEntity finalDevice = device;
-                platformDTO.getFanInfo().forEach(fanDTO -> {
-                    String result = "Led Status: " + fanDTO.getLedStatus();
-                    if (fanDTO.getLedStatus().equalsIgnoreCase("red")) {
-                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, result);
-                    } else {
-                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC_NORMAL, result);
-                    }
-                });
-            }
 
-            if (!platformDTO.getPsuInfo().isEmpty()) {
-                DevicesEntity finalDevice = device;
-                platformDTO.getPsuInfo().forEach(psudto -> {
-                    String result = "Led Status: " + psudto.getLedStatus();
-                    if (psudto.getLedStatus().equalsIgnoreCase("red")) {
-                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, result);
-                    } else {
-                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC_NORMAL, result);
-                    }
-                });
-            }
-
+            // Parse Version if data exists
             if (versionStr != null && !versionStr.isBlank()) {
                 JSONObject versionObj = new JSONObject(versionStr);
                 if (versionObj.has("syseeprom") && versionObj.has("version_detail")) {
@@ -244,65 +268,60 @@ public class SonicDeviceService {
                 }
             }
 
+            // Determine if DB should be updated
             Boolean isValueChanged = false;
-            //  device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
 
-            if (device.getInterfaces() != null) {
-                if (!device.getInterfaces().equals(sonicInterfaceDTOList)) {
-                    isValueChanged = true;
+            // Interfaces
+            if (sonicInterfaceDTOList != null) {
+                if (!sonicInterfaceDTOList.equals(device.getInterfaces())) {
                     device.setInterfaces(sonicInterfaceDTOList);
+                    isValueChanged = true;
                 }
-            } else if (!sonicInterfaceDTOList.isEmpty()) {
-                isValueChanged = true;
-                device.setInterfaces(sonicInterfaceDTOList);
             }
 
-            if (device.getLldp() != null) {
-                if (!device.getLldp().equals(sonicLLDPResponseDTOList)) {
-                    isValueChanged = true;
+            // LLDP
+            if (sonicLLDPResponseDTOList != null) {
+                if (!sonicLLDPResponseDTOList.equals(device.getLldp())) {
                     device.setLldp(sonicLLDPResponseDTOList);
+                    isValueChanged = true;
                 }
-            } else if (!sonicLLDPResponseDTOList.isEmpty()) {
-                isValueChanged = true;
-                device.setLldp(sonicLLDPResponseDTOList);
             }
 
-            if (device.getSystemInfo() != null) {
-                if (!device.getSystemInfo().equals(platformDTO)) {
-                    isValueChanged = true;
+            // Platform/System Info
+            if (platformDTO != null) {
+                if (!platformDTO.equals(device.getSystemInfo())) {
                     device.setSystemInfo(platformDTO);
-                }
-            } else if (platformDTO != null) {
-                isValueChanged = true;
-                device.setSystemInfo(platformDTO);
-            }
-
-            if (device.getPortChannelInterfaceList() != null) {
-                if (!device.getPortChannelInterfaceList().equals(sonicPortChannelInterfaceListList)) {
                     isValueChanged = true;
+                }
+            }
+
+            // PortChannel Interfaces
+            if (sonicPortChannelInterfaceListList != null) {
+                if (!sonicPortChannelInterfaceListList.equals(device.getPortChannelInterfaceList())) {
                     device.setPortChannelInterfaceList(sonicPortChannelInterfaceListList);
+                    isValueChanged = true;
                 }
-            } else if (platformDTO != null) {
-                isValueChanged = true;
-                device.setPortChannelInterfaceList(sonicPortChannelInterfaceListList);
             }
 
+            // Save if there is any change
             if (isValueChanged) {
-                Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(device.getDeviceId());
-                if (devicesEntityOptional.isPresent()) {
-                    deviceRepository.save(device);
-                    LOGGER.info("Updated device: " + device.getDeviceId());
-                }
+                deviceRepository.findByDeviceId(device.getDeviceId())
+                        .ifPresent(dev -> {
+                            deviceRepository.save(device);
+                            LOGGER.info("Updated device: " + device.getDeviceId());
+                        });
             }
 
-            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
+            if (sonicLLDPResponseDTOList != null && !sonicLLDPResponseDTOList.equals(device.getLldp())) {
                 System.out.println("......Going to UPDATE INTERFACES.....");
-            //updateInterfaces(lldpList, device);
+            }
             updateInterfaceStat(device);
+
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
     }
+
 
     private String getInterfaceData(String deviceId) {
         try {
