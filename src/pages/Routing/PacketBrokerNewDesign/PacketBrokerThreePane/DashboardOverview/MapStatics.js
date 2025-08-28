@@ -142,7 +142,7 @@ const MapRuleStatics = (props) => {
           className="d-flex justify-content-center"
           style={{ padding: "0px" }}
         >
-          <label htmlFor="ruleidsepbycomma" className="radio-label w-100">
+          <label htmlFor="ruleidsepbycomma" className="radio-label">
             <input
               autoComplete="off"
               type="radio"
