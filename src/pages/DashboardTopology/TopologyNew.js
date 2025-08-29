@@ -33,7 +33,11 @@ const Graph = () => {
 
   // Helper function to safely check if graph is ready
   const isGraphAvailable = () => {
-    return graphRef.current && isGraphReady && typeof graphRef.current.getNodes === 'function';
+    return (
+      graphRef.current &&
+      isGraphReady &&
+      typeof graphRef.current.getNodes === "function"
+    );
   };
 
   // Safe graph operation wrapper
@@ -51,7 +55,7 @@ const Graph = () => {
 
   useEffect(() => {
     showLabelsRef.current = showLabels;
-    
+
     // Update labels on existing graph if available
     if (isGraphAvailable()) {
       const nodes = graphRef.current.getNodes();
@@ -119,7 +123,7 @@ const Graph = () => {
   const fetchLLDPData = async () => {
     try {
       const response = await axios.get(GET_TOPOLOGY);
-      
+
       if (Array.isArray(response)) {
         setLldpList(response);
       } else {
@@ -167,7 +171,7 @@ const Graph = () => {
 
   useEffect(() => {
     let isMounted = true;
-    
+
     if (
       Array.isArray(lldpData) &&
       lldpData?.length > 0 &&
@@ -196,7 +200,7 @@ const Graph = () => {
           deviceId: device?.deviceId,
           osVersion: device?.osVersion,
         });
-        
+
         device?.lldp?.forEach((interfaceitem) => {
           interfaceitem?.neighborsList?.forEach((neighbor) => {
             const neighborLabel = `${neighbor?.state?.managementAddress} (${neighbor?.state?.systemName})`;
@@ -287,9 +291,10 @@ const Graph = () => {
         }
       });
 
-      const maxX = connectedNodes.length > 0 
-        ? Math.max(...connectedNodes.map((n) => n.x || 0)) 
-        : 0;
+      const maxX =
+        connectedNodes.length > 0
+          ? Math.max(...connectedNodes.map((n) => n.x || 0))
+          : 0;
       disconnectedNodes.forEach((node, index) => {
         node.x = maxX + 200;
         node.y = index * 100;
@@ -373,57 +378,66 @@ const Graph = () => {
       graphRef.current.data({ nodes: finalNodes, edges: finalEdges });
 
       // Event handlers with better error handling
-      graphRef.current.on("node:mouseenter", safeGraphOperation((evt) => {
-        const { item } = evt;
-        const model = item.getModel();
-        const tooltip = document.createElement("div");
+      graphRef.current.on(
+        "node:mouseenter",
+        safeGraphOperation((evt) => {
+          const { item } = evt;
+          const model = item.getModel();
+          const tooltip = document.createElement("div");
 
-        Object.assign(tooltip.style, {
-          position: "absolute",
-          backgroundColor: "#ffffff",
-          color: "#333333",
-          padding: "8px 12px",
-          borderRadius: "4px",
-          fontSize: "11px",
-          boxShadow: "rgba(149, 157, 165, 0.2) 0px 4px 12px",
-          zIndex: "1000",
-          pointerEvents: "none",
-          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
-          lineHeight: "1.3",
-          maxWidth: "250px",
-          border: "1px solid #eaeaea",
-          transition: "opacity 0.2s ease-in-out",
-        });
+          Object.assign(tooltip.style, {
+            position: "absolute",
+            backgroundColor: "#ffffff",
+            color: "#333333",
+            padding: "8px 12px",
+            borderRadius: "4px",
+            fontSize: "11px",
+            boxShadow: "rgba(149, 157, 165, 0.2) 0px 4px 12px",
+            zIndex: "1000",
+            pointerEvents: "none",
+            fontFamily:
+              '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
+            lineHeight: "1.3",
+            maxWidth: "250px",
+            border: "1px solid #eaeaea",
+            transition: "opacity 0.2s ease-in-out",
+          });
 
-        let deviceData = lldpData?.find((device) => device?.deviceId === model?.id);
+          let deviceData = lldpData?.find(
+            (device) => device?.deviceId === model?.id
+          );
 
-        if (!deviceData) {
-          lldpData?.forEach((device) => {
-            device?.lldp?.forEach((interfaceitem) => {
-              interfaceitem?.neighborsList?.forEach((neighbor) => {
-                if (neighbor?.state?.managementAddress === model.id) {
-                  deviceData = {
-                    deviceId: neighbor?.state?.managementAddress,
-                    systemName: neighbor?.state?.systemName,
-                    systemDescription: neighbor?.state?.systemDescription,
-                    version: neighbor?.state?.version,
-                    platform: neighbor?.state?.systemModel,
-                  };
-                }
+          if (!deviceData) {
+            lldpData?.forEach((device) => {
+              device?.lldp?.forEach((interfaceitem) => {
+                interfaceitem?.neighborsList?.forEach((neighbor) => {
+                  if (neighbor?.state?.managementAddress === model.id) {
+                    deviceData = {
+                      deviceId: neighbor?.state?.managementAddress,
+                      systemName: neighbor?.state?.systemName,
+                      systemDescription: neighbor?.state?.systemDescription,
+                      version: neighbor?.state?.version,
+                      platform: neighbor?.state?.systemModel,
+                    };
+                  }
+                });
               });
             });
-          });
-        } else {
-          deviceData = {
-            ...deviceData,
-            platform: deviceData?.systemModel,
-          };
-        }
+          } else {
+            deviceData = {
+              ...deviceData,
+              platform: deviceData?.systemModel,
+            };
+          }
 
-        if (deviceData) {
-          tooltip.innerHTML = `
+          if (deviceData) {
+            tooltip.innerHTML = `
             <div style="margin-bottom: 6px; font-weight: 500; color: #1f1f1f; border-bottom: 1px solid #eaeaea; padding-bottom: 4px;">
-              Device Details ${isMainDevice(model.id) ? '<span style="color: #1890ff">(Click to manage)</span>' : ""}
+              Device Details ${
+                isMainDevice(model.id)
+                  ? '<span style="color: #1890ff">(Click to manage)</span>'
+                  : ""
+              }
             </div>
             <div style="display: grid; gap: 4px;">
               <div style="display: flex; gap: 8px;">
@@ -445,162 +459,176 @@ const Graph = () => {
             </div>
           `;
 
-          document.body.appendChild(tooltip);
-          const x = evt.canvasX;
-          const y = evt.canvasY;
-          tooltip.style.left = `${x + 90}px`;
-          tooltip.style.top = `${y + 90}px`;
+            document.body.appendChild(tooltip);
+            const x = evt.canvasX;
+            const y = evt.canvasY;
+            tooltip.style.left = `${x + 90}px`;
+            tooltip.style.top = `${y + 90}px`;
 
-          item.set("tooltip", tooltip);
-        }
+            item.set("tooltip", tooltip);
+          }
 
-        // Highlight logic
-        const graph = graphRef.current;
-        if (!graph) return;
+          // Highlight logic
+          const graph = graphRef.current;
+          if (!graph) return;
 
-        graph.getNodes().forEach((node) => {
-          graph.updateItem(node, {
-            img: Router,
-            style: { opacity: 0.2 },
-            labelCfg: { style: { opacity: 0 } },
+          graph.getNodes().forEach((node) => {
+            graph.updateItem(node, {
+              img: Router,
+              style: { opacity: 0.2 },
+              labelCfg: { style: { opacity: 0 } },
+            });
           });
-        });
 
-        graph.getEdges().forEach((edge) => {
-          graph.updateItem(edge, { style: { opacity: 0.2 } });
-        });
+          graph.getEdges().forEach((edge) => {
+            graph.updateItem(edge, { style: { opacity: 0.2 } });
+          });
 
-        graph.updateItem(item, {
-          img: RouterSelected,
-          style: { opacity: 1 },
-          labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
-        });
-
-        const edges = graph.getEdges().filter((edge) => {
-          const source = edge.getModel().source;
-          const target = edge.getModel().target;
-          return source === model.id || target === model.id;
-        });
-
-        edges.forEach((edge) => {
-          graph.updateItem(edge, { style: { opacity: 1 } });
-
-          const source = graph.findById(edge.getModel().source);
-          const target = graph.findById(edge.getModel().target);
-          
-          if (source && source !== item) {
-            graph.updateItem(source, {
-              img: Router,
-              style: { opacity: 1 },
-              labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
-            });
-          }
-
-          if (target && target !== item) {
-            graph.updateItem(target, {
-              img: Router,
-              style: { opacity: 1 },
-              labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
-            });
-          }
-        });
-      }));
-
-      graphRef.current.on("node:mouseleave", safeGraphOperation((evt) => {
-        const { item } = evt;
-        const tooltip = item.get("tooltip");
-        if (tooltip) {
-          document.body.removeChild(tooltip);
-          item.set("tooltip", null);
-        }
-
-        const graph = graphRef.current;
-        if (!graph) return;
-
-        graph.getNodes().forEach((node) => {
-          graph.updateItem(node, {
-            img: Router,
+          graph.updateItem(item, {
+            img: RouterSelected,
             style: { opacity: 1 },
             labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
           });
-        });
 
-        graph.getEdges().forEach((edge) => {
-          graph.updateItem(edge, { style: { opacity: 1 } });
-        });
+          const edges = graph.getEdges().filter((edge) => {
+            const source = edge.getModel().source;
+            const target = edge.getModel().target;
+            return source === model.id || target === model.id;
+          });
 
-        if (selectedDevice) {
-          const selectedNode = graph.findById(selectedDevice);
-          if (selectedNode) {
-            graph.updateItem(selectedNode, {
-              img: RouterSelected,
+          edges.forEach((edge) => {
+            graph.updateItem(edge, { style: { opacity: 1 } });
+
+            const source = graph.findById(edge.getModel().source);
+            const target = graph.findById(edge.getModel().target);
+
+            if (source && source !== item) {
+              graph.updateItem(source, {
+                img: Router,
+                style: { opacity: 1 },
+                labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
+              });
+            }
+
+            if (target && target !== item) {
+              graph.updateItem(target, {
+                img: Router,
+                style: { opacity: 1 },
+                labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
+              });
+            }
+          });
+        })
+      );
+
+      graphRef.current.on(
+        "node:mouseleave",
+        safeGraphOperation((evt) => {
+          const { item } = evt;
+          const tooltip = item.get("tooltip");
+          if (tooltip) {
+            document.body.removeChild(tooltip);
+            item.set("tooltip", null);
+          }
+
+          const graph = graphRef.current;
+          if (!graph) return;
+
+          graph.getNodes().forEach((node) => {
+            graph.updateItem(node, {
+              img: Router,
               style: { opacity: 1 },
               labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
             });
+          });
+
+          graph.getEdges().forEach((edge) => {
+            graph.updateItem(edge, { style: { opacity: 1 } });
+          });
+
+          if (selectedDevice) {
+            const selectedNode = graph.findById(selectedDevice);
+            if (selectedNode) {
+              graph.updateItem(selectedNode, {
+                img: RouterSelected,
+                style: { opacity: 1 },
+                labelCfg: { style: { opacity: showLabelsRef.current ? 1 : 0 } },
+              });
+            }
           }
-        }
-      }));
+        })
+      );
 
-      graphRef.current.on("edge:mouseenter", safeGraphOperation((evt) => {
-        const { item } = evt;
-        const model = item.getModel();
-        const tooltip = document.createElement("div");
+      graphRef.current.on(
+        "edge:mouseenter",
+        safeGraphOperation((evt) => {
+          const { item } = evt;
+          const model = item.getModel();
+          const tooltip = document.createElement("div");
 
-        Object.assign(tooltip.style, {
-          position: "absolute",
-          backgroundColor: "#ffffff",
-          color: "#333333",
-          padding: "8px 10px",
-          borderRadius: "4px",
-          fontSize: "11px",
-          boxShadow: "rgba(149, 157, 165, 0.2) 0px 4px 12px",
-          zIndex: "1000",
-          pointerEvents: "none",
-          fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
-          lineHeight: "1.3",
-          maxWidth: "700px",
-          border: "1px solid #eaeaea",
-          transition: "opacity 0.2s ease-in-out",
-        });
+          Object.assign(tooltip.style, {
+            position: "absolute",
+            backgroundColor: "#ffffff",
+            color: "#333333",
+            padding: "8px 10px",
+            borderRadius: "4px",
+            fontSize: "11px",
+            boxShadow: "rgba(149, 157, 165, 0.2) 0px 4px 12px",
+            zIndex: "1000",
+            pointerEvents: "none",
+            fontFamily:
+              '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
+            lineHeight: "1.3",
+            maxWidth: "700px",
+            border: "1px solid #eaeaea",
+            transition: "opacity 0.2s ease-in-out",
+          });
 
-        tooltip.innerHTML = `<div style="color: #1f1f1f">${model.interfaceInfo}</div>`;
-        document.body.appendChild(tooltip);
+          tooltip.innerHTML = `<div style="color: #1f1f1f">${model.interfaceInfo}</div>`;
+          document.body.appendChild(tooltip);
 
-        const x = evt.canvasX;
-        const y = evt.canvasY;
-        tooltip.style.left = `${x + 50}px`;
-        tooltip.style.top = `${y + 50}px`;
+          const x = evt.canvasX;
+          const y = evt.canvasY;
+          tooltip.style.left = `${x + 50}px`;
+          tooltip.style.top = `${y + 50}px`;
 
-        item.set("tooltip", tooltip);
-      }));
+          item.set("tooltip", tooltip);
+        })
+      );
 
-      graphRef.current.on("edge:mouseleave", safeGraphOperation((evt) => {
-        const { item } = evt;
-        const tooltip = item.get("tooltip");
-        if (tooltip) {
-          document.body.removeChild(tooltip);
-          item.set("tooltip", null);
-        }
-      }));
+      graphRef.current.on(
+        "edge:mouseleave",
+        safeGraphOperation((evt) => {
+          const { item } = evt;
+          const tooltip = item.get("tooltip");
+          if (tooltip) {
+            document.body.removeChild(tooltip);
+            item.set("tooltip", null);
+          }
+        })
+      );
 
-      graphRef.current.on("node:click", safeGraphOperation((evt) => {
-        const { item } = evt;
-        const model = item.getModel();
+      graphRef.current.on(
+        "node:click",
+        safeGraphOperation((evt) => {
+          const { item } = evt;
+          const model = item.getModel();
 
-        const tooltip = item.get("tooltip");
-        if (tooltip && tooltip.parentNode) {
-          tooltip.parentNode.removeChild(tooltip);
-          item.set("tooltip", null);
-        }
+          const tooltip = item.get("tooltip");
+          if (tooltip && tooltip.parentNode) {
+            tooltip.parentNode.removeChild(tooltip);
+            item.set("tooltip", null);
+          }
 
-        if (isMainDevice(model.id)) {
-          navigate(`/device/${model.id}/${model.osVersion}`);
-        }
-      }));
+          if (isMainDevice(model.id)) {
+            navigate(`/device/${model.id}/${model.osVersion}`);
+          }
+        })
+      );
 
       // Render the graph
       graphRef.current.render();
-      
+
       // Set graph as ready after rendering
       graphRef.current.on("afterrender", () => {
         if (isMounted && graphRef.current) {
@@ -619,7 +647,7 @@ const Graph = () => {
     return () => {
       isMounted = false;
       setIsGraphReady(false);
-      
+
       if (graphRef.current) {
         try {
           graphRef.current.off();
@@ -687,7 +715,8 @@ const Graph = () => {
             style: { opacity: 1 },
           });
 
-          const connectedNodeId = model.source === nodeId ? model.target : model.source;
+          const connectedNodeId =
+            model.source === nodeId ? model.target : model.source;
           const connectedNode = graph.findById(connectedNodeId);
           if (connectedNode) {
             graph.updateItem(connectedNode, {
@@ -714,7 +743,9 @@ const Graph = () => {
     if (selectedDevice && selectedDevice !== "all") {
       const selectedNodeEdges = edges.filter((edge) => {
         const model = edge.getModel();
-        return model.source === selectedDevice || model.target === selectedDevice;
+        return (
+          model.source === selectedDevice || model.target === selectedDevice
+        );
       });
 
       const connectedNodeIds = new Set();
@@ -734,17 +765,22 @@ const Graph = () => {
         const isNeighborNode = isNeighborOnlyNode(nodeId);
 
         graph.updateItem(node, {
-          visible: isSelected || (isNeighbor && (!isNeighborNode || showNeighborOnlyNodes)),
+          visible:
+            isSelected ||
+            (isNeighbor && (!isNeighborNode || showNeighborOnlyNodes)),
         });
       });
 
       edges.forEach((edge) => {
         const model = edge.getModel();
-        const isConnectedToSelected = model.source === selectedDevice || model.target === selectedDevice;
-        const isNeighborEdge = isNeighborOnlyNode(model.source) || isNeighborOnlyNode(model.target);
+        const isConnectedToSelected =
+          model.source === selectedDevice || model.target === selectedDevice;
+        const isNeighborEdge =
+          isNeighborOnlyNode(model.source) || isNeighborOnlyNode(model.target);
 
         graph.updateItem(edge, {
-          visible: isConnectedToSelected && (!isNeighborEdge || showNeighborOnlyNodes),
+          visible:
+            isConnectedToSelected && (!isNeighborEdge || showNeighborOnlyNodes),
         });
       });
     } else {
@@ -759,7 +795,8 @@ const Graph = () => {
 
       edges.forEach((edge) => {
         const model = edge.getModel();
-        const hasNeighborNode = isNeighborOnlyNode(model.source) || isNeighborOnlyNode(model.target);
+        const hasNeighborNode =
+          isNeighborOnlyNode(model.source) || isNeighborOnlyNode(model.target);
 
         graph.updateItem(edge, {
           visible: !hasNeighborNode || showNeighborOnlyNodes,
@@ -769,7 +806,9 @@ const Graph = () => {
   }, [showNeighborOnlyNodes, selectedDevice, isGraphReady]);
 
   if (!devicesList.length || !lldpList.length) {
-    return ( <div
+    return (
+      <div ref={containerRef} className="containers">
+        <div
           style={{
             display: "flex",
             justifyContent: "center",
@@ -778,12 +817,16 @@ const Graph = () => {
             fontSize: "18px",
             color: "#595959",
           }}
-        ><Loader /></div>);
+        >
+          <Loader />
+        </div>
+      </div>
+    );
   }
 
   if (!lldpData || !Array.isArray(lldpData) || lldpData.length === 0) {
     return (
-      <div ref={containerRef} className="containers kkk">
+      <div ref={containerRef} className="containers">
         <div
           style={{
             display: "flex",
