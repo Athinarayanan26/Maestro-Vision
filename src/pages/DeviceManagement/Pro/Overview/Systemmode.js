@@ -2,11 +2,14 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Button, Spinner, UncontrolledTooltip } from 'reactstrap';
 import { Form } from 'react-bootstrap';
-import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
+import { DOMAIN, GET_SYSTEM_MODE_DATA, PORT_8081, PROTOCOL, UPDATE_SYSTEM_MODE_DATA } from "../../../../helpers/url_helper";
+import { APIClient } from "../../../../helpers/api_helper";
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useDeviceManagement } from '../../../DeviceManagement/Context/DeviceManagementContext';
 import { buttonStyles } from "../CommonStyle";
+
+const api = new APIClient();
 
 const SystemMode = () => {
     const [modeData, setModeData] = useState(null);
@@ -26,7 +29,7 @@ const SystemMode = () => {
     const fetchModeData = async () => {
         setLoading(true);
         try {
-            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/mode`, {
+            const response = await api.create(GET_SYSTEM_MODE_DATA, {
                 deviceId: deviceIpAddress
             });
             setModeData(response);
@@ -47,7 +50,13 @@ const SystemMode = () => {
     const handleSave = async () => {
         setIsLoading(true);
         try {
-            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/setsysmode`, {
+            // const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/setsysmode`, {
+            //     deviceId: deviceIpAddress,
+            //     isUpdate: false,
+            //     "System Mode": selectedMode
+            // });
+
+            const response = await api.create(UPDATE_SYSTEM_MODE_DATA, {
                 deviceId: deviceIpAddress,
                 isUpdate: false,
                 "System Mode": selectedMode

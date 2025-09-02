@@ -7,17 +7,16 @@ import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import {
-  DOMAIN,
-  PORT_8081,
-  PROTOCOL,
-} from "../../../../../../helpers/url_helper";
-import {
   getInterfaceData,
   getMapByDeviceIDData,
   setMapData,
 } from "../../../../../../store/actions";
-import axios from "axios";
 import { toast } from "react-toastify";
+import { APIClient } from "../../../../../../helpers/api_helper";
+import { DELETE_MAP } from "../../../../../../helpers/url_helper";
+
+
+const api = new APIClient();
 
 const Mapconfig = () => {
   const { EditMap, deviceId, isAdmin, setEditMap, MapIdList } =
@@ -233,15 +232,16 @@ const Mapconfig = () => {
       };
 
       try {
-        const response = await axios.delete(
-          `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
-          {
-            data: requestBody,
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+        // const response = await axios.delete(
+        //   `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
+        //   {
+        //     data: requestBody,
+        //     headers: {
+        //       "Content-Type": "application/json",
+        //     },
+        //   }
+        // );
+        const response = await api.delete(DELETE_MAP, requestBody);
         if (response?.statusCode === 200) {
           toast.success(response.message, {
             position: toast.POSITION.TOP_RIGHT,

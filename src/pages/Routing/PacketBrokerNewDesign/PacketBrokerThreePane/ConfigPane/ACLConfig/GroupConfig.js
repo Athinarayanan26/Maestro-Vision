@@ -6,11 +6,13 @@ import FloatingLabel from 'react-bootstrap/FloatingLabel';
 import * as Yup from 'yup';
 import { useDispatch, useSelector } from 'react-redux';
 import { useAdvancedPacketBroker } from '../../Context/Context';
-import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../../../helpers/url_helper';
 import { getInterfaceData, getMapByDeviceIDData } from '../../../../../../store/actions';
 import { getInterfacesPhyData } from '../../../../../../store/AdvancedPacketBroker/action';
-import axios from 'axios';
 import { toast } from 'react-toastify';
+import { APIClient } from "../../helpers/api_helper";
+import { CREATE_MAP, DELETE_MAP } from "../../helpers/url_helper";
+
+const api = new APIClient();
 
 const Groupconfig = () => {
     const { EditMap, deviceId, isAdmin, setEditMap, MapIdList, selectedDeviceOSVersion } = useAdvancedPacketBroker();
@@ -178,14 +180,16 @@ const Groupconfig = () => {
         };
 
         try {
-            const response = await axios.delete(
-                `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
-                {
-                    data: requestBody,
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                }
+            // const response = await axios.delete(
+            //     `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
+            //     {
+            //         data: requestBody,
+            //         headers: {
+            //             "Content-Type": "application/json",
+            //         },
+            //     }
+            // );
+            const response = await api.delete(DELETE_MAP, requestBody
             );
             if (response?.statusCode === 200) {
                 toast.success(response.message , {
@@ -211,12 +215,12 @@ const Groupconfig = () => {
         }
     }, [EditMap, deviceId, dispatch]);
     const handleCreateMap = useCallback(async (event) => {
-        const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
+        //const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
         if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
             return;
         } else {
             try {
-                const response = await axios.post(apiUrl, createMapformData);
+                const response = await api.create(CREATE_MAP, createMapformData);
                 if (response.statusCode === 200) {
                     toast.success(response.message , {
                         position: toast.POSITION.TOP_RIGHT,
