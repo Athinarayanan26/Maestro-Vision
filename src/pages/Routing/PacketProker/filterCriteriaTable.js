@@ -10,15 +10,21 @@ import {
 import Table from "react-bootstrap/Table";
 import axios from "axios";
 import Pagination from "react-bootstrap/Pagination";
-import {
-  DOMAIN,
+import { 
   ENVIRONMENT_URL,
-  PORT_8081,
-  PROTOCOL,
   GET_RULE_DATA,
-  GET_RULE_DATA_BY_ID
+  GET_RULE_DATA_BY_ID,
+  CLEAR_MAP_COUNTERS,
+  CLEAR_RULE_COUNTERS
 } from "../../../helpers/url_helper";
+
+import {
+  APIClient
+} from "../../../helpers/api_helper";
+
 import { UncontrolledTooltip } from "reactstrap";
+
+const api = new APIClient();
 
 const FilterCriteriaTable = (props) => {
   const dispatch = useDispatch();
@@ -142,7 +148,7 @@ const FilterCriteriaTable = (props) => {
   const onEditRules = async (id) => {
     setOnegetRule_red();
     let mapID = props?.mapId;
-    const apiUrl = GET_RULE_DATA_BY_ID;
+    //const apiUrl = GET_RULE_DATA_BY_ID;
 
     const requestData = {
       mapId: mapID,
@@ -150,8 +156,8 @@ const FilterCriteriaTable = (props) => {
       deviceId: deviceIpAddress,
     };
 
-    axios
-      .post(apiUrl, requestData)
+    api
+      .create(GET_RULE_DATA_BY_ID, requestData)
       .then((response) => {
         mapID = null;
         setOnegetRule_red(response);
@@ -174,7 +180,7 @@ const FilterCriteriaTable = (props) => {
   };
 
   const handleClearCounters = (ruleId) => {
-    const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
+    //const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
 
     const requestBody = {
       mapId: props?.mapId,
@@ -182,8 +188,8 @@ const FilterCriteriaTable = (props) => {
       deviceId: deviceIpAddress,
     };
 
-    axios
-      .post(Url, requestBody)
+    api
+      .create(CLEAR_RULE_COUNTERS, requestBody)
       .then((response) => {
         //console.log('Counters cleared successfully', response);
         fetchRuleData();
@@ -194,15 +200,15 @@ const FilterCriteriaTable = (props) => {
   };
 
   const handleClearAllCounters = () => {
-    const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
+    //const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
 
     const requestBody = {
     mapId: props?.mapId,
     deviceId: deviceIpAddress,
     };
 
-    axios
-      .post(Url, requestBody)
+    api
+      .create(CLEAR_MAP_COUNTERS, requestBody)
       .then((response) => {
         //console.log("Counters cleared successfully", response);
         fetchRuleData();

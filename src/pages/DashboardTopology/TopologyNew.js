@@ -30,6 +30,7 @@ const Graph = () => {
   const showLabelsRef = useRef(showLabels);
   const hasFetched = useRef(false);
   const hasFetchedLLDP = useRef(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Helper function to safely check if graph is ready
   const isGraphAvailable = () => {
@@ -121,18 +122,22 @@ const Graph = () => {
   }, [devicesList, lldpList]);
 
   const fetchLLDPData = async () => {
+    setIsLoading(true)
     try {
       const response = await axios.get(GET_TOPOLOGY);
 
       if (Array.isArray(response)) {
         setLldpList(response);
+        setIsLoading(false)
       } else {
         console.warn("Unexpected LLDP data format:", response.data);
         setLldpList([]);
+        setIsLoading(false)
       }
     } catch (error) {
       console.error("Error fetching LLDP data:", error);
       setLldpList([]);
+      setIsLoading(false)
     }
   };
 
@@ -805,7 +810,9 @@ const Graph = () => {
     }
   }, [showNeighborOnlyNodes, selectedDevice, isGraphReady]);
 
-  if (!devicesList.length || !lldpList.length) {
+  // Check if data is initially loading (both arrays are empty)
+
+  if (isLoading) {
     return (
       <div ref={containerRef} className="containers">
         <div

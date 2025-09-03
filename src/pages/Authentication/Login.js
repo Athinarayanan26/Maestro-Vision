@@ -29,6 +29,8 @@ const Login = (props) => {
   const errorMsg = useSelector((state) => state.Login.errorMsg);
   const loading = useSelector((state) => state.Login.loading);
   const error = useSelector((state) => state.Login.error);
+  const [showSpinner, setShowSpinner] = useState(false);
+  const [isButtonDisabled, setIsButtonDisabled] = useState(false);
 
   const initialEmail = user?.user?.email || "";
   const initialPassword = user?.user?.confirm_password || "";
@@ -56,6 +58,31 @@ const Login = (props) => {
       return () => clearTimeout(timer);
     }
   }, [dispatch, error]);
+
+  useEffect(() => {
+  if (loading && !error) {
+    setShowSpinner(true);
+    setIsButtonDisabled(true);
+    
+    // Set timeout to enable button and hide spinner after 3 seconds
+    const timer = setTimeout(() => {
+      setShowSpinner(false);
+      setIsButtonDisabled(false);
+      // Optionally dispatch an action to stop loading if needed
+      // dispatch(stopLoading());
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  } else if (error) {
+    // If error occurs, immediately enable button and hide spinner
+    setShowSpinner(false);
+    setIsButtonDisabled(false);
+  } else {
+    // When not loading and no error, ensure button is enabled
+    setShowSpinner(false);
+    setIsButtonDisabled(false);
+  }
+}, [loading, error, dispatch]);
 
   document.title =
     process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? "MV-NMS" : "MV-NMS Login";
@@ -124,16 +151,23 @@ const Login = (props) => {
                     </div>
                   </div>
 
-                  <div className="mt-4">
+                  <div className="mt-4"> 
                     <Button
                       type="submit"
                       color="success"
                       className="w-100"
-                      disabled={loading && !error}
+                      // disabled={loading && !error}
+                      disabled={isButtonDisabled}
+                      
                     >
-                      {loading && !error && (
+                      {/* {loading && !error && (
+                        <Spinner size="sm" className="me-2" />
+                      )} */}
+
+                      {showSpinner && (
                         <Spinner size="sm" className="me-2" />
                       )}
+                      
                       Sign In
                     </Button>
                   </div>
