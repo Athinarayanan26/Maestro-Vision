@@ -10,10 +10,7 @@ import { isEmpty } from "lodash";
 import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import axios from "axios";
-import { ENVIRONMENT_URL, UPDATE_INTERFACES_DATA } from "../../../helpers/url_helper";
-import { APIClient  } from "../../../helpers/api_helper";
-
-const api = new APIClient();
+import { ENVIRONMENT_URL } from "../../../helpers/url_helper";
 
 function Ocnosinterfaceconfig(props) {
   const deviceIpAddress = useParams().id;
@@ -35,8 +32,8 @@ function Ocnosinterfaceconfig(props) {
     const apiUrl = `${ENVIRONMENT_URL}/device/interfaces/update`;
 
     // Make the API call using Axios
-    api
-      .create(UPDATE_INTERFACES_DATA, requestBody)
+    axios
+      .post(apiUrl, requestBody)
       .then((response) => {
         // Handle the success response
       })

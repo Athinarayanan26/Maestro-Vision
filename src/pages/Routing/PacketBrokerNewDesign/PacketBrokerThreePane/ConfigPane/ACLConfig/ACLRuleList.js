@@ -7,9 +7,8 @@ import axios from "axios";
 import { FaEdit,  FaEraser,FaTrashAlt } from "react-icons/fa";
 import Pagination from "react-bootstrap/Pagination";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { APIClient, PROTOCOL, PORT_8081, DOMAIN, GET_RULE_DATA , GET_RULE_DATA_BY_ID, CLEAR_MAP_COUNTERS, CLEAR_RULE_COUNTERS} from "../../../../../../helpers/url_helper";
+import { PROTOCOL, PORT_8081, DOMAIN, GET_RULE_DATA , GET_RULE_DATA_BY_ID} from "../../../../../../helpers/url_helper";
 import { UncontrolledTooltip } from "reactstrap";
-const api = new APIClient();
 
 const ACLRuleList = (props) => {
   const { EditMap, deviceId, setEditRuleData, isAdmin, ConfTab , setConfTab , setRuleIdList } = useAdvancedPacketBroker();
@@ -138,8 +137,8 @@ const ACLRuleList = (props) => {
         deviceId: deviceId,
       };
 
-      api
-        .create(GET_RULE_DATA_BY_ID, requestData)
+      axios
+        .post(apiUrl, requestData)
         .then((response) => {
           mapID = null;
           setEditRuleData(response);
@@ -163,7 +162,7 @@ const ACLRuleList = (props) => {
   };
 
   const handleClearCounters = (ruleId) => {
-    //const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
+    const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
 
     const requestBody = {
       mapId: EditMap?.mapId,
@@ -171,8 +170,8 @@ const ACLRuleList = (props) => {
       deviceId: deviceId,
     };
 
-    api
-      .create(CLEAR_RULE_COUNTERS, requestBody)
+    axios
+      .post(Url, requestBody)
       .then((response) => {
         fetchRuleData();
       })
@@ -182,15 +181,15 @@ const ACLRuleList = (props) => {
   };
 
   const handleClearAllCounters = () => {
-    //const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
+    const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
 
     const requestBody = {
       mapId: EditMap?.mapId,
       deviceId: deviceId,
     };
 
-    api
-      .create(CLEAR_MAP_COUNTERS, requestBody)
+    axios
+      .post(Url, requestBody)
       .then((response) => {
         fetchRuleData();
       })
