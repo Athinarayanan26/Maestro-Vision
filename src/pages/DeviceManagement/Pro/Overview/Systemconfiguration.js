@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Container, Row, Col, Card, CardBody } from 'reactstrap';
-import { GET_SYSTEM_SLOT_DATA } from "../../../../helpers/url_helper";
+import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
-import { APIClient } from '../../../../helpers/api_helper';
-
-const api = new APIClient();
 
 const Systemconfiguration = () => {
     const [slotData, setSlotData] = useState(null);
     const deviceIpAddress = useParams().id;
 
     useEffect(() => {
-        api.create(GET_SYSTEM_SLOT_DATA, {
+        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/slot`, {
             deviceId: deviceIpAddress
         })
             .then(response => {

@@ -1,6 +1,5 @@
 import axios from "axios";
 import { api } from "../config";
-import { REFRESH_TOKEN} from "../helpers/url_helper";
 
 // Base configuration
 axios.defaults.baseURL = api.API_URL;
@@ -76,7 +75,7 @@ axios.interceptors.response.use(
         const user = JSON.parse(sessionStorage.getItem("authUser"));
         const refreshToken = user?.refreshToken;
 
-        const response = await axios.post(REFRESH_TOKEN, {
+        const response = await axios.post("/api/auth/refreshtoken", {
           refreshToken,
         });
 

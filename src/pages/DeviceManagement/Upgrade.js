@@ -51,9 +51,6 @@ import {
 } from "../../store/DevicesList/action";
 import { DEVICE_CONFIG_DATA } from "../../helpers/url_helper";
 import { APIClient } from "../../helpers/api_helper";
-import { CREATE_MGMT_IP_URL } from "../../helpers/url_helper";
-
-
 const api = new APIClient();
 
 const Upgrade = (props) => {
@@ -353,9 +350,11 @@ const Upgrade = (props) => {
     },
     onSubmit: async (values) => {
     try {
-      const response = await api.create(CREATE_MGMT_IP_URL,
+      const response = await api.create(
+        process.env.REACT_APP_API_URL + "/device/set-mgmt-ip",
         values
       );
+
       if (response?.data?.statusCode == 200) {
         // Handle success case
             setmodal_list_mgmt(false);
@@ -1402,7 +1401,7 @@ const Upgrade = (props) => {
             tog_list_mgmt();
           }}
         >
-          Add Management IP
+          Add Management IP - 33333333333
         </ModalHeader>
         <form
           className="tablelist-form"
