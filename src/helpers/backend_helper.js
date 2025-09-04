@@ -457,8 +457,10 @@ export const getOneRuleData = (data) =>
 export const setRuleData = (data) => api.create(url.SET_RULE_DATA, data);
 export const putRuleData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
+// export const deleteRuleData = (delData) =>
+//   api.delete(url.DELETE_RULE_DATA, { data: delData });
 export const deleteRuleData = (delData) =>
-  api.delete(url.DELETE_RULE_DATA, { data: delData });
+  api.delete(url.DELETE_RULE_DATA, delData );
 export const getRuleStatisticsData = (data) =>
   api.create(url.MAP_RULE_FILTER, data);
 export const getRuleCountersData = (data) =>
