@@ -1,11 +1,10 @@
 
 package com.gsnms.server.dto.advanceResponse.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONArray;
 
 import java.util.HashMap;
 import java.util.Map;

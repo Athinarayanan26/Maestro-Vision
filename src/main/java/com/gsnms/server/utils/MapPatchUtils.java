@@ -54,8 +54,6 @@
 
 package com.gsnms.server.utils;
 
-
-import com.gsnms.server.dto.advancePacketBroker.SetNetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
@@ -64,8 +62,6 @@ import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;

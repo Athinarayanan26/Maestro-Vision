@@ -1,20 +1,13 @@
 package com.gsnms.server.dto.advanceResponse.actions;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatStreamsDTO;
-import com.gsnms.server.utils.AdvanceCommonUtils;
-
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 
-
 import java.util.HashMap;
-
 import java.util.Map;
-import java.util.HashMap;
 
 @Data
 @AllArgsConstructor

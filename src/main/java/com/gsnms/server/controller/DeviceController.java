@@ -1,7 +1,6 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.dto.advanceResponse.snmp.SnmpConfigDTO;
 import com.gsnms.server.service.device.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

@@ -3,8 +3,6 @@ package com.gsnms.server.service.PacketBroker;
 import com.gsnms.server.dto.*;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-
 public interface PacketBrokerService {
     
     ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO);

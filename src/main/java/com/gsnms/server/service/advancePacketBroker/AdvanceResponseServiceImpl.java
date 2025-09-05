@@ -1,11 +1,6 @@
 package com.gsnms.server.service.advancePacketBroker;
 
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.gsnms.server.dto.DeviceIfRequestDTO;
-import com.gsnms.server.dto.InterfaceStatisticsDTO;
 import com.gsnms.server.dto.advancePacketBroker.APBSearchDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
@@ -13,7 +8,6 @@ import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.acl.*;
 
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
-import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
@@ -50,7 +44,6 @@ import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpCommonDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.dto.advanceResponse.sftm.SftmCommonDTO;
-import com.gsnms.server.entity.LldpEntity;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.utils.AdvanceCommonUtils;
@@ -62,7 +55,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
-import java.lang.reflect.Field;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;

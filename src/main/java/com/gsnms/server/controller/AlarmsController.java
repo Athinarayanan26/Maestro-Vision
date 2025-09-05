@@ -5,14 +5,10 @@ import com.gsnms.server.entity.EventLogsEntity;
 import com.gsnms.server.repository.EventRepository;
 import com.gsnms.server.service.alarms.AlarmsService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.awt.print.Pageable;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;

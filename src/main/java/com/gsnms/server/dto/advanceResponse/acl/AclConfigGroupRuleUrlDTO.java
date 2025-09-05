@@ -5,7 +5,6 @@ import com.gsnms.server.utils.AdvanceCommonUtils;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.BiConsumer;
 
 public class AclConfigGroupRuleUrlDTO {
     @JsonProperty(value = "Url")

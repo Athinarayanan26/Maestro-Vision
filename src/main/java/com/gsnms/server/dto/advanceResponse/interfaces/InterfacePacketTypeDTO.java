@@ -1,7 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import org.json.JSONObject;
 
 import java.util.Map;
 

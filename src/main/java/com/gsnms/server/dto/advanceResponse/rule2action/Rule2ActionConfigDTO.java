@@ -1,23 +1,17 @@
 package com.gsnms.server.dto.advanceResponse.rule2action;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
-import com.gsnms.server.dto.advanceResponse.rule2action.Rule2ActionConfigListDTO;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Data
-//@AllArgsConstructor
 @NoArgsConstructor
 public class Rule2ActionConfigDTO {
     @JsonProperty(value = "Id")
     private Map<String, Rule2ActionConfigListDTO> interfaceId = new LinkedHashMap<>();
-
 
     public Rule2ActionConfigDTO(Map<String, Object> sflowMap) {
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {

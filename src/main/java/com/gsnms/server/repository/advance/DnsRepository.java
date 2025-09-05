@@ -2,7 +2,6 @@ package com.gsnms.server.repository.advance;
 
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.advance.DnsEntity;
-import com.gsnms.server.entity.advance.ElagEntity;
 
 import java.util.Optional;
 

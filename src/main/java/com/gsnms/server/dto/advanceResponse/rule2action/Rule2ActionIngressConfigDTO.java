@@ -2,7 +2,6 @@ package com.gsnms.server.dto.advanceResponse.rule2action;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import java.util.HashMap;
 import java.util.Map;
 
 public class Rule2ActionIngressConfigDTO {

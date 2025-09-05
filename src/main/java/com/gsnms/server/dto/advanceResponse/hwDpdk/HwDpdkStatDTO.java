@@ -1,9 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.hwDpdk;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
-
 import java.util.Map;
 
 public class HwDpdkStatDTO {

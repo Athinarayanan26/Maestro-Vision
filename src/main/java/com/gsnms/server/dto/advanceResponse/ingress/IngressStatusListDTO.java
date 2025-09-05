@@ -1,7 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 
 import java.util.Map;

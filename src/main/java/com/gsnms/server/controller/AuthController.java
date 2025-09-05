@@ -1,7 +1,6 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.RefreshTokenEntity;
 import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UsersEntity;
@@ -16,10 +15,7 @@ import com.gsnms.server.security.jwt.JwtUtils;
 import com.gsnms.server.security.services.RefreshTokenService;
 import com.gsnms.server.security.services.UserDetailsImpl;
 import com.gsnms.server.service.common.CommonService;
-import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.EventLogger;
-import com.jcraft.jsch.JSch;
-import com.jcraft.jsch.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
