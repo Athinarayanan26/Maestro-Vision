@@ -21,10 +21,15 @@ import {
   DELETE_ONE_SNMP_TRAP,
   DELETE_ALL_SNMP_TRAPS,
 } from "../../../../helpers/url_helper";
+import {
+  APIClient,
+} from "../../../../helpers/api_helper";
 import { buttonStyles, tableStyles } from "../CommonStyle";
 import { iconStyles, snmpInformsStyles } from "../CommonStyle";
 import { useDeviceManagement } from "../../Context/DeviceManagementContext";
 import NoDataFound from "../NoData";
+
+const api = new APIClient();
 
 // Reusable Input Component
 const SNMPTrapInput = ({
@@ -255,7 +260,7 @@ const SNMPTrap = forwardRef(({ showAddForm }, ref) => {
   const handleDelete = async (id) => {
     setDeleting((prev) => ({ ...prev, [id]: true }));
     try {
-      const response = await axios.post(DELETE_ONE_SNMP_TRAP, {
+      const response = await api.delete(DELETE_ONE_SNMP_TRAP, {
         deviceId,
         id: id.toString(),
       });
