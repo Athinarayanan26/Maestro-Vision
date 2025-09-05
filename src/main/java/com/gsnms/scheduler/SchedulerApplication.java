@@ -1,6 +1,5 @@
 package com.gsnms.scheduler;
 
-import com.gsnms.scheduler.service.AdvancePacketBrokerService;
 import org.apache.http.config.RegistryBuilder;
 import org.apache.http.conn.socket.ConnectionSocketFactory;
 import org.apache.http.conn.socket.PlainConnectionSocketFactory;

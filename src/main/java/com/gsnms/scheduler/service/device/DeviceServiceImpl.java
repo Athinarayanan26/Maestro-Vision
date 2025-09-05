@@ -9,15 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
 
 import static com.gsnms.scheduler.utils.CommonUtils.getPingStatus;
-import static com.gsnms.scheduler.utils.CommonUtils.isValidOS;
 
 @Service
 public class DeviceServiceImpl implements DeviceService{

@@ -1,14 +1,11 @@
 package com.gsnms.scheduler.service;
 
-import com.arangodb.ArangoDB;
-import com.arangodb.entity.BaseDocument;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.DevicePingStatusDTO;
 import com.gsnms.scheduler.entity.advancePacketBroker.*;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.advancePacketBroker.*;
 import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
-import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,21 +14,12 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.io.*;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.*;
 
-import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
-import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
-import java.util.Map;
 import java.util.stream.Collectors;
-import java.util.zip.GZIPInputStream;
-
-import com.arangodb.ArangoCollection;
 
 import static com.gsnms.scheduler.utils.CommonUtils.getIpPing;
 

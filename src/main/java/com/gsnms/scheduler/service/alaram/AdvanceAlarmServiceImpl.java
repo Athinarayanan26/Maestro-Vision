@@ -1,6 +1,5 @@
 package com.gsnms.scheduler.service.alaram;
 
-import com.gsnms.scheduler.entity.AlarmEventEntity;
 import com.gsnms.scheduler.entity.UserAlertEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceAlarmEventEntity;
 import com.gsnms.scheduler.repository.AdvanceAlarmEventRepository;

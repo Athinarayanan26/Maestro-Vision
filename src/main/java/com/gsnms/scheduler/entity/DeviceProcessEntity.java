@@ -9,7 +9,6 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Set;
 
 @Document(collection = "device_process_info")
