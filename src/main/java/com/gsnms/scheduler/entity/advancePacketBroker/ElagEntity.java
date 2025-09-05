@@ -5,7 +5,6 @@ import com.arangodb.springframework.annotation.Document;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONObject;
 import org.springframework.data.annotation.Id;
 
 @Document(collection = "elag")

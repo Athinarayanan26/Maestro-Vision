@@ -1,7 +1,6 @@
 package com.gsnms.scheduler.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.gsnms.scheduler.entity.AlarmEventEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceAlarmEventEntity;
 
 import java.util.Optional;

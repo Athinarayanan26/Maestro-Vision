@@ -1,7 +1,6 @@
 package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.entity.DevicesEntity;
-import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.utils.Constants;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.*;
 

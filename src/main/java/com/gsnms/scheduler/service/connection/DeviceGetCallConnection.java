@@ -2,7 +2,6 @@ package com.gsnms.scheduler.service.connection;
 
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
-import com.gsnms.scheduler.service.AdvancePacketBrokerService;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
