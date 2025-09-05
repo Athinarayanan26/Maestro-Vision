@@ -30,21 +30,32 @@ const Graph = () => {
   const showLabelsRef = useRef(showLabels);
   const hasFetched = useRef(false);
   const hasFetchedLLDP = useRef(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Helper function to safely check if graph is ready
   const isGraphAvailable = () => {
     return (
       graphRef.current &&
       isGraphReady &&
-      typeof graphRef.current.getNodes === "function"
+      typeof graphRef.current.getNodes === "function" &&
+      typeof graphRef.current.getEdges === "function" &&
+      graphRef.current.getNodes() &&
+      graphRef.current.getEdges()
     );
   };
 
-  // Safe graph operation wrapper
+  // Enhanced safeGraphOperation
   const safeGraphOperation = (callback) => {
     return (...args) => {
       if (isGraphAvailable()) {
         try {
+          const nodes = graphRef.current.getNodes();
+          const edges = graphRef.current.getEdges();
+
+          if (!nodes || !edges || nodes.length === 0 || edges.length === 0) {
+            console.warn("Graph data not available for operation");
+            return;
+          }
+
           callback(...args);
         } catch (error) {
           console.error("Graph operation error:", error);
@@ -58,9 +69,9 @@ const Graph = () => {
 
     // Update labels on existing graph if available
     if (isGraphAvailable()) {
-      const nodes = graphRef.current.getNodes();
+      const nodes = graphRef?.current?.getNodes();
       nodes?.forEach((node) => {
-        graphRef.current.updateItem(node, {
+        graphRef?.current?.updateItem(node, {
           labelCfg: {
             style: {
               opacity: showLabels ? 1 : 0,
@@ -105,7 +116,7 @@ const Graph = () => {
 
   useEffect(() => {
     if (Array.isArray(devicesList) && Array.isArray(lldpList)) {
-      const temp = lldpList.map((item) => {
+      const temp = lldpList?.map((item) => {
         const match = devicesList?.find(
           (device) =>
             String(device?.deviceId).trim() === String(item?.deviceId).trim()
@@ -121,18 +132,21 @@ const Graph = () => {
   }, [devicesList, lldpList]);
 
   const fetchLLDPData = async () => {
+    setIsLoading(true);
     try {
       const response = await axios.get(GET_TOPOLOGY);
-
       if (Array.isArray(response)) {
         setLldpList(response);
+        setIsLoading(false);
       } else {
         console.warn("Unexpected LLDP data format:", response.data);
         setLldpList([]);
+        setIsLoading(false);
       }
     } catch (error) {
       console.error("Error fetching LLDP data:", error);
       setLldpList([]);
+      setIsLoading(false);
     }
   };
 
@@ -165,6 +179,31 @@ const Graph = () => {
     graphRef.current.fitView();
   };
 
+  // Enhanced useEffect for initial fitView - this ensures fitView happens automatically
+  useEffect(() => {
+    if (isGraphReady && graphRef.current) {
+      // Multiple fitView attempts to ensure it works on initial render
+      const applyFitView = () => {
+        if (graphRef.current && typeof graphRef.current.fitView === 'function') {
+          try {
+            graphRef.current.fitView();
+          } catch (error) {
+            console.warn('FitView attempt failed:', error);
+          }
+        }
+      };
+
+      // Immediate attempt
+      applyFitView();
+
+      // Backup attempts with different timings
+      const timeouts = [100, 300, 500, 1000];
+      timeouts.forEach(delay => {
+        setTimeout(applyFitView, delay);
+      });
+    }
+  }, [isGraphReady]); // Trigger when graph becomes ready
+
   const isMainDevice = (nodeId) => {
     return lldpData?.some((device) => device?.deviceId === nodeId);
   };
@@ -186,20 +225,29 @@ const Graph = () => {
 
       graphInitialized.current = true;
       const nodes = new Set();
+      const validNodes = [];
       const edges = [];
       const connectionMap = new Map();
 
       // Process LLDP data
       lldpData?.forEach((device) => {
-        const nodeLabel = `${device?.deviceId} (${device?.systemName})`;
-        nodes?.add({
+        if (!device?.deviceId) return;
+
+        const nodeLabel = `${device?.deviceId} (${
+          device?.systemName || "Unknown"
+        })`;
+
+        const nodeData = {
           id: device?.deviceId,
           label: nodeLabel,
           isMainDevice: true,
           systemName: device?.systemName,
           deviceId: device?.deviceId,
           osVersion: device?.osVersion,
-        });
+        };
+
+        nodes.add(nodeData);
+        validNodes.push(nodeData);
 
         device?.lldp?.forEach((interfaceitem) => {
           interfaceitem?.neighborsList?.forEach((neighbor) => {
@@ -216,7 +264,7 @@ const Graph = () => {
             const sourceId = device?.deviceId;
             const targetId = neighbor?.state?.managementAddress;
             const connectionKey = [sourceId, targetId].sort().join("-");
-            const label = `${sourceId}(${interfaceitem?.name})→${targetId}(${neighbor?.state?.portDescription})`;
+            const label = `${sourceId}(${interfaceitem?.name})â†'${targetId}(${neighbor?.state?.portDescription})`;
 
             if (!connectionMap.has(connectionKey)) {
               connectionMap.set(connectionKey, {
@@ -337,7 +385,7 @@ const Graph = () => {
           minMovement: 0.1,
           onTick: () => {
             if (!isGraphAvailable()) return;
-            const nodes = graphRef.current.getNodes();
+            const nodes = graphRef?.current?.getNodes();
             nodes?.forEach((node) => {
               const model = node?.getModel();
               if (lldpData?.some((device) => device?.deviceId === model?.id)) {
@@ -375,7 +423,10 @@ const Graph = () => {
         },
       });
 
-      graphRef.current.data({ nodes: finalNodes, edges: finalEdges });
+      // graphRef.current.data({ nodes: finalNodes, edges: finalEdges });
+      if (graphRef.current && finalNodes && finalEdges) {
+        graphRef.current.data({ nodes: finalNodes, edges: finalEdges });
+      }
 
       // Event handlers with better error handling
       graphRef.current.on(
@@ -629,17 +680,46 @@ const Graph = () => {
       // Render the graph
       graphRef.current.render();
 
-      // Set graph as ready after rendering
+      // Enhanced afterrender event - this ensures fitView happens after rendering
       graphRef.current.on("afterrender", () => {
         if (isMounted && graphRef.current) {
           setIsGraphReady(true);
-          graphRef.current.fitView();
+          
+          // Apply fitView immediately after rendering
+          try {
+            graphRef.current.fitView();
+          } catch (error) {
+            console.warn('Initial fitView after render failed:', error);
+          }
+          
+          // Backup fitView attempts to ensure it works
+          setTimeout(() => {
+            if (graphRef.current && typeof graphRef.current.fitView === 'function') {
+              graphRef.current.fitView();
+            }
+          }, 100);
+          
+          setTimeout(() => {
+            if (graphRef.current && typeof graphRef.current.fitView === 'function') {
+              graphRef.current.fitView();
+            }
+          }, 500);
         }
       });
 
+      // Enhanced afterlayout event - this ensures fitView happens after layout completes
       graphRef.current.on("afterlayout", () => {
         if (isMounted && isGraphAvailable()) {
-          graphRef.current.fitView();
+          // Apply fitView after layout is complete
+          setTimeout(() => {
+            if (graphRef.current && typeof graphRef.current.fitView === 'function') {
+              try {
+                graphRef.current.fitView();
+              } catch (error) {
+                console.warn('Layout fitView failed:', error);
+              }
+            }
+          }, 200);
         }
       });
     }
@@ -666,10 +746,10 @@ const Graph = () => {
     if (!isGraphAvailable()) return;
 
     const graph = graphRef.current;
-    const nodes = graph.getNodes();
-    const edges = graph.getEdges();
+    const nodes = graph?.getNodes?.() || [];
+    const edges = graph?.getEdges?.() || [];
 
-    if (!nodes || !edges) return; // Additional safety check
+    if (nodes.length === 0 || edges.length === 0) return;
 
     if (nodeId === "all") {
       nodes?.forEach((node) => {
@@ -735,10 +815,10 @@ const Graph = () => {
     if (!isGraphAvailable()) return;
 
     const graph = graphRef.current;
-    const nodes = graph.getNodes();
-    const edges = graph.getEdges();
+    const nodes = graph?.getNodes?.() || [];
+    const edges = graph?.getEdges?.() || [];
 
-    if (!nodes || !edges) return; // Additional safety check
+    if (nodes.length === 0 || edges.length === 0) return;
 
     if (selectedDevice && selectedDevice !== "all") {
       const selectedNodeEdges = edges.filter((edge) => {
@@ -759,7 +839,7 @@ const Graph = () => {
       });
 
       nodes?.forEach((node) => {
-        const nodeId = node.getModel().id;
+        const nodeId = node?.getModel().id;
         const isNeighbor = connectedNodeIds.has(nodeId);
         const isSelected = nodeId === selectedDevice;
         const isNeighborNode = isNeighborOnlyNode(nodeId);
@@ -785,7 +865,7 @@ const Graph = () => {
       });
     } else {
       nodes?.forEach((node) => {
-        const nodeId = node.getModel().id;
+        const nodeId = node?.getModel().id;
         const isMainDevice = !isNeighborOnlyNode(nodeId);
 
         graph.updateItem(node, {
@@ -805,7 +885,7 @@ const Graph = () => {
     }
   }, [showNeighborOnlyNodes, selectedDevice, isGraphReady]);
 
-  if (!devicesList.length || !lldpList.length) {
+  if (isLoading) {
     return (
       <div ref={containerRef} className="containers">
         <div
