@@ -2,7 +2,6 @@ package com.gsnms.server.service.advancePacketBroker;
 
 import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
-import com.gsnms.server.dto.DeviceListRequestDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
 
@@ -15,7 +14,6 @@ import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;

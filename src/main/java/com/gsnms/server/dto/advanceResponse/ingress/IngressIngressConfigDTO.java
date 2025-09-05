@@ -2,7 +2,6 @@ package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
-import org.json.JSONArray;
 
 import java.util.ArrayList;
 import java.util.HashMap;

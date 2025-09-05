@@ -6,13 +6,8 @@ import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-//import org.springframework.beans.factory.annotation.Autowired;
 
-//import java.util.ArrayList;
-import java.util.ArrayList;
 import java.util.HashMap;
-//import java.util.List;
-import java.util.List;
 import java.util.Map;
 
 @Data

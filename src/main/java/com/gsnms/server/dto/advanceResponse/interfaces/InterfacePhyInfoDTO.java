@@ -1,8 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.flows.SflowStatListDTO;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -10,7 +8,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Data
-//@AllArgsConstructor
 @NoArgsConstructor
 public class InterfacePhyInfoDTO {
     @JsonProperty(value = "Interface Id")

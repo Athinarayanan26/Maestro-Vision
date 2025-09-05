@@ -1,8 +1,5 @@
 package com.gsnms.server.dto.advanceResponse.snmp;
 
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
-import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
@@ -14,7 +11,6 @@ import java.util.Map;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-//@JsonInclude(JsonInclude.Include.NON_NULL) // Exclude null fields from the output
 public class SnmpCommunityListDTO {
     @JsonProperty("Community Mode")
     private String community_mode;

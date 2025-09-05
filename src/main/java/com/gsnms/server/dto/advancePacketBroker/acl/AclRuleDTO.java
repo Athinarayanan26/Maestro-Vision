@@ -2,7 +2,6 @@ package com.gsnms.server.dto.advancePacketBroker.acl;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.advanceResponse.acl.*;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.Data;

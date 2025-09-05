@@ -5,9 +5,6 @@ import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
-import com.gsnms.server.dto.advanceResponse.ingress.IngressIngressConfigDTO;
-import com.gsnms.server.dto.advanceResponse.ingress.IngressIpReassConfigDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

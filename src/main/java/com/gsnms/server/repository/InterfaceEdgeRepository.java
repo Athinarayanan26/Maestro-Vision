@@ -7,7 +7,6 @@ import com.gsnms.server.entity.InterfacesEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface InterfaceEdgeRepository extends ArangoRepository<InterfaceEdgeEntity, String> {

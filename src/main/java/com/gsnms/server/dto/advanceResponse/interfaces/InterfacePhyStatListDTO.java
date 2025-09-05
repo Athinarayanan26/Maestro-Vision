@@ -1,7 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

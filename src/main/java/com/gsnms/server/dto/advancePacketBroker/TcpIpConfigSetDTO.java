@@ -3,7 +3,6 @@ package com.gsnms.server.dto.advancePacketBroker;
 import lombok.*;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
 @Data

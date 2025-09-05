@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.BiConsumer;
-
 
 public class AclConfigGroupRuleTcpDTO {
     @JsonProperty(value = "Flags")

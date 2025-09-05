@@ -2,7 +2,6 @@ package com.gsnms.server.dto.advanceResponse.rule2action;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceTcpEncapConfigDTO;
 
 import java.util.Map;
 

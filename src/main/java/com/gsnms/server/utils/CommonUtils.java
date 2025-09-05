@@ -6,7 +6,6 @@ import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
-import com.gsnms.server.service.device.DeviceService;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

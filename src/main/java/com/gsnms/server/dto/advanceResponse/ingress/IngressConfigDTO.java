@@ -3,18 +3,8 @@ import com.fasterxml.jackson.annotation.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.*;
-
-
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
-//import org.springframework.beans.factory.annotation.Autowired;
-
-//import java.util.ArrayList;
-import java.util.HashMap;
-//import java.util.List;
-import java.util.Map;
-
+import java.util.*;
 
 @Data
 @AllArgsConstructor

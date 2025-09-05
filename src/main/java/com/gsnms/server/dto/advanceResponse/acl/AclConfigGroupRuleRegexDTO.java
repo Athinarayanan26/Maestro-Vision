@@ -1,11 +1,9 @@
 package com.gsnms.server.dto.advanceResponse.acl;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.BiConsumer;
 
 public class AclConfigGroupRuleRegexDTO {
     @JsonProperty(value = "Combined Regex")

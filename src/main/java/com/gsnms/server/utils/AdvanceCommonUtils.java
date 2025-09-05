@@ -1,9 +1,6 @@
 package com.gsnms.server.utils;
 
-import com.arangodb.velocypack.deps.com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.ServerApplication;
-import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;

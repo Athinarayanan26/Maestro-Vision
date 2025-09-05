@@ -1,7 +1,6 @@
 package com.gsnms.server.entity.advance;
 
 import com.arangodb.springframework.annotation.ArangoId;
-import org.springframework.data.annotation.Id;
 
 import java.time.Instant;
 

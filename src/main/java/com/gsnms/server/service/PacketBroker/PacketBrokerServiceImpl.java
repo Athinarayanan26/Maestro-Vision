@@ -10,10 +10,7 @@ import com.gsnms.server.exception.BadRequestException;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.security.AuthUtil;
 import com.gsnms.server.service.common.CommonService;
-import com.gsnms.server.utils.AppUtils;
-import com.gsnms.server.utils.CommonUtils;
 import com.gsnms.server.utils.EventLogger;
-import org.apache.tomcat.util.digester.Rule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +19,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 

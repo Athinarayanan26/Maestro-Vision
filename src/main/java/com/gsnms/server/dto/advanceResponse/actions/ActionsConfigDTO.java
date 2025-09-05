@@ -1,32 +1,14 @@
 package com.gsnms.server.dto.advanceResponse.actions;
 
 import com.fasterxml.jackson.annotation.*;
-//import com.gsnms.server.dto.advancePacketBroker.actions.SetActionsConfigListDTO;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
-import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.*;
-
-
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-//import org.springframework.beans.factory.annotation.Autowired;
-
-//import java.util.ArrayList;
-import java.util.HashMap;
-//import java.util.List;
-import java.util.Map;
-
+import java.util.*;
 
 @AllArgsConstructor
 @Data
-//@AllArgsConstructor
 @NoArgsConstructor
 public class ActionsConfigDTO {
 
